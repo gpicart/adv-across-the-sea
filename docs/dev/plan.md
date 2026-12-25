@@ -307,7 +307,7 @@ drivers, and `boat.lua` with adv_scaling installed too):
 PRs 1 to 4 go in order. After 4, PRs 5, 6, 7, 9 and 10 can be written at the
 same time; 8 after 7; 11 and 12 after 8 and 9.
 
-Estimate: 15 to 20 hours of Claude's work. This is a guess, not a measure.
+Estimate: 15 to 20 hours of work. This is a guess, not a measure.
 
 ## Our other mods
 
