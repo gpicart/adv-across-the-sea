@@ -18,15 +18,22 @@ FIELDS = ("state", "at", "why", "texts", "steps", "changed")
 # Events that differ for a reason that is not the story: looked at one by
 # one.  They are still counted, but do not fail the comparison.
 SAFARI = "Emerald's own Safari flag, until PR 5"
+# Scripts are named by where they are: first FireRed's, then LeafGreen's.
 KNOWN = {
     "FR_FUCHSIA_CITY_SAFARI_ZONE_ENTRANCE g3:0816d36d": SAFARI,
+    "FR_FUCHSIA_CITY_SAFARI_ZONE_ENTRANCE g3:0816d349": SAFARI,
     "FR_FUCHSIA_CITY_SAFARI_ZONE_ENTRANCE g3:0816d379": SAFARI,
+    "FR_FUCHSIA_CITY_SAFARI_ZONE_ENTRANCE g3:0816d355": SAFARI,
     "FR_FUCHSIA_CITY_SAFARI_ZONE_ENTRANCE g3:0816d385": SAFARI,
+    "FR_FUCHSIA_CITY_SAFARI_ZONE_ENTRANCE g3:0816d361": SAFARI,
     "FR_INDIGO_PLATEAU_EXTERIOR g3:08167264": "no credits until PR 5",
+    "FR_INDIGO_PLATEAU_EXTERIOR g3:08167240": "no credits until PR 5",
     "FR_SEVEN_ISLAND_HOUSE_ROOM2 MAP": "FireRed alone shows a missing text",
     "FR_THREE_ISLAND_BERRY_FOREST g3:08163c83": "Emerald needs no Berry Pouch",
+    "FR_THREE_ISLAND_BERRY_FOREST g3:08163c5f": "Emerald needs no Berry Pouch",
     "FR_TRAINER_TOWER_1F MAP": "the engine enters it twice in Emerald, until PR 5",
     "FR_UNION_ROOM g3:0816050c": "no link play",
+    "FR_UNION_ROOM g3:081604e8": "no link play",
 }
 # What the engine says in place of a link when a mod like this one is on.
 NO_LINK = "Mods that change link play are on"
