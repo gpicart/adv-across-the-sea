@@ -1,0 +1,40 @@
+-- A region's own game as the player imported it: which one there is, and
+-- reading its files.  Nothing is ever written there.
+local RegionImport = {}
+RegionImport.__index = RegionImport
+
+RegionImport.ROOT = "data/generated/gba/"
+
+-- `engine`: CacheFs, GameVersion and isReady(version).  Nil when the player
+-- has imported none of the region's games.
+function RegionImport.find(region, engine)
+  for _, game in ipairs(region.games) do
+    if engine.isReady(game) then
+      return setmetatable({
+        game = game,
+        fs = engine.CacheFs,
+        prefix = engine.GameVersion.cachePrefix(game),
+      }, RegionImport)
+    end
+  end
+  return nil
+end
+
+function RegionImport:read(rel)
+  return self.fs.readAt(self.prefix .. rel)
+end
+
+function RegionImport:exists(rel)
+  return self.fs.existsAt(self.prefix .. rel)
+end
+
+-- One of its Lua tables, by its path under ROOT.
+function RegionImport:table(name)
+  local rel = RegionImport.ROOT .. name
+  local source = self:read(rel)
+  if not source then error(("%s's import has no %s: import it again"):format(self.game, name), 0) end
+  local chunk = assert(load(source, "@" .. self.prefix .. rel, "t", {}))
+  return chunk()
+end
+
+return RegionImport

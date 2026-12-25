@@ -1,0 +1,25 @@
+{
+  "id": "adv_across_the_sea",
+  "title": "A Tale Across the Sea",
+  "author": "gpicart",
+  "summary": "Kanto and Hoenn in one Gen 3 adventure: one team, one bag and one trainer card. Runs on Emerald and reads Kanto from your own FireRed or LeafGreen.",
+  "categories": [
+    "CONTENT",
+    "GAMEPLAY"
+  ],
+  "tags": [
+    "gen3",
+    "emerald",
+    "firered",
+    "leafgreen",
+    "kanto",
+    "hoenn"
+  ],
+  "repo": "https://github.com/gpicart/adv-across-the-sea",
+  "github": "gpicart/adv-across-the-sea",
+  "automatic_version_check": true,
+  "games": [
+    "emerald"
+  ],
+  "license": "GPL-3.0-only with Section 7 terms"
+}

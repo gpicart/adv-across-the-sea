@@ -1,0 +1,41 @@
+# Working on this repository
+
+A Tale Across the Sea is developed here: every change is a pull request to `main`. These are the rules a pull request follows.
+
+## The rules
+
+- **English.** Code, comments, docs, commit messages and pull requests are in English.
+- **No private name or address.** Commits are made with a GitHub no-reply address (`<id>+<login>@users.noreply.github.com`), as author and as committer.
+- **No ROM and nothing extracted from one**: no ROM, save, state, cache or game data. The player supplies their own ROM. Facts the mod needs about the games are typed by hand.
+- **Never touch the engine.** Public hooks first; patches (permission `engine_internals`) only where no hook exists.
+- **No file over 1 MiB**, and no screenshots or mock-ups in the repository.
+- **Short functions**: up to about 40 lines, one job each.
+- **One squashed commit per pull request.**
+- **A feature starts with a plan** in `docs/dev/`. Bug fixes and very small changes skip this.
+- **What the player sees is written down.** A change the player can notice adds its line to `CHANGELOG.md` and updates the README in the same pull request.
+
+## Layout
+
+- `adv_across_the_sea/`: the mod (`manifest.json`, `main.lua`, `src/`, `tests/`). Its tests are `adv_across_the_sea/tests/*_test.lua`; they run on LuaJIT from the repository's root, with gen1recomp's modules taken from `.upstream/`.
+- `tools/`: the engine pin (`upstream.sh`), the game driver (`driver.sh`), the Release's zip (`release.sh`), the public and identity checks. `upstream.sh` is shared as it is with gpicart/adv-day and the other Advance mods: a change to one goes to all.
+- `docs/dev/`: plans, how to release ([releasing.md](docs/dev/releasing.md)), the mod index entry.
+
+## Before a pull request
+
+    scripts/preflight.sh --title "<title>" --body-file <body.md>   # before opening it
+    scripts/preflight.sh --pr <number>                             # before asking for the merge
+
+It merges `origin/main` into the branch, then runs `luacheck .`, every suite (`scripts/test.sh`), `tools/public_check.sh` and `tools/identity_check.sh`.
+
+## Drivers
+
+A driver plays the real game headless with the mod installed. It needs the player's own ROMs, Emerald's and FireRed's (or LeafGreen's):
+
+    tools/upstream.sh
+    export EMERALD_ROM=<path> FIRERED_ROM=<path>
+    tools/driver.sh adv_across_the_sea/tests/drivers/walk.lua   # doors, water, edges, both regions
+    tools/maps.sh                                               # every map of Kanto against FireRed
+
+With LeafGreen: `REGION_GAMES=leafgreen LEAFGREEN_ROM=<path>` for the first, `GAME=leafgreen` for the second.
+
+Each game is imported once into the LOVE identity `adv-mods-drivers` and reused after that. LOVE 11.5, xvfb and, for `maps.sh`, Python's Pillow are needed (`apt-get install love luajit xvfb python3-pil`). What they write are pictures and data of the games: never commit it.

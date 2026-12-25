@@ -1,0 +1,171 @@
+# Advance: A Tale Across the Sea: plan
+
+Kanto and Hoenn in one game on gen1recomp. You choose where to start, take a
+boat to the other region, and finish both Leagues with one team, one bag and
+one trainer card. Johto comes later as one big update, the same way. Written
+from scratch: no code from Two Shores or Hoennto.
+
+Status: approved by gpicart on 2026-12-25. PR 1 is in; what it left for the
+others is under each one below.
+
+| Name | Where |
+| --- | --- |
+| Advance: A Tale Across the Sea | title screen, README |
+| A Tale Across the Sea | launcher, headings in the repository |
+| `adv_across_the_sea`, `gpicart/adv-across-the-sea` | mod id (fixed once saves exist), repository |
+
+## What the player gets (version 1)
+
+- **One game, one save.** It runs on Emerald with Kanto inside. The player
+  needs their own Emerald and FireRed (or LeafGreen) ROMs. It gets its own
+  cartridge in the launcher; the normal Emerald and FireRed are not touched.
+- **NEW GAME asks the region.** That region's own opening plays as always.
+- **Starter from three generations**: pick a trio (Kanto, Johto or Hoenn),
+  then one of its three. Each region's own rival uses his region's starter,
+  the one that beats yours by type.
+- **Character**: Red, Leaf, Brendan or May, in either region.
+- **The boat**: a captain at Vermilion and Slateport, from the third badge.
+  The first trip lands near the other region's start (Pallet, or Route 104
+  beside Petalburg). The opening is skipped: a short scene of ours with the
+  professor gives what the opening would have given.
+- **One of everything**: team, PC, bag, money, Pokedex, options, and one
+  trainer card with the 16 badges.
+- **By region**: badges, story, rivals and the badges that HMs ask for.
+- **Maps**: the town map and Fly show the region you are in. After one League,
+  Fly also crosses.
+- **A new rival**, our own character, who travels too: takes the starter of
+  your trio that loses to yours. Three or four battles in each region, one on
+  the boat, and a last one after both Leagues, with a prize.
+
+Emerald's menus, battle screen and text box are used everywhere, so the game
+feels like one.
+
+## What was tested before writing this
+
+Throwaway probe on v0.4.20, in the cloud. All 2,484 events of Kanto and the
+Sevii Islands (people, signs, scenes, entering a map) were run from the same
+state in FireRed and inside Emerald, early in the story and after the League,
+and compared. Battles counted as won.
+
+- First run: about 300 events went differently, from a handful of causes.
+- After fixing those causes in the probe, the 300 were run again: 290 the
+  same and 10 different. The 10: five ask for the National Dex (the two test
+  states differed), the Union Room board, one sticker that reads a FireRed
+  counter, and three with no visible effect.
+- Left out: the link attendants upstairs in Pokemon Centers, which also
+  differ. The full list was not run again after the fixes; PR 2 does that.
+
+| Found | Seen as | Fixed in the probe |
+| --- | --- | --- |
+| Shared little scripts have other numbers in each game | "Put in pocket" step missing after a gift | yes |
+| Bag pockets are numbered differently | "Put the COIN CASE in the BERRY POUCH" | yes |
+| Standard words have other numbers | Guards ask for the "KEY ITEMS" badge | yes |
+| In-game trades read Emerald's list | Wrong or blank Pokemon in trades | yes |
+| Ferries and Bill's trip use FireRed map numbers | The trip did not happen | yes |
+| Trainer Tower's data is only in FireRed | No battles, no prize | yes |
+| Safari Zone follows Hoenn's rules | 500 steps, Hoenn's texts, and it threw you out on Route 12 | no, PR 5 |
+| Vs. Seeker looks trainers up by FireRed number | Nobody wants a rematch | no, PR 5 |
+| Kanto's town map | Error when opened in Kanto | no, PR 7 |
+| Hidden coins at the Game Corner | "Found one ????????" | no, PR 5 |
+| Rival's name | Blue is called BRENDAN | no, PR 4 |
+| Credits after Kanto's League | They do not play; you are left outside, able to go on | no, PR 5 |
+
+Seen working: Lorelei's battle (to its end, lost), the Hall of Fame, a Safari
+battle, the slot machine (Emerald's own machine appears), Brock and his badge,
+Oak's lab, trainers, wild Pokemon, Fly, save and continue.
+
+Not tested: walking the whole story from start to end, link features, Windows
+and Android. Memory was about 75 MB higher after visiting seven maps.
+
+## Rules the code must keep
+
+- Functions of up to about 40 lines, one task each. Files by subject.
+- Engine v0.4.20 or later, no upper bound. Never edit the engine.
+- Nothing from a ROM in the repository: Kanto is read from the player's own
+  FireRed import. If an import is missing, the game says which.
+- A region is a row in a table (map names, number offsets, badges, captain,
+  landing, professor, trio), so Johto is a new row and its own maps.
+- Every number from another game is moved in one place (flags, variables,
+  trainers, maps, scripts), so two regions can never write over each other.
+- A save made with the mod does not open without it; the game says why.
+- FR/LG block evolutions past #151 before the National Dex; here they are
+  always allowed.
+
+## Pull requests
+
+Every PR is tested in the real game before its merge card. The event
+comparison becomes a repository tool and runs on each PR that touches Kanto.
+
+| PR | What | Checked by |
+| --- | --- | --- |
+| 1 | Repository, tools, CI, region table; reading the second import; Kanto's maps, tiles, people | every map opens and looks as in FireRed |
+| 2 | Kanto's scripts, texts, flags, trainers, wild Pokemon, music | event comparison, early and late |
+| 3 | One save: save, close, continue, whiteout and heal point in both regions; cartridge | cuts and reloads in both regions, memory over a long run |
+| 4 | NEW GAME region choice, both openings, rival names | first badge reached in both |
+| 5 | Kanto's special places: Safari, Game Corner, Vs. Seeker, trades, Trainer Tower, Sevii, Hall of Fame and credits | each one played |
+| 6 | Trainer card with 16 badges; HMs by region; Pokedex; items only one game has | pictures, both bags full |
+| 7 | Town map and Fly by region, Fly across | every Fly point |
+| 8 | The captain, the boat, arriving with the opening skipped | story goes on to the next badge from every harbour |
+| 9 | Three trios and the region rivals' teams | the nine starters |
+| 10 | Four characters: walk, run, bike, surf, fish, battle back, card | pictures of each one in each region |
+| 11 | Shared rival: art, name, first battles (after gpicart picks a design) | winning and losing |
+| 12 | Shared rival: rest of his story, final battle, prize | whole chain with both Leagues |
+| 13 | Our other mods (below), one PR in each of their repositories | every adv_* mod on, in both regions |
+| 14 | Closing: docs, a long run through both regions | full checklist |
+
+Found while writing PR 1:
+
+- PR 2: a few places have a second layout that a script puts in
+  (`native/layouts/alt` of the import); FireRed's spinning floor tiles are not
+  in Emerald's list of tiles that push the player.
+- PR 7: FireRed shows a drawing of some places on entering them (Viridian
+  Forest, Safari Zone, Power Plant...). Emerald has none, so Kanto shows none.
+- Shade and fog are drawn by Emerald's own weather, a little brighter than
+  FireRed's: kept, like its menus and battles.
+- Kanto's tiles and people are read on the main thread: the engine's worker
+  takes the running game's import only. Whether it is felt on a slow phone
+  is not measured.
+
+PRs 1 to 4 go in order. After 4, PRs 5, 6, 7, 9 and 10 can be written at the
+same time; 8 after 7; 11 and 12 after 8 and 9.
+
+Estimate: 15 to 20 hours of Claude's work. This is a guess, not a measure.
+
+## Our other mods
+
+They pick things by game today, and here the game is always Emerald. Each one
+must ask adv_across_the_sea which region you are in, and behave as today without it.
+Read from each repository's main, not run yet.
+
+| Mod | What it needs |
+| --- | --- |
+| adv_wild | Its tables by region, not by game; leave out Pokemon and legendaries of the region you can travel to |
+| adv_dexnav, adv_pokedex | WHERE and the areas of both regions |
+| adv_difficulty | Kanto's leaders by their new numbers; progress counted over both regions |
+| adv_exp | LEVEL CAP: a level 60 team that lands with no badges would be capped at 15; start from the team's level |
+| adv_scaling | The shared rival counts as a boss |
+| adv_moves and its parts | Kanto's TMs and tutors |
+| adv_day | Night lights on Kanto's tiles |
+| adv_debug | A page: travel, badges of each region |
+| adv_shiny, adv_evos | Nothing expected |
+
+adv_moves is still being split; nothing here waits for it until PR 13.
+
+## Levels
+
+The second region starts with a team that is far ahead. adv_scaling already
+solves that, so it is a dependency. Its options are off by default: on the
+first arrival the mod sets LEVEL SCALING to ALL and WILD SCALING to ON, says
+so, and the player can change them in OPTIONS.
+
+## Later: Johto
+
+A third row in the region table: our own maps, drawings and dialogue (the New
+Bark prototype already walks), in the same save, bag and card. No Crystal ROM
+needed. Crystal's text could be an optional extra.
+
+## Left open
+
+- The shared rival's design: two or three drawings before PR 11.
+- Starting from the FireRed look instead of Emerald's menus: not planned.
+- Publishing: never without gpicart's OK, and after adv_scaling is out.

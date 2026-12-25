@@ -1,0 +1,47 @@
+-- Doors by region, and the clock of the tiles that move.
+local Kit = dofile("adv_across_the_sea/tests/kit.lua")
+local t = Kit.new()
+local kanto = Kit.kanto()
+local RegionDoors, RegionTiles = Kit.module("RegionDoors"), Kit.module("RegionTiles")
+local RegionCache = Kit.module("RegionCache")
+local function owns(id) return RegionCache.ownsMap(kanto, id) end
+
+local list = RegionDoors.adapt(kanto, {
+  doors = { General = { file = "general.rgba", frames = 3 } },
+  by_mid = { [61] = { mid = 61, tile = "General" } },
+})
+t.equal(list.doors["kanto.General"].file, "kanto.general.rgba", "the picture's file has the tag")
+t.equal(list.by_mid[61].tile, "kanto.General", "and so does the door's name")
+
+local current
+local engine = { _manifest = "emerald's", _manifestLoaded = true }
+function engine.getDoorEntryAt() return engine._manifest end
+function engine.draw() engine.drawn = engine._manifest end
+RegionDoors.install(engine, list, owns, function() return current end)
+current = "FR_PALLET_TOWN"
+t.equal(engine.getDoorEntryAt(current, 1, 1), list, "Kanto's list on a Kanto map")
+t.equal(engine._manifest, "emerald's", "Emerald's is back after it")
+current = "EM_ROUTE101"
+t.equal(engine.getDoorEntryAt(current, 1, 1), "emerald's", "Emerald's list on Emerald's")
+engine._activeAnim = { mapId = "FR_PALLET_TOWN" }
+engine.draw()
+t.equal(engine.drawn, list, "the door is drawn from the list it came from")
+
+local entered, clock = {}, nil
+local animation = { _rse = "emerald's clock" }
+function animation.enterMap(pair) entered[#entered + 1] = pair end
+function animation.step() clock = animation._rse end
+local map = { current = "FR_A", _def = { pair = "kanto.x__y" } }
+RegionTiles.install(animation, map, owns)
+animation.step()
+animation.step()
+t.equal(clock, nil, "Kanto's tiles go by FireRed's clock")
+t.equal(animation._rse, "emerald's clock", "Emerald's is kept")
+t.equal(table.concat(entered, " "), "kanto.x__y", "a map is entered once")
+map.current = "EM_A"
+animation.step()
+t.equal(clock, "emerald's clock", "Emerald's tiles go by their own")
+map.current = "FR_A"
+animation.step()
+t.equal(#entered, 2, "coming back enters it again")
+t.finish()
