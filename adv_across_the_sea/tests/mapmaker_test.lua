@@ -47,11 +47,12 @@ t.check(cache:assetWorkerSpec("x", "sprite", 40000) == nil and cache:assetWorker
 local kept = {}
 local save = { get = function(_, key) return kept[key] end, set = function(_, key, value) kept[key] = value end }
 local starters = Starters.new({ Kit.kanto() }, save)
-local pack = { trainers = {} }
+local pack, session = { trainers = {} }, nil
 local engine = {
   Space = {}, Flags = Flags, GameVersion = { get = function() return "emerald" end },
   Constants = { of = function() return emerald end },
   Trainers = { pack = function() return pack end, foeFromId = function(id) return pack.trainers[id] end },
+  Runtime = { getSession = function() return session end },
   TextIR = { fromAscii = function(text) return text end },
 }
 local VARS = { kanto = 0x24031, hoenn = 0x4023 }
@@ -104,6 +105,37 @@ local function leaderOf(number)
 end
 t.check(leaderOf(0) == 116 and leaderOf(1) == 228 and leaderOf(2) == 246, "HORSEA, HOUNDOUR and LARVITAR")
 store.vars[VARS.hoenn] = 0
+-- Later on he brings more, as strong as the place or as the player's best.
+local NAMES = {}
+for name, id in pairs(emerald.species.byName) do
+  if name:find("^SPECIES_") then NAMES[id] = name end
+end
+local function late(index, number, best)
+  local meeting = Story.battles[index]
+  store.vars[VARS[meeting.region]], session = number, { party = { { level = 5 }, { level = best } } }
+  return team:party(meeting), meeting
+end
+local function checkLate(index, number, best, size)
+  local party, meeting = late(index, number, best)
+  local level = math.max(meeting.level, best - 2)
+  t.equal(#party, size, meeting.id .. " has them all")
+  for i, mon in ipairs(party) do
+    t.equal(mon.level, i == size and level + 2 or level, meeting.id .. ": levels")
+    t.check(mon.moves == nil and i == size or #mon.moves == 4, "four moves")
+  end
+  return party
+end
+for number = 0, 2 do
+  for index, size in pairs({ [5] = 5, [6] = 5, [7] = 6, [8] = 6, [9] = 6, [10] = 6 }) do
+    checkLate(index, number, 20, size)
+    checkLate(index, number, 90, size)
+  end
+end
+t.equal(late(9, 0, 100)[6].level, 100, "never past level 100")
+t.equal(NAMES[late(5, 0, 20)[1].species], "SPECIES_SEADRA", "half grown halfway")
+t.equal(NAMES[late(5, 0, 60)[1].species], "SPECIES_KINGDRA", "but not when the player comes later")
+t.equal(NAMES[late(9, 2, 60)[1].species], "SPECIES_TYRANITAR", "and grown at the end")
+session, store.vars[VARS.hoenn] = nil, 0
 local fought, lost
 local adapters = { startTrainerBattle = function(foe, done, opts) fought = { foe = foe, opts = opts } done("lose") end }
 team:fight(4, { defeat = "D", victory = "V" }, adapters, function(result) lost = result end)
@@ -135,12 +167,16 @@ local function fits(texts)
   end
 end
 local specials = { fight = 1, heal = 2, map = 3 }
-for _, meeting in ipairs(Story.meetings) do
+local walked = {}
+for _, list in ipairs({ Story.meetings, Story.road }) do
+  for _, meeting in ipairs(list) do walked[#walked + 1] = meeting end
+end
+for _, meeting in ipairs(walked) do
   local scripts, texts = People.meetingScripts("k:", meeting, OWN, specials), People.meetingTexts("k:", meeting, Story)
   jumps(scripts, texts, meeting.id)
   fits(texts)
   for _, trigger in ipairs(People.triggers("k:", meeting, OWN)) do
-    t.check(scripts[trigger.scriptKey] and trigger.value == meeting.stage, "a scene for each cell")
+    t.check(scripts[trigger.scriptKey] and trigger.value == (meeting.stage or 1), "a scene for each cell")
   end
 end
 for _, landing in ipairs(Story.landings) do
@@ -149,9 +185,30 @@ for _, landing in ipairs(Story.landings) do
   fits(texts)
 end
 
+-- The end of it: every script leads somewhere too.
+local Ending = Kit.module("MapmakerEnding")
+local finale = Story.finale
+local last = { now = 1, sail = 2, fight = 3, sheet = 4, prize = 5, heal = 6, back = 7, give = "k:give" }
+local function complete(scripts, words)
+  local texts = Ending.texts("k:", words, Story.REST)
+  for name, rows in pairs(Ending.giving("k:", finale.own, {})) do scripts[name] = rows end
+  for name, text in pairs(Kit.module("StarterGift").texts("k:")) do texts[name] = texts[name] or text end
+  fits(texts)
+  for name, rows in pairs(scripts) do
+    local op = rows[#rows].op
+    t.check(op == "end" or op == "goto" or op == "return", name .. " ends")
+    for _, row in ipairs(rows) do
+      if row.target then t.check(scripts[row.target], name .. " goes to " .. row.target) end
+      if row.op == "loadword" then t.check(texts[row.value], "it says " .. row.value) end
+    end
+  end
+end
+complete(Ending.pierScripts("k:", finale.own, last), finale.pierTexts)
+complete(Ending.deckScripts("k:", finale.own, last, finale.person, finale.deck), finale.deckTexts)
+
 -- He walks to the player's side.
 local STEP = { up = { 0, -1 }, down = { 0, 1 }, left = { -1, 0 }, right = { 1, 0 } }
-for _, meeting in ipairs(Story.meetings) do
+for _, meeting in ipairs(walked) do
   for _, spot in ipairs(meeting.spots) do
     local x, y = meeting.at.x, meeting.at.y
     for _, side in ipairs(spot.walk) do x, y = x + STEP[side][1], y + STEP[side][2] end
@@ -176,5 +233,51 @@ t.check(store.flags[OWN.hidden[0]] and store.flags[OWN.hidden[1]], "and waits no
 store.vars[OWN.stage] = 5
 scenes:cross(store)
 t.check(store.vars[OWN.landing] == 1 and store.vars[OWN.stage] == 5, "or a friend, and the story does not go back")
+
+-- When he waits: by the region's BADGES until its LEAGUE is won, and at the
+-- end when both are.
+local badges, won = { kanto = 0, hoenn = 0 }, {}
+local shores = { { region = "kanto" }, { name = "HOENN" } }
+local function regionOf(shore) return shore.region or "hoenn" end
+local later = Kit.module("MapmakerVoyage").new(scenes, {
+  shores = shores, badges = function(_, shore) return badges[regionOf(shore)] end,
+  hasWon = function(_, shore) return won[regionOf(shore)] == true end,
+})
+local function waiting()
+  later:refresh(store)
+  local out = {}
+  for _, meeting in ipairs(Story.road) do
+    if store.vars[meeting.own.var] == 1 then
+      out[#out + 1] = meeting.id
+      t.check(store.flags[meeting.own.hidden] == false, "and he is there")
+    end
+  end
+  return table.concat(out, " ") .. (store.flags[finale.own.hidden] and "" or " piers")
+end
+t.equal(waiting(), "", "nowhere without BADGES")
+badges.kanto = 4
+t.equal(waiting(), "route12", "halfway through KANTO")
+store.vars[Story.road[1].own.var] = 2
+badges.kanto, badges.hoenn = 8, 5
+t.equal(waiting(), "route119 route23", "once each, in any order")
+won.kanto = true
+t.equal(waiting(), "route119", "not after the LEAGUE")
+won.hoenn = true
+t.equal(waiting(), " piers", "and by the boat after both")
+
+-- The map that he finishes: every place has a colour, and the course is at sea
+-- in the middle.
+local Chart, painted = Kit.module("SeaChart"), {}
+local function sea() return 156, 214, 255 end
+Chart.paint(Kit.module("Pixels").new(Chart.WIDTH, Chart.HEIGHT, function(x, y, rgb)
+  painted[y * Chart.WIDTH + x] = rgb
+end), { kanto = sea, hoenn = sea })
+local count = 0
+for _ in pairs(painted) do count = count + 1 end
+t.equal(count, Chart.WIDTH * Chart.HEIGHT, "the whole sheet")
+t.equal(Chart.kindOf(156, 214, 255), -1, "sea")
+t.check(Chart.kindOf(25, 132, 8) == 1 and Chart.kindOf(173, 247, 58) == 4, "low land and high land")
+local x, y = Chart.along(Chart.MIDWAY)
+t.check(math.abs(x - 150) <= 1 and math.abs(y - 126) <= 1, "both ends meet in the middle of the sea")
 
 t.finish()

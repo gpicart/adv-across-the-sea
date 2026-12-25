@@ -49,18 +49,22 @@ function MapmakerScenes:text(words)
   return self.engine.TextIR.fromAscii((words:gsub("{NAME}", self.story.NAME)))
 end
 
--- The special of a meeting's battle: RESULT is 1 when the player lost.
+-- A meeting's battle, from a script: RESULT is 1 when the player lost.
+function MapmakerScenes:fight(index, meeting, ctx, adapters)
+  local engine, over = self.engine, false
+  engine.Natives.awaitState(ctx, function() return over end)
+  local words = { defeat = self:text(meeting.texts.defeat), victory = self:text(meeting.texts.victory) }
+  self.team:fight(index, words, adapters, function(lost)
+    engine.Flags.setVar(engine.Space.store, ctx, RESULT, lost and 1 or 0)
+    over = true
+  end)
+  return false
+end
+
 function MapmakerScenes:addFight(index, meeting)
-  local engine, special = self.engine, FIRST_FIGHT + index - 1
-  engine.Natives.ALLOW["special:" .. special] = function(ctx, adapters)
-    local over = false
-    engine.Natives.awaitState(ctx, function() return over end)
-    local words = { defeat = self:text(meeting.texts.defeat), victory = self:text(meeting.texts.victory) }
-    self.team:fight(index, words, adapters, function(lost)
-      engine.Flags.setVar(engine.Space.store, ctx, RESULT, lost and 1 or 0)
-      over = true
-    end)
-    return false
+  local special = FIRST_FIGHT + index - 1
+  self.engine.Natives.ALLOW["special:" .. special] = function(ctx, adapters)
+    return self:fight(index, meeting, ctx, adapters)
   end
   return special
 end
@@ -70,9 +74,9 @@ function MapmakerScenes:add(scripts, texts)
   for key, words in pairs(texts) do self.bundle.text[key] = self:text(words) end
 end
 
-function MapmakerScenes:addPerson(id, place, flag)
+function MapmakerScenes:addPerson(id, place, flag, key)
   local objects = self.bundle.events[place.map].objects
-  objects[#objects + 1] = MapmakerPeople.person(id, place.at, self.sprite, flag)
+  objects[#objects + 1] = MapmakerPeople.person(id, place.at, self.sprite, flag, key)
 end
 
 function MapmakerScenes:addMeeting(index, meeting, heal)
@@ -80,7 +84,7 @@ function MapmakerScenes:addMeeting(index, meeting, heal)
   local specials = { fight = self:addFight(index, meeting), heal = heal }
   self:add(MapmakerPeople.meetingScripts(key, meeting, own, specials),
     MapmakerPeople.meetingTexts(key, meeting, self.story))
-  self:addPerson(own.person, meeting, own.hidden[meeting.stage])
+  self:addPerson(own.person, meeting, MapmakerPeople.hiddenBy(meeting, own))
   events.coordEvents = events.coordEvents or {}
   for _, trigger in ipairs(MapmakerPeople.triggers(key, meeting, own)) do
     events.coordEvents[#events.coordEvents + 1] = trigger

@@ -1,0 +1,136 @@
+-- The mapmaker's finished map on the whole screen (src/SeaChart.lua).  The
+-- first time, the course between the regions is drawn from both ends until it
+-- meets in the middle of the sea.
+local folder = (...):gsub("[^.]+$", "")
+local SeaChart = require(folder .. "SeaChart")
+local Pixels = require(folder .. "Pixels")
+
+local MapSheet = {}
+MapSheet.__index = MapSheet
+
+local LAYER = "across_the_sea_sheet"
+local TITLE = "KANTO & HOENN"
+local FADE = 16
+-- In frames: before the pen moves, how long it takes, and until the names.
+local PAUSE, DRAWING, SIGNING = 40, 150, 40
+local DASHES = 46 -- of the course, one drawn and one not
+local INK, SOFT = SeaChart.COLORS.ink, SeaChart.COLORS.paper
+
+local function toImage(paint)
+  local data = love.image.newImageData(SeaChart.WIDTH, SeaChart.HEIGHT)
+  paint(Pixels.new(SeaChart.WIDTH, SeaChart.HEIGHT, function(x, y, rgb)
+    data:setPixel(x, y, rgb[1] / 255, rgb[2] / 255, rgb[3] / 255, 1)
+  end))
+  local image = love.graphics.newImage(data)
+  image:setFilter("nearest", "nearest")
+  return image
+end
+
+-- `maps[region]` gives the ImageData of its game's own map.
+function MapSheet.picture(maps)
+  local at = {}
+  for id, data in pairs(maps) do
+    at[id] = function(x, y)
+      local r, g, b = data:getPixel(x, y)
+      return r * 255, g * 255, b * 255
+    end
+  end
+  return toImage(function(pixels) SeaChart.paint(pixels, at) end)
+end
+
+-- `opts`: `picture`, `names` the two who made it, and `isDone` when the
+-- course is drawn already.
+function MapSheet.new(engine, opts)
+  local pal = engine.PalFade.new()
+  pal:beginFade(engine.PalFade.ALL, 0, FADE, 0, engine.PalFade.BLACK)
+  return setmetatable({ engine = engine, pal = pal, step = engine.Kit.stepper(), picture = opts.picture,
+    names = opts.names, ticks = opts.isDone and PAUSE + DRAWING + SIGNING or 0 }, MapSheet)
+end
+
+-- How much of the course is drawn, and whether the names are there.
+function MapSheet:drawn() return math.max(0, math.min(1, (self.ticks - PAUSE) / DRAWING)) end
+function MapSheet:isSigned() return self.ticks >= PAUSE + DRAWING + SIGNING end
+
+-- One frame; true once it is closed.
+function MapSheet:frame(input)
+  self.pal:updateFade()
+  if self.pal:fadeActive() then return false end
+  if self.isLeaving then return true end
+  if not self:isSigned() then
+    self.ticks = self.ticks + 1
+    if self.ticks == PAUSE + DRAWING then self.engine.Kit.playSe("SE_SUCCESS") end
+  elseif input.new.a or input.new.b then
+    self.engine.Kit.playSe("SE_SELECT")
+    self.pal:beginFade(self.engine.PalFade.ALL, 0, 0, FADE, self.engine.PalFade.BLACK)
+    self.isLeaving = true
+  end
+  return false
+end
+
+local function box(rgb, x, y, w, h)
+  love.graphics.setColor(rgb[1] / 255, rgb[2] / 255, rgb[3] / 255, 1)
+  love.graphics.rectangle("fill", x, y, w, h)
+end
+
+function MapSheet:write(text, place)
+  local font = self.engine.Font
+  love.graphics.setColor(1, 1, 1, 1)
+  font.draw(text, math.floor(place.x + (place.width - font.measure(text)) / 2), place.y, { colors = {
+    fg = { INK[1] / 255, INK[2] / 255, INK[3] / 255, 1 }, shadow = { SOFT[1] / 255, SOFT[2] / 255, SOFT[3] / 255, 1 },
+    bg = { 0, 0, 0, 0 } } })
+end
+
+function MapSheet:drawCourse()
+  local reach = self:drawn() * SeaChart.MIDWAY
+  for dash = 0, DASHES do
+    local share = dash / DASHES
+    local isNear = share <= reach or 1 - share <= self:drawn() * (1 - SeaChart.MIDWAY)
+    local x, y = SeaChart.along(share)
+    if isNear and dash % 2 == 0 then box(SeaChart.COLORS.line, x, y, 2, 2) end
+  end
+end
+
+-- The spot, once both ends have met there, and the ship on her way to it.
+function MapSheet:drawMiddle()
+  local x, y = SeaChart.along(SeaChart.MIDWAY)
+  local since = self.ticks - PAUSE - DRAWING
+  if since < 0 then return end
+  if since < 12 then
+    local size = 3 + since
+    love.graphics.setColor(1, 1, 1, 1 - since / 12)
+    love.graphics.circle("line", x + 1, y + 1, size)
+  end
+  for _, mark in ipairs({ { SeaChart.COLORS.ink, 1 }, { SeaChart.COLORS.line, 0 } }) do
+    for step = -3, 3 do
+      box(mark[1], x + step, y + step + mark[2], 2, 2)
+      box(mark[1], x + step, y - step + mark[2], 2, 2)
+    end
+  end
+end
+
+function MapSheet:draw()
+  love.graphics.setColor(1, 1, 1, 1)
+  love.graphics.draw(self.picture, 0, 0)
+  self:drawCourse()
+  self:drawMiddle()
+  self:write(TITLE, SeaChart.TITLE)
+  if self:isSigned() then self:write(self.names, SeaChart.SIGNED) end
+  self.engine.Kit.drawFade(self.pal, 0, SeaChart.WIDTH, SeaChart.HEIGHT)
+  love.graphics.setColor(1, 1, 1, 1)
+end
+
+-- On top of the map until it is closed.
+function MapSheet.open(engine, opts, done)
+  local screen, host = MapSheet.new(engine, opts), {}
+  function host.handleInput(input) screen.step:collect(input) end
+  function host.update(dt)
+    if not screen.step:run(dt, function(keys) return screen:frame(keys) or nil end) then return end
+    engine.Stack.pop(LAYER)
+    done()
+  end
+  function host.draw() screen:draw() end
+  engine.Stack.push(LAYER, host, { hideBelow = true, fullscreen = true })
+  return screen
+end
+
+return MapSheet

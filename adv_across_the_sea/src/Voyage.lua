@@ -9,6 +9,7 @@ Voyage.__index = Voyage
 local BADGES = 8
 Voyage.BADGES_TO_SAIL = 3
 local GIRL = 1
+local WON = "FLAG_SYS_GAME_CLEAR"
 -- Two places of FireRed's ferry, by the way it goes between them.
 local FERRY = { east = { 8, 0 }, west = { 0, 8 } }
 
@@ -106,20 +107,35 @@ function Voyage:begin(shore)
   self.engine.HealLocations.applyToSession(session, ids.heal(shore.rest))
 end
 
+-- To a cell of a map, `at` { x, y, facing }, when the boat arrives.
+function Voyage:disembark(map, at)
+  local engine = self.engine
+  engine.Warp.scripted(engine.Runtime._mod, engine.Runtime._game, "seagallop", map, at.x, at.y, at.facing,
+    function() engine.Player.facing = at.facing end)
+end
+
 function Voyage:land(shore)
   local place = self:destination(shore)
   if not self:hasBegun(shore) then self:begin(shore) end
-  local lands, engine = place.lands, self.engine
-  engine.Warp.scripted(engine.Runtime._mod, engine.Runtime._game, "seagallop", place.map, lands.x, lands.y,
-    lands.facing, function() engine.Player.facing = lands.facing end)
+  self:disembark(place.map, place.lands)
 end
 
--- The crossing, on a dark screen.  The next map ends the script that calls it.
+-- The crossing towards a region, on a dark screen: `arrive` is what comes
+-- next.  The next map ends the script that calls it.
+function Voyage:cross(ctx, towards, arrive)
+  local from, to = unpack(FERRY[towards.sails])
+  self.engine.Natives.awaitState(ctx, function() return false end)
+  self.engine.Seagallop.start(from, to, arrive)
+end
+
 function Voyage:sail(ctx, left)
   local shore = self:across(left)
-  local from, to = unpack(FERRY[shore.sails])
-  self.engine.Natives.awaitState(ctx, function() return false end)
-  self.engine.Seagallop.start(from, to, function() self:land(shore) end)
+  self:cross(ctx, shore, function() self:land(shore) end)
+end
+
+-- Whether the player is the CHAMPION of a region.
+function Voyage:hasWon(shore)
+  return self:store().flags[self.ids[shore].flag(WON)] == true
 end
 
 return Voyage
