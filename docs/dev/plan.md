@@ -5,8 +5,8 @@ boat to the other region, and finish both Leagues with one team, one bag and
 one trainer card. Johto comes later as one big update, the same way. Written
 from scratch: no code from Two Shores or Hoennto.
 
-Status: approved by gpicart on 2026-12-25. PRs 1 to 10 are in; what they
-left for the others is below the list.
+Status: approved by gpicart on 2026-12-25. All its PRs are in: version 1 is
+done. Next is Johto, in [its own plan](johto-plan.md).
 
 | Name | Where |
 | --- | --- |

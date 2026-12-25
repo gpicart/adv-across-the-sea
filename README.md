@@ -2,61 +2,53 @@
 
 A mod for gen1recomp. Based on the Pokemon Gen 1 Recompilation Project by BOIS CLUB GAMES, LLC (https://github.com/bryanthaboi/gen1recomp).
 
-Kanto and Hoenn in one adventure: choose where to start, take a boat to the other region, and finish both Leagues with one team, one bag and one trainer card.
+**Kanto and Hoenn in one adventure.** Choose where to start, take a boat to the other region, and win both Leagues with one team, one bag and one trainer card.
 
-**Not released yet.** Both stories can be played in one game, from NEW GAME to both Leagues.
+[See it in pictures](https://github.com/gpicart/adv-across-the-sea/releases/latest/download/across-the-sea-pictures.png)
 
 ## What you get
 
-- **Two regions, one adventure.** NEW GAME asks where it begins, Kanto or Hoenn, and that region's own opening plays. Kanto is inside Emerald, with its people, story, trainers, wild POKéMON, music and special places, the Sevii Islands too. There is one save, one team, one bag, one Pokedex and one trainer card: a passport with sixteen badges.
-- **Who you are.** Red, Leaf, Brendan or May, in either region.
+- **Two whole regions, one save.** Kanto is inside Emerald, the Sevii Islands too: its people, story, gyms, wild POKéMON, music and special places. Start in either one, with that region's own opening.
+- **Be who you want.** Red, Leaf, Brendan or May, in both regions.
 - **A first POKéMON from three generations**, Kanto's, Johto's or Hoenn's, and another one when you reach the second region.
-- **A boat.** With three badges its captain, in Vermilion City or Slateport City, takes you to the other region. The professor there welcomes you, and its story goes on from right after its opening. You can go back at any time.
-- **The other region keeps up.** Its trainers and wild POKéMON are stronger the more badges you bring from across the sea, so either order works. OPTIONS has it on the page REGIONS: LEVELS, BY BADGES or ORIGINAL.
-- **A rival who travels too.** ATLAS is a young mapmaker who draws Kanto and Hoenn on one sheet. You meet him in both regions, and the last battle is in the middle of the sea, for the CHAMPION of both.
-- **The SEA MAP.** His finished map is yours after that battle. It is a KEY ITEM that shows where each legendary POKéMON you have not caught is, in both regions.
+- **A boat between them.** With three badges its captain takes you across, and you can go back whenever you like.
+- **A second region that keeps up.** The more badges you bring, the stronger its trainers and wild POKéMON, so either order works.
+- **ATLAS, a rival who travels too.** A young mapmaker who draws Kanto and Hoenn on one sheet. You meet him in both, and the last battle is in the middle of the sea.
+- **The SEA MAP.** His finished map is yours after that battle: it shows where each legendary you are missing is.
+- **A passport for a trainer card**, with sixteen badges as stamps, both Leagues and a postcard of the ship.
 
-Johto comes later ([its plan](docs/dev/johto-plan.md)). The plan of the rest is [docs/dev/plan.md](docs/dev/plan.md), and how to work on it, [CONTRIBUTING.md](CONTRIBUTING.md).
-
-## What it needs
+## What you need
 
 - gen1recomp 0.4.20 or later.
-- Your own Emerald ROM, and your own FireRed or LeafGreen ROM, both imported in the launcher. It runs on Emerald. Without the second one the mod does not start, and says which is missing.
+- **Two ROMs of your own**: Emerald, and FireRed or LeafGreen, both imported in the launcher. It runs on Emerald.
 
-There will be two ways to play it once it is released: the cartridge (`across_the_sea-<version>.g1rcart`), which installs the mod and keeps its saves apart from your Emerald's, or the mod alone, on your Emerald saves.
+## Installing
 
-A save made in Kanto needs the mod. Without it, it opens with you at home in Hoenn: do not save there, turn the mod on again and you are back in Kanto.
+From the [latest Release](https://github.com/gpicart/adv-across-the-sea/releases/latest), one of the two:
 
-It needs no other mod, and it knows what to do when these are installed too.
+- **The cartridge** (recommended): `across_the_sea-<version>.g1rcart`. Import it in the launcher, under Emerald's Custom Carts. It installs the mod and keeps its saves apart from your Emerald's.
+- **The mod alone**: `adv_across_the_sea-<version>.zip`. Drop it on the launcher. It plays on your Emerald saves.
 
-With [Advance Pokedex](https://github.com/gpicart/adv-dex/blob/main/adv_pokedex/README.md) 0.2.0 or later, the Pokedex is that one, with a book for each region. Without it, it is Emerald's, with both regions too.
-
-With [Advance Scaling](https://github.com/gpicart/adv-challenge) 0.2.0 or later, the levels are that mod's business instead of the badges'. Arriving in the second region for the first time turns on its LEVEL SCALING and WILD SCALING, and both can be changed in OPTIONS, on the CHALLENGE page.
+**Do not save without the mod** in a game you left in Kanto: turn the mod on again and you are back there. More in [the guide](https://github.com/gpicart/adv-across-the-sea/blob/main/docs/guide.md).
 
 It does the same as `two_shores` and `kanto_hoenn`: use only one of them.
 
-## For other mods
+## Plays well with
 
-    local sea = mod.find("adv_across_the_sea")
-    if sea then
-      sea.exports.regionOf(mapId)   -- "kanto"; nil on Emerald's own maps
-      sea.exports.character()       -- "red", "leaf", "brendan" or "may"; nil in a save from before the choice
-      sea.exports.trio("kanto")     -- the first POKéMON's generation there, or in "hoenn": "kanto", "johto" or "hoenn"; nil until it is chosen
-      sea.exports.pokedexBooks()    -- the regional Pokedexes to show, the player's region first; (true) for all
-      sea.exports.regions()         -- a row for each region, the player's first
-    end
+It needs no other mod. These work in both regions: [Advance Dex](https://github.com/gpicart/adv-dex), [Advance Moves](https://github.com/gpicart/adv-moves), [Advance Challenge](https://github.com/gpicart/adv-challenge) and [Advance Day](https://github.com/gpicart/adv-day).
 
-A row of `regions()` has `id` ("kanto", "hoenn"), `name`, `game` ("firered", "leafgreen", "emerald"), `family` ("frlg", "rse") and `owns(mapId)`. `flag(name)`, `var(name)`, `trainer(id)`, `trainerClass(name)` and `sprite(id)` turn what the region's own game uses into the number it has here, and `ownTrainer(id)` turns a trainer back (nil for another region's). `badges()`, `hasBadge(n)`, `setBadge(n, on)` and `league()` are about the save being played. Ask for them from `game.ready` on. Nothing here changes when the mod is off: `mod.find` answers nil.
+What changed: [CHANGELOG.md](CHANGELOG.md). How to work on it: [CONTRIBUTING.md](CONTRIBUTING.md).
 
-A mod that puts Pokemon on Kanto's maps can export `mapsOf(species)`, a list of map ids; the Pokedex's AREA asks Advance Wild for it.
+## Credits
+
+- Made by [gpicart](https://github.com/gpicart), with Claude (Anthropic) as co-author.
+- [gen1recomp](https://github.com/bryanthaboi/gen1recomp), by BOIS CLUB GAMES, LLC and its contributors: the engine all of this runs on.
+- [pret](https://github.com/pret)'s disassemblies and decompilations, the reference for how the original games work.
+- Pokemon belongs to Nintendo, Creatures Inc. and GAME FREAK inc. This is an unofficial fan project, not affiliated with them or with BOIS CLUB GAMES.
 
 ## What the license does not cover
 
 The Pokemon games, and the names, text, graphics and music read from them at runtime, belong to their owners and are not part of this mod. This repository holds no ROM and nothing extracted from one; the player supplies their own.
-
-## Credits
-
-Made by [gpicart](https://github.com/gpicart), with Claude (Anthropic) as co-author.
 
 ## License
 
