@@ -58,7 +58,7 @@ return {
       .. "Come here and look.\nThis is the last line…",
     lost = "{NAME}: The sea is calm, and we're in\nno hurry.\\pDo you want to try again?",
     back = "{NAME}: Then let's go back.\nWe can come here any time.",
-    done = "{NAME}: KANTO and HOENN, on one sheet!\nNobody had ever done it.\\p"
+    done = "{NAME}: KANTO and HOENN, one sheet!\nNobody had ever done it.\\p"
       .. "And I didn't do it alone.",
     prize = "And take this one too. My partner\nwas its size when we set out.\\p"
       .. "But look at its colours! In all my\ntravels I've never seen another.",

@@ -68,14 +68,33 @@ local function pocketSpecial(engine)
   end
 end
 
+-- The NATIONAL DEX is one for both regions, but the region's scripts ask for it
+-- to know how far their own story is: whether PROF. OAK gave it, once its
+-- CHAMPION was crowned.  With Hoenn's in hand from before, Kanto's League would
+-- be shut and OAK's errand in the Sevii Islands never begin.
+function RegionSpecials.nationalDex(numbers, engine, enable)
+  local given = numbers:flag(numbers.from.flags.byName.FLAG_SYS_NATIONAL_DEX)
+  local function give(ctx, ...)
+    engine.Flags.setFlag(engine.Space.store, ctx, given, true)
+    return enable(ctx, ...)
+  end
+  local function ask(ctx)
+    local answer = engine.Flags.getFlag(engine.Space.store, ctx, given) and 1 or 0
+    engine.Flags.setVar(engine.Space.store, ctx, VAR_RESULT, answer)
+    return false, answer
+  end
+  return { EnableNationalPokedex = give, IsNationalPokedexEnabled = ask }
+end
+
 -- `names`: the region's specials by number.
 function RegionSpecials.install(region, numbers, names, engine)
   local natives = engine.Natives
   local handlers = RegionSpecials.handlers(natives, numbers.from.game, numbers.to.game)
   local host, bare = set(region.hostSpecials), set(region.bareSpecials)
   local function add(id, handler) natives.ALLOW["special:" .. numbers:special(id)] = handler end
+  local own = RegionSpecials.nationalDex(numbers, engine, natives.BY_NAME.EnableNationalPokedex)
   for id, name in pairs(names) do
-    local handler = host[name] and natives.BY_NAME[name] or handlers[name]
+    local handler = own[name] or host[name] and natives.BY_NAME[name] or handlers[name]
     if handler then add(id, wrapped(region, numbers, engine, handler, bare[name])) end
   end
   add(RegionScripts.POCKET_SPECIAL, pocketSpecial(engine))

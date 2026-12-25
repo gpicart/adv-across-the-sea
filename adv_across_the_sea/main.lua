@@ -87,6 +87,7 @@ local MODULES = {
 -- The engine's modules the steps below use, by the name they are given.
 local ENGINE = {
   CacheFs = "import.CacheFs", GameVersion = "core.GameVersion", Versions = "import.gba.versions",
+  ScriptCollision = "core.game3.scripting.collision",
   MapCatalog = "import.gba.map_catalog", Audio = "core.game3.audio", AudioPolicy = "core.game3.audio_policy_rse",
   BattleBridge = "core.game3.battle_bridge", BattleProfile = "core.game3.battle.profile",
   Constants = "core.game3.constants", Ctx = "core.game3.scripting.ctx", Dataset = "core.game3.dataset",
@@ -199,6 +200,8 @@ local function installStory(m, engine, row)
   m.RegionTiles.wrapNames(numbers.from, numbers.to, here)
   m.RegionFloor.wrapSpinning(engine.ForcedMovement, here)
   m.RegionFloor.wrapSteps(engine.Ctx, here)
+  m.RegionFloor.wrapCells(engine.ScriptCollision, here)
+  m.RegionFloor.wrapObstacles(region, numbers.from.event_objects, engine.FieldMoves, here)
   row.here = here
 end
 
@@ -430,7 +433,6 @@ local function addRegion(m, engine, row, game)
   local pack = import:table("objects/pack.lua")
   addMaps(m, engine, row, game, bundle)
   m.RegionMaps.addBehaviors(region, pack, engine.Interactions)
-  m.RegionMaps.addPrefixes(region, engine.Profile.active().map.prefixes)
   m.RegionBundle.install(region, numbers, import, pack, bundle, engine)
   m.RegionTower.nameClasses(region, numbers, import:table("trainer_tower.lua"), engine.RomText, bundle)
   m.RegionFloor.wrapFurniture(region, engine.Interactions, bundle.scripts, row.here)
@@ -489,6 +491,9 @@ return function(mod)
     }
   end
   for _, row in ipairs(regions) do
+    -- Before "game.ready": the title asks then whether a save's map is one of
+    -- the game's, and without it there would be no CONTINUE.
+    m.RegionMaps.addPrefixes(row.region, engine.Profile.active().map.prefixes)
     installLooks(m, engine, row)
     installStory(m, engine, row)
     installWarps(m, engine, row)

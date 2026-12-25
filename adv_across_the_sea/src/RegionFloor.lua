@@ -1,6 +1,6 @@
 -- What the ground does on a region's maps and Emerald does otherwise: the
--- arrows that spin the player, the thin ice, and furniture that says
--- something.
+-- arrows that spin the player, the thin ice, the tiles that a script changes,
+-- what is moved out of the way, and furniture that says something.
 local RegionKeys = require((...):gsub("[^.]+$", "") .. "RegionKeys")
 
 local RegionFloor = {}
@@ -28,6 +28,23 @@ function RegionFloor.wrapSteps(ctx, here)
     if here() then return ctx.STEP_CALLBACKS end
     return names(...)
   end
+end
+
+-- What walking on a tile does, asked when a script changes one: the stairs that
+-- open under Celadon's Game Corner are only stairs by FireRed's table.
+function RegionFloor.wrapCells(collision, here)
+  local impl = collision.impl
+  function collision.impl(family) return impl(family or here() and "frlg" or nil) end
+end
+
+-- The trees, rocks and boulders of Cut, Rock Smash and Strength, which the
+-- engine tells by their pictures: `objects` are the region's, by name.
+function RegionFloor.wrapObstacles(region, objects, fieldMoves, here)
+  local host = fieldMoves.GFX_IDS
+  fieldMoves.GFX_IDS = setmetatable({}, { __index = function(_, what)
+    local own = objects.byName["OBJ_EVENT_GFX_" .. what]
+    return here() and own and own + region.sprites or host[what]
+  end })
 end
 
 -- Emerald's import lists its own furniture; without the list the engine

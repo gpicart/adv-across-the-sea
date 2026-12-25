@@ -4,14 +4,25 @@ A mod for gen1recomp. Based on the Pokemon Gen 1 Recompilation Project by BOIS C
 
 Kanto and Hoenn in one adventure: choose where to start, take a boat to the other region, and finish both Leagues with one team, one bag and one trainer card.
 
-**In development.** NEW GAME asks for the region and for who you are (Red, Leaf, Brendan or May), and each one can be started: Kanto is inside Emerald, with its opening, people, story, trainers, wild Pokemon, music, map and special places (Safari Zone, Game Corner, VS. SEEKER, Trainer Tower, League). A boat goes between them, from the third badge, a rival of our own travels to both, and the trainer card, the bag and the Pokedex are one for both. The rest comes next, in the order of [docs/dev/plan.md](docs/dev/plan.md). How to work on it: [CONTRIBUTING.md](CONTRIBUTING.md).
+**Not released yet.** Both stories can be played in one game, from NEW GAME to both Leagues.
+
+## What you get
+
+- **Two regions, one adventure.** NEW GAME asks where it begins, Kanto or Hoenn, and that region's own opening plays. Kanto is inside Emerald, with its people, story, trainers, wild POKéMON, music and special places, the Sevii Islands too. There is one save, one team, one bag, one Pokedex and one trainer card: a passport with sixteen badges.
+- **Who you are.** Red, Leaf, Brendan or May, in either region.
+- **A first POKéMON from three generations**, Kanto's, Johto's or Hoenn's, and another one when you reach the second region.
+- **A boat.** With three badges its captain, in Vermilion City or Slateport City, takes you to the other region. The professor there welcomes you, and its story goes on from right after its opening. You can go back at any time.
+- **A rival who travels too.** ATLAS is a young mapmaker who draws Kanto and Hoenn on one sheet. You meet him in both regions, and the last battle is in the middle of the sea, for the CHAMPION of both.
+- **The SEA MAP.** His finished map is yours after that battle. It is a KEY ITEM that shows where each legendary POKéMON you have not caught is, in both regions.
+
+Johto comes later. The plan is [docs/dev/plan.md](docs/dev/plan.md), and how to work on it, [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## What it needs
 
 - gen1recomp 0.4.20 or later.
 - Your own Emerald ROM, and your own FireRed or LeafGreen ROM, both imported in the launcher. It runs on Emerald. Without the second one the mod does not start, and says which is missing.
 
-There will be two ways to play it: the cartridge (`across_the_sea-<version>.g1rcart`), which installs the mod and keeps its saves apart from your Emerald's, or the mod alone, on your Emerald saves.
+There will be two ways to play it once it is released: the cartridge (`across_the_sea-<version>.g1rcart`), which installs the mod and keeps its saves apart from your Emerald's, or the mod alone, on your Emerald saves.
 
 A save made in Kanto needs the mod. Without it, it opens with you at home in Hoenn: do not save there, turn the mod on again and you are back in Kanto.
 

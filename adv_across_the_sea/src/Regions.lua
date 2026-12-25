@@ -71,8 +71,12 @@ return {
     lastSprite = 151,
     badSprite = 16,
     sharedFlags = {
-      "FLAG_SYS_POKEMON_GET", "FLAG_SYS_POKEDEX_GET", "FLAG_SYS_B_DASH", "FLAG_SYS_NATIONAL_DEX",
+      "FLAG_SYS_POKEMON_GET", "FLAG_SYS_POKEDEX_GET", "FLAG_SYS_B_DASH", "FLAG_SYS_RIBBON_GET",
       { "FLAG_GOT_COIN_CASE", "FLAG_RECEIVED_COIN_CASE" },
+      -- What the engine asks for by Emerald's number, and Kanto's scripts set.
+      "FLAG_SYS_USE_STRENGTH", { "FLAG_SYS_FLASH_ACTIVE", "FLAG_SYS_USE_FLASH" },
+      { "FLAG_SYS_WHITE_FLUTE_ACTIVE", "FLAG_SYS_ENC_UP_ITEM" },
+      { "FLAG_SYS_BLACK_FLUTE_ACTIVE", "FLAG_SYS_ENC_DOWN_ITEM" },
     },
     sharedVars = { "VAR_NATIONAL_DEX" },
     opening = { professor = "PROF. OAK", picture = "data/generated/gba/intro/oak.png" },
@@ -129,7 +133,7 @@ return {
     },
     errands = { { item = "ITEM_METEORITE", got = "FLAG_RECEIVED_METEORITE", done = "FLAG_RECEIVED_TM_RETURN" } },
     cyclingRoad = { flag = "FLAG_SYS_ON_CYCLING_ROAD", var = "VAR_MAP_SCENE_ROUTE16" },
-    hostSpecials = { "EnableNationalPokedex", "IsNationalPokedexEnabled", "SetUnlockedPokedexFlags" },
+    hostSpecials = { "SetUnlockedPokedexFlags" },
     bareSpecials = { "EnterHallOfFame", "DoDeoxysTriangleInteraction", "SetDeoxysTrianglePalette" },
     writtenText = 0x02021D18,
     songs = {

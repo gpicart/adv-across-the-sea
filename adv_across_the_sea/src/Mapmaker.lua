@@ -18,7 +18,7 @@ local Mapmaker = {
   finale = require(folder .. "MapmakerFinale"),
 }
 
-Mapmaker.NAME = "NILO"
+Mapmaker.NAME = "ATLAS"
 Mapmaker.CLASS = "MAPMAKER"
 
 -- Numbers that no game and no region uses.
@@ -41,7 +41,7 @@ local FIRST = {
   hello = FIRST_WORDS,
   defeat = "Oh, no! I have to draw\nthis part again!",
   victory = "That's one more line\nin my notes.",
-  won = "{NAME}: {PLAYER}, you're off the scale!\nI need a bigger sheet.",
+  won = "{NAME}: You're off the scale!\nI need a bigger sheet, {PLAYER}.",
   lost = "{NAME}: Don't worry, {PLAYER}!\nI drew my first map upside down.",
 }
 
@@ -61,12 +61,13 @@ Mapmaker.meetings = {
   },
   {
     id = "route104", region = "hoenn", map = "EM_ROUTE104", stage = 0,
-    at = { x = 26, y = 71, facing = "left" },
+    at = { x = 34, y = 62, facing = "right" },
     spots = {
-      { x = 28, y = 71, walk = { "right" }, turn = "left" },
-      { x = 29, y = 71, walk = { "right", "right" }, turn = "left" },
+      { x = 36, y = 61, walk = { "up", "right" }, turn = "left" },
+      { x = 36, y = 62, walk = { "right" }, turn = "left" },
+      { x = 36, y = 63, walk = { "down", "right" }, turn = "left" },
     },
-    leaves = { "left", "left", "left", "left", "left", "left", "left", "left" },
+    leaves = { "left", "left", "left", "left", "up", "left", "left", "left", "left" },
     level = 5,
     texts = FIRST,
     bye = "Follow the beach to get to PETALBURG\nWOODS. RUSTBORO CITY is behind it.\\p"
@@ -94,11 +95,14 @@ Mapmaker.meetings = {
   },
   {
     id = "slateport", region = "hoenn", map = "EM_SLATEPORT_CITY", stage = 1,
-    at = { x = 16, y = 54, facing = "down" },
+    -- North of the banner over the way out, which hides who is under it.
+    at = { x = 18, y = 3, facing = "down" },
     spots = {
-      { x = 17, y = 56, walk = { "right", "down" }, turn = "up" },
-      { x = 18, y = 56, walk = { "right", "right", "down" }, turn = "up" },
-      { x = 19, y = 56, walk = { "right", "right", "right", "down" }, turn = "up" },
+      { x = 16, y = 5, walk = { "left", "left", "down" }, turn = "up" },
+      { x = 17, y = 5, walk = { "left", "down" }, turn = "up" },
+      { x = 18, y = 5, walk = { "down" }, turn = "up" },
+      { x = 19, y = 5, walk = { "right", "down" }, turn = "up" },
+      { x = 20, y = 5, walk = { "right", "right", "down" }, turn = "up" },
     },
     leaves = { "up", "up", "up", "up", "up", "up" },
     level = 16,
@@ -112,7 +116,7 @@ Mapmaker.meetings = {
       won = "{NAME}: I'll write your name in\ncapital letters, {PLAYER}.",
       lost = "{NAME}: Almost! You're only a\nfinger away, on my map.",
     },
-    bye = "Do you see all that water?\nIt's still blank on my map!\\p"
+    bye = "Did you see all that water?\nIt's still blank on my map!\\p"
       .. "A captain sails from the pier here\nwith whoever has three BADGES.\\p"
       .. "On the other side is KANTO.\nI can't wait to draw it!",
   },

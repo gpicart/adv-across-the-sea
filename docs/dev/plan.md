@@ -230,6 +230,31 @@ in both regions, up to the rival's first battle):
 - PR 11: the new rival's starter comes from `exports.trio` and the same
   variable: the type that loses to the player's.
 
+Found while writing PR 14 (`tools/journey/run.sh`, the long run: one game from
+NEW GAME through both regions to the mapmaker's last battle, with all our other
+mods installed; once from Hoenn and once from Kanto):
+
+- A game saved in Kanto had no CONTINUE on the title: the title asks if the map
+  exists before `game.ready`. The maps' prefixes are now given while loading.
+- The hidden stairs of Celadon's Game Corner did not lead down. A tile changed
+  by a script takes its behaviour from `core.game3.scripting.collision`, a table
+  apart from the one that walking uses: `RegionFloor.wrapCells`.
+- Boulders did not move in Kanto, so nobody could reach its League. STRENGTH's
+  flag has to be Emerald's (`sharedFlags`, with FLASH's and the flutes'), and
+  the engine knows trees, rocks and boulders by Emerald's pictures:
+  `RegionFloor.wrapObstacles`.
+- A boulder over a hole keeps, as its kind of trainer, the flag of the one that
+  appears on the floor below: it is Kanto's number too (`RegionPeople.lua`).
+- Whoever came to Kanto with Hoenn's NATIONAL DEX found its League shut for
+  ever: FireRed's guard, OAK and CELIO read that Pokedex as "already CHAMPION
+  here". Kanto's scripts now ask whether OAK gave it
+  (`RegionSpecials.nationalDex`); the Pokedex itself is still one.
+- Pictures numbered from 20000 are Advance Wild's legendaries. Ours stay below:
+  the mapmaker is 19900 and the painted walks start at 19000.
+- ATLAS could be walked past in Hoenn. He now stands where everybody goes by.
+- Not ours: with Advance Movesets, Wally's RALTS has more than GROWL, and now
+  and then his ZIGZAGOON beats it before the ball. The story goes on the same.
+
 Found while writing PR 12 (`finale.lua` in the drivers plays it to the end, on
 both sides, winning and losing):
 
@@ -259,8 +284,8 @@ from both regions, winning and losing):
 
 - gpicart picked the mapmaker among three designs. He is drawn by hand, a
   letter a pixel, in `src/MapmakerArt.lua`; a change of the drawing is a change
-  of the letters. NILO is a working name: it is `NAME` in `src/Mapmaker.lua`,
-  the one place where his words, his cells and his teams are.
+  of the letters. His name, ATLAS, is gpicart's pick: it is `NAME` in
+  `src/Mapmaker.lua`, the one place where his words, his cells and his teams are.
 - He is met on Route 2 or Route 104, again on Route 4 or in Slateport City,
   and beside the boat on the first trip, where he shows the region's map. One
   variable counts how far his story is, for both regions: whoever crosses
@@ -276,9 +301,9 @@ from both regions, winning and losing):
   `MapmakerWeather.lua` makes him call for it first and again when it passes,
   bringing back who can, unless the player's hardest hit would be too much.
   It knows moves that call, not SAND STREAM: PR 12 adds that for TYRANITAR.
-- PR 13: Advance Difficulty and Advance Scaling do not know him for a boss
-  yet, so on HARD he is not trained. His battles are the trainers from 15001,
-  of Emerald's class `TRAINER_CLASS_RIVAL`.
+- His battles are the trainers from 15001, of Emerald's class
+  `TRAINER_CLASS_RIVAL`, so Advance Difficulty and Advance Scaling take him for
+  a boss with nothing to add: seen in the long run.
 - PR 12 goes on from stage 2 (`CROSSED`).
 
 Found while writing PR 6 (`passport.lua`, `bag.lua`, `lessons.lua`, `dex.lua`
@@ -293,7 +318,7 @@ and `advdex.lua` in the drivers):
 - The badges' work in battle (stronger Pokemon, traded ones that obey) is kept
   in both regions; only the moves outside battle ask for the region's own.
 - The engine keeps one place for a roaming Pokemon: Hoenn's Latias or Latios
-  and Kanto's beast take each other's. To be solved in PR 14.
+  and Kanto's beast took each other's. Solved: see the roaming Pokemon below.
 - Teachy TV's lessons on TMs and on SELECT need FireRed's TM CASE, which nobody
   gives here, so they are not on its list.
 
@@ -314,8 +339,7 @@ drivers here, `sea.lua` and `ADV_REGION=kanto` in theirs):
   so did the Pokedex's other models, which Kanto's leaders did not give.
   adv_shiny needed nothing.
 - Raikou, Entei and Suicune do not roam one after the other in Kanto: the
-  engine sends them along Hoenn's routes. To be solved in PR 14, with the one
-  place it keeps for a roaming Pokemon.
+  engine sends them along Hoenn's routes. Solved: see below.
 
 Found while writing the levels and the roaming Pokemon (`roamers.lua` in the
 drivers, and `boat.lua` with adv_scaling installed too):
@@ -370,6 +394,5 @@ needed. Crystal's text could be an optional extra.
 
 ## Left open
 
-- The shared rival's name: NILO until gpicart says.
 - Starting from the FireRed look instead of Emerald's menus: not planned.
 - Publishing: never without gpicart's OK, and after adv_scaling is out.

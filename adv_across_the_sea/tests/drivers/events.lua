@@ -26,6 +26,7 @@ local INDEX, COUNT = (os.getenv("SHARD") or "0/1"):match("(%d+)/(%d+)")
 local HOST = require("src.core.GameVersion").get() == "emerald"
 local TAG = "kanto:"
 local PLAZA = "FR_UNION_ROOM_PLAZA" -- the engine's own, not one of the game's maps
+local SEA_DECK = "FR_SEA_DECK" -- a map of ours (src/SeaDeck.lua)
 local FLAGS, VARS = 0x2000, 0x20000 -- where Emerald keeps Kanto's
 local LONGEST = 2600 -- frames an event may take...
 local SILENCE = 600 -- ...and past them, how long it may go without a word
@@ -71,7 +72,8 @@ local STORY = {
     [0x407C] = 1, [0x4031] = 0,
     [0x4025] = 500 }, -- steps since the massage: the engine's new game forgets them in FireRed
   flags = { 0x28, 0x29, 0x2A, 0x2C, 0x2D, 0x3A, 0x828, 0x829, 0x83E, 0x247 },
-  lateFlags = { 0x820, 0x821, 0x822, 0x823, 0x824, 0x825, 0x826, 0x827, 0x82C },
+  -- The badges, the League, and that OAK gave the NATIONAL DEX.
+  lateFlags = { 0x820, 0x821, 0x822, 0x823, 0x824, 0x825, 0x826, 0x827, 0x82C, 0x840 },
 }
 
 -- Whoever is given as a script of the region has the region's numbers.
@@ -165,10 +167,13 @@ local function regionKey(key)
   return (tostring(key):gsub("^" .. TAG, ""):gsub("^std:" .. TAG, "std:"))
 end
 
+-- FireRed has no mapmaker to compare ours with: rival.lua and finale.lua play him.
+local function isOurs(key) return key:find("^mapmaker:") ~= nil end
+
 local function jobsOf(id, events, into)
   local seen = {}
   local function add(kind, key, person, x, y)
-    if type(key) ~= "string" or seen[key] then return end
+    if type(key) ~= "string" or seen[key] or isOurs(key) then return end
     seen[key] = true
     into[#into + 1] = { map = id, kind = kind, key = key, person = person, x = x, y = y }
   end
@@ -183,7 +188,7 @@ local function allJobs(maps)
   local only = os.getenv("ONLY")
   local ids, jobs = {}, {}
   for id, def in pairs(maps) do
-    local kanto = id ~= PLAZA and def.width and (id:find("^FR_") or id:find("^SEVII_"))
+    local kanto = id ~= PLAZA and id ~= SEA_DECK and def.width and (id:find("^FR_") or id:find("^SEVII_"))
     if kanto and (not only or (" " .. only .. " "):find(" " .. id .. " ", 1, true)) then ids[#ids + 1] = id end
   end
   table.sort(ids)
@@ -199,6 +204,7 @@ local base
 
 local function remember(session)
   base = { flags = copy(M.Space.store.flags), vars = copy(M.Space.store.vars), bag = copy(session.bag),
+    dex = copy(session.dex or {}),
     party = copy(session.party), money = session.money }
 end
 
@@ -206,6 +212,7 @@ local function restore(session)
   refill(M.Space.store.flags, base.flags)
   refill(M.Space.store.vars, base.vars)
   refill(session.bag, base.bag)
+  if session.dex then refill(session.dex, base.dex) end
   refill(session.party, base.party)
   session.money = base.money
 end
@@ -217,9 +224,10 @@ local function readShared()
   if not HOST then return end
   local from, to = M.Constants.of("firered"), M.Constants.of("emerald")
   for _, name in ipairs({ "FLAG_SYS_POKEMON_GET", "FLAG_SYS_POKEDEX_GET", "FLAG_SYS_B_DASH",
-    "FLAG_SYS_NATIONAL_DEX" }) do
+    "FLAG_SYS_NATIONAL_DEX", "FLAG_SYS_RIBBON_GET" }) do
     shared.flags[to.flags.byName[name]] = from.flags.byName[name]
   end
+  shared.flags[to.flags.byName.FLAG_RECEIVED_COIN_CASE] = from.flags.byName.FLAG_GOT_COIN_CASE
   shared.vars[to.vars.byName.VAR_NATIONAL_DEX] = from.vars.byName.VAR_NATIONAL_DEX
 end
 
@@ -241,15 +249,22 @@ local COUNTED = { flags = {}, vars = { ["16417"] = true, ["16419"] = true } }
 -- VAR_NATIONAL_DEX: each game has its own number for "yes".
 local YES_OR_NO = { ["16462"] = true }
 
+-- The mapmaker's flags are worked out again as each map is entered
+-- (src/MapmakerVoyage.lua), and FireRed has nobody like him.
+local function isMapmakers(kind, id) return HOST and kind == "flags" and id >= 0x2F20 and id <= 0x2F29 end
+
 local function changedNumbers(kind, now, before, first, offset, out)
+  local told = {}
   local function note(id)
     local a, b = before[id] or false, now[id] or false
     if a == 0 then a = false end
     if b == 0 then b = false end
-    if type(id) ~= "number" or id < first or a == b then return end
+    if type(id) ~= "number" or id < first or a == b or isMapmakers(kind, id) then return end
     local name = inRegion(kind, id, offset)
     if kind == "vars" and YES_OR_NO[name] then b = b ~= false end
-    if not COUNTED[kind][name] then out[#out + 1] = ("%s %s %s"):format(kind, name, tostring(b)) end
+    -- The NATIONAL DEX is two flags in Emerald: its own, and that OAK gave it.
+    local line = ("%s %s %s"):format(kind, name, tostring(b))
+    if not COUNTED[kind][name] and not told[line] then told[line], out[#out + 1] = true, line end
   end
   for id in pairs(now) do note(id) end
   for id in pairs(before) do if now[id] == nil then note(id) end end

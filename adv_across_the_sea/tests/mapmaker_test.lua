@@ -36,11 +36,11 @@ local owExtract = {
   decodeMeta = function(blob) return { blob = blob } end, encodeMeta = function(sheet) return sheet end,
 }
 Pictures.install(cache, owExtract)
-t.equal(cache:read("x/trainers/front/40000.rgba"), Pictures.front(), "read as a file")
-t.equal(cache:read("x/ow/40000.meta").frameCount, 9, "with what the engine asks of a sheet")
+t.equal(cache:read("x/trainers/front/19900.rgba"), Pictures.front(), "read as a file")
+t.equal(cache:read("x/ow/19900.meta").frameCount, 9, "with what the engine asks of a sheet")
 t.equal(cache:read("x/ow/7.rgba"), "file x/ow/7.rgba", "and the others as always")
-t.check(cache:exists("x/ow/40000.rgba") and not cache:exists("x/ow/40001.rgba"), "only his are there")
-t.check(cache:assetWorkerSpec("x", "sprite", 40000) == nil and cache:assetWorkerSpec("x", "sprite", 7) == "spec",
+t.check(cache:exists("x/ow/19900.rgba") and not cache:exists("x/ow/19901.rgba"), "only his are there")
+t.check(cache:assetWorkerSpec("x", "sprite", 19900) == nil and cache:assetWorkerSpec("x", "sprite", 7) == "spec",
   "his are not for the worker")
 
 -- Team: the one of the player's three that loses to the player's.
@@ -57,7 +57,7 @@ local engine = {
 }
 local VARS = { kanto = 0x24031, hoenn = 0x4023 }
 local difficulty
-local team = Team.new(engine, Story, starters, VARS, { picture = 40000, difficulty = function() return difficulty end })
+local team = Team.new(engine, Story, starters, VARS, { picture = 19900, difficulty = function() return difficulty end })
 team:install()
 t.equal(#pack.trainers[OWN.trainer].party, 2, "a team before there is a save")
 local store = Flags.newStore()
@@ -221,7 +221,7 @@ for _, meeting in ipairs(walked) do
 end
 
 -- How far it is.
-local scenes = Scenes.new(engine, Story, team, { id = 40000, region = "kanto" })
+local scenes = Scenes.new(engine, Story, team, { id = 19900, region = "kanto" })
 store = Flags.newStore()
 scenes:seed(store)
 t.check(not store.flags[OWN.hidden[0]] and store.flags[OWN.hidden[1]] and store.flags[OWN.notLanded],

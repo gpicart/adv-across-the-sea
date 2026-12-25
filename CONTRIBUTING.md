@@ -17,7 +17,7 @@ A Tale Across the Sea is developed here: every change is a pull request to `main
 ## Layout
 
 - `adv_across_the_sea/`: the mod (`manifest.json`, `main.lua`, `src/`, `tests/`). Its tests are `adv_across_the_sea/tests/*_test.lua`; they run on LuaJIT from the repository's root, with gen1recomp's modules taken from `.upstream/`.
-- `tools/`: the engine pin (`upstream.sh`), the game driver (`driver.sh`), the Release's zip and cartridge (`release.sh`), the public and identity checks. `upstream.sh` is shared as it is with gpicart/adv-day and the other Advance mods: a change to one goes to all.
+- `tools/`: the engine pin (`upstream.sh`), the game driver (`driver.sh`), the long run through both regions (`journey/`), the Release's zip and cartridge (`release.sh`), the public and identity checks. `upstream.sh` is shared as it is with gpicart/adv-day and the other Advance mods: a change to one goes to all.
 - `carts/`: the cartridge ([carts/README.md](carts/README.md)).
 - `docs/dev/`: plans, how to release ([releasing.md](docs/dev/releasing.md)), the mod index entry.
 
@@ -60,6 +60,10 @@ A driver plays the real game headless with the mod installed. It needs the playe
     tools/driver.sh adv_across_the_sea/tests/drivers/memory.lua # memory over a long run
     tools/maps.sh                                               # every map of Kanto against FireRed
     tools/events.sh                                             # every event of Kanto against FireRed (7 min; LATE=1 after the League)
+
+The long run plays the whole story, both regions in one game, with the story bot of [adv-dex](https://github.com/gpicart/adv-dex). It takes about half an hour with our other mods, and leaves a save at every stop, so it can go on from any of them. `tools/journey/run.sh` says the rest at its top:
+
+    JOURNEY=hoenn STORY_BOT=../adv-dex tools/journey/run.sh ../adv-*/adv_*   # or JOURNEY=kanto
 
 With LeafGreen: `REGION_GAMES=leafgreen LEAFGREEN_ROM=<path>` for the first eight, `GAME=leafgreen` for the others. `without.lua` (a save opened without the mod) and `cart.lua` (the cartridge) say at their top how to run them.
 

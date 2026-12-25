@@ -22,7 +22,8 @@ local HOUNDOUR, EXEGGCUTE, BAGON, HERACROSS = 228, 102, 395, 214
 local LARVITAR, BALTOY, BELDUM, SKARMORY = 246, 318, 398, 227
 local d = S.new("rival " .. SHARD, "/tmp")
 
--- `cells` are where the scene starts, `from` the row that the player walks from;
+-- `cells` are where the scene starts, `from` the row that the player walks from
+-- (`fromX` the column, along the cell's own row);
 -- `teams[n]` who he has when the region's variable of the player's first is `n`,
 -- with his own first at the end: the one of the trio that loses to the player's.
 local KANTO = {
@@ -39,11 +40,11 @@ local KANTO = {
 }
 local HOENN = {
   starter = 0x4023, badge = 0x867, pier = { "EM_SLATEPORT_CITY", 27, 40 }, landing = "EM_ROUTE104",
-  { map = "EM_ROUTE104", from = 69, cells = { { 28, 71 }, { 29, 71 } }, teams = {
+  { map = "EM_ROUTE104", fromX = 39, cells = { { 36, 61 }, { 36, 63 } }, teams = {
     [1] = { normal = { LARVITAR, 277 }, ultra = { LARVITAR, BALTOY, 277 } },
     [2] = { normal = { HOUNDOUR, 280 }, ultra = { HOUNDOUR, EXEGGCUTE, 280 } },
   } },
-  { map = "EM_SLATEPORT_CITY", from = 58, cells = { { 17, 56 }, { 19, 56 } }, teams = {
+  { map = "EM_SLATEPORT_CITY", from = 8, cells = { { 16, 5 }, { 20, 5 } }, teams = {
     [1] = { normal = { LARVITAR, BALTOY, 278 }, ultra = { LARVITAR, BELDUM, SKARMORY, BALTOY, 278 } },
     [2] = { normal = { HOUNDOUR, EXEGGCUTE, 281 }, ultra = { HOUNDOUR, BAGON, HERACROSS, EXEGGCUTE, 281 } },
   } },
@@ -83,6 +84,8 @@ local function warp(game, map, x, y)
   U.wait(90)
 end
 
+local function startOf(at, cell) return at.fromX or cell[1], at.from or cell[2] end
+
 local function facesHim(localId)
   local him, me = S.object(localId), M.Player
   local dx, dy = him.cellX - me.cellX, him.cellY - me.cellY
@@ -111,7 +114,7 @@ end
 local function meet(game, at, index)
   local name = ("rival_%s%d"):format(at.map, SHARD)
   local cell = at.cells[IS_LOSING and 2 or 1]
-  warp(game, at.map, cell[1], at.from)
+  warp(game, at.map, startOf(at, cell))
   d.check(isHere(RIVAL), "he waits on " .. at.map)
   local count = #foes
   S.goTo(game, cell)
@@ -125,7 +128,7 @@ local function meet(game, at, index)
     end
     return stage() == index and not S.busy()
   end }), "the battle, and the story goes on")
-  d.check(#foes == count + 1 and foes[#foes].trainerName == "NILO", "one battle, with NILO")
+  d.check(#foes == count + 1 and foes[#foes].trainerName == "ATLAS", "one battle, with ATLAS")
   checkTeam(at.teams[FIRST][level])
   local mon = S.session().party[1]
   d.check(S.mapNow() == at.map and mon.hp == mon.maxHp, "on the same map and in health")
@@ -170,7 +173,7 @@ local function journey(game)
   begin(game, from)
   for index, at in ipairs(from) do meet(game, at, index) end
   cross(game, from, to)
-  warp(game, to[1].map, to[1].cells[1][1], to[1].from)
+  warp(game, to[1].map, startOf(to[1], to[1].cells[1]))
   d.check(not isHere(RIVAL), "nobody waits for the first meeting any more")
 end
 

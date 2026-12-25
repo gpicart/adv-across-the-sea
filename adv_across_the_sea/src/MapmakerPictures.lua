@@ -6,7 +6,7 @@ local Pixels = require(folder .. "Pixels")
 
 local MapmakerPictures = {}
 
-MapmakerPictures.NUMBER = 40000 -- past the player's painted sheets (CharacterWalk.lua)
+MapmakerPictures.NUMBER = 19900 -- past the player's painted sheets (CharacterWalk.lua)
 local FRONT, WIDTH, HEIGHT = 64, 16, 32
 local OW = "/ow/" .. MapmakerPictures.NUMBER
 local WALK, META = OW .. ".rgba", OW .. ".meta"

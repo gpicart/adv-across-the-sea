@@ -200,7 +200,9 @@ return function(game)
   local saved = select(2, pcall(M.SaveData.load))
   local going = type(saved) == "table" and saved.modData and saved.modData.saves
   if going and going.part <= #PLACES and going.run == os.getenv("ADV_DRIVER_RUN") then
+    local offered = game.boot.hasContinue
     enter(game, { action = "continue" })
+    check(offered, "the title offered CONTINUE")
   else
     prepare(game)
     session.modData.saves.run = os.getenv("ADV_DRIVER_RUN")

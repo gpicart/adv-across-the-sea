@@ -24,8 +24,9 @@ t.equal(events.mapScripts.onLoad, "kanto:g3:3", "the map's own script")
 t.check(events.bgEvents[1].flag == 0x2000 + 1000 and events.bgEvents[1].item == 13, "a hidden item")
 t.equal(events.bgEvents[2].scriptKey, "kanto:g3:4", "a sign")
 local other = RegionPeople.events(kanto, numbers, {
-  objects = { { flag = 0, graphicsId = 240 }, { flag = 5 } },
+  objects = { { flag = 0, graphicsId = 240 }, { flag = 5 }, { graphicsId = 97, trainerType = 88 } },
 }).objects
+t.equal(other[3].trainerType, 0x2000 + 88, "the flag of the boulder on the floor below")
 t.check(other[1].flag == 0 and other[1].graphicsId == 240, "no flag, and a picture from a variable")
 t.equal(other[2].flag, 5, "a flag the map forgets is the same in both games")
 
