@@ -48,8 +48,8 @@ function VoyagePeople.captainScripts(key, ask, sail)
 end
 
 -- `first`: the script that gives the first POKéMON; `asks`: the special that
--- asks for the rival's name, where there is one.
-function VoyagePeople.welcomeScript(key, welcomeVar, first, asks)
+-- asks for the rival's name, where there is one; `levels`: levelsScript's.
+function VoyagePeople.welcomeScript(key, welcomeVar, first, asks, levels)
   local rows = script({ op = "lockall" })
   append(rows, say(key .. "hello", MESSAGE))
   append(rows, say(key .. "first", MESSAGE))
@@ -62,11 +62,22 @@ function VoyagePeople.welcomeScript(key, welcomeVar, first, asks)
   append(rows, say(key .. "gift", MESSAGE))
   append(rows, { op = "setorcopyvar", [1] = ITEM, [2] = POKE_BALL }, { op = "setorcopyvar", [1] = AMOUNT, [2] = BALLS },
     { op = "callstd", std = OBTAIN, [1] = OBTAIN })
+  append(rows, { op = "call", target = levels, [1] = levels })
   append(rows, say(key .. "bye", MESSAGE))
   append(rows, { op = "closemessage" }, { op = "fadescreen", [1] = TO_BLACK },
     { op = "removeobject", [1] = PROFESSOR }, { op = "setvar", [1] = welcomeVar, [2] = 0 },
     { op = "fadescreen", [1] = FROM_BLACK }, { op = "releaseall" }, { op = "end" })
   return rows
+end
+
+-- The trainers of the region will keep up with the player (SecondRegion.lua):
+-- `keepUp` is the special that sees to it, and says if there is news.
+function VoyagePeople.levelsScript(key, keepUp)
+  local rows, news = script({ op = "specialvar", [1] = RESULT, [2] = keepUp }), script(say(key .. "levels", MESSAGE))
+  append(rows, when(1, key .. "news"))
+  append(rows, { op = "return" })
+  append(news, { op = "return" })
+  return { [key .. "keepUp"] = rows, [key .. "news"] = news }
 end
 
 local function person(id, at, sprite, flag, key)

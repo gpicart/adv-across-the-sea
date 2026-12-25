@@ -35,6 +35,7 @@ A driver plays the real game headless with the mod installed. It needs the playe
     tools/upstream.sh
     export EMERALD_ROM=<path> FIRERED_ROM=<path>
     tools/driver.sh adv_across_the_sea/tests/drivers/walk.lua   # doors, water, edges, both regions
+    tools/driver.sh adv_across_the_sea/tests/drivers/roamers.lua # who roams in each region
     tools/driver.sh adv_across_the_sea/tests/drivers/story.lua  # talking, trainers, floors, music in Kanto
     DRIVER_SHARDS=2 DRIVER_SPEED=3 tools/driver.sh adv_across_the_sea/tests/drivers/opening.lua # NEW GAME to the first badge, both regions
     DRIVER_SHARDS=4 DRIVER_SPEED=3 tools/driver.sh adv_across_the_sea/tests/drivers/starters.lua # the nine first Pokemon in both regions, each with its rival

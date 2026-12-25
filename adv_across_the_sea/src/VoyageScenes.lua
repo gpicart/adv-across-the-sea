@@ -59,7 +59,9 @@ function VoyageScenes:addWelcome(shore, key)
   local texts, welcome = {}, shore.own.welcome
   for name, text in pairs(shore.welcome) do texts[key .. name] = text end
   local asks = shore.welcome.ask and self.special(askRival(self.engine, self.voyage:rowOf(shore)))
-  self:add({ [key .. "welcome"] = VoyagePeople.welcomeScript(key, welcome, self.gift(shore), asks) }, texts)
+  self:add(VoyagePeople.levelsScript(key, self.keepUp), texts)
+  local rows = VoyagePeople.welcomeScript(key, welcome, self.gift(shore), asks, key .. "keepUp")
+  self:add({ [key .. "welcome"] = rows }, {})
   local scripts = self.bundle.events[shore.landing.map].mapScripts
   scripts.onFrame = scripts.onFrame or {}
   table.insert(scripts.onFrame, 1, { var = welcome, value = 1, script = key .. "welcome" })
@@ -82,6 +84,7 @@ function VoyageScenes.install(engine, voyage, captainOf, maps, gift)
     captain = { id = voyage.ids[captainOf].sprite(CAPTAIN), region = captainOf.region },
     boat = { id = voyage.host.sprite(BOAT) }, gift = gift,
   }, VoyageScenes)
+  self.keepUp = self.special(function() return false, voyage.keepUp() and 1 or 0 end)
   local touched = {}
   for _, shore in ipairs(voyage.shores) do
     for _, kind in ipairs({ "harbour", "landing" }) do
