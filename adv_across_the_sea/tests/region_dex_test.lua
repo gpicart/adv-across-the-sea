@@ -103,6 +103,8 @@ local wilds = {
 local places = { FR_ROUTE1 = 101, FR_CAVE = 127 }
 local found = Area.sections(wilds, PIDGEY, function(map) return places[map] end)
 t.check(found[101] and not found[127], "the places that have it")
+found = Area.sections(wilds, PIDGEY, function(map) return places[map] end, { "FR_CAVE", "EM_ROUTE101" })
+t.check(found[101] and found[127], "and the ones where another mod puts it")
 local grounds, caves = Area.places({ cells = { { sec = 101, x = 6, y = 13 } } }, function() return 127 end)
 t.check(grounds[101] and caves[127].x == 5 and caves[127].y == 11, "a cave is marked over its square")
 t.finish()
