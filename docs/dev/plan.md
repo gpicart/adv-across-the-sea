@@ -5,7 +5,7 @@ boat to the other region, and finish both Leagues with one team, one bag and
 one trainer card. Johto comes later as one big update, the same way. Written
 from scratch: no code from Two Shores or Hoennto.
 
-Status: approved by gpicart on 2026-12-25. PRs 1 to 4 are in; what they left
+Status: approved by gpicart on 2026-12-25. PRs 1 to 4, 7, 8 and 10 are in; what they left
 for the others is below the list.
 
 | Name | Where |
@@ -190,6 +190,19 @@ Found while writing PR 10 (`characters.lua` in the drivers plays the four):
 - Emerald's ending has large drawings of Brendan and May on their bicycles,
   and nobody has drawn Red or Leaf so: there it shows the one of their gender.
 - A save made before this PR has no choice in it: Brendan or May, as it was.
+
+Found while writing PR 8 (`boat.lua` in the drivers takes the boat both ways,
+as a boy and as a girl, and as a boy goes on to the first badge):
+
+- gpicart decided that the captain and the boat stay where they landed, so the
+  way back is open from the start; only the piers ask for three badges.
+- What an opening leaves in the save was read from a game played with
+  `opening.lua`, before and after; it is `after` in `src/Shores.lua`.
+- Hoenn takes whoever comes from Kanto for its own: Mom is in Littleroot too,
+  and Norman says son or daughter. Not changed; to be decided with gpicart.
+- PR 9: the professor's scene has the place for the second starter, before the
+  gift (`src/VoyagePeople.lua`).
+- PR 13: the levels of the second region (below) are not touched yet.
 
 PRs 1 to 4 go in order. After 4, PRs 5, 6, 7, 9 and 10 can be written at the
 same time; 8 after 7; 11 and 12 after 8 and 9.

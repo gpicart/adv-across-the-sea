@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- Kanto and the Sevii Islands are inside Emerald, read from the player's own FireRed or LeafGreen: 425 maps with their tiles, doors and people. There is no way to reach them in play yet.
+- Kanto and the Sevii Islands are inside Emerald, read from the player's own FireRed or LeafGreen: 425 maps with their tiles, doors and people.
 - Kanto's story runs beside Hoenn's: what people and signs say, scenes, shops, trades, hidden items, trainers, badges and wild Pokemon, each with flags of its own in the same save.
 - Kanto plays its own songs, also in battle, on the bicycle and on the water.
 - The floors of Kanto do what they did: arrows that spin the player and thin ice that breaks.
@@ -14,4 +14,6 @@
 - Kanto's rival has the name the player gives him, in what people say and in battle. Hoenn's is BRENDAN or MAY, as always.
 - The map on the wall, the TOWN MAP and the PokeNav's map show the region the player is in: Kanto, or one of the three pages of the Sevii Islands. L and R turn the page.
 - Fly lands in every town of Kanto and of the Sevii Islands. After winning a League it also goes to the other region, once the player has been there.
+- A boat goes between the regions. Its captain waits in Vermilion City and in Slateport City, and takes whoever has three badges of that region. The first trip lands in Pallet Town, or on Route 104 beside Petalburg City, where Professor Oak or Professor Birch gives a welcome and five POKé BALLS. That region's opening is not played: its story goes on from right after it. The captain stays there too, so the player can go back at any time; with three badges in both regions the boat goes from pier to pier.
+- Whoever starts in Hoenn is asked by Professor Oak for the name of Kanto's rival.
 - A cartridge, "A Tale Across the Sea", with saves apart from the normal Emerald's.
