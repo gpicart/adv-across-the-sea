@@ -244,6 +244,13 @@ both sides, winning and losing):
   out. Nobody walks or saves on it, so it needs no exits.
 - `SeaChart.lua` reads the shape of both regions from the maps of the player's
   own imports and draws the rest. JOHTO is a blank to the west of KANTO.
+- Added when gpicart asked what the map was for: it is a KEY ITEM (`MapItem.lua`,
+  number 950, which must never change) with the legendary POKéMON marked.
+  `LegendSpots.lua` is the list, `LegendHunt.lua` says how each one is now and
+  `LegendMarks.lua` draws it. The event islands are not on it: no ticket is
+  given out in either region without another mod.
+- The prize is shiny with 31 in each IV: `PerfectGift.lua` changes the next
+  POKéMON that `givemon` makes.
 - The party of the last battle, the rematch and the prize go by the region of
   the pier they leave from.
 

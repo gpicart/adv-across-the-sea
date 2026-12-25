@@ -188,10 +188,13 @@ end
 -- The end of it: every script leads somewhere too.
 local Ending = Kit.module("MapmakerEnding")
 local finale = Story.finale
-local last = { now = 1, sail = 2, fight = 3, sheet = 4, prize = 5, heal = 6, back = 7, give = "k:give" }
+local last = { now = 1, sail = 2, fight = 3, sheet = 4, prize = 5, heal = 6, back = 7, owes = 8,
+  give = "k:give", map = "k:map" }
 local function complete(scripts, words)
   local texts = Ending.texts("k:", words, Story.REST)
   for name, rows in pairs(Ending.giving("k:", finale.own, {})) do scripts[name] = rows end
+  for name, rows in pairs(Ending.mapScripts("k:", 950)) do scripts[name] = rows end
+  for name, text in pairs(finale.mapTexts) do texts["k:" .. name] = text end
   for name, text in pairs(Kit.module("StarterGift").texts("k:")) do texts[name] = texts[name] or text end
   fits(texts)
   for name, rows in pairs(scripts) do
@@ -279,5 +282,14 @@ t.equal(Chart.kindOf(156, 214, 255), -1, "sea")
 t.check(Chart.kindOf(25, 132, 8) == 1 and Chart.kindOf(173, 247, 58) == 4, "low land and high land")
 local x, y = Chart.along(Chart.MIDWAY)
 t.check(math.abs(x - 150) <= 1 and math.abs(y - 126) <= 1, "both ends meet in the middle of the sea")
+
+-- The prize: shiny for whoever gets it, and as it was otherwise.
+local Perfect = Kit.module("PerfectGift")
+for i = 1, 200 do
+  local personality, trainer, secret = i * 21474829 % 4294967296, i * 331 % 65536, i * 7919 % 65536
+  local made = Perfect.shiny(personality, trainer, secret)
+  local sum = bit.bxor(trainer, secret, math.floor(made / 65536), made % 65536)
+  if not (sum < 8 and made >= 0 and made % 65536 == personality % 65536) then t.check(false, "shiny: " .. i) end
+end
 
 t.finish()

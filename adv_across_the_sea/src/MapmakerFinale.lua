@@ -8,7 +8,7 @@
 --   piers   where he stands beside the captain, and the battle with the party
 --           of that region
 --   deck    of a ship that is in no harbour (src/SeaDeck.lua)
---   babies  what his star was once, by his party's type: the prize
+--   babies  what his star was once, by his party's type: the prize, with the map
 local PART, LEVEL = 3, 68
 
 local FIGHT = {
@@ -36,14 +36,18 @@ return {
       .. "I've kept it for the two of us.\nShall we go there together?",
     stay = "{NAME}: The sea isn't going anywhere.\nI'll be right here.",
     aboard = "{NAME}: Captain! To the middle of\nthe sea!",
-    again = "{NAME}: {PLAYER}! Our map looks great\non the captain's wall.\\p"
+    again = "{NAME}: {PLAYER}! Has our map led you\nto any legends yet?\\p"
       .. "How about a rematch?",
-    look = "{NAME}: Do you want to look at the\nmap for a while, then?",
     tired = "{NAME}: What a battle! My POKéMON\nneed a rest.\\pCome back later, and we'll have\nanother one!",
     later = "{NAME}: See you around, {PLAYER}!\nSend me a line from the road.",
-    owed = "{NAME}: {PLAYER}! Your new friend\nis still waiting for you.",
+    owed = "{NAME}: {PLAYER}! I still have\nsomething of yours.",
     fightWon = "{NAME}: You're still off the scale!",
     fightLost = "{NAME}: Ha! I'm going to frame\nthis day, {PLAYER}!",
+  },
+  mapTexts = {
+    map = "Here, the map is for you.\nI know every line of it by heart.\\p"
+      .. "I've marked where the legendary\nPOKéMON of both shores live.",
+    mapFull = "Your BAG is full! I'll keep the map\nfor you, by the boat.",
   },
   deckTexts = {
     here = "{NAME}: Here it is, {PLAYER}!\\p"
@@ -56,8 +60,8 @@ return {
     back = "{NAME}: Then let's go back.\nWe can come here any time.",
     done = "{NAME}: KANTO and HOENN, on one sheet!\nNobody had ever done it.\\p"
       .. "And I didn't do it alone.",
-    prize = "Take this one with you. My partner\nwas just like it when we set out.\\p"
-      .. "It wants to see the whole map!",
+    prize = "And take this one too. My partner\nwas its size when we set out.\\p"
+      .. "But look at its colours! In all my\ntravels I've never seen another.",
     bye = "Look for me by the boat, any time.\nI want a rematch!\\p"
       .. "And have you seen the blank to the\nwest of KANTO? I wonder…",
   },

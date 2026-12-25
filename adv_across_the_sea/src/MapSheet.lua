@@ -1,6 +1,7 @@
 -- The mapmaker's finished map on the whole screen (src/SeaChart.lua).  The
 -- first time, the course between the regions is drawn from both ends until it
--- meets in the middle of the sea.
+-- meets in the middle of the sea.  Afterwards it may have marks on it
+-- (src/LegendMarks.lua).
 local folder = (...):gsub("[^.]+$", "")
 local SeaChart = require(folder .. "SeaChart")
 local Pixels = require(folder .. "Pixels")
@@ -38,13 +39,13 @@ function MapSheet.picture(maps)
   return toImage(function(pixels) SeaChart.paint(pixels, at) end)
 end
 
--- `opts`: `picture`, `names` the two who made it, and `isDone` when the
+-- `opts`: `picture`, `names` the two who made it, and `marks`, with which the
 -- course is drawn already.
 function MapSheet.new(engine, opts)
   local pal = engine.PalFade.new()
   pal:beginFade(engine.PalFade.ALL, 0, FADE, 0, engine.PalFade.BLACK)
   return setmetatable({ engine = engine, pal = pal, step = engine.Kit.stepper(), picture = opts.picture,
-    names = opts.names, ticks = opts.isDone and PAUSE + DRAWING + SIGNING or 0 }, MapSheet)
+    names = opts.names, marks = opts.marks, ticks = opts.marks and PAUSE + DRAWING + SIGNING or 0 }, MapSheet)
 end
 
 -- How much of the course is drawn, and whether the names are there.
@@ -59,10 +60,12 @@ function MapSheet:frame(input)
   if not self:isSigned() then
     self.ticks = self.ticks + 1
     if self.ticks == PAUSE + DRAWING then self.engine.Kit.playSe("SE_SUCCESS") end
-  elseif input.new.a or input.new.b then
+  elseif input.new.b or input.new.a and not self.marks then
     self.engine.Kit.playSe("SE_SELECT")
     self.pal:beginFade(self.engine.PalFade.ALL, 0, 0, FADE, self.engine.PalFade.BLACK)
     self.isLeaving = true
+  elseif self.marks then
+    self.marks:frame(input)
   end
   return false
 end
@@ -72,12 +75,17 @@ local function box(rgb, x, y, w, h)
   love.graphics.rectangle("fill", x, y, w, h)
 end
 
-function MapSheet:write(text, place)
-  local font = self.engine.Font
+local function ink(rgb) return { rgb[1] / 255, rgb[2] / 255, rgb[3] / 255, 1 } end
+
+function MapSheet:write(text, x, y, color)
   love.graphics.setColor(1, 1, 1, 1)
-  font.draw(text, math.floor(place.x + (place.width - font.measure(text)) / 2), place.y, { colors = {
-    fg = { INK[1] / 255, INK[2] / 255, INK[3] / 255, 1 }, shadow = { SOFT[1] / 255, SOFT[2] / 255, SOFT[3] / 255, 1 },
-    bg = { 0, 0, 0, 0 } } })
+  self.engine.Font.draw(text, x, y, { colors = {
+    fg = ink(color or INK), shadow = ink(SOFT), bg = { 0, 0, 0, 0 } } })
+end
+
+-- In the middle of a place.
+function MapSheet:writeIn(text, place)
+  self:write(text, math.floor(place.x + (place.width - self.engine.Font.measure(text)) / 2), place.y)
 end
 
 function MapSheet:drawCourse()
@@ -113,8 +121,9 @@ function MapSheet:draw()
   love.graphics.draw(self.picture, 0, 0)
   self:drawCourse()
   self:drawMiddle()
-  self:write(TITLE, SeaChart.TITLE)
-  if self:isSigned() then self:write(self.names, SeaChart.SIGNED) end
+  self:writeIn(TITLE, SeaChart.TITLE)
+  if self.marks then self.marks:draw(function(...) self:write(...) end)
+  elseif self:isSigned() then self:writeIn(self.names, SeaChart.SIGNED) end
   self.engine.Kit.drawFade(self.pal, 0, SeaChart.WIDTH, SeaChart.HEIGHT)
   love.graphics.setColor(1, 1, 1, 1)
 end

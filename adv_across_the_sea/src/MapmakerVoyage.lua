@@ -6,6 +6,8 @@ local MapmakerEnding = require(folder .. "MapmakerEnding")
 local StarterGift = require(folder .. "StarterGift")
 local SeaDeck = require(folder .. "SeaDeck")
 local MapSheet = require(folder .. "MapSheet")
+local LegendMarks = require(folder .. "LegendMarks")
+local MapItem = require(folder .. "MapItem")
 
 local MapmakerVoyage = {}
 MapmakerVoyage.__index = MapmakerVoyage
@@ -16,9 +18,11 @@ local SAILOR = "OBJ_EVENT_GFX_SAILOR"
 local DECK, GIFT = "mapmaker:deck:", "mapmaker:gift:"
 
 -- `scenes`: MapmakerScenes.  `maps()`: each region's own map, as ImageData.
-function MapmakerVoyage.new(scenes, voyage, maps)
+-- `gift`: PerfectGift, for the prize; `hunt`: LegendHunt, for the map's marks.
+function MapmakerVoyage.new(scenes, voyage, maps, gift, hunt)
   local self = setmetatable({ scenes = scenes, engine = scenes.engine, story = scenes.story, team = scenes.team,
-    voyage = voyage, maps = maps, finale = scenes.story.finale, last = FIRST_SPECIAL - 1 }, MapmakerVoyage)
+    voyage = voyage, maps = maps, gift = gift,
+    hunt = hunt, finale = scenes.story.finale, last = FIRST_SPECIAL - 1 }, MapmakerVoyage)
   self.shores = {}
   for _, shore in ipairs(voyage.shores) do self.shores[shore.region or "hoenn"] = shore end
   return self
@@ -49,6 +53,8 @@ function MapmakerVoyage:install()
     if store and objects._mapId ~= mapId then self:refresh(store) end
     return load(game, mapId, ...)
   end
+  self.gift:install()
+  MapItem.install(self.engine, function() self:showSheet(true, function() end) end)
 end
 
 function MapmakerVoyage:special(handler)
@@ -61,20 +67,27 @@ function MapmakerVoyage:value(name) return self.engine.Space.store.vars[self.fin
 
 function MapmakerVoyage:hasGiven() return self.engine.Space.store.flags[self.finale.own.gave] == true end
 
+function MapmakerVoyage:hasMap()
+  local session = self.engine.Runtime.getSession()
+  return self.engine.Bag.has(session.bag, MapItem.NUMBER, 1)
+end
+
 -- What he has to say on the pier.
 function MapmakerVoyage:now()
   if self:value("state") ~= DONE then return MapmakerEnding.FIRST end
-  if not self:hasGiven() then return MapmakerEnding.OWED end
+  if not (self:hasGiven() and self:hasMap()) then return MapmakerEnding.OWED end
   return self:value("tired") > 0 and MapmakerEnding.TIRED or MapmakerEnding.AGAIN
 end
 
 -- His battles' places among `battles` follow the piers'.
 function MapmakerVoyage:battleOf(pier) return #self.story.battles - #self.finale.piers + pier end
 
-function MapmakerVoyage:showSheet(done)
+-- With the marks on it, or while it is being finished.
+function MapmakerVoyage:showSheet(isMarked, done)
   self.sheet = self.sheet or MapSheet.picture(self.maps())
   local session = self.engine.Runtime.getSession()
-  MapSheet.open(self.engine, { picture = self.sheet, isDone = self:value("state") == DONE,
+  local marks = isMarked and LegendMarks.new(self.engine, self.hunt:marks()) or nil
+  MapSheet.open(self.engine, { picture = self.sheet, marks = marks,
     names = ("%s & %s"):format(self.story.NAME, session.name or "") }, done)
 end
 
@@ -82,11 +95,11 @@ end
 function MapmakerVoyage:shared(heal, pierNow)
   local engine = self.engine
   return {
-    heal = heal, give = GIFT .. "give",
+    heal = heal, give = GIFT .. "give", map = GIFT .. "map",
     sheet = self:special(function(ctx, adapters)
       return engine.Natives.yieldHost(ctx, adapters, function(done)
         engine.Fade.clear()
-        self:showSheet(function()
+        self:showSheet(false, function()
           engine.Fade.begin(engine.Fade.MODE.FROM_BLACK)
           done()
         end)
@@ -95,6 +108,7 @@ function MapmakerVoyage:shared(heal, pierNow)
     prize = self:special(function(ctx)
       local kind = self.team:kind(self.finale.piers[pierNow()].region)
       engine.Flags.setVar(engine.Space.store, ctx, StarterGift.SPECIES, self.team.species[self.finale.babies[kind]])
+      self.gift:prepare()
       return false
     end),
   }
@@ -117,6 +131,7 @@ function MapmakerVoyage:addPier(index, pier, heal)
   local specials = self:shared(heal, function() return index end)
   specials.fight = self.scenes:addFight(self:battleOf(index), pier)
   specials.now = self:special(function() return false, self:now() end)
+  specials.owes = self:special(function() return false, self:hasGiven() and 0 or 1 end)
   specials.sail = self:special(function(ctx)
     self:sail(ctx, index)
     return false
@@ -161,6 +176,8 @@ end
 function MapmakerVoyage:addAll(names, maps)
   local scenes, touched, bundle = self.scenes, {}, self.scenes.bundle
   scenes:add(MapmakerEnding.giving(GIFT, self.finale.own, names), StarterGift.texts(GIFT))
+  scenes:add(MapmakerEnding.mapScripts(GIFT, MapItem.NUMBER),
+    MapmakerEnding.texts(GIFT, self.finale.mapTexts, self.story.REST))
   for i, meeting in ipairs(self.story.road) do
     scenes:addMeeting(#self.story.meetings + i, meeting, names.HealPlayerParty)
     touched[meeting.map] = maps[meeting.map]

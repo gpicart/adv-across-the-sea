@@ -44,7 +44,9 @@
 --     src/MapmakerPeople.lua, src/MapmakerScenes.lua), his later meetings and
 --     how it ends (src/MapmakerRoad.lua, src/MapmakerFinale.lua,
 --     src/MapmakerEnding.lua, src/MapmakerVoyage.lua, src/SeaDeck.lua), and
---     the map he finishes (src/MapSheet.lua, src/SeaChart.lua);
+--     the map he finishes (src/MapSheet.lua, src/SeaChart.lua), a KEY ITEM
+--     that marks the legendary POKéMON (src/MapItem.lua, src/LegendSpots.lua,
+--     src/LegendHunt.lua, src/LegendMarks.lua);
 --   * who the player can be (src/Characters.lua): on the map
 --     (src/CharacterWalk.lua, src/CharacterSheets.lua) and in pictures
 --     (src/CharacterPictures.lua).
@@ -79,6 +81,7 @@ local MODULES = {
   "Starters", "StarterScenes",
   "Shores", "Voyage", "VoyageScenes",
   "Mapmaker", "MapmakerPictures", "MapmakerWeather", "MapmakerTeam", "MapmakerScenes", "MapmakerVoyage",
+  "MapItem", "PerfectGift", "LegendSpots", "LegendHunt",
 }
 
 -- The engine's modules the steps below use, by the name they are given.
@@ -116,6 +119,7 @@ local ENGINE = {
   BattleUi = "core.game3.battle.ui", FieldModules = "core.game3.field_modules",
   VsSeeker = "core.game3.vs_seeker", VsSeekerData = "core.game3.vs_seeker_data",
   MovementTypes = "core.game3.movement_types", ItemUse = "core.game3.item_use", ItemsData = "core.game3.items_data",
+  BagChrome = "ui.game3.rse.bag_chrome", Mapsec = "ui.game3.rse.mapsec",
   Rse = "core.game3.rse.init", Renewable = "core.game3.renewable_hidden_items",
   Adapters = "core.game3.scripting.adapters", Deoxys = "core.game3.deoxys", Ops = "core.game3.scripting.ops_a",
   Task = "core.game3.task", Tower = "core.game3.trainer_tower",
@@ -379,8 +383,22 @@ local function ownMaps(engine, row)
   }
 end
 
+-- The legendary POKéMON for the mapmaker's map: the games' own, and those
+-- of Advance Wild.
+local function newHunt(m, engine, rows, mod, parts)
+  local function guests()
+    local wild = mod.find("adv_wild")
+    local legends = wild and wild.exports and wild.exports.legends
+    return legends and legends() or {}
+  end
+  return m.LegendHunt.new(engine, m.LegendSpots, rows, {
+    roamers = parts.roamers, screen = parts.screen, guests = guests,
+    maps = function() return engine.Field._game.data.maps end,
+  })
+end
+
 -- The rival who is in both regions.
-local function installMapmaker(m, engine, voyage, starters, mod)
+local function installMapmaker(m, engine, voyage, starters, mod, hunt)
   local picture, starterVars = m.MapmakerPictures.NUMBER, {}
   m.MapmakerPictures.install(engine.Dataset.cache(), engine.OwExtract)
   for shore, ids in pairs(voyage.ids) do
@@ -397,7 +415,10 @@ local function installMapmaker(m, engine, voyage, starters, mod)
   -- A person of a region keeps a number that Emerald has not got.
   local scenes = m.MapmakerScenes.new(engine, m.Mapmaker, team, { id = picture, region = m.Shores[1].region })
   scenes:install(voyage)
-  local later = m.MapmakerVoyage.new(scenes, voyage, function() return ownMaps(engine, voyage.rows[1]) end)
+  local later = m.MapmakerVoyage.new(scenes, voyage, function() return ownMaps(engine, voyage.rows[1]) end,
+    m.PerfectGift.new(engine), hunt)
+  local refused = m.MapItem.register(mod.content)
+  if refused then error("the mapmaker's map is not an item: " .. refused, 0) end
   later:install()
   return scenes, later
 end
@@ -476,10 +497,12 @@ return function(mod)
   end
   local cast = installCharacters(m, engine, regions, mod)
   installNewGame(m, engine, regions, cast)
-  local dex = installMaps(m, engine, regions, mod, installRoamers(m, engine, regions, mod))
+  local roamers = installRoamers(m, engine, regions, mod)
+  local dex = installMaps(m, engine, regions, mod, roamers)
   local voyage = installVoyage(m, engine, regions, mod.find)
   local scenes = installStarters(m, engine, regions, mod)
-  local mapmaker, later = installMapmaker(m, engine, voyage, scenes.starters, mod)
+  local mapmaker, later = installMapmaker(m, engine, voyage, scenes.starters, mod,
+    newHunt(m, engine, regions, mod, { roamers = roamers, screen = dex.screen }))
   installPassport(m, engine, regions, { save = mod.save, voyage = voyage, dex = dex })
   local function regionOf(mapId)
     for _, row in ipairs(regions) do

@@ -168,6 +168,22 @@ local function turnBack(game, region)
   d.check(isHere(PARTNER), "where he still waits")
 end
 
+local function isPerfect(mon)
+  for _, value in pairs(mon.ivs) do
+    if value ~= 31 then return false end
+  end
+  return require("src.core.game3.pokemon").isShiny(mon)
+end
+
+-- The last one that went to the PC.
+local function inPc(species)
+  for _, box in pairs(S.session().storage.boxes) do
+    for _, mon in pairs(box.mons or box) do
+      if type(mon) == "table" and mon.species == species then return mon end
+    end
+  end
+end
+
 local function win(game, region)
   sail(game, "finale" .. SHARD)
   Play.must(settle(game, sheetIsOpen, "finale" .. SHARD .. "_battle", answers("yes")), "wins, and the map opens")
@@ -179,27 +195,20 @@ local function win(game, region)
   settle(game, function() return not S.busy() end)
   d.check(var(STATE) == 2 and M.Space.store.flags[GAVE], "it is written")
   local party = S.session().party
-  if count == 6 then return d.check(Play.wasSaid("went to the PC"), "the prize is in the PC") end
-  d.check(party[count + 1] and party[count + 1].species == region.babies[FIRST], "the prize: "
-    .. tostring(party[count + 1] and party[count + 1].species))
+  d.check(require("src.core.game3.bag").has(S.session().bag, 950, 1), "the map is in the BAG")
+  if count == 6 then d.check(Play.wasSaid("went to the PC"), "the prize is in the PC") end
+  local baby = count == 6 and inPc(region.babies[FIRST]) or party[count + 1]
+  d.check(baby and baby.species == region.babies[FIRST], "the prize: " .. tostring(baby and baby.species))
+  d.check(baby and isPerfect(baby), "is shiny and has the best IVs")
 end
 
-local function rematch(game, region)
+local function rematch(game)
   local count = #foes
   talk(game)
   Play.must(settle(game, function() return #foes > count and not S.busy() end, nil, answers("yes")), "a rematch")
   talk(game)
   Play.must(settle(game, function() return Play.wasSaid("need a rest") and not S.busy() end), "and then he rests")
   d.check(#foes == count + 1, "one a visit")
-  warp(game, region[1].map, region[1].cells[1][1], region[1].from)
-  warp(game, region.pier.map, region.pier.x, region.pier.y)
-  talk(game)
-  Play.must(settle(game, sheetIsOpen, nil, answers("no", "yes")), "and the map again")
-  U.wait(60)
-  d.shot(game, "finale" .. SHARD .. "_again")
-  U.tap(game, "a")
-  Play.must(settle(game, function() return not sheetIsOpen() and not S.busy() end), "and leaves the player free")
-  d.check(S.mapNow() == region.pier.map, "on the pier")
 end
 
 local function journey(game)
@@ -220,7 +229,7 @@ local function journey(game)
     for _ = 1, 3 do S.giveMon("SPECIES_MAGIKARP", 2, { "MOVE_SPLASH" }) end
   end
   win(game, region)
-  rematch(game, region)
+  rematch(game)
 end
 
 return function(game)
