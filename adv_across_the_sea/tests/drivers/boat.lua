@@ -151,7 +151,8 @@ local function levels(game, isOn)
     return
   end
   local now = scaling.option("levelScaling") .. " " .. scaling.option("wildScaling")
-  d.check(now == (isOn and "all on" or "off off") and Play.wasSaid("keep up") == isOn, "LEVEL and WILD SCALING: " .. now)
+  local isRight = now == (isOn and "all on" or "off off")
+  d.check(isRight and Play.wasSaid("keep up") == isOn, "LEVEL and WILD SCALING: " .. now)
 end
 
 local function welcome(game, to, starter)
