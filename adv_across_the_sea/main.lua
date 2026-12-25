@@ -18,6 +18,9 @@
 --   * its pages on the map of the wall, of Fly and of the PokeNav
 --     (src/RegionMapScreen.lua, src/RegionMapPages.lua, src/RegionTravel.lua,
 --     src/RegionMapNav.lua, src/RegionTownMap.lua);
+--   * the boat between the regions, and the professor who waits on the other
+--     side (src/Shores.lua, src/Voyage.lua, src/VoyageScenes.lua,
+--     src/VoyagePeople.lua, src/Arrival.lua);
 --   * doors that open, tiles that move and floors that push
 --     (src/RegionDoors.lua, src/RegionTiles.lua, src/RegionFloor.lua).
 --
@@ -33,6 +36,7 @@ local MODULES = {
   "RegionMusic", "RegionFloor", "RegionWhiteout", "RegionSaves",
   "RegionTravel", "RegionMapScreen", "RegionMapNav", "RegionTownMap",
   "RegionRival", "RegionOpening", "RegionChoice", "NewGame",
+  "Shores", "Voyage", "VoyageScenes",
 }
 
 -- The engine's modules the steps below use, by the name they are given.
@@ -57,6 +61,7 @@ local ENGINE = {
   SaveData = "core.SaveData",
   PalFade = "core.game3.pal_fade", Kit = "ui.game3.rse.scene_kit", Runtime = "core.game3.runtime",
   Prize = "core.game3.battle.prize", PrizeCorner = "ui.game3.prize_corner", Profile = "core.game3.profile",
+  Seagallop = "ui.game3.seagallop", Warp = "core.game3.warp",
   Semantics = "core.game3.field_semantics", Space = "core.game3.scripting.space", Tiles = "core.game3.tileset_native",
   TileAnimation = "core.game3.tileset_anim", Trade = "core.game3.scripting.natives_trade",
   TextIR = "core.game3.scripting.text_ir",
@@ -180,6 +185,13 @@ local function installMaps(m, engine, rows)
   m.RegionTownMap.install(engine, rows)
 end
 
+-- The boat between the regions.
+local function installVoyage(m, engine, rows)
+  local voyage = m.Voyage.new(engine, m.Shores, rows)
+  voyage:installSeed(engine.Flags)
+  return voyage
+end
+
 -- What is added to the game's data.
 local function addRegion(m, engine, row, game)
   local region, import, numbers = row.region, row.import, row.numbers
@@ -225,6 +237,7 @@ return function(mod)
   end
   installNewGame(m, engine, regions)
   installMaps(m, engine, regions)
+  local voyage = installVoyage(m, engine, regions)
   local function regionOf(mapId)
     for _, row in ipairs(regions) do
       if row.owns(mapId) then return row.region.id end
@@ -233,6 +246,7 @@ return function(mod)
   m.RegionSaves.install(mod.id, engine.SaveData, regionOf, engine.HealLocations)
   mod.events:on("game.ready", function(event)
     for _, row in ipairs(regions) do addRegion(m, engine, row, event.game) end
+    m.VoyageScenes.install(engine, voyage, m.Shores[1], event.game.data.maps)
     useSharedCache(engine)
   end)
   mod.exports = mod.exports or {}
