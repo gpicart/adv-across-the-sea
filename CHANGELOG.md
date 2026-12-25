@@ -34,4 +34,4 @@
 - One Pokedex for both regions. It opens on the list of the region the player is in, L and R turn to the other's, and AREA shows both regions' maps. With Advance Pokedex (0.2.0 or later) it is that one, with a cover and places for each region.
 - With Advance Wild, AREA also shows where in Kanto that mod put a Pokemon.
 - One bag with room for the key items of both games. The BICYCLE, the POKé FLUTE, the TEACHY TV and the FAME CHECKER work, and one COIN CASE is enough for both Game Corners.
-- A cartridge, "A Tale Across the Sea", with saves apart from the normal Emerald's.
+- A cartridge, "A Tale Across the Sea", with saves apart from the normal Emerald's and a label of its own: the ship at sunset between Kanto and Hoenn.

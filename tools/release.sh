@@ -6,7 +6,8 @@
 #                              the cartridge (carts/across_the_sea/), which
 #                              pins that zip by its sha256; checked and
 #                              packed by the engine's tools/cartkit.py
-#   <out>/cart-across_the_sea.zip   the same cartridge for the mod index
+#   <out>/cart-across_the_sea.zip   the same cartridge for the mod index,
+#                              with its label
 #   <out>/sha256sums.txt       the sha256 of each, as sha256sum writes it
 #   <out>/index-listing/mods/gpicart@<id>/   (--github) the mod index's
 #                              entry: docs/dev/index-listing/<id>/ plus the
