@@ -147,7 +147,8 @@ Found while writing PR 3 (`saves.lua`, `without.lua`, `cart.lua` and
   back to the other one. The arrival has to set the first place to rest.
 - Memory: about 25 MB over Emerald alone at the start of a game; going round
   105 maps of both regions, it stops growing after the first lap.
-- The cartridge has no picture on its label yet.
+- The cartridge had no picture on its label then; it has since the end of the
+  plan (`tools/label/`).
 
 Found while writing PR 4 (`opening.lua` in the drivers plays each region from
 NEW GAME to its first badge):

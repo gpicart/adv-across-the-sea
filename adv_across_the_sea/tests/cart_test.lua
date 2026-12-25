@@ -5,11 +5,22 @@ local t = Kit.new()
 Kit.constants() -- the engine's modules
 local Json = require("src.link.Json")
 
-local function read(path)
+local function bytes(path)
   local file = assert(io.open(path, "rb"))
   local text = file:read("*a")
   file:close()
-  return Json.decode(text)
+  return text
+end
+
+local function read(path) return Json.decode(bytes(path)) end
+
+-- A PNG's width and height, from its header.
+local function size(png)
+  local function number(at)
+    local a, b, c, d = png:byte(at, at + 3)
+    return ((a * 256 + b) * 256 + c) * 256 + d
+  end
+  return number(17), number(21)
 end
 
 local cart = read("carts/across_the_sea/cart-template.json")
@@ -24,5 +35,9 @@ t.equal(cart.repo, manifest.github, "from this repository")
 for _, field in ipairs({ "version", "engine", "load_order" }) do
   t.equal(cart[field], nil, field .. " is written by the release")
 end
+local label = bytes("carts/across_the_sea/" .. cart.label)
+t.equal(label:sub(1, 8), "\137PNG\r\n\26\n", "its label is a PNG")
+local width, height = size(label)
+t.check(math.abs(width / height - 512 / 260) < 0.01, "with the shape of a GBA label")
 t.equal(meta.id, cart.id, "the mod index's entry is this cartridge's")
 t.finish()

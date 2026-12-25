@@ -5,6 +5,8 @@
   "repo": "gpicart/adv-across-the-sea",
   "summary": "Kanto and Hoenn in one adventure, on Emerald, with saves of its own. Needs your own FireRed or LeafGreen too",
   "shell": "#1f7a8c",
+  "finish": "sparkle",
+  "label": "label.png",
   "base": "emerald",
   "seal": "open",
   "mods": [

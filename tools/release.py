@@ -120,17 +120,18 @@ def cartkit(engine, *step):
 
 
 def write_cart(tree, out, engine, cart, when):
-    """<id>-<version>.g1rcart, and for the mod index a zip with only its cart.json."""
+    """<id>-<version>.g1rcart, and for the mod index a zip with its cart.json and label."""
     folder = os.path.join(tree, "cart-build", cart["id"])
     os.makedirs(folder)
     with open(os.path.join(folder, "cart.json"), "w", encoding="utf-8", newline="\n") as fh:
         json.dump(cart, fh, indent=2, ensure_ascii=False)
         fh.write("\n")
+    shutil.copyfile(os.path.join(tree, "carts", cart["id"], cart["label"]), os.path.join(folder, cart["label"]))
     packed = f"{cart['id']}-{cart['version']}.g1rcart"
     cartkit(engine, "validate", folder, "--strict")
     cartkit(engine, "pack", folder, "-o", os.path.join(out, packed))
     bundle = f"cart-{cart['id']}.zip"
-    write_zip(os.path.join(out, bundle), [("cart.json", os.path.join(folder, "cart.json"))], when)
+    write_zip(os.path.join(out, bundle), [(name, os.path.join(folder, name)) for name in ("cart.json", cart["label"])], when)
     return [packed, bundle]
 
 
