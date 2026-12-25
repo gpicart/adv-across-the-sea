@@ -71,7 +71,8 @@ local STORY = {
     [0x407C] = 1, [0x4031] = 0,
     [0x4025] = 500 }, -- steps since the massage: the engine's new game forgets them in FireRed
   flags = { 0x28, 0x29, 0x2A, 0x2C, 0x2D, 0x3A, 0x828, 0x829, 0x83E, 0x247 },
-  lateFlags = { 0x820, 0x821, 0x822, 0x823, 0x824, 0x825, 0x826, 0x827, 0x82C },
+  -- The badges, the League, and that OAK gave the NATIONAL DEX.
+  lateFlags = { 0x820, 0x821, 0x822, 0x823, 0x824, 0x825, 0x826, 0x827, 0x82C, 0x840 },
 }
 
 -- Whoever is given as a script of the region has the region's numbers.
@@ -199,6 +200,7 @@ local base
 
 local function remember(session)
   base = { flags = copy(M.Space.store.flags), vars = copy(M.Space.store.vars), bag = copy(session.bag),
+    dex = copy(session.dex or {}),
     party = copy(session.party), money = session.money }
 end
 
@@ -206,6 +208,7 @@ local function restore(session)
   refill(M.Space.store.flags, base.flags)
   refill(M.Space.store.vars, base.vars)
   refill(session.bag, base.bag)
+  if session.dex then refill(session.dex, base.dex) end
   refill(session.party, base.party)
   session.money = base.money
 end
@@ -241,15 +244,22 @@ local COUNTED = { flags = {}, vars = { ["16417"] = true, ["16419"] = true } }
 -- VAR_NATIONAL_DEX: each game has its own number for "yes".
 local YES_OR_NO = { ["16462"] = true }
 
+-- The mapmaker's flags are worked out again as each map is entered
+-- (src/MapmakerVoyage.lua), and FireRed has nobody like him.
+local function isMapmakers(kind, id) return HOST and kind == "flags" and id >= 0x2F20 and id <= 0x2F29 end
+
 local function changedNumbers(kind, now, before, first, offset, out)
+  local told = {}
   local function note(id)
     local a, b = before[id] or false, now[id] or false
     if a == 0 then a = false end
     if b == 0 then b = false end
-    if type(id) ~= "number" or id < first or a == b then return end
+    if type(id) ~= "number" or id < first or a == b or isMapmakers(kind, id) then return end
     local name = inRegion(kind, id, offset)
     if kind == "vars" and YES_OR_NO[name] then b = b ~= false end
-    if not COUNTED[kind][name] then out[#out + 1] = ("%s %s %s"):format(kind, name, tostring(b)) end
+    -- The NATIONAL DEX is two flags in Emerald: its own, and that OAK gave it.
+    local line = ("%s %s %s"):format(kind, name, tostring(b))
+    if not COUNTED[kind][name] and not told[line] then told[line], out[#out + 1] = true, line end
   end
   for id in pairs(now) do note(id) end
   for id in pairs(before) do if now[id] == nil then note(id) end end
