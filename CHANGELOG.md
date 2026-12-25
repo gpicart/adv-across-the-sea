@@ -26,5 +26,6 @@
 - The trainer card is a passport: the player's photo and data, and the sixteen badges as stamps. A turns the page to the stamp of each League with the time it took, how many times the sea was crossed, the team, and a postcard of the ship. Each region has two stars, for its League and for its Pokedex.
 - Cut, Fly, Surf and the other moves outside battle ask for the badges of the region the player is in. What badges do in battle works in both regions.
 - One Pokedex for both regions. It opens on the list of the region the player is in, L and R turn to the other's, and AREA shows both regions' maps. With Advance Pokedex (0.2.0 or later) it is that one, with a cover and places for each region.
+- With Advance Wild, AREA also shows where in Kanto that mod put a Pokemon.
 - One bag with room for the key items of both games. The BICYCLE, the POKé FLUTE, the TEACHY TV and the FAME CHECKER work, and one COIN CASE is enough for both Game Corners.
 - A cartridge, "A Tale Across the Sea", with saves apart from the normal Emerald's.
