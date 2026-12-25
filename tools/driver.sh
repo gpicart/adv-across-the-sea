@@ -94,13 +94,18 @@ done
 for m in "$@"; do install_mod "$(cd "$m" && pwd)"; done
 echo "mods installed for the run ($VERSION): ${installed[*]:-none}"
 
+# A driver that ends with 75 is started again: it goes on by itself where it
+# was (tests/drivers/events.lua).
 run_love() {
-  local rc=0
+  local rc
   local xvfb=(xvfb-run -a -s "-screen 0 1280x960x24")
   command -v xvfb-run >/dev/null 2>&1 || xvfb=()
-  (cd "$DIR" && "${xvfb[@]}" love . 2>&1) \
-    | { grep -v -e '^ALSA lib' -e '^Could not open device' || true; } || rc=$?
-  return "$rc"
+  while :; do
+    rc=0
+    (cd "$DIR" && "${xvfb[@]}" love . 2>&1) \
+      | { grep -v -e '^ALSA lib' -e '^Could not open device' || true; } || rc=$?
+    [ "$rc" = 75 ] || return "$rc"
+  done
 }
 SAVE_DIR="${XDG_DATA_HOME:-$HOME/.local/share}/love/$IDENTITY"
 import_game() {

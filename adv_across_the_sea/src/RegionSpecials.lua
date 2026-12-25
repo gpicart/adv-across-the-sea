@@ -1,0 +1,81 @@
+-- What a region's scripts call by number and the engine does in Lua ("give
+-- the boat ticket a page", "heal the team").  The engine has FireRed's too:
+-- they are taken from it and called with their own numbers.
+local folder = (...):gsub("[^.]+$", "")
+local RegionScripts = require(folder .. "RegionScripts")
+local RegionStory = require(folder .. "RegionStory")
+
+local RegionSpecials = {}
+
+-- Emerald's pockets in the order the region's scripts know.
+local POCKETS = { 1, 3, 4, 5, 2 }
+local VAR_RESULT = 0x800D
+
+-- The engine's handlers for `game`, by name.  Emerald's are bound again.
+function RegionSpecials.handlers(natives, game, host)
+  local out = {}
+  natives.bind(game)
+  for name, handler in pairs(natives.BY_NAME) do out[name] = handler end
+  natives.bind(host)
+  return out
+end
+
+-- A handler warps to its own game's map numbers.
+local function warping(numbers, adapters)
+  if not (adapters and adapters.warp) then return adapters end
+  return setmetatable({
+    warp = function(group, ...) return adapters.warp(numbers:group(group), ...) end,
+  }, { __index = adapters, __newindex = adapters })
+end
+
+local function set(names)
+  local out = {}
+  for _, name in ipairs(names) do out[name] = true end
+  return out
+end
+
+local function wrapped(numbers, handler, isBare)
+  return function(ctx, adapters)
+    adapters = warping(numbers, adapters)
+    if isBare then return RegionStory.within(handler, ctx, adapters) end
+    return handler(ctx, adapters)
+  end
+end
+
+local function pocketSpecial(engine)
+  return function(ctx)
+    local store = engine.Space.store
+    local pocket = engine.Flags.getVar(store, ctx, VAR_RESULT)
+    engine.Flags.setVar(store, ctx, VAR_RESULT, POCKETS[pocket] or pocket)
+    return false
+  end
+end
+
+-- `names`: the region's specials by number.
+function RegionSpecials.install(region, numbers, names, engine)
+  local natives = engine.Natives
+  local handlers = RegionSpecials.handlers(natives, numbers.from.game, numbers.to.game)
+  local host, bare = set(region.hostSpecials), set(region.bareSpecials)
+  local function add(id, handler) natives.ALLOW["special:" .. numbers:special(id)] = handler end
+  for id, name in pairs(names) do
+    local handler = host[name] and natives.BY_NAME[name] or handlers[name]
+    if handler then add(id, wrapped(numbers, handler, bare[name])) end
+  end
+  add(RegionScripts.POCKET_SPECIAL, pocketSpecial(engine))
+end
+
+-- The Pokemon people trade in the region's houses.
+function RegionSpecials.wrapTrades(trades, trade, here)
+  local own = trade.entry
+  function trade.entry(id)
+    if here() then return trades.trades[id] end
+    return own(id)
+  end
+  local mail = trade.MAIL_MESSAGES
+  trade.MAIL_MESSAGES = setmetatable({}, { __index = function(_, id)
+    if here() then return trades.mail[id] end
+    return mail[id]
+  end })
+end
+
+return RegionSpecials

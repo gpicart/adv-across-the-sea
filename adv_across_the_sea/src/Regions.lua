@@ -5,12 +5,29 @@
 --   mapPrefixes how its map ids start; no other region uses them
 --   tag         put before its tileset pairs and doors, so that they never
 --               share a name with Emerald's
---   flags, vars, sprites
+--   flags, vars, trainers, heals, mapGroups, layouts, lists, specials,
+--   classes, sprites
 --               added to its numbers, so that two regions never write over
---               each other's.  Fixed: they go into the save.
+--               each other's.  Fixed: the first four go into the save.
+--               Emerald's scripts carry a flag's number in a variable, so
+--               flags stay under 0x4000; `sprites` moves the pictures of
+--               trainers too.
 --   lastSprite, badSprite
 --               past the last number its game shows badSprite
 --               (pokefirered/src/event_object_movement.c:2045)
+--   sharedFlags, sharedVars
+--               what there is one of in the whole adventure: these are
+--               Emerald's own
+--   files       read from its import when Emerald has none by that name
+--   hostSpecials
+--               what a script calls that Emerald must do its own way
+--   bareSpecials
+--               the ones that write its flags without saying which script
+--               they run for
+--   songs       Emerald's songs that its own import calls otherwise than
+--               MUS_RG_<name>; legendSongs, by the Pokemon met
+--   encounterSongs
+--               by the number a trainer carries; [0] is the usual one
 return {
   {
     id = "kanto",
@@ -19,10 +36,51 @@ return {
     gamesText = "FireRed or LeafGreen",
     mapPrefixes = { "FR_", "SEVII_" },
     tag = "kanto.",
-    flags = 0x10000,
+    flags = 0x2000,
     vars = 0x20000,
+    trainers = 8000,
+    heals = 1000,
+    mapGroups = 300,
+    layouts = 10000,
+    lists = 1000,
+    specials = 20000,
+    classes = 1000,
     sprites = 10000,
     lastSprite = 151,
     badSprite = 16,
+    sharedFlags = {
+      "FLAG_SYS_POKEMON_GET", "FLAG_SYS_POKEDEX_GET", "FLAG_SYS_B_DASH", "FLAG_SYS_NATIONAL_DEX",
+    },
+    sharedVars = { "VAR_NATIONAL_DEX" },
+    files = { "trainer_tower", "seagallop/", "museum/", "fame_checker/", "field_effects/" },
+    hostSpecials = { "EnableNationalPokedex", "IsNationalPokedexEnabled", "SetUnlockedPokedexFlags" },
+    bareSpecials = { "EnterHallOfFame", "DoDeoxysTriangleInteraction", "SetDeoxysTrianglePalette" },
+    songs = {
+      SE_RS_DOOR = "SE_DOOR",
+      SE_RS_SHOP = "SE_SHOP",
+      MUS_VS_ELITE_FOUR = "MUS_RG_VS_GYM_LEADER",
+      MUS_VICTORY_LEAGUE = "MUS_RG_VICTORY_GYM_LEADER",
+    },
+    legendSongs = {
+      [144] = "MUS_RG_VS_LEGEND",
+      [145] = "MUS_RG_VS_LEGEND",
+      [146] = "MUS_RG_VS_LEGEND",
+      [150] = "MUS_RG_VS_MEWTWO",
+      [243] = "MUS_RG_VS_DEOXYS",
+      [244] = "MUS_RG_VS_DEOXYS",
+      [245] = "MUS_RG_VS_DEOXYS",
+      [249] = "MUS_RG_VS_LEGEND",
+      [250] = "MUS_RG_VS_LEGEND",
+      [410] = "MUS_RG_VS_DEOXYS",
+    },
+    encounterSongs = {
+      [0] = "MUS_RG_ENCOUNTER_BOY",
+      [1] = "MUS_RG_ENCOUNTER_GIRL",
+      [2] = "MUS_RG_ENCOUNTER_GIRL",
+      [3] = "MUS_RG_ENCOUNTER_ROCKET",
+      [6] = "MUS_RG_ENCOUNTER_ROCKET",
+      [7] = "MUS_RG_ENCOUNTER_ROCKET",
+      [9] = "MUS_RG_ENCOUNTER_GIRL",
+    },
   },
 }

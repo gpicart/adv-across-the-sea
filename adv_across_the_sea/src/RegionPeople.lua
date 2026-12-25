@@ -1,30 +1,10 @@
--- The people and objects that stand on a region's maps, with their numbers
--- moved to where Emerald keeps the region's.
+-- The people, signs and places of a region's maps, with their names and
+-- numbers where Emerald keeps the region's.
+local RegionScripts = require((...):gsub("[^.]+$", "") .. "RegionScripts")
+
 local RegionPeople = {}
 
 RegionPeople.VAR_SPRITE = 240 -- from here on the picture is read from a variable
-local WANDER = "MOVEMENT_TYPE_WANDER_AROUND"
-
--- The two games number the ways of moving differently; the names agree.
--- One FireRed has and Emerald lacks walks about at the usual pace.
-function RegionPeople.movementMap(from, to)
-  local out = {}
-  for id, name in pairs(from.movement.byId["MOVEMENT_TYPE_"]) do
-    out[id] = to:id("movement", name) or to:id("movement", WANDER)
-  end
-  return out
-end
-
-local function copy(row)
-  local out = {}
-  for key, value in pairs(row) do out[key] = value end
-  return out
-end
-
-local function moved(number, by)
-  number = tonumber(number)
-  return number and number > 0 and number + by or number
-end
 
 local function movedSprite(region, id)
   id = tonumber(id)
@@ -32,34 +12,25 @@ local function movedSprite(region, id)
   return id + region.sprites
 end
 
--- One person.  What they say and do arrives with the region's scripts:
--- until then talking to them does nothing, and no trainer looks out for the
--- player.
-function RegionPeople.adapt(region, movements, person)
-  local out = copy(person)
-  out.region = region.id
-  out.graphicsId = movedSprite(region, person.graphicsId)
-  out.graphics = movedSprite(region, person.graphics)
-  out.flag = moved(person.flag, region.flags)
-  out.movementType = movements[person.movementType] or person.movementType
-  out.scriptKey, out.scriptPtr, out.trainerType = nil, nil, 0
+local function adaptPerson(region, numbers, person)
+  person.region = region.id
+  person.graphicsId = movedSprite(region, person.graphicsId)
+  person.graphics = movedSprite(region, person.graphics)
+  person.movementType = numbers:movement(person.movementType)
+end
+
+-- A map's events as Emerald's script bundle holds them.
+function RegionPeople.events(region, numbers, events)
+  local out = RegionScripts.events(region, numbers, events)
+  for _, person in ipairs(out.objects or {}) do adaptPerson(region, numbers, person) end
+  out.music = numbers:song(events.music)
   return out
 end
 
--- The map's events as Emerald's script bundle holds them.  Signs, places
--- that start a scene and the maps' own scripts are empty until then too.
-function RegionPeople.events(region, movements, events)
-  local objects = {}
-  for i, person in ipairs(events.objects or {}) do
-    objects[i] = RegionPeople.adapt(region, movements, person)
-  end
-  return { objects = objects, bgEvents = {}, coordEvents = {}, mapScripts = {} }
-end
-
 -- Adds the events of every map in `maps` to the bundle.
-function RegionPeople.install(region, movements, events, maps, bundle)
+function RegionPeople.install(region, numbers, events, maps, bundle)
   for id in pairs(maps) do
-    if events[id] then bundle.events[id] = RegionPeople.events(region, movements, events[id]) end
+    if events[id] then bundle.events[id] = RegionPeople.events(region, numbers, events[id]) end
   end
 end
 

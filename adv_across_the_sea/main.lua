@@ -7,16 +7,43 @@
 --   * its files, found through Emerald's own cache (src/RegionCache.lua);
 --   * its maps, built by the engine's own code (src/RegionMaps.lua,
 --     src/AsGame.lua);
---   * the people on them (src/RegionPeople.lua);
---   * doors that open and tiles that move (src/RegionDoors.lua,
---     src/RegionTiles.lua).
+--   * the people, signs and places on them (src/RegionPeople.lua), with
+--     their scripts, texts, shops and lists (src/RegionScripts.lua,
+--     src/RegionBundle.lua, src/RegionSpecials.lua, src/RegionWarps.lua);
+--   * its story's flags and variables (src/RegionStory.lua);
+--   * its trainers, wild Pokemon and music (src/RegionTrainers.lua,
+--     src/RegionWilds.lua, src/RegionMusic.lua);
+--   * doors that open, tiles that move and floors that push
+--     (src/RegionDoors.lua, src/RegionTiles.lua, src/RegionFloor.lua).
+--
+-- A region's names and numbers are moved so that they are never Emerald's:
+-- src/RegionKeys.lua and src/RegionNumbers.lua say where.
 --
 -- Other mods: `mod.find("adv_across_the_sea").exports.regionOf(mapId)` is
 -- "kanto", or nil on Emerald's own maps.
 
 local MODULES = {
-  "Regions", "RegionImport", "AsGame", "RegionCache", "RegionMaps", "RegionPeople", "RegionDoors",
-  "RegionTiles",
+  "Regions", "RegionImport", "AsGame", "RegionCache", "RegionNumbers", "RegionMaps", "RegionPeople", "RegionDoors",
+  "RegionTiles", "RegionStory", "RegionBundle", "RegionSpecials", "RegionWarps", "RegionTrainers", "RegionWilds",
+  "RegionMusic", "RegionFloor",
+}
+
+-- The engine's modules the steps below use, by the name they are given.
+local ENGINE = {
+  CacheFs = "import.CacheFs", GameVersion = "core.GameVersion", Versions = "import.gba.versions",
+  MapCatalog = "import.gba.map_catalog", Audio = "core.game3.audio", AudioPolicy = "core.game3.audio_policy_rse",
+  BattleBridge = "core.game3.battle_bridge", BattleProfile = "core.game3.battle.profile",
+  Constants = "core.game3.constants", Ctx = "core.game3.scripting.ctx", Dataset = "core.game3.dataset",
+  Doors = "core.game3.doors", Encounters = "core.game3.encounters", Field = "core.game3.field",
+  Flags = "core.game3.scripting.flags",
+  ForcedMovement = "core.game3.forced_movement", HealLocations = "core.game3.heal_locations",
+  Interactions = "core.game3.scripting.interaction_scripts", Map = "core.game3.map", Marts = "core.game3.marts",
+  Multichoice = "core.game3.scripting.multichoice", Natives = "core.game3.scripting.natives",
+  Objects = "core.game3.objects", Opcodes = "core.game3.scripting.opcodes", OwSprites = "core.game3.ow_sprites",
+  Prize = "core.game3.battle.prize", PrizeCorner = "ui.game3.prize_corner", Profile = "core.game3.profile",
+  Semantics = "core.game3.field_semantics", Space = "core.game3.scripting.space", Tiles = "core.game3.tileset_native",
+  TileAnimation = "core.game3.tileset_anim", Trade = "core.game3.scripting.natives_trade",
+  Trainers = "core.game3.scripting.trainers", TrainerSight = "core.game3.trainer_sight",
 }
 
 -- The mod's own modules by name; `src` is the folder as `require` takes it.
@@ -26,25 +53,10 @@ local function loadModules(src)
   return m
 end
 
--- The engine's modules the steps below use.
 local function loadEngine()
-  local RomImporter = require("src.import.RomImporter")
-  return {
-    CacheFs = require("src.import.CacheFs"),
-    GameVersion = require("src.core.GameVersion"),
-    Versions = require("src.import.gba.versions"),
-    Dataset = require("src.core.game3.dataset"),
-    Constants = require("src.core.game3.constants"),
-    Doors = require("src.core.game3.doors"),
-    Interactions = require("src.core.game3.scripting.interaction_scripts"),
-    Map = require("src.core.game3.map"),
-    OwSprites = require("src.core.game3.ow_sprites"),
-    Profile = require("src.core.game3.profile"),
-    Space = require("src.core.game3.scripting.space"),
-    Tiles = require("src.core.game3.tileset_native"),
-    TileAnimation = require("src.core.game3.tileset_anim"),
-    isReady = RomImporter.isReady,
-  }
+  local engine = { isReady = require("src.import.RomImporter").isReady }
+  for name, path in pairs(ENGINE) do engine[name] = require("src." .. path) end
+  return engine
 end
 
 local function findImport(m, engine, region)
@@ -58,29 +70,68 @@ local function ownsMap(m, region)
   return function(mapId) return type(mapId) == "string" and m.RegionCache.ownsMap(region, mapId) end
 end
 
--- What is changed once, whatever number of games are started.
-local function installSeams(m, engine, region, import)
-  local owns = ownsMap(m, region)
+-- How the engine finds what a region's maps look like.
+local function installLooks(m, engine, row)
+  local region, import = row.region, row.import
   m.RegionCache.install(engine.Dataset.cache(), region, import)
   m.RegionPeople.wrapSprites(region, engine.Space)
-  m.RegionTiles.install(engine.TileAnimation, engine.Map, owns)
-  m.RegionDoors.install(engine.Doors, m.RegionDoors.adapt(region, import:table("doors/manifest.lua")), owns,
+  m.RegionTiles.install(engine.TileAnimation, engine.Map, row.owns)
+  m.RegionDoors.install(engine.Doors, m.RegionDoors.adapt(region, import:table("doors/manifest.lua")), row.owns,
     function() return engine.Map.current end)
 end
 
--- What is added to the game's data.
-local function addRegion(m, engine, region, import, game)
-  local Dataset, bundle = engine.Dataset, engine.Space.ensureBundle(nil)
+-- Where a region's numbers of maps and places lead.
+local function installWarps(m, engine, row)
+  local import, numbers = row.import, row.numbers
+  local heals = import:table("region_map/heal_locations.lua").whiteout
+  local places = import:table("region_map/fly_destinations.lua").fly_destinations
+  local maps = m.AsGame.run(engine, import.game, function()
+    return m.RegionWarps.read(engine.MapCatalog.mapIdFor)
+  end)
+  m.RegionWarps.install(row.region, maps, engine.MapCatalog)
+  m.RegionWarps.installHeals(m.RegionWarps.heals(numbers, heals), engine.HealLocations)
+  m.RegionWarps.installFly(places, engine.Field)
+end
+
+-- How it plays a region's story.
+local function installStory(m, engine, row)
+  local region, import, numbers = row.region, row.import, row.numbers
+  local function here() return row.owns(engine.Map.current) end
+  local function running() return engine.Space.vm and engine.Space.vm.ctx end
+  m.RegionStory.install(region, numbers, engine, row.owns)
+  m.RegionSpecials.install(region, numbers, numbers.from.specials.byId, engine)
+  m.RegionSpecials.wrapTrades(import:table("trades/ingame_trades.lua"), engine.Trade, here)
+  m.RegionTrainers.wrapBattleTypes(region, engine.Opcodes.forGame(numbers.to.game), running)
+  m.RegionMusic.install(region, numbers, engine, here)
+  m.RegionTiles.wrapNames(numbers.from, numbers.to, here)
+  m.RegionFloor.wrapSpinning(engine.ForcedMovement, here)
+  m.RegionFloor.wrapSteps(engine.Ctx, here)
+  row.here = here
+end
+
+local function addMaps(m, engine, row, game, bundle)
+  local region, import, Dataset = row.region, row.import, engine.Dataset
   local cache = Dataset.cache()
-  local maps = m.RegionMaps.install(region, function()
+  local maps = m.RegionMaps.install(region, row.numbers, function()
     return m.AsGame.run(engine, import.game, function() return Dataset.buildMaps() end)
   end, game.data.maps, function(own) Dataset.attachMidLayouts(own, cache) end)
-  local movements = m.RegionPeople.movementMap(engine.Constants.of(import.game),
-    engine.Constants.of(engine.GameVersion.get()))
-  m.RegionPeople.install(region, movements, import:table("scripts/events.lua"), maps, bundle)
+  m.RegionPeople.install(region, row.numbers, import:table("scripts/events.lua"), maps, bundle)
   engine.Space.attachEventsToMaps(maps, bundle)
-  m.RegionMaps.addBehaviors(region, import, engine.Interactions)
+end
+
+-- What is added to the game's data.
+local function addRegion(m, engine, row, game)
+  local region, import, numbers = row.region, row.import, row.numbers
+  local bundle = engine.Space.ensureBundle(nil)
+  local pack = import:table("objects/pack.lua")
+  addMaps(m, engine, row, game, bundle)
+  m.RegionMaps.addBehaviors(region, pack, engine.Interactions)
   m.RegionMaps.addPrefixes(region, engine.Profile.active().map.prefixes)
+  m.RegionBundle.install(region, numbers, import, pack, bundle, engine)
+  m.RegionFloor.wrapFurniture(region, engine.Interactions, bundle.scripts, row.here)
+  m.RegionTrainers.install(region, numbers, import:table("trainers.lua"), engine.Trainers.pack().trainers,
+    engine.Prize.classValue)
+  m.RegionWilds.install(region, import:table("encounters.lua"), pack.encounterTypes, engine.Encounters, row.owns)
 end
 
 -- The engine gives its tiles and sprites a cache of their own when it loads;
@@ -96,11 +147,20 @@ return function(mod)
   local engine = loadEngine()
   local regions = {}
   for i, region in ipairs(m.Regions) do
-    regions[i] = { region = region, import = findImport(m, engine, region) }
+    local import = findImport(m, engine, region)
+    regions[i] = {
+      region = region, import = import, owns = ownsMap(m, region),
+      numbers = m.RegionNumbers.new(region, engine.Constants.of(import.game),
+        engine.Constants.of(engine.GameVersion.get())),
+    }
   end
-  for _, row in ipairs(regions) do installSeams(m, engine, row.region, row.import) end
+  for _, row in ipairs(regions) do
+    installLooks(m, engine, row)
+    installStory(m, engine, row)
+    installWarps(m, engine, row)
+  end
   mod.events:on("game.ready", function(event)
-    for _, row in ipairs(regions) do addRegion(m, engine, row.region, row.import, event.game) end
+    for _, row in ipairs(regions) do addRegion(m, engine, row, event.game) end
     useSharedCache(engine)
   end)
   mod.exports = mod.exports or {}

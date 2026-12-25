@@ -2,13 +2,12 @@
 -- own import by the engine's own code and added to Emerald's.
 local RegionMaps = {}
 
--- The definitions as Emerald keeps them.  The song's number is the other
--- game's: no song until the region's music is in.
-function RegionMaps.adapt(region, maps)
+-- The definitions as Emerald keeps them.
+function RegionMaps.adapt(region, numbers, maps)
   local out = {}
   for id, def in pairs(maps) do
     def.pair = region.tag .. def.pair
-    def.music = nil
+    def.music = numbers:song(def.music)
     def.region = region.id
     out[id] = def
   end
@@ -16,9 +15,9 @@ function RegionMaps.adapt(region, maps)
 end
 
 -- What each block of the region's tilesets does when stepped on.  The
--- engine keeps the same numbering for every game.
-function RegionMaps.addBehaviors(region, import, interactions)
-  local pack = import:table("objects/pack.lua")
+-- engine keeps the same numbering for every game.  `pack` is the import's
+-- objects/pack.lua.
+function RegionMaps.addBehaviors(region, pack, interactions)
   for pair, behaviors in pairs(pack.behaviors) do
     interactions.behaviors[region.tag .. pair] = behaviors
   end
@@ -38,8 +37,8 @@ function RegionMaps.addPrefixes(region, prefixes)
 end
 
 -- Adds them to `into`, the game's maps.  `build` gives the region's own.
-function RegionMaps.install(region, build, into, attachLayouts)
-  local maps = RegionMaps.adapt(region, build())
+function RegionMaps.install(region, numbers, build, into, attachLayouts)
+  local maps = RegionMaps.adapt(region, numbers, build())
   attachLayouts(maps)
   for id, def in pairs(maps) do into[id] = def end
   return maps

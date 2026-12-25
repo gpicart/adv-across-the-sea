@@ -2,4 +2,7 @@
 
 ## Unreleased
 
-- Kanto and the Sevii Islands are inside Emerald, read from the player's own FireRed or LeafGreen: 425 maps with their tiles, doors and people. There is no way to reach them in play yet, and nobody there talks.
+- Kanto and the Sevii Islands are inside Emerald, read from the player's own FireRed or LeafGreen: 425 maps with their tiles, doors and people. There is no way to reach them in play yet.
+- Kanto's story runs beside Hoenn's: what people and signs say, scenes, shops, trades, hidden items, trainers, badges and wild Pokemon, each with flags of its own in the same save.
+- Kanto plays its own songs, also in battle, on the bicycle and on the water.
+- The floors of Kanto do what they did: arrows that spin the player and thin ice that breaks.

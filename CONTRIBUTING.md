@@ -34,8 +34,10 @@ A driver plays the real game headless with the mod installed. It needs the playe
     tools/upstream.sh
     export EMERALD_ROM=<path> FIRERED_ROM=<path>
     tools/driver.sh adv_across_the_sea/tests/drivers/walk.lua   # doors, water, edges, both regions
+    tools/driver.sh adv_across_the_sea/tests/drivers/story.lua  # talking, trainers, floors, music in Kanto
     tools/maps.sh                                               # every map of Kanto against FireRed
+    tools/events.sh                                             # every event of Kanto against FireRed (7 min; LATE=1 after the League)
 
-With LeafGreen: `REGION_GAMES=leafgreen LEAFGREEN_ROM=<path>` for the first, `GAME=leafgreen` for the second.
+With LeafGreen: `REGION_GAMES=leafgreen LEAFGREEN_ROM=<path>` for the first two, `GAME=leafgreen` for the others.
 
 Each game is imported once into the LOVE identity `adv-mods-drivers` and reused after that. LOVE 11.5, xvfb and, for `maps.sh`, Python's Pillow are needed (`apt-get install love luajit xvfb python3-pil`). What they write are pictures and data of the games: never commit it.
