@@ -6,3 +6,7 @@
 - Kanto's story runs beside Hoenn's: what people and signs say, scenes, shops, trades, hidden items, trainers, badges and wild Pokemon, each with flags of its own in the same save.
 - Kanto plays its own songs, also in battle, on the bicycle and on the water.
 - The floors of Kanto do what they did: arrows that spin the player and thin ice that breaks.
+- One save for both regions: it goes on where it was closed, in Kanto or in Hoenn.
+- After losing, the player wakes up where they last rested, in either region, and the Elite Four of both Leagues are fought again from the first.
+- A save made in Kanto opens without the mod too: the player is at home, in Hoenn. With the mod again it goes on in Kanto.
+- A cartridge, "A Tale Across the Sea", with saves apart from the normal Emerald's.

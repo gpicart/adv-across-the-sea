@@ -1,10 +1,12 @@
 """Builds the Release's files for tools/release.sh, from an exported tree.
 
-usage: release.py <tree> <out> <commit time> <write the index listing: 0/1>
+usage: release.py <tree> <out> <commit time> <write the index listing: 0/1> <engine>
 """
 import hashlib
 import json
 import os
+import shutil
+import subprocess
 import sys
 import time
 import zipfile
@@ -16,6 +18,7 @@ INDEX_CATEGORIES = {"GAMEPLAY", "CONTENT", "BALANCE", "ART", "AUDIO", "UI", "QOL
 SHARED = ("LICENSE.md", "README.md", "CHANGELOG.md")
 # What the listing takes from the manifest, so the two cannot disagree.
 FROM_MANIFEST = ("version", "api", "game_version", "profile", "permissions", "games")
+FROM_CART = ("summary", "version", "base", "seal", "shell", "mods", "load_order")
 
 
 def read_json(*parts):
@@ -97,21 +100,83 @@ def write_listing(tree, out, mod_id, manifest):
     print(f"  {dest}/")
 
 
-def main():
-    tree, out, stamp, listing = sys.argv[1], sys.argv[2], int(sys.argv[3]), sys.argv[4] == "1"
-    when = time.gmtime(max(stamp, 315532800))[:6]  # zip dates start in 1980
-    sums = []
-    for mod_id, manifest in find_mods(tree).items():
-        name = f"{mod_id}-{manifest['version']}.zip"
-        path = os.path.join(out, name)
-        write_zip(path, zip_entries(tree, mod_id), when)
-        sums.append(f"{hashlib.sha256(read_bytes(path)).hexdigest()}  {name}\n")
-        print(f"  {path}")
+def fill_cart(template, manifest, sha256):
+    """The cartridge's cart.json: the template, plus this release's values."""
+    cart = {"schema": 1, **template, "version": manifest["version"], "engine": manifest["game_version"]}
+    for pin in cart["mods"]:
+        if pin["id"] != manifest["id"]:
+            sys.exit(f"error: carts/{cart['id']} pins {pin['id']}, which is not this repository's mod")
+        pin.update(source="github", repo=manifest["github"], version=manifest["version"], sha256=sha256)
+    cart["load_order"] = [pin["id"] for pin in cart["mods"]]
+    return cart
+
+
+def cartkit(engine, *step):
+    """The engine's own check and packer of cartridges."""
+    run = subprocess.run([sys.executable, "-I", os.path.join(engine, "tools", "cartkit.py"), "--quiet",
+                          "--repo", engine, *step], capture_output=True, text=True)
+    if run.returncode != 0:
+        sys.exit(f"error: cartkit {step[0]}:\n{run.stdout}{run.stderr}")
+
+
+def write_cart(tree, out, engine, cart, when):
+    """<id>-<version>.g1rcart, and for the mod index a zip with only its cart.json."""
+    folder = os.path.join(tree, "cart-build", cart["id"])
+    os.makedirs(folder)
+    with open(os.path.join(folder, "cart.json"), "w", encoding="utf-8", newline="\n") as fh:
+        json.dump(cart, fh, indent=2, ensure_ascii=False)
+        fh.write("\n")
+    packed = f"{cart['id']}-{cart['version']}.g1rcart"
+    cartkit(engine, "validate", folder, "--strict")
+    cartkit(engine, "pack", folder, "-o", os.path.join(out, packed))
+    bundle = f"cart-{cart['id']}.zip"
+    write_zip(os.path.join(out, bundle), [("cart.json", os.path.join(folder, "cart.json"))], when)
+    return [packed, bundle]
+
+
+def write_cart_listing(source, out, cart):
+    meta = read_json(source, "meta.json")
+    meta.update({key: cart[key] for key in FROM_CART}, game_version=cart["engine"])
+    dest = os.path.join(out, "index-listing", "carts", f"{meta['author']}@{cart['id']}")
+    os.makedirs(dest, exist_ok=True)
+    with open(os.path.join(dest, "meta.json"), "w", encoding="utf-8", newline="\n") as fh:
+        json.dump(meta, fh, indent=2, ensure_ascii=False)
+        fh.write("\n")
+    shutil.copyfile(os.path.join(source, "description.md"), os.path.join(dest, "description.md"))
+    print(f"  {dest}/")
+
+
+def build_carts(tree, out, engine, manifest, sha256, when, listing):
+    """Every carts/<id>/; the names of the files written."""
+    names = []
+    for cart_id in sorted(os.listdir(os.path.join(tree, "carts"))):
+        source = os.path.join(tree, "carts", cart_id)
+        if not os.path.isdir(source):
+            continue
+        cart = fill_cart(read_json(source, "cart-template.json"), manifest, sha256)
+        names += write_cart(tree, out, engine, cart, when)
         if listing:
-            write_listing(tree, out, mod_id, manifest)
+            write_cart_listing(source, out, cart)
+    return names
+
+
+def sha256_of(path):
+    return hashlib.sha256(read_bytes(path)).hexdigest()
+
+
+def main():
+    tree, out, stamp, listing, engine = sys.argv[1], sys.argv[2], int(sys.argv[3]), sys.argv[4] == "1", sys.argv[5]
+    when = time.gmtime(max(stamp, 315532800))[:6]  # zip dates start in 1980
+    (mod_id, manifest), = find_mods(tree).items()
+    name = f"{mod_id}-{manifest['version']}.zip"
+    write_zip(os.path.join(out, name), zip_entries(tree, mod_id), when)
+    if listing:
+        write_listing(tree, out, mod_id, manifest)
+    names = [name] + build_carts(tree, out, engine, manifest, sha256_of(os.path.join(out, name)), when, listing)
+    sums = "".join(f"{sha256_of(os.path.join(out, name))}  {name}\n" for name in names)
     with open(os.path.join(out, "sha256sums.txt"), "w", encoding="utf-8", newline="\n") as fh:
-        fh.writelines(sums)
-    print("".join(sums), end="")
+        fh.write(sums)
+    print(sums, end="")
 
 
 main()

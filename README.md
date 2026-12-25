@@ -11,6 +11,10 @@ Kanto and Hoenn in one adventure: choose where to start, take a boat to the othe
 - gen1recomp 0.4.20 or later.
 - Your own Emerald ROM, and your own FireRed or LeafGreen ROM, both imported in the launcher. It runs on Emerald. Without the second one the mod does not start, and says which is missing.
 
+There will be two ways to play it: the cartridge (`across_the_sea-<version>.g1rcart`), which installs the mod and keeps its saves apart from your Emerald's, or the mod alone, on your Emerald saves.
+
+A save made in Kanto needs the mod. Without it, it opens with you at home in Hoenn: do not save there, turn the mod on again and you are back in Kanto.
+
 It does the same as `two_shores` and `kanto_hoenn`: use only one of them.
 
 ## For other mods

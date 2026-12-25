@@ -8,7 +8,8 @@ The launcher reads the mod's version from the Release's tag, and looks for `adv_
        tools/release.sh dist/
        unzip dist/adv_across_the_sea-<version>.zip -d <folder>
        DRIVER_MODS=none tools/driver.sh <driver> <folder>/adv_across_the_sea
+       CART=dist/across_the_sea-<version>.g1rcart tools/driver.sh adv_across_the_sea/tests/drivers/cart.lua
 
-3. After the merge, from a fresh clone of `main`: `tools/release.sh --github dist/`. It writes the zip, `sha256sums.txt` and `dist/index-listing/mods/gpicart@adv_across_the_sea/`.
-4. The Release is created as a **draft**: tag `v<version>` on the merge commit, not a pre-release, with the zip and `sha256sums.txt`. The owner publishes it.
-5. Once it is public, a pull request to the mod index sends `index-listing/mods/gpicart@adv_across_the_sea/`. Its fixed fields and description live in `docs/dev/index-listing/adv_across_the_sea/`.
+3. After the merge, from a fresh clone of `main`: `tools/release.sh --github dist/`. It writes the zip, the cartridge (`across_the_sea-<version>.g1rcart`, and `cart-across_the_sea.zip` for the mod index), `sha256sums.txt` and `dist/index-listing/`.
+4. The Release is created as a **draft**: tag `v<version>` on the merge commit, not a pre-release, with those four files. The cartridge pins the zip by its sha256: never upload one built apart. The owner publishes it.
+5. Once it is public, a pull request to the mod index sends `index-listing/mods/gpicart@adv_across_the_sea/`, and `index-listing/carts/gpicart@across_the_sea/`. Their fixed fields and descriptions live in `docs/dev/index-listing/adv_across_the_sea/` and `carts/across_the_sea/`.
