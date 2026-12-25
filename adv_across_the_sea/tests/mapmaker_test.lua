@@ -79,20 +79,31 @@ t.equal(firstOf(3, 0), 7, "and not from another region's")
 t.equal(starters:grown("kanto", "fire", 36), 6, "grown twice")
 -- More of them on HARD and ULTRA, two at the least and never without his first.
 local SIZES = { normal = { 2, 2, 3, 3 }, hard = { 3, 3, 4, 4 }, ultra = { 3, 3, 5, 5 } }
-for level, sizes in pairs(SIZES) do
+local function checkSizes(level, sizes)
   difficulty = level
   for i, meeting in ipairs(Story.meetings) do
     local party = team:party(meeting)
     t.check(party[#party].heldItem, "his first holds something")
     t.equal(#party, sizes[i], meeting.id .. " on " .. level)
-    t.equal(party[#party].level, meeting.team[#meeting.team][2], "his first is the last")
+    t.equal(party[#party].level, meeting.level + 2, "his first is the last")
     for _, mon in ipairs(party) do
       t.check(mon.iv == ({ normal = 12, hard = 20, ultra = 31 })[level], "better ones on " .. level)
       t.check(mon.species and (not mon.moves or #mon.moves == 4), "a species, and moves that exist")
     end
   end
 end
+for number = 0, 2 do
+  store.vars[VARS.kanto], store.vars[VARS.hoenn] = number, number
+  for level, sizes in pairs(SIZES) do checkSizes(level, sizes) end
+end
 difficulty = nil
+-- One from JOHTO leads, by the type of his first.
+local function leaderOf(number)
+  store.vars[VARS.kanto] = number
+  return team:party(Story.meetings[1])[1].species
+end
+t.check(leaderOf(0) == 116 and leaderOf(1) == 228 and leaderOf(2) == 246, "HORSEA, HOUNDOUR and LARVITAR")
+store.vars[VARS.hoenn] = 0
 local fought, lost
 local adapters = { startTrainerBattle = function(foe, done, opts) fought = { foe = foe, opts = opts } done("lose") end }
 team:fight(4, { defeat = "D", victory = "V" }, adapters, function(result) lost = result end)

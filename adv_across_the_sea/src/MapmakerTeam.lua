@@ -4,8 +4,8 @@ local MapmakerTeam = {}
 MapmakerTeam.__index = MapmakerTeam
 
 local LOSES_TO = { grass = "water", fire = "grass", water = "fire" }
-local FIRST = "first"
 local RANK = { normal = 0, hard = 1, ultra = 2 }
+local AHEAD, BERRY = 2, "ITEM_ORAN_BERRY" -- what his first one has over the others
 local IVS = { [0] = 12, 20, 31 } -- how good they are, by RANK
 local CLASS = "TRAINER_CLASS_RIVAL" -- for its song in battle, and its prize
 local CLEVER = 7 -- the AI of the games' rivals: no useless moves, and the best one
@@ -20,12 +20,11 @@ function MapmakerTeam.new(engine, story, starters, starterVars, looks)
     species = names.species.byName, class = names.trainer_classes.byName[CLASS] }, MapmakerTeam)
 end
 
--- His own first POKéMON in a region, as grown as it is at `level`.  Before
--- there is a save nobody has chosen, and it goes by the first of the three.
-function MapmakerTeam:first(regionId, level)
+-- The type of his own first POKéMON in a region.  Before there is a save
+-- nobody has chosen, and it goes by the first of the three.
+function MapmakerTeam:kind(regionId)
   local store = self.engine.Space.store
-  local number = store and store.vars[self.starterVars[regionId]]
-  return self.starters:grown(regionId, LOSES_TO[self.starters:kindOf(regionId, number)], level)
+  return LOSES_TO[self.starters:kindOf(regionId, store and store.vars[self.starterVars[regionId]])]
 end
 
 -- A row's own moves; without them it has those of its level.
@@ -37,15 +36,19 @@ function MapmakerTeam:movesOf(row)
 end
 
 function MapmakerTeam:party(meeting)
-  local out, rank = {}, RANK[self.difficulty()] or 0
-  for _, row in ipairs(meeting.team) do
+  local out, rank, kind = {}, RANK[self.difficulty()] or 0, self:kind(meeting.region)
+  for _, row in ipairs(self.story.parties[kind][meeting.stage + 1]) do
     if rank >= RANK[row.from or "normal"] then
-      local name, level = row[1], row[2]
-      local species = name == FIRST and self:first(meeting.region, level) or self.species[name]
-      out[#out + 1] = { species = species, level = level, iv = IVS[rank],
-        heldItem = row.item and self.items[row.item], moves = self:movesOf(row) }
+      out[#out + 1] = {
+        species = self.species[row[1]], level = meeting.level, iv = IVS[rank], moves = self:movesOf(row),
+      }
     end
   end
+  local level = meeting.level + AHEAD
+  out[#out + 1] = {
+    species = self.starters:grown(meeting.region, kind, level), level = level, iv = IVS[rank],
+    heldItem = self.items[BERRY],
+  }
   return out
 end
 

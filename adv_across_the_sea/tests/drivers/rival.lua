@@ -4,7 +4,8 @@
 --   EMERALD_ROM=<path> FIRERED_ROM=<path> DRIVER_SHARDS=4 tools/driver.sh adv_across_the_sea/tests/drivers/rival.lua
 --
 -- Copies 1 and 3 begin in Kanto, 2 and 4 in Hoenn; 1 and 2 win the battles,
--- 3 and 4 lose them, step on another cell, and are a girl.  With Advance
+-- 3 and 4 lose them, step on another cell, and are a girl.  The player's first
+-- is grass in 1, fire in 2 and water in 3 and 4.  With Advance
 -- Difficulty beside it (its folder after the driver's name) odd copies play on
 -- HARD and even ones on ULTRA, where his team is bigger.
 local U = require("tests.drivers.util")
@@ -16,31 +17,40 @@ local SHARD = tonumber((os.getenv("SHARD") or "0/4"):match("^%d+")) + 1
 local IS_LOSING = SHARD > 2
 local RIVAL, LANDED, CAPTAIN = 111, 112, 101
 local STAGE = 0x2FF20
-local STARYU, GASTLY, BAGON, BELDUM = 120, 92, 395, 398
+local HORSEA, MAREEP, LOTAD = 116, 179, 295
+local HOUNDOUR, EXEGGCUTE, BAGON, HERACROSS = 228, 102, 395, 214
+local LARVITAR, BALTOY, BELDUM, SKARMORY = 246, 318, 398, 227
 local d = S.new("rival " .. SHARD, "/tmp")
 
 -- `cells` are where the scene starts, `from` the row that the player walks from;
--- `team` who he has: the player's first is the grass one of the region's own
--- trio, so his is the water one, which loses to it.
+-- `teams[n]` who he has when the region's variable of the player's first is `n`,
+-- with his own first at the end: the one of the trio that loses to the player's.
 local KANTO = {
   starter = 0x20000 + 0x4031, badge = 0x2000 + 0x820, pier = { "FR_VERMILION_CITY", 24, 25 },
   landing = "FR_PALLET_TOWN",
-  { map = "FR_ROUTE_2", from = 74, cells = { { 9, 69 }, { 10, 69 } },
-    team = { STARYU, 7 }, hard = { STARYU, BAGON, 7 } },
-  { map = "FR_ROUTE_4", from = 9, cells = { { 19, 6 }, { 19, 6 } }, team = { STARYU, GASTLY, 7 },
-    hard = { STARYU, BAGON, GASTLY, 7 } },
+  { map = "FR_ROUTE_2", from = 74, cells = { { 9, 69 }, { 10, 69 } }, teams = {
+    [0] = { normal = { HORSEA, 7 }, hard = { HORSEA, MAREEP, 7 } },
+    [1] = { normal = { HOUNDOUR, 4 }, hard = { HOUNDOUR, EXEGGCUTE, 4 } },
+  } },
+  { map = "FR_ROUTE_4", from = 9, cells = { { 19, 6 }, { 19, 6 } }, teams = {
+    [0] = { normal = { HORSEA, MAREEP, 7 }, hard = { HORSEA, LOTAD, MAREEP, 7 } },
+    [1] = { normal = { HOUNDOUR, EXEGGCUTE, 4 }, hard = { HOUNDOUR, BAGON, EXEGGCUTE, 4 } },
+  } },
 }
 local HOENN = {
   starter = 0x4023, badge = 0x867, pier = { "EM_SLATEPORT_CITY", 27, 40 }, landing = "EM_ROUTE104",
-  { map = "EM_ROUTE104", from = 69, cells = { { 28, 71 }, { 29, 71 } },
-    team = { STARYU, 283 },
-    ultra = { STARYU, BAGON, 283 } },
-  { map = "EM_SLATEPORT_CITY", from = 58, cells = { { 17, 56 }, { 19, 56 } },
-    team = { STARYU, GASTLY, 284 },
-    ultra = { STARYU, BAGON, BELDUM, GASTLY, 284 } },
+  { map = "EM_ROUTE104", from = 69, cells = { { 28, 71 }, { 29, 71 } }, teams = {
+    [1] = { normal = { LARVITAR, 277 }, ultra = { LARVITAR, BALTOY, 277 } },
+    [2] = { normal = { HOUNDOUR, 280 }, ultra = { HOUNDOUR, EXEGGCUTE, 280 } },
+  } },
+  { map = "EM_SLATEPORT_CITY", from = 58, cells = { { 17, 56 }, { 19, 56 } }, teams = {
+    [1] = { normal = { LARVITAR, BALTOY, 278 }, ultra = { LARVITAR, BELDUM, SKARMORY, BALTOY, 278 } },
+    [2] = { normal = { HOUNDOUR, EXEGGCUTE, 281 }, ultra = { HOUNDOUR, BAGON, HERACROSS, EXEGGCUTE, 281 } },
+  } },
 }
 
-local foes, level = {}, nil
+local FIRST = ({ 0, 1, 1, 2 })[SHARD] -- as the region counts them
+local foes, level = {}, "normal"
 
 local function stage() return M.Space.store.vars[STAGE] or 0 end
 local function isHere(localId)
@@ -57,7 +67,7 @@ local function begin(game, region)
   else S.giveMon("SPECIES_BLASTOISE", 50, { "MOVE_SURF", "MOVE_BITE", "MOVE_ICE_BEAM", "MOVE_STRENGTH" }) end
   S.setFlag("FLAG_SYS_POKEMON_GET")
   S.setFlag("FLAG_SYS_POKEDEX_GET")
-  M.Space.store.vars[region.starter] = 0
+  M.Space.store.vars[region.starter] = FIRST
   local other = game.mods and game.mods.exports and game.mods.exports.adv_difficulty
   if other then
     level = SHARD % 2 == 1 and "hard" or "ultra"
@@ -116,7 +126,7 @@ local function meet(game, at, index)
     return stage() == index and not S.busy()
   end }), "the battle, and the story goes on")
   d.check(#foes == count + 1 and foes[#foes].trainerName == "NILO", "one battle, with NILO")
-  checkTeam(at[level or "team"])
+  checkTeam(at.teams[FIRST][level])
   local mon = S.session().party[1]
   d.check(S.mapNow() == at.map and mon.hp == mon.maxHp, "on the same map and in health")
   d.check(Play.wasSaid(IS_LOSING and (index == 1 and "upside down" or "finger away")
