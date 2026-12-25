@@ -1,0 +1,173 @@
+# Johto: plan
+
+The third region of A Tale Across the Sea, in the same game, save, team, bag
+and passport as Kanto and Hoenn. Kanto is read from the player's own ROM.
+Johto cannot be: no Game Boy Advance game has it. It is drawn and written
+here, and it asks for no ROM beyond the two the game already needs.
+
+Status: brainstorm approved by gpicart on 2026-12-25; this plan waits for his
+approval. The rules of [plan.md](plan.md) apply here too.
+
+## What gpicart approved
+
+1. **Maps**: the same places, joined the same way, laid out again by us.
+2. **Story**: Crystal's (Silver, Team Rocket, Ho-Oh and Lugia), in our words.
+3. **League**: at the Indigo Plateau, with Will, Koga, Bruno, Karen and Lance.
+   By boat to Olivine City, or on foot between New Bark Town and Kanto.
+4. **Ending**: ATLAS fills in the blank on his map, and Mt. Silver closes the
+   three regions.
+5. **Music**: the three songs of Johto that Emerald has, others of Emerald's
+   and FireRed's that fit, and some written by us.
+6. **In**: the Bug-Catching Contest, the Ruins of Alph, Kurt's Balls.
+   **Out for now**: phone, radio, Battle Tower.
+
+It is built in stretches that can be played one by one, and published whole.
+
+## How big it is
+
+Counted in the Crystal ROM (without its Kanto, link rooms, Battle Tower and
+the inside of the S.S. Aqua). Ours will not match it map by map; it is a
+measure, not a list to copy.
+
+| Stretch | From, to | Maps | Trainers | Other people and things |
+| --- | --- | --- | --- | --- |
+| 1 | New Bark Town to Violet City: Falkner | 31 | 15 | 118 |
+| 2 | Route 32 to Ilex Forest: Bugsy | 32 | 32 | 100 |
+| 3 | Route 34 to Route 37, Goldenrod City: Whitney | 40 | 56 | 191 |
+| 4 | Ecruteak, Olivine, Cianwood: Morty, Chuck, Jasmine | 42 | 50 | 132 |
+| 5 | Route 42 to Route 45: Pryce, Clair, Team Rocket | 39 | 53 | 155 |
+| 6 | Tin Tower, Whirl Islands, Routes 26 and 27, the League | 28 | 12 | 49 |
+| 7 | Mt. Silver | 8 | 0 | 14 |
+| | | **220** | **218** | **759** |
+
+## Rules
+
+- **Nothing of Crystal in the repository**: no blocks, pictures, lines or
+  tables taken from its ROM. Places, names and what happens there are written
+  again. Pieces of Emerald and FireRed (trees, water, the POKéMON CENTER) are
+  put in by the game, from the player's own imports.
+- **Drawn from nothing.** Buildings, people and portraits are ours, as ATLAS
+  is. The first Kris was a repainted Crystal picture: she is drawn again.
+- **Pictures first.** Each stretch sends its towns, its portraits and its
+  scenes' places before its maps are coded.
+- **A place is made for this screen.** It shows 15 by 10 steps, where Crystal
+  showed 10 by 9, so towns get more to see and routes are not copied to size.
+- **Functions of up to about 40 lines**, data apart from code, a file a place.
+- **No region is named outside its rows** (`Regions.lua`, `Shores.lua` and
+  the places' own files).
+
+## How it works
+
+**A region with a home-made import.** Everything that reads Kanto asks
+`RegionImport` for files and tables: maps, tilesets, people, scripts,
+trainers, wild POKéMON. Johto gets an object that answers the same questions
+from our own sources, so the rest of the code does not know the difference.
+
+**The sources**, all text or drawings of ours:
+
+- a map is a grid of letters (path, grass, tree, water, wall...) with its
+  buildings, doors, people and signs beside it;
+- a painter turns the grid into blocks when the game needs that map: ground,
+  edges, trees and water from the player's imports, buildings from ours. It
+  keeps the result in the save folder, so each map is painted once;
+- scripts are written with short steps (`say`, `ask`, `give`, `battle`,
+  `walk`, `when`), which become the rows the engine runs.
+
+**Numbers.** Flags 0x3000 to 0x3FFF, as plan.md reserved. Variables,
+trainers, places to heal, classes, pictures and lists get ranges of their own
+in PR 1, written down in `Regions.lua` and never changed after. Kanto's has no
+end today (`id >= region.sprites` in `RegionCache.lua`): each range gets a
+last number.
+
+**What takes two regions for granted today** and has to take three:
+
+| Where | Today | With Johto |
+| --- | --- | --- |
+| `RegionChoice.lua` | two cards of 12 tiles; three do not fit | a screen for three |
+| `Voyage.lua` `across` | the only other shore | the captain asks where to |
+| `Passport.lua`, `PassPages.lua` | a page for each region, 16 badges | room for 24 |
+| `Mapmaker*.lua`, `SeaChart.lua`, `MapSheet.lua` | "KANTO & HOENN" | his third region |
+| `LegendHunt.lua`, `LegendSpots.lua` | two regions and the Sevii Islands | Johto's |
+| `Characters.lua` | four | Gold and Kris |
+| `main.lua` | Emerald's numbers taken from `rows[1]` | kept apart from the rows |
+
+## Choices this plan makes
+
+- **Arriving.** NEW GAME in New Bark Town, or by boat. As in the other
+  regions, the first trip lands near the start of the story, on New Bark's
+  shore, where Elm waits. After three badges the pier is Olivine City's.
+- **On foot.** Route 27, Tohjo Falls and Route 26 end at the gate between
+  Kanto's Routes 22 and 23. It opens to whoever has eight badges of either
+  region.
+- **The League.** One Indigo Plateau. Its guard asks which League is being
+  challenged, when the player has the badges of both. Each has its own rooms
+  and its own HALL OF FAME. Bruno and Lance are in both, with other teams.
+- **When it happens.** After Giovanni gives up Team Rocket. If the player has
+  not beaten him in Kanto yet, nobody in Johto says that they did.
+- **Mt. Silver.** Opens to the CHAMPION of the three regions. RED waits at the
+  top; for whoever plays as Red, it is LEAF.
+- **One of each legendary.** Raikou, Entei and Suicune can come out in Kanto,
+  and Ho-Oh and Lugia at Navel Rock. The first region to give one is the only
+  one that does.
+- **Moves on the map.** Emerald's: Johto has no WHIRLPOOL. SURF with Jasmine's
+  badge crosses the whirlpools.
+- **Days.** No event waits for a day of the week. With Advance Day, wild
+  POKéMON change at night; without it, both lists are mixed.
+- **Levels.** Between Kanto's and Hoenn's: leaders' best at 14, 18, 23, 28,
+  32, 34, 39 and 45, and Lance's at 58. With another region played before,
+  the levels by badges raise them, as in the other two.
+- **Teams** are written for the third generation: natures, abilities, held
+  items, and moves of the ROM's own lists.
+
+## Pull requests
+
+| PR | What | Checked by |
+| --- | --- | --- |
+| 1 | The region with a home-made import: numbers, map grids, painter; New Bark Town, outside | walking all of it inside Emerald; time to paint and memory |
+| 2 | Scripts, people, trainers, wild POKéMON, shops, insides of houses; the checks below | Elm's laboratory and the first battle with Silver |
+| 3 | Stretch 1 | from NEW GAME to Falkner's badge |
+| 4 | NEW GAME with three cards, Elm's opening, the trio | nine starters in Johto |
+| 5 | Gold and Kris everywhere they are seen, in the three regions | pictures of each |
+| 6 | The boat with three ends | the six crossings, before and after three badges |
+| 7 | Passport with 24 badges; Pokedex book of Johto | all combinations of badges |
+| 8 | Johto's map page, Fly, the PokeNav | every Fly point |
+| 9 | Stretch 2, with the Ruins of Alph and Kurt's Balls | to Bugsy's badge |
+| 10 | Stretch 3, with the Bug-Catching Contest | to Whitney's badge |
+| 11 | Stretch 4, with the Burned Tower's beasts | to Jasmine's badge |
+| 12 | Stretch 5, with the Lake of Rage, the hideout and the Radio Tower | to Clair's badge |
+| 13 | Stretch 6, with Ho-Oh and Lugia, and the way to Kanto | the League won |
+| 14 | Our music | heard by gpicart before it goes in |
+| 15 | ATLAS in Johto, his map of three regions, the last battle | winning and losing |
+| 16 | Stretch 7, Mt. Silver | the ending with each character |
+| 17 | Our other mods, one PR in each repository | every adv_* mod on, in Johto |
+| 18 | Closing: docs, cartridge, the long run through three regions | the bot from each start |
+
+A stretch may be split in two (places, then story) if it gets too big to
+review. PRs 1 to 3 go in order. After 3, PRs 4 to 8 can be written at the same
+time, and so can the stretches, two at a time, since each has its own files.
+15 needs 13; 16 needs 15.
+
+## Checks
+
+New, in `tools/` and the unit tests, for what no ROM vouches for:
+
+- every door leads somewhere and back; every place, person and item can be
+  reached with the moves the player has by then; nobody is left shut in;
+- every text fits its box; no line is empty; a developer who has the Crystal
+  ROM can also check that no line of ours is one of its lines;
+- every trainer has a team that is legal at its level;
+- painting is the same twice, and every colour table fits the engine's.
+
+And the story bot plays each stretch from the save of the one before.
+
+## Not known yet
+
+- How long painting a map takes on a phone. PR 1 measures it here first; if it
+  is felt, maps are painted ahead, while the player walks in the one before.
+- Whether a new kind of Ball can work in the engine as other items do. PR 9
+  tries it before Kurt's are drawn; if not, he gives the Balls Emerald has.
+- Whether a song of ours loops well inside a Gen 3 game. The engine takes
+  them (`mod.content.music`), and nobody here has tried it there.
+
+Estimate: 30 to 45 hours of work. This is a guess, not a measure; stretch 1
+will tell.

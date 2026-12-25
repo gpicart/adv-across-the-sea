@@ -15,7 +15,7 @@ Kanto and Hoenn in one adventure: choose where to start, take a boat to the othe
 - **A rival who travels too.** ATLAS is a young mapmaker who draws Kanto and Hoenn on one sheet. You meet him in both regions, and the last battle is in the middle of the sea, for the CHAMPION of both.
 - **The SEA MAP.** His finished map is yours after that battle. It is a KEY ITEM that shows where each legendary POKéMON you have not caught is, in both regions.
 
-Johto comes later. The plan is [docs/dev/plan.md](docs/dev/plan.md), and how to work on it, [CONTRIBUTING.md](CONTRIBUTING.md).
+Johto comes later ([its plan](docs/dev/johto-plan.md)). The plan of the rest is [docs/dev/plan.md](docs/dev/plan.md), and how to work on it, [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## What it needs
 
