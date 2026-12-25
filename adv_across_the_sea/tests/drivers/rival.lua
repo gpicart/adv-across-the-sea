@@ -4,7 +4,9 @@
 --   EMERALD_ROM=<path> FIRERED_ROM=<path> DRIVER_SHARDS=4 tools/driver.sh adv_across_the_sea/tests/drivers/rival.lua
 --
 -- Copies 1 and 3 begin in Kanto, 2 and 4 in Hoenn; 1 and 2 win the battles,
--- 3 and 4 lose them, step on another cell, and are a girl.
+-- 3 and 4 lose them, step on another cell, and are a girl.  With Advance
+-- Difficulty beside it (its folder after the driver's name) odd copies play on
+-- HARD and even ones on ULTRA, where his team is bigger.
 local U = require("tests.drivers.util")
 local S = require("tests.drivers.em_story_util")
 local Play = dofile(os.getenv("ADV_MODS_ROOT") .. "/adv_across_the_sea/tests/drivers/lib/play.lua")
@@ -14,7 +16,7 @@ local SHARD = tonumber((os.getenv("SHARD") or "0/4"):match("^%d+")) + 1
 local IS_LOSING = SHARD > 2
 local RIVAL, LANDED, CAPTAIN = 111, 112, 101
 local STAGE = 0x2FF20
-local WINGULL, NOSEPASS = 309, 320
+local WINGULL, NOSEPASS, ZIGZAGOON, SMEARGLE = 309, 320, 288, 235
 local d = S.new("rival " .. SHARD, "/tmp")
 
 -- `cells` are where the scene starts, `from` the row that the player walks from;
@@ -23,17 +25,22 @@ local d = S.new("rival " .. SHARD, "/tmp")
 local KANTO = {
   starter = 0x20000 + 0x4031, badge = 0x2000 + 0x820, pier = { "FR_VERMILION_CITY", 24, 25 },
   landing = "FR_PALLET_TOWN",
-  { map = "FR_ROUTE_2", from = 74, cells = { { 9, 69 }, { 10, 69 } }, team = { WINGULL, 7 } },
-  { map = "FR_ROUTE_4", from = 9, cells = { { 19, 6 }, { 19, 6 } }, team = { WINGULL, NOSEPASS, 7 } },
+  { map = "FR_ROUTE_2", from = 74, cells = { { 9, 69 }, { 10, 69 } },
+    team = { WINGULL, 7 }, hard = { WINGULL, ZIGZAGOON, 7 } },
+  { map = "FR_ROUTE_4", from = 9, cells = { { 19, 6 }, { 19, 6 } }, team = { WINGULL, NOSEPASS, 7 },
+    hard = { WINGULL, ZIGZAGOON, NOSEPASS, 7 } },
 }
 local HOENN = {
   starter = 0x4023, badge = 0x867, pier = { "EM_SLATEPORT_CITY", 27, 40 }, landing = "EM_ROUTE104",
-  { map = "EM_ROUTE104", from = 69, cells = { { 28, 71 }, { 29, 71 } }, team = { WINGULL, 283 } },
+  { map = "EM_ROUTE104", from = 69, cells = { { 28, 71 }, { 29, 71 } },
+    team = { WINGULL, 283 },
+    ultra = { WINGULL, ZIGZAGOON, 283 } },
   { map = "EM_SLATEPORT_CITY", from = 58, cells = { { 17, 56 }, { 19, 56 } },
-    team = { WINGULL, NOSEPASS, 284 } },
+    team = { WINGULL, NOSEPASS, 284 },
+    ultra = { WINGULL, ZIGZAGOON, SMEARGLE, NOSEPASS, 284 } },
 }
 
-local foes = {}
+local foes, level = {}, nil
 
 local function stage() return M.Space.store.vars[STAGE] or 0 end
 local function isHere(localId)
@@ -51,6 +58,11 @@ local function begin(game, region)
   S.setFlag("FLAG_SYS_POKEMON_GET")
   S.setFlag("FLAG_SYS_POKEDEX_GET")
   M.Space.store.vars[region.starter] = 0
+  local other = game.mods and game.mods.exports and game.mods.exports.adv_difficulty
+  if other then
+    level = SHARD % 2 == 1 and "hard" or "ultra"
+    other.setOption("difficulty", level)
+  end
 end
 
 local function warp(game, map, x, y)
@@ -104,7 +116,7 @@ local function meet(game, at, index)
     return stage() == index and not S.busy()
   end }), "the battle, and the story goes on")
   d.check(#foes == count + 1 and foes[#foes].trainerName == "NILO", "one battle, with NILO")
-  checkTeam(at.team)
+  checkTeam(at[level or "team"])
   local mon = S.session().party[1]
   d.check(S.mapNow() == at.map and mon.hp == mon.maxHp, "on the same map and in health")
   d.check(Play.wasSaid(IS_LOSING and (index == 1 and "upside down" or "finger away")

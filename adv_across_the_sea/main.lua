@@ -347,13 +347,19 @@ local function addVoyage(m, engine, voyage, scenes, maps)
 end
 
 -- The rival who is in both regions.
-local function installMapmaker(m, engine, voyage, starters)
+local function installMapmaker(m, engine, voyage, starters, mod)
   local picture, starterVars = m.MapmakerPictures.NUMBER, {}
   m.MapmakerPictures.install(engine.Dataset.cache(), engine.OwExtract)
   for shore, ids in pairs(voyage.ids) do
     starterVars[shore.region or m.Starters.HOST.id] = ids.var("VAR_STARTER_MON")
   end
-  local team = m.MapmakerTeam.new(engine, m.Mapmaker, starters, starterVars, picture)
+  local function difficulty()
+    local other = mod.find("adv_difficulty")
+    local option = other and other.exports and other.exports.option
+    return option and option("difficulty")
+  end
+  local team = m.MapmakerTeam.new(engine, m.Mapmaker, starters, starterVars,
+    { picture = picture, difficulty = difficulty })
   -- A person of a region keeps a number that Emerald has not got.
   local scenes = m.MapmakerScenes.new(engine, m.Mapmaker, team, { id = picture, region = m.Shores[1].region })
   scenes:install(voyage)
@@ -425,7 +431,7 @@ return function(mod)
   local dex = installMaps(m, engine, regions)
   local voyage = installVoyage(m, engine, regions)
   local scenes = installStarters(m, engine, regions, mod)
-  local mapmaker = installMapmaker(m, engine, voyage, scenes.starters)
+  local mapmaker = installMapmaker(m, engine, voyage, scenes.starters, mod)
   installPassport(m, engine, regions, { save = mod.save, voyage = voyage, dex = dex })
   local function regionOf(mapId)
     for _, row in ipairs(regions) do

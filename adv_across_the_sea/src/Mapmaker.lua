@@ -9,7 +9,9 @@
 --   spots       the cells that start it: `walk` is his way to the player's
 --               side, `turn` how the player looks at him then
 --   leaves      his way out of the screen
---   team        his POKéMON in that region, the first one of the region last
+--   team        his POKéMON in that region, the first one of the region last.
+--               `from` is the DIFFICULTY of Advance Difficulty that brings a
+--               row; without that mod nobody else comes
 --
 -- `landings` are where he waits for the boat's first trip to a region.
 local Mapmaker = {}
@@ -25,6 +27,9 @@ Mapmaker.OWN = {
   trainer = 15001, -- the first of his battles among the trainers
 }
 Mapmaker.CROSSED = 2 -- the stage from the first trip on
+
+-- SMEARGLE colours his map: it has sketched a move of each of the three types.
+local PAINTS = { "MOVE_FAKE_OUT", "MOVE_WATER_GUN", "MOVE_EMBER", "MOVE_MAGICAL_LEAF" }
 
 local FIRST_WORDS = "Don't move! You're standing right\non my map!\\p"
   .. "I'm {NAME}. I'm drawing KANTO and\nHOENN on one big sheet.\\p"
@@ -50,7 +55,7 @@ Mapmaker.meetings = {
       { x = 10, y = 69, walk = { "right", "right", "down" }, turn = "up" },
     },
     leaves = { "left", "left", "left", "left", "left", "up", "up", "up", "up", "up" },
-    team = { { "SPECIES_WINGULL", 6 }, { "first", 8 } },
+    team = { { "SPECIES_WINGULL", 6 }, { "SPECIES_ZIGZAGOON", 6, from = "hard" }, { "first", 8 } },
     texts = FIRST,
     bye = "The path goes on through VIRIDIAN\nFOREST, up to PEWTER CITY.\\p"
       .. "I'll go ahead and draw it.\nSee you on the next page!",
@@ -63,7 +68,7 @@ Mapmaker.meetings = {
       { x = 29, y = 71, walk = { "right", "right" }, turn = "left" },
     },
     leaves = { "left", "left", "left", "left", "left", "left", "left", "left" },
-    team = { { "SPECIES_WINGULL", 5 }, { "first", 7 } },
+    team = { { "SPECIES_WINGULL", 5 }, { "SPECIES_ZIGZAGOON", 5, from = "hard" }, { "first", 7 } },
     texts = FIRST,
     bye = "Follow the beach to get to PETALBURG\nWOODS. RUSTBORO CITY is behind it.\\p"
       .. "I'll go ahead and draw it.\nSee you on the next page!",
@@ -73,7 +78,10 @@ Mapmaker.meetings = {
     at = { x = 17, y = 6, facing = "right" },
     spots = { { x = 19, y = 6, walk = { "right" }, turn = "left" } },
     leaves = { "left", "left", "left", "left", "left", "left", "left", "left" },
-    team = { { "SPECIES_WINGULL", 13 }, { "SPECIES_NOSEPASS", 13 }, { "first", 15 } },
+    team = {
+      { "SPECIES_WINGULL", 13 }, { "SPECIES_ZIGZAGOON", 13, from = "hard" },
+      { "SPECIES_SMEARGLE", 13, from = "ultra", moves = PAINTS }, { "SPECIES_NOSEPASS", 13 }, { "first", 15 },
+    },
     texts = {
       hello = "{NAME}: {PLAYER}! There you are!\\p"
         .. "PEWTER CITY, done. ROUTE 3, done.\nAnd now, MT. MOON!\\p"
@@ -97,7 +105,10 @@ Mapmaker.meetings = {
       { x = 19, y = 56, walk = { "right", "right", "right", "down" }, turn = "up" },
     },
     leaves = { "up", "up", "up", "up", "up", "up" },
-    team = { { "SPECIES_WINGULL", 16 }, { "SPECIES_NOSEPASS", 16 }, { "first", 18 } },
+    team = {
+      { "SPECIES_WINGULL", 16 }, { "SPECIES_ZIGZAGOON", 16, from = "hard" },
+      { "SPECIES_SMEARGLE", 16, from = "ultra", moves = PAINTS }, { "SPECIES_NOSEPASS", 16 }, { "first", 18 },
+    },
     texts = {
       hello = "{NAME}: {PLAYER}! There you are!\\p"
         .. "RUSTBORO, done. DEWFORD, done.\nI've got sand in all my pens…\\p"

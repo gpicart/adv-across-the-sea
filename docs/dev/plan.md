@@ -243,6 +243,12 @@ from both regions, winning and losing):
   before the second meeting does not find it waiting later.
 - His battles are started with what FireRed's first rival asks for, so losing
   heals the team and the story goes on.
+- gpicart asked for two POKéMON at the least in the first battle, and three on
+  HARD and ULTRA. The rows with `from` read Advance Difficulty's option when
+  the battle starts; a battle of his has 2/3/3 and then 3/4/5.
+- PR 13: Advance Difficulty and Advance Scaling do not know him for a boss
+  yet, so on HARD he is not trained. His battles are the trainers from 15001,
+  of Emerald's class `TRAINER_CLASS_RIVAL`.
 - PR 12 goes on from stage 2 (`CROSSED`).
 
 Found while writing PR 6 (`passport.lua`, `bag.lua`, `lessons.lua`, `dex.lua`
