@@ -202,11 +202,17 @@ local function closeWith(game, button, isOpen)
   U.wait(30)
 end
 
-local function screens(game)
+local function map(game, name)
   M.TownMap.show({ session = S.session() })
   U.wait(60)
-  shot(game, "map")
+  shot(game, "map_" .. name)
   closeWith(game, "b", function() return M.Stack.depth() > 0 end)
+end
+
+local function screens(game)
+  map(game, "hoenn")
+  go(game, KANTO)
+  map(game, "kanto")
   M.HallOfFame.start({ session = S.session(), warp = false, dontSave = true })
   must(waitFor(function() return M.HallOfFame._phase == "exitwait" end, 4000), "enters the Hall of Fame")
   shot(game, "fame")

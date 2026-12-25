@@ -15,6 +15,9 @@
 --   * a save that opens without this mod too (src/RegionSaves.lua);
 --   * its trainers, wild Pokemon and music (src/RegionTrainers.lua,
 --     src/RegionWilds.lua, src/RegionMusic.lua);
+--   * its pages on the map of the wall, of Fly and of the PokeNav
+--     (src/RegionMapScreen.lua, src/RegionMapPages.lua, src/RegionTravel.lua,
+--     src/RegionMapNav.lua, src/RegionTownMap.lua);
 --   * doors that open, tiles that move and floors that push
 --     (src/RegionDoors.lua, src/RegionTiles.lua, src/RegionFloor.lua);
 --   * who the player can be (src/Characters.lua): on the map
@@ -37,6 +40,7 @@ local MODULES = {
   "Regions", "RegionImport", "AsGame", "RegionCache", "RegionNumbers", "RegionMaps", "RegionPeople", "RegionDoors",
   "RegionTiles", "RegionStory", "RegionBundle", "RegionSpecials", "RegionWarps", "RegionTrainers", "RegionWilds",
   "RegionMusic", "RegionFloor", "RegionWhiteout", "RegionSaves",
+  "RegionTravel", "RegionMapScreen", "RegionMapNav", "RegionTownMap",
   "RegionRival", "RegionOpening", "RegionChoice", "NewGame",
   "Characters", "CharacterWalk", "CharacterPictures", "CharacterOpening", "CharacterChoice",
 }
@@ -50,7 +54,12 @@ local ENGINE = {
   Doors = "core.game3.doors", Encounters = "core.game3.encounters", Field = "core.game3.field",
   Flags = "core.game3.scripting.flags",
   ForcedMovement = "core.game3.forced_movement", HealLocations = "core.game3.heal_locations",
-  Birch = "ui.game3.rse.birch_speech", Font = "ui.game3.frlg_font",
+  Birch = "ui.game3.rse.birch_speech", Font = "ui.game3.frlg_font", Chrome = "ui.game3.chrome",
+  RomText = "core.game3.rom_text",
+  MapScreen = "ui.game3.rse.region_map", TownMap = "ui.game3.region_map", Player = "core.game3.player",
+  NavMap = "ui.game3.rse.pokenav.region_map", NavGfx = "ui.game3.rse.pokenav.gfx",
+  MapNatives = "core.game3.scripting.natives_region_map_rse", Items = "core.game3.items_data",
+  MapPosition = "ui.game3.region_map_position",
   Interactions = "core.game3.scripting.interaction_scripts", Map = "core.game3.map", Marts = "core.game3.marts",
   Multichoice = "core.game3.scripting.multichoice", Natives = "core.game3.scripting.natives",
   NamingChrome = "ui.game3.naming_chrome", Naming = "ui.game3.naming", NewGameScene = "ui.game3.new_game_scene",
@@ -221,6 +230,14 @@ local function installNewGame(m, engine, rows, cast)
   m.RegionOpening.wrapNaming(engine.Naming)
 end
 
+-- The map on the wall, Fly's, the PokeNav's and the TOWN MAP.
+local function installMaps(m, engine, rows)
+  local screen = m.RegionMapScreen.new(engine, m.RegionTravel.new(engine, rows), rows, "HOENN")
+  screen:install()
+  m.RegionMapNav.new(engine, screen):install()
+  m.RegionTownMap.install(engine, rows)
+end
+
 -- What is added to the game's data.
 local function addRegion(m, engine, row, game)
   local region, import, numbers = row.region, row.import, row.numbers
@@ -266,6 +283,7 @@ return function(mod)
   end
   local cast = installCharacters(m, engine, regions, mod)
   installNewGame(m, engine, regions, cast)
+  installMaps(m, engine, regions)
   local function regionOf(mapId)
     for _, row in ipairs(regions) do
       if row.owns(mapId) then return row.region.id end

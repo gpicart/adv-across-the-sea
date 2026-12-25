@@ -65,7 +65,7 @@ and compared. Battles counted as won.
 | Trainer Tower's data is only in FireRed | No battles, no prize | yes |
 | Safari Zone follows Hoenn's rules | 500 steps, Hoenn's texts, and it threw you out on Route 12 | no, PR 5 |
 | Vs. Seeker looks trainers up by FireRed number | Nobody wants a rematch | no, PR 5 |
-| Kanto's town map | Error when opened in Kanto | no, PR 7 |
+| Kanto's town map | Error when opened in Kanto | yes |
 | Hidden coins at the Game Corner | "Found one ????????" | no, PR 5 |
 | Rival's name | Blue is called BRENDAN | no, PR 4 |
 | Credits after Kanto's League | They do not play; you are left outside, able to go on | no, PR 5 |
@@ -120,7 +120,7 @@ Found while writing PR 1:
 - PR 2: a few places have a second layout that a script puts in
   (`native/layouts/alt` of the import); FireRed's spinning floor tiles are not
   in Emerald's list of tiles that push the player.
-- PR 7: FireRed shows a drawing of some places on entering them (Viridian
+- Not in any PR: FireRed shows a drawing of some places on entering them (Viridian
   Forest, Safari Zone, Power Plant...). Emerald has none, so Kanto shows none.
 - Shade and fog are drawn by Emerald's own weather, a little brighter than
   FireRed's: kept, like its menus and battles.
@@ -139,7 +139,6 @@ to differ are in `KNOWN` of `tools/events_compare.py`):
   grow back; `game_cleared` is one for both Leagues; entering Trainer Tower's
   lobby loads the map twice (the engine's list of tasks, when one ends
   another), with nothing seen of it.
-- PR 7: places are remembered as seen, but Emerald's map does not show them.
 - Link rooms stay closed, as the engine closes them for any mod like this.
 - Not in any PR: talking to every trainer again after winning, and the story
   walked from start to end by a person.
@@ -164,6 +163,20 @@ NEW GAME to its first badge):
   the arrival asks for his name, if it does.
 - PR 10: Oak shows Red or Leaf, and then Brendan or May walks.
 
+Found while writing PR 7 (`fly.lua` and `map.lua` in the drivers):
+
+- gpicart picked Emerald's map screen with Kanto's own map, not FireRed's
+  screens.
+- As in FireRed, Fly does not go between Kanto and the Sevii Islands, nor from
+  one page of the islands to another, until a League is won.
+- Fly goes to a region only after the player has been there: the first trip is
+  the boat's (PR 8).
+- The PokeNav has small plans of Hoenn's towns; FireRed has none, so Kanto's
+  squares tell their caves and towers instead.
+- Emerald's Pokedex looks for wild Pokemon in Hoenn only: from Kanto it still
+  shows Hoenn's map, without the player on it.
+- PR 6: the badge that lets the player use Fly is still Emerald's.
+
 Found while writing PR 10 (`characters.lua` in the drivers plays the four):
 
 - Who the player is goes in the save beside the game's own `gender`, which
@@ -176,8 +189,6 @@ Found while writing PR 10 (`characters.lua` in the drivers plays the four):
   watering; Brendan and May with the Vs. Seeker, for PR 5.
 - Emerald's ending has large drawings of Brendan and May on their bicycles,
   and nobody has drawn Red or Leaf so: there it shows the one of their gender.
-- PR 7: `exports.character()` says who it is, and `mapIcon` in
-  `src/Regions.lua` where their face for the town map is.
 - A save made before this PR has no choice in it: Brendan or May, as it was.
 
 PRs 1 to 4 go in order. After 4, PRs 5, 6, 7, 9 and 10 can be written at the

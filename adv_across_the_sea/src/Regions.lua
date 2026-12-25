@@ -82,6 +82,19 @@ return {
       trainers = { 438, 439, 440, 739, 740, 741 },
       var = "VAR_MAP_SCENE_POKEMON_LEAGUE",
     },
+    map = {
+      pages = {
+        { name = "KANTO" },
+        { name = "SEVII 1-3", flag = "FLAG_SYS_SEVII_MAP_123" },
+        { name = "SEVII 4-5", flag = "FLAG_SYS_SEVII_MAP_4567" },
+        { name = "SEVII 6-7", flag = "FLAG_SYS_SEVII_MAP_4567" },
+      },
+      secrets = {
+        { page = 3, sec = 174, cover = "navel_rock_patch.png", x = 104, y = 88 },
+        { page = 4, sec = 187, cover = "birth_island_patch.png", x = 168, y = 128 },
+      },
+    },
+    cyclingRoad = { flag = "FLAG_SYS_ON_CYCLING_ROAD", var = "VAR_MAP_SCENE_ROUTE16" },
     files = { "trainer_tower", "seagallop/", "museum/", "fame_checker/", "field_effects/" },
     hostSpecials = { "EnableNationalPokedex", "IsNationalPokedexEnabled", "SetUnlockedPokedexFlags" },
     bareSpecials = { "EnterHallOfFame", "DoDeoxysTriangleInteraction", "SetDeoxysTrianglePalette" },
