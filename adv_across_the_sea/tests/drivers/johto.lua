@@ -118,8 +118,7 @@ end
 local function timePainting(place, region)
   local Blocks, Grid, Files = sources("MapBlocks"), sources("MapGrid"), sources("OwnImport")
   local things = sources("MapThings")
-  local import = Files.new(region, { Dataset = require("src.core.game3.dataset"),
-    NativePack = require("src.import.gba.native_pack") }, things)
+  local import = Files.new(region, things)
   local start = love.timer.getTime()
   import:files(place.id)
   local first = love.timer.getTime() - start

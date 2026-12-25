@@ -8,22 +8,27 @@ local MapGrid, MapBlocks = Kit.module("MapGrid"), Kit.module("MapBlocks")
 local MapPainter, Picture = Kit.module("MapPainter"), Kit.module("Picture")
 local OwnImport, OwnMaps, RegionCache = Kit.module("OwnImport"), Kit.module("OwnMaps"), Kit.module("RegionCache")
 
--- Trees of ours in place of the player's Emerald's.
+-- Plain boxes for what stands on it.
 local LEAF, ROOF = { 8, 128, 8 }, { 200, 0, 0 }
 local function filled(width, height, rgb)
   return function() return Picture.draw(width, height, function(c) c:box(rgb, 0, 0, width, height) end) end
 end
 local things = {
   tree = { cells = { 2, 2 }, draw = filled(32, 36, LEAF) },
-  bush = { cells = { 1, 1 }, draw = filled(16, 16, LEAF) },
   hut = { cells = { 2, 1 }, draw = filled(32, 40, ROOF) },
+  post = { cells = { 1, 1 }, drop = 4, side = 2, draw = function()
+    return Picture.draw(20, 8, function(c)
+      c:box(ROOF, 0, 0, 20, 4)
+      c:box(Picture.SHADE, 0, 4, 20, 4)
+    end)
+  end },
 }
 local place = {
-  id = "JO_TEST", song = "MUS_TEST", mapType = 1, border = "t", things = { { "hut", 3, 3 } },
+  id = "JO_TEST", song = "MUS_TEST", mapType = 1, border = "t", things = { { "hut", 3, 3 }, { "post", 1, 3 } },
   grid = [[
     tt,,,s~~~~
     tt,,,s~~~~
-    t,...s~~~~
+    ,,...s~~~~
     ,,...s~~~~
     ,,...==~~w
   ]],
@@ -63,11 +68,13 @@ t.equal(behaviors[layout.cells[9].mid], 21, "the open sea is water")
 local scenery = MapPainter.scenery(grid)
 local names = {}
 for i, thing in ipairs(scenery) do names[i] = thing[1] .. " " .. thing[2] .. "," .. thing[3] end
-t.equal(table.concat(names, "; "), "tree 0,1; bush 0,2; hut 3,3", "from the back to the front, odd trees as bushes")
+t.equal(table.concat(names, "; "), "tree 0,1; hut 3,3; post 1,3", "from the back to the front")
+ok, why = pcall(MapPainter.scenery, MapGrid.new({ id = "X", grid = "t,\n,," }))
+t.check(not ok and why:find("half a tree at 0,0", 1, true), "half a tree is told")
 
 local region = { id = "johto", tag = "johto.", files = {}, mapPrefixes = { "JO_" }, sprites = 30000, layouts = 12000,
   places = { place } }
-local import = OwnImport.new(region, {}, things)
+local import = OwnImport.new(region, things)
 local files = import:files("JO_TEST")
 t.check(import:files("JO_TEST") == files, "painted once")
 local under, over = NativePack.decodeIdx(files["mids.idx"]), NativePack.decodeIdx(files["mids_over.idx"])
@@ -82,6 +89,9 @@ t.equal(colorAt(under, 56, 60), Picture.color(ROOF), "the hut's foot is under th
 t.equal(colorAt(over, 56, 60), nil, "and not over them")
 t.equal(colorAt(over, 56, 30), Picture.color(ROOF), "its roof is over whoever walks behind")
 t.check(colorAt(under, 56, 30) ~= Picture.color(ROOF), "with the ground below it")
+t.equal(colorAt(under, 14, 62), Picture.color(ROOF), "a thing can start left of its cells")
+local lit, dark = Picture.rgb(colorAt(under, 20, 70)), Picture.rgb(colorAt(under, 20, 66))
+t.check(dark < lit, "and its shadow falls below them")
 local holes = 0
 for y = 0, grid.height * 16 - 1 do
   for x = 0, grid.width * 16 - 1 do holes = holes + (colorAt(under, x, y) and 0 or 1) end

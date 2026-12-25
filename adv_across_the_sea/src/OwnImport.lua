@@ -3,7 +3,6 @@
 -- asked for.  Only the last ones painted are kept.
 local folder = (...):gsub("[^.]+$", "")
 local BlockFiles = require(folder .. "BlockFiles")
-local HostCuttings = require(folder .. "HostCuttings")
 local MapBlocks = require(folder .. "MapBlocks")
 local MapGrid = require(folder .. "MapGrid")
 
@@ -12,10 +11,10 @@ OwnImport.__index = OwnImport
 
 local KEPT = 2 -- maps: the engine keeps its own pictures of the last four
 
--- `engine`: Dataset and NativePack.  `things` is src/MapThings.lua.
-function OwnImport.new(region, engine, things)
+-- `things` is src/MapThings.lua.
+function OwnImport.new(region, things)
   local self = setmetatable({
-    region = region, game = region.id, things = things, cuttings = HostCuttings.new(engine),
+    region = region, game = region.id, things = things,
     blocks = {}, drawn = {}, painted = {},
   }, OwnImport)
   for _, place in ipairs(region.places) do self.blocks[place.id] = MapBlocks.new(MapGrid.new(place), things) end
@@ -23,7 +22,7 @@ function OwnImport.new(region, engine, things)
 end
 
 function OwnImport:picture(name)
-  self.drawn[name] = self.drawn[name] or self.things[name].draw(self.cuttings)
+  self.drawn[name] = self.drawn[name] or self.things[name].draw()
   return self.drawn[name]
 end
 

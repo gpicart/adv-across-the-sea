@@ -5,10 +5,27 @@ local Pixels = require((...):gsub("[^.]+$", "") .. "Pixels")
 
 local Picture = {}
 
+-- In place of a colour: whatever is there, darker.
+Picture.SHADE = {}
+local SHADED = -1
+local dark = {}
+
 local packed = setmetatable({}, { __mode = "k" })
+
+-- A colour in the shadow.
+function Picture.shaded(color)
+  if not dark[color] then
+    local r, g, b = Picture.rgb(color)
+    dark[color] = Picture.color({ r * 0.64, g * 0.66, b * 0.66 })
+  end
+  return dark[color]
+end
+
+function Picture.isShade(color) return color == SHADED end
 
 -- { r, g, b }, each up to 255, as one number.
 function Picture.color(rgb)
+  if rgb == Picture.SHADE then return SHADED end
   local value = packed[rgb]
   if not value then
     value = math.floor(rgb[1] / 8) + math.floor(rgb[2] / 8) * 32 + math.floor(rgb[3] / 8) * 1024
@@ -28,20 +45,6 @@ function Picture.draw(width, height, draw)
   local pixels = {}
   draw(Pixels.new(width, height, function(x, y, rgb) pixels[y * width + x] = Picture.color(rgb) end))
   return { width = width, height = height, pixels = pixels }
-end
-
--- A copy with every colour changed by `change(r, g, b)`, which gives
--- { r, g, b } or nil to leave it.
-function Picture.recolored(picture, change)
-  local known, pixels = {}, {}
-  for at, color in pairs(picture.pixels) do
-    if known[color] == nil then
-      local rgb = change(Picture.rgb(color))
-      known[color] = rgb and Picture.color(rgb) or color
-    end
-    pixels[at] = known[color]
-  end
-  return { width = picture.width, height = picture.height, pixels = pixels }
 end
 
 return Picture

@@ -54,7 +54,8 @@
 --     maps are written with letters and painted when they are walked
 --     (src/Johto.lua, src/OwnImport.lua, src/OwnMaps.lua, src/MapGrid.lua,
 --     src/MapBlocks.lua, src/MapPainter.lua, src/GroundPainter.lua,
---     src/MapThings.lua, src/HostCuttings.lua, src/BlockFiles.lua);
+--     src/MapThings.lua, src/TownThings.lua, src/JohtoHouses.lua,
+--     src/HouseParts.lua, src/Picture.lua, src/BlockFiles.lua);
 --   * who the player can be (src/Characters.lua): on the map
 --     (src/CharacterWalk.lua, src/CharacterSheets.lua) and in pictures
 --     (src/CharacterPictures.lua).
@@ -141,7 +142,7 @@ local ENGINE = {
   Battle = "core.game3.battle", FieldMoves = "core.game3.field_moves", BattleEngine = "core.game3.battle.engine",
   OptionPages = "ui.game3.option_rows", BattleState = "core.game3.battle.state",
   BattleRules = "core.game3.battle.rules",
-  LayoutNative = "core.game3.layout_native", NativePack = "import.gba.native_pack", Damage = "core.game3.battle.damage",
+  LayoutNative = "core.game3.layout_native", Damage = "core.game3.battle.damage",
   MainMenu = "ui.game3.rse.main_menu_rse", Dex = "core.game3.dex", Pokedex = "ui.game3.rse.pokedex",
   Pokemon = "core.game3.pokemon", TrainerCard = "ui.game3.trainer_card",
   DexGfx = "ui.game3.rse.pokedex_gfx",
@@ -464,7 +465,7 @@ end
 -- Johto, which is read from no game (src/Johto.lua): how its maps are found,
 -- and the maps.
 local function installOwnRegion(m, engine, region)
-  local import = m.OwnImport.new(region, engine, m.MapThings)
+  local import = m.OwnImport.new(region, m.MapThings)
   m.RegionCache.install(engine.Dataset.cache(), region, import)
   m.RegionMaps.addPrefixes(region, engine.Profile.active().map.prefixes)
   return { region = region, import = import, owns = ownsMap(m, region) }

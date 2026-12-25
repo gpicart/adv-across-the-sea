@@ -2,8 +2,8 @@
 --
 --   ,  grass            .  a path          s  sand           ~  the sea
 --   w  :  the sea and a path where nobody goes: what is seen past the edges
---   t  trees, four letters a tree          b  a bush         =  a pier
---   f  g  h  flowers, red, yellow and white
+--   t  trees, four letters a tree          =  a pier
+--   o  h  flowers, orange and white
 --
 -- A place (src/Place*.lua) is { id, name, song, border, grid, things }.
 -- `border` is the letter of what is seen past its edges, and a thing is
@@ -25,9 +25,8 @@ local KINDS = {
   [":"] = { ground = "path", coll = SOLID },
   w = { ground = "sea", behavior = SEA, coll = SOLID, elev = 1 },
   t = { ground = "grass", coll = SOLID },
-  b = { ground = "grass", coll = SOLID },
   ["="] = { ground = "pier" },
-  f = { ground = "grass" }, g = { ground = "grass" }, h = { ground = "grass" },
+  o = { ground = "grass" }, h = { ground = "grass" },
 }
 
 local LAND = 3 -- the height people walk at

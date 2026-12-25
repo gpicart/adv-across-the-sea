@@ -6,16 +6,18 @@ GroundPainter.__index = GroundPainter
 local CELL = 16
 GroundPainter.FRAMES = 8 -- of the sea
 
-local GRASS = { { 140, 206, 115 }, { 123, 189, 99 }, { 165, 222, 132 }, { 99, 165, 90 } }
-local PATH = { { 239, 222, 173 }, { 222, 198, 148 }, { 247, 235, 198 }, { 198, 173, 123 } }
+local GRASS = { { 104, 208, 160 }, { 104, 200, 160 }, { 88, 176, 144 } }
+local PATH = { { 224, 200, 136 }, { 216, 184, 136 }, { 216, 168, 136 }, { 192, 144, 104 } }
+-- Where a path ends, from the path out to the grass.
+local VERGE = { { 184, 168, 136 }, { 128, 136, 128 }, { 88, 176, 144 } }
 local SAND = { { 247, 231, 181 }, { 231, 206, 148 }, { 255, 247, 214 } }
-local SEA = { { 99, 173, 231 }, { 74, 140, 214 }, { 148, 206, 247 }, { 222, 247, 255 } }
-local BANK = { { 123, 99, 82 }, { 82, 66, 66 } }
+local SEA = { { 48, 128, 232 }, { 24, 96, 216 }, { 112, 184, 248 }, { 208, 240, 248 } }
+local BANK = { { 208, 192, 160 }, { 120, 104, 96 } }
 local PLANK = { { 206, 156, 107 }, { 189, 140, 90 }, { 123, 82, 57 }, { 82, 57, 49 }, { 58, 49, 66 } }
 
 -- Which lies over which, and how many pixels it gives way at its edge.
 local OVER = { grass = 1, path = 2, sand = 3, sea = 4, pier = 5 }
-local EDGE = { grass = 0, path = 3, sand = 3, sea = 1, pier = 0 }
+local EDGE = { grass = 0, path = 0, sand = 3, sea = 1, pier = 0 }
 
 function GroundPainter.new(grid)
   return setmetatable({ grid = grid }, GroundPainter)
@@ -39,14 +41,20 @@ function GroundPainter:lowerAround(cx, cy, own)
   return out
 end
 
+local BEND = 14 -- how round a corner is
+
 -- The nearest of them to a pixel of the cell and how far it is; CELL when
--- there is none.
+-- there is none.  Where two sides meet the corner is cut round.
 local function nearest(around, px, py)
-  local best, found = CELL, nil
+  local best, found, across, down = CELL, nil, CELL, CELL
   for _, cell in ipairs(around) do
     local a, b = gap(cell[1], px), gap(cell[2], py)
     local far = math.sqrt(a * a + b * b)
     if far < best then best, found = far, cell[3] end
+    if cell[2] == 0 then across = math.min(across, a) elseif cell[1] == 0 then down = math.min(down, b) end
+  end
+  if across < BEND and down < BEND then
+    best = math.min(best, BEND - math.sqrt((BEND - across) ^ 2 + (BEND - down) ^ 2))
   end
   return best, found
 end
@@ -58,21 +66,33 @@ local function speckle(x, y, by) return (x * 7 + y * 13 + (x * y) % 11) % by end
 
 local PAINT = {}
 
+-- Tufts, two by two, over a field with hardly any marks.
+local TUFT = { "....a..", ".a.aa..", "a.a..a.", "a......" }
+local TUFT_ACROSS, TUFT_DOWN = 53, 41
+
 function PAINT.grass(x, y)
-  local at = speckle(x, y, 37)
-  if at == 0 then return GRASS[2] elseif at == 5 then return GRASS[3] end
-  -- A tuft here and there: two blades and the shade between them.
-  local column, row = math.floor(x / 11), math.floor(y / 9)
-  if (column * 5 + row * 3 + column * row) % 4 ~= 0 then return GRASS[1] end
-  local tx, ty = x % 11 - 3 - row % 4, y % 9 - 2 - column % 5
-  if ty == 0 and (tx == 0 or tx == 2) or ty == 1 and tx == 1 then return GRASS[4] end
-  return GRASS[1]
+  local row = math.floor(y / TUFT_DOWN)
+  local tx, ty = (x + row * 23) % TUFT_ACROSS, y % TUFT_DOWN
+  if tx >= 7 and tx < 14 and ty >= 5 then tx, ty = tx - 7, ty - 5 end
+  if ty < #TUFT and TUFT[ty + 1]:sub(tx + 1, tx + 1) == "a" then return GRASS[3] end
+  return (x + y * 9) % 23 < 3 and y % 3 == 0 and GRASS[2] or GRASS[1]
+end
+
+-- The mark of a shoe in the sand of a path, here and there.
+local function shoe(x, y)
+  local tx, ty = (x + math.floor(y / 67) * 41) % 89, y % 67
+  local near = (tx - 5) ^ 2 / 16 + (ty - 4) ^ 2 / 5
+  local other = (tx - 11) ^ 2 / 12 + (ty - 8) ^ 2 / 5
+  return near > 0.45 and near <= 1 or other > 0.45 and other <= 1
 end
 
 function PAINT.path(x, y, far)
-  if far < 4.6 then return (x + y) % 2 == 0 and PATH[2] or PATH[4] end
-  local at = (x * 5 + y * 11 + (x * y) % 7) % 41
-  return (at == 0 or at == 9) and PATH[2] or at == 4 and PATH[3] or PATH[1]
+  -- The verge hangs over in small waves.
+  far = far + 0.9 * math.sin(x * 0.9 + y * 0.35) + 0.7 * math.sin(y * 0.8 - x * 0.3)
+  if far < 3 then return VERGE[3] elseif far < 5 then return VERGE[2] elseif far < 7 then return VERGE[1] end
+  if shoe(x, y) then return PATH[4] end
+  local at = speckle(math.floor(x / 2), math.floor(y / 2), 61)
+  return at == 0 and PATH[3] or (at == 9 or at == 23) and PATH[2] or PATH[1]
 end
 
 function PAINT.sand(x, y, far)
@@ -137,7 +157,7 @@ function GroundPainter:cell(cx, cy)
   if #around == 0 or own == "pier" then return function(x, y) return paint(x, y, CELL, below) end end
   return function(x, y)
     local far, lower = nearest(around, x - left, y - top)
-    if far <= EDGE[own] + uneven(x, y) then return PAINT[lower](x, y, CELL) end
+    if far <= EDGE[own] + (EDGE[own] > 0 and uneven(x, y) or 0) then return PAINT[lower](x, y, CELL) end
     return paint(x, y, far, below)
   end
 end

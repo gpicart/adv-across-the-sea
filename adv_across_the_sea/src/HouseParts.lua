@@ -1,149 +1,108 @@
 -- The pieces Johto's houses are drawn with, on a canvas of src/Pixels.lua:
--- tiled roofs with the corners turned up, white walls between posts, windows
--- of paper and doors with a cloth over them.  Tones go from the light to the
--- shade.
+-- steep roofs seen from the front, walls of boards, doors, windows, and what
+-- stands beside them.  Tones go from the light to the shade.
 local HouseParts = {}
 
-local INK = { 58, 49, 66 }
-local WOOD = { { 206, 156, 107 }, { 165, 115, 74 }, { 123, 82, 57 }, { 82, 57, 49 } }
-local PLASTER = { { 255, 247, 231 }, { 239, 226, 203 }, { 206, 189, 165 } }
-local STONE = { { 214, 214, 214 }, { 173, 173, 181 }, { 123, 123, 140 } }
-local GOLD = { { 255, 231, 132 }, { 222, 173, 66 }, { 156, 107, 41 } }
-local LAMP = { { 239, 115, 82 }, { 206, 66, 57 }, { 140, 41, 49 } }
-local PAPER, LIT, SCREEN = { 255, 251, 239 }, { 255, 239, 181 }, { 247, 222, 165 }
+local INK = { 32, 32, 40 }
+local GLASS = { { 112, 152, 208 }, { 88, 120, 184 } }
+local STEEL = { { 240, 240, 232 }, { 208, 216, 200 }, { 160, 168, 160 }, { 120, 128, 128 } }
+local BRASS = { { 232, 216, 104 }, { 168, 144, 48 } }
+local RED = { { 248, 128, 72 }, { 232, 88, 48 }, { 168, 40, 16 }, { 128, 24, 8 } }
 
-HouseParts.INK, HouseParts.WOOD, HouseParts.STONE, HouseParts.GOLD = INK, WOOD, STONE, GOLD
-HouseParts.LAMP, HouseParts.PLASTER = LAMP, PLASTER
-HouseParts.TEAL = { { 165, 231, 222 }, { 90, 189, 189 }, { 49, 140, 156 }, { 33, 90, 115 } }
-HouseParts.INDIGO = { { 123, 148, 214 }, { 66, 82, 156 }, { 41, 49, 99 } }
-HouseParts.CRIMSON = { { 239, 132, 115 }, { 189, 57, 66 }, { 123, 33, 49 } }
+HouseParts.INK, HouseParts.STEEL, HouseParts.BRASS, HouseParts.RED = INK, STEEL, BRASS, RED
 
 local function round(value) return math.floor(value + 0.5) end
 
--- One pixel of the tiles: `edge` from the nearest side, `rise` from the eaves,
--- `down` from 0 at the top to 1.
-local function tile(tones, column, y, edge, rise, down)
-  if edge.at == 0 or rise == 0 then return INK end
-  local middle = column == 1 or column == 2
-  if rise == 1 then return middle and tones[1] or tones[4] end
-  if rise == 2 then return middle and tones[4] or tones[3] end
-  if edge.at <= 2 then return edge.left and tones[edge.at] or edge.at == 1 and tones[4] or tones[2] end
-  if y % 4 == 0 then return ({ [0] = tones[3], tones[3], tones[2], tones[4] })[column] end
-  return ({ [0] = tones[3], tones[2], down < 0.55 and tones[1] or tones[2], tones[3] })[column]
-end
-
-local function ridge(c, tones, x, y, w, high)
-  c:box(INK, x, y, w, high + 1)
-  c:box(tones[1], x + 1, y + 1, w - 2, 1)
-  c:box(tones[3], x + 1, y + 2, w - 2, high - 2)
-  for column = x + 3, x + w - 4, 4 do c:dot(tones[4], column, y + 2) end
-  for _, side in ipairs({ x - 1, x + w - 2 }) do
-    c:box(INK, side, y, 3, high + 2)
-    for line, tone in ipairs({ 1, 2, 2, 3 }) do c:dot(tones[tone], side + 1, y + line - 1) end
-  end
-end
-
--- `h` high to the eaves; `top` is how much narrower it is at the ridge.
-function HouseParts.roof(c, tones, x, y, w, h, top)
-  local high, lift = 4, 2
+-- A roof whose ridge comes towards us.  `edge(share)` is how far down its
+-- outline is, by how far from the middle (0) to the side (1); the same line
+-- `deep` pixels lower is where it ends.  `seam`: pixels between two boards.
+function HouseParts.roof(c, tones, x, y, roof)
+  local w, middle = roof.w, (roof.w - 1) / 2
   for column = 0, w - 1 do
-    local side = math.min(column, w - 1 - column)
-    local eaves = round(h + lift - 1 - lift * math.max(0, 1 - side / 9) ^ 1.6)
-    for line = high - 1, eaves do
-      local down = math.min(1, (line - high + 1) / (h - high))
-      local cut = round(top * (1 - down) ^ 1.9)
-      if side >= cut then
-        local edge = { at = side - cut, left = column < w / 2 }
-        c:dot(tile(tones, (column - w / 2) % 4, line, edge, eaves - line, down), x + column, y + line)
+    local away = math.abs(column - middle) / middle
+    local top = round(roof.edge(away))
+    for line = 0, roof.deep do
+      local jag = (math.floor((top + line) / 5) * 7 + math.floor(column / roof.seam) * 3) % 3 - 1
+      local at = (away * middle + jag * (roof.rough or 0)) / middle
+      local tone = math.max(1, math.min(#tones - 1, math.floor(at * (#tones - 1.2)) + 1))
+      if column < middle and tone < #tones - 1 and roof.shaded then tone = tone + 1 end
+      if round(away * middle + jag * (roof.rough or 0)) % roof.seam == 0 and at > 0.3 then
+        tone = math.min(#tones, tone + 1)
       end
+      local rim = line == 0 or column == 0 or column == w - 1
+      local eaves = line > roof.deep - 3
+      c:dot(rim and INK or eaves and (roof.trim or tones[#tones]) or tones[tone], x + column, y + top + line)
     end
   end
-  ridge(c, tones, x + top - 2, y, w - 2 * top + 4, high)
 end
 
--- The small roof over a front door.
-function HouseParts.gable(c, tones, x, y, w, h)
-  local middle = (w - 1) / 2
+-- A wall of boards that goes up to the roof's edge.
+function HouseParts.wall(c, tones, x, y, wall)
+  local middle = (wall.roof.w - 1) / 2
+  for column = 0, wall.w - 1 do
+    local away = math.abs(column + wall.inset - middle) / middle
+    local top = round(wall.roof.edge(away)) + wall.roof.deep
+    for line = top, wall.foot do
+      local board = (wall.foot - line) % 5
+      local shade = line - top < 4 and 3 or board == 0 and 3 or board == 4 and 1 or 2
+      local rim = column == 0 or column == wall.w - 1 or line == wall.foot
+      c:dot(rim and INK or tones[shade], x + column, y + line)
+    end
+  end
+end
+
+function HouseParts.post(c, tones, x, y, w, h, foot)
+  c:box(INK, x - 1, y, w + 2, h + 1)
+  c:box(tones[2], x, y, w, h)
+  c:box(tones[1], x, y, 2, h)
+  c:box(tones[3], x + w - 1, y, 1, h)
+  c:box(foot, x, y + h - 4, w, 4)
+end
+
+function HouseParts.window(c, frame, x, y, w, h, panes)
+  c:box(frame[2], x, y, w, h)
+  c:box(frame[1], x, y, w, 1)
+  local wide = math.floor((w - 3 - (panes - 1) * 2) / panes)
+  for pane = 0, panes - 1 do
+    local left = x + 2 + pane * (wide + 2)
+    c:box(GLASS[2], left, y + 2, wide, h - 4)
+    for line = 0, h - 5 do
+      c:box(GLASS[1], left + math.max(0, h - 5 - line - 1), y + 2 + line, math.max(0, math.min(wide, wide - 3) -
+        math.max(0, h - 5 - line - 1) + 1), 1)
+    end
+  end
+end
+
+-- `glass`: with a small window in it.
+function HouseParts.door(c, tones, x, y, w, h, glass)
+  c:box(INK, x - 1, y, w + 2, h)
+  c:box(tones[2], x, y, w, h)
+  c:box(tones[3], x, y, w, math.floor(h / 3))
+  for column = x + 4, x + w - 3, 5 do c:box(tones[3], column, y, 1, h) end
+  c:box(tones[1], x, y + h - 2, w, 1)
+  if glass then
+    c:box(tones[1], x + w - 9, y + 2, 8, h - 5)
+    c:box({ 88, 168, 216 }, x + w - 8, y + 3, 6, h - 7)
+    c:box({ 184, 224, 240 }, x + w - 7, y + 4, 2, 2)
+  end
+  c:box(BRASS[2], x + 2, y + h - 7, 4, 3)
+  c:box(BRASS[1], x + 2, y + h - 7, 3, 2)
+end
+
+-- A striped cloth over a door or a window.
+function HouseParts.awning(c, tones, x, y, w, h)
   for line = 0, h - 1 do
-    local half = (line / (h - 1)) ^ 1.25 * (w / 2 - 1) + 1
-    for column = 0, w - 1 do
-      local inside = half - math.abs(column - middle)
-      if inside >= 0 then
-        local color = inside < 1 and INK or inside < 2 and tones[1] or inside < 3.4 and tones[3]
-          or inside < 4.4 and INK or PLASTER[2]
-        c:dot(color, x + column, y + line)
-      end
-    end
+    local tone = line < 2 and 3 or line >= h - 2 and #tones or 1
+    c:box(tones[tone], x - (line >= h - 2 and 1 or 0), y + line, w + (line >= h - 2 and 2 or 0), 1)
   end
-  local post = x + math.floor(middle)
-  c:box(WOOD[3], post, y + 6, 2, h - 6)
-  c:box(WOOD[3], post - 3, y + h - 4, 8, 1)
-  c:box(GOLD[2], post - 1, y + 3, 4, 3)
-  c:box(GOLD[1], post, y + 3, 1, 2)
+  for column = x + 3, x + w - 2, 6 do c:box(tones[2], column, y + 2, 1, h - 4) end
 end
 
--- `posts`: where the wooden posts are, from the wall's left.
-function HouseParts.wall(c, x, y, w, h, posts)
-  c:box(INK, x, y, w, h)
-  c:box(PLASTER[1], x + 1, y, w - 2, h - 1)
-  c:box(WOOD[4], x + 1, y, w - 2, 2)
-  c:box(PLASTER[3], x + 1, y + 2, w - 2, 2)
-  c:box(WOOD[2], x + 1, y + h - 9, w - 2, 6)
-  c:box(WOOD[1], x + 1, y + h - 9, w - 2, 1)
-  for column = x + 4, x + w - 3, 4 do c:box(WOOD[3], column, y + h - 8, 1, 5) end
-  c:box(STONE[1], x + 1, y + h - 3, w - 2, 1)
-  c:box(STONE[2], x + 1, y + h - 2, w - 2, 1)
-  for column = x + 6, x + w - 3, 7 do c:dot(STONE[3], column, y + h - 2) end
-  for _, post in ipairs(posts) do
-    c:box(WOOD[3], x + post, y + 2, 3, h - 5)
-    c:box(WOOD[2], x + post, y + 2, 1, h - 5)
-    c:box(PLASTER[2], x + post + 3, y + 4, 1, h - 13)
-  end
-end
-
--- A window of paper; `lit` when somebody is in.
-function HouseParts.window(c, x, y, w, h, lit)
-  c:box(WOOD[4], x, y, w, h)
-  c:box(lit and LIT or PAPER, x + 1, y + 1, w - 2, h - 2)
-  for column = x + 3, x + w - 3, 3 do c:box(WOOD[1], column, y + 1, 1, h - 2) end
-  c:box(WOOD[1], x + 1, y + math.floor(h / 2), w - 2, 1)
-  c:box(PLASTER[3], x, y + h, w, 1)
-end
-
--- Two panes that slide, under a cloth of `tones`.
-function HouseParts.door(c, tones, x, y, h)
-  c:box(INK, x, y, 16, h)
-  c:box(WOOD[3], x + 1, y + 1, 14, h - 1)
-  for _, pane in ipairs({ x + 2, x + 8 }) do
-    c:box(SCREEN, pane, y + 2, 6, h - 3)
-    for column = pane + 2, pane + 4, 2 do c:box(WOOD[2], column, y + 2, 1, h - 7) end
-    c:box(WOOD[2], pane, y + math.floor(h / 2) + 1, 6, 1)
-    c:box(WOOD[2], pane, y + h - 5, 6, 4)
-  end
-  c:box(tones[2], x + 1, y + 1, 14, 5)
-  c:box(tones[1], x + 1, y + 1, 14, 1)
-  c:box(tones[3], x + 1, y + 6, 14, 1)
-  for _, fold in ipairs({ 4, 8, 11 }) do c:box(tones[3], x + fold, y + 3, 1, 4) end
-  c:box(PLASTER[1], x + 6, y + 3, 1, 2)
-  c:box(PLASTER[1], x + 9, y + 3, 2, 2)
-end
-
-function HouseParts.lantern(c, x, y)
-  c:box(INK, x, y, 5, 8)
-  c:box(LAMP[2], x + 1, y + 1, 3, 6)
-  c:box(LAMP[1], x + 1, y + 2, 1, 4)
-  c:box(LAMP[3], x + 3, y + 2, 1, 4)
-  c:box(GOLD[2], x + 1, y + 1, 3, 1)
-  c:box(GOLD[2], x + 1, y + 6, 3, 1)
-end
-
--- Glass, with the sky in it.
-function HouseParts.glass(c, x, y, w, h)
-  c:box(INK, x, y, w, h)
-  c:box({ 140, 206, 239 }, x + 1, y + 1, w - 2, h - 2)
-  c:box({ 82, 148, 206 }, x + 1, y + 1, w - 2, 1)
-  for i = 0, math.min(w, h) - 6 do
-    c:box({ 222, 247, 255 }, x + 2 + i, y + h - 3 - i, 2, 1)
+-- What a thing throws on the ground, down and to the right.
+function HouseParts.shadow(c, shade, x, y, w, h)
+  for line = 0, h - 1 do
+    local cut = line >= h - 2 and h - line or 0
+    c:box(shade, x + (cut > 0 and 3 - cut or 0), y + line, w - (cut > 0 and 2 * (3 - cut) or 0), 1)
   end
 end
 

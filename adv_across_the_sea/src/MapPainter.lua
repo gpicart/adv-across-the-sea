@@ -10,7 +10,7 @@ local MapPainter = {}
 MapPainter.__index = MapPainter
 
 local CELL = 16
-local PLANTS = { b = "bush", f = "redFlowers", g = "yellowFlowers", h = "whiteFlowers" }
+local PLANTS = { o = "orangeFlowers", h = "whiteFlowers" }
 
 -- `pictures(name)` gives the picture of one of `things` (src/MapThings.lua).
 function MapPainter.new(grid, things, pictures)
@@ -32,15 +32,15 @@ local function takeTree(grid, x, y, taken)
 end
 
 -- Everything that stands on a map: a list of { name, x, y }, x and y as in a
--- place's `things`.  Letters of a tree that are left over are bushes.
+-- place's `things`.
 function MapPainter.scenery(grid)
   local out, taken = {}, {}
   for y = 0, grid.height - 1 do
     for x = 0, grid.width - 1 do
       local letter = grid:letter(x, y)
       if letter == "t" and not taken[y * grid.width + x] then
-        if takeTree(grid, x, y, taken) then out[#out + 1] = { "tree", x, y + 1 }
-        else out[#out + 1] = { "bush", x, y } end
+        assert(takeTree(grid, x, y, taken), ("%s: half a tree at %d,%d"):format(grid.place.id, x, y))
+        out[#out + 1] = { "tree", x, y + 1 }
       elseif PLANTS[letter] then out[#out + 1] = { PLANTS[letter], x, y } end
     end
   end
@@ -55,15 +55,16 @@ end
 
 -- A picture standing on the lowest of its cells.  What is over them goes over
 -- the people; what is in front hides what was over them there.
-function MapPainter:stand(picture, cells, x, y)
-  local left = x * CELL + math.floor((cells[1] * CELL - picture.width) / 2)
-  local top = (y + 1) * CELL - picture.height
-  local head = (y + 1 - cells[2]) * CELL
+function MapPainter:stand(picture, thing, x, y)
+  local left = x * CELL - (thing.side or math.floor((picture.width - thing.cells[1] * CELL) / 2))
+  local top = (y + 1) * CELL + (thing.drop or 0) - picture.height
+  local head = (y + 1 - thing.cells[2]) * CELL
   for at, color in pairs(picture.pixels) do
     local column, line = left + at % picture.width, top + math.floor(at / picture.width)
     if column >= 0 and line >= 0 and column < self.width and line < self.height then
       local spot = line * self.width + column
-      if line < head then self.over[spot] = color
+      if Picture.isShade(color) then self.under[spot], self.stood[spot] = Picture.shaded(self.under[spot]), true
+      elseif line < head then self.over[spot] = color
       else self.under[spot], self.over[spot], self.stood[spot] = color, nil, true end
     end
   end
@@ -85,7 +86,7 @@ end
 function MapPainter:paint()
   self:paintGround()
   for _, thing in ipairs(MapPainter.scenery(self.grid)) do
-    self:stand(self.pictures(thing[1]), self.things[thing[1]].cells, thing[2], thing[3])
+    self:stand(self.pictures(thing[1]), self.things[thing[1]], thing[2], thing[3])
   end
   return self
 end
