@@ -23,13 +23,22 @@
 --     (src/RegionMapScreen.lua, src/RegionMapPages.lua, src/RegionTravel.lua,
 --     src/RegionMapNav.lua, src/RegionTownMap.lua);
 --   * doors that open, tiles that move and floors that push
---     (src/RegionDoors.lua, src/RegionTiles.lua, src/RegionFloor.lua).
+--     (src/RegionDoors.lua, src/RegionTiles.lua, src/RegionFloor.lua);
+--   * who the player can be (src/Characters.lua): on the map
+--     (src/CharacterWalk.lua, src/CharacterSheets.lua) and in pictures
+--     (src/CharacterPictures.lua).
+--
+-- NEW GAME asks where and who (src/NewGame.lua, src/RegionChoice.lua,
+-- src/CharacterChoice.lua) and plays that region's opening
+-- (src/RegionOpening.lua, src/CharacterOpening.lua).
 --
 -- A region's names and numbers are moved so that they are never Emerald's:
 -- src/RegionKeys.lua and src/RegionNumbers.lua say where.
 --
 -- Other mods: `mod.find("adv_across_the_sea").exports.regionOf(mapId)` is
--- "kanto", or nil on Emerald's own maps.
+-- "kanto", or nil on Emerald's own maps, and `exports.character()` is who is
+-- being played: "red", "leaf", "brendan", "may", or nil in a save made before
+-- there was a choice.
 
 local MODULES = {
   "Regions", "RegionImport", "AsGame", "RegionCache", "RegionNumbers", "RegionMaps", "RegionPeople", "RegionDoors",
@@ -38,6 +47,7 @@ local MODULES = {
   "RegionSafari", "RegionVsSeeker", "RegionFinds", "RegionLeague", "RegionTower", "RegionPlaces",
   "RegionTravel", "RegionMapScreen", "RegionMapNav", "RegionTownMap",
   "RegionRival", "RegionOpening", "RegionChoice", "NewGame",
+  "Characters", "CharacterWalk", "CharacterPictures", "CharacterOpening", "CharacterChoice",
 }
 
 -- The engine's modules the steps below use, by the name they are given.
@@ -59,7 +69,9 @@ local ENGINE = {
   Multichoice = "core.game3.scripting.multichoice", Natives = "core.game3.scripting.natives",
   NamingChrome = "ui.game3.naming_chrome", Naming = "ui.game3.naming", NewGameScene = "ui.game3.new_game_scene",
   Objects = "core.game3.objects", Opcodes = "core.game3.scripting.opcodes", OwSprites = "core.game3.ow_sprites",
-  SaveData = "core.SaveData",
+  SaveData = "core.SaveData", TrainerPic = "core.game3.trainer_pic", OwExtract = "import.gba.ow_extract",
+  FieldEffects = "core.game3.field_effects_rse", Contest = "core.game3.rse.contest_util",
+  CableCar = "ui.game3.rse.cable_car",
   PalFade = "core.game3.pal_fade", Kit = "ui.game3.rse.scene_kit", Runtime = "core.game3.runtime",
   Prize = "core.game3.battle.prize", PrizeCorner = "ui.game3.prize_corner", Profile = "core.game3.profile",
   Semantics = "core.game3.field_semantics", Space = "core.game3.scripting.space", Tiles = "core.game3.tileset_native",
@@ -177,26 +189,72 @@ local function installRival(m, engine, row)
   m.RegionRival.wrapTexts(engine.TextIR, function() return row.scene ~= nil or row.here() end, nameOf)
 end
 
+-- Who the player can be, and how they look everywhere.
+local function installCharacters(m, engine, rows, mod)
+  local sources = {}
+  for _, row in ipairs(rows) do sources[row.region.id] = row end
+  local characters = m.Characters.new(m.Regions, mod.save)
+  local walk = m.CharacterWalk.new(characters, sources, engine)
+  walk:install()
+  local pictures = m.CharacterPictures.new(characters, sources, engine)
+  pictures:install()
+  mod.hooks:wrap("save.new_game", function(next, session)
+    characters:keep(mod.id, session)
+    return next(session)
+  end)
+  -- A speech that was left half way chose nobody.
+  mod.events:on("save.loading", function() characters:forget() end)
+  return { characters = characters, walk = walk, pictures = pictures }
+end
+
+-- The screens that ask, for src/NewGame.lua.
+local function choiceScreens(m, engine, cast)
+  local rows = {}
+  for i, character in ipairs(cast.characters.list) do
+    rows[i] = {
+      name = character.name, sheet = cast.walk:standing(character),
+      picture = function() return cast.pictures:picture(character) end,
+    }
+  end
+  return {
+    region = function(cards, cursor) return m.RegionChoice.new(cards, engine, cursor) end,
+    character = function(cursor) return m.CharacterChoice.new(rows, engine, cursor) end,
+    chosen = function(number) cast.characters:choose(cast.characters.list[number]) end,
+  }
+end
+
+-- A region's opening, with whoever was chosen in it.
+local function beginRegion(m, engine, row, cast, state)
+  local character, region = cast.characters:current()
+  local own = m.CharacterOpening.pictures(character, region, function(who) return cast.pictures:pixels(who) end)
+  return m.RegionOpening.new(engine, row, state.textSpeed, own)
+end
+
 -- NEW GAME: Emerald's own opening, or a region's.
-local function installNewGame(m, engine, rows)
+local function installNewGame(m, engine, rows, cast)
   local birch = engine.Birch.new
   local stories = {}
+  local function current() return (cast.characters:current()) end
   for i, row in ipairs(rows) do
     local opening = row.region.opening
     stories[i] = {
       card = { name = row.region.name:upper(), professor = opening.professor,
         picture = function() return row.import:picture(opening.picture) end },
-      begin = function(state) return m.RegionOpening.new(engine, row, state.textSpeed) end,
+      character = cast.characters:firstOf(row.region),
+      begin = function(state) return beginRegion(m, engine, row, cast, state) end,
     }
   end
   stories[#stories + 1] = {
     card = { name = "HOENN", professor = "PROF. BIRCH",
       picture = function() return engine.Kit.image("data/generated/gba/birch/birch.png") end },
+    character = cast.characters:firstOf(nil),
     begin = birch,
   }
   function engine.Birch.new(...)
-    return m.NewGame.new(stories, function(cards) return m.RegionChoice.new(cards, engine) end, ...)
+    return m.NewGame.new(stories, choiceScreens(m, engine, cast), ...)
   end
+  m.CharacterOpening.wrapBirch(engine.Birch.TASKS, current)
+  m.CharacterOpening.wrapOak(engine.NewGameScene, current)
   m.RegionOpening.wrapNaming(engine.Naming)
 end
 
@@ -253,7 +311,8 @@ return function(mod)
     installPlaces(m, engine, row)
     installRival(m, engine, row)
   end
-  installNewGame(m, engine, regions)
+  local cast = installCharacters(m, engine, regions, mod)
+  installNewGame(m, engine, regions, cast)
   installMaps(m, engine, regions)
   local function regionOf(mapId)
     for _, row in ipairs(regions) do
@@ -267,4 +326,8 @@ return function(mod)
   end)
   mod.exports = mod.exports or {}
   mod.exports.regionOf = regionOf
+  function mod.exports.character()
+    local character = cast.characters:current()
+    return character and character.id
+  end
 end
