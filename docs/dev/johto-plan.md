@@ -69,7 +69,7 @@ from our own sources, so the rest of the code does not know the difference.
 - a map is a grid of letters (path, grass, tree, water, wall...) with its
   buildings, doors, people and signs beside it;
 - a painter turns the grid into blocks when the game needs that map: ground,
-  edges, sea and buildings of ours, trees from the player's Emerald. It is
+  edges, sea, trees and buildings, all of them ours. It is
   quick enough to be done again on each visit, so nothing is kept on disk;
 - scripts are written with short steps (`say`, `ask`, `give`, `battle`,
   `walk`, `when`), which become the rows the engine runs.
@@ -164,7 +164,7 @@ And the story bot plays each stretch from the save of the one before.
 ## Not known yet
 
 - How long painting a map takes on a phone. Here New Bark Town, 46 by 32 cells
-  with what is seen around it, takes 0.2 seconds, and 0.3 with LuaJIT's
+  with what is seen around it, takes 0.4 seconds, and 0.5 with LuaJIT's
   compiler off. If it is felt between two maps that touch, from PR 3 on, the
   next one is painted ahead while the player walks.
 - Whether a new kind of Ball can work in the engine as other items do. PR 9
