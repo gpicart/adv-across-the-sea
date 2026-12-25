@@ -4,7 +4,7 @@ A mod for gen1recomp. Based on the Pokemon Gen 1 Recompilation Project by BOIS C
 
 Kanto and Hoenn in one adventure: choose where to start, take a boat to the other region, and finish both Leagues with one team, one bag and one trainer card.
 
-**In development.** NEW GAME asks for the region and for who you are (Red, Leaf, Brendan or May), and each one can be started: Kanto is inside Emerald, with its opening, people, story, trainers, wild Pokemon, music, map and special places (Safari Zone, Game Corner, VS. SEEKER, Trainer Tower, League). A boat goes between them, from the third badge. The rest comes next, in the order of [docs/dev/plan.md](docs/dev/plan.md). How to work on it: [CONTRIBUTING.md](CONTRIBUTING.md).
+**In development.** NEW GAME asks for the region and for who you are (Red, Leaf, Brendan or May), and each one can be started: Kanto is inside Emerald, with its opening, people, story, trainers, wild Pokemon, music, map and special places (Safari Zone, Game Corner, VS. SEEKER, Trainer Tower, League). A boat goes between them, from the third badge, and the trainer card, the bag and the Pokedex are one for both. The rest comes next, in the order of [docs/dev/plan.md](docs/dev/plan.md). How to work on it: [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## What it needs
 
@@ -15,6 +15,8 @@ There will be two ways to play it: the cartridge (`across_the_sea-<version>.g1rc
 
 A save made in Kanto needs the mod. Without it, it opens with you at home in Hoenn: do not save there, turn the mod on again and you are back in Kanto.
 
+With [Advance Pokedex](https://github.com/gpicart/adv-dex/blob/main/adv_pokedex/README.md) 0.2.0 or later, the Pokedex is that one, with a book for each region. Without it, it is Emerald's, with both regions too.
+
 It does the same as `two_shores` and `kanto_hoenn`: use only one of them.
 
 ## For other mods
@@ -23,6 +25,7 @@ It does the same as `two_shores` and `kanto_hoenn`: use only one of them.
     if sea then
       sea.exports.regionOf(mapId)   -- "kanto"; nil on Emerald's own maps
       sea.exports.character()       -- "red", "leaf", "brendan" or "may"; nil in a save from before the choice
+      sea.exports.pokedexBooks()    -- the regional Pokedexes to show, the player's region first; (true) for all
     end
 
 ## What the license does not cover

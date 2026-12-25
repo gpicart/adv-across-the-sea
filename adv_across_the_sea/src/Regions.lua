@@ -17,7 +17,7 @@
 --               (pokefirered/src/event_object_movement.c:2045)
 --   sharedFlags, sharedVars
 --               what there is one of in the whole adventure: these are
---               Emerald's own
+--               Emerald's own; a pair is what the region and Emerald call it
 --   opening     its card in NEW GAME; professor's picture in its import
 --   rival       the kinds of trainer that are its own rival, whom the player
 --               names, and his name until then
@@ -25,6 +25,11 @@
 --   league      what its game forgets when the player loses, so that its
 --               Elite Four are fought again from the first
 --               (pokefirered/data/scripts/hall_of_fame.inc:24)
+--   dex         how many of the first Pokemon of the national list are its own
+--   items       its items that do nothing in Emerald and are given back what
+--               they do
+--   errands     what both regions ask to carry to someone: Emerald's flags
+--               for having got it and for having given it
 --   files       read from its import when Emerald has none by that name
 --   safariMaps  how the maps of its Safari Zone start
 --   fieldModules
@@ -63,6 +68,7 @@ return {
     badSprite = 16,
     sharedFlags = {
       "FLAG_SYS_POKEMON_GET", "FLAG_SYS_POKEDEX_GET", "FLAG_SYS_B_DASH", "FLAG_SYS_NATIONAL_DEX",
+      { "FLAG_GOT_COIN_CASE", "FLAG_RECEIVED_COIN_CASE" },
     },
     sharedVars = { "VAR_NATIONAL_DEX" },
     opening = { professor = "PROF. OAK", picture = "data/generated/gba/intro/oak.png" },
@@ -88,7 +94,7 @@ return {
       trainers = { 438, 439, 440, 739, 740, 741 },
       var = "VAR_MAP_SCENE_POKEMON_LEAGUE",
     },
-    files = { "trainer_tower", "seagallop/", "museum/", "fame_checker/", "field_effects/", "credits/" },
+    files = { "trainer_tower", "seagallop/", "museum/", "fame_checker/", "teachy_tv/", "field_effects/", "credits/" },
     safariMaps = "FR_SAFARI_ZONE_",
     fieldModules = { "vsSeeker", "renewableHiddenItems", "deoxys", "ssAnne" },
     ownTexts = {
@@ -107,6 +113,11 @@ return {
         { page = 4, sec = 187, cover = "birth_island_patch.png", x = 168, y = 128 },
       },
     },
+    dex = 151,
+    items = {
+      "ITEM_POKE_FLUTE", "ITEM_BICYCLE", "ITEM_TOWN_MAP", "ITEM_VS_SEEKER", "ITEM_FAME_CHECKER", "ITEM_TEACHY_TV",
+    },
+    errands = { { item = "ITEM_METEORITE", got = "FLAG_RECEIVED_METEORITE", done = "FLAG_RECEIVED_TM_RETURN" } },
     cyclingRoad = { flag = "FLAG_SYS_ON_CYCLING_ROAD", var = "VAR_MAP_SCENE_ROUTE16" },
     hostSpecials = { "EnableNationalPokedex", "IsNationalPokedexEnabled", "SetUnlockedPokedexFlags" },
     bareSpecials = { "EnterHallOfFame", "DoDeoxysTriangleInteraction", "SetDeoxysTrianglePalette" },

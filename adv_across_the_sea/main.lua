@@ -22,6 +22,12 @@
 --   * its pages on the map of the wall, of Fly and of the PokeNav
 --     (src/RegionMapScreen.lua, src/RegionMapPages.lua, src/RegionTravel.lua,
 --     src/RegionMapNav.lua, src/RegionTownMap.lua);
+--   * what is one for the whole adventure: the badges (src/RegionBadges.lua),
+--     the bag's items (src/RegionItems.lua, src/RegionLessons.lua), the
+--     Pokedex (src/RegionDex.lua, src/RegionDexTabs.lua, src/RegionDexArea.lua)
+--     and the passport, which is the trainer card (src/Passport.lua,
+--     src/PassPages.lua, src/PassPostcard.lua, src/PassPainter.lua,
+--     src/PassLog.lua);
 --   * the boat between the regions, and the professor who waits on the other
 --     side (src/Shores.lua, src/Voyage.lua, src/VoyageScenes.lua,
 --     src/VoyagePeople.lua, src/Arrival.lua);
@@ -41,7 +47,8 @@
 -- Other mods: `mod.find("adv_across_the_sea").exports.regionOf(mapId)` is
 -- "kanto", or nil on Emerald's own maps, and `exports.character()` is who is
 -- being played: "red", "leaf", "brendan", "may", or nil in a save made before
--- there was a choice.
+-- there was a choice.  `exports.pokedexBooks(all)` are the regional Pokedexes
+-- to show, or all of them (RegionDex:exported).
 
 local MODULES = {
   "Regions", "RegionImport", "AsGame", "RegionCache", "RegionNumbers", "RegionMaps", "RegionPeople", "RegionDoors",
@@ -49,6 +56,8 @@ local MODULES = {
   "RegionMusic", "RegionFloor", "RegionWhiteout", "RegionSaves",
   "RegionSafari", "RegionVsSeeker", "RegionFinds", "RegionLeague", "RegionTower", "RegionPlaces",
   "RegionTravel", "RegionMapScreen", "RegionMapNav", "RegionTownMap",
+  "RegionBadges", "RegionItems", "RegionLessons", "RegionDex", "RegionDexArea",
+  "PassLog", "PassPages", "Passport",
   "RegionRival", "RegionOpening", "RegionChoice", "NewGame",
   "Characters", "CharacterWalk", "CharacterPictures", "CharacterOpening", "CharacterChoice",
   "Shores", "Voyage", "VoyageScenes",
@@ -91,6 +100,13 @@ local ENGINE = {
   Adapters = "core.game3.scripting.adapters", Deoxys = "core.game3.deoxys", Ops = "core.game3.scripting.ops_a",
   Task = "core.game3.task", Tower = "core.game3.trainer_tower",
   HallOfFame = "ui.game3.hall_of_fame", Credits = "ui.game3.credits", PlayerPc = "ui.game3.rse.player_pc",
+  Bag = "core.game3.bag", Capabilities = "core.game3.capabilities",
+  FameChecker = "core.game3.fame_checker", FameScreen = "ui.game3.fame_checker", TeachyTv = "core.game3.teachy_tv",
+  Battle = "core.game3.battle", FieldMoves = "core.game3.field_moves", BattleEngine = "core.game3.battle.engine",
+  MainMenu = "ui.game3.rse.main_menu_rse", Dex = "core.game3.dex", Pokedex = "ui.game3.rse.pokedex",
+  Pokemon = "core.game3.pokemon", TrainerCard = "ui.game3.trainer_card",
+  DexGfx = "ui.game3.rse.pokedex_gfx",
+  DexList = "ui.game3.rse.pokedex_list", DexArea = "ui.game3.rse.pokedex_area",
   Trainers = "core.game3.scripting.trainers", TrainerSight = "core.game3.trainer_sight",
 }
 
@@ -171,6 +187,8 @@ local function installPlaces(m, engine, row)
   m.RegionFinds.install(region, engine, here)
   m.RegionTower.install(region, numbers, row.import:table("trainer_tower.lua"), engine, here)
   m.RegionLeague.install(numbers, engine, here)
+  m.RegionItems.install(row, engine)
+  m.RegionLessons.install(row, engine)
 end
 
 local function addMaps(m, engine, row, game, bundle)
@@ -263,12 +281,26 @@ local function installNewGame(m, engine, rows, cast)
   m.RegionOpening.wrapNaming(engine.Naming)
 end
 
--- The map on the wall, Fly's, the PokeNav's and the TOWN MAP.
+-- The map on the wall, Fly's, the PokeNav's and the TOWN MAP, and the
+-- Pokedex, which has the same pages.
 local function installMaps(m, engine, rows)
   local screen = m.RegionMapScreen.new(engine, m.RegionTravel.new(engine, rows), rows, "HOENN")
   screen:install()
   m.RegionMapNav.new(engine, screen):install()
   m.RegionTownMap.install(engine, rows)
+  local dex = m.RegionDex.new(engine, screen, rows)
+  dex:install()
+  m.RegionDexArea.new(engine, screen, rows):install()
+  return dex
+end
+
+-- The badges of all the regions, and the passport that shows them.
+local function installPassport(m, engine, rows, own)
+  local log = m.PassLog.new(engine, rows, own.save)
+  log:install(own.voyage)
+  local badges = m.RegionBadges.new(engine, rows)
+  badges:install()
+  m.Passport.new(engine, rows, { log = log, badges = badges, dex = own.dex }, m.PassPages):install()
 end
 
 -- The boat between the regions.
@@ -325,8 +357,9 @@ return function(mod)
   end
   local cast = installCharacters(m, engine, regions, mod)
   installNewGame(m, engine, regions, cast)
-  installMaps(m, engine, regions)
+  local dex = installMaps(m, engine, regions)
   local voyage = installVoyage(m, engine, regions)
+  installPassport(m, engine, regions, { save = mod.save, voyage = voyage, dex = dex })
   local function regionOf(mapId)
     for _, row in ipairs(regions) do
       if row.owns(mapId) then return row.region.id end
@@ -340,6 +373,7 @@ return function(mod)
   end)
   mod.exports = mod.exports or {}
   mod.exports.regionOf = regionOf
+  function mod.exports.pokedexBooks(all) return dex:exported(all) end
   function mod.exports.character()
     local character = cast.characters:current()
     return character and character.id

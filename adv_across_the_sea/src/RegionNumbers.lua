@@ -10,11 +10,13 @@ local FIRST_FLAG, LAST_FLAG = 0x20, 0x1FFF
 local FIRST_VAR, LAST_VAR = 0x4020, 0x7FFF
 local FIRST_VARIABLE = 0x4000 -- from here on an operand names a variable
 
--- By the region's moved number, Emerald's own.
+-- By the region's moved number, Emerald's own.  A pair of names is what each
+-- game calls the same thing.
 local function shared(names, from, to, offset)
   local out = {}
   for _, name in ipairs(names) do
-    out[assert(from.byName[name], name) + offset] = assert(to.byName[name], name)
+    local pair = type(name) == "table" and name or { name, name }
+    out[assert(from.byName[pair[1]], pair[1]) + offset] = assert(to.byName[pair[2]], pair[2])
   end
   return out
 end

@@ -21,4 +21,8 @@
 - Winning Kanto's League is remembered apart from Hoenn's: its Hall of Fame, its credits over Kanto's places, and the story that comes after it.
 - A boat goes between the regions. Its captain waits in Vermilion City and in Slateport City, and takes whoever has three badges of that region. The first trip lands in Pallet Town, or on Route 104 beside Petalburg City, where Professor Oak or Professor Birch gives a welcome and five POKé BALLS. That region's opening is not played: its story goes on from right after it. The captain stays there too, so the player can go back at any time; with three badges in both regions the boat goes from pier to pier.
 - Whoever starts in Hoenn is asked by Professor Oak for the name of Kanto's rival.
+- The trainer card is a passport: the player's photo and data, and the sixteen badges as stamps. A turns the page to the stamp of each League with the time it took, how many times the sea was crossed, the team, and a postcard of the ship. Each region has two stars, for its League and for its Pokedex.
+- Cut, Fly, Surf and the other moves outside battle ask for the badges of the region the player is in. What badges do in battle works in both regions.
+- One Pokedex for both regions. It opens on the list of the region the player is in, L and R turn to the other's, and AREA shows both regions' maps. With Advance Pokedex (0.2.0 or later) it is that one, with a cover and places for each region.
+- One bag with room for the key items of both games. The BICYCLE, the POKé FLUTE, the TEACHY TV and the FAME CHECKER work, and one COIN CASE is enough for both Game Corners.
 - A cartridge, "A Tale Across the Sea", with saves apart from the normal Emerald's.
