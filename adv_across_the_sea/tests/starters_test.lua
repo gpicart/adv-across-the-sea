@@ -113,4 +113,16 @@ for cursor = 1, 3 do
   local edges = Picture.edges(open, 0, cursor)
   for i = 2, #edges do t.check(edges[i] > edges[i - 1], "no region is lost") end
 end
+
+-- The sceneries leave no pixel without a colour.
+for _, name in ipairs({ "Kanto", "Johto", "Hoenn" }) do
+  local seen, count = {}, 0
+  local pixels = Kit.module("Pixels").new(240, 120, function(x, y, rgb)
+    if not seen[y * 240 + x] then count = count + 1 end
+    seen[y * 240 + x] = true
+    if #rgb ~= 3 then t.check(false, name .. " has a colour that is none") end
+  end)
+  Kit.module("Scenery" .. name)(pixels)
+  t.equal(count, 240 * 120, name .. " is all drawn")
+end
 t.finish()
