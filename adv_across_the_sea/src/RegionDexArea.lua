@@ -14,10 +14,11 @@ local LISTENS = 1 -- the state in which the page takes buttons
 local KINDS = { "land", "water", "fishing", "rocks", "rockSmash" }
 
 -- `screen` is src/RegionMapScreen.lua, which has the pages; `added(species)`
--- lists the maps where another mod puts a Pokemon.
-function RegionDexArea.new(engine, screen, rows, added)
+-- lists the maps where another mod puts a Pokemon; `roamers` is
+-- src/RegionRoamers.lua.
+function RegionDexArea.new(engine, screen, rows, added, roamers)
   return setmetatable({ engine = engine, screen = screen, travel = screen.travel, rows = rows, added = added,
-    own = {} }, RegionDexArea)
+    roamers = roamers, own = {} }, RegionDexArea)
 end
 
 local function lives(wilds, species)
@@ -63,15 +64,11 @@ local function rowOf(self, page)
   end
 end
 
--- One that walks from route to route is where it is now.
-local function roamer(self)
-  local found = self.engine.Runtime.getSession().roamer
-  return type(found) == "table" and found or {}
-end
-
 -- What Emerald's own search answers, for a region's page.
 function RegionDexArea:search(page, species)
-  local row, walker = rowOf(self, page), roamer(self)
+  local row = rowOf(self, page)
+  -- One that walks from route to route is where it is now.
+  local walker = self.roamers:of(row.region.id) or {}
   local function sectionOf(map)
     return row.owns(map) and self.maps[map] and tonumber(self.maps[map].regionMapSectionId)
   end
@@ -90,15 +87,13 @@ function RegionDexArea:search(page, species)
   return out
 end
 
--- Emerald's own search does not know that the one that walks is abroad.
-local function withoutWalker(self, context)
-  local map = roamer(self).map
-  for _, row in ipairs(self.rows) do
-    if type(map) == "string" and row.owns(map) then
-      return setmetatable({ roamer = false }, { __index = context })
-    end
-  end
-  return context
+-- Emerald's own search looks for the one that walks in Hoenn, not for the one
+-- of the region the player is in.
+local function withHostWalker(self, context)
+  local walker, group, num = self.roamers:of(self.roamers.host), nil, nil
+  if walker and walker.map then group, num = self.engine.MapCatalog.groupNumFor(walker.map) end
+  local own = walker and { species = walker.species, active = walker.active ~= false, group = group, num = num }
+  return setmetatable({ roamer = own or false }, { __index = context })
 end
 
 -- The pages the player may look at, their own first.
@@ -171,7 +166,7 @@ end
 function RegionDexArea:wrapSearch(area)
   local find, markers = area.findMapsWithMon, area.markerPositions
   function area.findMapsWithMon(species, context)
-    if not (self.page and self.page.region) then return find(species, withoutWalker(self, context)) end
+    if not (self.page and self.page.region) then return find(species, withHostWalker(self, context)) end
     self.found = self:search(self.page, species)
     return self.found
   end

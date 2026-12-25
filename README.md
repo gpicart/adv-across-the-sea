@@ -17,6 +17,8 @@ A save made in Kanto needs the mod. Without it, it opens with you at home in Hoe
 
 With [Advance Pokedex](https://github.com/gpicart/adv-dex/blob/main/adv_pokedex/README.md) 0.2.0 or later, the Pokedex is that one, with a book for each region. Without it, it is Emerald's, with both regions too.
 
+With [Advance Scaling](https://github.com/gpicart/adv-challenge) 0.2.0 or later, arriving in the second region for the first time turns on its LEVEL SCALING and WILD SCALING, because the player's team is far ahead there. Both can be changed in OPTIONS, on the CHALLENGE page.
+
 It does the same as `two_shores` and `kanto_hoenn`: use only one of them.
 
 ## For other mods
@@ -37,6 +39,10 @@ A mod that puts Pokemon on Kanto's maps can export `mapsOf(species)`, a list of 
 ## What the license does not cover
 
 The Pokemon games, and the names, text, graphics and music read from them at runtime, belong to their owners and are not part of this mod. This repository holds no ROM and nothing extracted from one; the player supplies their own.
+
+## Credits
+
+Made by [gpicart](https://github.com/gpicart), with Claude (Anthropic) as co-author.
 
 ## License
 

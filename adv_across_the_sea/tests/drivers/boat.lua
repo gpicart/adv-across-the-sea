@@ -8,7 +8,8 @@
 -- Copies 1 and 3 leave Kanto, 2 and 4 Hoenn; 3 and 4 are a girl, and stop
 -- before the way to the badge.  1 and 4 give the first POKéMON of the other
 -- region a name, and 4 gets there with a full party.  The region left behind is not played: it gets
--- its badges by hand.
+-- its badges by hand.  With `../adv-challenge/adv_scaling` as one more argument
+-- it looks at its options too.
 local U = require("tests.drivers.util")
 local S = require("tests.drivers.em_story_util")
 local Play = dofile(os.getenv("ADV_MODS_ROOT") .. "/adv_across_the_sea/tests/drivers/lib/play.lua")
@@ -142,17 +143,31 @@ local function nameRival(game)
   Play.writeName(game, 2, 2)
 end
 
+-- With Advance Scaling installed too: its options, off until then.
+local function levels(game, isOn)
+  local scaling = game.mods.exports.adv_scaling
+  if not scaling then
+    d.check(not Play.wasSaid("keep up"), "no word of levels without Advance Scaling")
+    return
+  end
+  local now = scaling.option("levelScaling") .. " " .. scaling.option("wildScaling")
+  local isRight = now == (isOn and "all on" or "off off")
+  d.check(isRight and Play.wasSaid("keep up") == isOn, "LEVEL and WILD SCALING: " .. now)
+end
+
 local function welcome(game, to, starter)
   local before = balls()
   Play.must(Play.waitFor(M.Message.isOpen), "the professor speaks at once")
   d.check(M.Player.facing == "up" and isHere(PROFESSOR), "in front of the player")
   U.wait(90)
   d.shot(game, "boat_welcome_" .. to.name)
+  levels(game, false)
   takeGift(game, to, starter[to])
   if to == KANTO then nameRival(game) end
   Play.must(S.settle(game, { limit = 9000, choice = sayNo, watch = Play.closeMap(game) }),
     "and leaves the player free")
   U.wait(30)
+  levels(game, true)
   d.shot(game, "boat_landed_" .. to.name)
   d.check(balls() == before + 5, "with five POKé BALLS more: " .. balls())
   d.check(not isHere(PROFESSOR) and isHere(CAPTAIN), "the professor goes, the captain stays")

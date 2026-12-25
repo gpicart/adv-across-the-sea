@@ -12,7 +12,8 @@
 --               boat stays there, so that the player can always go back
 --   welcome     what its professor says on the landing: `first` offers the
 --               first POKéMON of the region; `ask` ends with a question
---               that the player answers with the rival's name
+--               that the player answers with the rival's name;
+--               `levels` is said when SecondRegion.lua turned something on
 --   rest        the heal place until the player rests somewhere
 --   after       what its opening leaves behind, by the names of its game.
 --               Read from a game played with tests/drivers/opening.lua: what
@@ -50,6 +51,9 @@ return {
         .. "…Erm, what was his name now?",
       gift = "OAK: That's right! It's {RIVAL}!\\p"
         .. "He heard that you were coming, and\nhe can't wait to battle you.\\pTake these with you!",
+      levels = "OAK: Your team is far ahead of\nthe TRAINERS here!\\p"
+        .. "From now on, TRAINERS and wild\nPOKéMON keep up with your levels.\\p"
+        .. "You can change that in OPTIONS, on\nthe CHALLENGE page.",
       bye = "OAK: The first GYM you can enter is\nin PEWTER CITY, to the north.\\p"
         .. "My LAB is right here in town.\nCome and see me any time!",
     },
@@ -95,6 +99,9 @@ return {
         .. "Take one of these POKéMON.\nIt will show you around HOENN.",
       gift = "BIRCH: My kid {RIVAL} is out here\nsomewhere, helping me with my work.\\p"
         .. "You two should have a battle!\\pHere, take these with you!",
+      levels = "BIRCH: Your team is far ahead of\nthe TRAINERS here!\\p"
+        .. "From now on, TRAINERS and wild\nPOKéMON keep up with your levels.\\p"
+        .. "You can change that in OPTIONS, on\nthe CHALLENGE page.",
       bye = "BIRCH: PETALBURG CITY is just east\nof here. Its GYM LEADER is NORMAN.\\p"
         .. "My LAB is farther on, in LITTLEROOT\nTOWN. Come and see me any time!",
     },

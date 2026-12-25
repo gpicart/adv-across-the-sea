@@ -28,6 +28,7 @@
 --   league      what its game forgets when the player loses, so that its
 --               Elite Four are fought again from the first
 --               (pokefirered/data/scripts/hall_of_fame.inc:24)
+--   roamers     the Pokemon that walk along its routes, one at a time
 --   dex         how many of the first Pokemon of the national list are its own
 --   items       its items that do nothing in Emerald and are given back what
 --               they do
@@ -121,6 +122,7 @@ return {
         { page = 4, sec = 187, cover = "birth_island_patch.png", x = 168, y = 128 },
       },
     },
+    roamers = { "SPECIES_RAIKOU", "SPECIES_ENTEI", "SPECIES_SUICUNE" },
     dex = 151,
     items = {
       "ITEM_POKE_FLUTE", "ITEM_BICYCLE", "ITEM_TOWN_MAP", "ITEM_VS_SEEKER", "ITEM_FAME_CHECKER", "ITEM_TEACHY_TV",
