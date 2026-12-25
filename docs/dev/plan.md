@@ -5,7 +5,7 @@ boat to the other region, and finish both Leagues with one team, one bag and
 one trainer card. Johto comes later as one big update, the same way. Written
 from scratch: no code from Two Shores or Hoennto.
 
-Status: approved by gpicart on 2026-12-25. PRs 1 to 5 and 7 to 10 are in; what they
+Status: approved by gpicart on 2026-12-25. PRs 1 to 10 are in; what they
 left for the others is below the list.
 
 | Name | Where |
@@ -230,6 +230,22 @@ in both regions, up to the rival's first battle):
 - PR 11: the new rival's starter comes from `exports.trio` and the same
   variable: the type that loses to the player's.
 
+Found while writing PR 6 (`passport.lua`, `bag.lua`, `lessons.lua`, `dex.lua`
+and `advdex.lua` in the drivers):
+
+- gpicart picked the passport among three trainer cards, and Advance Pokedex
+  for the Pokedex. It is changed in its own repository, so that there is one
+  copy; Emerald's, with both regions, is what SELECT opens and what there is
+  without it.
+- PR 13: the cartridge has to pin Advance Pokedex, and `tools/release.py` only
+  takes this repository's mods today.
+- The badges' work in battle (stronger Pokemon, traded ones that obey) is kept
+  in both regions; only the moves outside battle ask for the region's own.
+- The engine keeps one place for a roaming Pokemon: Hoenn's Latias or Latios
+  and Kanto's beast take each other's. To be solved in PR 14.
+- Teachy TV's lessons on TMs and on SELECT need FireRed's TM CASE, which nobody
+  gives here, so they are not on its list.
+
 PRs 1 to 4 go in order. After 4, PRs 5, 6, 7, 9 and 10 can be written at the
 same time; 8 after 7; 11 and 12 after 8 and 9.
 
@@ -244,7 +260,8 @@ Read from each repository's main, not run yet.
 | Mod | What it needs |
 | --- | --- |
 | adv_wild | Its tables by region, not by game; leave out Pokemon and legendaries of the region you can travel to |
-| adv_dexnav, adv_pokedex | WHERE and the areas of both regions |
+| adv_pokedex | Done with PR 6: a book for each region, and WHERE by region |
+| adv_dexnav | The areas of both regions |
 | adv_difficulty | Kanto's leaders by their new numbers; progress counted over both regions |
 | adv_exp | LEVEL CAP: a level 60 team that lands with no badges would be capped at 15; start from the team's level |
 | adv_scaling | The shared rival counts as a boss |

@@ -8,7 +8,7 @@ local Kit = dofile(debug.getinfo(1, "S").source:match("^@(.*/)") .. "kit.lua")
 local U, M, check, equal = Kit.U, Kit.M, Kit.check, Kit.equal
 
 local CORNER, PRIZES = "FR_CELADON_CITY_GAME_CORNER", "FR_CELADON_CITY_GAME_CORNER_PRIZE_ROOM"
-local GOT_COIN_CASE = 0x2243
+local GOT_COIN_CASE = 0x102 -- Hoenn's: there is one for both
 local COIN_CASE, ITEMFINDER, MACHO_BRACE = 260, 261, 181
 local STEPS, HOENN_STARTER = 0x24023, 0x4023
 

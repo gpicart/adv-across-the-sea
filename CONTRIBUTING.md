@@ -45,6 +45,11 @@ A driver plays the real game headless with the mod installed. It needs the playe
     DRIVER_SHARDS=2 tools/driver.sh adv_across_the_sea/tests/drivers/fly.lua # every Fly point, inside a region and across
     tools/driver.sh adv_across_the_sea/tests/drivers/safari.lua # Kanto's special places, one driver each: also
                                                                 # corner.lua, seeker.lua, tower.lua, league.lua
+    tools/driver.sh adv_across_the_sea/tests/drivers/passport.lua # the trainer card, both sides
+    tools/driver.sh adv_across_the_sea/tests/drivers/bag.lua    # both games' key items, and room for all
+    DRIVER_SPEED=20 DRIVER_SHARDS=2 tools/driver.sh adv_across_the_sea/tests/drivers/lessons.lua # Teachy TV, Fame Checker
+    tools/driver.sh adv_across_the_sea/tests/drivers/dex.lua    # Emerald's Pokedex with both regions
+    tools/driver.sh adv_across_the_sea/tests/drivers/advdex.lua ../adv-dex/adv_pokedex # Advance Pokedex with both
     tools/driver.sh adv_across_the_sea/tests/drivers/memory.lua # memory over a long run
     tools/maps.sh                                               # every map of Kanto against FireRed
     tools/events.sh                                             # every event of Kanto against FireRed (7 min; LATE=1 after the League)
