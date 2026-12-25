@@ -23,6 +23,12 @@ local function skipGuide(scene, engine)
   end
 end
 
+-- Emerald's naming screen gets the picture of the region's rival.
+function RegionOpening.showRival(engine, row)
+  engine.NamingChrome.ready()
+  engine.NamingChrome._images.rival = row.import:picture(NAMING .. "rival.png")
+end
+
 -- `own`: pictures that take the place of the scene's.  `row.scene` is there
 -- while it lasts: it knows the rival's name before anyone else.
 function RegionOpening.new(engine, row, textSpeed, own)
@@ -30,8 +36,7 @@ function RegionOpening.new(engine, row, textSpeed, own)
   local assets = {}
   for name, file in pairs(PICTURES) do assets[name] = picture(INTRO .. file .. ".png") end
   for name, image in pairs(own) do assets[name] = image end
-  engine.NamingChrome.ready()
-  engine.NamingChrome._images.rival = picture(NAMING .. "rival.png")
+  RegionOpening.showRival(engine, row)
   local scene = engine.NewGameScene.new(assets, { textSpeed = textSpeed })
   skipGuide(scene, engine)
   row.scene = scene

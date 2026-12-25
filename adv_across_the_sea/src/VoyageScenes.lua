@@ -1,0 +1,97 @@
+-- Puts the boat's people and scenes (VoyagePeople.lua) in the game's data,
+-- and does what their scripts ask for by number.
+local folder = (...):gsub("[^.]+$", "")
+local VoyagePeople = require(folder .. "VoyagePeople")
+local RegionOpening = require(folder .. "RegionOpening")
+
+local VoyageScenes = {}
+VoyageScenes.__index = VoyageScenes
+
+local FIRST_SPECIAL = 30001 -- past every game's and every region's
+local CAPTAIN, BOAT = "OBJ_EVENT_GFX_CAPTAIN", "OBJ_EVENT_GFX_MR_BRINEYS_BOAT"
+local NAME_LENGTH = 7
+
+local function newSpecials(natives)
+  local last = FIRST_SPECIAL - 1
+  return function(handler)
+    last = last + 1
+    natives.ALLOW["special:" .. last] = handler
+    return last
+  end
+end
+
+-- The professor's question: the region's rival gets the name that is written.
+local function askRival(engine, row)
+  return function(ctx, adapters)
+    local session, done = engine.Runtime.getSession(), false
+    if session.rivalName then return false end
+    engine.Natives.awaitState(ctx, function() return done end)
+    RegionOpening.showRival(engine, row)
+    adapters.openNaming({ title = engine.RomText.plain("gText_RivalsName"), maxLen = NAME_LENGTH, template = "RIVAL" },
+      function(name)
+        session.rivalName = name and name ~= "" and name or row.region.rival.name
+        done = true
+      end)
+    return false
+  end
+end
+
+-- Adds scripts and texts under names of their own.
+function VoyageScenes:add(scripts, texts)
+  for key, rows in pairs(scripts) do rawset(self.bundle.scripts, key, rows) end
+  for key, text in pairs(texts) do self.bundle.text[key] = self.engine.TextIR.fromAscii(text) end
+end
+
+function VoyageScenes:addCaptain(shore, place, key)
+  local voyage = self.voyage
+  local ask = self.special(function() return false, voyage:canSail(shore, place) and 1 or 0 end)
+  local sail = self.special(function(ctx)
+    voyage:sail(ctx, shore)
+    return false
+  end)
+  self:add(VoyagePeople.captainScripts(key, ask, sail),
+    VoyagePeople.captainTexts(key, shore.name, voyage:across(shore).name))
+end
+
+-- The professor speaks as soon as the player lands: that scene is the map's
+-- first, before any of its own.
+function VoyageScenes:addWelcome(shore, key)
+  local texts, welcome = {}, shore.own.welcome
+  for name, text in pairs(shore.welcome) do texts[key .. name] = text end
+  local asks = shore.welcome.ask and self.special(askRival(self.engine, self.voyage:rowOf(shore)))
+  self:add({ [key .. "welcome"] = VoyagePeople.welcomeScript(key, welcome, asks) }, texts)
+  local scripts = self.bundle.events[shore.landing.map].mapScripts
+  scripts.onFrame = scripts.onFrame or {}
+  table.insert(scripts.onFrame, 1, { var = welcome, value = 1, script = key .. "welcome" })
+end
+
+function VoyageScenes:addPeople(shore, place, key)
+  local pictures = { captain = self.captain, boat = self.boat }
+  if place.professor then
+    pictures.professor = { id = self.voyage.ids[shore].sprite(place.professor.sprite), region = shore.region }
+  end
+  local objects = self.bundle.events[place.map].objects
+  for _, person in ipairs(VoyagePeople.people(shore, place, pictures, key)) do objects[#objects + 1] = person end
+end
+
+-- `maps`: the game's; `captainOf` is the region whose game has a captain.
+function VoyageScenes.install(engine, voyage, captainOf, maps)
+  local self = setmetatable({
+    engine = engine, voyage = voyage, bundle = engine.Space.ensureBundle(nil), special = newSpecials(engine.Natives),
+    captain = { id = voyage.ids[captainOf].sprite(CAPTAIN), region = captainOf.region },
+    boat = { id = voyage.host.sprite(BOAT) },
+  }, VoyageScenes)
+  local touched = {}
+  for _, shore in ipairs(voyage.shores) do
+    for _, kind in ipairs({ "harbour", "landing" }) do
+      local place, key = shore[kind], ("sea:%s:%s:"):format(shore.name, kind)
+      self:addCaptain(shore, place, key)
+      self:addPeople(shore, place, key)
+      touched[place.map] = maps[place.map]
+    end
+    self:addWelcome(shore, ("sea:%s:"):format(shore.name))
+  end
+  engine.Space.attachEventsToMaps(touched, self.bundle)
+end
+
+return VoyageScenes
