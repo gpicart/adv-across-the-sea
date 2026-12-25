@@ -1,6 +1,6 @@
 -- The rival the two regions share: a young mapmaker who draws Kanto and Hoenn
--- on one sheet.  Who he is, where he waits and what he says; the plan's PR 12
--- goes on from the last of these.
+-- on one sheet.  Who he is, where he waits and what he says until the first
+-- trip; MapmakerRoad.lua goes on, and MapmakerFinale.lua is the end.
 --
 -- `stage` counts how far his story is, one for both regions.  A meeting of
 -- `meetings` waits while the count is its own:
@@ -12,7 +12,11 @@
 --   level       of his POKéMON (src/MapmakerParties.lua)
 --
 -- `landings` are where he waits for the boat's first trip to a region.
-local Mapmaker = { parties = require((...):gsub("[^.]+$", "") .. "MapmakerParties") }
+local folder = (...):gsub("[^.]+$", "")
+local Mapmaker = {
+  parties = require(folder .. "MapmakerParties"), road = require(folder .. "MapmakerRoad"),
+  finale = require(folder .. "MapmakerFinale"),
+}
 
 Mapmaker.NAME = "NILO"
 Mapmaker.CLASS = "MAPMAKER"
@@ -142,5 +146,11 @@ Mapmaker.LANDED = {
   stranger = "Hi! You came on that boat, too?\nI'm {NAME}. I'm a mapmaker.",
   show = "I've been here for some days.\nLook at how much I've drawn!",
 }
+
+-- All of his battles: their order is their number among the game's trainers.
+Mapmaker.battles = {}
+for _, list in ipairs({ Mapmaker.meetings, Mapmaker.road, Mapmaker.finale.piers }) do
+  for _, meeting in ipairs(list) do Mapmaker.battles[#Mapmaker.battles + 1] = meeting end
+end
 
 return Mapmaker

@@ -9,12 +9,13 @@ local engine = {
   GameVersion = { get = function() return "emerald" end }, Constants = { of = function() return emerald end },
   Damage = { calc = function(_, _, move) return move == RAIN and 0 or move end },
   Battle = { _adapter = { abilityOf = function(_, who) return who.ability end } },
+  BattleRules = { weather = { kind = function(weather) return weather end } },
   BattleEngine = {
     speedOf = function(who) return who.mon.speed end, mostSuitableMon = function() return "engine's" end,
   },
   BattleState = {
     battler = function(_, id) return field[id] end, OPPOSITE = function() return 0 end,
-    makeBattler = function(mon) return { mon = mon } end,
+    makeBattler = function(mon) return { mon = mon, ability = mon.ability } end,
   },
 }
 local hooked, layer
@@ -43,6 +44,8 @@ t.check(not comes(battle(40, 5)), "nor to faint at once")
 local state = battle(10, 5)
 state.weather = "RAIN"
 t.check(not comes(state), "nor while it rains")
+state.weather = "SUN"
+t.check(comes(state), "but when the player changes the weather")
 state = battle(10, 5)
 state.trainerId = 2
 t.check(not comes(state), "nor for another trainer")
@@ -75,4 +78,12 @@ t.equal(scoreOf(10, 20, "RAIN"), 0, "not while it rains")
 t.equal(scoreOf(40, 20), 0, "nor when it faints before")
 t.equal(scoreOf(40, 5), 103, "but for the others when it is faster")
 t.equal(scoreOf(10, 20, nil, 5), 100, "and the rest as the AI says")
+-- One that brings it as it comes in does not have to be faster.
+state = battle(30, 20)
+state.foeParty[2].moves = { 5 }
+state.foeParty[2].ability = "SAND_STREAM"
+t.check(comes(state), "the one with SAND STREAM comes in")
+state.weather = "SAND"
+t.check(not comes(state), "but not while there is sand")
+
 t.finish()

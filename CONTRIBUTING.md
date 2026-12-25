@@ -49,6 +49,8 @@ A driver plays the real game headless with the mod installed. It needs the playe
                                                                 # corner.lua, seeker.lua, tower.lua, league.lua
     tools/driver.sh adv_across_the_sea/tests/drivers/passport.lua # the trainer card, both sides
     tools/driver.sh adv_across_the_sea/tests/drivers/bag.lua    # both games' key items, and room for all
+    DRIVER_SHARDS=4 DRIVER_SPEED=6 tools/driver.sh adv_across_the_sea/tests/drivers/finale.lua # his later meetings, the middle of the sea and the rematch
+    tools/driver.sh adv_across_the_sea/tests/drivers/legendmap.lua # the SEA MAP: its marks, the BAG and SELECT
     DRIVER_SPEED=6 DRIVER_SHARDS=2 tools/driver.sh adv_across_the_sea/tests/drivers/weather.lua # the mapmaker keeps his weather up
     tools/driver.sh adv_across_the_sea/tests/drivers/tutors.lua # the three moves of Cape Brink
     DRIVER_SPEED=20 DRIVER_SHARDS=2 tools/driver.sh adv_across_the_sea/tests/drivers/lessons.lua # Teachy TV, Fame Checker

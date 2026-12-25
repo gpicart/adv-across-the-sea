@@ -28,15 +28,14 @@ local function naming(key, special)
     { op = "fadescreen", [1] = TO_BLACK }, { op = "special", [1] = special }, { op = "waitstate" }, { op = "return" })
 end
 
--- `key` starts the names of the scripts, and is the first one's; `specials`:
--- `choose` leaves the species in SPECIES, `name` and `nameInPc` are the
--- game's screens to name what was just given.
-function StarterGift.scripts(key, specials)
-  local got = join({ op = "playfanfare", [1] = FANFARE }, { say(key .. "got", MESSAGE) }, { op = "waitfanfare" })
+-- The scripts that give the one whose species is in SPECIES: call `key` with
+-- "give" after it.  `specials`: `name` and `nameInPc` are the game's screens to
+-- name what was just given.  `after` is done once there was room for it.
+function StarterGift.giving(key, specials, after)
+  local got = join({ op = "playfanfare", [1] = FANFARE }, { say(key .. "got", MESSAGE) }, { op = "waitfanfare" },
+    after or {})
   return {
-    [key] = join({ op = "closemessage" }, { op = "fadescreen", [1] = TO_BLACK },
-      { op = "special", [1] = specials.choose }, { op = "waitstate" },
-      { op = "bufferspeciesname", [1] = 0, [2] = StarterGift.SPECIES },
+    [key .. "give"] = join({ op = "bufferspeciesname", [1] = 0, [2] = StarterGift.SPECIES },
       { op = "givemon", [1] = StarterGift.SPECIES, [2] = StarterGift.LEVEL, [3] = 0, [4] = 0, [5] = 0, [6] = 0 },
       { when(IN_PC, key .. "pc") }, { when(NO_ROOM, key .. "none") }, got, naming(key, specials.name)),
     [key .. "pc"] = join(got, { say(key .. "moved", MESSAGE) }, { say(key .. "name", YES_NO) },
@@ -45,6 +44,15 @@ function StarterGift.scripts(key, specials)
     [key .. "none"] = join({ say(key .. "full", MESSAGE) }, { op = "return" }),
     [key .. "end"] = { { op = "return" } },
   }
+end
+
+-- `key` starts the names of the scripts, and is the first one's; `specials`:
+-- `choose` leaves the species in SPECIES, and the two of `giving`.
+function StarterGift.scripts(key, specials)
+  local out = StarterGift.giving(key, specials)
+  out[key] = join({ op = "closemessage" }, { op = "fadescreen", [1] = TO_BLACK },
+    { op = "special", [1] = specials.choose }, { op = "waitstate" }, out[key .. "give"])
+  return out
 end
 
 function StarterGift.texts(key)

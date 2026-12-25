@@ -48,6 +48,25 @@ local function rest(key, heal)
     { op = "special", [1] = heal }, { op = "delay", [1] = REST }, { op = "fadescreen", [1] = FROM_BLACK })
 end
 
+-- What starts a meeting: a variable, and what it is while he waits.
+local function waitsFor(meeting, own)
+  if meeting.own then return meeting.own.var, 1 end
+  return own.stage, meeting.stage
+end
+
+function MapmakerPeople.hiddenBy(meeting, own)
+  return meeting.own and meeting.own.hidden or own.hidden[meeting.stage]
+end
+
+-- What a meeting leaves written: that it is done, and where he waits next.
+local function doneWith(meeting, own)
+  local var, value = waitsFor(meeting, own)
+  local out = { setVar(var, value + 1), { op = "setflag", [1] = MapmakerPeople.hiddenBy(meeting, own) } }
+  local next_ = meeting.stage and own.hidden[meeting.stage + 1]
+  if next_ then out[#out + 1] = { op = "clearflag", [1] = next_ } end
+  return out
+end
+
 -- A meeting with its battle: one script for each cell that starts it, and
 -- what comes after.  `specials`: `fight` and `heal`.
 function MapmakerPeople.meetingScripts(key, meeting, own, specials)
@@ -56,14 +75,12 @@ function MapmakerPeople.meetingScripts(key, meeting, own, specials)
     out[key .. i] = join({ op = "lockall" }, { op = "playse", [1] = NOTICE }, { op = "playbgm", [1] = SONG, [2] = 0 },
       moves(id, { SURPRISE, WAIT, WAIT }), wait(id), comes(id, spot.walk, spot.turn), jump(key .. "talk"))
   end
-  local after = { setVar(own.stage, meeting.stage + 1), { op = "setflag", [1] = own.hidden[meeting.stage] } }
-  local next_ = own.hidden[meeting.stage + 1]
-  if next_ then after[#after + 1] = { op = "clearflag", [1] = next_ } end
   out[key .. "talk"] = join({ say(key .. "hello", MESSAGE) }, { op = "closemessage" },
     { op = "special", [1] = specials.fight }, { op = "waitstate" }, { when(LOST, key .. "lose") },
     { say(key .. "won", MESSAGE) }, jump(key .. "after"))
   out[key .. "lose"] = join({ say(key .. "lost", MESSAGE) }, jump(key .. "after"))
-  out[key .. "after"] = join(rest(key, specials.heal), { say(key .. "bye", MESSAGE) }, goes(id, meeting.leaves, after))
+  out[key .. "after"] = join(rest(key, specials.heal), { say(key .. "bye", MESSAGE) },
+    goes(id, meeting.leaves, doneWith(meeting, own)))
   return out
 end
 
@@ -81,6 +98,9 @@ function MapmakerPeople.landingScripts(key, landing, own, specials)
   return out
 end
 
+MapmakerPeople.steps = { moves = moves, wait = wait, along = steps, setVar = setVar, rest = rest, LOOK = LOOK,
+  PLAYER = PLAYER, SONG = SONG }
+
 function MapmakerPeople.meetingTexts(key, meeting, story)
   local out = { [key .. "rest"] = story.REST, [key .. "bye"] = meeting.bye }
   for name, text in pairs(meeting.texts) do out[key .. name] = text end
@@ -93,19 +113,20 @@ function MapmakerPeople.landingTexts(key, landing, story)
     [key .. "look"] = words.show, [key .. "bye"] = landing.bye }
 end
 
--- `sprite` { id, region }; he is not there while `flag` is set.
-function MapmakerPeople.person(id, at, sprite, flag)
+-- `sprite` { id, region }; he is not there while `flag` is set.  `key`: what
+-- talking to him starts.
+function MapmakerPeople.person(id, at, sprite, flag, key)
   return {
     localId = id, index = id, x = at.x, y = at.y, elevation = 3, graphicsId = sprite.id, graphics = sprite.id,
-    region = sprite.region, flag = flag, movementType = STAND[at.facing], movement = "STAY",
+    region = sprite.region, flag = flag, scriptKey = key, movementType = STAND[at.facing], movement = "STAY",
     range = at.facing:upper(), rangeX = 0, rangeY = 0, kind = 0, trainerType = 0, trainerRange = 0, sight = 0,
   }
 end
 
 function MapmakerPeople.triggers(key, meeting, own)
-  local out = {}
+  local out, var, value = {}, waitsFor(meeting, own)
   for i, spot in ipairs(meeting.spots) do
-    out[i] = { x = spot.x, y = spot.y, elevation = 0, var = own.stage, value = meeting.stage, scriptKey = key .. i }
+    out[i] = { x = spot.x, y = spot.y, elevation = 0, var = var, value = value, scriptKey = key .. i }
   end
   return out
 end

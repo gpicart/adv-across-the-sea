@@ -5,7 +5,8 @@ MapmakerTeam.__index = MapmakerTeam
 
 local LOSES_TO = { grass = "water", fire = "grass", water = "fire" }
 local RANK = { normal = 0, hard = 1, ultra = 2 }
-local AHEAD, BERRY = 2, "ITEM_ORAN_BERRY" -- what his first one has over the others
+local AHEAD, TOP = 2, 100 -- levels: his first one's over the others, and the last there is
+local BERRY, LATE_BERRY = "ITEM_ORAN_BERRY", "ITEM_SITRUS_BERRY" -- what it holds
 local IVS = { [0] = 12, 20, 31 } -- how good they are, by RANK
 local CLASS = "TRAINER_CLASS_RIVAL" -- for its song in battle, and its prize
 local CLEVER = 7 -- the AI of the games' rivals: no useless moves, and the best one
@@ -36,20 +37,71 @@ function MapmakerTeam:movesOf(row)
   return out
 end
 
-function MapmakerTeam:party(meeting)
-  local out, rank, kind = {}, RANK[self.difficulty()] or 0, self:kind(meeting.region)
-  for _, row in ipairs(self.story.parties[kind][meeting.stage + 1]) do
+-- A list of moves written in one line.
+function MapmakerTeam:known(words)
+  local out = {}
+  for name in words:gmatch("%S+") do out[#out + 1] = assert(self.moves["MOVE_" .. name], name) end
+  return out
+end
+
+-- Places are as strong as they are, and he as the player's best when that is
+-- more: the regions can be played in any order.
+function MapmakerTeam:level(meeting)
+  local best, session = 0, self.engine.Runtime.getSession()
+  if not meeting.part then return meeting.level end
+  for _, mon in ipairs(session and session.party or {}) do best = math.max(best, tonumber(mon.level) or 0) end
+  return math.min(TOP - AHEAD, math.max(meeting.level, best - AHEAD))
+end
+
+function MapmakerTeam:early(meeting, rank, kind)
+  local out = {}
+  for _, row in ipairs(self.story.parties.early[kind][meeting.stage + 1]) do
     if rank >= RANK[row.from or "normal"] then
+      out[#out + 1] = { species = self.species[row[1]], level = meeting.level, moves = self:movesOf(row) }
+    end
+  end
+  return out
+end
+
+-- What one is at a level, and whether it grows no more.
+function MapmakerTeam:grown(name, level)
+  local line, now, isLast = self.story.parties.lines[name], name, true
+  for _, step in ipairs(line) do
+    if level >= step[1] then now = step[2] else isLast = false end
+  end
+  return assert(self.species["SPECIES_" .. now], now), isLast
+end
+
+function MapmakerTeam:late(meeting, level, kind)
+  local out = {}
+  for _, row in ipairs(self.story.parties.late[kind]) do
+    if meeting.part > 1 or not row.isLate then
+      local species, isLast = self:grown(row[1], level)
+      local moves = isLast and row.final or meeting.part == 1 and row.half or row.moves
       out[#out + 1] = {
-        species = self.species[row[1]], level = meeting.level, iv = IVS[rank], moves = self:movesOf(row),
+        species = species, level = level, moves = self:known(moves),
+        heldItem = row.item and self.items["ITEM_" .. row.item],
       }
     end
   end
-  local level = meeting.level + AHEAD
-  out[#out + 1] = {
-    species = self.starters:grown(meeting.region, kind, level), level = level, iv = IVS[rank],
-    heldItem = self.items[BERRY],
+  return out
+end
+
+-- His first one: with the moves of its level until it has grown up.
+function MapmakerTeam:first(meeting, level, kind)
+  local trio = self.starters:trio(meeting.region)
+  local knows = meeting.part and level >= self.story.parties.GROWN and self.story.parties.firsts[trio.id][kind]
+  return {
+    species = self.starters:grown(meeting.region, kind, level), level = level,
+    moves = knows and self:known(knows) or nil, heldItem = self.items[meeting.part and LATE_BERRY or BERRY],
   }
+end
+
+function MapmakerTeam:party(meeting)
+  local rank, kind, level = RANK[self.difficulty()] or 0, self:kind(meeting.region), self:level(meeting)
+  local out = meeting.part and self:late(meeting, level, kind) or self:early(meeting, rank, kind)
+  out[#out + 1] = self:first(meeting, level + AHEAD, kind)
+  for _, mon in ipairs(out) do mon.iv = IVS[rank] end
   return out
 end
 
@@ -57,12 +109,12 @@ function MapmakerTeam:number(index) return self.story.OWN.trainer + index - 1 en
 
 function MapmakerTeam:owns(number)
   local index = (tonumber(number) or 0) - self.story.OWN.trainer + 1
-  return self.story.meetings[index] ~= nil
+  return self.story.battles[index] ~= nil
 end
 
 function MapmakerTeam:install()
   local trainers = self.engine.Trainers.pack().trainers
-  for i, meeting in ipairs(self.story.meetings) do
+  for i, meeting in ipairs(self.story.battles) do
     trainers[self:number(i)] = {
       name = self.story.NAME, className = self.story.CLASS, class = self.class, pic = self.picture, gender = 0,
       aiFlags = CLEVER, aiMods = self.layers, party = self:party(meeting), dialogs = {},
@@ -73,7 +125,7 @@ end
 -- `done(lost)`.  Losing does not send the player back: the story goes on.
 function MapmakerTeam:fight(index, texts, adapters, done)
   local trainers, number = self.engine.Trainers, self:number(index)
-  trainers.pack().trainers[number].party = self:party(self.story.meetings[index])
+  trainers.pack().trainers[number].party = self:party(self.story.battles[index])
   adapters.startTrainerBattle(trainers.foeFromId(number), function(result) done(result ~= "win") end, {
     trainerId = number, defeatText = texts.defeat, victoryText = texts.victory,
     -- What FireRed's first rival asks for: heal, and no way back to a CENTER.

@@ -230,6 +230,30 @@ in both regions, up to the rival's first battle):
 - PR 11: the new rival's starter comes from `exports.trio` and the same
   variable: the type that loses to the player's.
 
+Found while writing PR 12 (`finale.lua` in the drivers plays it to the end, on
+both sides, winning and losing):
+
+- The later meetings do not go on with PR 11's count: each has a variable of
+  its own and waits by the BADGES of its region (`MapmakerRoad.lua`), because
+  the regions can be played in any order. `MapmakerVoyage:refresh` works them
+  out before each map.
+- His late party grows with its level, and the level is the place's or the
+  player's best, whichever is higher. TYRANITAR's SAND STREAM counts as
+  calling for the weather, and a weather that the player brings is changed back.
+- `SeaDeck.lua` is a map of our own: the S.S. ANNE's deck with the pier taken
+  out. Nobody walks or saves on it, so it needs no exits.
+- `SeaChart.lua` reads the shape of both regions from the maps of the player's
+  own imports and draws the rest. JOHTO is a blank to the west of KANTO.
+- Added when gpicart asked what the map was for: it is a KEY ITEM (`MapItem.lua`,
+  number 950, which must never change) with the legendary POKéMON marked.
+  `LegendSpots.lua` is the list, `LegendHunt.lua` says how each one is now and
+  `LegendMarks.lua` draws it. The event islands are not on it: no ticket is
+  given out in either region without another mod.
+- The prize is shiny with 31 in each IV: `PerfectGift.lua` changes the next
+  POKéMON that `givemon` makes.
+- The party of the last battle, the rematch and the prize go by the region of
+  the pier they leave from.
+
 Found while writing PR 11 (`rival.lua` in the drivers meets him everywhere,
 from both regions, winning and losing):
 
