@@ -26,6 +26,7 @@ local INDEX, COUNT = (os.getenv("SHARD") or "0/1"):match("(%d+)/(%d+)")
 local HOST = require("src.core.GameVersion").get() == "emerald"
 local TAG = "kanto:"
 local PLAZA = "FR_UNION_ROOM_PLAZA" -- the engine's own, not one of the game's maps
+local SEA_DECK = "FR_SEA_DECK" -- a map of ours (src/SeaDeck.lua)
 local FLAGS, VARS = 0x2000, 0x20000 -- where Emerald keeps Kanto's
 local LONGEST = 2600 -- frames an event may take...
 local SILENCE = 600 -- ...and past them, how long it may go without a word
@@ -166,10 +167,13 @@ local function regionKey(key)
   return (tostring(key):gsub("^" .. TAG, ""):gsub("^std:" .. TAG, "std:"))
 end
 
+-- FireRed has no mapmaker to compare ours with: rival.lua and finale.lua play him.
+local function isOurs(key) return key:find("^mapmaker:") ~= nil end
+
 local function jobsOf(id, events, into)
   local seen = {}
   local function add(kind, key, person, x, y)
-    if type(key) ~= "string" or seen[key] then return end
+    if type(key) ~= "string" or seen[key] or isOurs(key) then return end
     seen[key] = true
     into[#into + 1] = { map = id, kind = kind, key = key, person = person, x = x, y = y }
   end
@@ -184,7 +188,7 @@ local function allJobs(maps)
   local only = os.getenv("ONLY")
   local ids, jobs = {}, {}
   for id, def in pairs(maps) do
-    local kanto = id ~= PLAZA and def.width and (id:find("^FR_") or id:find("^SEVII_"))
+    local kanto = id ~= PLAZA and id ~= SEA_DECK and def.width and (id:find("^FR_") or id:find("^SEVII_"))
     if kanto and (not only or (" " .. only .. " "):find(" " .. id .. " ", 1, true)) then ids[#ids + 1] = id end
   end
   table.sort(ids)
@@ -220,9 +224,10 @@ local function readShared()
   if not HOST then return end
   local from, to = M.Constants.of("firered"), M.Constants.of("emerald")
   for _, name in ipairs({ "FLAG_SYS_POKEMON_GET", "FLAG_SYS_POKEDEX_GET", "FLAG_SYS_B_DASH",
-    "FLAG_SYS_NATIONAL_DEX" }) do
+    "FLAG_SYS_NATIONAL_DEX", "FLAG_SYS_RIBBON_GET" }) do
     shared.flags[to.flags.byName[name]] = from.flags.byName[name]
   end
+  shared.flags[to.flags.byName.FLAG_RECEIVED_COIN_CASE] = from.flags.byName.FLAG_GOT_COIN_CASE
   shared.vars[to.vars.byName.VAR_NATIONAL_DEX] = from.vars.byName.VAR_NATIONAL_DEX
 end
 
