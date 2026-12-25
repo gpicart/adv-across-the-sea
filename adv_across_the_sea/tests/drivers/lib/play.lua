@@ -99,6 +99,13 @@ function Play.chooseTrio(game, trio, slot, shot)
   Play.must(Play.waitFor(function() return not asking() end), "and it is chosen")
 end
 
+-- To `watch` while settling: the map that the mapmaker shows by the boat.
+function Play.closeMap(game)
+  return function()
+    if require("src.ui.game3.rse.region_map").active() then U.tap(game, "b") end
+  end
+end
+
 function Play.continue(game)
   local map, x, y, rival = S.mapNow(), M.Player.cellX, M.Player.cellY, S.session().rivalName
   Play.must(game:saveGame() ~= false, "saves on " .. map)

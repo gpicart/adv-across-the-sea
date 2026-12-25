@@ -150,7 +150,8 @@ local function welcome(game, to, starter)
   d.shot(game, "boat_welcome_" .. to.name)
   takeGift(game, to, starter[to])
   if to == KANTO then nameRival(game) end
-  Play.must(S.settle(game, { limit = 9000, choice = sayNo }), "and leaves the player free")
+  Play.must(S.settle(game, { limit = 9000, choice = sayNo, watch = Play.closeMap(game) }),
+    "and leaves the player free")
   U.wait(30)
   d.shot(game, "boat_landed_" .. to.name)
   d.check(balls() == before + 5, "with five POKé BALLS more: " .. balls())

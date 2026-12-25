@@ -1,0 +1,118 @@
+-- Puts the mapmaker (Mapmaker.lua) in the game's data and keeps how far his
+-- story is.
+local folder = (...):gsub("[^.]+$", "")
+local MapmakerPeople = require(folder .. "MapmakerPeople")
+
+local MapmakerScenes = {}
+MapmakerScenes.__index = MapmakerScenes
+
+local RESULT = 0x800D
+local FIRST_FIGHT = 30101 -- a special for each battle, past the boat's (VoyageScenes.lua)
+local FRIEND, STRANGER = 1, 2
+
+function MapmakerScenes.new(engine, story, team, sprite)
+  return setmetatable({ engine = engine, story = story, own = story.OWN, team = team, sprite = sprite },
+    MapmakerScenes)
+end
+
+-- A save that does not know him yet: he waits for the first meeting only.
+function MapmakerScenes:seed(store)
+  local own = self.own
+  if store.flags[own.seeded] then return end
+  store.flags[own.seeded], store.flags[own.hidden[1]], store.flags[own.notLanded] = true, true, true
+end
+
+-- The first trip to a region: he is there already, whatever was left to do
+-- on the other side.
+function MapmakerScenes:cross(store)
+  local own, stage = self.own, store.vars[self.own.stage] or 0
+  store.vars[own.landing] = stage == 0 and STRANGER or FRIEND
+  store.vars[own.stage] = math.max(stage, self.story.CROSSED)
+  for _, flag in pairs(own.hidden) do store.flags[flag] = true end
+  store.flags[own.notLanded] = false
+end
+
+function MapmakerScenes:install(voyage)
+  local load, begin = self.engine.Flags.loadInto, voyage.begin
+  self.engine.Flags.loadInto = function(store, saved)
+    local loaded = load(store, saved)
+    self:seed(store)
+    return loaded
+  end
+  function voyage.begin(...)
+    begin(...)
+    self:cross(self.engine.Space.store)
+  end
+end
+
+function MapmakerScenes:text(words)
+  return self.engine.TextIR.fromAscii((words:gsub("{NAME}", self.story.NAME)))
+end
+
+-- The special of a meeting's battle: RESULT is 1 when the player lost.
+function MapmakerScenes:addFight(index, meeting)
+  local engine, special = self.engine, FIRST_FIGHT + index - 1
+  engine.Natives.ALLOW["special:" .. special] = function(ctx, adapters)
+    local over = false
+    engine.Natives.awaitState(ctx, function() return over end)
+    local words = { defeat = self:text(meeting.texts.defeat), victory = self:text(meeting.texts.victory) }
+    self.team:fight(index, words, adapters, function(lost)
+      engine.Flags.setVar(engine.Space.store, ctx, RESULT, lost and 1 or 0)
+      over = true
+    end)
+    return false
+  end
+  return special
+end
+
+function MapmakerScenes:add(scripts, texts)
+  for key, rows in pairs(scripts) do rawset(self.bundle.scripts, key, rows) end
+  for key, words in pairs(texts) do self.bundle.text[key] = self:text(words) end
+end
+
+function MapmakerScenes:addPerson(id, place, flag)
+  local objects = self.bundle.events[place.map].objects
+  objects[#objects + 1] = MapmakerPeople.person(id, place.at, self.sprite, flag)
+end
+
+function MapmakerScenes:addMeeting(index, meeting, heal)
+  local key, own, events = "mapmaker:" .. meeting.id .. ":", self.own, self.bundle.events[meeting.map]
+  local specials = { fight = self:addFight(index, meeting), heal = heal }
+  self:add(MapmakerPeople.meetingScripts(key, meeting, own, specials),
+    MapmakerPeople.meetingTexts(key, meeting, self.story))
+  self:addPerson(own.person, meeting, own.hidden[meeting.stage])
+  events.coordEvents = events.coordEvents or {}
+  for _, trigger in ipairs(MapmakerPeople.triggers(key, meeting, own)) do
+    events.coordEvents[#events.coordEvents + 1] = trigger
+  end
+end
+
+-- After the professor's welcome, which is the map's first scene.
+function MapmakerScenes:addLanding(landing, map)
+  local key, own = "mapmaker:" .. landing.region .. ":", self.own
+  self:add(MapmakerPeople.landingScripts(key, landing, own, { map = map }),
+    MapmakerPeople.landingTexts(key, landing, self.story))
+  self:addPerson(own.lander, landing, own.notLanded)
+  local scenes = self.bundle.events[landing.map].mapScripts.onFrame
+  table.insert(scenes, 2, { var = own.landing, value = FRIEND, script = key .. "friend" })
+  table.insert(scenes, 3, { var = own.landing, value = STRANGER, script = key .. "stranger" })
+end
+
+-- Once the boat's scenes are there.  `specials`: Emerald's by name; `maps`:
+-- the game's.
+function MapmakerScenes:addAll(specials, maps)
+  local touched = {}
+  self.bundle = self.engine.Space.ensureBundle(nil)
+  self.team:install()
+  for i, meeting in ipairs(self.story.meetings) do
+    self:addMeeting(i, meeting, specials.HealPlayerParty)
+    touched[meeting.map] = maps[meeting.map]
+  end
+  for _, landing in ipairs(self.story.landings) do
+    self:addLanding(landing, specials.FieldShowRegionMap)
+    touched[landing.map] = maps[landing.map]
+  end
+  self.engine.Space.attachEventsToMaps(touched, self.bundle)
+end
+
+return MapmakerScenes

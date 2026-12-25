@@ -7,12 +7,16 @@ Starters.__index = Starters
 
 local KEY = "starters"
 
--- In the order they are shown.  A species is the number the games give it.
+-- In the order they are shown.  A species is the number the games give it, and
+-- the two after it are what it grows into, at the levels of `grows`.
 Starters.TYPES = { "grass", "fire", "water" }
 Starters.TRIOS = {
-  { id = "kanto", name = "KANTO", species = { grass = 1, fire = 4, water = 7 } },
-  { id = "johto", name = "JOHTO", species = { grass = 152, fire = 155, water = 158 } },
-  { id = "hoenn", name = "HOENN", species = { grass = 277, fire = 280, water = 283 } },
+  { id = "kanto", name = "KANTO", species = { grass = 1, fire = 4, water = 7 },
+    grows = { grass = { 16, 32 }, fire = { 16, 36 }, water = { 16, 36 } } },
+  { id = "johto", name = "JOHTO", species = { grass = 152, fire = 155, water = 158 },
+    grows = { grass = { 16, 32 }, fire = { 14, 36 }, water = { 18, 30 } } },
+  { id = "hoenn", name = "HOENN", species = { grass = 277, fire = 280, water = 283 },
+    grows = { grass = { 16, 36 }, fire = { 16, 36 }, water = { 16, 36 } } },
 }
 
 -- Emerald's own region, beside those of src/Regions.lua.  `trio` is the one
@@ -64,11 +68,26 @@ function Starters:trio(regionId)
   return self:chosen(regionId) or trioById(self.regions[regionId].starters.trio)
 end
 
--- The species of a trio that `number`, as the region's variable counts, is.
--- What is not one of the three is the first, as in both games.
-function Starters:species(regionId, number)
+-- What `number`, as the region's variable counts, is.  What is not one of the
+-- three is the first, as in both games.
+function Starters:kindOf(regionId, number)
   local order = self.regions[regionId].starters.order
-  return self:trio(regionId).species[order[(tonumber(number) or 0) + 1] or order[1]]
+  return order[(tonumber(number) or 0) + 1] or order[1]
+end
+
+-- The species of a trio that `number`, as the region's variable counts, is.
+function Starters:species(regionId, number)
+  return self:trio(regionId).species[self:kindOf(regionId, number)]
+end
+
+-- One of a region's trio as it is at `level`.
+function Starters:grown(regionId, kind, level)
+  local trio = self:trio(regionId)
+  local species = trio.species[kind]
+  for _, at in ipairs(trio.grows[kind]) do
+    if level >= at then species = species + 1 end
+  end
+  return species
 end
 
 -- How a region's variable counts a type.
