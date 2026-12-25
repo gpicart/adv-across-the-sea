@@ -59,8 +59,8 @@ function VoyageScenes:addWelcome(shore, key)
   local texts, welcome = {}, shore.own.welcome
   for name, text in pairs(shore.welcome) do texts[key .. name] = text end
   local asks = shore.welcome.ask and self.special(askRival(self.engine, self.voyage:rowOf(shore)))
-  self:add(VoyagePeople.levelsScript(key, self.keepUp), texts)
-  local rows = VoyagePeople.welcomeScript(key, welcome, self.gift(shore), asks, key .. "keepUp")
+  self:add(VoyagePeople.levelsScript(key, self.news), texts)
+  local rows = VoyagePeople.welcomeScript(key, welcome, self.gift(shore), asks, key .. "news")
   self:add({ [key .. "welcome"] = rows }, {})
   local scripts = self.bundle.events[shore.landing.map].mapScripts
   scripts.onFrame = scripts.onFrame or {}
@@ -76,6 +76,17 @@ function VoyageScenes:addPeople(shore, place, key)
   for _, person in ipairs(VoyagePeople.people(shore, place, pictures, key)) do objects[#objects + 1] = person end
 end
 
+-- What a special answers of the levels in the region: a place in NEWS, or 0.
+local function newsOf(voyage)
+  return function()
+    local news = voyage.news()
+    for number, name in ipairs(VoyagePeople.NEWS) do
+      if name == news then return false, number end
+    end
+    return false, 0
+  end
+end
+
 -- `maps`: the game's; `captainOf` is the region whose game has a captain;
 -- `gift(shore)` names the script that gives the first POKéMON there.
 function VoyageScenes.install(engine, voyage, captainOf, maps, gift)
@@ -84,7 +95,7 @@ function VoyageScenes.install(engine, voyage, captainOf, maps, gift)
     captain = { id = voyage.ids[captainOf].sprite(CAPTAIN), region = captainOf.region },
     boat = { id = voyage.host.sprite(BOAT) }, gift = gift,
   }, VoyageScenes)
-  self.keepUp = self.special(function() return false, voyage.keepUp() and 1 or 0 end)
+  self.news = self.special(newsOf(voyage))
   local touched = {}
   for _, shore in ipairs(voyage.shores) do
     for _, kind in ipairs({ "harbour", "landing" }) do

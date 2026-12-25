@@ -12,6 +12,7 @@ Kanto and Hoenn in one adventure: choose where to start, take a boat to the othe
 - **Who you are.** Red, Leaf, Brendan or May, in either region.
 - **A first POKéMON from three generations**, Kanto's, Johto's or Hoenn's, and another one when you reach the second region.
 - **A boat.** With three badges its captain, in Vermilion City or Slateport City, takes you to the other region. The professor there welcomes you, and its story goes on from right after its opening. You can go back at any time.
+- **The other region keeps up.** Its trainers and wild POKéMON are stronger the more badges you bring from across the sea, so either order works. OPTIONS has it on the page REGIONS: LEVELS, BY BADGES or ORIGINAL.
 - **A rival who travels too.** ATLAS is a young mapmaker who draws Kanto and Hoenn on one sheet. You meet him in both regions, and the last battle is in the middle of the sea, for the CHAMPION of both.
 - **The SEA MAP.** His finished map is yours after that battle. It is a KEY ITEM that shows where each legendary POKéMON you have not caught is, in both regions.
 
@@ -26,9 +27,11 @@ There will be two ways to play it once it is released: the cartridge (`across_th
 
 A save made in Kanto needs the mod. Without it, it opens with you at home in Hoenn: do not save there, turn the mod on again and you are back in Kanto.
 
+It needs no other mod, and it knows what to do when these are installed too.
+
 With [Advance Pokedex](https://github.com/gpicart/adv-dex/blob/main/adv_pokedex/README.md) 0.2.0 or later, the Pokedex is that one, with a book for each region. Without it, it is Emerald's, with both regions too.
 
-With [Advance Scaling](https://github.com/gpicart/adv-challenge) 0.2.0 or later, arriving in the second region for the first time turns on its LEVEL SCALING and WILD SCALING, because the player's team is far ahead there. Both can be changed in OPTIONS, on the CHALLENGE page.
+With [Advance Scaling](https://github.com/gpicart/adv-challenge) 0.2.0 or later, the levels are that mod's business instead of the badges'. Arriving in the second region for the first time turns on its LEVEL SCALING and WILD SCALING, and both can be changed in OPTIONS, on the CHALLENGE page.
 
 It does the same as `two_shores` and `kanto_hoenn`: use only one of them.
 

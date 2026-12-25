@@ -382,10 +382,22 @@ adv_moves is still being split; nothing here waits for it until PR 13.
 
 ## Levels
 
-The second region starts with a team that is far ahead. adv_scaling already
-solves that. Its options are off by default: on the
-first arrival the mod sets LEVEL SCALING to ALL and WILD SCALING to ON, says
-so, and the player can change them in OPTIONS.
+The second region starts with a team that is far ahead. The mod solves it by
+itself, without needing another one:
+
+- The badges of the other regions add up to the region's points (a League won
+  counts 9). `src/BadgeLevels.lua` has the level that its first trainers and
+  its League are with those points, and everything else goes in between.
+  Nobody ever goes down, and without badges from elsewhere the levels are the
+  game's. Past 9 points they stay at the last row until Johto adds more.
+- `src/RegionLevels.lua` applies it to trainers, who evolve and learn on the
+  way, and to wild Pokemon, which only go up. ATLAS has a rule of his own.
+  Roaming Pokemon and the battle facilities keep theirs.
+- OPTIONS > REGIONS > LEVELS: BY BADGES (from the start) or ORIGINAL, kept in
+  each save. ATLAS has no option: he is always there.
+- With adv_scaling that mod says the levels, and the page is not shown. Its
+  options are off by default: on the first arrival the mod sets LEVEL SCALING
+  to ALL and WILD SCALING to ON, says so, and the player can change them.
 
 ## Later: Johto
 

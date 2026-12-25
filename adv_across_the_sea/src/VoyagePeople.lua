@@ -70,14 +70,21 @@ function VoyagePeople.welcomeScript(key, welcomeVar, first, asks, levels)
   return rows
 end
 
--- The trainers of the region will keep up with the player (SecondRegion.lua):
--- `keepUp` is the special that sees to it, and says if there is news.
-function VoyagePeople.levelsScript(key, keepUp)
-  local rows, news = script({ op = "specialvar", [1] = RESULT, [2] = keepUp }), script(say(key .. "levels", MESSAGE))
-  append(rows, when(1, key .. "news"))
+-- What the professor says of the levels in the region (SecondRegion.news):
+-- `news` is the special that answers which of the two, by its place in NEWS.
+VoyagePeople.NEWS = { "levels", "badges" }
+
+function VoyagePeople.levelsScript(key, news)
+  local rows = script({ op = "specialvar", [1] = RESULT, [2] = news })
+  local out = { [key .. "news"] = rows }
+  for number, name in ipairs(VoyagePeople.NEWS) do
+    append(rows, when(number, key .. "news:" .. name))
+    local told = script(say(key .. name, MESSAGE))
+    append(told, { op = "return" })
+    out[key .. "news:" .. name] = told
+  end
   append(rows, { op = "return" })
-  append(news, { op = "return" })
-  return { [key .. "keepUp"] = rows, [key .. "news"] = news }
+  return out
 end
 
 local function person(id, at, sprite, flag, key)
