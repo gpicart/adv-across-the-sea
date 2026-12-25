@@ -10,19 +10,16 @@
 --   harbour     the pier the boat sails from after three of its badges
 --   landing     where it lands before them, near the start of its story: the
 --               boat stays there, so that the player can always go back
---   welcome     what its professor says on the landing; `ask` ends with a
---               question that the player answers with the rival's name
+--   welcome     what its professor says on the landing: `first` offers the
+--               first POKéMON of the region; `ask` ends with a question
+--               that the player answers with the rival's name
 --   rest        the heal place until the player rests somewhere
 --   after       what its opening leaves behind, by the names of its game.
 --               Read from a game played with tests/drivers/opening.lua: what
 --               was different between NEW GAME and the POKéDEX with the
---               first rival beaten.  `girl` is what changes for her;
---               `starter`, by the other region's number for the first Pokemon,
---               is this one's for the same type.
+--               first rival beaten.  `girl` is what changes for her.
 --
 -- A place has the player's cell (`lands`), the captain's and the boat's.
-local GRASS, FIRE, WATER = 0, 1, 2 -- as Emerald numbers the first Pokemon
-
 return {
   {
     region = "kanto",
@@ -47,6 +44,8 @@ return {
     welcome = {
       hello = "OAK: Welcome to KANTO, {PLAYER}!\nPROF. BIRCH told me about you.\\p"
         .. "Your POKéDEX is ready for the\nPOKéMON of this region, too.",
+      first = "OAK: Every TRAINER in KANTO sets\nout with a POKéMON from me.\\p"
+        .. "So will you!\nWhich one will it be?",
       ask = "OAK: You will meet my grandson.\nHe is a TRAINER, like you.\\p"
         .. "…Erm, what was his name now?",
       gift = "OAK: That's right! It's {RIVAL}!\\p"
@@ -68,7 +67,6 @@ return {
         VAR_MAP_SCENE_PALLET_TOWN_RIVALS_HOUSE = 1, VAR_MAP_SCENE_PALLET_TOWN_SIGN_LADY = 2,
         VAR_MAP_SCENE_POKEMON_CENTER_TEALA = 1,
       },
-      starter = { [GRASS] = 0, [WATER] = 1, [FIRE] = 2 },
     },
   },
   {
@@ -93,6 +91,8 @@ return {
     welcome = {
       hello = "BIRCH: Hi there! You're {PLAYER}!\nWelcome to HOENN!\\p"
         .. "PROF. OAK told me about you.\nYour POKéDEX works here, too.",
+      first = "BIRCH: I never go out without\nmy BAG!\\p"
+        .. "Take one of these POKéMON.\nIt will show you around HOENN.",
       gift = "BIRCH: My kid {RIVAL} is out here\nsomewhere, helping me with my work.\\p"
         .. "You two should have a battle!\\pHere, take these with you!",
       bye = "BIRCH: PETALBURG CITY is just east\nof here. Its GYM LEADER is NORMAN.\\p"
@@ -122,7 +122,6 @@ return {
         VAR_OLDALE_RIVAL_STATE = 2,
       },
       girl = { BRENDAN = "MAY", MAY = "BRENDAN" },
-      starter = { [0] = GRASS, [1] = WATER, [2] = FIRE },
     },
   },
 }

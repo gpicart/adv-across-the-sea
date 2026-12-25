@@ -6,7 +6,8 @@
 --   EMERALD_ROM=<path> FIRERED_ROM=<path> DRIVER_SHARDS=4 tools/driver.sh adv_across_the_sea/tests/drivers/boat.lua
 --
 -- Copies 1 and 3 leave Kanto, 2 and 4 Hoenn; 3 and 4 are a girl, and stop
--- before the way to the badge.  The region left behind is not played: it gets
+-- before the way to the badge.  1 and 4 give the first POKéMON of the other
+-- region a name, and 4 gets there with a full party.  The region left behind is not played: it gets
 -- its badges by hand.
 local U = require("tests.drivers.util")
 local S = require("tests.drivers.em_story_util")
@@ -27,8 +28,17 @@ local HOENN = {
   name = "HOENN", flags = 0, vars = 0, badge = 0x867, begun = { 0x4084, 5 }, starter = 0x4023,
   pier = { "EM_SLATEPORT_CITY", 27, 40 }, landing = "EM_ROUTE104", rest = "EM_PETALBURG_CITY",
 }
--- The first Pokemon's number by type, as each region counts them.
-local GRASS, FIRE = { [KANTO] = 0, [HOENN] = 0 }, { [KANTO] = 2, [HOENN] = 1 }
+-- The first POKéMON there: Hoenn's own, or Johto's in Kanto.  `number` is how
+-- the region counts its type; `trio` and `slot`, the steps to it on the screen.
+local GRASS = {
+  [KANTO] = { number = 0, trio = 1, slot = 0, species = 152 },
+  [HOENN] = { number = 0, trio = 0, slot = 0, species = 277 },
+}
+local FIRE = {
+  [KANTO] = { number = 2, trio = 1, slot = 1, species = 155 },
+  [HOENN] = { number = 1, trio = 0, slot = 1, species = 280 },
+}
+local IS_NAMED, IS_FULL = SHARD == 1 or SHARD == 4, SHARD == 4
 
 local function var(region, id) return M.Space.store.vars[region.vars + id] or 0 end
 local function balls() return M.Bag.get(S.session().bag, POKE_BALL) end
@@ -43,15 +53,15 @@ local function badges(region, count)
   for i = 0, count - 1 do M.Space.store.flags[region.flags + region.badge + i] = true end
 end
 
-local function begin(game, from, starter)
+local function begin(game, from)
   Play.must(Play.waitFor(function() return game.phase == "boot" and game.boot end), "the game starts")
   game:_handleBootAction({ action = "new_game", name = "AAA", gender = IS_GIRL and 1 or 0 })
   Play.must(Play.waitFor(function() return S.session() and game.phase == "field" end), "a new game")
   U.wait(60)
   local store = M.Space.store
   store.vars[from.vars + from.begun[1]] = from.begun[2]
-  store.vars[from.vars + from.starter] = starter[from]
   S.giveMon("SPECIES_BLASTOISE", 50, { "MOVE_SURF", "MOVE_BITE", "MOVE_ICE_BEAM", "MOVE_STRENGTH" })
+  for _ = 1, IS_FULL and 5 or 0 do S.giveMon("SPECIES_ZIGZAGOON", 5, { "MOVE_TACKLE" }) end
   S.setFlag("FLAG_SYS_POKEMON_GET")
   S.setFlag("FLAG_SYS_POKEDEX_GET")
 end
@@ -94,8 +104,39 @@ local function refusals(game, from)
   d.check(S.mapNow() == map and Play.wasSaid("Take your time"), "nor when the player says no")
 end
 
+local function sayNo() return "no" end
+
+-- The last one that was given: in the party, or in the PC.
+local function lastGiven()
+  local party = S.session().party
+  if not IS_FULL then return party[#party] end
+  for _, box in ipairs(S.session().storage.boxes) do
+    for _, mon in pairs(box.mons or box) do
+      if type(mon) == "table" and mon.species then return mon end
+    end
+  end
+end
+
+-- The first POKéMON of the region, with a name or without.
+local function takeGift(game, to, gift)
+  Play.chooseTrio(game, gift.trio, gift.slot, ("boat_trio_%s%d"):format(to.name, SHARD))
+  if IS_NAMED then
+    Play.must(S.settle(game, { limit = 6000, until_ = M.Naming.isOpen }), "it can have a name")
+    d.shot(game, "boat_nickname" .. SHARD)
+    Play.writeName(game, 1, 2)
+  else
+    Play.must(S.settle(game, { limit = 6000, choice = sayNo, until_ = function() return Play.wasSaid("nickname") end }),
+      "or none")
+  end
+  local mon = lastGiven()
+  d.check(mon and mon.species == gift.species, "gets " .. gift.species .. ": " .. tostring(mon and mon.species))
+  d.check(mon and (mon.nickname == "BB") == IS_NAMED, "called " .. tostring(mon and mon.nickname))
+  d.check(var(to, to.starter) == gift.number, "the rival there knows its type")
+  d.check(Play.wasSaid("went to the PC") == IS_FULL, "in the PC only with a full party")
+end
+
 local function nameRival(game)
-  Play.must(S.settle(game, { limit = 6000, until_ = M.Naming.isOpen }), "Oak asks for the rival's name")
+  Play.must(S.settle(game, { limit = 6000, choice = sayNo, until_ = M.Naming.isOpen }), "Oak asks for the rival's name")
   U.wait(60)
   d.shot(game, "boat_naming")
   Play.writeName(game, 2, 2)
@@ -107,13 +148,14 @@ local function welcome(game, to, starter)
   d.check(M.Player.facing == "up" and isHere(PROFESSOR), "in front of the player")
   U.wait(90)
   d.shot(game, "boat_welcome_" .. to.name)
+  takeGift(game, to, starter[to])
   if to == KANTO then nameRival(game) end
-  Play.must(S.settle(game, { limit = 9000 }), "and leaves the player free")
+  Play.must(S.settle(game, { limit = 9000, choice = sayNo }), "and leaves the player free")
   U.wait(30)
   d.shot(game, "boat_landed_" .. to.name)
   d.check(balls() == before + 5, "with five POKé BALLS more: " .. balls())
   d.check(not isHere(PROFESSOR) and isHere(CAPTAIN), "the professor goes, the captain stays")
-  d.check(var(to, to.begun[1]) >= to.begun[2] and var(to, to.starter) == starter[to], "the opening is behind")
+  d.check(var(to, to.begun[1]) >= to.begun[2], "the opening is behind")
   d.check(S.session().healMap == to.rest, "losing goes back to " .. tostring(S.session().healMap))
   if to == KANTO then
     d.check(S.session().rivalName == "CC" and Play.wasSaid("It's CC!"), "the rival is CC")
@@ -172,7 +214,7 @@ local function journey(game)
   local from, to = KANTO, HOENN
   if SHARD % 2 == 0 then from, to = to, from end
   local starter = IS_GIRL and FIRE or GRASS
-  begin(game, from, starter)
+  begin(game, from)
   refusals(game, from)
   sail(game, to.landing, "boat_crossing_" .. to.name)
   welcome(game, to, starter)

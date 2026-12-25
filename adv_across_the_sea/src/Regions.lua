@@ -21,6 +21,9 @@
 --   opening     its card in NEW GAME; professor's picture in its import
 --   rival       the kinds of trainer that are its own rival, whom the player
 --               names, and his name until then
+--   starters    the trio of its game, how `var` counts the types from 0, and
+--               where one is given: the map, who gives it, what `scene` is at
+--               while it may be taken, and the special that says which it was
 --   characters  who the player can be (src/Characters.lua)
 --   league      what its game forgets when the player loses, so that its
 --               Elite Four are fought again from the first
@@ -75,6 +78,11 @@ return {
     rival = {
       name = "BLUE",
       classes = { "TRAINER_CLASS_RIVAL_EARLY", "TRAINER_CLASS_RIVAL_LATE", "TRAINER_CLASS_CHAMPION" },
+    },
+    starters = {
+      trio = "kanto", var = "VAR_STARTER_MON", order = { "grass", "water", "fire" },
+      map = "FR_OAKS_LAB", giver = 4, species = "GetStarterSpecies",
+      scene = { var = "VAR_MAP_SCENE_PALLET_TOWN_PROFESSOR_OAKS_LAB", value = 2 },
     },
     characters = {
       {

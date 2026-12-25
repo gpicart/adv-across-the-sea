@@ -33,6 +33,9 @@
 --     src/VoyagePeople.lua, src/Arrival.lua);
 --   * doors that open, tiles that move and floors that push
 --     (src/RegionDoors.lua, src/RegionTiles.lua, src/RegionFloor.lua);
+--   * the first POKéMON, of any generation (src/Starters.lua,
+--     src/StarterScenes.lua, src/StarterScripts.lua, src/StarterGift.lua,
+--     src/TrioChoice.lua);
 --   * who the player can be (src/Characters.lua): on the map
 --     (src/CharacterWalk.lua, src/CharacterSheets.lua) and in pictures
 --     (src/CharacterPictures.lua).
@@ -47,7 +50,9 @@
 -- Other mods: `mod.find("adv_across_the_sea").exports.regionOf(mapId)` is
 -- "kanto", or nil on Emerald's own maps, and `exports.character()` is who is
 -- being played: "red", "leaf", "brendan", "may", or nil in a save made before
--- there was a choice.  `exports.pokedexBooks(all)` are the regional Pokedexes
+-- there was a choice.  `exports.trio("kanto")`, or "hoenn", is the generation
+-- of the first POKéMON chosen there: "kanto", "johto", "hoenn", or nil.
+-- `exports.pokedexBooks(all)` are the regional Pokedexes
 -- to show, or all of them (RegionDex:exported).
 
 local MODULES = {
@@ -60,6 +65,7 @@ local MODULES = {
   "PassLog", "PassPages", "Passport",
   "RegionRival", "RegionOpening", "RegionChoice", "NewGame",
   "Characters", "CharacterWalk", "CharacterPictures", "CharacterOpening", "CharacterChoice",
+  "Starters", "StarterScenes",
   "Shores", "Voyage", "VoyageScenes",
 }
 
@@ -84,7 +90,9 @@ local ENGINE = {
   Objects = "core.game3.objects", Opcodes = "core.game3.scripting.opcodes", OwSprites = "core.game3.ow_sprites",
   SaveData = "core.SaveData", TrainerPic = "core.game3.trainer_pic", OwExtract = "import.gba.ow_extract",
   FieldEffects = "core.game3.field_effects_rse", Contest = "core.game3.rse.contest_util",
-  CableCar = "ui.game3.rse.cable_car",
+  CableCar = "ui.game3.rse.cable_car", StarterChoose = "ui.game3.rse.starter_choose",
+  PicCoords = "core.game3.battle.pic_coords",
+  Fade = "ui.game3.fade", Stack = "ui.game3.stack", Party = "core.game3.party",
   PalFade = "core.game3.pal_fade", Kit = "ui.game3.rse.scene_kit", Runtime = "core.game3.runtime",
   Prize = "core.game3.battle.prize", PrizeCorner = "ui.game3.prize_corner", Profile = "core.game3.profile",
   Seagallop = "ui.game3.seagallop", Warp = "core.game3.warp",
@@ -281,6 +289,21 @@ local function installNewGame(m, engine, rows, cast)
   m.RegionOpening.wrapNaming(engine.Naming)
 end
 
+-- The first POKéMON of each region.
+local function installStarters(m, engine, rows, mod)
+  local scenes = m.StarterScenes.new(m.Starters.new(m.Regions, mod.save), engine)
+  scenes:installBag(engine.StarterChoose)
+  for _, row in ipairs(rows) do scenes:installSpecials(row.region, row.numbers) end
+  return scenes
+end
+
+-- In the scripts, once every region's are there.
+local function addStarters(scenes, engine, rows)
+  local bundle = engine.Space.ensureBundle(nil)
+  for _, row in ipairs(rows) do scenes:installLab(row.region, row.numbers, bundle) end
+  scenes:installNames(rows[1].numbers, bundle)
+end
+
 -- The map on the wall, Fly's, the PokeNav's and the TOWN MAP, and the
 -- Pokedex, which has the same pages.
 local function installMaps(m, engine, rows)
@@ -310,6 +333,15 @@ local function installVoyage(m, engine, rows)
   return voyage
 end
 
+-- Its people and scenes.  Whoever arrives gets a first POKéMON there too.
+local function addVoyage(m, engine, voyage, scenes, maps)
+  local bundle = engine.Space.ensureBundle(nil)
+  m.VoyageScenes.install(engine, voyage, m.Shores[1], maps, function(shore)
+    return scenes:addGift(shore.region or m.Starters.HOST.id, voyage.ids[shore].var("VAR_STARTER_MON"),
+      voyage.rows[1].numbers, bundle)
+  end)
+end
+
 -- What is added to the game's data.
 local function addRegion(m, engine, row, game)
   local region, import, numbers = row.region, row.import, row.numbers
@@ -336,6 +368,21 @@ local function useSharedCache(engine)
   engine.OwSprites.install(cache)
 end
 
+-- What other mods can ask.
+local function addExports(mod, regionOf, dex, characters, starters)
+  mod.exports = mod.exports or {}
+  mod.exports.regionOf = regionOf
+  function mod.exports.pokedexBooks(all) return dex:exported(all) end
+  function mod.exports.character()
+    local character = characters:current()
+    return character and character.id
+  end
+  function mod.exports.trio(regionId)
+    local trio = starters:chosen(regionId)
+    return trio and trio.id
+  end
+end
+
 return function(mod)
   local m = loadModules(mod.path:gsub("[/\\]", ".") .. ".src.")
   local engine = loadEngine()
@@ -359,6 +406,7 @@ return function(mod)
   installNewGame(m, engine, regions, cast)
   local dex = installMaps(m, engine, regions)
   local voyage = installVoyage(m, engine, regions)
+  local scenes = installStarters(m, engine, regions, mod)
   installPassport(m, engine, regions, { save = mod.save, voyage = voyage, dex = dex })
   local function regionOf(mapId)
     for _, row in ipairs(regions) do
@@ -368,14 +416,9 @@ return function(mod)
   m.RegionSaves.install(mod.id, engine.SaveData, regionOf, engine.HealLocations)
   mod.events:on("game.ready", function(event)
     for _, row in ipairs(regions) do addRegion(m, engine, row, event.game) end
-    m.VoyageScenes.install(engine, voyage, m.Shores[1], event.game.data.maps)
+    addStarters(scenes, engine, regions)
+    addVoyage(m, engine, voyage, scenes, event.game.data.maps)
     useSharedCache(engine)
   end)
-  mod.exports = mod.exports or {}
-  mod.exports.regionOf = regionOf
-  function mod.exports.pokedexBooks(all) return dex:exported(all) end
-  function mod.exports.character()
-    local character = cast.characters:current()
-    return character and character.id
-  end
+  addExports(mod, regionOf, dex, cast.characters, scenes.starters)
 end

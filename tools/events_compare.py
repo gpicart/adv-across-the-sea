@@ -18,13 +18,28 @@ FIELDS = ("state", "at", "why", "texts", "steps", "changed")
 # Events that differ for a reason that is not the story: looked at one by
 # one.  They are still counted, but do not fail the comparison.
 # Scripts are named by where they are: first FireRed's, then LeafGreen's.
+ANY_TRIO = "the first Pokemon can be of any region (src/StarterScripts.lua)"
 KNOWN = {
+    "FR_OAKS_LAB g3:0816923e": ANY_TRIO,
+    "FR_OAKS_LAB g3:0816921a": ANY_TRIO,
+    "FR_OAKS_LAB g3:08169bab": ANY_TRIO,
+    "FR_OAKS_LAB g3:08169b87": ANY_TRIO,
+    "FR_OAKS_LAB g3:08169d78": ANY_TRIO,
+    "FR_OAKS_LAB g3:08169d54": ANY_TRIO,
+    "FR_OAKS_LAB g3:08169dae": ANY_TRIO,
+    "FR_OAKS_LAB g3:08169d8a": ANY_TRIO,
+    "FR_PALLET_TOWN g3:081655ed": ANY_TRIO,
+    "FR_PALLET_TOWN g3:081655c9": ANY_TRIO,
+    "FR_PALLET_TOWN g3:081655f9": ANY_TRIO,
+    "FR_PALLET_TOWN g3:081655d5": ANY_TRIO,
     "FR_SEVEN_ISLAND_HOUSE_ROOM2 MAP": "its scene starts a moment later, and is compared by itself",
     "FR_THREE_ISLAND_BERRY_FOREST g3:08163c83": "Emerald needs no Berry Pouch",
     "FR_THREE_ISLAND_BERRY_FOREST g3:08163c5f": "Emerald needs no Berry Pouch",
     "FR_UNION_ROOM g3:0816050c": "no link play",
     "FR_UNION_ROOM g3:081604e8": "no link play",
 }
+# How the names of the boat's scripts begin (src/VoyageScenes.lua).
+OWN = "sea:"
 # What the engine's FireRed says where it has no words, as the trainers of the
 # Trainer Tower do; with this mod they speak.
 MISSING = "(missing text)"
@@ -95,6 +110,8 @@ def compare(folder):
 def reason(key, emerald):
     if NO_LINK in emerald.get(key, {"texts": ""})["texts"]:
         return "no link play"
+    if key[2].startswith(OWN):
+        return "the boat, which no game has"
     return KNOWN.get(key[0] + " " + key[2])
 
 

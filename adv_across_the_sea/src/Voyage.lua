@@ -97,19 +97,18 @@ function Voyage:installSeed(flags)
 end
 
 -- The region's story starts here, with somebody to say so.
-function Voyage:begin(shore, left)
+function Voyage:begin(shore)
   local store, ids = self:store(), self.ids[shore]
   local session = self.engine.Runtime.getSession()
-  local starter = store.vars[self.ids[left].var("VAR_STARTER_MON")] or 0
-  Arrival.apply(shore.after, ids, store, session.gender == GIRL, starter)
+  Arrival.apply(shore.after, ids, store, session.gender == GIRL)
   store.flags[shore.own.noBoat], store.flags[shore.own.noProfessor] = false, false
   store.vars[shore.own.welcome] = 1
   self.engine.HealLocations.applyToSession(session, ids.heal(shore.rest))
 end
 
-function Voyage:land(shore, left)
+function Voyage:land(shore)
   local place = self:destination(shore)
-  if not self:hasBegun(shore) then self:begin(shore, left) end
+  if not self:hasBegun(shore) then self:begin(shore) end
   local lands, engine = place.lands, self.engine
   engine.Warp.scripted(engine.Runtime._mod, engine.Runtime._game, "seagallop", place.map, lands.x, lands.y,
     lands.facing, function() engine.Player.facing = lands.facing end)
@@ -120,7 +119,7 @@ function Voyage:sail(ctx, left)
   local shore = self:across(left)
   local from, to = unpack(FERRY[shore.sails])
   self.engine.Natives.awaitState(ctx, function() return false end)
-  self.engine.Seagallop.start(from, to, function() self:land(shore, left) end)
+  self.engine.Seagallop.start(from, to, function() self:land(shore) end)
 end
 
 return Voyage

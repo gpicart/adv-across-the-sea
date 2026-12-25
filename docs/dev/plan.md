@@ -5,7 +5,7 @@ boat to the other region, and finish both Leagues with one team, one bag and
 one trainer card. Johto comes later as one big update, the same way. Written
 from scratch: no code from Two Shores or Hoennto.
 
-Status: approved by gpicart on 2026-12-25. PRs 1 to 5, 7, 8 and 10 are in; what they
+Status: approved by gpicart on 2026-12-25. PRs 1 to 10 are in; what they
 left for the others is below the list.
 
 | Name | Where |
@@ -211,9 +211,24 @@ as a boy and as a girl, and as a boy goes on to the first badge):
   `opening.lua`, before and after; it is `after` in `src/Shores.lua`.
 - Hoenn takes whoever comes from Kanto for its own: Mom is in Littleroot too,
   and Norman calls the player his child. Not changed; to be decided with gpicart.
-- PR 9: the professor's scene has the place for the second starter, before the
-  gift (`src/VoyagePeople.lua`).
 - PR 13: the levels of the second region (below) are not touched yet.
+
+Found while writing PR 9 (`starters.lua` in the drivers takes each of the nine
+in both regions, up to the rival's first battle):
+
+- gpicart chose the design: one screen with the three regions, for the trio
+  only. Which of the three is still chosen on Oak's table or in Birch's bag;
+  only the arrival by boat asks for both on the screen.
+- The rivals' teams needed nothing: both games choose them by a variable that
+  holds the type, so any trio works. The second region's is written with the
+  POKéMON that is taken there.
+- Oak's three balls and his lines are changed in the scripts, found by what
+  they do; FireRed and LeafGreen need no table of their own. In Hoenn three
+  lines name the starter, all of a man in Petalburg's Pokemon Center.
+- The choice is kept in the mod's part of the save, a trio for each region.
+  A save from before has none, and is read as the game's own trio.
+- PR 11: the new rival's starter comes from `exports.trio` and the same
+  variable: the type that loses to the player's.
 
 Found while writing PR 6 (`passport.lua`, `bag.lua`, `lessons.lua`, `dex.lua`
 and `advdex.lua` in the drivers):
