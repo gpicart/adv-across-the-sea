@@ -1,13 +1,16 @@
 -- Who the player meets by the boat, and what they say: the captain with his
 -- boat on every pier and landing, and a region's professor the first time.
+local ScriptRows = require((...):gsub("[^.]+$", "") .. "ScriptRows")
+
 local VoyagePeople = {}
+
+local say, when = ScriptRows.say, ScriptRows.when
+local MESSAGE, YES_NO, RESULT = ScriptRows.MESSAGE, ScriptRows.YES_NO, ScriptRows.RESULT
 
 local CAPTAIN, BOAT, PROFESSOR = 101, 102, 103 -- no map has so many people
 local FACING = { up = 7, down = 8, left = 9, right = 10 } -- MOVEMENT_TYPE_FACE_
-local OBTAIN, MESSAGE, YES_NO = 0, 4, 5 -- Emerald's standard scripts
+local OBTAIN = 0 -- Emerald's standard script
 local ITEM, AMOUNT = 0x8000, 0x8001 -- what OBTAIN gives
-local RESULT = 0x800D
-local EQUAL = 1
 local POKE_BALL, BALLS = 4, 5
 local TO_BLACK, FROM_BLACK = 1, 0
 
@@ -19,16 +22,7 @@ local TEXTS = {
     .. "But the TRAINERS there are strong.\\pCome back with three BADGES of\n{HERE}, and I'll take you.",
 }
 
-local function say(key, std)
-  return { op = "loadword", dest = 0, value = key, [1] = 0, [2] = key }, { op = "callstd", std = std, [1] = std }
-end
-
 local function script(...) return { ... } end
-
-local function when(value, target)
-  return { op = "compare_var_to_value", var = RESULT, value = value, [1] = RESULT, [2] = value },
-    { op = "goto_if", cond = EQUAL, target = target, [1] = EQUAL, [2] = target }
-end
 
 local function append(into, ...)
   for _, row in ipairs({ ... }) do into[#into + 1] = row end

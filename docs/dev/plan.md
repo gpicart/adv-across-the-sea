@@ -230,6 +230,21 @@ in both regions, up to the rival's first battle):
 - PR 11: the new rival's starter comes from `exports.trio` and the same
   variable: the type that loses to the player's.
 
+Found while writing PR 11 (`rival.lua` in the drivers meets him everywhere,
+from both regions, winning and losing):
+
+- gpicart picked the mapmaker among three designs. He is drawn by hand, a
+  letter a pixel, in `src/MapmakerArt.lua`; a change of the drawing is a change
+  of the letters. NILO is a working name: it is `NAME` in `src/Mapmaker.lua`,
+  the one place where his words, his cells and his teams are.
+- He is met on Route 2 or Route 104, again on Route 4 or in Slateport City,
+  and beside the boat on the first trip, where he shows the region's map. One
+  variable counts how far his story is, for both regions: whoever crosses
+  before the second meeting does not find it waiting later.
+- His battles are started with what FireRed's first rival asks for, so losing
+  heals the team and the story goes on.
+- PR 12 goes on from stage 2 (`CROSSED`).
+
 Found while writing PR 6 (`passport.lua`, `bag.lua`, `lessons.lua`, `dex.lua`
 and `advdex.lua` in the drivers):
 
@@ -287,6 +302,6 @@ needed. Crystal's text could be an optional extra.
 
 ## Left open
 
-- The shared rival's design: two or three drawings before PR 11.
+- The shared rival's name: NILO until gpicart says.
 - Starting from the FireRed look instead of Emerald's menus: not planned.
 - Publishing: never without gpicart's OK, and after adv_scaling is out.

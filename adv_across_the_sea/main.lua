@@ -36,6 +36,9 @@
 --   * the first POKéMON, of any generation (src/Starters.lua,
 --     src/StarterScenes.lua, src/StarterScripts.lua, src/StarterGift.lua,
 --     src/TrioChoice.lua);
+--   * the rival of both regions, a mapmaker (src/Mapmaker.lua is his story;
+--     src/MapmakerArt.lua, src/MapmakerPictures.lua, src/MapmakerTeam.lua,
+--     src/MapmakerPeople.lua, src/MapmakerScenes.lua);
 --   * who the player can be (src/Characters.lua): on the map
 --     (src/CharacterWalk.lua, src/CharacterSheets.lua) and in pictures
 --     (src/CharacterPictures.lua).
@@ -67,6 +70,7 @@ local MODULES = {
   "Characters", "CharacterWalk", "CharacterPictures", "CharacterOpening", "CharacterChoice",
   "Starters", "StarterScenes",
   "Shores", "Voyage", "VoyageScenes",
+  "Mapmaker", "MapmakerPictures", "MapmakerTeam", "MapmakerScenes",
 }
 
 -- The engine's modules the steps below use, by the name they are given.
@@ -342,6 +346,20 @@ local function addVoyage(m, engine, voyage, scenes, maps)
   end)
 end
 
+-- The rival who is in both regions.
+local function installMapmaker(m, engine, voyage, starters)
+  local picture, starterVars = m.MapmakerPictures.NUMBER, {}
+  m.MapmakerPictures.install(engine.Dataset.cache(), engine.OwExtract)
+  for shore, ids in pairs(voyage.ids) do
+    starterVars[shore.region or m.Starters.HOST.id] = ids.var("VAR_STARTER_MON")
+  end
+  local team = m.MapmakerTeam.new(engine, m.Mapmaker, starters, starterVars, picture)
+  -- A person of a region keeps a number that Emerald has not got.
+  local scenes = m.MapmakerScenes.new(engine, m.Mapmaker, team, { id = picture, region = m.Shores[1].region })
+  scenes:install(voyage)
+  return scenes
+end
+
 -- What is added to the game's data.
 local function addRegion(m, engine, row, game)
   local region, import, numbers = row.region, row.import, row.numbers
@@ -407,6 +425,7 @@ return function(mod)
   local dex = installMaps(m, engine, regions)
   local voyage = installVoyage(m, engine, regions)
   local scenes = installStarters(m, engine, regions, mod)
+  local mapmaker = installMapmaker(m, engine, voyage, scenes.starters)
   installPassport(m, engine, regions, { save = mod.save, voyage = voyage, dex = dex })
   local function regionOf(mapId)
     for _, row in ipairs(regions) do
@@ -418,6 +437,7 @@ return function(mod)
     for _, row in ipairs(regions) do addRegion(m, engine, row, event.game) end
     addStarters(scenes, engine, regions)
     addVoyage(m, engine, voyage, scenes, event.game.data.maps)
+    mapmaker:addAll(regions[1].numbers.to.specials.byName, event.game.data.maps)
     useSharedCache(engine)
   end)
   addExports(mod, regionOf, dex, cast.characters, scenes.starters)
