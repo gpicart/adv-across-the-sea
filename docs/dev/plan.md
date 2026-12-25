@@ -401,9 +401,7 @@ itself, without needing another one:
 
 ## Later: Johto
 
-A third row in the region table: our own maps, drawings and dialogue (the New
-Bark prototype already walks), in the same save, bag and card. No Crystal ROM
-needed. Crystal's text could be an optional extra.
+It has its own plan: [johto-plan.md](johto-plan.md).
 
 ## Left open
 
