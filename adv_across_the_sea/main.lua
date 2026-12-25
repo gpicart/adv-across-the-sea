@@ -15,6 +15,10 @@
 --   * a save that opens without this mod too (src/RegionSaves.lua);
 --   * its trainers, wild Pokemon and music (src/RegionTrainers.lua,
 --     src/RegionWilds.lua, src/RegionMusic.lua);
+--   * its Safari, its Vs. Seeker, what is hidden on its floors, its League
+--     and its other special places (src/RegionSafari.lua,
+--     src/RegionVsSeeker.lua, src/RegionFinds.lua, src/RegionTower.lua,
+--     src/RegionLeague.lua, src/RegionPlaces.lua);
 --   * its pages on the map of the wall, of Fly and of the PokeNav
 --     (src/RegionMapScreen.lua, src/RegionMapPages.lua, src/RegionTravel.lua,
 --     src/RegionMapNav.lua, src/RegionTownMap.lua);
@@ -31,6 +35,7 @@ local MODULES = {
   "Regions", "RegionImport", "AsGame", "RegionCache", "RegionNumbers", "RegionMaps", "RegionPeople", "RegionDoors",
   "RegionTiles", "RegionStory", "RegionBundle", "RegionSpecials", "RegionWarps", "RegionTrainers", "RegionWilds",
   "RegionMusic", "RegionFloor", "RegionWhiteout", "RegionSaves",
+  "RegionSafari", "RegionVsSeeker", "RegionFinds", "RegionLeague", "RegionTower", "RegionPlaces",
   "RegionTravel", "RegionMapScreen", "RegionMapNav", "RegionTownMap",
   "RegionRival", "RegionOpening", "RegionChoice", "NewGame",
 }
@@ -60,6 +65,15 @@ local ENGINE = {
   Semantics = "core.game3.field_semantics", Space = "core.game3.scripting.space", Tiles = "core.game3.tileset_native",
   TileAnimation = "core.game3.tileset_anim", Trade = "core.game3.scripting.natives_trade",
   TextIR = "core.game3.scripting.text_ir",
+  Safari = "core.game3.safari", SaveRules = "core.game3.profiles.emerald_rules",
+  StartMenu = "ui.game3.rse.start_menu_data", StartMenuFrlg = "ui.game3.start_menu_frlg",
+  BattleUi = "core.game3.battle.ui", FieldModules = "core.game3.field_modules",
+  VsSeeker = "core.game3.vs_seeker", VsSeekerData = "core.game3.vs_seeker_data",
+  MovementTypes = "core.game3.movement_types", ItemUse = "core.game3.item_use", ItemsData = "core.game3.items_data",
+  Rse = "core.game3.rse.init", Renewable = "core.game3.renewable_hidden_items",
+  Adapters = "core.game3.scripting.adapters", Deoxys = "core.game3.deoxys", Ops = "core.game3.scripting.ops_a",
+  Task = "core.game3.task", Tower = "core.game3.trainer_tower",
+  HallOfFame = "ui.game3.hall_of_fame", Credits = "ui.game3.credits", PlayerPc = "ui.game3.rse.player_pc",
   Trainers = "core.game3.scripting.trainers", TrainerSight = "core.game3.trainer_sight",
 }
 
@@ -128,6 +142,20 @@ local function installStory(m, engine, row)
   row.here = here
 end
 
+-- Its places that are like no other.
+local function installPlaces(m, engine, row)
+  local region, numbers, here = row.region, row.numbers, row.here
+  local forbidden = m.AsGame.run(engine, row.import.game, function()
+    return m.RegionWarps.named(engine.MapCatalog, engine.VsSeeker.EXCLUDED_PRET_MAPS)
+  end)
+  m.RegionPlaces.install(region, numbers, engine, here)
+  m.RegionSafari.install(region, numbers, engine, here)
+  m.RegionVsSeeker.install(region, numbers, engine, here, forbidden)
+  m.RegionFinds.install(region, engine, here)
+  m.RegionTower.install(region, numbers, row.import:table("trainer_tower.lua"), engine, here)
+  m.RegionLeague.install(numbers, engine, here)
+end
+
 local function addMaps(m, engine, row, game, bundle)
   local region, import, Dataset = row.region, row.import, engine.Dataset
   local cache = Dataset.cache()
@@ -189,6 +217,7 @@ local function addRegion(m, engine, row, game)
   m.RegionMaps.addBehaviors(region, pack, engine.Interactions)
   m.RegionMaps.addPrefixes(region, engine.Profile.active().map.prefixes)
   m.RegionBundle.install(region, numbers, import, pack, bundle, engine)
+  m.RegionTower.nameClasses(region, numbers, import:table("trainer_tower.lua"), engine.RomText, bundle)
   m.RegionFloor.wrapFurniture(region, engine.Interactions, bundle.scripts, row.here)
   local trainers = import:table("trainers.lua")
   m.RegionTrainers.install(region, numbers, trainers, engine.Trainers.pack().trainers,
@@ -221,6 +250,7 @@ return function(mod)
     installLooks(m, engine, row)
     installStory(m, engine, row)
     installWarps(m, engine, row)
+    installPlaces(m, engine, row)
     installRival(m, engine, row)
   end
   installNewGame(m, engine, regions)

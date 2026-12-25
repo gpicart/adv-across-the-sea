@@ -31,6 +31,15 @@ t.equal(natives.ALLOW["special:20007"]({}, { warp = function(g) group = g end })
 t.equal(group, 303, "warps with its map numbers")
 t.equal(natives.ALLOW["special:20008"]({}, {}), "emerald", "what Emerald does its own way")
 t.equal(natives.ALLOW["special:20009"], nil, "what nobody has")
+
+-- What a special leaves written is found where the script looks for it.
+local space = { bundle = { text = {} } }
+RegionSpecials.install(kanto, numbers, { [7] = "Go" }, { Natives = natives, Space = space,
+  Opcodes = require("src.core.game3.scripting.opcodes"), TextIR = require("src.core.game3.scripting.text_ir") })
+natives.ALLOW["special:20007"]({ stringVars = { [4] = "HELLO" } }, { warp = function() end })
+local written = space.bundle.text["g3:02021d18"]
+t.check(written and written[1].s == "HELLO", "what a trainer of the Trainer Tower says")
+
 local trade = { entry = function() return "own" end, MAIL_MESSAGES = {} }
 RegionSpecials.wrapTrades({ trades = { [1] = "mr. mime" }, mail = {} }, trade, here)
 t.equal(trade.entry(1), "own", "a trade in Hoenn")

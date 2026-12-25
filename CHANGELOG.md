@@ -13,4 +13,9 @@
 - Kanto's rival has the name the player gives him, in what people say and in battle. Hoenn's is BRENDAN or MAY, as always.
 - The map on the wall, the TOWN MAP and the PokeNav's map show the region the player is in: Kanto, or one of the three pages of the Sevii Islands. L and R turn the page.
 - Fly lands in every town of Kanto and of the Sevii Islands. After winning a League it also goes to the other region, once the player has been there.
+- Kanto's Safari Zone plays by its own rules, with 600 steps, BAIT and ROCK, and its own menu.
+- At Celadon's Game Corner the coins on the floor can be found, and the slot machines and the prizes work.
+- The VS. SEEKER works in Kanto and in the Sevii Islands: trainers want to fight again, with stronger teams as the story goes on. Hidden items there come back after a walk.
+- The Trainer Tower can be played in all its modes, with its own trainers, prizes and times, and DEOXYS can be woken up on Birth Island.
+- Winning Kanto's League is remembered apart from Hoenn's: its Hall of Fame, its credits over Kanto's places, and the story that comes after it.
 - A cartridge, "A Tale Across the Sea", with saves apart from the normal Emerald's.
