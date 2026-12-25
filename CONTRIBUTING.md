@@ -51,6 +51,7 @@ A driver plays the real game headless with the mod installed. It needs the playe
     DRIVER_SPEED=20 DRIVER_SHARDS=2 tools/driver.sh adv_across_the_sea/tests/drivers/lessons.lua # Teachy TV, Fame Checker
     tools/driver.sh adv_across_the_sea/tests/drivers/dex.lua    # Emerald's Pokedex with both regions
     tools/driver.sh adv_across_the_sea/tests/drivers/advdex.lua ../adv-dex/adv_pokedex # Advance Pokedex with both
+    tools/driver.sh adv_across_the_sea/tests/drivers/regions.lua # what other mods ask of each region
     tools/driver.sh adv_across_the_sea/tests/drivers/memory.lua # memory over a long run
     tools/maps.sh                                               # every map of Kanto against FireRed
     tools/events.sh                                             # every event of Kanto against FireRed (7 min; LATE=1 after the League)

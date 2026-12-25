@@ -28,6 +28,7 @@
 --     and the passport, which is the trainer card (src/Passport.lua,
 --     src/PassPages.lua, src/PassPostcard.lua, src/PassPainter.lua,
 --     src/PassLog.lua);
+--   * what other mods ask of each region (src/RegionRows.lua);
 --   * the boat between the regions, and the professor who waits on the other
 --     side (src/Shores.lua, src/Voyage.lua, src/VoyageScenes.lua,
 --     src/VoyagePeople.lua, src/Arrival.lua);
@@ -55,8 +56,10 @@
 -- being played: "red", "leaf", "brendan", "may", or nil in a save made before
 -- there was a choice.  `exports.trio("kanto")`, or "hoenn", is the generation
 -- of the first POKéMON chosen there: "kanto", "johto", "hoenn", or nil.
--- `exports.pokedexBooks(all)` are the regional Pokedexes
--- to show, or all of them (RegionDex:exported).
+-- `exports.pokedexBooks(all)` are the regional Pokedexes to show, or all of
+-- them (RegionDex:exported).  `exports.regions()` says of each region what
+-- its game is, its numbers in the save, and the badges won there
+-- (src/RegionRows.lua).
 
 local MODULES = {
   "Regions", "RegionImport", "AsGame", "RegionCache", "RegionNumbers", "RegionMaps", "RegionPeople", "RegionDoors",
@@ -64,7 +67,7 @@ local MODULES = {
   "RegionMusic", "RegionFloor", "RegionWhiteout", "RegionSaves",
   "RegionSafari", "RegionVsSeeker", "RegionFinds", "RegionLeague", "RegionTower", "RegionPlaces",
   "RegionTravel", "RegionMapScreen", "RegionMapNav", "RegionTownMap",
-  "RegionBadges", "RegionItems", "RegionLessons", "RegionDex", "RegionDexArea",
+  "RegionBadges", "RegionRows", "RegionItems", "RegionLessons", "RegionDex", "RegionDexArea",
   "PassLog", "PassPages", "Passport",
   "RegionRival", "RegionOpening", "RegionChoice", "NewGame",
   "Characters", "CharacterWalk", "CharacterPictures", "CharacterOpening", "CharacterChoice",
@@ -310,14 +313,19 @@ end
 
 -- The map on the wall, Fly's, the PokeNav's and the TOWN MAP, and the
 -- Pokedex, which has the same pages.
-local function installMaps(m, engine, rows)
+local function installMaps(m, engine, rows, mod)
   local screen = m.RegionMapScreen.new(engine, m.RegionTravel.new(engine, rows), rows, "HOENN")
   screen:install()
   m.RegionMapNav.new(engine, screen):install()
   m.RegionTownMap.install(engine, rows)
   local dex = m.RegionDex.new(engine, screen, rows)
   dex:install()
-  m.RegionDexArea.new(engine, screen, rows):install()
+  -- Advance Wild puts Pokemon on maps where their game has none.
+  local function added(species)
+    local wild = mod.find("adv_wild")
+    return wild and wild.exports and wild.exports.mapsOf and wild.exports.mapsOf(species) or {}
+  end
+  m.RegionDexArea.new(engine, screen, rows, added):install()
   return dex
 end
 
@@ -392,9 +400,21 @@ local function useSharedCache(engine)
   engine.OwSprites.install(cache)
 end
 
+-- What other mods can ask of a region (src/RegionRows.lua), and what a test
+-- can: `land` takes the player to a region as the boat does.
+local function addRegionExports(mod, m, engine, rows, voyage)
+  local list = m.RegionRows.new(engine, rows, { id = m.Starters.HOST.id, name = "HOENN" })
+  function mod.exports.regions() return list:list() end
+  mod.exports.tests = {}
+  function mod.exports.tests.land(regionId)
+    for _, shore in ipairs(m.Shores) do
+      if (shore.region or m.Starters.HOST.id) == regionId then return voyage:land(shore) end
+    end
+  end
+end
+
 -- What other mods can ask.
 local function addExports(mod, regionOf, dex, characters, starters)
-  mod.exports = mod.exports or {}
   mod.exports.regionOf = regionOf
   function mod.exports.pokedexBooks(all) return dex:exported(all) end
   function mod.exports.character()
@@ -428,7 +448,7 @@ return function(mod)
   end
   local cast = installCharacters(m, engine, regions, mod)
   installNewGame(m, engine, regions, cast)
-  local dex = installMaps(m, engine, regions)
+  local dex = installMaps(m, engine, regions, mod)
   local voyage = installVoyage(m, engine, regions)
   local scenes = installStarters(m, engine, regions, mod)
   local mapmaker = installMapmaker(m, engine, voyage, scenes.starters, mod)
@@ -446,5 +466,7 @@ return function(mod)
     mapmaker:addAll(regions[1].numbers.to.specials.byName, event.game.data.maps)
     useSharedCache(engine)
   end)
+  mod.exports = mod.exports or {}
   addExports(mod, regionOf, dex, cast.characters, scenes.starters)
+  addRegionExports(mod, m, engine, regions, voyage)
 end

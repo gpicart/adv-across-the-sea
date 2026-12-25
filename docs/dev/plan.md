@@ -270,6 +270,26 @@ and `advdex.lua` in the drivers):
 - Teachy TV's lessons on TMs and on SELECT need FireRed's TM CASE, which nobody
   gives here, so they are not on its list.
 
+Found while writing PR 13's part of adv-dex and adv-day (`regions.lua` in the
+drivers here, `sea.lua` and `ADV_REGION=kanto` in theirs):
+
+- What they ask is `exports.regions()` (`src/RegionRows.lua`), the player's
+  region first. adv-dex wraps it in one file (`shared/Regions.lua`), where any
+  other game is one region, its own.
+- Kanto's maps and Emerald's share their numbers ("group:number"), so a mod
+  that keeps something by them must tell the two apart.
+- With WILD on NATIONAL, Hoenn's maps lose Kanto's 151 and Kanto's maps lose
+  Hoenn's species; Johto's stay in both, until it is a region. One save still
+  reaches 386.
+- The events' tickets are given once: the Mystic Ticket in Vermilion, the
+  Eon and Aurora Tickets in Lilycove.
+- adv_evos did need something (Celadon already sells four of the stones), and
+  so did the Pokedex's other models, which Kanto's leaders did not give.
+  adv_shiny needed nothing.
+- Raikou, Entei and Suicune do not roam one after the other in Kanto: the
+  engine sends them along Hoenn's routes. To be solved in PR 14, with the one
+  place it keeps for a roaming Pokemon.
+
 PRs 1 to 4 go in order. After 4, PRs 5, 6, 7, 9 and 10 can be written at the
 same time; 8 after 7; 11 and 12 after 8 and 9.
 
@@ -283,16 +303,17 @@ Read from each repository's main, not run yet.
 
 | Mod | What it needs |
 | --- | --- |
-| adv_wild | Its tables by region, not by game; leave out Pokemon and legendaries of the region you can travel to |
+| adv_wild | Done: its tables by region, not by game, without the Pokemon and legendaries of the region you can travel to |
 | adv_pokedex | Done with PR 6: a book for each region, and WHERE by region |
-| adv_dexnav | The areas of both regions |
+| adv_dexnav | Done: the areas of both regions already worked; Kanto's rocks did not |
 | adv_difficulty | Kanto's leaders by their new numbers; progress counted over both regions |
 | adv_exp | LEVEL CAP: a level 60 team that lands with no badges would be capped at 15; start from the team's level |
 | adv_scaling | The shared rival counts as a boss |
 | adv_moves and its parts | Kanto's TMs and tutors |
-| adv_day | Night lights on Kanto's tiles |
-| adv_debug | A page: travel, badges of each region |
-| adv_shiny, adv_evos | Nothing expected |
+| adv_day | Done: night lights on Kanto's tiles |
+| adv_debug | Done: a page to travel, warp by region, and see and change each one's badges and League |
+| adv_evos | Done: each region's store sells what it lacks |
+| adv_shiny | Nothing: it works in both |
 
 adv_moves is still being split; nothing here waits for it until PR 13.
 

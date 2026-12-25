@@ -13,10 +13,11 @@ local LOADS = 1 -- the state in which Emerald looks for the Pokemon and draws
 local LISTENS = 1 -- the state in which the page takes buttons
 local KINDS = { "land", "water", "fishing", "rocks", "rockSmash" }
 
--- `screen` is src/RegionMapScreen.lua, which has the pages.
-function RegionDexArea.new(engine, screen, rows)
-  return setmetatable({ engine = engine, screen = screen, travel = screen.travel, rows = rows, own = {} },
-    RegionDexArea)
+-- `screen` is src/RegionMapScreen.lua, which has the pages; `added(species)`
+-- lists the maps where another mod puts a Pokemon.
+function RegionDexArea.new(engine, screen, rows, added)
+  return setmetatable({ engine = engine, screen = screen, travel = screen.travel, rows = rows, added = added,
+    own = {} }, RegionDexArea)
 end
 
 local function lives(wilds, species)
@@ -41,9 +42,14 @@ function RegionDexArea.places(page, inside)
 end
 
 -- The places of a region that have the Pokemon.  Its import lists the wild
--- ones by the name of the map; `sectionOf` gives the map's place, or nil.
-function RegionDexArea.sections(encounters, species, sectionOf)
+-- ones by the name of the map; `sectionOf` gives the map's place, or nil;
+-- `added` are more maps that have it.
+function RegionDexArea.sections(encounters, species, sectionOf, added)
   local out = {}
+  for _, map in ipairs(added or {}) do
+    local sec = sectionOf(map)
+    if sec then out[sec] = true end
+  end
   for map, wilds in pairs(encounters) do
     local sec = type(wilds) == "table" and lives(wilds, species) and sectionOf(map)
     if sec then out[sec] = true end
@@ -70,7 +76,7 @@ function RegionDexArea:search(page, species)
     return row.owns(map) and self.maps[map] and tonumber(self.maps[map].regionMapSectionId)
   end
   row.wilds = row.wilds or row.import:table("encounters.lua")
-  local sections = RegionDexArea.sections(row.wilds, species, sectionOf)
+  local sections = RegionDexArea.sections(row.wilds, species, sectionOf, self.added(species))
   if tonumber(walker.species) == species then
     local sec = walker.active ~= false and type(walker.map) == "string" and sectionOf(walker.map)
     sections = sec and { [sec] = true } or {}
