@@ -21,6 +21,7 @@
 --   opening     its card in NEW GAME; professor's picture in its import
 --   rival       the kinds of trainer that are its own rival, whom the player
 --               names, and his name until then
+--   characters  who the player can be (src/Characters.lua)
 --   league      what its game forgets when the player loses, so that its
 --               Elite Four are fought again from the first
 --               (pokefirered/data/scripts/hall_of_fame.inc:24)
@@ -62,6 +63,16 @@ return {
     rival = {
       name = "BLUE",
       classes = { "TRAINER_CLASS_RIVAL_EARLY", "TRAINER_CLASS_RIVAL_LATE", "TRAINER_CLASS_CHAMPION" },
+    },
+    characters = {
+      {
+        id = "red", name = "RED", gender = 0, front = "TRAINER_PIC_RED", back = 2, stands = "OBJ_EVENT_GFX_RED",
+        walks = "OBJ_EVENT_GFX_RED_", mapIcon = "data/generated/gba/region_map/player_red.png",
+      },
+      {
+        id = "leaf", name = "LEAF", gender = 1, front = "TRAINER_PIC_LEAF", back = 3, stands = "OBJ_EVENT_GFX_LEAF",
+        walks = "OBJ_EVENT_GFX_GREEN_", mapIcon = "data/generated/gba/region_map/player_leaf.png",
+      },
     },
     league = {
       flags = {

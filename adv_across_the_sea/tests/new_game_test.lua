@@ -2,6 +2,7 @@
 local Kit = dofile("adv_across_the_sea/tests/kit.lua")
 local t = Kit.new()
 local RegionChoice, NewGame = Kit.module("RegionChoice"), Kit.module("NewGame")
+local CharacterChoice = Kit.module("CharacterChoice")
 local RegionOpening = Kit.module("RegionOpening")
 
 local fading = 0
@@ -45,10 +46,26 @@ local function story(name)
       destroy = function() told[#told + 1] = "end" end }
   end }
 end
-local function start() return NewGame.new({ story("KANTO"), story("HOENN") }, choose, "s", "c") end
+local people = { { name = "RED" }, { name = "LEAF" }, { name = "BRENDAN" }, { name = "MAY" } }
+local pointed, chosen = {}, {}
+local screens = {
+  region = function(_, cursor) return RegionChoice.new(cards, engine, cursor) end,
+  character = function(cursor)
+    pointed[#pointed + 1] = cursor
+    return CharacterChoice.new(people, engine, cursor)
+  end,
+  chosen = function(number) chosen[#chosen + 1] = number end,
+}
+local function start()
+  local kanto, hoenn = story("KANTO"), story("HOENN")
+  kanto.character, hoenn.character = 1, 3
+  return NewGame.new({ kanto, hoenn }, screens, "s", "c")
+end
 t.equal(press(start(), "b"), "menu", "B goes back to the main menu")
 local game = start()
-t.equal(press(game, "right", "a"), "done HOENN", "the opening's own answer")
+t.equal(press(game, "right", "a", "b", "a", "right", "a"), "done HOENN", "the opening's own answer")
+t.equal(table.concat(pointed, " "), "3 3", "Hoenn's first is pointed at, and B went back to Hoenn's card")
+t.equal(table.concat(chosen, " "), "4", "the next one is chosen, before the opening begins")
 game:destroy()
 t.equal(table.concat(told, " "), "HOENNsc end", "told once, as the title screen began it, and closed")
 start():destroy()
