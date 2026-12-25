@@ -11,4 +11,6 @@
 - A save made in Kanto opens without the mod too: the player is at home, in Hoenn. With the mod again it goes on in Kanto.
 - NEW GAME asks where the story begins, Kanto or Hoenn, and that region's own opening plays: Professor Oak's speech up to the bedroom in Pallet Town, or Professor Birch's and the truck. FireRed's guide to the buttons is left out.
 - Kanto's rival has the name the player gives him, in what people say and in battle. Hoenn's is BRENDAN or MAY, as always.
+- The map on the wall, the TOWN MAP and the PokeNav's map show the region the player is in: Kanto, or one of the three pages of the Sevii Islands. L and R turn the page.
+- Fly lands in every town of Kanto and of the Sevii Islands. After winning a League it also goes to the other region, once the player has been there.
 - A cartridge, "A Tale Across the Sea", with saves apart from the normal Emerald's.

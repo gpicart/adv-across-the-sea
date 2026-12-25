@@ -40,6 +40,14 @@ function RegionImport:picture(rel)
   return self.pictures[rel] or nil
 end
 
+-- One of its pictures under ROOT, to be worked on.
+function RegionImport:pixels(name)
+  local rel = RegionImport.ROOT .. name
+  local bytes = self:read(rel)
+  if not bytes then error(("%s's import has no %s: import it again"):format(self.game, name), 0) end
+  return love.image.newImageData(love.filesystem.newFileData(bytes, name:match("[^/]+$")))
+end
+
 -- One of its Lua tables, by its path under ROOT.
 function RegionImport:table(name)
   local rel = RegionImport.ROOT .. name
