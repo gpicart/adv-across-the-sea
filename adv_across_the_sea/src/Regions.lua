@@ -26,11 +26,17 @@
 --               Elite Four are fought again from the first
 --               (pokefirered/data/scripts/hall_of_fame.inc:24)
 --   files       read from its import when Emerald has none by that name
+--   safariMaps  how the maps of its Safari Zone start
+--   fieldModules
+--               pieces of the engine that Emerald keeps off and its maps need
+--   ownTexts    texts both games have, and the region says its own way
 --   hostSpecials
 --               what a script calls that Emerald must do its own way
 --   bareSpecials
 --               the ones that write its flags without saying which script
 --               they run for
+--   writtenText where its game keeps what a script says that is written then
+--               and there (gStringVar4)
 --   songs       Emerald's songs that its own import calls otherwise than
 --               MUS_RG_<name>; legendSongs, by the Pokemon met
 --   encounterSongs
@@ -82,6 +88,13 @@ return {
       trainers = { 438, 439, 440, 739, 740, 741 },
       var = "VAR_MAP_SCENE_POKEMON_LEAGUE",
     },
+    files = { "trainer_tower", "seagallop/", "museum/", "fame_checker/", "field_effects/", "credits/" },
+    safariMaps = "FR_SAFARI_ZONE_",
+    fieldModules = { "vsSeeker", "renewableHiddenItems", "deoxys", "ssAnne" },
+    ownTexts = {
+      "SafariZone_Text_TimesUp", "SafariZone_Text_OutOfBalls", "SafariZone_Text_WouldYouLikeToExit",
+      "gText_SafariZoneMenu",
+    },
     map = {
       pages = {
         { name = "KANTO" },
@@ -95,9 +108,9 @@ return {
       },
     },
     cyclingRoad = { flag = "FLAG_SYS_ON_CYCLING_ROAD", var = "VAR_MAP_SCENE_ROUTE16" },
-    files = { "trainer_tower", "seagallop/", "museum/", "fame_checker/", "field_effects/" },
     hostSpecials = { "EnableNationalPokedex", "IsNationalPokedexEnabled", "SetUnlockedPokedexFlags" },
     bareSpecials = { "EnterHallOfFame", "DoDeoxysTriangleInteraction", "SetDeoxysTrianglePalette" },
+    writtenText = 0x02021D18,
     songs = {
       SE_RS_DOOR = "SE_DOOR",
       SE_RS_SHOP = "SE_SHOP",

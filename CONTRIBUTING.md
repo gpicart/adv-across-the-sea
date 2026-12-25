@@ -42,6 +42,8 @@ A driver plays the real game headless with the mod installed. It needs the playe
     tools/driver.sh adv_across_the_sea/tests/drivers/saves.lua  # save, close, continue, lose, both regions
     tools/driver.sh adv_across_the_sea/tests/drivers/map.lua    # wall map, TOWN MAP, PokeNav, Pokedex, both regions
     DRIVER_SHARDS=2 tools/driver.sh adv_across_the_sea/tests/drivers/fly.lua # every Fly point, inside a region and across
+    tools/driver.sh adv_across_the_sea/tests/drivers/safari.lua # Kanto's special places, one driver each: also
+                                                                # corner.lua, seeker.lua, tower.lua, league.lua
     tools/driver.sh adv_across_the_sea/tests/drivers/memory.lua # memory over a long run
     tools/maps.sh                                               # every map of Kanto against FireRed
     tools/events.sh                                             # every event of Kanto against FireRed (7 min; LATE=1 after the League)

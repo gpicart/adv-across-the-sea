@@ -5,8 +5,8 @@ boat to the other region, and finish both Leagues with one team, one bag and
 one trainer card. Johto comes later as one big update, the same way. Written
 from scratch: no code from Two Shores or Hoennto.
 
-Status: approved by gpicart on 2026-12-25. PRs 1 to 4, 7, 8 and 10 are in; what they left
-for the others is below the list.
+Status: approved by gpicart on 2026-12-25. PRs 1 to 5, 7, 8 and 10 are in; what they
+left for the others is below the list.
 
 | Name | Where |
 | --- | --- |
@@ -63,12 +63,12 @@ and compared. Battles counted as won.
 | In-game trades read Emerald's list | Wrong or blank Pokemon in trades | yes |
 | Ferries and Bill's trip use FireRed map numbers | The trip did not happen | yes |
 | Trainer Tower's data is only in FireRed | No battles, no prize | yes |
-| Safari Zone follows Hoenn's rules | 500 steps, Hoenn's texts, and it threw you out on Route 12 | no, PR 5 |
-| Vs. Seeker looks trainers up by FireRed number | Nobody wants a rematch | no, PR 5 |
+| Safari Zone follows Hoenn's rules | 500 steps, Hoenn's texts, and it threw you out on Route 12 | yes |
+| Vs. Seeker looks trainers up by FireRed number | Nobody wants a rematch | yes |
 | Kanto's town map | Error when opened in Kanto | yes |
-| Hidden coins at the Game Corner | "Found one ????????" | no, PR 5 |
+| Hidden coins at the Game Corner | "Found one ????????" | yes |
 | Rival's name | Blue is called BRENDAN | no, PR 4 |
-| Credits after Kanto's League | They do not play; you are left outside, able to go on | no, PR 5 |
+| Credits after Kanto's League | They do not play; you are left outside, able to go on | yes |
 
 Seen working: Lorelei's battle (to its end, lost), the Hall of Fame, a Safari
 battle, the slot machine (Emerald's own machine appears), Brock and his badge,
@@ -134,11 +134,6 @@ to differ are in `KNOWN` of `tools/events_compare.py`):
 - Flags are moved by 0x2000, not by a large number: Emerald's script for
   hidden items carries the flag in a 16-bit variable, where 0x4000 and up name
   variables. Johto's fit at 0x3000.
-- PR 5: the Safari Zone's flag is Emerald's own, so its scripts do not see it;
-  the credits do not play; hidden coins; the Vs. Seeker; hidden items that
-  grow back; `game_cleared` is one for both Leagues; entering Trainer Tower's
-  lobby loads the map twice (the engine's list of tasks, when one ends
-  another), with nothing seen of it.
 - Link rooms stay closed, as the engine closes them for any mod like this.
 - Not in any PR: talking to every trainer again after winning, and the story
   walked from start to end by a person.
@@ -162,6 +157,22 @@ NEW GAME to its first badge):
 - PR 8: whoever starts in Hoenn has not named Kanto's rival. He is BLUE until
   the arrival asks for his name, if it does.
 - PR 10: Oak shows Red or Leaf, and then Brendan or May walks.
+
+Found while writing PR 5 (`safari.lua`, `corner.lua`, `seeker.lua`,
+`tower.lua` and `league.lua` in the drivers play each place):
+
+- The trainers of the Trainer Tower said "(missing text)", in the engine's own
+  FireRed too: their words are written in memory while the game runs. Here they
+  speak.
+- The engine enters a map twice when one of its tasks ends another, as the
+  Trainer Tower's clock does. Here such a task ends in its turn.
+- Also in FireRed, and left so: before a battle of the Trainer Tower, the name
+  of the trainer is not said.
+- PR 6: there are two COIN CASEs, one a region, and Kanto's Game Corner looks
+  at whether its own was given. One case for both is to be thought there.
+- Kanto's credits show Red or Leaf running, also to who plays as Brendan or May:
+  FireRed has large drawings of no others.
+- A game closed inside the Safari Zone goes on at its entrance, as in FireRed.
 
 Found while writing PR 7 (`fly.lua` and `map.lua` in the drivers):
 
