@@ -1,5 +1,6 @@
--- Walks between Hoenn and Kanto inside Emerald: a door on each side, a
--- person, the edge between two maps and the water, on both sides and twice.
+-- Walks between Hoenn and Kanto inside Emerald: a door on each side, the
+-- edge between two maps and the water, on both sides and twice.  What Kanto
+-- says and does is in story.lua.
 --
 --   EMERALD_ROM=<path> FIRERED_ROM=<path> tools/driver.sh adv_across_the_sea/tests/drivers/walk.lua
 local U = require("tests.drivers.util")
@@ -98,31 +99,6 @@ local function edge(game)
   check(M.Map.current == "FR_ROUTE_1", "Pallet's edge leads to Route 1: " .. tostring(M.Map.current))
 end
 
--- Someone who has nothing to say yet must not hold the player.
-local function person(game)
-  local x, y
-  for _, someone in ipairs(game.data.maps.FR_VIRIDIAN_CITY_MART.objects) do x, y = someone.x, someone.y end
-  local cell
-  for _, step in ipairs({ { 0, 1, "up" }, { 0, -1, "down" }, { 1, 0, "left" }, { -1, 0, "right" } }) do
-    if game.data.maps.FR_VIRIDIAN_CITY_MART.midLayout:collAt(x + step[1], y + step[2]) == 0 then cell = cell or step end
-  end
-  go(game, "FR_VIRIDIAN_CITY_MART", x + cell[1], y + cell[2])
-  U.tap(game, cell[3])
-  U.wait(20)
-  U.tap(game, "a")
-  U.wait(120)
-  check(not M.Field.isLocked or not M.Field.isLocked(), "talking to someone lets the player go")
-end
-
--- A trainer who sees the player must not stop them.
-local function trainer(game)
-  go(game, "FR_ROUTE_3", 10, 9)
-  U.wait(200)
-  local x = M.Player.cellX
-  for _ = 1, 90 do U.hold(game, "right", 1) end
-  check(M.Player.cellX > x, ("Route 3 can be walked: %s to %s"):format(x, M.Player.cellX))
-end
-
 return function(game)
   local ok, why = xpcall(function()
     start(game)
@@ -132,8 +108,6 @@ return function(game)
       doors(game)
       water(game)
       edge(game)
-      person(game)
-      trainer(game)
     end
   end, debug.traceback)
   if not ok then check(false, why) end

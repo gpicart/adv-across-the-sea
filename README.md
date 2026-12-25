@@ -4,7 +4,7 @@ A mod for gen1recomp. Based on the Pokemon Gen 1 Recompilation Project by BOIS C
 
 Kanto and Hoenn in one adventure: choose where to start, take a boat to the other region, and finish both Leagues with one team, one bag and one trainer card.
 
-**In development: not playable yet.** Kanto's maps are inside Emerald, with their people, doors and moving water. Their stories, the boat and the rest come next, in the order of [docs/dev/plan.md](docs/dev/plan.md). How to work on it: [CONTRIBUTING.md](CONTRIBUTING.md).
+**In development: not playable yet.** Kanto is inside Emerald, with its people, story, trainers, wild Pokemon and music. The choice of where to start, the boat and the rest come next, in the order of [docs/dev/plan.md](docs/dev/plan.md). How to work on it: [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## What it needs
 

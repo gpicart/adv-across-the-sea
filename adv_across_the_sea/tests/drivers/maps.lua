@@ -131,11 +131,29 @@ local function cells(def)
   return table.concat(out, "\n")
 end
 
+local function flat(value)
+  if type(value) ~= "table" then return tostring(value) end
+  local out = {}
+  for key, child in pairs(value) do out[#out + 1] = tostring(key) .. "=" .. flat(child) end
+  table.sort(out)
+  return "{" .. table.concat(out, " ") .. "}"
+end
+
+-- The song by its name (Emerald's import calls FireRed's MUS_RG_), the wild
+-- Pokemon and which floors they come out of.
+local function wildAndMusic(id, def)
+  local Encounters = require("src.core.game3.encounters")
+  local constants = require("src.core.game3.constants").of(GameVersion.get())
+  local song = constants:name("songs", def.music, "MUS_") or tostring(def.music)
+  return ("music %s\nwild %s\nfloors %s"):format((song:gsub("^MUS_RG_", "MUS_")), flat(Encounters.tableFor(id)),
+    flat((Encounters._encounterTypes or {})[def.pair]))
+end
+
 local FIELDS = { "width", "height", "kind", "environment", "pair", "regionMapSectionId", "showMapName", "floorNum",
   "weather", "mapType", "cave", "allowEscaping", "allowRunning", "bikingAllowed", "battleType", "borderWidth",
   "borderHeight" }
 
-local function describe(def)
+local function describe(id, def)
   local out = {}
   for _, name in ipairs(FIELDS) do
     local value = tostring(def[name])
@@ -145,6 +163,7 @@ local function describe(def)
   out[#out + 1] = places("warp", def.warps)
   out[#out + 1] = places("neighbor", def.connections)
   out[#out + 1] = people(def)
+  out[#out + 1] = wildAndMusic(id, def)
   out[#out + 1] = cells(def)
   return table.concat(out, "\n") .. "\n"
 end
@@ -186,7 +205,7 @@ local function run(game)
   local maps = game.data.maps
   local ids = mapIds(maps)
   for _, id in ipairs(ids) do
-    local described = describe(maps[id])
+    local described = describe(id, maps[id])
     maps[id].weather = 0
     if openMap(game, Runtime, id, maps[id]) then
       U.wait(30)

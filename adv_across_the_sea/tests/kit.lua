@@ -18,8 +18,21 @@ function Kit.new()
   return t
 end
 
+-- By the name `require` knows it by, as main.lua loads it: some modules load
+-- the ones beside them.
 function Kit.module(name)
-  return dofile("adv_across_the_sea/src/" .. name .. ".lua")
+  return require("adv_across_the_sea.src." .. name)
+end
+
+-- The engine's constants of FireRed and Emerald.
+function Kit.constants()
+  package.path = (os.getenv("ENGINE") or ".upstream") .. "/?.lua;" .. package.path
+  local Constants = require("src.core.game3.constants")
+  return Constants.of("firered"), Constants.of("emerald")
+end
+
+function Kit.numbers()
+  return Kit.module("RegionNumbers").new(Kit.kanto(), Kit.constants())
 end
 
 -- The first region of the table: Kanto.

@@ -5,8 +5,8 @@ boat to the other region, and finish both Leagues with one team, one bag and
 one trainer card. Johto comes later as one big update, the same way. Written
 from scratch: no code from Two Shores or Hoennto.
 
-Status: approved by gpicart on 2026-12-25. PR 1 is in; what it left for the
-others is under each one below.
+Status: approved by gpicart on 2026-12-25. PRs 1 and 2 are in; what they left
+for the others is below the list.
 
 | Name | Where |
 | --- | --- |
@@ -125,6 +125,23 @@ Found while writing PR 1:
 - Kanto's tiles and people are read on the main thread: the engine's worker
   takes the running game's import only. Whether it is felt on a slow phone
   is not measured.
+
+Found while writing PR 2 (`tools/events.sh`, 2,485 events; the ones it knows
+to differ are in `KNOWN` of `tools/events_compare.py`):
+
+- Flags are moved by 0x2000, not by a large number: Emerald's script for
+  hidden items carries the flag in a 16-bit variable, where 0x4000 and up name
+  variables. Johto's fit at 0x3000.
+- PR 4: Blue answers to Emerald's rival name.
+- PR 5: the Safari Zone's flag is Emerald's own, so its scripts do not see it;
+  the credits do not play; hidden coins; the Vs. Seeker; hidden items that
+  grow back; `game_cleared` is one for both Leagues; entering Trainer Tower's
+  lobby loads the map twice (the engine's list of tasks, when one ends
+  another), with nothing seen of it.
+- PR 7: places are remembered as seen, but Emerald's map does not show them.
+- Link rooms stay closed, as the engine closes them for any mod like this.
+- Not in any PR: talking to every trainer again after winning, and the story
+  walked from start to end by a person.
 
 PRs 1 to 4 go in order. After 4, PRs 5, 6, 7, 9 and 10 can be written at the
 same time; 8 after 7; 11 and 12 after 8 and 9.
