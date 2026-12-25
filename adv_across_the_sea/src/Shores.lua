@@ -13,7 +13,8 @@
 --   welcome     what its professor says on the landing: `first` offers the
 --               first POKéMON of the region; `ask` ends with a question
 --               that the player answers with the rival's name;
---               `levels` is said when SecondRegion.lua turned something on
+--               `levels` is said when SecondRegion.lua turned something on,
+--               `badges` when the badges made the region stronger
 --   rest        the heal place until the player rests somewhere
 --   after       what its opening leaves behind, by the names of its game.
 --               Read from a game played with tests/drivers/opening.lua: what
@@ -54,6 +55,9 @@ return {
       levels = "OAK: Your team is far ahead of\nthe TRAINERS here!\\p"
         .. "From now on, TRAINERS and wild\nPOKéMON keep up with your levels.\\p"
         .. "You can change that in OPTIONS, on\nthe CHALLENGE page.",
+      badges = "OAK: The TRAINERS here heard\nabout your BADGES from HOENN!\\p"
+        .. "The more you have, the stronger\nKANTO is.\\p"
+        .. "You can change that in OPTIONS, on\nthe REGIONS page.",
       bye = "OAK: The first GYM you can enter is\nin PEWTER CITY, to the north.\\p"
         .. "My LAB is right here in town.\nCome and see me any time!",
     },
@@ -102,6 +106,9 @@ return {
       levels = "BIRCH: Your team is far ahead of\nthe TRAINERS here!\\p"
         .. "From now on, TRAINERS and wild\nPOKéMON keep up with your levels.\\p"
         .. "You can change that in OPTIONS, on\nthe CHALLENGE page.",
+      badges = "BIRCH: The TRAINERS here heard\nabout your BADGES from KANTO!\\p"
+        .. "The more you have, the stronger\nHOENN is.\\p"
+        .. "You can change that in OPTIONS, on\nthe REGIONS page.",
       bye = "BIRCH: PETALBURG CITY is just east\nof here. Its GYM LEADER is NORMAN.\\p"
         .. "My LAB is farther on, in LITTLEROOT\nTOWN. Come and see me any time!",
     },

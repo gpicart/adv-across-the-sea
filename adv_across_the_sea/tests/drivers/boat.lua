@@ -143,11 +143,13 @@ local function nameRival(game)
   Play.writeName(game, 2, 2)
 end
 
--- With Advance Scaling installed too: its options, off until then.
+-- What the professor says of them.  With Advance Scaling installed too, its
+-- options, off until then; without it, the badges.
 local function levels(game, isOn)
   local scaling = game.mods.exports.adv_scaling
   if not scaling then
-    d.check(not Play.wasSaid("keep up"), "no word of levels without Advance Scaling")
+    d.check(Play.wasSaid("REGIONS page") == isOn and not Play.wasSaid("keep up"),
+      "the badges make it stronger" .. (isOn and "" or ": not yet"))
     return
   end
   local now = scaling.option("levelScaling") .. " " .. scaling.option("wildScaling")

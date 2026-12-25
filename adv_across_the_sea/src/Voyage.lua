@@ -32,9 +32,9 @@ function Voyage.ids(numbers, row)
   }
 end
 
--- `rows` are main.lua's, one a region; `keepUp()` is SecondRegion.lua's.
-function Voyage.new(engine, shores, rows, keepUp)
-  local self = setmetatable({ engine = engine, shores = shores, rows = rows, keepUp = keepUp, ids = {} }, Voyage)
+-- `rows` are main.lua's, one a region; `news()` is SecondRegion.lua's.
+function Voyage.new(engine, shores, rows, news)
+  local self = setmetatable({ engine = engine, shores = shores, rows = rows, news = news, ids = {} }, Voyage)
   local numbers = rows[1].numbers
   self.host = Voyage.ids(numbers)
   for _, shore in ipairs(shores) do self.ids[shore] = Voyage.ids(numbers, self:rowOf(shore)) end

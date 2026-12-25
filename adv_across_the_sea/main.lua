@@ -32,8 +32,11 @@
 --   * what other mods ask of each region (src/RegionRows.lua);
 --   * the boat between the regions, and the professor who waits on the other
 --     side (src/Shores.lua, src/Voyage.lua, src/VoyageScenes.lua,
---     src/VoyagePeople.lua, src/Arrival.lua), with trainers and wild Pokemon
---     that keep up with the player there (src/SecondRegion.lua);
+--     src/VoyagePeople.lua, src/Arrival.lua), who has a word about the
+--     levels there: Advance Scaling's (src/SecondRegion.lua), or without it
+--     the ones the badges of the other regions make (src/RegionLevels.lua,
+--     src/BadgeLevels.lua), on the page REGIONS of OPTIONS
+--     (src/RegionOptions.lua);
 --   * doors that open, tiles that move and floors that push
 --     (src/RegionDoors.lua, src/RegionTiles.lua, src/RegionFloor.lua);
 --   * the first POKéMON, of any generation (src/Starters.lua,
@@ -72,6 +75,7 @@ local MODULES = {
   "Regions", "RegionImport", "AsGame", "RegionCache", "RegionNumbers", "RegionMaps", "RegionPeople", "RegionDoors",
   "RegionTiles", "RegionStory", "RegionBundle", "RegionSpecials", "RegionWarps", "RegionTrainers", "RegionWilds",
   "RegionMusic", "RegionFloor", "RegionWhiteout", "RegionSaves", "RegionRoamers", "SecondRegion",
+  "RegionOptions", "RegionLevels",
   "RegionSafari", "RegionVsSeeker", "RegionFinds", "RegionLeague", "RegionTower", "RegionPlaces",
   "RegionTravel", "RegionMapScreen", "RegionMapNav", "RegionTownMap",
   "RegionBadges", "RegionRows", "RegionItems", "RegionLessons", "RegionTutors", "RegionDex", "RegionDexArea",
@@ -129,7 +133,8 @@ local ENGINE = {
   Bag = "core.game3.bag", Capabilities = "core.game3.capabilities",
   FameChecker = "core.game3.fame_checker", FameScreen = "ui.game3.fame_checker", TeachyTv = "core.game3.teachy_tv",
   Battle = "core.game3.battle", FieldMoves = "core.game3.field_moves", BattleEngine = "core.game3.battle.engine",
-  BattleState = "core.game3.battle.state", BattleRules = "core.game3.battle.rules",
+  OptionPages = "ui.game3.option_rows", BattleState = "core.game3.battle.state",
+  BattleRules = "core.game3.battle.rules",
   LayoutNative = "core.game3.layout_native", Damage = "core.game3.battle.damage",
   MainMenu = "ui.game3.rse.main_menu_rse", Dex = "core.game3.dex", Pokedex = "ui.game3.rse.pokedex",
   Pokemon = "core.game3.pokemon", TrainerCard = "ui.game3.trainer_card",
@@ -361,9 +366,16 @@ local function installPassport(m, engine, rows, own)
   m.Passport.new(engine, rows, { log = log, badges = badges, dex = own.dex }, m.PassPages):install()
 end
 
+-- How strong a region is for who comes from another one.
+local function installLevels(m, engine, list, mod)
+  local levels = m.RegionLevels.new(engine, list, mod.find)
+  levels:install(m.RegionOptions.new(mod.save, function() return levels:isOurs() end), engine.OptionPages, mod.hooks)
+  return levels
+end
+
 -- The boat between the regions.
-local function installVoyage(m, engine, rows, find)
-  local voyage = m.Voyage.new(engine, m.Shores, rows, function() return m.SecondRegion.keepUp(find) end)
+local function installVoyage(m, engine, rows, find, levels)
+  local voyage = m.Voyage.new(engine, m.Shores, rows, function() return m.SecondRegion.news(find, levels) end)
   voyage:installSeed(engine.Flags)
   return voyage
 end
@@ -453,8 +465,7 @@ end
 
 -- What other mods can ask of a region (src/RegionRows.lua), and what a test
 -- can: `land` takes the player to a region as the boat does.
-local function addRegionExports(mod, m, engine, rows, voyage)
-  local list = m.RegionRows.new(engine, rows, { id = m.Starters.HOST.id, name = "HOENN" })
+local function addRegionExports(mod, m, list, voyage)
   function mod.exports.regions() return list:list() end
   mod.exports.tests = {}
   function mod.exports.tests.land(regionId)
@@ -504,7 +515,8 @@ return function(mod)
   installNewGame(m, engine, regions, cast)
   local roamers = installRoamers(m, engine, regions, mod)
   local dex = installMaps(m, engine, regions, mod, roamers)
-  local voyage = installVoyage(m, engine, regions, mod.find)
+  local list = m.RegionRows.new(engine, regions, { id = m.Starters.HOST.id, name = "HOENN" })
+  local voyage = installVoyage(m, engine, regions, mod.find, installLevels(m, engine, list, mod))
   local scenes = installStarters(m, engine, regions, mod)
   local mapmaker, later = installMapmaker(m, engine, voyage, scenes.starters, mod,
     newHunt(m, engine, regions, mod, { roamers = roamers, screen = dex.screen }))
@@ -526,5 +538,5 @@ return function(mod)
   end)
   mod.exports = mod.exports or {}
   addExports(mod, regionOf, dex, cast.characters, scenes.starters)
-  addRegionExports(mod, m, engine, regions, voyage)
+  addRegionExports(mod, m, list, voyage)
 end
