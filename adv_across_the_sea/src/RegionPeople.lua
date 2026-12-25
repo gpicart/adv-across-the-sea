@@ -17,6 +17,9 @@ local function adaptPerson(region, numbers, person)
   person.graphicsId = movedSprite(region, person.graphicsId)
   person.graphics = movedSprite(region, person.graphics)
   person.movementType = numbers:movement(person.movementType)
+  -- 1 and 3 are trainers; a boulder over a hole has here the flag of the one
+  -- that is then seen on the floor below (pokefirered/src/event_object_movement.c:2546).
+  person.trainerType = numbers:flag(person.trainerType)
 end
 
 -- A map's events as Emerald's script bundle holds them.

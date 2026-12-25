@@ -14,7 +14,7 @@ local HALF_KANTO = {
   defeat = "Oh, no! I lost count\nof the planks!",
   victory = "Two hundred and seven!\nI didn't lose count!",
   won = "{NAME}: You grow faster than I can\ndraw, {PLAYER}!",
-  lost = "{NAME}: The sea has its bad days, too.\nTry again on a good one!",
+  lost = "{NAME}: The sea has bad days, too.\nTry again on a good one!",
 }
 local HALF_HOENN = {
   hello = "{NAME}: {PLAYER}! Did you see the\nWEATHER INSTITUTE?\\p"

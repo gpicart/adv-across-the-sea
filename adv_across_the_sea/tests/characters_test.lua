@@ -54,7 +54,7 @@ t.equal(walk:sheetFor(characters.byId.may.character, "SURFING"), nil, "May surfs
 t.equal(walk:standing(characters.byId.may.character), 89, "and stands so")
 local entry, name = walk:painted(walk:sheetFor(characters.byId.may.character, "VS_SEEKER"))
 t.check(entry.character.id == "may" and name == "seeking", "but the Vs. Seeker is painted for her")
-t.equal(walk:painted(30000), nil, "no such painted sheet")
+t.equal(walk:painted(19000), nil, "no such painted sheet")
 
 -- Painting: every recipe with sheets of one colour, 32 wide.
 local function plain(width, frames)

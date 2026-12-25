@@ -9,7 +9,7 @@ local Characters = require(folder .. "Characters")
 local CharacterWalk = {}
 CharacterWalk.__index = CharacterWalk
 
-local FIRST_PAINTED = 30000 -- past every number of Emerald's and of the regions'
+local FIRST_PAINTED = 19000 -- past the regions' own, and below 20000, where Advance Wild's begin
 local ROW = 10 -- painted sheets a character may have
 local HEIGHT = 32
 local ROOT = "data/generated/gba/ow/"

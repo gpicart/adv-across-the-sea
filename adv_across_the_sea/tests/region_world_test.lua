@@ -22,14 +22,24 @@ local RegionSpecials = Kit.module("RegionSpecials")
 local natives = { ALLOW = {}, BY_NAME = {} }
 function natives.bind(game)
   natives.BY_NAME = { Go = function(_, adapters) adapters.warp(3, 5); return game end,
-    EnableNationalPokedex = function() return game end }
+    EnableNationalPokedex = function() return game end, SetUnlockedPokedexFlags = function() return game end }
 end
-RegionSpecials.install(kanto, numbers, { [7] = "Go", [8] = "EnableNationalPokedex", [9] = "Missing" },
-  { Natives = natives })
+local kept = {} -- flags and variables
+local flags = {
+  setFlag = function(_, _, id, on) kept[id] = on end, getFlag = function(_, _, id) return kept[id] end,
+  setVar = function(_, _, id, value) kept[id] = value end,
+}
+RegionSpecials.install(kanto, numbers, { [6] = "SetUnlockedPokedexFlags", [7] = "Go", [8] = "EnableNationalPokedex",
+  [9] = "Missing", [10] = "IsNationalPokedexEnabled" }, { Natives = natives, Flags = flags, Space = {} })
 local group
 t.equal(natives.ALLOW["special:20007"]({}, { warp = function(g) group = g end }), "firered", "FireRed's own")
 t.equal(group, 303, "warps with its map numbers")
-t.equal(natives.ALLOW["special:20008"]({}, {}), "emerald", "what Emerald does its own way")
+t.equal(natives.ALLOW["special:20006"]({}, {}), "emerald", "what Emerald does its own way")
+kept[0x896] = true
+t.check(select(2, natives.ALLOW["special:20010"]({})) == 0 and kept[0x800D] == 0,
+  "with Hoenn's NATIONAL DEX, OAK has not given his")
+t.equal(natives.ALLOW["special:20008"]({}, {}), "emerald", "OAK's is Emerald's")
+t.equal(select(2, natives.ALLOW["special:20010"]({})), 1, "and Kanto knows that he gave it")
 t.equal(natives.ALLOW["special:20009"], nil, "what nobody has")
 
 -- What a special leaves written is found where the script looks for it.
@@ -98,11 +108,20 @@ local forced = { TABLE = "firered", activeTable = function() return "emerald" en
   isForcedMovementTile = function() return false end }
 RegionFloor.wrapSpinning(forced, here)
 t.check(forced.activeTable() == "emerald" and not forced.isForcedMovementTile(0x54), "nothing spins in Hoenn")
+local cells = { impl = function(family) return family or "rse" end }
+RegionFloor.wrapCells(cells, here)
+t.equal(cells.impl(), "rse", "a tile changed in Hoenn")
+local moves = { GFX_IDS = { PUSHABLE_BOULDER = 87 } }
+RegionFloor.wrapObstacles(kanto, { byName = { OBJ_EVENT_GFX_PUSHABLE_BOULDER = 97 } }, moves, here)
+t.equal(moves.GFX_IDS.PUSHABLE_BOULDER, 87, "a boulder in Hoenn")
 local interactions = { interactions = {} }
 function interactions.scriptFor() return interactions.interactions and "own" or "EventScript_PC" end
 RegionFloor.wrapFurniture(kanto, interactions, { ["kanto:EventScript_PC"] = {} }, here)
 t.equal(interactions.scriptFor(), "own", "a PC in Hoenn")
 inKanto = true
+t.equal(cells.impl(), "frlg", "and in Kanto")
+t.equal(moves.GFX_IDS.PUSHABLE_BOULDER, 97 + kanto.sprites, "a boulder in Kanto")
+t.equal(cells.impl("rse"), "rse", "unless it is asked by name")
 t.check(forced.activeTable() == "firered" and forced.isForcedMovementTile(0x57), "arrows spin in Kanto")
 t.check(not forced.isForcedMovementTile(0x58), "and stop")
 t.equal(interactions.scriptFor(), "kanto:EventScript_PC", "a PC in Kanto")
