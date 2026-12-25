@@ -1,0 +1,39 @@
+# A Tale Across the Sea: the guide
+
+What to know about saves and other mods. What the adventure is about is in [the README](https://github.com/gpicart/adv-across-the-sea).
+
+## The two ways to play
+
+- **The cartridge** (`across_the_sea-<version>.g1rcart`) installs the mod and keeps its saves apart from your Emerald's.
+- **The mod alone** (`adv_across_the_sea-<version>.zip`) plays on your Emerald saves.
+
+A save made in Kanto needs the mod. Without it, it opens with you at home in Hoenn: do not save there, turn the mod on again and you are back in Kanto.
+
+## The levels
+
+The other region's trainers and wild POKéMON are stronger the more badges you bring from across the sea, so either order works. OPTIONS has it on the page REGIONS: LEVELS, BY BADGES or ORIGINAL.
+
+## With our other mods
+
+It needs none of them, and it knows what to do when they are installed.
+
+With [Advance Pokedex](https://github.com/gpicart/adv-dex/blob/main/adv_pokedex/README.md), the Pokedex is that one, with a book for each region. Without it, it is Emerald's, with both regions too.
+
+With [Advance Scaling](https://github.com/gpicart/adv-challenge), the levels are that mod's business instead of the badges'. Arriving in the second region for the first time turns on its LEVEL SCALING and WILD SCALING, and both can be changed in OPTIONS, on the CHALLENGE page.
+
+Advance Wild, Advance DexNav, Advance Evolutions, Advance Difficulty, Advance Exp, Advance Moves and Advance Day work in both regions too; each one's page says how.
+
+## For other mods
+
+    local sea = mod.find("adv_across_the_sea")
+    if sea then
+      sea.exports.regionOf(mapId)   -- "kanto"; nil on Emerald's own maps
+      sea.exports.character()       -- "red", "leaf", "brendan" or "may"; nil in a save from before the choice
+      sea.exports.trio("kanto")     -- the first POKéMON's generation there, or in "hoenn": "kanto", "johto" or "hoenn"; nil until it is chosen
+      sea.exports.pokedexBooks()    -- the regional Pokedexes to show, the player's region first; (true) for all
+      sea.exports.regions()         -- a row for each region, the player's first
+    end
+
+A row of `regions()` has `id` ("kanto", "hoenn"), `name`, `game` ("firered", "leafgreen", "emerald"), `family` ("frlg", "rse") and `owns(mapId)`. `flag(name)`, `var(name)`, `trainer(id)`, `trainerClass(name)` and `sprite(id)` turn what the region's own game uses into the number it has here, and `ownTrainer(id)` turns a trainer back (nil for another region's). `badges()`, `hasBadge(n)`, `setBadge(n, on)` and `league()` are about the save being played. Ask for them from `game.ready` on. Nothing here changes when the mod is off: `mod.find` answers nil.
+
+A mod that puts Pokemon on Kanto's maps can export `mapsOf(species)`, a list of map ids; the Pokedex's AREA asks Advance Wild for it.
