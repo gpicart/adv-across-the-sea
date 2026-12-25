@@ -210,7 +210,7 @@ as a boy and as a girl, and as a boy goes on to the first badge):
 - What an opening leaves in the save was read from a game played with
   `opening.lua`, before and after; it is `after` in `src/Shores.lua`.
 - Hoenn takes whoever comes from Kanto for its own: Mom is in Littleroot too,
-  and Norman says son or daughter. Not changed; to be decided with gpicart.
+  and Norman calls the player his child. Not changed; to be decided with gpicart.
 - PR 9: the professor's scene has the place for the second starter, before the
   gift (`src/VoyagePeople.lua`).
 - PR 13: the levels of the second region (below) are not touched yet.
