@@ -31,7 +31,7 @@ local HOENN = {
 local GRASS, FIRE = { [KANTO] = 0, [HOENN] = 0 }, { [KANTO] = 2, [HOENN] = 1 }
 
 local function var(region, id) return M.Space.store.vars[region.vars + id] or 0 end
-local function balls() return M.Bag.count(S.session().bag, POKE_BALL) end
+local function balls() return M.Bag.get(S.session().bag, POKE_BALL) end
 
 -- Is this one of a map's people to be seen?
 local function isHere(localId)

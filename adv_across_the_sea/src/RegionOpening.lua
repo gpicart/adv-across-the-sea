@@ -29,12 +29,13 @@ function RegionOpening.showRival(engine, row)
   engine.NamingChrome._images.rival = row.import:picture(NAMING .. "rival.png")
 end
 
--- `row.scene` is there while it lasts: it knows the rival's name before
--- anyone else.
-function RegionOpening.new(engine, row, textSpeed)
+-- `own`: pictures that take the place of the scene's.  `row.scene` is there
+-- while it lasts: it knows the rival's name before anyone else.
+function RegionOpening.new(engine, row, textSpeed, own)
   local function picture(path) return row.import:picture(path) end
   local assets = {}
   for name, file in pairs(PICTURES) do assets[name] = picture(INTRO .. file .. ".png") end
+  for name, image in pairs(own) do assets[name] = image end
   RegionOpening.showRival(engine, row)
   local scene = engine.NewGameScene.new(assets, { textSpeed = textSpeed })
   skipGuide(scene, engine)

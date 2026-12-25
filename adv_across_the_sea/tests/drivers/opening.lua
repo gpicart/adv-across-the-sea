@@ -29,6 +29,8 @@ local function newGame(game, right, names)
   if right then U.tap(game, "right") U.wait(20) end
   d.shot(game, SHOTS .. "choice")
   U.tap(game, "a")
+  U.wait(80)
+  U.tap(game, "a") -- the first of the region: Red or Brendan
   local written = 0
   for i = 1, 12000 do
     if game.phase == "field" then break end
