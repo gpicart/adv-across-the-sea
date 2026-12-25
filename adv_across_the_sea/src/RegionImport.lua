@@ -28,6 +28,18 @@ function RegionImport:exists(rel)
   return self.fs.existsAt(self.prefix .. rel)
 end
 
+-- One of its pictures, kept once read; nil when the import has none there.
+function RegionImport:picture(rel)
+  self.pictures = self.pictures or {}
+  if self.pictures[rel] == nil then
+    local bytes = self:read(rel)
+    local image = bytes and love.graphics.newImage(love.filesystem.newFileData(bytes, rel:match("[^/]+$")))
+    if image then image:setFilter("nearest", "nearest") end
+    self.pictures[rel] = image or false
+  end
+  return self.pictures[rel] or nil
+end
+
 -- One of its Lua tables, by its path under ROOT.
 function RegionImport:table(name)
   local rel = RegionImport.ROOT .. name

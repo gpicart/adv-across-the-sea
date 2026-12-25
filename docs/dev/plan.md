@@ -5,7 +5,7 @@ boat to the other region, and finish both Leagues with one team, one bag and
 one trainer card. Johto comes later as one big update, the same way. Written
 from scratch: no code from Two Shores or Hoennto.
 
-Status: approved by gpicart on 2026-12-25. PRs 1 to 3 are in; what they left
+Status: approved by gpicart on 2026-12-25. PRs 1 to 4 are in; what they left
 for the others is below the list.
 
 | Name | Where |
@@ -134,7 +134,6 @@ to differ are in `KNOWN` of `tools/events_compare.py`):
 - Flags are moved by 0x2000, not by a large number: Emerald's script for
   hidden items carries the flag in a 16-bit variable, where 0x4000 and up name
   variables. Johto's fit at 0x3000.
-- PR 4: Blue answers to Emerald's rival name.
 - PR 5: the Safari Zone's flag is Emerald's own, so its scripts do not see it;
   the credits do not play; hidden coins; the Vs. Seeker; hidden items that
   grow back; `game_cleared` is one for both Leagues; entering Trainer Tower's
@@ -155,6 +154,15 @@ Found while writing PR 3 (`saves.lua`, `without.lua`, `cart.lua` and
 - Memory: about 25 MB over Emerald alone at the start of a game; going round
   105 maps of both regions, it stops growing after the first lap.
 - The cartridge has no picture on its label yet.
+
+Found while writing PR 4 (`opening.lua` in the drivers plays each region from
+NEW GAME to its first badge):
+
+- Oak's speech is the engine's own scene with the pictures of the import. Its
+  first pages teach FireRed's help screen, which Emerald has not got: skipped.
+- PR 8: whoever starts in Hoenn has not named Kanto's rival. He is BLUE until
+  the arrival asks for his name, if it does.
+- PR 10: Oak shows Red or Leaf, and then Brendan or May walks.
 
 PRs 1 to 4 go in order. After 4, PRs 5, 6, 7, 9 and 10 can be written at the
 same time; 8 after 7; 11 and 12 after 8 and 9.

@@ -1,0 +1,53 @@
+-- A region's own opening, played by the engine's code for its game with the
+-- pictures of its import: Professor Oak's speech, up to the player's room.
+local RegionOpening = {}
+
+-- The pictures by the name the engine's scene gives them.
+local PICTURES = {
+  oakSprite = "oak", boySprite = "boy", girlSprite = "girl", rivalSprite = "rival", platform = "platform",
+  oakSpeechBg = "oak_speech_bg", pikachuBg = "pikachu_intro_bg", pikachuBody = "pikachu_body",
+  pikachuEars = "pikachu_ears", pikachuEyes = "pikachu_eyes", nidoranFront = "nidoran_f", ballPoke = "ball_poke",
+}
+local INTRO, NAMING = "data/generated/gba/intro/", "data/generated/gba/naming/"
+
+-- The buttons' guide comes first in FireRed.  It tells of a help screen that
+-- Emerald has not got, so the scene starts right after it.
+local function skipGuide(scene, engine)
+  local task = scene.tasks[1]
+  local start = engine.NewGameScene.Task_PikachuIntro_LoadPage1
+  task.data.timer = 0
+  task.func = function(self, t)
+    self.bgVisible[0], self.bgVisible[1] = true, true
+    self.pal:blend(engine.PalFade.ALL, 16, engine.PalFade.BLACK)
+    t.func = start
+  end
+end
+
+-- `row.scene` is there while it lasts: it knows the rival's name before
+-- anyone else.
+function RegionOpening.new(engine, row, textSpeed)
+  local function picture(path) return row.import:picture(path) end
+  local assets = {}
+  for name, file in pairs(PICTURES) do assets[name] = picture(INTRO .. file .. ".png") end
+  engine.NamingChrome.ready()
+  engine.NamingChrome._images.rival = picture(NAMING .. "rival.png")
+  local scene = engine.NewGameScene.new(assets, { textSpeed = textSpeed })
+  skipGuide(scene, engine)
+  row.scene = scene
+  local destroy = scene.destroy
+  function scene:destroy()
+    row.scene = nil
+    destroy(self)
+  end
+  return scene
+end
+
+-- Emerald's naming screen knows no rival: he gets the player's.
+function RegionOpening.wrapNaming(naming)
+  local own = naming.templateFromManifest
+  function naming.templateFromManifest(manifest, name)
+    return own(manifest, name == "RIVAL" and "PLAYER" or name)
+  end
+end
+
+return RegionOpening

@@ -36,6 +36,7 @@ A driver plays the real game headless with the mod installed. It needs the playe
     export EMERALD_ROM=<path> FIRERED_ROM=<path>
     tools/driver.sh adv_across_the_sea/tests/drivers/walk.lua   # doors, water, edges, both regions
     tools/driver.sh adv_across_the_sea/tests/drivers/story.lua  # talking, trainers, floors, music in Kanto
+    DRIVER_SHARDS=2 DRIVER_SPEED=3 tools/driver.sh adv_across_the_sea/tests/drivers/opening.lua # NEW GAME to the first badge, both regions
     tools/driver.sh adv_across_the_sea/tests/drivers/saves.lua  # save, close, continue, lose, both regions
     tools/driver.sh adv_across_the_sea/tests/drivers/memory.lua # memory over a long run
     tools/maps.sh                                               # every map of Kanto against FireRed
