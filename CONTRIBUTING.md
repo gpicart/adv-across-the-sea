@@ -41,10 +41,12 @@ A driver plays the real game headless with the mod installed. It needs the playe
     tools/driver.sh adv_across_the_sea/tests/drivers/saves.lua  # save, close, continue, lose, both regions
     tools/driver.sh adv_across_the_sea/tests/drivers/map.lua    # wall map, TOWN MAP, PokeNav, Pokedex, both regions
     DRIVER_SHARDS=2 tools/driver.sh adv_across_the_sea/tests/drivers/fly.lua # every Fly point, inside a region and across
+    tools/driver.sh adv_across_the_sea/tests/drivers/safari.lua # Kanto's special places, one driver each: also
+                                                                # corner.lua, seeker.lua, tower.lua, league.lua
     tools/driver.sh adv_across_the_sea/tests/drivers/memory.lua # memory over a long run
     tools/maps.sh                                               # every map of Kanto against FireRed
     tools/events.sh                                             # every event of Kanto against FireRed (7 min; LATE=1 after the League)
 
-With LeafGreen: `REGION_GAMES=leafgreen LEAFGREEN_ROM=<path>` for the first seven, `GAME=leafgreen` for the others. `without.lua` (a save opened without the mod) and `cart.lua` (the cartridge) say at their top how to run them.
+With LeafGreen: `REGION_GAMES=leafgreen LEAFGREEN_ROM=<path>` for the first eight, `GAME=leafgreen` for the others. `without.lua` (a save opened without the mod) and `cart.lua` (the cartridge) say at their top how to run them.
 
 Each game is imported once into the LOVE identity `adv-mods-drivers` and reused after that. LOVE 11.5, xvfb and, for `maps.sh`, Python's Pillow are needed (`apt-get install love luajit xvfb python3-pil`). What they write are pictures and data of the games: never commit it.

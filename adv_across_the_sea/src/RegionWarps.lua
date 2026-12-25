@@ -20,6 +20,13 @@ function RegionWarps.read(mapIdFor)
   return out
 end
 
+-- The maps its own game calls `names`, asked the same way.
+function RegionWarps.named(catalog, names)
+  local out = {}
+  for _, name in ipairs(names) do out[#out + 1] = catalog.pretToEngine(name) end
+  return out
+end
+
 function RegionWarps.install(region, maps, catalog)
   local own = catalog.mapIdFor
   function catalog.mapIdFor(group, number, ...)

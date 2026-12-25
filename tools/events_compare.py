@@ -17,24 +17,17 @@ FIELDS = ("state", "at", "why", "texts", "steps", "changed")
 
 # Events that differ for a reason that is not the story: looked at one by
 # one.  They are still counted, but do not fail the comparison.
-SAFARI = "Emerald's own Safari flag, until PR 5"
 # Scripts are named by where they are: first FireRed's, then LeafGreen's.
 KNOWN = {
-    "FR_FUCHSIA_CITY_SAFARI_ZONE_ENTRANCE g3:0816d36d": SAFARI,
-    "FR_FUCHSIA_CITY_SAFARI_ZONE_ENTRANCE g3:0816d349": SAFARI,
-    "FR_FUCHSIA_CITY_SAFARI_ZONE_ENTRANCE g3:0816d379": SAFARI,
-    "FR_FUCHSIA_CITY_SAFARI_ZONE_ENTRANCE g3:0816d355": SAFARI,
-    "FR_FUCHSIA_CITY_SAFARI_ZONE_ENTRANCE g3:0816d385": SAFARI,
-    "FR_FUCHSIA_CITY_SAFARI_ZONE_ENTRANCE g3:0816d361": SAFARI,
-    "FR_INDIGO_PLATEAU_EXTERIOR g3:08167264": "no credits until PR 5",
-    "FR_INDIGO_PLATEAU_EXTERIOR g3:08167240": "no credits until PR 5",
-    "FR_SEVEN_ISLAND_HOUSE_ROOM2 MAP": "FireRed alone shows a missing text",
+    "FR_SEVEN_ISLAND_HOUSE_ROOM2 MAP": "its scene starts a moment later, and is compared by itself",
     "FR_THREE_ISLAND_BERRY_FOREST g3:08163c83": "Emerald needs no Berry Pouch",
     "FR_THREE_ISLAND_BERRY_FOREST g3:08163c5f": "Emerald needs no Berry Pouch",
-    "FR_TRAINER_TOWER_1F MAP": "the engine enters it twice in Emerald, until PR 5",
     "FR_UNION_ROOM g3:0816050c": "no link play",
     "FR_UNION_ROOM g3:081604e8": "no link play",
 }
+# What the engine's FireRed says where it has no words, as the trainers of the
+# Trainer Tower do; with this mod they speak.
+MISSING = "(missing text)"
 # What the engine says in place of a link when a mod like this one is on.
 NO_LINK = "Mods that change link play are on"
 
@@ -51,13 +44,17 @@ def load(folder):
 
 def same_words(text):
     """The rival's name is each game's own until he is given one."""
-    return re.sub(r"\s+", "", text.replace("BLUE", "RIVAL").replace("BRENDAN", "RIVAL")).lower()
+    return re.sub(r"\s+", "", re.sub("BLUE|TERRY|BRENDAN", "RIVAL", text)).lower()
 
 
-def first_difference(one, two, separator, same=lambda text: text):
+def same_text(region, emerald):
+    return region.strip() == MISSING or same_words(region) == same_words(emerald)
+
+
+def first_difference(one, two, separator, same=lambda x, y: x == y):
     left, right = one.split(separator), two.split(separator)
     for x, y in zip(left, right):
-        if same(x) != same(y):
+        if not same(x, y):
             return f"{x[:110]}  |  {y[:110]}"
     if len(left) == len(right):
         return None
@@ -70,7 +67,7 @@ def differences(region, emerald):
     for field in ("state", "at"):
         if region[field] != emerald[field]:
             out.append(f"{field}: {region[field]}  |  {emerald[field]} {emerald['why'][:200]}")
-    texts = first_difference(region["texts"], emerald["texts"], " | ", same_words)
+    texts = first_difference(region["texts"], emerald["texts"], " | ", same_text)
     if texts:
         out.append("text: " + texts)
     steps = first_difference(region["steps"], emerald["steps"], " ")

@@ -223,10 +223,13 @@ local function readShared()
   shared.vars[to.vars.byName.VAR_NATIONAL_DEX] = from.vars.byName.VAR_NATIONAL_DEX
 end
 
+local UNSAVED = 0x4000 -- flags from here on are kept nowhere, and are the same in both games
+
 -- A number of the store as FireRed's; Emerald's own ones are marked.
 local function inRegion(kind, id, offset)
   if not HOST then return tostring(id) end
   if shared[kind][id] then return tostring(shared[kind][id]) end
+  if kind == "flags" and id >= UNSAVED then return tostring(id) end
   if id >= offset then return tostring(id - offset) end
   return "EMERALD" .. id
 end

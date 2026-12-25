@@ -34,11 +34,28 @@ local function set(names)
   return out
 end
 
-local function wrapped(numbers, handler, isBare)
-  return function(ctx, adapters)
+-- What a handler leaves written for the script to say.  The script asks for
+-- it by its place in its game's memory, where the engine keeps nothing: the
+-- people of the Trainer Tower would say "(missing text)", as in FireRed.
+local function keepWritten(region, engine, ctx)
+  local written = ctx and ctx.stringVars and ctx.stringVars[4]
+  if type(written) ~= "string" then return end
+  local bundle = engine.Space.bundle
+  if bundle then
+    bundle.text[engine.Opcodes.key(region.writtenText)] = engine.TextIR.fromAscii(written)
+  end
+end
+
+local function wrapped(region, numbers, engine, handler, isBare)
+  local function run(ctx, adapters, ...)
     adapters = warping(numbers, adapters)
-    if isBare then return RegionStory.within(handler, ctx, adapters) end
-    return handler(ctx, adapters)
+    if isBare then return RegionStory.within(handler, ctx, adapters, ...) end
+    return handler(ctx, adapters, ...)
+  end
+  return function(ctx, ...)
+    local waits, value = run(ctx, ...)
+    keepWritten(region, engine, ctx)
+    return waits, value
   end
 end
 
@@ -59,7 +76,7 @@ function RegionSpecials.install(region, numbers, names, engine)
   local function add(id, handler) natives.ALLOW["special:" .. numbers:special(id)] = handler end
   for id, name in pairs(names) do
     local handler = host[name] and natives.BY_NAME[name] or handlers[name]
-    if handler then add(id, wrapped(numbers, handler, bare[name])) end
+    if handler then add(id, wrapped(region, numbers, engine, handler, bare[name])) end
   end
   add(RegionScripts.POCKET_SPECIAL, pocketSpecial(engine))
 end
