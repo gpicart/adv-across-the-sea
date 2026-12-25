@@ -50,7 +50,11 @@ local HOENN = {
 }
 
 local FIRST = ({ 0, 1, 1, 2 })[SHARD] -- as the region counts them
+-- His first move in the second meeting; 3 and 4 have a POKéMON that he defeats
+-- at once, and then he does that.
+local CALLS = { "MOVE_RAIN_DANCE", "MOVE_SANDSTORM" }
 local foes, level = {}, "normal"
+local called -- his first move in a battle
 
 local function stage() return M.Space.store.vars[STAGE] or 0 end
 local function isHere(localId)
@@ -114,6 +118,7 @@ local function meet(game, at, index)
   warp(game, at.map, cell[1], at.from)
   d.check(isHere(RIVAL), "he waits on " .. at.map)
   local count = #foes
+  called = nil
   S.goTo(game, cell)
   comesOver(game, RIVAL, name)
   local pictured
@@ -127,6 +132,9 @@ local function meet(game, at, index)
   end }), "the battle, and the story goes on")
   d.check(#foes == count + 1 and foes[#foes].trainerName == "NILO", "one battle, with NILO")
   checkTeam(at.teams[FIRST][level])
+  if index == 2 and CALLS[SHARD] then
+    d.check(called == S.move(CALLS[SHARD]), "he calls for his weather first")
+  end
   local mon = S.session().party[1]
   d.check(S.mapNow() == at.map and mon.hp == mon.maxHp, "on the same map and in health")
   d.check(Play.wasSaid(IS_LOSING and (index == 1 and "upside down" or "finger away")
@@ -182,6 +190,13 @@ return function(game)
   function M.Bridge.start(mod, owner, foe, ...)
     foes[#foes + 1] = foe
     return start(mod, owner, foe, ...)
+  end
+  local ai = require("src.core.game3.battle.ai")
+  local choose = ai.chooseAction
+  function ai.chooseAction(...)
+    local action = choose(...)
+    called = called or action and action.move
+    return action
   end
   local ok, why = xpcall(function() journey(game) end,
     function(e) return type(e) == "string" and e:find("%(") and e or debug.traceback(e) end)

@@ -73,7 +73,7 @@ local MODULES = {
   "Characters", "CharacterWalk", "CharacterPictures", "CharacterOpening", "CharacterChoice",
   "Starters", "StarterScenes",
   "Shores", "Voyage", "VoyageScenes",
-  "Mapmaker", "MapmakerPictures", "MapmakerTeam", "MapmakerScenes",
+  "Mapmaker", "MapmakerPictures", "MapmakerWeather", "MapmakerTeam", "MapmakerScenes",
 }
 
 -- The engine's modules the steps below use, by the name they are given.
@@ -366,8 +366,10 @@ local function installMapmaker(m, engine, voyage, starters, mod)
     local option = other and other.exports and other.exports.option
     return option and option("difficulty")
   end
+  mod.content.ai_classes:register(m.MapmakerWeather.ID,
+    m.MapmakerWeather.layer(engine.Constants.of(engine.GameVersion.get()).moves.byName))
   local team = m.MapmakerTeam.new(engine, m.Mapmaker, starters, starterVars,
-    { picture = picture, difficulty = difficulty })
+    { picture = picture, difficulty = difficulty, layers = { m.MapmakerWeather.ID } })
   -- A person of a region keeps a number that Emerald has not got.
   local scenes = m.MapmakerScenes.new(engine, m.Mapmaker, team, { id = picture, region = m.Shores[1].region })
   scenes:install(voyage)

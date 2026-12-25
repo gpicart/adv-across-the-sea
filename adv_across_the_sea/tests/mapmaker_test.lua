@@ -104,6 +104,17 @@ local function leaderOf(number)
 end
 t.check(leaderOf(0) == 116 and leaderOf(1) == 228 and leaderOf(2) == 246, "HORSEA, HOUNDOUR and LARVITAR")
 store.vars[VARS.hoenn] = 0
+-- He calls for his weather first, once, and not when he is about to fall.
+local moves = emerald.moves.byName
+local layer = Kit.module("MapmakerWeather").layer(moves)
+local function scoreOf(move, weather, hp)
+  local view = { battle = { weather = weather }, user = { mon = { hp = hp, maxHp = 40 } } }
+  return layer.score(view, { num = moves[move] }, 100)
+end
+t.equal(scoreOf("MOVE_RAIN_DANCE", nil, 40), 103, "rain before the rest")
+t.check(scoreOf("MOVE_RAIN_DANCE", "RAIN", 40) == 0 and scoreOf("MOVE_SUNNY_DAY", nil, 10) == 0,
+  "but not again, nor late")
+t.equal(scoreOf("MOVE_BUBBLE", nil, 40), 100, "the rest as the AI says")
 local fought, lost
 local adapters = { startTrainerBattle = function(foe, done, opts) fought = { foe = foe, opts = opts } done("lose") end }
 team:fight(4, { defeat = "D", victory = "V" }, adapters, function(result) lost = result end)

@@ -11,12 +11,13 @@ local CLASS = "TRAINER_CLASS_RIVAL" -- for its song in battle, and its prize
 local CLEVER = 7 -- the AI of the games' rivals: no useless moves, and the best one
 
 -- `story`: Mapmaker.lua.  `starterVars[region]`: where the game keeps which
--- of the three the player's was.  `looks`: his picture, and `difficulty()`,
--- "hard", "ultra" or anything else.
+-- of the three the player's was.  `looks`: his picture, `difficulty()`,
+-- "hard", "ultra" or anything else, and the `layers` of the AI he thinks with.
 function MapmakerTeam.new(engine, story, starters, starterVars, looks)
   local names = engine.Constants.of(engine.GameVersion.get())
   return setmetatable({ engine = engine, story = story, starters = starters, starterVars = starterVars,
-    picture = looks.picture, difficulty = looks.difficulty, moves = names.moves.byName, items = names.items.byName,
+    picture = looks.picture, difficulty = looks.difficulty, layers = looks.layers,
+    moves = names.moves.byName, items = names.items.byName,
     species = names.species.byName, class = names.trainer_classes.byName[CLASS] }, MapmakerTeam)
 end
 
@@ -59,7 +60,7 @@ function MapmakerTeam:install()
   for i, meeting in ipairs(self.story.meetings) do
     trainers[self:number(i)] = {
       name = self.story.NAME, className = self.story.CLASS, class = self.class, pic = self.picture, gender = 0,
-      aiFlags = CLEVER, party = self:party(meeting), dialogs = {},
+      aiFlags = CLEVER, aiMods = self.layers, party = self:party(meeting), dialogs = {},
     }
   end
 end
