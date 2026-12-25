@@ -5,8 +5,7 @@ and passport as Kanto and Hoenn. Kanto is read from the player's own ROM.
 Johto cannot be: no Game Boy Advance game has it. It is drawn and written
 here, and it asks for no ROM beyond the two the game already needs.
 
-Status: brainstorm approved by gpicart on 2026-12-25; this plan waits for his
-approval. The rules of [plan.md](plan.md) apply here too.
+Status: approved by gpicart on 2026-12-25. PR 1 is written. The rules of [plan.md](plan.md) apply here too.
 
 ## What gpicart approved
 
@@ -48,6 +47,12 @@ measure, not a list to copy.
   put in by the game, from the player's own imports.
 - **Drawn from nothing.** Buildings, people and portraits are ours, as ATLAS
   is. The first Kris was a repainted Crystal picture: she is drawn again.
+- **It is the same game on the three shores** (gpicart, 2026-12-25). Grass,
+  paths, trees, flowers and water are those of Kanto's towns, from the
+  player's own import. What is different in Johto, such as New Bark Town's
+  houses, is drawn by us in the same style.
+- **HeartGold and SoulSilver are the model** for where things are and for the
+  shape of the special houses. They are looked at, never copied.
 - **Pictures first.** Each stretch sends its towns, its portraits and its
   scenes' places before its maps are coded.
 - **A place is made for this screen.** It shows 15 by 10 steps, where Crystal
@@ -67,17 +72,17 @@ from our own sources, so the rest of the code does not know the difference.
 
 - a map is a grid of letters (path, grass, tree, water, wall...) with its
   buildings, doors, people and signs beside it;
-- a painter turns the grid into blocks when the game needs that map: ground,
-  edges, trees and water from the player's imports, buildings from ours. It
-  keeps the result in the save folder, so each map is painted once;
+- a painter turns the grid into blocks when the game needs that map: Kanto's
+  own ones for the ground, and ours where a building is seen. It is quick
+  enough to be done again on each visit, so nothing is kept on disk;
 - scripts are written with short steps (`say`, `ask`, `give`, `battle`,
   `walk`, `when`), which become the rows the engine runs.
 
-**Numbers.** Flags 0x3000 to 0x3FFF, as plan.md reserved. Variables,
-trainers, places to heal, classes, pictures and lists get ranges of their own
-in PR 1, written down in `Regions.lua` and never changed after. Kanto's has no
-end today (`id >= region.sprites` in `RegionCache.lua`): each range gets a
-last number.
+**Numbers.** They are in `Johto.lua`, apart from `Regions.lua`, whose rows are
+regions read from a game. Flags are 0x3000 to 0x3FFF, as plan.md reserved, and
+trainers 12000 on: past 0x3FFF a script takes a number for a variable.
+Kanto's have no end today (`id >= region.sprites` in `RegionCache.lua`): PR 2,
+the first with people and trainers of Johto, gives them a last number.
 
 **What takes two regions for granted today** and has to take three:
 
@@ -95,10 +100,13 @@ last number.
 
 - **Arriving.** NEW GAME in New Bark Town, or by boat. As in the other
   regions, the first trip lands near the start of the story, on New Bark's
-  shore, where Elm waits. After three badges the pier is Olivine City's.
+  shore, where Elm waits (gpicart, 2026-12-25). After three badges the pier is Olivine City's.
 - **On foot.** Route 27, Tohjo Falls and Route 26 end at the gate between
   Kanto's Routes 22 and 23. It opens to whoever has eight badges of either
-  region.
+  region. Until then rocks close the water east of New Bark Town (gpicart,
+  2026-12-25).
+- **Elm's home** is over his laboratory. Its door is on the landing of the
+  stairs outside (gpicart, 2026-12-25).
 - **The League.** One Indigo Plateau. Its guard asks which League is being
   challenged, when the player has the badges of both. Each has its own rooms
   and its own HALL OF FAME. Bruno and Lance are in both, with other teams.
@@ -162,8 +170,8 @@ And the story bot plays each stretch from the save of the one before.
 
 ## Not known yet
 
-- How long painting a map takes on a phone. PR 1 measures it here first; if it
-  is felt, maps are painted ahead, while the player walks in the one before.
+- How long painting a map takes on a phone. Here New Bark Town, 46 by 32 cells
+  with what is seen around it, takes 0.1 seconds.
 - Whether a new kind of Ball can work in the engine as other items do. PR 9
   tries it before Kurt's are drawn; if not, he gives the Balls Emerald has.
 - Whether a song of ours loops well inside a Gen 3 game. The engine takes
