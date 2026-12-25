@@ -1,0 +1,18 @@
+{
+  "id": "adv_across_the_sea",
+  "name": "A Tale Across the Sea",
+  "version": "0.1.0",
+  "github": "gpicart/adv-across-the-sea",
+  "api": 3,
+  "game_version": ">=0.4.20",
+  "entry": "main.lua",
+  "profile": "content",
+  "category": "CONTENT",
+  "games": ["emerald"],
+  "priority": 100,
+  "dependencies": [],
+  "optional_dependencies": [],
+  "conflicts": ["two_shores", "kanto_hoenn"],
+  "permissions": ["engine_internals"],
+  "description": "Kanto and Hoenn in one adventure, with one team, one bag and one trainer card. Runs on Emerald and reads Kanto from your own FireRed or LeafGreen. Based on the Pokemon Gen 1 Recompilation Project by BOIS CLUB GAMES, LLC (https://github.com/bryanthaboi/gen1recomp)."
+}
