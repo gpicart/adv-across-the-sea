@@ -17,6 +17,7 @@
 - Kanto's Safari Zone plays by its own rules, with 600 steps, BAIT and ROCK, and its own menu.
 - At Celadon's Game Corner the coins on the floor can be found, and the slot machines and the prizes work.
 - The VS. SEEKER works in Kanto and in the Sevii Islands: trainers want to fight again, with stronger teams as the story goes on. Hidden items there come back after a walk.
+- Two Island's Cape Brink tutor teaches FRENZY PLANT, BLAST BURN and HYDRO CANNON.
 - The Trainer Tower can be played in all its modes, with its own trainers, prizes and times, and DEOXYS can be woken up on Birth Island.
 - Winning Kanto's League is remembered apart from Hoenn's: its Hall of Fame, its credits over Kanto's places, and the story that comes after it.
 - The first POKéMON can be of any of three generations. In Professor Oak's laboratory and at Professor Birch's BAG a screen of KANTO, JOHTO and HOENN asks for the region, and then the professor gives one of its three as always. The generation taken in one region is not offered in the other. Each region's own rival keeps to his region's, with the type that beats the player's.

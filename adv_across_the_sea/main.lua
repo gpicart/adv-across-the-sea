@@ -67,7 +67,7 @@ local MODULES = {
   "RegionMusic", "RegionFloor", "RegionWhiteout", "RegionSaves",
   "RegionSafari", "RegionVsSeeker", "RegionFinds", "RegionLeague", "RegionTower", "RegionPlaces",
   "RegionTravel", "RegionMapScreen", "RegionMapNav", "RegionTownMap",
-  "RegionBadges", "RegionRows", "RegionItems", "RegionLessons", "RegionDex", "RegionDexArea",
+  "RegionBadges", "RegionRows", "RegionItems", "RegionLessons", "RegionTutors", "RegionDex", "RegionDexArea",
   "PassLog", "PassPages", "Passport",
   "RegionRival", "RegionOpening", "RegionChoice", "NewGame",
   "Characters", "CharacterWalk", "CharacterPictures", "CharacterOpening", "CharacterChoice",
@@ -114,6 +114,7 @@ local ENGINE = {
   Rse = "core.game3.rse.init", Renewable = "core.game3.renewable_hidden_items",
   Adapters = "core.game3.scripting.adapters", Deoxys = "core.game3.deoxys", Ops = "core.game3.scripting.ops_a",
   Task = "core.game3.task", Tower = "core.game3.trainer_tower",
+  MoveLearn = "core.game3.move_learn",
   HallOfFame = "ui.game3.hall_of_fame", Credits = "ui.game3.credits", PlayerPc = "ui.game3.rse.player_pc",
   Bag = "core.game3.bag", Capabilities = "core.game3.capabilities",
   FameChecker = "core.game3.fame_checker", FameScreen = "ui.game3.fame_checker", TeachyTv = "core.game3.teachy_tv",
@@ -205,6 +206,7 @@ local function installPlaces(m, engine, row)
   m.RegionLeague.install(numbers, engine, here)
   m.RegionItems.install(row, engine)
   m.RegionLessons.install(row, engine)
+  m.RegionTutors.install(engine.MoveLearn, here)
 end
 
 local function addMaps(m, engine, row, game, bundle)
