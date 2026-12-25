@@ -28,8 +28,10 @@ Mapmaker.OWN = {
 }
 Mapmaker.CROSSED = 2 -- the stage from the first trip on
 
--- SMEARGLE colours his map: it has sketched a move of each of the three types.
-local PAINTS = { "MOVE_FAKE_OUT", "MOVE_WATER_GUN", "MOVE_EMBER", "MOVE_MAGICAL_LEAF" }
+-- His team is to end as STARMIE, GENGAR, SALAMENCE, METAGROSS, SNORLAX and his
+-- first one.  What these two know beyond their level comes from an egg.
+local GHOST = { "MOVE_HYPNOSIS", "MOVE_LICK", "MOVE_WILL_O_WISP", "MOVE_MEAN_LOOK" }
+local DRAGON = { "MOVE_RAGE", "MOVE_BITE", "MOVE_LEER", "MOVE_TWISTER" }
 
 local FIRST_WORDS = "Don't move! You're standing right\non my map!\\p"
   .. "I'm {NAME}. I'm drawing KANTO and\nHOENN on one big sheet.\\p"
@@ -55,7 +57,9 @@ Mapmaker.meetings = {
       { x = 10, y = 69, walk = { "right", "right", "down" }, turn = "up" },
     },
     leaves = { "left", "left", "left", "left", "left", "up", "up", "up", "up", "up" },
-    team = { { "SPECIES_WINGULL", 6 }, { "SPECIES_ZIGZAGOON", 6, from = "hard" }, { "first", 8 } },
+    team = {
+      { "SPECIES_STARYU", 6 }, { "SPECIES_BAGON", 6, from = "hard" }, { "first", 8, item = "ITEM_ORAN_BERRY" },
+    },
     texts = FIRST,
     bye = "The path goes on through VIRIDIAN\nFOREST, up to PEWTER CITY.\\p"
       .. "I'll go ahead and draw it.\nSee you on the next page!",
@@ -68,7 +72,9 @@ Mapmaker.meetings = {
       { x = 29, y = 71, walk = { "right", "right" }, turn = "left" },
     },
     leaves = { "left", "left", "left", "left", "left", "left", "left", "left" },
-    team = { { "SPECIES_WINGULL", 5 }, { "SPECIES_ZIGZAGOON", 5, from = "hard" }, { "first", 7 } },
+    team = {
+      { "SPECIES_STARYU", 5 }, { "SPECIES_BAGON", 5, from = "hard" }, { "first", 7, item = "ITEM_ORAN_BERRY" },
+    },
     texts = FIRST,
     bye = "Follow the beach to get to PETALBURG\nWOODS. RUSTBORO CITY is behind it.\\p"
       .. "I'll go ahead and draw it.\nSee you on the next page!",
@@ -79,13 +85,14 @@ Mapmaker.meetings = {
     spots = { { x = 19, y = 6, walk = { "right" }, turn = "left" } },
     leaves = { "left", "left", "left", "left", "left", "left", "left", "left" },
     team = {
-      { "SPECIES_WINGULL", 13 }, { "SPECIES_ZIGZAGOON", 13, from = "hard" },
-      { "SPECIES_SMEARGLE", 13, from = "ultra", moves = PAINTS }, { "SPECIES_NOSEPASS", 13 }, { "first", 15 },
+      { "SPECIES_STARYU", 13 }, { "SPECIES_BAGON", 13, from = "hard", moves = DRAGON },
+      { "SPECIES_BELDUM", 13, from = "ultra" }, { "SPECIES_GASTLY", 13, moves = GHOST },
+      { "first", 15, item = "ITEM_ORAN_BERRY" },
     },
     texts = {
       hello = "{NAME}: {PLAYER}! There you are!\\p"
         .. "PEWTER CITY, done. ROUTE 3, done.\nAnd now, MT. MOON!\\p"
-        .. "No sun and no stars in there…\nBut my NOSEPASS always looks north.\\p"
+        .. "No sun and no stars in there…\nBut my STARYU shines like one.\\p"
         .. "Have you grown as much as my map?\nLet's see!",
       defeat = "You did! My map is\nfalling behind!",
       victory = "We know the way,\ndon't we?",
@@ -106,13 +113,14 @@ Mapmaker.meetings = {
     },
     leaves = { "up", "up", "up", "up", "up", "up" },
     team = {
-      { "SPECIES_WINGULL", 16 }, { "SPECIES_ZIGZAGOON", 16, from = "hard" },
-      { "SPECIES_SMEARGLE", 16, from = "ultra", moves = PAINTS }, { "SPECIES_NOSEPASS", 16 }, { "first", 18 },
+      { "SPECIES_STARYU", 16 }, { "SPECIES_BAGON", 16, from = "hard", moves = DRAGON },
+      { "SPECIES_BELDUM", 16, from = "ultra" }, { "SPECIES_GASTLY", 16, moves = GHOST },
+      { "first", 18, item = "ITEM_ORAN_BERRY" },
     },
     texts = {
       hello = "{NAME}: {PLAYER}! There you are!\\p"
         .. "RUSTBORO, done. DEWFORD, done.\nI've got sand in all my pens…\\p"
-        .. "But my NOSEPASS always looks north,\nso I never got lost.\\p"
+        .. "But my STARYU shines in the dark,\nso I never got lost.\\p"
         .. "Have you grown as much as my map?\nLet's see!",
       defeat = "You did! My map is\nfalling behind!",
       victory = "We know the way,\ndon't we?",

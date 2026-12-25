@@ -6,6 +6,7 @@ MapmakerTeam.__index = MapmakerTeam
 local LOSES_TO = { grass = "water", fire = "grass", water = "fire" }
 local FIRST = "first"
 local RANK = { normal = 0, hard = 1, ultra = 2 }
+local IVS = { [0] = 12, 20, 31 } -- how good they are, by RANK
 local CLASS = "TRAINER_CLASS_RIVAL" -- for its song in battle, and its prize
 local CLEVER = 7 -- the AI of the games' rivals: no useless moves, and the best one
 
@@ -15,7 +16,7 @@ local CLEVER = 7 -- the AI of the games' rivals: no useless moves, and the best 
 function MapmakerTeam.new(engine, story, starters, starterVars, looks)
   local names = engine.Constants.of(engine.GameVersion.get())
   return setmetatable({ engine = engine, story = story, starters = starters, starterVars = starterVars,
-    picture = looks.picture, difficulty = looks.difficulty, moves = names.moves.byName,
+    picture = looks.picture, difficulty = looks.difficulty, moves = names.moves.byName, items = names.items.byName,
     species = names.species.byName, class = names.trainer_classes.byName[CLASS] }, MapmakerTeam)
 end
 
@@ -41,7 +42,8 @@ function MapmakerTeam:party(meeting)
     if rank >= RANK[row.from or "normal"] then
       local name, level = row[1], row[2]
       local species = name == FIRST and self:first(meeting.region, level) or self.species[name]
-      out[#out + 1] = { species = species, level = level, iv = 0, moves = self:movesOf(row) }
+      out[#out + 1] = { species = species, level = level, iv = IVS[rank],
+        heldItem = row.item and self.items[row.item], moves = self:movesOf(row) }
     end
   end
   return out

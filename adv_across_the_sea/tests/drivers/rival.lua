@@ -16,7 +16,7 @@ local SHARD = tonumber((os.getenv("SHARD") or "0/4"):match("^%d+")) + 1
 local IS_LOSING = SHARD > 2
 local RIVAL, LANDED, CAPTAIN = 111, 112, 101
 local STAGE = 0x2FF20
-local WINGULL, NOSEPASS, ZIGZAGOON, SMEARGLE = 309, 320, 288, 235
+local STARYU, GASTLY, BAGON, BELDUM = 120, 92, 395, 398
 local d = S.new("rival " .. SHARD, "/tmp")
 
 -- `cells` are where the scene starts, `from` the row that the player walks from;
@@ -26,18 +26,18 @@ local KANTO = {
   starter = 0x20000 + 0x4031, badge = 0x2000 + 0x820, pier = { "FR_VERMILION_CITY", 24, 25 },
   landing = "FR_PALLET_TOWN",
   { map = "FR_ROUTE_2", from = 74, cells = { { 9, 69 }, { 10, 69 } },
-    team = { WINGULL, 7 }, hard = { WINGULL, ZIGZAGOON, 7 } },
-  { map = "FR_ROUTE_4", from = 9, cells = { { 19, 6 }, { 19, 6 } }, team = { WINGULL, NOSEPASS, 7 },
-    hard = { WINGULL, ZIGZAGOON, NOSEPASS, 7 } },
+    team = { STARYU, 7 }, hard = { STARYU, BAGON, 7 } },
+  { map = "FR_ROUTE_4", from = 9, cells = { { 19, 6 }, { 19, 6 } }, team = { STARYU, GASTLY, 7 },
+    hard = { STARYU, BAGON, GASTLY, 7 } },
 }
 local HOENN = {
   starter = 0x4023, badge = 0x867, pier = { "EM_SLATEPORT_CITY", 27, 40 }, landing = "EM_ROUTE104",
   { map = "EM_ROUTE104", from = 69, cells = { { 28, 71 }, { 29, 71 } },
-    team = { WINGULL, 283 },
-    ultra = { WINGULL, ZIGZAGOON, 283 } },
+    team = { STARYU, 283 },
+    ultra = { STARYU, BAGON, 283 } },
   { map = "EM_SLATEPORT_CITY", from = 58, cells = { { 17, 56 }, { 19, 56 } },
-    team = { WINGULL, NOSEPASS, 284 },
-    ultra = { WINGULL, ZIGZAGOON, SMEARGLE, NOSEPASS, 284 } },
+    team = { STARYU, GASTLY, 284 },
+    ultra = { STARYU, BAGON, BELDUM, GASTLY, 284 } },
 }
 
 local foes, level = {}, nil

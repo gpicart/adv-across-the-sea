@@ -83,9 +83,11 @@ for level, sizes in pairs(SIZES) do
   difficulty = level
   for i, meeting in ipairs(Story.meetings) do
     local party = team:party(meeting)
+    t.check(party[#party].heldItem, "his first holds something")
     t.equal(#party, sizes[i], meeting.id .. " on " .. level)
     t.equal(party[#party].level, meeting.team[#meeting.team][2], "his first is the last")
     for _, mon in ipairs(party) do
+      t.check(mon.iv == ({ normal = 12, hard = 20, ultra = 31 })[level], "better ones on " .. level)
       t.check(mon.species and (not mon.moves or #mon.moves == 4), "a species, and moves that exist")
     end
   end

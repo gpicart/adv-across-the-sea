@@ -246,6 +246,9 @@ from both regions, winning and losing):
 - gpicart asked for two POKéMON at the least in the first battle, and three on
   HARD and ULTRA. The rows with `from` read Advance Difficulty's option when
   the battle starts; a battle of his has 2/3/3 and then 3/4/5.
+  "I want him to have a pro team": STARYU, BAGON, GASTLY and BELDUM, on their
+  way to STARMIE, SALAMENCE, GENGAR and METAGROSS, with SNORLAX and his first
+  one (PR 12), good IVs and a berry.
 - PR 13: Advance Difficulty and Advance Scaling do not know him for a boss
   yet, so on HARD he is not trained. His battles are the trainers from 15001,
   of Emerald's class `TRAINER_CLASS_RIVAL`.
