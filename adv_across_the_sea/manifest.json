@@ -11,7 +11,7 @@
   "games": ["emerald"],
   "priority": 100,
   "dependencies": [],
-  "optional_dependencies": [],
+  "optional_dependencies": ["adv_pokedex"],
   "conflicts": ["two_shores", "kanto_hoenn"],
   "permissions": ["engine_internals"],
   "description": "Kanto and Hoenn in one adventure, with one team, one bag and one trainer card. Runs on Emerald and reads Kanto from your own FireRed or LeafGreen. Based on the Pokemon Gen 1 Recompilation Project by BOIS CLUB GAMES, LLC (https://github.com/bryanthaboi/gen1recomp)."

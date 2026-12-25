@@ -8,7 +8,8 @@
 --   doors/<tag><file>           a door's picture
 --   ow/<sprites + n>.<ext>      a person's or an object's picture
 --   trainers/front/<sprites + n>.<ext>
---                               a trainer's
+--                               a trainer's; trainers/back_<n>.<ext>, from
+--                               behind
 --
 -- The files of `region.files` have the same path in both: the region's is
 -- read when Emerald has none.
@@ -35,6 +36,7 @@ end
 local function sprite(region, rel)
   local folder, id, extension = rel:match("^(.*/ow/)(%d+)(%.%a+)$")
   if not folder then folder, id, extension = rel:match("^(.*/trainers/front/)(%d+)(%.%a+)$") end
+  if not folder then folder, id, extension = rel:match("^(.*/trainers/back_)(%d+)(%.%a+)$") end
   id = tonumber(id)
   if id and id >= region.sprites then return folder .. (id - region.sprites) .. extension end
 end
