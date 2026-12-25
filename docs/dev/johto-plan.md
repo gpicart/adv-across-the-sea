@@ -47,8 +47,12 @@ measure, not a list to copy.
   put in by the game, from the player's own imports.
 - **Drawn from nothing.** Buildings, people and portraits are ours, as ATLAS
   is. The first Kris was a repainted Crystal picture: she is drawn again.
-- **HeartGold and SoulSilver are the model** for how Johto and its people
-  look (gpicart, 2026-12-25). They are looked at, never copied.
+- **It is the same game on the three shores** (gpicart, 2026-12-25). Grass,
+  paths, trees, flowers and water are those of Kanto's towns, from the
+  player's own import. What is different in Johto, such as New Bark Town's
+  houses, is drawn by us in the same style.
+- **HeartGold and SoulSilver are the model** for where things are and for the
+  shape of the special houses. They are looked at, never copied.
 - **Pictures first.** Each stretch sends its towns, its portraits and its
   scenes' places before its maps are coded.
 - **A place is made for this screen.** It shows 15 by 10 steps, where Crystal
@@ -68,9 +72,9 @@ from our own sources, so the rest of the code does not know the difference.
 
 - a map is a grid of letters (path, grass, tree, water, wall...) with its
   buildings, doors, people and signs beside it;
-- a painter turns the grid into blocks when the game needs that map: ground,
-  edges, sea, trees and buildings, all of them ours. It is
-  quick enough to be done again on each visit, so nothing is kept on disk;
+- a painter turns the grid into blocks when the game needs that map: Kanto's
+  own ones for the ground, and ours where a building is seen. It is quick
+  enough to be done again on each visit, so nothing is kept on disk;
 - scripts are written with short steps (`say`, `ask`, `give`, `battle`,
   `walk`, `when`), which become the rows the engine runs.
 
@@ -99,7 +103,10 @@ the first with people and trainers of Johto, gives them a last number.
   shore, where Elm waits (gpicart, 2026-12-25). After three badges the pier is Olivine City's.
 - **On foot.** Route 27, Tohjo Falls and Route 26 end at the gate between
   Kanto's Routes 22 and 23. It opens to whoever has eight badges of either
-  region. If it gets in the way of New Bark Town's shore, it goes elsewhere.
+  region. Until then rocks close the water east of New Bark Town (gpicart,
+  2026-12-25).
+- **Elm's home** is over his laboratory. Its door is on the landing of the
+  stairs outside (gpicart, 2026-12-25).
 - **The League.** One Indigo Plateau. Its guard asks which League is being
   challenged, when the player has the badges of both. Each has its own rooms
   and its own HALL OF FAME. Bruno and Lance are in both, with other teams.
@@ -164,9 +171,7 @@ And the story bot plays each stretch from the save of the one before.
 ## Not known yet
 
 - How long painting a map takes on a phone. Here New Bark Town, 46 by 32 cells
-  with what is seen around it, takes 0.4 seconds, and 0.5 with LuaJIT's
-  compiler off. If it is felt between two maps that touch, from PR 3 on, the
-  next one is painted ahead while the player walks.
+  with what is seen around it, takes 0.1 seconds.
 - Whether a new kind of Ball can work in the engine as other items do. PR 9
   tries it before Kurt's are drawn; if not, he gives the Balls Emerald has.
 - Whether a song of ours loops well inside a Gen 3 game. The engine takes

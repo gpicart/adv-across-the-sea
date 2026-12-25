@@ -1,9 +1,11 @@
 -- A map written with letters, a cell each:
 --
---   ,  grass            .  a path          s  sand           ~  the sea
---   w  :  the sea and a path where nobody goes: what is seen past the edges
---   t  trees, four letters a tree          =  a pier
---   o  h  flowers, orange and white
+--   ,  grass            .  a path          ~  the sea
+--   x  :  w  the same, where nobody goes: what is seen past the edges
+--   t  trees, four letters a tree          r  rocks in the sea, four a rock
+--   f  flowers          i  a sign
+--
+-- Trees and rocks begin on even cells.
 --
 -- A place (src/Place*.lua) is { id, name, song, border, grid, things }.
 -- `border` is the letter of what is seen past its edges, and a thing is
@@ -15,18 +17,18 @@ MapGrid.__index = MapGrid
 -- The engine's own numbers for what a cell does (CollPermissions.lua) and for
 -- what is walked on (pokeemerald/include/constants/metatile_behaviors.h).
 local WALK, SOLID, SURF = 0x00, 0x07, 0x29
-local PLAIN, SEA, BEACH = 0, 21, 33
+local PLAIN, SEA = 0, 21
 
 local KINDS = {
   [","] = { ground = "grass" },
   ["."] = { ground = "path" },
-  s = { ground = "sand", behavior = BEACH },
   ["~"] = { ground = "sea", behavior = SEA, coll = SURF, elev = 1 },
+  x = { ground = "grass", coll = SOLID },
   [":"] = { ground = "path", coll = SOLID },
   w = { ground = "sea", behavior = SEA, coll = SOLID, elev = 1 },
-  t = { ground = "grass", coll = SOLID },
-  ["="] = { ground = "pier" },
-  o = { ground = "grass" }, h = { ground = "grass" },
+  t = { ground = "trees", coll = SOLID },
+  r = { ground = "sea", behavior = SEA, coll = SOLID, elev = 1 },
+  f = { ground = "grass" }, i = { ground = "grass", coll = SOLID },
 }
 
 local LAND = 3 -- the height people walk at
@@ -63,18 +65,8 @@ end
 
 function MapGrid:ground(x, y) return KINDS[self:letter(x, y)].ground end
 
--- Is it the sea on every side, so that it looks like any other piece of it?
-function MapGrid:isOpenSea(x, y)
-  for dy = -1, 1 do
-    for dx = -1, 1 do
-      if self:ground(x + dx, y + dy) ~= "sea" then return false end
-    end
-  end
-  return true
-end
-
--- The cells a thing stands on, which nobody walks over.  `things` is
--- src/MapThings.lua.
+-- The cells a thing stands on: true where nobody walks, or what the cell does
+-- where its `steps` are.  `things` is src/MapThings.lua.
 function MapGrid:solids(things)
   local out = {}
   for _, row in ipairs(self.place.things or {}) do
@@ -82,14 +74,21 @@ function MapGrid:solids(things)
     for y = row[3] - thing.cells[2] + 1, row[3] do
       for x = row[2], row[2] + thing.cells[1] - 1 do out[y * self.width + x] = true end
     end
+    for _, step in ipairs(thing.steps or {}) do
+      out[(row[3] - step[2]) * self.width + row[2] + step[1]] = step[3]
+    end
   end
   return out
 end
 
 -- What a cell does: { coll, elev, behavior }.
 function MapGrid:cell(x, y, solids)
-  local kind = KINDS[self:letter(x, y)]
-  local coll = solids[y * self.width + x] and SOLID or kind.coll or WALK
+  local kind, taken = KINDS[self:letter(x, y)], solids[y * self.width + x]
+  if taken then
+    local free = taken ~= true
+    return { coll = free and WALK or SOLID, elev = LAND, behavior = free and taken or PLAIN }
+  end
+  local coll = kind.coll or WALK
   return { coll = coll, elev = kind.elev or LAND, behavior = kind.behavior or PLAIN }
 end
 

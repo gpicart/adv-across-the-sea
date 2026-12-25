@@ -1,72 +1,104 @@
--- The blocks of a map of ours, by number.  Every cell has a block of its own,
--- numbered from the top left, so what a map is and does is known before
--- anything of it is painted.  Only the open sea repeats: sixteen blocks, four
--- by four.  Block 0 is left empty; after the cells come the sea's and the
--- four of the border.
+-- The blocks of a map of ours, by number: one for each block of Kanto's
+-- towns it uses, and one for each cell that a picture is seen on.  What a map
+-- is and does is known from this before anything of it is painted.
+--
+--   list  by number: { ground = <Kanto's block>, behavior, cell }.  `cell` is
+--         { x, y, things } where there are pictures: a thing is
+--         { name, x, y, kind = <its row in src/MapThings.lua> }
+--
+-- Block 0 is left empty.
+local folder = (...):gsub("[^.]+$", "")
+local GroundBlocks = require(folder .. "GroundBlocks")
+local MapGrid = require(folder .. "MapGrid")
+
 local MapBlocks = {}
 MapBlocks.__index = MapBlocks
 
-local SEA = 4 -- blocks before the open sea repeats, each way
-local BORDER = 2 -- the border's, each way
+local BORDER = 2 -- cells of what is seen past the edges, each way
 
 function MapBlocks.new(grid, things)
-  return setmetatable({ grid = grid, solids = grid:solids(things), cells = grid.width * grid.height }, MapBlocks)
+  local self = setmetatable({
+    grid = grid, solids = grid:solids(things), list = {}, plain = {}, numbers = {}, tiles = {}, pictured = {},
+  }, MapBlocks)
+  for _, row in ipairs(grid.place.things or {}) do self:place(row, things[row[1]]) end
+  for y = 0, grid.height - 1 do
+    for x = 0, grid.width - 1 do self.numbers[#self.numbers + 1] = self:number(x, y) end
+  end
+  self.border = self:borderOf(grid.place)
+  return self
 end
 
-MapBlocks.SEA, MapBlocks.BORDER = SEA, BORDER
+function MapBlocks:key(x, y) return y * self.grid.width + x end
 
-function MapBlocks:seaBlock(x, y) return self.cells + 1 + y % SEA * SEA + x % SEA end
-function MapBlocks:borderBlock(x, y) return self.cells + SEA * SEA + 1 + y * BORDER + x end
-function MapBlocks:count() return 1 + self.cells + SEA * SEA + BORDER * BORDER end
+-- Notes on which cells a thing is seen.
+function MapBlocks:place(row, kind)
+  local name, left, foot = row[1], row[2], row[3]
+  local high = kind.blocks and #kind.blocks or kind.high
+  local thing = { name = name, x = left, y = foot, kind = kind }
+  for line = 1, high do
+    for column = 1, kind.cells[1] do
+      local key = self:key(left + column - 1, foot - high + line)
+      if kind.blocks then
+        self.tiles[key] = kind.blocks[line][column]
+      else
+        self.pictured[key] = self.pictured[key] or {}
+        table.insert(self.pictured[key], thing)
+      end
+    end
+  end
+end
 
-function MapBlocks:at(x, y)
-  if self.grid:isOpenSea(x, y) then return self:seaBlock(x, y) end
-  return y * self.grid.width + x + 1
+function MapBlocks:add(block)
+  self.list[#self.list + 1] = block
+  return #self.list
+end
+
+-- The number of a block that is only ground.
+function MapBlocks:plainNumber(ground, behavior)
+  self.plain[ground] = self.plain[ground] or self:add({ ground = ground, behavior = behavior })
+  return self.plain[ground]
+end
+
+function MapBlocks:number(x, y)
+  local key = self:key(x, y)
+  local ground = self.tiles[key] or GroundBlocks.at(self.grid, x, y)
+  local behavior, things = self.grid:cell(x, y, self.solids).behavior, self.pictured[key]
+  if not things then return self:plainNumber(ground, behavior) end
+  return self:add({ ground = ground, behavior = behavior, cell = { x = x, y = y, things = things } })
+end
+
+-- What is seen past the edges, out of a map of nothing but the place's border.
+function MapBlocks:borderOf(place)
+  local row, out = place.border:rep(BORDER), {}
+  local grid = MapGrid.new({ id = place.id, grid = table.concat({ row, row }, "\n") })
+  for y = 0, BORDER - 1 do
+    for x = 0, BORDER - 1 do
+      out[#out + 1] = self:plainNumber(GroundBlocks.at(grid, x, y), grid:cell(x, y, {}).behavior)
+    end
+  end
+  return out
 end
 
 -- As the engine keeps a map's blocks once read (native_pack.lua,
 -- decodeMidLayout).
 function MapBlocks:layout()
-  local grid, cells, border = self.grid, {}, {}
+  local grid, cells = self.grid, {}
   for y = 0, grid.height - 1 do
     for x = 0, grid.width - 1 do
       local cell = grid:cell(x, y, self.solids)
-      cells[#cells + 1] = { mid = self:at(x, y), coll = cell.coll, elev = cell.elev }
+      cells[#cells + 1] = { mid = self.numbers[#cells + 1], coll = cell.coll, elev = cell.elev }
     end
-  end
-  for y = 0, BORDER - 1 do
-    for x = 0, BORDER - 1 do border[#border + 1] = self:borderBlock(x, y) end
   end
   return {
     width = grid.width, height = grid.height, trueWidth = grid.width, trueHeight = grid.height,
-    borderWidth = BORDER, borderHeight = BORDER, borderMids = border, cells = cells,
+    borderWidth = BORDER, borderHeight = BORDER, borderMids = self.border, cells = cells,
   }
 end
 
 -- What each block does when stepped on.
 function MapBlocks:behaviors()
-  local grid, out = self.grid, {}
-  for block = 0, self:count() - 1 do out[block] = 0 end
-  for y = 0, grid.height - 1 do
-    for x = 0, grid.width - 1 do out[self:at(x, y)] = grid:cell(x, y, self.solids).behavior end
-  end
-  return out
-end
-
--- The blocks of the sea, which move: a list of { block, x, y }, the open
--- sea's sixteen once.
-function MapBlocks:sea()
-  local grid, out = self.grid, {}
-  for y = 0, grid.height - 1 do
-    for x = 0, grid.width - 1 do
-      if grid:ground(x, y) == "sea" and not grid:isOpenSea(x, y) then
-        out[#out + 1] = { block = self:at(x, y), x = x, y = y }
-      end
-    end
-  end
-  for y = 0, SEA - 1 do
-    for x = 0, SEA - 1 do out[#out + 1] = { block = self:seaBlock(x, y), x = x, y = y, open = true } end
-  end
+  local out = { [0] = 0 }
+  for id, block in ipairs(self.list) do out[id] = block.behavior end
   return out
 end
 

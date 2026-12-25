@@ -68,6 +68,34 @@ local function walk(place, grid, solids, x, y)
   Kit.check(moved > 10 and wrong == 0, ("%s: %d steps, %d went wrong"):format(place.id, moved, wrong))
 end
 
+-- Twice: the first press may only turn the player.
+local function press(way)
+  Kit.step(way)
+  Kit.step(way)
+end
+
+-- Up each thing's stairs, trying their sides at each step.
+local function stairs(place)
+  for _, thing in ipairs(place.things) do
+    local steps = sources("MapThings")[thing[1]].steps
+    if steps then
+      local x, foot, aside = thing[2] + steps[1][1], thing[3], 0
+      Kit.go(place.id, x, foot + 1)
+      for _ = 1, #steps do
+        press("up")
+        press("right")
+        press("left")
+        if M.Player.cellX ~= x then aside = aside + 1 end
+      end
+      press("up")
+      Kit.shot(place.id .. "-stairs")
+      local up = foot + 1 - M.Player.cellY
+      Kit.check(up == #steps and aside == 0, ("%s: %s, %d of %d steps up, %d aside"):format(place.id, thing[1], up,
+        #steps, aside))
+    end
+  end
+end
+
 local function sea(place)
   local ts = M.Tiles.get(M.Map._def.pair)
   local changes, before = 0, nil
@@ -116,14 +144,16 @@ local function memory(place, x, y)
 end
 
 local function timePainting(place, region)
-  local Blocks, Grid, Files = sources("MapBlocks"), sources("MapGrid"), sources("OwnImport")
-  local things = sources("MapThings")
-  local import = Files.new(region, things)
+  local Regions, Cache = sources("RegionImport"), require("src.import.CacheFs")
+  local kanto = Regions.find(sources("Regions")[1], { CacheFs = Cache, GameVersion = require("src.core.GameVersion"),
+    isReady = require("src.import.RomImporter").isReady })
+  local tiles = sources("HostTiles").new(kanto, require("src.import.gba.native_pack").decodePalettes)
+  local import = sources("OwnImport").new(region, sources("MapThings"), tiles)
   local start = love.timer.getTime()
   import:files(place.id)
   local first = love.timer.getTime() - start
   Kit.check(first < SLOWEST, ("%s: painted in %.0f ms, %d blocks"):format(place.id, first * 1000,
-    Blocks.new(Grid.new(place), things):count()))
+    #import.blocks[place.id].list))
 end
 
 local function visit(place, region)
@@ -137,6 +167,7 @@ local function visit(place, region)
   cells(Kit.game, place, grid, solids)
   walk(place, grid, solids, x, y)
   sea(place)
+  stairs(place)
   memory(place, x, y)
   shots(place, grid, solids)
 end

@@ -1,6 +1,7 @@
--- New Bark Town: Elm's laboratory, the player's home, two neighbours, and the
--- pier to the sea.  Around it there are eight cells to each side and six above
--- and below that nobody reaches, so that the woods are seen going on.
+-- New Bark Town: Elm's laboratory, the player's home and two neighbours.  The
+-- rocks in the water close the way to the east until Johto's eight badges are
+-- won.  Around it there are eight cells to each side and two above and below
+-- that nobody reaches, so that the woods and the sea are seen going on.
 return {
   id = "JO_NEW_BARK_TOWN",
   mapType = 1, -- a town
@@ -13,30 +14,26 @@ return {
     tttttttttttttttttttttttttttttttttttttttttttttt
     tttttttttttttttttttttttttttttttttttttttttttttt
     tttttttttttttttttttttttttttttttttttttttttttttt
-    tttttttttttttttttttttttttttttttttttttttttttttt
-    tttttttttttttttttttttttttttttttttttttttttttttt
-    tttttttttttttttttttttttttttttttttttttttttttttt
-    tttttttttttttttttttttttttttttttttttttttttttttt
-    tttttttttttttttt,,,,,,,,,,,,tttttttttttttttttt
-    tttttttttttttttt,,,,,,,,,,,,tttttttttttttttttt
     tttttttttttttttt,,,,,,,,,,,,,,,,,,tttttttttttt
-    tttttttttttttttt,,,,,,,,,,oh,,,,,,tttttttttttt
-    tttttttttttttttt,,,,,,,,,,hh,,,,,,tttttttttttt
-    tttttttttttttttt,,,,,,,,,,o,,,,,,,tttttttttttt
-    tttttttt,,oo,,,,,,,......,,,,....,tttttttttttt
-    tttttttt,,,,,,,,,,,......,,,,....,tttttttttttt
-    ::::::::...........................,~~wwwwwwww
-    ::::::::...........................====wwwwwww
-    tttttttttttt,,,,,,....,,,,,,,,..,,,,~~wwwwwwww
-    tttttttttttt,,,,,,....,,,,,,,,..,,,,~~wwwwwwww
-    tttttttttttt,,,,,,....,,,,,,,,..,,tttttttttttt
-    tttttttttttt,,........,,,,,,,,..,,tttttttttttt
-    ttttttttoo,h,,........,,,,,,,,..,,tttttttttttt
-    tttttttt,,,,,,,,,,....,,...,,,..,,tttttttttttt
-    tttttttttttttttttt..............,,tttttttttttt
-    tttttttttttttttttt..............,,tttttttttttt
-    tttttttttttttttttttttttttttttttttttttttttttttt
-    tttttttttttttttttttttttttttttttttttttttttttttt
+    tttttttttttttttt,,,,,,,,,,,,,,,,,,tttttttttttt
+    tttttttttttttttt,,,,,,,,,,ff,,,,,,tttttttttttt
+    tttttttttttttttt,,,,,,,,,,ff,,,,,,tttttttttttt
+    tttttttttttttttt,,,,,,,,,,f,,,,,,,tttttttttttt
+    tttttttttttttttt,,,,,,,,,,,,,,,,,,tttttttttttt
+    tttttttt,,,,,,,,,,,......,,,,....,,,,,tttttttt
+    tttttttt,,,ff,,,,,,......,,,,....,,,,,tttttttt
+    ::::::::.........................,~~rrwwwwwwww
+    ::::::::.........................,~~rrwwwwwwww
+    ::::::::.........................,~~rrwwwwwwww
+    xxxxxxxx,,,,,,,,,,i....,,,,,,,,..,~~rrwwwwwwww
+    tttttttttt,,,,,,,,,....,,,,,,,,..,~~rrwwwwwwww
+    tttttttttt,,,,,,,,,....,,,,,,,,..,~~rrwwwwwwww
+    tttttttttt,,,,,,,,,....,,,,,,,,..,,,,,tttttttt
+    ttttttttttf,,,,,,,,....,,,,,,,,..,,,,,tttttttt
+    ttttttttttf,...........,,,...,,..,tttttttttttt
+    tttttttttt,,.....................,tttttttttttt
+    tttttttttt,,,,,,,,,..............,tttttttttttt
+    tttttttttt,,,,,,,,,,,,,,,,,,,,,,,,tttttttttttt
     tttttttttttttttttttttttttttttttttttttttttttttt
     tttttttttttttttttttttttttttttttttttttttttttttt
     tttttttttttttttttttttttttttttttttttttttttttttt
@@ -45,20 +42,17 @@ return {
     tttttttttttttttttttttttttttttttttttttttttttttt
   ]],
   things = {
-    { "fence", 16, 12 },
-    { "sideFence", 16, 13 },
-    { "sideFence", 16, 14 },
-    { "lab", 18, 13 },
-    { "mailbox", 17, 13 },
-    { "turbine", 26, 12 },
-    { "playersHome", 29, 15 },
-    { "mailbox", 28, 15 },
-    { "turbine", 34, 17 },
-    { "home", 13, 22 },
-    { "turbine", 17, 23 },
-    { "home", 24, 24 },
-    { "mailbox", 23, 24 },
-    { "turbine", 28, 25 },
-    { "sign", 20, 19 },
+    { "fenceCorner", 16, 7 },
+    { "fence", 17, 7 },
+    { "sideFence", 16, 8 },
+    { "sideFence", 16, 9 },
+    { "sideFence", 16, 10 },
+    { "lab", 18, 11 },
+    { "mailbox", 17, 11 },
+    { "playersHome", 29, 11 },
+    { "mailbox", 28, 11 },
+    { "home", 12, 21 },
+    { "home", 25, 21 },
+    { "mailbox", 24, 21 },
   },
 }

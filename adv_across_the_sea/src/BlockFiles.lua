@@ -1,19 +1,16 @@
 -- A painted map of ours as the files the engine reads a tileset from:
 -- palettes.bin, mids.idx (under the people), mids_over.idx (over them),
--- anim_manifest.lua and anim_sea.idx.
+-- anim_manifest.lua and an anim_<name>.idx for each kind of block that moves.
 local folder = (...):gsub("[^.]+$", "")
-local GroundPainter = require(folder .. "GroundPainter")
-local MapBlocks = require(folder .. "MapBlocks")
-local MapGrid = require(folder .. "MapGrid")
-local MapPainter = require(folder .. "MapPainter")
-local Picture = require(folder .. "Picture")
+local BlockPainter = require(folder .. "BlockPainter")
 
 local BlockFiles = {}
 BlockFiles.__index = BlockFiles
 
-local CELL, ACROSS = 16, 16 -- blocks side by side in a sheet
+local SIZE = 256 -- pixels of a block
+local ACROSS = 16 -- blocks side by side in a sheet
 local LAYERED = 2 -- native_pack.lua, FLAG_LAYERED
-local PERIOD = 16 -- game frames a picture of the sea is seen
+local PERIOD = 16 -- game frames a frame is seen, as in FireRed
 
 -- The engine's sixteen palettes of sixteen, the first colour of each unused.
 local PALETTES, COLORS = 16, 15
@@ -36,17 +33,12 @@ function BlockFiles:index(color)
   return index
 end
 
--- One cell of a picture by its pixels, `colorAt(x, y)`, as 256 bytes.
-function BlockFiles:block(cellX, cellY, colorAt)
-  local rows, row = {}, {}
-  for y = 0, CELL - 1 do
-    for x = 0, CELL - 1 do row[x + 1] = self:index(colorAt(cellX * CELL + x, cellY * CELL + y)) end
-    rows[y + 1] = string.char(unpack(row, 1, CELL))
-  end
-  return table.concat(rows)
+-- A block's colours by pixel, as 256 bytes.
+function BlockFiles:block(colors)
+  local out = {}
+  for at = 0, SIZE - 1 do out[at + 1] = self:index(colors[at]) end
+  return string.char(unpack(out))
 end
-
-local EMPTY = ("\0"):rep(CELL * CELL)
 
 local function u16(value) return string.char(value % 256, math.floor(value / 256)) end
 
@@ -54,73 +46,40 @@ local function u16(value) return string.char(value % 256, math.floor(value / 256
 local function sheet(blocks, count)
   local out = { "SVMI", string.char(1, LAYERED), u16(count), u16(ACROSS), u16(math.ceil(count / ACROSS)) }
   for block = 0, count - 1 do out[#out + 1] = u16(block) end
-  for block = 0, count - 1 do out[#out + 1] = blocks[block] or EMPTY end
+  for block = 0, count - 1 do out[#out + 1] = blocks[block] end
   return table.concat(out)
 end
 
-local function layerOf(painter, name)
-  local layer, width = painter[name], painter.width
-  return function(x, y) return layer[y * width + x] end
-end
-
--- Writes one layer of `painter`'s cells to `into`; `blockAt(x, y)` numbers them.
-function BlockFiles:addLayer(into, painter, name, blockAt)
-  local colorAt = layerOf(painter, name)
-  for y = 0, painter.grid.height - 1 do
-    for x = 0, painter.grid.width - 1 do
-      local block = blockAt(x, y)
-      if block then into[block] = self:block(x, y, colorAt) end
-    end
+-- The blocks that move in one way, by number, and their file: every frame
+-- with all of them.
+function BlockFiles:moving(kind, blocks, tiles)
+  local ids, out = {}, {}
+  for id, block in ipairs(blocks.list) do
+    if not block.cell and tiles:motion(block.ground) == kind then ids[#ids + 1] = id end
   end
-end
-
--- What is seen past the edges: a map of nothing but the place's border, from
--- which the first cells are taken.
-local function borderPainter(place, things, pictures)
-  local row = place.border:rep(MapBlocks.BORDER)
-  local grid = MapGrid.new({ id = place.id, grid = table.concat({ row, row, row, row }, "\n") })
-  return MapPainter.new(grid, things, pictures):paint()
-end
-
-function BlockFiles:addBorder(layers, blocks, painter)
-  local function blockAt(x, y) return y < MapBlocks.BORDER and blocks:borderBlock(x, y) end
-  for name, into in pairs(layers) do self:addLayer(into, painter, name, blockAt) end
-end
-
--- What a cell of the sea shows; what stands on it stays still.
-local function seaCell(cell, painter)
-  if cell.open then return function(x, y, frame) return GroundPainter.sea(x, y, frame, CELL) end end
-  local paint, stood, under, width = painter.ground:cell(cell.x, cell.y), painter.stood, painter.under, painter.width
-  return function(x, y, frame)
-    local spot = y * width + x
-    return paint(x, y, frame), stood[spot] and under[spot]
+  local frames = #ids > 0 and tiles:frames(kind) or 0
+  for frame = 0, frames - 1 do
+    for _, id in ipairs(ids) do out[#out + 1] = self:block(tiles:frame(kind, blocks.list[id].ground, frame)) end
   end
-end
-
--- The sea's pictures, one after the other, each with all its blocks.
-function BlockFiles:sea(list, painter)
-  local out, cells = {}, {}
-  for i, cell in ipairs(list) do cells[i] = seaCell(cell, painter) end
-  for frame = 0, GroundPainter.FRAMES - 1 do
-    for i, cell in ipairs(list) do
-      out[#out + 1] = self:block(cell.x, cell.y, function(x, y)
-        local rgb, still = cells[i](x, y, frame)
-        return still or Picture.color(rgb)
-      end)
-    end
-  end
-  return table.concat(out)
+  return { kind = kind, ids = ids, frames = frames, file = table.concat(out) }
 end
 
 local MANIFEST = [[return { anim_version = 1, family = "rse",
-  counters = { primary = { max = %d }, secondary = { max = 0 } },
-  banks = { { name = "sea", kind = "tiles", fn = "mod", counter = "primary", period = %d, phase = 0,
-    frames = %d, file = "anim_sea.idx", mids = { %s }, overMids = {} } } }]]
+  counters = { primary = { max = %d }, secondary = { max = 0 } }, banks = { %s } }]]
+local BANK = [[{ name = %q, kind = "tiles", fn = "mod", counter = "primary", period = %d, phase = 0,
+    frames = %d, file = "anim_%s.idx", mids = { %s }, overMids = {} }]]
 
-local function manifest(list)
-  local frames, ids = GroundPainter.FRAMES, {}
-  for i, cell in ipairs(list) do ids[i] = cell.block end
-  return MANIFEST:format(PERIOD * frames, PERIOD, frames, table.concat(ids, ","))
+-- `rows`: what `moving` gives.  The clock starts again when all are back at
+-- their first frame.
+local function manifest(rows)
+  local banks, turn = {}, PERIOD
+  for _, row in ipairs(rows) do
+    if row.frames > 0 then
+      banks[#banks + 1] = BANK:format(row.kind, PERIOD, row.frames, row.kind, table.concat(row.ids, ","))
+      turn = turn * row.frames
+    end
+  end
+  return MANIFEST:format(turn, table.concat(banks, ", "))
 end
 
 -- native_pack.lua, encodePalettes.
@@ -132,24 +91,25 @@ function BlockFiles:paletteFile()
   return table.concat(out)
 end
 
--- All of them by name.  `blocks` is the map's src/MapBlocks.lua.
-function BlockFiles.of(blocks, things, pictures)
-  local grid = blocks.grid
-  local self = BlockFiles.new(grid.place.id)
-  local painter = MapPainter.new(grid, things, pictures):paint()
-  local layers = { under = {}, over = {} }
-  for name, into in pairs(layers) do
-    self:addLayer(into, painter, name, function(x, y) return blocks:at(x, y) end)
+-- All of them by name.  `blocks` is the map's src/MapBlocks.lua, `tiles`
+-- src/HostTiles.lua, and `pictures(name)` draws one of src/MapThings.lua.
+function BlockFiles.of(blocks, tiles, pictures)
+  local self = BlockFiles.new(blocks.grid.place.id)
+  local painter = BlockPainter.new(blocks, tiles, pictures)
+  local empty = self:block({})
+  local under, over = { [0] = empty }, { [0] = empty }
+  for id, block in ipairs(blocks.list) do
+    local low, high = painter:paint(block)
+    under[id], over[id] = self:block(low), self:block(high)
   end
-  self:addBorder(layers, blocks, borderPainter(grid.place, things, pictures))
-  local sea = blocks:sea()
-  local moving = self:sea(sea, painter)
-  for i, cell in ipairs(sea) do layers.under[cell.block] = moving:sub((i - 1) * 256 + 1, i * 256) end
-  local count = blocks:count()
-  return {
-    ["mids.idx"] = sheet(layers.under, count), ["mids_over.idx"] = sheet(layers.over, count),
-    ["anim_sea.idx"] = moving, ["anim_manifest.lua"] = manifest(sea), ["palettes.bin"] = self:paletteFile(),
-  }
+  local files, rows = {}, {}
+  for i, kind in ipairs(tiles.MOVING) do
+    rows[i] = self:moving(kind, blocks, tiles)
+    files["anim_" .. kind .. ".idx"] = rows[i].file
+  end
+  files["mids.idx"], files["mids_over.idx"] = sheet(under, #blocks.list + 1), sheet(over, #blocks.list + 1)
+  files["anim_manifest.lua"], files["palettes.bin"] = manifest(rows), self:paletteFile()
+  return files
 end
 
 return BlockFiles

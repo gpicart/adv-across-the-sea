@@ -5,27 +5,10 @@ local Pixels = require((...):gsub("[^.]+$", "") .. "Pixels")
 
 local Picture = {}
 
--- In place of a colour: whatever is there, darker.
-Picture.SHADE = {}
-local SHADED = -1
-local dark = {}
-
 local packed = setmetatable({}, { __mode = "k" })
-
--- A colour in the shadow.
-function Picture.shaded(color)
-  if not dark[color] then
-    local r, g, b = Picture.rgb(color)
-    dark[color] = Picture.color({ r * 0.64, g * 0.66, b * 0.66 })
-  end
-  return dark[color]
-end
-
-function Picture.isShade(color) return color == SHADED end
 
 -- { r, g, b }, each up to 255, as one number.
 function Picture.color(rgb)
-  if rgb == Picture.SHADE then return SHADED end
   local value = packed[rgb]
   if not value then
     value = math.floor(rgb[1] / 8) + math.floor(rgb[2] / 8) * 32 + math.floor(rgb[3] / 8) * 1024

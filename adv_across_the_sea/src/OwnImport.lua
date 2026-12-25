@@ -11,10 +11,10 @@ OwnImport.__index = OwnImport
 
 local KEPT = 2 -- maps: the engine keeps its own pictures of the last four
 
--- `things` is src/MapThings.lua.
-function OwnImport.new(region, things)
+-- `things` is src/MapThings.lua and `tiles` src/HostTiles.lua.
+function OwnImport.new(region, things, tiles)
   local self = setmetatable({
-    region = region, game = region.id, things = things,
+    region = region, game = region.id, things = things, tiles = tiles,
     blocks = {}, drawn = {}, painted = {},
   }, OwnImport)
   for _, place in ipairs(region.places) do self.blocks[place.id] = MapBlocks.new(MapGrid.new(place), things) end
@@ -34,14 +34,14 @@ function OwnImport:files(mapId)
       return row.files
     end
   end
-  local files = BlockFiles.of(self.blocks[mapId], self.things, function(name) return self:picture(name) end)
+  local files = BlockFiles.of(self.blocks[mapId], self.tiles, function(name) return self:picture(name) end)
   table.insert(self.painted, 1, { id = mapId, files = files })
   self.painted[KEPT + 1] = nil
   return files
 end
 
 local FILES = { ["mids.idx"] = true, ["mids_over.idx"] = true, ["palettes.bin"] = true,
-  ["anim_manifest.lua"] = true, ["anim_sea.idx"] = true }
+  ["anim_manifest.lua"] = true, ["anim_water.idx"] = true, ["anim_flower.idx"] = true }
 
 -- The map and the file a path is about; nil when there is no such file.
 function OwnImport:find(rel)
