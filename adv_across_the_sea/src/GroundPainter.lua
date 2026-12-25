@@ -27,21 +27,26 @@ local function gap(side, at)
   return side < 0 and at + 1 or CELL - at
 end
 
--- The nearest ground lower than the pixel's own, and how far it is; the
--- distance is CELL when there is none around.
-function GroundPainter:nearestLower(x, y, own)
-  local cx, cy = math.floor(x / CELL), math.floor(y / CELL)
-  local px, py = x - cx * CELL, y - cy * CELL
-  local best, found = CELL, nil
+-- The cells around one whose ground is lower than its own: { dx, dy, ground }.
+function GroundPainter:lowerAround(cx, cy, own)
+  local out = {}
   for dy = -1, 1 do
     for dx = -1, 1 do
       local ground = self.grid:ground(cx + dx, cy + dy)
-      if OVER[ground] < OVER[own] then
-        local a, b = gap(dx, px), gap(dy, py)
-        local far = math.sqrt(a * a + b * b)
-        if far < best then best, found = far, ground end
-      end
+      if OVER[ground] < OVER[own] then out[#out + 1] = { dx, dy, ground } end
     end
+  end
+  return out
+end
+
+-- The nearest of them to a pixel of the cell and how far it is; CELL when
+-- there is none.
+local function nearest(around, px, py)
+  local best, found = CELL, nil
+  for _, cell in ipairs(around) do
+    local a, b = gap(cell[1], px), gap(cell[2], py)
+    local far = math.sqrt(a * a + b * b)
+    if far < best then best, found = far, cell[3] end
   end
   return best, found
 end
@@ -118,15 +123,23 @@ function GroundPainter.sea(x, y, frame, far, lower)
   return height > 1.7 and SEA[3] or height < -1.7 and SEA[2] or SEA[1]
 end
 
--- The colour of a pixel of the map; `frame` is the sea's.
-function GroundPainter:pixel(x, y, frame)
-  local cx, cy = math.floor(x / CELL), math.floor(y / CELL)
+-- What paints a cell: a function of a pixel of the map and the sea's frame.
+function GroundPainter:cell(cx, cy)
   local own = self.grid:ground(cx, cy)
-  if own == "grass" then return PAINT.grass(x, y) end
-  local far, lower = self:nearestLower(x, y, own)
-  if own == "sea" then return GroundPainter.sea(x, y, frame or 0, far, lower) end
-  if own ~= "pier" and far <= EDGE[own] + uneven(x, y) then return PAINT[lower](x, y, CELL) end
-  return PAINT[own](x, y, far, self.grid:ground(cx, cy + 1) ~= "pier")
+  local paint, around = PAINT[own], self:lowerAround(cx, cy, own)
+  local left, top = cx * CELL, cy * CELL
+  if own == "sea" then
+    return function(x, y, frame)
+      return GroundPainter.sea(x, y, frame, nearest(around, x - left, y - top))
+    end
+  end
+  local below = self.grid:ground(cx, cy + 1) ~= "pier"
+  if #around == 0 or own == "pier" then return function(x, y) return paint(x, y, CELL, below) end end
+  return function(x, y)
+    local far, lower = nearest(around, x - left, y - top)
+    if far <= EDGE[own] + uneven(x, y) then return PAINT[lower](x, y, CELL) end
+    return paint(x, y, far, below)
+  end
 end
 
 return GroundPainter

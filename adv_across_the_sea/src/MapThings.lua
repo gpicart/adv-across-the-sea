@@ -8,6 +8,8 @@
 local folder = (...):gsub("[^.]+$", "")
 local Picture = require(folder .. "Picture")
 local HostCuttings = require(folder .. "HostCuttings")
+local JohtoHouses = require(folder .. "JohtoHouses")
+local Parts = require(folder .. "HouseParts")
 
 local MapThings = {}
 
@@ -83,5 +85,18 @@ MapThings.redFlowers = small(flowers({ 255, 181, 173 }, { 231, 82, 90 }))
 MapThings.yellowFlowers = small(flowers({ 255, 255, 181 }, { 255, 214, 82 }))
 MapThings.whiteFlowers = small(flowers({ 255, 255, 255 }, { 231, 239, 255 }))
 MapThings.sign = { cells = { 1, 1 }, draw = function(cuttings) return cutting(cuttings, OLDALE, SIGN) end }
+
+-- Homes of four cells; whoever plays lives in the one with a front.
+local function home(cloth, deep, front)
+  return { cells = { 4, deep }, draw = function() return JohtoHouses.home(4, 1, Parts.TEAL, cloth, front) end }
+end
+MapThings.playersHome, MapThings.home = home(Parts.CRIMSON, 3, true), home(Parts.INDIGO, 2)
+MapThings.lab = { cells = { 7, 4 }, draw = JohtoHouses.lab }
+
+local function pinwheel(tone)
+  return { cells = { 1, 1 }, draw = function() return JohtoHouses.pinwheel({ tone, Parts.PLASTER[1] }) end }
+end
+MapThings.redPinwheel, MapThings.bluePinwheel, MapThings.goldPinwheel =
+  pinwheel(Parts.LAMP[1]), pinwheel(Parts.TEAL[2]), pinwheel(Parts.GOLD[2])
 
 return MapThings

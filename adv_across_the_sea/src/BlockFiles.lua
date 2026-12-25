@@ -87,15 +87,25 @@ function BlockFiles:addBorder(layers, blocks, painter)
   for name, into in pairs(layers) do self:addLayer(into, painter, name, blockAt) end
 end
 
+-- What a cell of the sea shows; what stands on it stays still.
+local function seaCell(cell, painter)
+  if cell.open then return function(x, y, frame) return GroundPainter.sea(x, y, frame, CELL) end end
+  local paint, stood, under, width = painter.ground:cell(cell.x, cell.y), painter.stood, painter.under, painter.width
+  return function(x, y, frame)
+    local spot = y * width + x
+    return paint(x, y, frame), stood[spot] and under[spot]
+  end
+end
+
 -- The sea's pictures, one after the other, each with all its blocks.
 function BlockFiles:sea(list, painter)
-  local out, frames = {}, GroundPainter.FRAMES
-  for frame = 0, frames - 1 do
-    for _, cell in ipairs(list) do
+  local out, cells = {}, {}
+  for i, cell in ipairs(list) do cells[i] = seaCell(cell, painter) end
+  for frame = 0, GroundPainter.FRAMES - 1 do
+    for i, cell in ipairs(list) do
       out[#out + 1] = self:block(cell.x, cell.y, function(x, y)
-        if cell.open then return Picture.color(GroundPainter.sea(x, y, frame, CELL)) end
-        local spot = y * painter.width + x
-        return painter.stood[spot] and painter.under[spot] or Picture.color(painter.ground:pixel(x, y, frame))
+        local rgb, still = cells[i](x, y, frame)
+        return still or Picture.color(rgb)
       end)
     end
   end

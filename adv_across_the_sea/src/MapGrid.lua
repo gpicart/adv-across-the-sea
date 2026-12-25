@@ -1,7 +1,7 @@
 -- A map written with letters, a cell each:
 --
 --   ,  grass            .  a path          s  sand           ~  the sea
---   w  the sea where nobody goes: what is seen past where a map can be left
+--   w  :  the sea and a path where nobody goes: what is seen past the edges
 --   t  trees, four letters a tree          b  a bush         =  a pier
 --   f  g  h  flowers, red, yellow and white
 --
@@ -22,6 +22,7 @@ local KINDS = {
   ["."] = { ground = "path" },
   s = { ground = "sand", behavior = BEACH },
   ["~"] = { ground = "sea", behavior = SEA, coll = SURF, elev = 1 },
+  [":"] = { ground = "path", coll = SOLID },
   w = { ground = "sea", behavior = SEA, coll = SOLID, elev = 1 },
   t = { ground = "grass", coll = SOLID },
   b = { ground = "grass", coll = SOLID },

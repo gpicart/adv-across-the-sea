@@ -69,11 +69,21 @@ function MapPainter:stand(picture, cells, x, y)
   end
 end
 
-function MapPainter:paint()
-  local under, width, ground = self.under, self.width, self.ground
-  for y = 0, self.height - 1 do
-    for x = 0, width - 1 do under[y * width + x] = Picture.color(ground:pixel(x, y, 0)) end
+function MapPainter:paintGround()
+  local under, width = self.under, self.width
+  for at = 0, width * self.height - 1 do under[at] = 0 end
+  for cy = 0, self.grid.height - 1 do
+    for cx = 0, self.grid.width - 1 do
+      local paint = self.ground:cell(cx, cy)
+      for y = cy * CELL, cy * CELL + CELL - 1 do
+        for x = cx * CELL, cx * CELL + CELL - 1 do under[y * width + x] = Picture.color(paint(x, y, 0)) end
+      end
+    end
   end
+end
+
+function MapPainter:paint()
+  self:paintGround()
   for _, thing in ipairs(MapPainter.scenery(self.grid)) do
     self:stand(self.pictures(thing[1]), self.things[thing[1]].cells, thing[2], thing[3])
   end

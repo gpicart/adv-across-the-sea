@@ -1,13 +1,15 @@
 -- Walks all of Johto's maps inside Emerald: each cell lets through what its
--- letter says, the sea moves, and painting a map takes little time.
+-- letter says, the sea moves, painting a map takes little time and
+-- its memory is given back.
 --
 --   EMERALD_ROM=<path> FIRERED_ROM=<path> tools/driver.sh adv_across_the_sea/tests/drivers/johto.lua
 --
--- SHOT_DIR gets a picture of each corner and the middle of every map.
+-- SHOT_DIR gets a picture of each corner, the middle and each building of every map.
 local Kit = dofile(debug.getinfo(1, "S").source:match("^@(.*/)") .. "kit.lua")
 local U, M = Kit.U, Kit.M
 local SOURCES = "mods.adv_across_the_sea.src."
 local SLOWEST = 1.0 -- seconds to paint a map
+local TRIPS, ALLOWED = 5, 1.03 -- the memory of the last trip against the second's
 local STEPS = { { "up", 0, -1 }, { "down", 0, 1 }, { "left", -1, 0 }, { "right", 1, 0 } }
 
 local function sources(name) return require(SOURCES .. name) end
@@ -30,9 +32,10 @@ local function reachable(grid, solids, x, y)
 end
 
 local function firstPath(grid)
+  local solids = grid:solids(sources("MapThings"))
   for y = 1, grid.height - 2 do
     for x = 1, grid.width - 2 do
-      if grid:letter(x, y) == "." then return x, y end
+      if grid:letter(x, y) == "." and not solids[y * grid.width + x] then return x, y end
     end
   end
 end
@@ -80,6 +83,10 @@ end
 local function shots(place, grid, solids)
   local seen = reachable(grid, solids, firstPath(grid))
   local spots = { { 0, 0 }, { 1, 0 }, { 0, 1 }, { 1, 1 }, { 0.5, 0.5 } }
+  for _, thing in ipairs(place.things) do
+    local wide = sources("MapThings")[thing[1]].cells[1]
+    if wide >= 4 then spots[#spots + 1] = { (thing[2] + wide / 2) / grid.width, (thing[3] + 1) / grid.height } end
+  end
   for i, spot in ipairs(spots) do
     local best, x, y = math.huge, 0, 0
     for key in pairs(seen) do
@@ -91,6 +98,21 @@ local function shots(place, grid, solids)
     Kit.shot(place.id .. "-" .. i)
     U.wait(3)
   end
+end
+
+-- Coming and going: what is painted again and again has to be let go.
+local function memory(place, x, y)
+  local before, after
+  for trip = 1, TRIPS do
+    Kit.go("EM_OLDALE_TOWN", 10, 10)
+    Kit.go(place.id, x, y)
+    collectgarbage()
+    collectgarbage()
+    after = collectgarbage("count") / 1024 + love.graphics.getStats().texturememory / 1048576
+    if trip == 2 then before = after end
+  end
+  Kit.check(after <= before * ALLOWED, ("%s: %.0f MB after %d trips, %.0f after 2"):format(place.id, after, TRIPS,
+    before))
 end
 
 local function timePainting(place, region)
@@ -116,6 +138,7 @@ local function visit(place, region)
   cells(Kit.game, place, grid, solids)
   walk(place, grid, solids, x, y)
   sea(place)
+  memory(place, x, y)
   shots(place, grid, solids)
 end
 
