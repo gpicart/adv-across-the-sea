@@ -14,7 +14,8 @@
 --   * where the player wakes up after losing (src/RegionWhiteout.lua);
 --   * a save that opens without this mod too (src/RegionSaves.lua);
 --   * its trainers, wild Pokemon and music (src/RegionTrainers.lua,
---     src/RegionWilds.lua, src/RegionMusic.lua);
+--     src/RegionWilds.lua, src/RegionMusic.lua), and the Pokemon that walks
+--     along its routes (src/RegionRoamers.lua);
 --   * its Safari, its Vs. Seeker, what is hidden on its floors, its League
 --     and its other special places (src/RegionSafari.lua,
 --     src/RegionVsSeeker.lua, src/RegionFinds.lua, src/RegionTower.lua,
@@ -31,7 +32,8 @@
 --   * what other mods ask of each region (src/RegionRows.lua);
 --   * the boat between the regions, and the professor who waits on the other
 --     side (src/Shores.lua, src/Voyage.lua, src/VoyageScenes.lua,
---     src/VoyagePeople.lua, src/Arrival.lua);
+--     src/VoyagePeople.lua, src/Arrival.lua), with trainers and wild Pokemon
+--     that keep up with the player there (src/SecondRegion.lua);
 --   * doors that open, tiles that move and floors that push
 --     (src/RegionDoors.lua, src/RegionTiles.lua, src/RegionFloor.lua);
 --   * the first POKéMON, of any generation (src/Starters.lua,
@@ -61,7 +63,7 @@
 local MODULES = {
   "Regions", "RegionImport", "AsGame", "RegionCache", "RegionNumbers", "RegionMaps", "RegionPeople", "RegionDoors",
   "RegionTiles", "RegionStory", "RegionBundle", "RegionSpecials", "RegionWarps", "RegionTrainers", "RegionWilds",
-  "RegionMusic", "RegionFloor", "RegionWhiteout", "RegionSaves",
+  "RegionMusic", "RegionFloor", "RegionWhiteout", "RegionSaves", "RegionRoamers", "SecondRegion",
   "RegionSafari", "RegionVsSeeker", "RegionFinds", "RegionLeague", "RegionTower", "RegionPlaces",
   "RegionTravel", "RegionMapScreen", "RegionMapNav", "RegionTownMap",
   "RegionBadges", "RegionRows", "RegionItems", "RegionLessons", "RegionDex", "RegionDexArea",
@@ -82,7 +84,7 @@ local ENGINE = {
   Flags = "core.game3.scripting.flags",
   ForcedMovement = "core.game3.forced_movement", HealLocations = "core.game3.heal_locations",
   Birch = "ui.game3.rse.birch_speech", Font = "ui.game3.frlg_font", Chrome = "ui.game3.chrome",
-  RomText = "core.game3.rom_text",
+  RomText = "core.game3.rom_text", Roamer = "core.game3.roamer",
   MapScreen = "ui.game3.rse.region_map", TownMap = "ui.game3.region_map", Player = "core.game3.player",
   NavMap = "ui.game3.rse.pokenav.region_map", NavGfx = "ui.game3.rse.pokenav.gfx",
   MapNatives = "core.game3.scripting.natives_region_map_rse", Items = "core.game3.items_data",
@@ -307,9 +309,16 @@ local function addStarters(scenes, engine, rows)
   scenes:installNames(rows[1].numbers, bundle)
 end
 
+-- A Pokemon that walks from route to route in each region.
+local function installRoamers(m, engine, rows, mod)
+  local roamers = m.RegionRoamers.new(engine, rows, m.Starters.HOST.id, mod.save)
+  roamers:install(mod.id)
+  return roamers
+end
+
 -- The map on the wall, Fly's, the PokeNav's and the TOWN MAP, and the
 -- Pokedex, which has the same pages.
-local function installMaps(m, engine, rows, mod)
+local function installMaps(m, engine, rows, mod, roamers)
   local screen = m.RegionMapScreen.new(engine, m.RegionTravel.new(engine, rows), rows, "HOENN")
   screen:install()
   m.RegionMapNav.new(engine, screen):install()
@@ -321,7 +330,7 @@ local function installMaps(m, engine, rows, mod)
     local wild = mod.find("adv_wild")
     return wild and wild.exports and wild.exports.mapsOf and wild.exports.mapsOf(species) or {}
   end
-  m.RegionDexArea.new(engine, screen, rows, added):install()
+  m.RegionDexArea.new(engine, screen, rows, added, roamers):install()
   return dex
 end
 
@@ -335,8 +344,8 @@ local function installPassport(m, engine, rows, own)
 end
 
 -- The boat between the regions.
-local function installVoyage(m, engine, rows)
-  local voyage = m.Voyage.new(engine, m.Shores, rows)
+local function installVoyage(m, engine, rows, find)
+  local voyage = m.Voyage.new(engine, m.Shores, rows, function() return m.SecondRegion.keepUp(find) end)
   voyage:installSeed(engine.Flags)
   return voyage
 end
@@ -424,8 +433,8 @@ return function(mod)
   end
   local cast = installCharacters(m, engine, regions, mod)
   installNewGame(m, engine, regions, cast)
-  local dex = installMaps(m, engine, regions, mod)
-  local voyage = installVoyage(m, engine, regions)
+  local dex = installMaps(m, engine, regions, mod, installRoamers(m, engine, regions, mod))
+  local voyage = installVoyage(m, engine, regions, mod.find)
   local scenes = installStarters(m, engine, regions, mod)
   installPassport(m, engine, regions, { save = mod.save, voyage = voyage, dex = dex })
   local function regionOf(mapId)

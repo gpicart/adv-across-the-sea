@@ -30,7 +30,12 @@ local engine = {
   Player = {},
   TextIR = { fromAscii = function(text) return text end },
 }
-local voyage = Voyage.new(engine, Shores, { kantoRow })
+local Second, options = Kit.module("SecondRegion"), { levelScaling = "bosses", wildScaling = "off" }
+local scaling = { exports = {
+  option = function(key) return options[key] end, setOption = function(key, value) options[key] = value end,
+} }
+local function find(id) return id == "adv_scaling" and scaling or nil end
+local voyage = Voyage.new(engine, Shores, { kantoRow }, function() return Second.keepUp(find) end)
 
 local function newGame(gender)
   local store = Flags.newStore()
@@ -102,16 +107,29 @@ Scenes.install(engine, voyage, KANTO, maps, function() return "first" end)
 local count = 0
 for key, rows in pairs(bundle.scripts) do
   count = count + 1
-  t.check(rows[#rows].op == "end", key .. " ends")
+  t.check(rows[#rows].op == "end" or rows[#rows].op == "return", key .. " ends")
   for _, row in ipairs(rows) do
     if row.op == "goto_if" or row.op == "call" then
       t.check(bundle.scripts[row.target], key .. " goes to a script: " .. row.target)
     end
     if row.op == "loadword" then t.check(bundle.text[row.value], key .. " says a text: " .. row.value) end
-    if row.op == "special" then t.check(engine.Natives.ALLOW["special:" .. row[1]], key .. " calls what is there") end
+    if row.op == "special" or row.op == "specialvar" then
+      t.check(engine.Natives.ALLOW["special:" .. row[#row]], key .. " calls what is there")
+    end
   end
 end
-t.equal(count, 4 * 3 + 2 + 1, "a captain in four places, two professors and their gift")
+t.equal(count, 4 * 3 + 2 * 3 + 1, "a captain in four places, two professors, their news and their gift")
+
+-- Advance Scaling, for whoever arrives with a team that is far ahead.
+local function keepUp()
+  local _, isNews = engine.Natives.ALLOW["special:" .. bundle.scripts["sea:KANTO:keepUp"][1][2]]()
+  return isNews
+end
+t.equal(keepUp(), 1, "the professor has news")
+t.check(options.levelScaling == "all" and options.wildScaling == "on", "every trainer and wild Pokemon keeps up")
+t.equal(keepUp(), 0, "nothing to say when they already did")
+scaling = nil
+t.equal(keepUp(), 0, "nor without that mod")
 for id, events in pairs(bundle.events) do
   local lands = id == KANTO.landing.map or id == HOENN.landing.map
   t.check(attached[id] and #events.objects == (lands and 3 or 2), "the people of " .. id)

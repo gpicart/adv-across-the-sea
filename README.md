@@ -17,6 +17,8 @@ A save made in Kanto needs the mod. Without it, it opens with you at home in Hoe
 
 With [Advance Pokedex](https://github.com/gpicart/adv-dex/blob/main/adv_pokedex/README.md) 0.2.0 or later, the Pokedex is that one, with a book for each region. Without it, it is Emerald's, with both regions too.
 
+With [Advance Scaling](https://github.com/gpicart/adv-challenge) 0.2.0 or later, arriving in the second region for the first time turns on its LEVEL SCALING and WILD SCALING, because the player's team is far ahead there. Both can be changed in OPTIONS, on the CHALLENGE page.
+
 It does the same as `two_shores` and `kanto_hoenn`: use only one of them.
 
 ## For other mods

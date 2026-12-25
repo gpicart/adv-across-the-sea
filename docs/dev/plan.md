@@ -266,6 +266,17 @@ drivers here, `sea.lua` and `ADV_REGION=kanto` in theirs):
   engine sends them along Hoenn's routes. To be solved in PR 14, with the one
   place it keeps for a roaming Pokemon.
 
+Found while writing the levels and the roaming Pokemon (`roamers.lua` in the
+drivers, and `boat.lua` with adv_scaling installed too):
+
+- Both options are turned on by the professor's scene of the first arrival,
+  whatever they were before; he says so only when something changed.
+- adv_scaling is an optional dependency, like adv_pokedex, until both have a
+  Release: the cartridge has to pin it too.
+- Each region has its own roaming Pokemon (`src/RegionRoamers.lua`). Kanto's
+  follows FireRed's rules, except its bug that loses most of the beast's IVs.
+- With adv_wild, Kanto's three beasts come out one after the other here too.
+
 PRs 1 to 4 go in order. After 4, PRs 5, 6, 7, 9 and 10 can be written at the
 same time; 8 after 7; 11 and 12 after 8 and 9.
 
@@ -296,7 +307,7 @@ adv_moves is still being split; nothing here waits for it until PR 13.
 ## Levels
 
 The second region starts with a team that is far ahead. adv_scaling already
-solves that, so it is a dependency. Its options are off by default: on the
+solves that. Its options are off by default: on the
 first arrival the mod sets LEVEL SCALING to ALL and WILD SCALING to ON, says
 so, and the player can change them in OPTIONS.
 
