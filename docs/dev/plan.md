@@ -164,6 +164,22 @@ NEW GAME to its first badge):
   the arrival asks for his name, if it does.
 - PR 10: Oak shows Red or Leaf, and then Brendan or May walks.
 
+Found while writing PR 10 (`characters.lua` in the drivers plays the four):
+
+- Who the player is goes in the save beside the game's own `gender`, which
+  still decides the texts, the house in Littleroot and the rival there: for
+  Red she is May, for Leaf he is Brendan. Kanto's is always Blue.
+- Emerald has the pictures and the backs of Red and Leaf, from its link
+  battles, so those are used instead of FireRed's.
+- What no game has drawn is painted when it is asked for, with pieces of the
+  player's own imports: Red and Leaf doing tricks on the bicycle, diving and
+  watering; Brendan and May with the Vs. Seeker, for PR 5.
+- Emerald's ending has large drawings of Brendan and May on their bicycles,
+  and nobody has drawn Red or Leaf so: there it shows the one of their gender.
+- PR 7: `exports.character()` says who it is, and `mapIcon` in
+  `src/Regions.lua` where their face for the town map is.
+- A save made before this PR has no choice in it: Brendan or May, as it was.
+
 PRs 1 to 4 go in order. After 4, PRs 5, 6, 7, 9 and 10 can be written at the
 same time; 8 after 7; 11 and 12 after 8 and 9.
 

@@ -10,5 +10,6 @@
 - After losing, the player wakes up where they last rested, in either region, and the Elite Four of both Leagues are fought again from the first.
 - A save made in Kanto opens without the mod too: the player is at home, in Hoenn. With the mod again it goes on in Kanto.
 - NEW GAME asks where the story begins, Kanto or Hoenn, and that region's own opening plays: Professor Oak's speech up to the bedroom in Pallet Town, or Professor Birch's and the truck. FireRed's guide to the buttons is left out.
+- NEW GAME asks who the player is: Red, Leaf, Brendan or May, in either region. They are seen everywhere: walking, running, on both bicycles, on the water and under it, fishing, watering, in battle, on the trainer card, on the map and in the Hall of Fame. The professors no longer ask whether the player is a boy or a girl.
 - Kanto's rival has the name the player gives him, in what people say and in battle. Hoenn's is BRENDAN or MAY, as always.
 - A cartridge, "A Tale Across the Sea", with saves apart from the normal Emerald's.

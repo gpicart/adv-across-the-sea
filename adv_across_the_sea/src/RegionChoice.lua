@@ -14,12 +14,12 @@ local SHADE = 7 / 16 -- what is not chosen, as in the main menu
 local FADE = 16
 
 -- `cards`: { name, professor, picture() } in the order they are shown.
--- `engine`: Kit, Font and PalFade.
-function RegionChoice.new(cards, engine)
+-- `engine`: Kit, Font and PalFade.  `cursor`: the card pointed at.
+function RegionChoice.new(cards, engine, cursor)
   local pal = engine.PalFade.new()
   pal:beginFade(engine.PalFade.ALL, 0, FADE, 0, engine.PalFade.BLACK)
-  return setmetatable({ cards = cards, engine = engine, pal = pal, step = engine.Kit.stepper(), cursor = 1 },
-    RegionChoice)
+  return setmetatable({ cards = cards, engine = engine, pal = pal, step = engine.Kit.stepper(),
+    cursor = cursor or 1 }, RegionChoice)
 end
 
 function RegionChoice:leave(answer)
