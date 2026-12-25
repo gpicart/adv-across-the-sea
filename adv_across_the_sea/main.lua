@@ -11,6 +11,8 @@
 --     their scripts, texts, shops and lists (src/RegionScripts.lua,
 --     src/RegionBundle.lua, src/RegionSpecials.lua, src/RegionWarps.lua);
 --   * its story's flags and variables (src/RegionStory.lua);
+--   * where the player wakes up after losing (src/RegionWhiteout.lua);
+--   * a save that opens without this mod too (src/RegionSaves.lua);
 --   * its trainers, wild Pokemon and music (src/RegionTrainers.lua,
 --     src/RegionWilds.lua, src/RegionMusic.lua);
 --   * doors that open, tiles that move and floors that push
@@ -25,7 +27,7 @@
 local MODULES = {
   "Regions", "RegionImport", "AsGame", "RegionCache", "RegionNumbers", "RegionMaps", "RegionPeople", "RegionDoors",
   "RegionTiles", "RegionStory", "RegionBundle", "RegionSpecials", "RegionWarps", "RegionTrainers", "RegionWilds",
-  "RegionMusic", "RegionFloor",
+  "RegionMusic", "RegionFloor", "RegionWhiteout", "RegionSaves",
 }
 
 -- The engine's modules the steps below use, by the name they are given.
@@ -40,6 +42,7 @@ local ENGINE = {
   Interactions = "core.game3.scripting.interaction_scripts", Map = "core.game3.map", Marts = "core.game3.marts",
   Multichoice = "core.game3.scripting.multichoice", Natives = "core.game3.scripting.natives",
   Objects = "core.game3.objects", Opcodes = "core.game3.scripting.opcodes", OwSprites = "core.game3.ow_sprites",
+  SaveData = "core.SaveData",
   Prize = "core.game3.battle.prize", PrizeCorner = "ui.game3.prize_corner", Profile = "core.game3.profile",
   Semantics = "core.game3.field_semantics", Space = "core.game3.scripting.space", Tiles = "core.game3.tileset_native",
   TileAnimation = "core.game3.tileset_anim", Trade = "core.game3.scripting.natives_trade",
@@ -89,7 +92,9 @@ local function installWarps(m, engine, row)
     return m.RegionWarps.read(engine.MapCatalog.mapIdFor)
   end)
   m.RegionWarps.install(row.region, maps, engine.MapCatalog)
-  m.RegionWarps.installHeals(m.RegionWarps.heals(numbers, heals), engine.HealLocations)
+  heals = m.RegionWarps.heals(numbers, heals)
+  m.RegionWarps.installHeals(heals, engine.HealLocations)
+  m.RegionWhiteout.install(row.region, numbers, heals, engine)
   m.RegionWarps.installFly(places, engine.Field)
 end
 
@@ -159,14 +164,16 @@ return function(mod)
     installStory(m, engine, row)
     installWarps(m, engine, row)
   end
+  local function regionOf(mapId)
+    for _, row in ipairs(regions) do
+      if row.owns(mapId) then return row.region.id end
+    end
+  end
+  m.RegionSaves.install(mod.id, engine.SaveData, regionOf, engine.HealLocations)
   mod.events:on("game.ready", function(event)
     for _, row in ipairs(regions) do addRegion(m, engine, row, event.game) end
     useSharedCache(engine)
   end)
   mod.exports = mod.exports or {}
-  mod.exports.regionOf = function(mapId)
-    for _, region in ipairs(m.Regions) do
-      if ownsMap(m, region)(mapId) then return region.id end
-    end
-  end
+  mod.exports.regionOf = regionOf
 end

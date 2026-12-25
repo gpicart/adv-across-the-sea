@@ -35,6 +35,9 @@
 #                    in a LOVE identity of its own.
 #   DRIVER_MODS      only these of this repository's mods, a space list of
 #                    ids (default all of them; "none" for none).
+#   CART             a cartridge, <id>-<version>.g1rcart as tools/release.sh
+#                    writes it: played as the launcher plays it, with saves
+#                    of its own (tests/drivers/cart.lua).
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 DIR="$ROOT/.upstream"
@@ -67,11 +70,15 @@ export SHOT_DIR="${SHOT_DIR:-/tmp/adv-mods-shots}"
 export POKEPORT_SHOT_DIR="$SHOT_DIR"
 export ADV_MODS_ROOT="$ROOT"
 export ADV_DRIVER_VERSION="$VERSION"
+# The same in every restart of one run (run_love below).
+export ADV_DRIVER_RUN="$$"
 mkdir -p "$SHOT_DIR"
 
 installed=()
+CART_FILE=""
 cleanup() {
   for d in "${installed[@]}"; do rm -rf "$DIR/mods/$d"; done
+  if [ -n "$CART_FILE" ]; then rm -f "$CART_FILE"; fi
 }
 trap cleanup EXIT
 install_mod() {
@@ -121,6 +128,14 @@ import_game() {
     echo "error: $ROM_VAR did not import as Pokemon $GAME (wrong ROM or revision?)" >&2; exit 2; }
 }
 for game in "$VERSION" $REGION_GAMES; do import_game "$game"; done
+if [ -n "${CART:-}" ]; then
+  [ -f "$CART" ] || { echo "CART: no such file: $CART" >&2; exit 2; }
+  POKEPORT_CART="$(basename "$CART" .g1rcart)"
+  export POKEPORT_CART="${POKEPORT_CART%%-[0-9]*}"
+  CART_FILE="$SAVE_DIR/carts/$POKEPORT_CART.g1rcart"
+  mkdir -p "$SAVE_DIR/carts"
+  cp "$CART" "$CART_FILE"
+fi
 run_shard() {
   local lane="$SAVE_DIR-$VERSION-$1"
   rm -rf "$lane"

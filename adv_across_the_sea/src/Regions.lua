@@ -18,6 +18,9 @@
 --   sharedFlags, sharedVars
 --               what there is one of in the whole adventure: these are
 --               Emerald's own
+--   league      what its game forgets when the player loses, so that its
+--               Elite Four are fought again from the first
+--               (pokefirered/data/scripts/hall_of_fame.inc:24)
 --   files       read from its import when Emerald has none by that name
 --   hostSpecials
 --               what a script calls that Emerald must do its own way
@@ -52,6 +55,14 @@ return {
       "FLAG_SYS_POKEMON_GET", "FLAG_SYS_POKEDEX_GET", "FLAG_SYS_B_DASH", "FLAG_SYS_NATIONAL_DEX",
     },
     sharedVars = { "VAR_NATIONAL_DEX" },
+    league = {
+      flags = {
+        "FLAG_DEFEATED_LORELEI", "FLAG_DEFEATED_BRUNO", "FLAG_DEFEATED_AGATHA", "FLAG_DEFEATED_LANCE",
+        "FLAG_DEFEATED_CHAMP",
+      },
+      trainers = { 438, 439, 440, 739, 740, 741 },
+      var = "VAR_MAP_SCENE_POKEMON_LEAGUE",
+    },
     files = { "trainer_tower", "seagallop/", "museum/", "fame_checker/", "field_effects/" },
     hostSpecials = { "EnableNationalPokedex", "IsNationalPokedexEnabled", "SetUnlockedPokedexFlags" },
     bareSpecials = { "EnterHallOfFame", "DoDeoxysTriangleInteraction", "SetDeoxysTrianglePalette" },

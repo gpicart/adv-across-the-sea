@@ -5,7 +5,7 @@ boat to the other region, and finish both Leagues with one team, one bag and
 one trainer card. Johto comes later as one big update, the same way. Written
 from scratch: no code from Two Shores or Hoennto.
 
-Status: approved by gpicart on 2026-12-25. PRs 1 and 2 are in; what they left
+Status: approved by gpicart on 2026-12-25. PRs 1 to 3 are in; what they left
 for the others is below the list.
 
 | Name | Where |
@@ -87,7 +87,9 @@ and Android. Memory was about 75 MB higher after visiting seven maps.
   landing, professor, trio), so Johto is a new row and its own maps.
 - Every number from another game is moved in one place (flags, variables,
   trainers, maps, scripts), so two regions can never write over each other.
-- A save made with the mod does not open without it; the game says why.
+- A save made in Kanto, opened without the mod, leaves the player at home in
+  Hoenn; with the mod again it goes on where it was. Emerald alone has no such
+  map and would stay on a black screen.
 - FR/LG block evolutions past #151 before the National Dex; here they are
   always allowed.
 
@@ -142,6 +144,17 @@ to differ are in `KNOWN` of `tools/events_compare.py`):
 - Link rooms stay closed, as the engine closes them for any mod like this.
 - Not in any PR: talking to every trainer again after winning, and the story
   walked from start to end by a person.
+
+Found while writing PR 3 (`saves.lua`, `without.lua`, `cart.lua` and
+`memory.lua` in the drivers):
+
+- Whoever rested in Kanto wakes up as in FireRed, in front of the nurse or of
+  Mom, who talks. The money lost is counted as Emerald does, in both regions.
+- PR 8: until the player rests in the new region, losing there takes them
+  back to the other one. The arrival has to set the first place to rest.
+- Memory: about 25 MB over Emerald alone at the start of a game; going round
+  105 maps of both regions, it stops growing after the first lap.
+- The cartridge has no picture on its label yet.
 
 PRs 1 to 4 go in order. After 4, PRs 5, 6, 7, 9 and 10 can be written at the
 same time; 8 after 7; 11 and 12 after 8 and 9.

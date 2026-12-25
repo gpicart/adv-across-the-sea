@@ -17,7 +17,8 @@ A Tale Across the Sea is developed here: every change is a pull request to `main
 ## Layout
 
 - `adv_across_the_sea/`: the mod (`manifest.json`, `main.lua`, `src/`, `tests/`). Its tests are `adv_across_the_sea/tests/*_test.lua`; they run on LuaJIT from the repository's root, with gen1recomp's modules taken from `.upstream/`.
-- `tools/`: the engine pin (`upstream.sh`), the game driver (`driver.sh`), the Release's zip (`release.sh`), the public and identity checks. `upstream.sh` is shared as it is with gpicart/adv-day and the other Advance mods: a change to one goes to all.
+- `tools/`: the engine pin (`upstream.sh`), the game driver (`driver.sh`), the Release's zip and cartridge (`release.sh`), the public and identity checks. `upstream.sh` is shared as it is with gpicart/adv-day and the other Advance mods: a change to one goes to all.
+- `carts/`: the cartridge ([carts/README.md](carts/README.md)).
 - `docs/dev/`: plans, how to release ([releasing.md](docs/dev/releasing.md)), the mod index entry.
 
 ## Before a pull request
@@ -35,9 +36,11 @@ A driver plays the real game headless with the mod installed. It needs the playe
     export EMERALD_ROM=<path> FIRERED_ROM=<path>
     tools/driver.sh adv_across_the_sea/tests/drivers/walk.lua   # doors, water, edges, both regions
     tools/driver.sh adv_across_the_sea/tests/drivers/story.lua  # talking, trainers, floors, music in Kanto
+    tools/driver.sh adv_across_the_sea/tests/drivers/saves.lua  # save, close, continue, lose, both regions
+    tools/driver.sh adv_across_the_sea/tests/drivers/memory.lua # memory over a long run
     tools/maps.sh                                               # every map of Kanto against FireRed
     tools/events.sh                                             # every event of Kanto against FireRed (7 min; LATE=1 after the League)
 
-With LeafGreen: `REGION_GAMES=leafgreen LEAFGREEN_ROM=<path>` for the first two, `GAME=leafgreen` for the others.
+With LeafGreen: `REGION_GAMES=leafgreen LEAFGREEN_ROM=<path>` for the first four, `GAME=leafgreen` for the others. `without.lua` (a save opened without the mod) and `cart.lua` (the cartridge) say at their top how to run them.
 
 Each game is imported once into the LOVE identity `adv-mods-drivers` and reused after that. LOVE 11.5, xvfb and, for `maps.sh`, Python's Pillow are needed (`apt-get install love luajit xvfb python3-pil`). What they write are pictures and data of the games: never commit it.
