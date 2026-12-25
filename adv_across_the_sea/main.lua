@@ -92,7 +92,7 @@ local ENGINE = {
   FieldEffects = "core.game3.field_effects_rse", Contest = "core.game3.rse.contest_util",
   CableCar = "ui.game3.rse.cable_car", StarterChoose = "ui.game3.rse.starter_choose",
   PicCoords = "core.game3.battle.pic_coords",
-  Fade = "ui.game3.fade", Stack = "ui.game3.stack", Party = "core.game3.party", Pokemon = "core.game3.pokemon",
+  Fade = "ui.game3.fade", Stack = "ui.game3.stack", Party = "core.game3.party",
   PalFade = "core.game3.pal_fade", Kit = "ui.game3.rse.scene_kit", Runtime = "core.game3.runtime",
   Prize = "core.game3.battle.prize", PrizeCorner = "ui.game3.prize_corner", Profile = "core.game3.profile",
   Seagallop = "ui.game3.seagallop", Warp = "core.game3.warp",
@@ -368,6 +368,21 @@ local function useSharedCache(engine)
   engine.OwSprites.install(cache)
 end
 
+-- What other mods can ask.
+local function addExports(mod, regionOf, dex, characters, starters)
+  mod.exports = mod.exports or {}
+  mod.exports.regionOf = regionOf
+  function mod.exports.pokedexBooks(all) return dex:exported(all) end
+  function mod.exports.character()
+    local character = characters:current()
+    return character and character.id
+  end
+  function mod.exports.trio(regionId)
+    local trio = starters:chosen(regionId)
+    return trio and trio.id
+  end
+end
+
 return function(mod)
   local m = loadModules(mod.path:gsub("[/\\]", ".") .. ".src.")
   local engine = loadEngine()
@@ -405,15 +420,5 @@ return function(mod)
     addVoyage(m, engine, voyage, scenes, event.game.data.maps)
     useSharedCache(engine)
   end)
-  mod.exports = mod.exports or {}
-  mod.exports.regionOf = regionOf
-  function mod.exports.pokedexBooks(all) return dex:exported(all) end
-  function mod.exports.character()
-    local character = cast.characters:current()
-    return character and character.id
-  end
-  function mod.exports.trio(regionId)
-    local trio = scenes.starters:chosen(regionId)
-    return trio and trio.id
-  end
+  addExports(mod, regionOf, dex, cast.characters, scenes.starters)
 end
