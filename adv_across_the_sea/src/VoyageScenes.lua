@@ -59,7 +59,7 @@ function VoyageScenes:addWelcome(shore, key)
   local texts, welcome = {}, shore.own.welcome
   for name, text in pairs(shore.welcome) do texts[key .. name] = text end
   local asks = shore.welcome.ask and self.special(askRival(self.engine, self.voyage:rowOf(shore)))
-  self:add({ [key .. "welcome"] = VoyagePeople.welcomeScript(key, welcome, asks) }, texts)
+  self:add({ [key .. "welcome"] = VoyagePeople.welcomeScript(key, welcome, self.gift(shore), asks) }, texts)
   local scripts = self.bundle.events[shore.landing.map].mapScripts
   scripts.onFrame = scripts.onFrame or {}
   table.insert(scripts.onFrame, 1, { var = welcome, value = 1, script = key .. "welcome" })
@@ -74,12 +74,13 @@ function VoyageScenes:addPeople(shore, place, key)
   for _, person in ipairs(VoyagePeople.people(shore, place, pictures, key)) do objects[#objects + 1] = person end
 end
 
--- `maps`: the game's; `captainOf` is the region whose game has a captain.
-function VoyageScenes.install(engine, voyage, captainOf, maps)
+-- `maps`: the game's; `captainOf` is the region whose game has a captain;
+-- `gift(shore)` names the script that gives the first POKéMON there.
+function VoyageScenes.install(engine, voyage, captainOf, maps, gift)
   local self = setmetatable({
     engine = engine, voyage = voyage, bundle = engine.Space.ensureBundle(nil), special = newSpecials(engine.Natives),
     captain = { id = voyage.ids[captainOf].sprite(CAPTAIN), region = captainOf.region },
-    boat = { id = voyage.host.sprite(BOAT) },
+    boat = { id = voyage.host.sprite(BOAT) }, gift = gift,
   }, VoyageScenes)
   local touched = {}
   for _, shore in ipairs(voyage.shores) do

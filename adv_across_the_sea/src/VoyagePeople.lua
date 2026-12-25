@@ -53,10 +53,13 @@ function VoyagePeople.captainScripts(key, ask, sail)
   return out
 end
 
--- `asks`: the special that asks for the rival's name, where there is one.
-function VoyagePeople.welcomeScript(key, welcomeVar, asks)
+-- `first`: the script that gives the first POKéMON; `asks`: the special that
+-- asks for the rival's name, where there is one.
+function VoyagePeople.welcomeScript(key, welcomeVar, first, asks)
   local rows = script({ op = "lockall" })
   append(rows, say(key .. "hello", MESSAGE))
+  append(rows, say(key .. "first", MESSAGE))
+  append(rows, { op = "call", target = first, [1] = first })
   if asks then
     append(rows, say(key .. "ask", MESSAGE))
     append(rows, { op = "closemessage" }, { op = "fadescreen", [1] = TO_BLACK }, { op = "special", [1] = asks },

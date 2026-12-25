@@ -23,6 +23,7 @@ It does the same as `two_shores` and `kanto_hoenn`: use only one of them.
     if sea then
       sea.exports.regionOf(mapId)   -- "kanto"; nil on Emerald's own maps
       sea.exports.character()       -- "red", "leaf", "brendan" or "may"; nil in a save from before the choice
+      sea.exports.trio("kanto")     -- the first POKéMON's generation there, or in "hoenn": "kanto", "johto" or "hoenn"; nil until it is chosen
     end
 
 ## What the license does not cover

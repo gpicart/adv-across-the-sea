@@ -21,12 +21,10 @@ local function each(after, isGirl, list, work)
 end
 
 -- `ids`: the region's flags and variables by name, where Emerald keeps them.
--- `starter`: the number of the first Pokemon in the region left behind.
-function Arrival.apply(after, ids, store, isGirl, starter)
+function Arrival.apply(after, ids, store, isGirl)
   each(after, isGirl, after.set, function(name) store.flags[ids.flag(name)] = true end)
   each(after, isGirl, after.clear, function(name) store.flags[ids.flag(name)] = false end)
   each(after, isGirl, after.vars, function(name, value) store.vars[ids.var(name)] = value end)
-  store.vars[ids.var("VAR_STARTER_MON")] = after.starter[starter] or 0
 end
 
 return Arrival

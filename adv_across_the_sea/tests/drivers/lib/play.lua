@@ -32,7 +32,7 @@ function Play.load()
     Bridge = "core.game3.battle_bridge", Message = "ui.game3.message", Naming = "ui.game3.naming",
     Player = "core.game3.player", SaveData = "core.SaveData", Space = "core.game3.scripting.space",
     Starter = "ui.game3.rse.starter_choose", TextIR = "core.game3.scripting.text_ir",
-    Truck = "core.game3.truck_sequence", Clock = "ui.game3.rse.wall_clock",
+    Stack = "ui.game3.stack", Truck = "core.game3.truck_sequence", Clock = "ui.game3.rse.wall_clock",
   }) do M[name] = require("src." .. path) end
 end
 
@@ -82,6 +82,21 @@ function Play.writeName(game, right, letters)
   U.wait(20)
   U.tap(game, "a")
   Play.waitFor(function() return not M.Naming.isOpen() end)
+end
+
+-- Waits for the screen of the three regions and goes `trio` steps to the right
+-- on it; with `slot`, as many to one of the three.
+function Play.chooseTrio(game, trio, slot, shot)
+  local function asking() return M.Stack.has("across_the_sea_trio") end
+  Play.must(S.settle(game, { limit = 6000, until_ = asking }), "asks for the region of the first POKéMON")
+  U.wait(60)
+  for _, steps in ipairs({ trio, slot }) do
+    for _ = 1, steps do U.tap(game, "right") U.wait(30) end
+    if shot then d.shot(game, shot) end
+    U.tap(game, "a")
+    U.wait(30)
+  end
+  Play.must(Play.waitFor(function() return not asking() end), "and it is chosen")
 end
 
 function Play.continue(game)
