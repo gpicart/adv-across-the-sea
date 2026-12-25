@@ -28,6 +28,7 @@ local MODULES = {
   "Regions", "RegionImport", "AsGame", "RegionCache", "RegionNumbers", "RegionMaps", "RegionPeople", "RegionDoors",
   "RegionTiles", "RegionStory", "RegionBundle", "RegionSpecials", "RegionWarps", "RegionTrainers", "RegionWilds",
   "RegionMusic", "RegionFloor", "RegionWhiteout", "RegionSaves",
+  "RegionRival", "RegionOpening", "RegionChoice", "NewGame",
 }
 
 -- The engine's modules the steps below use, by the name they are given.
@@ -39,13 +40,17 @@ local ENGINE = {
   Doors = "core.game3.doors", Encounters = "core.game3.encounters", Field = "core.game3.field",
   Flags = "core.game3.scripting.flags",
   ForcedMovement = "core.game3.forced_movement", HealLocations = "core.game3.heal_locations",
+  Birch = "ui.game3.rse.birch_speech", Font = "ui.game3.frlg_font",
   Interactions = "core.game3.scripting.interaction_scripts", Map = "core.game3.map", Marts = "core.game3.marts",
   Multichoice = "core.game3.scripting.multichoice", Natives = "core.game3.scripting.natives",
+  NamingChrome = "ui.game3.naming_chrome", Naming = "ui.game3.naming", NewGameScene = "ui.game3.new_game_scene",
   Objects = "core.game3.objects", Opcodes = "core.game3.scripting.opcodes", OwSprites = "core.game3.ow_sprites",
   SaveData = "core.SaveData",
+  PalFade = "core.game3.pal_fade", Kit = "ui.game3.rse.scene_kit", Runtime = "core.game3.runtime",
   Prize = "core.game3.battle.prize", PrizeCorner = "ui.game3.prize_corner", Profile = "core.game3.profile",
   Semantics = "core.game3.field_semantics", Space = "core.game3.scripting.space", Tiles = "core.game3.tileset_native",
   TileAnimation = "core.game3.tileset_anim", Trade = "core.game3.scripting.natives_trade",
+  TextIR = "core.game3.scripting.text_ir",
   Trainers = "core.game3.scripting.trainers", TrainerSight = "core.game3.trainer_sight",
 }
 
@@ -124,6 +129,40 @@ local function addMaps(m, engine, row, game, bundle)
   engine.Space.attachEventsToMaps(maps, bundle)
 end
 
+-- The region's rival, by the name the player gave him.
+local function installRival(m, engine, row)
+  local function nameOf()
+    if row.scene then return row.scene.rivalName end
+    local session = engine.Runtime.getSession()
+    return session and session.rivalName or row.region.rival.name
+  end
+  m.RegionRival.wrapBattles(engine.Trainers, function() return row.rivals end, nameOf)
+  m.RegionRival.wrapTexts(engine.TextIR, function() return row.scene ~= nil or row.here() end, nameOf)
+end
+
+-- NEW GAME: Emerald's own opening, or a region's.
+local function installNewGame(m, engine, rows)
+  local birch = engine.Birch.new
+  local stories = {}
+  for i, row in ipairs(rows) do
+    local opening = row.region.opening
+    stories[i] = {
+      card = { name = row.region.name:upper(), professor = opening.professor,
+        picture = function() return row.import:picture(opening.picture) end },
+      begin = function(state) return m.RegionOpening.new(engine, row, state.textSpeed) end,
+    }
+  end
+  stories[#stories + 1] = {
+    card = { name = "HOENN", professor = "PROF. BIRCH",
+      picture = function() return engine.Kit.image("data/generated/gba/birch/birch.png") end },
+    begin = birch,
+  }
+  function engine.Birch.new(...)
+    return m.NewGame.new(stories, function(cards) return m.RegionChoice.new(cards, engine) end, ...)
+  end
+  m.RegionOpening.wrapNaming(engine.Naming)
+end
+
 -- What is added to the game's data.
 local function addRegion(m, engine, row, game)
   local region, import, numbers = row.region, row.import, row.numbers
@@ -134,8 +173,10 @@ local function addRegion(m, engine, row, game)
   m.RegionMaps.addPrefixes(region, engine.Profile.active().map.prefixes)
   m.RegionBundle.install(region, numbers, import, pack, bundle, engine)
   m.RegionFloor.wrapFurniture(region, engine.Interactions, bundle.scripts, row.here)
-  m.RegionTrainers.install(region, numbers, import:table("trainers.lua"), engine.Trainers.pack().trainers,
+  local trainers = import:table("trainers.lua")
+  m.RegionTrainers.install(region, numbers, trainers, engine.Trainers.pack().trainers,
     engine.Prize.classValue)
+  row.rivals = m.RegionRival.trainers(region, numbers, trainers.trainers)
   m.RegionWilds.install(region, import:table("encounters.lua"), pack.encounterTypes, engine.Encounters, row.owns)
 end
 
@@ -163,7 +204,9 @@ return function(mod)
     installLooks(m, engine, row)
     installStory(m, engine, row)
     installWarps(m, engine, row)
+    installRival(m, engine, row)
   end
+  installNewGame(m, engine, regions)
   local function regionOf(mapId)
     for _, row in ipairs(regions) do
       if row.owns(mapId) then return row.region.id end

@@ -18,6 +18,9 @@
 --   sharedFlags, sharedVars
 --               what there is one of in the whole adventure: these are
 --               Emerald's own
+--   opening     its card in NEW GAME; professor's picture in its import
+--   rival       the kinds of trainer that are its own rival, whom the player
+--               names, and his name until then
 --   league      what its game forgets when the player loses, so that its
 --               Elite Four are fought again from the first
 --               (pokefirered/data/scripts/hall_of_fame.inc:24)
@@ -55,6 +58,11 @@ return {
       "FLAG_SYS_POKEMON_GET", "FLAG_SYS_POKEDEX_GET", "FLAG_SYS_B_DASH", "FLAG_SYS_NATIONAL_DEX",
     },
     sharedVars = { "VAR_NATIONAL_DEX" },
+    opening = { professor = "PROF. OAK", picture = "data/generated/gba/intro/oak.png" },
+    rival = {
+      name = "BLUE",
+      classes = { "TRAINER_CLASS_RIVAL_EARLY", "TRAINER_CLASS_RIVAL_LATE", "TRAINER_CLASS_CHAMPION" },
+    },
     league = {
       flags = {
         "FLAG_DEFEATED_LORELEI", "FLAG_DEFEATED_BRUNO", "FLAG_DEFEATED_AGATHA", "FLAG_DEFEATED_LANCE",

@@ -110,7 +110,7 @@ run_love() {
   while :; do
     rc=0
     (cd "$DIR" && "${xvfb[@]}" love . 2>&1) \
-      | { grep -v -e '^ALSA lib' -e '^Could not open device' || true; } || rc=$?
+      | { grep --line-buffered -v -e '^ALSA lib' -e '^Could not open device' || true; } || rc=$?
     [ "$rc" = 75 ] || return "$rc"
   done
 }
