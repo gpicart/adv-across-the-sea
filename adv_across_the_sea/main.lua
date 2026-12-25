@@ -118,6 +118,7 @@ local ENGINE = {
   Bag = "core.game3.bag", Capabilities = "core.game3.capabilities",
   FameChecker = "core.game3.fame_checker", FameScreen = "ui.game3.fame_checker", TeachyTv = "core.game3.teachy_tv",
   Battle = "core.game3.battle", FieldMoves = "core.game3.field_moves", BattleEngine = "core.game3.battle.engine",
+  BattleState = "core.game3.battle.state", Damage = "core.game3.battle.damage",
   MainMenu = "ui.game3.rse.main_menu_rse", Dex = "core.game3.dex", Pokedex = "ui.game3.rse.pokedex",
   Pokemon = "core.game3.pokemon", TrainerCard = "ui.game3.trainer_card",
   DexGfx = "ui.game3.rse.pokedex_gfx",
@@ -366,10 +367,9 @@ local function installMapmaker(m, engine, voyage, starters, mod)
     local option = other and other.exports and other.exports.option
     return option and option("difficulty")
   end
-  mod.content.ai_classes:register(m.MapmakerWeather.ID,
-    m.MapmakerWeather.layer(engine.Constants.of(engine.GameVersion.get()).moves.byName))
   local team = m.MapmakerTeam.new(engine, m.Mapmaker, starters, starterVars,
     { picture = picture, difficulty = difficulty, layers = { m.MapmakerWeather.ID } })
+  m.MapmakerWeather.new(engine, function(trainer) return team:owns(trainer) end):install(mod)
   -- A person of a region keeps a number that Emerald has not got.
   local scenes = m.MapmakerScenes.new(engine, m.Mapmaker, team, { id = picture, region = m.Shores[1].region })
   scenes:install(voyage)

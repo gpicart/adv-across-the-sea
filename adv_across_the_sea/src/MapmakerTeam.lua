@@ -55,6 +55,11 @@ end
 
 function MapmakerTeam:number(index) return self.story.OWN.trainer + index - 1 end
 
+function MapmakerTeam:owns(number)
+  local index = (tonumber(number) or 0) - self.story.OWN.trainer + 1
+  return self.story.meetings[index] ~= nil
+end
+
 function MapmakerTeam:install()
   local trainers = self.engine.Trainers.pack().trainers
   for i, meeting in ipairs(self.story.meetings) do

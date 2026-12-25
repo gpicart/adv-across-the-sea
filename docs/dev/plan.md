@@ -249,8 +249,9 @@ from both regions, winning and losing):
   "I want him to have a pro team", by the type of the player's first, and with
   POKéMON of JOHTO because he travels: a party for rain, one for sun and one
   for sand (`MapmakerParties.lua`, with the six that PR 12 ends with).
-  `MapmakerWeather.lua` makes him call for it first. PR 12 still has to see
-  whom the AI sends next: the star should not come out too soon.
+  `MapmakerWeather.lua` makes him call for it first and again when it passes,
+  bringing back who can, unless the player's hardest hit would be too much.
+  It knows moves that call, not SAND STREAM: PR 12 adds that for TYRANITAR.
 - PR 13: Advance Difficulty and Advance Scaling do not know him for a boss
   yet, so on HARD he is not trained. His battles are the trainers from 15001,
   of Emerald's class `TRAINER_CLASS_RIVAL`.
