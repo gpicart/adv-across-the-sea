@@ -1,12 +1,15 @@
 -- The first POKéMON of a region whose opening is not played: the player says
 -- which on the screen, gets it, and may give it a name.  It goes to the PC
 -- when the party is full.
+local ScriptRows = require((...):gsub("[^.]+$", "") .. "ScriptRows")
+
 local StarterGift = {}
 
-local MESSAGE, YES_NO = 4, 5 -- Emerald's standard scripts
-local EQUAL, TO_BLACK = 1, 1
+local say, when, join = ScriptRows.say, ScriptRows.when, ScriptRows.join
+local MESSAGE, YES_NO, RESULT = ScriptRows.MESSAGE, ScriptRows.YES_NO, ScriptRows.RESULT
+local TO_BLACK = 1
 local NO, IN_PC, NO_ROOM = 0, 1, 2 -- answers of the question and of givemon
-local RESULT, SLOT = 0x800D, 0x8004
+local SLOT = 0x8004
 local FANFARE = 370 -- MUS_OBTAIN_ITEM
 StarterGift.SPECIES = 0x4001 -- a variable that lasts until the map is left
 StarterGift.LEVEL = 5
@@ -17,23 +20,6 @@ local TEXTS = {
   moved = "Your party is full, so\n{STR_VAR_1} went to the PC.",
   full = "There's no room left for it, not\neven in the PC!",
 }
-
-local function say(key, std)
-  return { op = "loadword", dest = 0, value = key, [1] = 0, [2] = key }, { op = "callstd", std = std, [1] = std }
-end
-
-local function when(value, target)
-  return { op = "compare_var_to_value", var = RESULT, value = value, [1] = RESULT, [2] = value },
-    { op = "goto_if", cond = EQUAL, target = target, [1] = EQUAL, [2] = target }
-end
-
-local function join(...)
-  local out = {}
-  for _, row in ipairs({ ... }) do
-    for _, one in ipairs(row.op and { row } or row) do out[#out + 1] = one end
-  end
-  return out
-end
 
 -- The question about its name, and the screen `special` opens to write it.
 local function naming(key, special)
