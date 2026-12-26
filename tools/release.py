@@ -1,6 +1,8 @@
 """Builds the Release's files for tools/release.sh, from an exported tree.
 
-usage: release.py <tree> <out> <commit time> <write the index listing: 0/1> <engine>
+usage: release.py <tree> <out> <commit time> <write the index listing: 0/1> <engine> [<published zip>]
+
+With a published zip nothing of the mod is built: the cartridges pin that one.
 """
 import hashlib
 import json
@@ -103,12 +105,16 @@ def write_listing(tree, out, mod_id, manifest):
 
 
 def fill_cart(template, manifest, sha256):
-    """The cartridge's cart.json: the template, plus this release's values."""
+    """The cartridge's cart.json: the template, plus this release's values.
+
+    A pin of another repository's mod is complete in the template (tools/pins.py).
+    """
     cart = {"schema": 1, **template, "version": manifest["version"], "engine": manifest["game_version"]}
     for pin in cart["mods"]:
-        if pin["id"] != manifest["id"]:
-            sys.exit(f"error: carts/{cart['id']} pins {pin['id']}, which is not this repository's mod")
-        pin.update(source="github", repo=manifest["github"], version=manifest["version"], sha256=sha256)
+        if pin["id"] == manifest["id"]:
+            pin.update(source="github", repo=manifest["github"], version=manifest["version"], sha256=sha256)
+        elif not {"source", "repo", "version", "sha256"} <= set(pin):
+            sys.exit(f"error: carts/{cart['id']} pins {pin['id']} without its Release: run tools/pins.py")
     cart["load_order"] = [pin["id"] for pin in cart["mods"]]
     return cart
 
@@ -167,15 +173,32 @@ def sha256_of(path):
     return hashlib.sha256(read_bytes(path)).hexdigest()
 
 
+def published_mod(path):
+    """The manifest inside a mod's zip."""
+    mod_id = os.path.basename(path).rsplit("-", 1)[0]
+    with zipfile.ZipFile(path) as z:
+        return json.loads(z.read(f"{mod_id}/manifest.json"))
+
+
+def build_mod(tree, out, when, listing):
+    """The mod's zip and its manifest."""
+    (mod_id, manifest), = find_mods(tree).items()
+    path = os.path.join(out, f"{mod_id}-{manifest['version']}.zip")
+    write_zip(path, zip_entries(tree, mod_id), when)
+    if listing:
+        write_listing(tree, out, mod_id, manifest)
+    return path, manifest
+
+
 def main():
     tree, out, stamp, listing, engine = sys.argv[1], sys.argv[2], int(sys.argv[3]), sys.argv[4] == "1", sys.argv[5]
     when = time.gmtime(max(stamp, 315532800))[:6]  # zip dates start in 1980
-    (mod_id, manifest), = find_mods(tree).items()
-    name = f"{mod_id}-{manifest['version']}.zip"
-    write_zip(os.path.join(out, name), zip_entries(tree, mod_id), when)
-    if listing:
-        write_listing(tree, out, mod_id, manifest)
-    names = [name] + build_carts(tree, out, engine, manifest, sha256_of(os.path.join(out, name)), when, listing)
+    if len(sys.argv) > 6:
+        path = shutil.copy(sys.argv[6], out)
+        manifest = published_mod(path)
+    else:
+        path, manifest = build_mod(tree, out, when, listing)
+    names = [os.path.basename(path)] + build_carts(tree, out, engine, manifest, sha256_of(path), when, listing)
     sums = "".join(f"{sha256_of(os.path.join(out, name))}  {name}\n" for name in names)
     with open(os.path.join(out, "sha256sums.txt"), "w", encoding="utf-8", newline="\n") as fh:
         fh.write(sums)

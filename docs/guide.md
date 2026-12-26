@@ -5,6 +5,7 @@ What to know about saves and other mods. What the adventure is about is in [the 
 ## The two ways to play
 
 - **The cartridge** (`across_the_sea-<version>.g1rcart`) installs the mod and keeps its saves apart from your Emerald's.
+- **The complete cartridge** (`across_the_sea_complete-<version>.g1rcart`) also installs Advance Dex, Advance Challenge, Advance Moves and Advance Day, and has saves of its own too.
 - **The mod alone** (`adv_across_the_sea-<version>.zip`) plays on your Emerald saves.
 
 A save made in Kanto needs the mod. Without it, it opens with you at home in Hoenn: do not save there, turn the mod on again and you are back in Kanto.

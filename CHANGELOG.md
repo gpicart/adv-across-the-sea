@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- A second cartridge, "A Tale Across the Sea Complete", with Advance Dex, Advance Challenge, Advance Moves and Advance Day in it. Its label is the ship at night, and it has saves of its own.
+
 ## 0.9.0-beta (2026-12-26)
 
 The first release, a beta.
