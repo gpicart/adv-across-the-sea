@@ -29,6 +29,7 @@ local RadioFights = require(folder .. "RadioFights")
 local RocketFights = require(folder .. "RocketFights")
 local SeaFights = require(folder .. "SeaFights")
 local SilverFights = require(folder .. "SilverFights")
+local SilverRematches = require(folder .. "SilverRematches")
 
 local JohtoStory = {}
 
@@ -205,6 +206,7 @@ JohtoStory.flags = {
   SILVER_1F_ESCAPE_ROPE = 0x1D6, SILVER_1F_ULTRA_BALL = 0x1D7, SILVER_1F_HIDDEN_DIRE_HIT = 0x1D8,
   SILVER_1F_HIDDEN_BALL = 0x1D9, SILVER_2F_CALCIUM = 0x1DA, SILVER_2F_ULTRA_BALL = 0x1DB, SILVER_2F_PP_UP = 0x1DC,
   SILVER_2F_HIDDEN_POTION = 0x1DD, SILVER_ROOMS_REVIVE = 0x1DE, SILVER_ROOMS_RESTORE = 0x1DF, RED_GONE = 0x1E0,
+  SILVER_OFF_DEN = 0x1E1, SILVER_ANSWERED = 0x1E2, SILVER_OFF_CENTER = 0x1E3, -- src/SilverWeek.lua
 }
 JohtoStory.start = { "SILVER_OFF_ROAD", "FRIEND_OUTSIDE", "GUIDE_OUTSIDE", "ROAD_BUSY", "OFFICER_GONE",
   "EARL_OUTSIDE", "AIDE_AWAY", "KURT_IN_WELL", "SLOWPOKE_AWAY", "SILVER_OFF_AZALEA",
@@ -219,7 +221,7 @@ JohtoStory.start = { "SILVER_OFF_ROAD", "FRIEND_OUTSIDE", "GUIDE_OUTSIDE", "ROAD
   "SILVER_OFF_VICTORY_ROAD", "LEAGUE_GUARD_ASIDE_OFF", "OAK_OFF_LEAGUE", "MARY_OFF_LEAGUE",
   "WILL_WAITS", "KOGA_WAITS", "BRUNO_WAITS", "KAREN_WAITS", "LANCE_WAITS", "LUGIA_OFF_ISLANDS",
   "EUSINE_OFF_TIN", "TIN_WISE_OFF", "HO_OH_OFF_ROOF", "RUINS_VISITORS_OFF",
-  "SILVER_GUARD_ASIDE_OFF" }
+  "SILVER_GUARD_ASIDE_OFF", "SILVER_OFF_DEN", "SILVER_OFF_CENTER" }
 
 JohtoStory.vars = {
   -- 0 never met, 1 asked for help, 2 a POKéMON was chosen, 3 MR. POKéMON gave
@@ -271,6 +273,8 @@ JohtoStory.vars = {
   RADIO = 0x82,
   KURT_JOB = 0x8C, KURT_DAY = 0x8D, -- what he is making, and since when (src/KurtsWork.lua)
   TRAIN = 0x8E, -- 1 the player is on it (src/TrainStation.lua)
+  SILVER_DAY = 0x8F, -- the last one he was fought on at INDIGO PLATEAU
+  SILVER_WAITS = 0x90, -- 1 he is there, for a battle (src/SilverWeek.lua)
   HAIRCUT_1 = 0x83, HAIRCUT_2 = 0x84, -- the day of the last one of each brother
   -- The day each fruit tree was last picked.
   TREE_ROUTE_29 = 0x40, TREE_ROUTE_30 = 0x41, TREE_MR_POKEMON = 0x42, TREE_ROUTE_31 = 0x43, TREE_VIOLET = 0x44,
@@ -720,7 +724,7 @@ JohtoStory.fights = {
 }
 
 for _, list in ipairs({ SeaFights, RocketFights, RadioFights, DragonFights, HillFights, LeagueRoadFights,
-  LeagueFights, RuinFights, MortarFights, SilverFights }) do
+  LeagueFights, RuinFights, MortarFights, SilverFights, SilverRematches }) do
   for _, fight in ipairs(list) do JohtoStory.fights[#JohtoStory.fights + 1] = fight end
 end
 

@@ -1,9 +1,10 @@
 -- Johto's days, for TODAY (src/TodayBook.lua): the BUG-CATCHING CONTEST, the
 -- brothers and sisters who wait on one day of the week, the salon under
--- Goldenrod City and the fruit trees.
+-- Goldenrod City, Silver and the fruit trees.
 local folder = (...):gsub("[^.]+$", "")
 local BugContest = require(folder .. "BugContest")
 local OwnCalendar = require(folder .. "OwnCalendar")
+local SilverWeek = require(folder .. "SilverWeek")
 
 local TodayJohto = {}
 
@@ -50,6 +51,19 @@ local function presentEvent(row, seen, given)
     state = function() return { status = row.where } end }
 end
 
+-- Silver, once he said where he would be (src/SilverWeek.lua).
+local function silverEvent(silver, isSet)
+  local days = {}
+  for day in pairs(SilverWeek.DAYS) do days[day] = true end
+  return { region = "johto", name = "SILVER", icon = "medal", days = days,
+    hint = "MON and WED at INDIGO PLATEAU, for a battle.",
+    known = function() return isSet("SILVER_ANSWERED") end,
+    state = function()
+      if silver:where() ~= SilverWeek.LEAGUE then return { status = "In the DEN" } end
+      return silver:hasFought() and { status = "Done", done = true } or { status = "PLATEAU" }
+    end }
+end
+
 local function treesEvent(trees, ripe)
   local function known()
     for _, tree in ipairs(trees) do
@@ -77,7 +91,8 @@ local function haircutsEvent(haircuts, seen)
     end }
 end
 
--- `own`: contest (src/BugContest.lua) and haircuts (src/Haircuts.lua);
+-- `own`: contest (src/BugContest.lua), haircuts (src/Haircuts.lua) and silver
+-- (src/SilverWeek.lua);
 -- `places`: src/TodayPlaces.lua's; `now()`: the time, as os.time gives it.
 function TodayJohto.addTo(book, engine, region, own, places, now)
   local flags, store = engine.Flags, engine.Space
@@ -91,6 +106,7 @@ function TodayJohto.addTo(book, engine, region, own, places, now)
   for _, row in ipairs(TodayJohto.WEEK) do
     book:add(presentEvent(row, places:watch(row.map), function() return isSet(row.flag) end))
   end
+  book:add(silverEvent(own.silver, isSet))
   local trees = TodayJohto.trees(region.places)
   for _, tree in ipairs(trees) do tree.seen = places:watch(tree.map) end
   book:add(haircutsEvent(own.haircuts, places:watch("JO_GOLDENROD_UNDERGROUND")))

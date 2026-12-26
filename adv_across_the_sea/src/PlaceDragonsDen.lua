@@ -3,6 +3,7 @@
 -- Its door looks south, and only over a whirlpool does one get there.
 local folder = (...):gsub("[^.]+$", "")
 local DragonStory = require(folder .. "DragonStory")
+local SilverWeek = require(folder .. "SilverWeek")
 local whirlpool = require(folder .. "Whirlpool")
 local CAVE, LAKE, SHRINE = "JO_DRAGONS_DEN_1F", "JO_DRAGONS_DEN_B1F", "JO_DRAGON_SHRINE"
 
@@ -119,6 +120,7 @@ return {
     people = {
       ball(35, 16, "ball1", "DEN_FANG", "ITEM_DRAGON_FANG"),
       { "clair", 14, 30, "right", hidden = "CLAIR_OFF_DEN" },
+      { "silver", 20, 23, "right", hidden = "SILVER_OFF_DEN", talk = SilverWeek.IN_THE_DEN },
       trainer("OBJ_EVENT_GFX_COOLTRAINER_M", "darin", 20, 8, "up", 4,
         "The shrine is the home of the MASTER\nof our clan. You can't just go in!"),
       trainer("OBJ_EVENT_GFX_COOLTRAINER_F", "cara", 8, 8, "down", 3,
@@ -138,6 +140,7 @@ return {
       { 31, 28, "ITEM_MAX_ELIXIR", hidden = "DEN_HIDDEN_ELIXIR" },
     },
     signs = { { 18, 24, "THE SHRINE OF THE DRAGON\nFor the dragons that lived here once" } },
+    arrives = SilverWeek.DEN_ARRIVES,
     scenes = { { var = "DRAGONS", is = 2, steps = DragonStory.SORRY } },
   },
   {
