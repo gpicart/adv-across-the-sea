@@ -74,6 +74,7 @@ A driver plays the real game headless with the mod installed. It needs the playe
     tools/driver.sh adv_across_the_sea/tests/drivers/dex.lua    # Emerald's Pokedex with both regions
     tools/driver.sh adv_across_the_sea/tests/drivers/advdex.lua ../adv-dex/adv_pokedex # Advance Pokedex with both
     tools/driver.sh adv_across_the_sea/tests/drivers/johto.lua  # Johto's maps: every cell and every door
+    tools/driver.sh adv_across_the_sea/tests/drivers/signs.lua  # the sign with the name of each place of Johto
     tools/driver.sh adv_across_the_sea/tests/drivers/newbark.lua # New Bark Town's story, up to the first battle with Silver
     tools/driver.sh adv_across_the_sea/tests/drivers/regions.lua # what other mods ask of each region
     tools/driver.sh adv_across_the_sea/tests/drivers/memory.lua # memory over a long run
