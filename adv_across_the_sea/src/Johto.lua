@@ -80,7 +80,8 @@ return {
     "Route43",
     "LakeOfRage", "RocketHideout", "RadioTower", "GoldenrodUnderground", "Route44", "IcePath", "Blackthorn",
     "BlackthornInsides", "BlackthornGym", "DragonsDen",
-    "Route45", "Route46", "DarkCave"),
+    "Route45", "Route46", "DarkCave",
+    "Route27", "Route26", "TohjoFalls", "LeagueRoad"),
   story = require(folder .. "JohtoStory"),
   wilds = require(folder .. "JohtoWilds"),
   drawn = {

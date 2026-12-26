@@ -1,0 +1,90 @@
+-- The insides of Routes 27 and 26: three houses, and the gate of the LEAGUE.
+local INSIDE = 8
+
+local function home(id, town, at, things, people, signs)
+  return { id = id, mapType = INSIDE, song = "MUS_RG_FUCHSIA", things = things, people = people, signs = signs,
+    room = { walls = "home", width = 10, height = 8 }, doors = { { 4, 7, "down", to = town, at = at } } }
+end
+
+local SANDSTORM = {
+  { "ifSet", "SANDSTORM_GIVEN", yes = {
+    { "say", "It's SANDSTORM. The sand stings friend\nand foe, so think before you use it.\\pGood luck!" },
+  }, no = {
+    { "say", "Where are you going with your POKéMON?\nTo the LEAGUE?\\p"
+      .. "And do they trust you enough for that?\nLet me look at the first one…" },
+    { "ifFond", 150, yes = {
+      { "say", "Oh! It trusts you with its eyes\nclosed!\\p"
+        .. "It does my heart good to meet such a\nTRAINER. Take this for the road." },
+      { "item", "ITEM_TM37" },
+      { "set", "SANDSTORM_GIVEN" },
+    }, no = {
+      { "say", "It doesn't know you well yet, and up\nthere that could cost you.\\p"
+        .. "Walk with it a while, and come back." },
+    } },
+  } },
+}
+
+local WEEK = {
+  { "ask", "There's a letter on the table.\nRead it?", yes = {
+    { "say", "Dear brothers and sisters:\\pBe good to TRAINERS. If one speaks to\nyou, give them something useful!\\p"
+      .. "With love, MONICA" },
+    { "ask", "There's a list, too. Read on?", yes = {
+      { "say", "Monday: MONICA, ROUTE 40\nTuesday: TUSCANY, ROUTE 29\\p"
+        .. "Wednesday: WESLEY, LAKE OF RAGE\nThursday: ARTHUR, ROUTE 36\\p"
+        .. "Friday: FRIEDA, ROUTE 32\nSaturday: SANTOS, BLACKTHORN CITY\\p"
+        .. "Sunday: SUNNY, ROUTE 37" },
+    } },
+  } },
+}
+
+local BADGES = { "ZEPHYR_BADGE", "HIVE_BADGE", "PLAIN_BADGE", "FOG_BADGE", "STORM_BADGE", "MINERAL_BADGE",
+  "GLACIER_BADGE", "RISING_BADGE" }
+
+-- `yes` for who has the eight.
+local function ifBadges(yes, no)
+  for i = #BADGES, 1, -1 do yes = { { "ifSet", BADGES[i], yes = yes, no = no } } end
+  return yes
+end
+
+return {
+  home("JO_ROUTE_27_HOUSE", "JO_ROUTE_27", 1, {
+    { "bookcase", 0, 0 }, { "window", 3, 0 }, { "cupboard", 6, 0 }, { "plant", 9, 6 },
+    { "woodenTable", 1, 4 }, { "mat", 3, 7 },
+  }, {
+    { "OBJ_EVENT_GFX_OLD_WOMAN", 6, 4, "down", name = "granny", talk = SANDSTORM },
+  }, { { 0, 1, "A shelf of books about friendship." }, { 1, 1, "A shelf of books about friendship." } }),
+  home("JO_ROUTE_26_HEAL_HOUSE", "JO_ROUTE_26", 2, {
+    { "bookcase", 0, 0 }, { "window", 3, 0 }, { "television", 6, 0 }, { "drawers", 9, 0 },
+    { "greenTable", 1, 3 }, { "plant", 0, 6 }, { "mat", 3, 7 },
+  }, {
+    { "OBJ_EVENT_GFX_WOMAN_2", 7, 4, "down", name = "host", talk = {
+      { "say", "Your POKéMON look a bit tired. Let\nthem rest here for a while." },
+      { "rest" },
+      { "say", "There, good as new! Up you go!" },
+    } },
+  }, { { 0, 1, "Books about POKéMON, read many times." }, { 1, 1, "Books about POKéMON, read many times." } }),
+  home("JO_ROUTE_26_WEEK_HOUSE", "JO_ROUTE_26", 3, {
+    { "bookcase", 0, 0 }, { "bookcase", 2, 0 }, { "window", 5, 0 }, { "drawers", 9, 0 },
+    { "woodenTable", 3, 3 }, { "plant", 9, 6 }, { "mat", 3, 7 },
+  }, {}, { { 4, 4, WEEK }, { 5, 4, WEEK } }),
+  {
+    id = "JO_LEAGUE_GATE",
+    mapType = INSIDE,
+    like = "FR_ROUTE_22_NORTH_ENTRANCE",
+    doors = { { 7, 10, "down", to = "JO_ROUTE_26", at = 1 } },
+    people = {
+      { "OBJ_EVENT_GFX_POLICEMAN", 7, 2, "down", name = "guard", talk = ifBadges({
+        { "say", "Eight BADGES of JOHTO! You've earned\nthe right to go up to the LEAGUE.\\p"
+          .. "But stones fell in VICTORY ROAD, and\nnobody gets through for now.\\pTrain well until it opens!" },
+      }, { { "say", "Only TRAINERS with the eight BADGES of\nJOHTO go on from here." } }) },
+      { "OBJ_EVENT_GFX_POLICEMAN", 1, 5, "right", name = "west", talk = {
+        { "say", "That way there's only a mountain, and\nit's dangerous. The way is closed." },
+      } },
+      { "OBJ_EVENT_GFX_POLICEMAN", 13, 5, "left", name = "east", talk = {
+        { "say", "That way are VIRIDIAN CITY and the\nrest of KANTO. The way is closed." },
+      } },
+    },
+    signs = {},
+    scenes = {},
+  },
+}
