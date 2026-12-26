@@ -1,5 +1,5 @@
 -- What the passport says, page by page: on the front the player and the
--- sixteen badges, on the back the two Leagues, what was lived, the team and a
+-- badges of two or three regions, on the back their Leagues, what was lived, the team and a
 -- postcard.  What it says is Passport.lua's `facts`.
 local folder = (...):gsub("[^.]+$", "")
 local PassPainter = require(folder .. "PassPainter")
@@ -26,7 +26,14 @@ local LOOKS = {
     "58b858" } },
   hoenn = { ink = color("187858"), badges = { "d89058", "e08858", "f8d038", "f06838", "b8b8c8", "78c8f0", "e080c8",
     "5888e8" } },
+  johto = { ink = color("a06808") }, -- its badges are in colour (src/JohtoBadges.lua)
 }
+-- Where each region goes on the page of the badges, and the stamps on that of
+-- the journey, by how many regions there are.
+local THREE = 3
+local ROOM = { [2] = { every = 71 }, [THREE] = { every = 47, badge = 18, line = 21 } }
+local STAMPS = { [2] = { x = 37, y = 51, every = 52, radius = 22.5 },
+  [THREE] = { x = 30, y = 45, every = 33, radius = 16.5 } }
 local STAR = { "...y...", "...y...", "yyyyyyy", ".yyyyy.", "..yyy..", ".yy.yy.", ".y...y." }
 
 local TINT = [[vec4 effect(vec4 color, Image image, vec2 at, vec2 screen) {
@@ -41,7 +48,7 @@ local FLAT = [[vec4 effect(vec4 color, Image image, vec2 at, vec2 screen) {
 }]]
 
 -- The desk, the cover and the paper of both pages.
-local function paintBook(more)
+local function paintBook(more, regions)
   local painter = PassPainter.new()
   painter:rect("486878", 0, 0, 240, 160)
   for y = 0, 159, 8 do
@@ -60,17 +67,19 @@ local function paintBook(more)
   for _, line in ipairs({ { "e0d0a8", 116, 3 }, { "c8b890", 119, 1 }, { "a89870", 120, 1 }, { "e0d0a8", 121, 2 } }) do
     painter:rect(line[1], line[2], 8, line[3], 142)
   end
-  more(painter)
+  more(painter, regions)
   return painter:image()
 end
 
-local function paintFront(painter)
+local function paintFront(painter, regions)
   painter:rect("a83028", 14, 24, 98, 1)
   painter:box("182848", PHOTO.x, PHOTO.y, PHOTO.width, PHOTO.height)
   painter:rect("a8d8e8", PHOTO.x + 2, PHOTO.y + 2, PHOTO.width - 4, PHOTO.height - 4)
   painter:rect("d0ecf0", PHOTO.x + 2, PHOTO.y + 2, PHOTO.width - 4, 20)
   painter:rect("e8dcc0", 8, 134, 108, 16)
-  painter:rect("c8b890", 126, 79, 102, 1)
+  for index = 1, regions - 1 do
+    painter:rect("c8b890", 126, (regions == THREE and 8 or 9) + index * ROOM[regions].every - 1, 102, 1)
+  end
 end
 
 local function paintBack(painter)
@@ -80,9 +89,10 @@ local function paintBack(painter)
   painter:rect("ffffff", 126, 94, PassPostcard.WIDTH + 2, PassPostcard.HEIGHT + 3)
 end
 
--- `engine`: Font and Pokemon.
-function PassPages.new(engine)
-  return setmetatable({ engine = engine, books = { front = paintBook(paintFront), back = paintBook(paintBack) },
+-- `engine`: Font and Pokemon; `regions`: how many there are.
+function PassPages.new(engine, regions)
+  local books = { front = paintBook(paintFront, regions), back = paintBook(paintBack, regions) }
+  return setmetatable({ engine = engine, books = books, regions = regions,
     postcard = PassPostcard.new(), tint = love.graphics.newShader(TINT), flat = love.graphics.newShader(FLAT) },
     PassPages)
 end
@@ -131,14 +141,16 @@ function PassPages:shape(image, quad, x, y, ink)
   love.graphics.setShader()
 end
 
+-- One badge, or its place, inside a ring or on a small disc.
 function PassPages:badge(region, number, x, y)
-  local look, quad = LOOKS[region.id], region.quads[number]
-  love.graphics.setColor(look.ink[1], look.ink[2], look.ink[3], 0.45)
-  love.graphics.circle("line", x + 8.5, y + 8.5, 11)
+  local look, quad, isClose = LOOKS[region.id], region.quads[number], self.regions == THREE
+  love.graphics.setColor(look.ink[1], look.ink[2], look.ink[3], isClose and 0.14 or 0.45)
+  love.graphics.circle(isClose and "fill" or "line", x + 8 + (isClose and 0 or 0.5), y + 8 + (isClose and 0 or 0.5),
+    isClose and 9 or 11)
   if not region.badges[number] then return self:shape(region.image, quad, x, y, EMPTY) end
   self:shape(region.image, quad, x + 1, y + 1, { 0, 0, 0, 0.35 })
-  love.graphics.setShader(self.tint)
-  love.graphics.setColor(color(look.badges[number]))
+  love.graphics.setShader(look.badges and self.tint or nil)
+  love.graphics.setColor(look.badges and color(look.badges[number]) or { 1, 1, 1, 1 })
   love.graphics.draw(region.image, quad, x, y)
   love.graphics.setShader()
 end
@@ -151,6 +163,17 @@ function PassPages:region(region, y)
   star(219, y + 5, region.dex)
   for number = 1, 8 do
     self:badge(region, number, 128 + (number - 1) % 4 * SLOT, y + 19 + math.floor((number - 1) / 4) * 24)
+  end
+end
+
+-- The same in a third of the page: the name and the stars beside the badges.
+function PassPages:closeRegion(region, y)
+  self:middle(region.name, 139, y + 8, LOOKS[region.id].ink, PAPER_SHADE, true)
+  star(130, y + 25, region.league)
+  star(141, y + 25, region.dex)
+  local room = ROOM[THREE]
+  for number = 1, 8 do
+    self:badge(region, number, 156 + (number - 1) % 4 * room.badge, y + 3 + math.floor((number - 1) / 4) * room.line)
   end
 end
 
@@ -200,16 +223,22 @@ function PassPages:front(facts, time)
   self:line("MONEY", facts.money, 103)
   self:line("POKéDEX", facts.caught, 118)
   self:text(self:code(facts), 11, 136, color("687088"), nil, true)
-  for index, region in ipairs(facts.regions) do self:region(region, 9 + (index - 1) * 71) end
+  local draw, every = self.regions == THREE and self.closeRegion or self.region, ROOM[self.regions].every
+  for index, region in ipairs(facts.regions) do draw(self, region, 9 + (index - 1) * every) end
 end
 
 -- A League's stamp, a little crooked; only its place until it is won.
 function PassPages:stamp(region, x, y)
-  local ink, won = LOOKS[region.id].ink, region.league
+  local ink, won, radius = LOOKS[region.id].ink, region.league, STAMPS[self.regions].radius
   love.graphics.setColor(ink[1], ink[2], ink[3], won and 0.85 or 0.25)
-  love.graphics.circle("line", x, y, 22.5)
+  love.graphics.circle("line", x, y, radius)
   if not won then return self:middle(region.name, x, y - 7, EMPTY, nil, true) end
-  love.graphics.circle("line", x, y, 20.5)
+  if self.regions == THREE then
+    self:middle(region.name, x, y - 11, ink, nil, true)
+    star(x - 3, y + 5, true)
+    return self:middle(region.league, x, y + 17, ink, nil, true)
+  end
+  love.graphics.circle("line", x, y, radius - 2)
   self:middle(region.name, x, y - 18, ink, nil, true)
   self:middle("LEAGUE", x, y - 8, ink, nil, true)
   self:middle(region.league, x, y + 2, ink, nil, true)
@@ -229,7 +258,10 @@ end
 
 function PassPages:back(facts, time)
   self:middle("JOURNEY", LEFT.middle, 9, RED, PAPER_SHADE)
-  for index, region in ipairs(facts.regions) do self:stamp(region, 37 + (index - 1) * 52, 51) end
+  for index, region in ipairs(facts.regions) do
+    local row = STAMPS[self.regions]
+    self:stamp(region, row.x + (index - 1) * row.every, row.y)
+  end
   for row, pair in ipairs(facts.journey) do self:line(pair[1], pair[2], 79 + (row - 1) * 16) end
   self:middle("MY TEAM", 178, 9, RED, PAPER_SHADE)
   self:team(facts, time)
