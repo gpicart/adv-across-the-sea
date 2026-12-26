@@ -6,9 +6,10 @@ PassLog.__index = PassLog
 PassLog.HOST = "hoenn"
 local LEAGUES, CROSSINGS = "leagues", "crossings"
 
--- `save` is the mod's own values in the save, with get and set.
-function PassLog.new(engine, rows, save)
-  return setmetatable({ engine = engine, rows = rows, save = save }, PassLog)
+-- `here()`: the id of the region the player is in; `save` is the mod's own
+-- values in the save, with get and set.
+function PassLog.new(engine, here, save)
+  return setmetatable({ engine = engine, here = here, save = save }, PassLog)
 end
 
 -- The hour of the first time, "24:10"; nil until then.
@@ -18,19 +19,12 @@ end
 
 function PassLog:crossings() return self.save:get(CROSSINGS) or 0 end
 
-function PassLog:here()
-  for _, row in ipairs(self.rows) do
-    if row.here() then return row.region.id end
-  end
-  return PassLog.HOST
-end
-
 function PassLog.clock(session)
   return ("%d:%02d"):format(tonumber(session.playTimeHours) or 0, tonumber(session.playTimeMinutes) or 0)
 end
 
 function PassLog:won(session)
-  local id = self:here()
+  local id = self.here()
   if self:league(id) then return end
   local leagues = {}
   for region, time in pairs(self.save:get(LEAGUES) or {}) do leagues[region] = time end

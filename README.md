@@ -6,7 +6,7 @@ Play Kanto and Hoenn in the same save. Pick the region you want to start in, and
 
 This is a beta. Both regions can be played from start to end, but there may be bugs. If you find one, open an [issue](https://github.com/gpicart/adv-across-the-sea/issues).
 
-Johto is on the way. You cannot go there yet.
+Johto is on the way. The boat goes there, but its story is not finished, and a game cannot start there yet.
 
 [Pictures](https://github.com/gpicart/adv-across-the-sea/releases/latest/download/across-the-sea-pictures.png)
 
@@ -15,7 +15,7 @@ Johto is on the way. You cannot go there yet.
 - Both regions are complete, with their stories, gyms and Leagues. The Sevii Islands are in too.
 - You keep your team and your bag when you cross.
 - You can do the regions in either order. Trainers and wild Pokemon in the second one get stronger with the badges you bring.
-- You can play as Red, Leaf, Brendan or May.
+- You can play as Red, Leaf, Ethan, Lyra, Brendan or May.
 - You can start with a Pokemon from Kanto, Johto or Hoenn, and you get another one when you reach the second region.
 - The trainer card is a passport with room for the 16 badges and both Leagues.
 
@@ -28,9 +28,10 @@ You do not need any other mod.
 
 ## Installing
 
-From the [latest Release](https://github.com/gpicart/adv-across-the-sea/releases/latest), one of the two:
+From the [latest Release](https://github.com/gpicart/adv-across-the-sea/releases/latest), one of the three:
 
 - **The cartridge** (recommended): `across_the_sea-<version>.g1rcart`. Import it in the launcher, under Emerald's Custom Carts. It installs the mod and keeps its saves apart from your Emerald's.
+- **The complete cartridge**: `across_the_sea_complete-<version>.g1rcart`. The same, with [Advance Dex](https://github.com/gpicart/adv-dex), [Advance Challenge](https://github.com/gpicart/adv-challenge), [Advance Moves](https://github.com/gpicart/adv-moves) and [Advance Day](https://github.com/gpicart/adv-day) installed too. It has saves of its own: a game started on one cartridge does not show up on the other.
 - **The mod alone**: `adv_across_the_sea-<version>.zip`. Drop it on the launcher. It plays on your Emerald saves.
 
 **Do not save without the mod** in a game you left in Kanto: turn the mod on again and you are back there. More in [the guide](https://github.com/gpicart/adv-across-the-sea/blob/main/docs/guide.md).
@@ -39,7 +40,7 @@ It does the same as `two_shores` and `kanto_hoenn`: use only one of them.
 
 ## Works with
 
-These are optional and work in both regions: [Advance Dex](https://github.com/gpicart/adv-dex), [Advance Moves](https://github.com/gpicart/adv-moves), [Advance Challenge](https://github.com/gpicart/adv-challenge) and [Advance Day](https://github.com/gpicart/adv-day).
+These are optional and work in both regions. The complete cartridge has them all: [Advance Dex](https://github.com/gpicart/adv-dex), [Advance Moves](https://github.com/gpicart/adv-moves), [Advance Challenge](https://github.com/gpicart/adv-challenge) and [Advance Day](https://github.com/gpicart/adv-day).
 
 What changed: [CHANGELOG.md](CHANGELOG.md). How to work on it: [CONTRIBUTING.md](CONTRIBUTING.md).
 

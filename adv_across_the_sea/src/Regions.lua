@@ -18,7 +18,9 @@
 --   sharedFlags, sharedVars
 --               what there is one of in the whole adventure: these are
 --               Emerald's own; a pair is what the region and Emerald call it
---   opening     its card in NEW GAME; professor's picture in its import
+--   opening     the professor who tells it: their picture in its import, and
+--               how far down it the feet are, and the picture of the rival
+--               they talk of
 --   rival       the kinds of trainer that are its own rival, whom the player
 --               names, and his name until then
 --   starters    the trio of its game, how `var` counts the types from 0, and
@@ -28,6 +30,8 @@
 --   league      what its game forgets when the player loses, so that its
 --               Elite Four are fought again from the first
 --               (pokefirered/data/scripts/hall_of_fame.inc:24)
+--   lesson      who shows how to catch: the map, what `var` is at while he
+--               waits and once he has shown it, and what he gives then
 --   roamers     the Pokemon that walk along its routes, one at a time
 --   dex         how many of the first Pokemon of the national list are its own
 --   items       its items that do nothing in Emerald and are given back what
@@ -79,7 +83,7 @@ return {
       { "FLAG_SYS_BLACK_FLUTE_ACTIVE", "FLAG_SYS_ENC_DOWN_ITEM" },
     },
     sharedVars = { "VAR_NATIONAL_DEX" },
-    opening = { professor = "PROF. OAK", picture = "data/generated/gba/intro/oak.png" },
+    opening = { picture = "data/generated/gba/intro/oak.png", feet = 93, rival = "TRAINER_PIC_RIVAL_EARLY" },
     rival = {
       name = "BLUE",
       classes = { "TRAINER_CLASS_RIVAL_EARLY", "TRAINER_CLASS_RIVAL_LATE", "TRAINER_CLASS_CHAMPION" },
@@ -125,6 +129,10 @@ return {
         { page = 3, sec = 174, cover = "navel_rock_patch.png", x = 104, y = 88 },
         { page = 4, sec = 187, cover = "birth_island_patch.png", x = 168, y = 128 },
       },
+    },
+    lesson = {
+      map = "FR_VIRIDIAN_CITY", var = "VAR_MAP_SCENE_VIRIDIAN_CITY_OLD_MAN", waits = 1, done = 2,
+      gift = "ITEM_TEACHY_TV",
     },
     roamers = { "SPECIES_RAIKOU", "SPECIES_ENTEI", "SPECIES_SUICUNE" },
     dex = 151,

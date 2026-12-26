@@ -27,7 +27,8 @@ local engine = {
 }
 
 -- What it remembers.
-local log, voyage = PassLog.new(engine, { row }, save), { land = function() landed = landed + 1 end }
+local function here() return inKanto and "kanto" or "hoenn" end
+local log, voyage = PassLog.new(engine, here, save), { land = function() landed = landed + 1 end }
 log:install(voyage)
 t.check(log:league("kanto") == nil and log:crossings() == 0, "nothing in a new game")
 engine.HallOfFame.start({ session = session, dontSave = true })

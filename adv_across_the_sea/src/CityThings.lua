@@ -1,0 +1,76 @@
+-- What stands in a big city, as src/MapThings.lua has it: the houses of
+-- src/CityHomes.lua, and Celadon's two landmarks.
+local folder = (...):gsub("[^.]+$", "")
+local CityHomes = require(folder .. "CityHomes")
+local CityHouses = require(folder .. "CityHouses")
+local HostTiles = require(folder .. "HostTiles")
+
+local CELADON, PAVED = HostTiles.CELADON, HostTiles.PAVED
+
+-- `rows` of blocks of the set that begins at `first`.
+local function blocks(first, rows)
+  local out = {}
+  for y, row in ipairs(rows) do
+    out[y] = {}
+    for x, block in ipairs(row) do out[y][x] = first + block end
+  end
+  return out
+end
+
+local function things(names, all)
+  local out = {}
+  for name, new in pairs(names) do
+    out[new] = { cells = all[name].cells, blocks = blocks(PAVED, all[name].blocks) }
+  end
+  return out
+end
+
+local CityThings = {
+  -- The doors of these four are on the second cell.
+  cityHome = { cells = { 4, 4 }, high = 5, draw = CityHomes.home },
+  nameTent = { cells = { 4, 4 }, high = 5, draw = CityHomes.tent },
+  flowerShop = { cells = { 4, 4 }, high = 5, draw = CityHomes.flowerShop },
+  bikeShop = { cells = { 4, 4 }, high = 5, draw = CityHomes.bikeShop },
+  cityHouse = { cells = { 4, 4 }, high = 5, draw = CityHomes.house },
+  undergroundHut = { cells = { 4, 4 }, high = 5, draw = CityHomes.underground },
+  flats = { cells = { 5, 5 }, high = 6, draw = CityHomes.flats },
+  lamp = { cells = { 1, 1 }, high = 2, draw = CityHomes.lamp },
+  -- One walks between its two feet.
+  cityArch = { cells = { 4, 1 }, high = 3, draw = CityHomes.arch, steps = { { 1, 0, 0 }, { 2, 0, 0 } } },
+  citySign = { cells = { 1, 1 }, blocks = blocks(PAVED, { { 0x003 } }) },
+  radioTower = { cells = { 7, 5 }, high = 12, draw = CityHouses.radioTower }, -- its door on the fourth cell
+  station = { cells = { 9, 5 }, high = 6, draw = CityHouses.station }, -- and on the fifth
+  -- The railway, two cells at a time, and where a street crosses it.
+  track = { cells = { 2, 2 }, high = 2, draw = CityHouses.track },
+  crossing = { cells = { 2, 2 }, high = 2, draw = CityHouses.crossing,
+    steps = { { 0, 0, 0 }, { 1, 0, 0 }, { 0, 1, 0 }, { 1, 1, 0 } } },
+  -- Its doors are on the third and the seventh cell.
+  deptStore = { cells = { 9, 9 }, blocks = blocks(CELADON, {
+    { 0x281, 0x282, 0x285, 0x286, 0x286, 0x286, 0x287, 0x282, 0x283 },
+    { 0x289, 0x28A, 0x28D, 0x28E, 0x28E, 0x28E, 0x28F, 0x28A, 0x28B },
+    { 0x289, 0x28A, 0x295, 0x296, 0x296, 0x296, 0x297, 0x28A, 0x28B },
+    { 0x291, 0x292, 0x29D, 0x29E, 0x29E, 0x29E, 0x29F, 0x292, 0x293 },
+    { 0x299, 0x29A, 0x290, 0x29B, 0x288, 0x29A, 0x290, 0x29B, 0x29C },
+    { 0x2A1, 0x2A2, 0x298, 0x2A3, 0x284, 0x2A2, 0x298, 0x2A3, 0x2A4 },
+    { 0x2A1, 0x2A2, 0x298, 0x2A3, 0x284, 0x2A2, 0x298, 0x2A3, 0x2A4 },
+    { 0x2A1, 0x2A2, 0x2A0, 0x2A3, 0x284, 0x2A2, 0x2A0, 0x2A3, 0x2A4 },
+    { 0x2A1, 0x2A2, 0x28C, 0x2A3, 0x284, 0x2A2, 0x28C, 0x2A3, 0x2A4 },
+    { 0x2A9, 0x2AA, 0x294, 0x2AB, 0x284, 0x2AA, 0x294, 0x2AB, 0x2AC } }) },
+  -- Its door is on the fourth.
+  gameCorner = { cells = { 7, 4 }, blocks = blocks(CELADON, {
+    { 0x2B0, 0x2B1, 0x2B1, 0x2B1, 0x2B1, 0x2B1, 0x2B2 }, { 0x2B8, 0x2B3, 0x2B3, 0x2B9, 0x2BB, 0x2BB, 0x2BA },
+    { 0x2C0, 0x2B3, 0x2B4, 0x2C1, 0x2BC, 0x2BB, 0x2C2 }, { 0x2C8, 0x2B7, 0x2B5, 0x2C9, 0x2B6, 0x2B7, 0x2CA },
+    { 0x2C3, 0x2BF, 0x2BD, 0x15B, 0x2BE, 0x2BF, 0x2C4 } }) },
+}
+
+-- `all`: the things of the smaller towns, some of which stand here too.
+function CityThings.add(all)
+  local paved = things({ center = "cityCenter", gym = "cityGym", gymSign = "cityGymSign", gate = "cityGate" }, all)
+  for name, thing in pairs(paved) do all[name] = thing end
+  for name, thing in pairs(CityThings) do
+    if name ~= "add" then all[name] = thing end
+  end
+  return all
+end
+
+return CityThings

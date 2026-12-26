@@ -1,0 +1,117 @@
+-- Who calls the player as the story goes on, when, and what they say.  The
+-- first row that may ring is the one that does (src/Calls.lua).  The trainers
+-- who call are not here (src/Rematches.lua), nor are Emerald's calls: it picks
+-- its own.
+--
+--   id        its name in the save, never changed once it is out
+--   name      who calls, as the tab of the box says it
+--   region    where the player has to be: "kanto", "hoenn" or "johto"
+--   anywhere  it rings in the other regions too
+--   flags     flags that have to be set, by the names of the region's game or, in
+--             Johto, of its story
+--   without   flags that must not be
+--   badges    how many of the region's, at least
+--   most      and at most: a save that is further on does not hear old news
+--   league    its League was won
+--   days      of the week, as { "tuesday" }
+--   hours     from one to the one before the other, as { 6, 18 }; { 20, 4 }
+--             goes past midnight
+--   daily     it may ring again on another day; without it, once in a save
+--   contact   who it is in the PHONE (src/PhoneContacts.lua): it rings only
+--             when the player has the number
+--   waits     where ATLAS has to be waiting (MapmakerVoyage:news)
+--   words     the lines, two a page, with \n, \\p and \\l as every text here
+return {
+  { id = "kanto.mom.first", name = "MOM", contact = "kanto.mom", region = "kanto", most = 0,
+    flags = { "FLAG_SYS_POKEDEX_GET" },
+    words = "{PLAYER}! It works! I can hear you!\\pPROF. OAK gave me your number. I'll\ncall now and then.\\p"
+      .. "Not too often, I promise!" },
+  { id = "kanto.oak.caves", name = "PROF. OAK", contact = "kanto.professor", region = "kanto", badges = 1, most = 1,
+    words = "{PLAYER}! I heard about your BADGE.\nCongratulations!\\pMT. MOON has POKéMON that never\n"
+      .. "come out into the sun.\\pFill a page of your POKéDEX there!" },
+  { id = "kanto.oak.flash", name = "PROF. OAK", contact = "kanto.professor", region = "kanto", badges = 2, most = 4,
+    without = { "FLAG_GOT_HM05" },
+    words = "One of my AIDES is on ROUTE 2, by\nDIGLETT'S CAVE.\\pShow him ten kinds of POKéMON, and\n"
+      .. "he'll give you FLASH.\\pYou'll want it in ROCK TUNNEL. It's\nas dark as it gets in there!" },
+  { id = "kanto.mom.ship", name = "MOM", contact = "kanto.mom", region = "kanto", badges = 3, most = 3,
+    words = "The S.S. ANNE was on TV today!\\pI looked for you on the deck. I\nwaved, just in case.\\p"
+      .. "Did you see me?" },
+  { id = "kanto.atlas.pier", name = "ATLAS", contact = "atlas", region = "kanto", badges = 4, waits = "route12",
+    words = "{PLAYER}! It's me, ATLAS! I'm on\nROUTE 12, over the water.\\pMy map needs someone to battle right\n"
+      .. "here. I drew a little X.\\pCome and stand on it!" },
+  { id = "kanto.mom.rocket", name = "MOM", contact = "kanto.mom", region = "kanto", badges = 4, most = 5,
+    words = "Is there a TEAM ROCKET over there?\nThey were on the news again.\\p"
+      .. "If you meet them, walk away!\\p…You won't, will you? At least eat\nsomething first." },
+  { id = "kanto.oak.share", name = "PROF. OAK", contact = "kanto.professor", region = "kanto", badges = 5, most = 7,
+    without = { "FLAG_GOT_EXP_SHARE_FROM_OAKS_AIDE" },
+    words = "My AIDE on ROUTE 15 is waiting for\nyou, {PLAYER}.\\pCatch fifty kinds of POKéMON, and\n"
+      .. "he'll give you an EXP. SHARE.\\pIt's worth the walk!" },
+  { id = "kanto.mom.island", name = "MOM", contact = "kanto.mom", region = "kanto", badges = 6, most = 6,
+    words = "I can see CINNABAR ISLAND's smoke\nfrom the beach today.\\pIf you SURF by, stop at home!\n"
+      .. "Your bed is made." },
+  { id = "kanto.atlas.league", name = "ATLAS", contact = "atlas", region = "kanto", badges = 8, waits = "route23",
+    words = "Eight BADGES! I counted them on my\nmap, {PLAYER}!\\pI'm on ROUTE 23. You have to walk\n"
+      .. "past me to get to the LEAGUE.\\pAnd I'm not going to move!" },
+  { id = "kanto.oak.league", name = "PROF. OAK", contact = "kanto.professor", region = "kanto", badges = 8,
+    without = { "FLAG_SYS_GAME_CLEAR" },
+    words = "All eight BADGES! I remember the day\nyou chose your first POKéMON.\\p"
+      .. "Take a good look at your team. They\n"
+      .. "came all this way with you.\\pThe LEAGUE is next. Good luck!" },
+  { id = "kanto.mom.champion", name = "MOM", contact = "kanto.mom", region = "kanto", league = true,
+    words = "CHAMPION! My {PLAYER}, the\nCHAMPION!\\pPeople ring the bell all day to ask\nabout you.\\p"
+      .. "I show them your baby pictures." },
+  { id = "kanto.oak.national", name = "PROF. OAK", contact = "kanto.professor", region = "kanto", league = true,
+    without = { "FLAG_SYS_NATIONAL_DEX" },
+    words = "{PLAYER}, CHAMPION or not, there's\nstill work to do!\\pWhen you have caught sixty kinds of\n"
+      .. "POKéMON, come to my LAB.\\pI have something new for you." },
+  { id = "johto.mom.first", name = "MOM", contact = "johto.mom", region = "johto",
+    most = 0, flags = { "OAK_LEFT" },
+    words = "{PLAYER}! PROF. ELM put my number\nin your phone.\\p"
+      .. "He tried it out first. Six times!\\p"
+      .. "Call me when you get to VIOLET\nCITY, or before, or after!" },
+  { id = "johto.elm.egg", name = "PROF. ELM", contact = "johto.professor", region = "johto",
+    badges = 1, most = 1, without = { "AIDE_AWAY" },
+    words = "Your first BADGE! And I have a\nfavor to ask, {PLAYER}.\\p"
+      .. "MR. POKéMON's EGG needs somebody\nwho walks a lot.\\p"
+      .. "My AIDE has it with him. He's in\nthe POKéMON CENTER of VIOLET CITY!" },
+  { id = "johto.mom.slowpoke", name = "MOM", contact = "johto.mom", region = "johto",
+    flags = { "ROCKETS_GONE" }, most = 2,
+    words = "The SLOWPOKE of AZALEA TOWN are\nhome again! It was in the paper.\\p"
+      .. "It says that a child from NEW BARK\nTOWN helped them.\\p"
+      .. "I cut it out. It's on the fridge." },
+  { id = "johto.elm.tree", name = "PROF. ELM", contact = "johto.professor", region = "johto",
+    badges = 3, most = 3, without = { "TREE_FELL" },
+    words = "{PLAYER}, have you seen the odd\ntree on ROUTE 36?\\p"
+      .. "It moves when there is no wind. A\ntree that hates rain!\\p"
+      .. "Ask at the FLOWER SHOP in GOLDENROD\nCITY. They know about watering." },
+  { id = "johto.mom.milk", name = "MOM", contact = "johto.mom", region = "johto",
+    badges = 4, most = 5,
+    words = "There's a farm on ROUTE 39, dear,\nnear OLIVINE CITY.\\p"
+      .. "They have the best milk in JOHTO!\\p"
+      .. "Drink some. And a MILTANK is not a\nhorse. Please don't ride it." },
+  { id = "johto.elm.lake", name = "PROF. ELM", contact = "johto.professor", region = "johto",
+    badges = 6, most = 6, without = { "RED_GYARADOS_GONE" },
+    words = "{PLAYER}! People talk about a red\nGYARADOS in the LAKE OF RAGE.\\p"
+      .. "GYARADOS are blue. I looked it up\nthree times!\\p"
+      .. "It's north of MAHOGANY TOWN. Would\nyou go and see?" },
+  { id = "johto.elm.radio", name = "PROF. ELM", contact = "johto.professor", region = "johto",
+    badges = 7, most = 7, without = { "RADIO_ROCKETS_OFF" },
+    words = "{PLAYER}! Turn on the radio! No,\nwait, don't!\\p"
+      .. "TEAM ROCKET has taken the RADIO\nTOWER of GOLDENROD CITY!\\p"
+      .. "They want GIOVANNI back. Somebody\nhas to stop them!" },
+  { id = "johto.mom.radio", name = "MOM", contact = "johto.mom", region = "johto",
+    badges = 7, most = 7, flags = { "CARD_KEY_GIVEN", "RADIO_ROCKETS_OFF" },
+    words = "My favorite program is on the radio\nagain!\\p"
+      .. "They thanked somebody called\n{PLAYER} before the music.\\p"
+      .. "I turned it up so that the whole\nstreet could hear." },
+  { id = "johto.elm.master", name = "PROF. ELM", contact = "johto.professor", region = "johto",
+    badges = 8, without = { "MASTER_BALL_GIVEN" },
+    words = "CLAIR's BADGE! You have all eight\nof them, {PLAYER}!\\p"
+      .. "Come to my LAB when you can. I kept\nsomething for you.\\p"
+      .. "It's a BALL. I'm not saying which.\nIt's… No, I'm not saying!" },
+  { id = "johto.mom.eight", name = "MOM", contact = "johto.mom", region = "johto",
+    badges = 8, flags = { "MASTER_BALL_GIVEN" },
+    words = "Eight BADGES, {PLAYER}! I sewed a\npocket for each one.\\p"
+      .. "Then I saw that they were all on\nthe same side.\\p"
+      .. "You'll walk in circles, but you'll\nlook wonderful!" },
+}

@@ -1,0 +1,146 @@
+-- What the drivers of Johto's story share (violet.lua and those after it).
+local Kit = dofile(debug.getinfo(1, "S").source:match("^@(.*/)") .. "kit.lua")
+local Spots = dofile(debug.getinfo(1, "S").source:match("^@(.*/)") .. "johto_spots.lua")
+local U, M = Kit.U, Kit.M
+local Story = require("tests.drivers.em_story_util")
+local TYPHLOSION, LEVEL = 157, 60
+local REPEL = 60000 -- steps
+local STILL = 30 -- frames for a picture to settle
+local SOURCE = "mods.adv_across_the_sea.src."
+
+local JohtoKit = { Kit = Kit }
+
+local function region() return require(SOURCE .. "Johto") end
+local function constants() return M.Constants.of("emerald") end
+
+function JohtoKit.flagId(name) return region().flags + region().story.flags[name] end
+function JohtoKit.varId(name) return region().vars + region().story.vars[name] end
+function JohtoKit.flag(name) return Kit.flag(JohtoKit.flagId(name)) end
+function JohtoKit.var(name) return M.Flags.getVar(M.Space.store, nil, JohtoKit.varId(name)) end
+function JohtoKit.setVar(name, value) M.Flags.setVar(M.Space.store, nil, JohtoKit.varId(name), value) end
+function JohtoKit.has(item)
+  local number = require(SOURCE .. "JohtoItems").numbers()[item] or constants().items.byName[item]
+  return M.Bag.get(Kit.session().bag, number)
+end
+
+-- In `place`, with Elm's errand done and one strong POKéMON.
+function JohtoKit.begin(place, x, y)
+  M.Session = Kit.session()
+  M.Session.party = {}
+  Kit.go(place, x, y, "up")
+  JohtoKit.setVar("ELM", 5)
+  M.Party.giveMonToPlayer(M.Session, TYPHLOSION, LEVEL)
+  Kit.setFlag(constants().flags.byName.FLAG_SYS_POKEMON_GET)
+  Kit.setFlag(constants().flags.byName.FLAG_SYS_POKEDEX_GET)
+  -- Nothing wild comes out on a walk that is about something else.
+  require("src.core.game3.field_semantics").setVar(M.Session, "repelSteps", REPEL)
+end
+
+-- A battle that is about to begin, won, with its picture and what is said
+-- after it.
+function JohtoKit.win(name)
+  Kit.press("a", M.Battle.isActive, 300)
+  U.wait(200)
+  Kit.shot(name .. "-battle")
+  Story.settle(Kit.game, { limit = 20000 })
+  Kit.finish("a")
+  M.Party.healAll(M.Session.party)
+  Story.setLevel(M.Session.party[1], LEVEL)
+end
+
+-- Next to somebody, looking at them.
+function JohtoKit.meet(id, name)
+  local x, y, way = Spots.beside(id, name)
+  Kit.go(id, x, y, way)
+end
+
+-- Up to somebody who is a trainer, and beaten.  `away`: where that ends.
+function JohtoKit.beat(id, name, away)
+  JohtoKit.meet(id, name)
+  Kit.shot(name)
+  Kit.tap("a", 20)
+  JohtoKit.win(name)
+  local _, number = require(SOURCE .. "OwnTrainers").named({ region = region() }, name)
+  Kit.check(Kit.flag(M.Flags.trainerFlagId(region().trainers + number)), name .. " is beaten")
+  Kit.equal(M.Map.current, away or id, "and the player is at")
+end
+
+-- From one map into another, by the edge they share or by a door.
+function JohtoKit.cross(from, to)
+  local x, y, way = Spots.wayOut(from, to)
+  Kit.go(from, x, y, way)
+  for _ = 1, 4 do
+    if M.Map.current == from and not M.Warp._busy then Kit.step(way) end
+  end
+  Kit.waitFor(function() return M.Map.current == to and not M.Warp._busy end, 300)
+  Kit.equal(M.Map.current, to, "walking " .. way .. " from " .. from)
+end
+
+-- `work` with the trainers looking away: a battle that begins while the
+-- pictures are taken spoils the one that comes next.
+function JohtoKit.unseen(work)
+  local Sight = require("src.core.game3.trainer_sight")
+  local check = Sight.check
+  Sight.check = function() return false end
+  local ok, why = pcall(work)
+  Sight.check = check
+  if not ok then error(why, 0) end
+end
+
+-- Pictures from some cells of a place.
+function JohtoKit.look(place, spots, name)
+  JohtoKit.unseen(function()
+    for i, at in ipairs(spots) do
+      Kit.go(place, at[1], at[2], "down")
+      U.wait(STILL)
+      Kit.shot(name .. "-" .. i)
+    end
+  end)
+end
+
+-- Somebody who only talks.
+function JohtoKit.meets(place, name, shot)
+  JohtoKit.meet(place, name)
+  Kit.tap("a", 60)
+  Kit.shot(shot)
+  Kit.check(M.Message.isOpen(), name .. " says something")
+  Kit.finish("a")
+end
+
+-- Whatever talks in front of a cell.
+function JohtoKit.talkTo(place, x, y, way, name)
+  Kit.go(place, x, y, way)
+  Kit.tap("a", 60)
+  if name then Kit.shot(name) end
+  Kit.check(M.Message.isOpen(), place .. " " .. x .. "," .. y .. " says something")
+  Kit.finish("a")
+end
+
+-- A step onto cells that start a scene, and its first words.
+function JohtoKit.into(place, x, y, way, name)
+  Kit.go(place, x, y, way)
+  Kit.step(way)
+  Kit.waitFor(M.Message.isOpen, 900)
+  U.wait(STILL)
+  Kit.shot(name)
+end
+
+-- Onto the steps of a floor, from the cell before them.
+function JohtoKit.climb(place, x, y, way, to, name)
+  Kit.go(place, x, y, way)
+  Kit.step(way)
+  Kit.waitFor(function() return M.Map.current == to and not M.Warp._busy end, 300)
+  Kit.equal(M.Map.current, to, name)
+end
+
+-- Out of a place by the way in front of a cell.
+function JohtoKit.through(place, x, y, way, to, name)
+  Kit.go(place, x, y, way)
+  for _ = 1, 3 do
+    if M.Map.current == place and not M.Warp._busy then Kit.step(way) end
+  end
+  Kit.waitFor(function() return M.Map.current == to and not M.Warp._busy end, 300)
+  Kit.equal(M.Map.current, to, name)
+end
+
+return JohtoKit

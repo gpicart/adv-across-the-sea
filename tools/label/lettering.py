@@ -56,23 +56,37 @@ def paint(canvas, full, row, height, codes):
     canvas[full] = colours[np.minimum(row[full] * len(colours) // height, len(colours) - 1)]
 
 
-def small_line(canvas):
-    mask = letters("A TALE", 13, 2)
-    full, row = place(mask, 5, None)
+def small_line(canvas, text, y, colours, bars):
+    """A line of small capitals between two bars, each `bars` pixels long."""
+    codes, bar = colours
+    mask = letters(text, 13, 2)
+    full, row = place(mask, y, None)
     canvas[grow(full, 1)] = rgb(DARK)
-    paint(canvas, full, row, mask.shape[0], "fff6d8 ffe6a0 ffcf6e")
-    for left, right in ((62, 99), (157, 194)):
-        canvas[10, left:right] = rgb("ffcf6e")
-        canvas[11, left:right] = rgb(DARK)
+    paint(canvas, full, row, mask.shape[0], codes)
+    start = (WIDTH - mask.shape[1]) // 2 - 2
+    end = start + mask.shape[1] + 5
+    for left, right in ((start - bars, start), (end, end + bars)):
+        canvas[y + 5, left:right] = rgb(bar)
+        canvas[y + 6, left:right] = rgb(DARK)
 
 
-def big_line(canvas):
+def plate(canvas, area, rim):
+    """A dark plate with a thin rim and its corners cut, for a line to be read on."""
+    left, top, right, bottom = area
+    canvas[top - 1:bottom + 2, left + 1:right] = rgb(DARK)
+    canvas[top + 1:bottom, left - 1:right + 2] = rgb(DARK)
+    canvas[[top, bottom], left + 1:right] = rgb(rim)
+    canvas[top + 1:bottom, [left, right]] = rgb(rim)
+
+
+def big_line(canvas, colours):
+    codes, rim = colours
     mask = letters("ACROSS THE SEA", 27, 1)
     full, row = place(mask, 20, arch)
     outline = grow(full, 2)
-    canvas[grow(outline, 1)] = rgb("f7b765")
+    canvas[grow(outline, 1)] = rgb(rim)
     shadow = np.zeros_like(outline)
     shadow[2:, 1:] = outline[:-2, :-1]
     canvas[shadow & ~outline] = rgb("1d1b4b")
     canvas[outline] = rgb(DARK)
-    paint(canvas, full, row, mask.shape[0], "ffffff fff6d8 ffeaa6 ffd36a ffb04f f98a4b")
+    paint(canvas, full, row, mask.shape[0], codes)

@@ -5,13 +5,22 @@ What to know about saves and other mods. What the adventure is about is in [the 
 ## The two ways to play
 
 - **The cartridge** (`across_the_sea-<version>.g1rcart`) installs the mod and keeps its saves apart from your Emerald's.
+- **The complete cartridge** (`across_the_sea_complete-<version>.g1rcart`) also installs Advance Dex, Advance Challenge, Advance Moves and Advance Day, and has saves of its own too.
 - **The mod alone** (`adv_across_the_sea-<version>.zip`) plays on your Emerald saves.
 
 A save made in Kanto needs the mod. Without it, it opens with you at home in Hoenn: do not save there, turn the mod on again and you are back in Kanto.
 
 ## The levels
 
-The other region's trainers and wild POKéMON are stronger the more badges you bring from across the sea, so either order works. OPTIONS has it on the page REGIONS: LEVELS, BY BADGES or ORIGINAL.
+The other region's trainers and wild POKéMON are stronger the more badges you bring from across the sea, so either order works. OPTIONS has it in CHALLENGE: LEVELS, BY BADGES or ORIGINAL.
+
+## The POKéPAD
+
+START opens it, in every region. The arrows go from tile to tile, A opens one, and L and R turn to the second page, where MODS, EXIT and what other mods add are. Once you have HOENN's POKéNAV, CONTESTS is there too, with its CONDITION and its RIBBONS; its map is MAP and its calls are PHONE. If you want the game's own list back, OPTIONS has it in SCREEN: MENU, POKéPAD or CLASSIC. SCREENS, under it, gives back only the game's own BAG, team, SUMMARY and OPTIONS. TEXT BOXES has PAPER or CLASSIC for the boxes people talk in and the menus over the map. On CLASSIC they are on the page REGIONS of the game's own OPTION. In the Safari Zone, the Battle Frontier and the link rooms it shows the short list of that place, with a postcard: the Safari Zone's has the BALLS and the steps that are left, and the Battle Pyramid's the floor you are on.
+
+The BAG, your team and the SUMMARY of a POKéMON open in it too. In the BAG, left and right change the pocket and the card on the right says what the item does. The team has a card of the POKéMON under the cursor and, at the bottom, the item it holds; A says what you can do with it, with the moves it can use outside a battle in blue, and B leaves. Where several are chosen, START goes to READY. The SUMMARY has INFO, STATS and MOVES, and left and right go from one to the next: STATS has the EVs and the IVs of each stat, A on MOVES goes one by one to read them or change their places, and right of MOVES is what they do in a CONTEST. If INFO says that it has RIBBONS, A shows them.
+
+TODAY is what there is each day in the three regions: Johto's BUG-CATCHING CONTEST and its brothers and sisters of the week, Hoenn's lottery, tides, berries and outbreaks, and the trainers of Kanto who want a rematch. Left and right go to another day. Something is on the list once you have been to its place.
 
 ## With our other mods
 
@@ -21,6 +30,8 @@ With [Advance Pokedex](https://github.com/gpicart/adv-dex/blob/main/adv_pokedex/
 
 With [Advance Scaling](https://github.com/gpicart/adv-challenge), the levels are that mod's business instead of the badges'. Arriving in the second region for the first time turns on its LEVEL SCALING and WILD SCALING, and both can be changed in OPTIONS, on the CHALLENGE page.
 
+With [Advance DexNav](https://github.com/gpicart/adv-dex/blob/main/adv_dexnav/README.md), the POKéPAD has a DEXNAV tile, in the three regions.
+
 Advance Wild, Advance DexNav, Advance Evolutions, Advance Difficulty, Advance Exp, Advance Moves and Advance Day work in both regions too; each one's page says how.
 
 ## For other mods
@@ -28,10 +39,11 @@ Advance Wild, Advance DexNav, Advance Evolutions, Advance Difficulty, Advance Ex
     local sea = mod.find("adv_across_the_sea")
     if sea then
       sea.exports.regionOf(mapId)   -- "kanto"; nil on Emerald's own maps
-      sea.exports.character()       -- "red", "leaf", "brendan" or "may"; nil in a save from before the choice
-      sea.exports.trio("kanto")     -- the first POKéMON's generation there, or in "hoenn": "kanto", "johto" or "hoenn"; nil until it is chosen
+      sea.exports.character()       -- "red", "leaf", "ethan", "lyra", "brendan" or "may"; nil in a save from before the choice
+      sea.exports.trio("kanto")     -- the first POKéMON's generation there, in "johto" or in "hoenn": "kanto", "johto" or "hoenn"; nil until it is chosen
       sea.exports.pokedexBooks()    -- the regional Pokedexes to show, the player's region first; (true) for all
       sea.exports.regions()         -- a row for each region, the player's first
+      sea.exports.today.add(event)  -- something of yours in the POKéPAD's TODAY, from "game.ready" on; src/TodayBook.lua says what an event is
     end
 
 A row of `regions()` has `id` ("kanto", "hoenn"), `name`, `game` ("firered", "leafgreen", "emerald"), `family` ("frlg", "rse") and `owns(mapId)`. `flag(name)`, `var(name)`, `trainer(id)`, `trainerClass(name)` and `sprite(id)` turn what the region's own game uses into the number it has here, and `ownTrainer(id)` turns a trainer back (nil for another region's). `badges()`, `hasBadge(n)`, `setBadge(n, on)` and `league()` are about the save being played. Ask for them from `game.ready` on. Nothing here changes when the mod is off: `mod.find` answers nil.

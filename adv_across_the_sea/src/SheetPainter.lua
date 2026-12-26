@@ -7,6 +7,7 @@
 --   from, frame   the sheet and which of its frames
 --   area          { x, y, width, height } taken from it; all of it if missing
 --   move          { x, y } it is moved by
+--   middle        true to put a narrow frame in the middle of a wide one
 --   lean          { pivot, rise }: columns go up the further they are from the
 --                 column `pivot`, up to `rise` pixels at the other end
 --   colors        a function that changes a pixel's r, g, b
@@ -44,10 +45,11 @@ end
 
 local function draw(canvas, width, height, piece, sheet)
   local area, move = piece.area or { 0, 0, sheet.width, sheet.height }, piece.move or { 0, 0 }
+  local middle = piece.middle and (width - sheet.width) / 2 or 0
   for y = area[2], area[2] + area[4] - 1 do
     for x = area[1], area[1] + area[3] - 1 do
       local bytes = pixel(sheet, piece.frame, x, y)
-      local toX, toY = x + move[1], y + move[2] - raised(piece.lean, x)
+      local toX, toY = x + move[1] + middle, y + move[2] - raised(piece.lean, x)
       if bytes:byte(4) > 0 and toX >= 0 and toX < width and toY >= 0 and toY < height then
         canvas[toY * width + toX] = piece.colors and recolored(bytes, piece.colors) or bytes
       end

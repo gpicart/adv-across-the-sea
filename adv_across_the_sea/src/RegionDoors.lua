@@ -22,25 +22,35 @@ function RegionDoors.adapt(region, manifest)
 end
 
 -- `ownsMap(id)`; `currentMap()` is the one being walked, which the engine
--- looks at before the one it is asked about.
+-- looks at before the one it is asked about.  `manifest` is the region's list,
+-- or a function that gives that of a map.
 function RegionDoors.install(engineDoors, manifest, ownsMap, currentMap)
   local find, draw = engineDoors.getDoorEntryAt, engineDoors.draw
-  -- `work` with the region's list in place of the game's.
-  local function withList(work, ...)
+  local function listOf(mapId) return type(manifest) == "function" and manifest(mapId) or manifest end
+  -- The list each door was found in: while it opens the engine says that it is
+  -- on the map behind it.
+  local lists = {}
+  -- `work` with a list of the region's in place of the game's.
+  local function withList(own, work, ...)
     local list, loaded = engineDoors._manifest, engineDoors._manifestLoaded
-    engineDoors._manifest, engineDoors._manifestLoaded = manifest, true
+    engineDoors._manifest, engineDoors._manifestLoaded = own, true
     local ok, a, b = pcall(work, ...)
     engineDoors._manifest, engineDoors._manifestLoaded = list, loaded
     if not ok then error(a, 0) end
     return a, b
   end
   function engineDoors.getDoorEntryAt(mapId, x, y)
-    if ownsMap(currentMap() or mapId) then return withList(find, mapId, x, y) end
-    return find(mapId, x, y)
+    local walked = currentMap() or mapId
+    if not ownsMap(walked) then return find(mapId, x, y) end
+    local own = listOf(walked)
+    local entry, door = withList(own, find, mapId, x, y)
+    if entry then lists[entry.tile] = own end
+    return entry, door
   end
   function engineDoors.draw(...)
     local anim = engineDoors._activeAnim
-    if anim and ownsMap(anim.mapId) then return withList(draw, ...) end
+    local own = anim and lists[anim.tile]
+    if own then return withList(own, draw, ...) end
     return draw(...)
   end
 end

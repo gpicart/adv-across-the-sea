@@ -1,4 +1,4 @@
--- The openings of both regions with the buttons, from NEW GAME to the first
+-- The openings of the three regions with the buttons, from NEW GAME to the first
 -- rival and the POKéDEX: opening.lua and tools/journey play them.
 local U = require("tests.drivers.util")
 local S = require("tests.drivers.em_story_util")
@@ -8,8 +8,17 @@ local S = require("tests.drivers.em_story_util")
 local Play, d, shots
 local M, LONG, fought
 
--- NEW GAME, a region's card, and its professor until the player can walk.
-local function newGame(game, right, names)
+-- The name of the song that is heard.
+local function nowPlaying()
+  local song = require("src.core.game3.audio").currentSong()
+  local constants = require("src.core.game3.constants").of("emerald")
+  return song and constants:name("songs", song.id, "MUS_")
+end
+
+-- NEW GAME, a region, and its professor until the player can walk.  `right`:
+-- how many times to get to it; `song`: what plays while he speaks;
+-- `watch(game)`, called then.
+local function newGame(game, right, names, song, watch)
   Play.must(Play.waitFor(function() return game.phase == "boot" and game.boot end), "the game starts")
   M.BootModules.startNewGame(M.Boot, game.boot)
   U.wait(60)
@@ -17,29 +26,34 @@ local function newGame(game, right, names)
   Play.must(Play.waitFor(function() return game.boot.custom.menu and not game.boot.custom.newGame end),
     "B goes back to the menu")
   M.BootModules.startNewGame(M.Boot, game.boot)
+  d.check(nowPlaying() == "MUS_ROUTE122", "the song plays from the first screen")
   U.wait(60)
-  if right then U.tap(game, "right") U.wait(20) end
+  for _ = 1, right do U.tap(game, "right") U.wait(30) end
   d.shot(game, shots .. "choice")
   U.tap(game, "a")
   U.wait(80)
   U.tap(game, "a") -- the first of the region: Red or Brendan
-  local written = 0
+  local written, heard = 0, {}
   for i = 1, 12000 do
     if game.phase == "field" then break end
+    heard[nowPlaying() or "nothing"] = true
+    if watch then watch(game) end
     if M.Naming.isOpen() and names[written + 1] then
       written = written + 1
       Play.writeName(game, unpack(names[written]))
     elseif i % 20 == 0 then U.tap(game, "a") else coroutine.yield() end
   end
   Play.must(game.phase == "field" and written == #names, "the professor's speech ends")
+  d.check(heard[song], "with its music: " .. song)
   U.wait(60)
 end
 
--- No nickname, and yes to the rest.
-local function noNickname()
+-- No nickname, and yes to the rest; `given()`: whether they have it, when
+-- something else is asked first.
+local function noNickname(given)
   local asked = false
   return function()
-    if asked then return "yes" end
+    if given and not given() or asked then return "yes" end
     asked = true
     return "no"
   end
@@ -155,10 +169,82 @@ local function hoennRival(game)
   Play.continue(game)
 end
 
+-- Johto ---------------------------------------------------------------------
+
+local TOWN, ELMS_LAB, MOMS = "JO_NEW_BARK_TOWN", "JO_ELMS_LAB", "JO_PLAYERS_HOUSE_1F"
+local GRASS_BALL = 5
+local SPEAKS = { AndYouAre = true, WaitForWhatsYourNameToPrint = true, ProcessNameYesNoMenu = true,
+  ShrinkPlayer = true }
+local seen = {}
+
+-- A picture of Elm's words at some moments.
+local function watchElm(game)
+  local scene = game.boot and game.boot.custom.newGame and game.boot.custom.newGame.telling
+  local moment = scene and scene.main.func
+  if not SPEAKS[moment] or seen[moment] then return end
+  seen[moment] = true
+  U.wait(110)
+  d.shot(game, shots .. moment)
+end
+
+local function johtoVar(name) return M.Space.store.vars[0x30000 + M.JohtoStory.vars[name]] or 0 end
+
+-- Without a POKéMON left, before anywhere to rest: MOM.
+local function losing(game)
+  local session = S.session()
+  Play.must(session.healMap == MOMS, "the player's house is where they wake up")
+  session.party[1].hp = 0
+  require("src.core.game3.field").respawnAtHeal()
+  Play.must(Play.waitFor(function()
+    U.tap(game, "a")
+    U.wait(20)
+    return Play.wasSaid("Dinner can wait")
+  end, 200), "MOM takes care of them")
+  S.settle(game, LONG)
+  d.check(S.mapNow() == MOMS and session.party[1].hp > 0, "at home, and healed")
+end
+
+local function johtoStarter(game)
+  M.JohtoStory = require("mods.adv_across_the_sea.src.JohtoStory")
+  Play.must(S.mapNow() == "JO_PLAYERS_HOUSE_2F", "starts in the bedroom in New Bark")
+  d.check(S.session().name == "AAA", "with the name as written")
+  d.shot(game, shots .. "bedroom")
+  Play.go(game, MOMS)
+  Play.talkTo(game, 1)
+  d.check(Play.wasSaid("PROF. ELM was asking for you"), "MOM sends them to Elm")
+  Play.go(game, TOWN)
+  S.exitTo(game, ELMS_LAB, { settle = { limit = LONG.limit, until_ = function()
+    return M.Stack.has("across_the_sea_trio")
+  end } })
+  Play.chooseTrio(game, 1)
+  Play.must(Play.untilDone(game, function() return johtoVar("ELM") == 1 end), "Elm lets them choose")
+  d.check(Play.wasSaid("three are from\nHOENN"), "and says where the three are from")
+  Play.continue(game)
+  Play.talkTo(game, GRASS_BALL, { limit = 40000, choice = noNickname(function() return #S.session().party > 0 end) })
+  Play.must(johtoVar("ELM") == 2 and S.session().party[1].species == 277, "TREECKO is the starter")
+  d.shot(game, shots .. "starter")
+  losing(game)
+  Play.strengthen()
+end
+
+-- As far as Silver, on the road back from MR. POKéMON's.
+local function johtoRival(game)
+  Play.go(game, TOWN, "JO_ROUTE_29", "JO_CHERRYGROVE_CITY", "JO_ROUTE_30", "JO_MR_POKEMONS_HOUSE")
+  Play.must(Play.untilDone(game, function() return johtoVar("ELM") == 3 end), "MR. POKéMON gives the EGG")
+  Play.go(game, "JO_ROUTE_30", "JO_CHERRYGROVE_CITY", "JO_ROUTE_29")
+  Play.must(johtoVar("ELM") == 4 and #fought > 0, "Silver was on the way: " .. table.concat(fought, ", "))
+  Play.go(game, TOWN, ELMS_LAB)
+  Play.must(Play.untilDone(game, function() return johtoVar("ELM") == 5 end), "Elm gets the EGG")
+  Play.continue(game)
+end
+
 local Openings = {
-  kanto = { right = false, names = { { 0, 3 }, { 2, 2 } }, starter = kantoStarter, rival = kantoRival,
-    pokedex = kantoParcel },
-  hoenn = { right = true, names = { { 0, 3 } }, houses = hoennHouses, starter = hoennStarter, rival = hoennRival },
+  johto = { right = 1, names = { { 0, 3 } }, song = "MUS_GSC_ROUTE38", watch = watchElm, starter = johtoStarter,
+    rival = johtoRival },
+  kanto = { right = 0, names = { { 0, 3 }, { 2, 2 } }, song = "MUS_RG_ROUTE24", starter = kantoStarter,
+    rival = kantoRival, pokedex = kantoParcel },
+  hoenn = { right = 2, names = { { 0, 3 } }, song = "MUS_ROUTE122", houses = hoennHouses, starter = hoennStarter,
+    rival = hoennRival },
 }
 
 function Openings.start(play, checks, prefix)
@@ -166,6 +252,6 @@ function Openings.start(play, checks, prefix)
   M, LONG, fought = Play.M, Play.LONG, Play.fought
 end
 
-function Openings.newGame(game, region) return newGame(game, region.right, region.names) end
+function Openings.newGame(game, region) return newGame(game, region.right, region.names, region.song, region.watch) end
 
 return Openings

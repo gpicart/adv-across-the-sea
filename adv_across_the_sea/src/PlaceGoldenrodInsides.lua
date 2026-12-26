@@ -1,0 +1,190 @@
+-- The insides of Goldenrod City, but its DEPT. STORE and its GYM.
+local folder = (...):gsub("[^.]+$", "")
+local GoldenrodCorner = require(folder .. "PlaceGoldenrodCorner")
+local TownInsides = require(folder .. "TownInsides")
+local TrainStation = require(folder .. "TrainStation")
+local TOWN, INSIDE = "JO_GOLDENROD_CITY", 8
+
+local BICYCLE = {
+  { "ifSet", "BICYCLE_GIVEN", yes = {
+    { "say", "My BICYCLES are the best! You can ride\nthem wherever you like." },
+  }, no = {
+    { "ask", "Oh… I moved here, and I can't sell a\nsingle BICYCLE. Why?\\p"
+      .. "Would you ride one so that people see\nit?", yes = {
+      { "say", "Really? Wonderful! Take this one. It's\nyours for as long as you want!" },
+      { "item", "ITEM_BICYCLE" },
+      { "set", "BICYCLE_GIVEN" },
+      { "say", "Go all over JOHTO with it, and tell\neverybody where you got it!" },
+    }, no = { { "say", "Oh… Is there nobody kind left in the\nworld?" } } },
+  } },
+}
+
+-- What she says of the first POKéMON, from the fondest down.
+local function fond(rows)
+  local steps = { { "say", rows[#rows] } }
+  for i = #rows - 1, 1, -1 do
+    steps = { { "ifFond", rows[i][1], yes = { { "say", rows[i][2] } }, no = steps } }
+  end
+  return steps
+end
+
+local FRIEND = fond({
+  { 250, "It's so happy with you! It must love\nyou with all its heart." },
+  { 200, "I can feel that it trusts you.\nIt really does." },
+  { 150, "It's friendly with you. I'd say that\nit's happy." },
+  { 100, "It's very cute, that one." },
+  { 50, "You should treat it better. It isn't\nused to you yet." },
+  "It doesn't like you at all. Look at\nthat face!",
+})
+table.insert(FRIEND, 1, { "say", "Whoever is good to their POKéMON is\nloved in return.\\pLet me see your first one…" })
+
+-- What wakes the odd tree of Route 36.
+local BOTTLE = {
+  { "ifItem", "ITEM_SQUIRTBOTTLE", yes = {
+    { "say", "Be careful with that tree, will you?" },
+    { "stop" },
+  } },
+  { "ifSet", "FLORIA_OFF_SHOP", yes = {
+    { "say", "My sister went to ROUTE 36 to look at\na tree that moves without any wind.\\p"
+      .. "What if it's dangerous?" },
+  }, no = { { "ifSet", "PLAIN_BADGE", yes = {
+    { "say", "You want my bottle, too? I don't want\nyou to get hurt…\\p"
+      .. "Oh, you beat WHITNEY? Then you'll be\nall right. Here it is!" },
+    { "item", "ITEM_SQUIRTBOTTLE" },
+  }, no = {
+    { "say", "FLORIA wants to borrow my bottle to\nwater that tree of ROUTE 36.\\p"
+      .. "Not without somebody strong at her\nside. As strong as WHITNEY!" },
+  } } } },
+}
+
+return {
+  TownInsides.center("JO_GOLDENROD_CENTER", TOWN, 1, 5, {
+    { "OBJ_EVENT_GFX_COOLTRAINER_M", 10, 6, "right", talk = {
+      { "say", "The LEADER here cries when she loses.\\p"
+        .. "Don't leave at once, or you'll go\nwithout your BADGE!" },
+    } },
+    { "OBJ_EVENT_GFX_WOMAN_2", 4, 7, "down", restless = true, talk = {
+      { "say", "If I had a BICYCLE, I'd get across the\ncity in no time." },
+    } },
+  }),
+  {
+    id = "JO_GOLDENROD_NAMES_HOUSE",
+    mapType = INSIDE,
+    song = "MUS_RG_CELADON",
+    room = { walls = "home", width = 11, height = 8 },
+    things = { { "bookcase", 0, 0 }, { "bookcase", 2, 0 }, { "window", 5, 0 }, { "television", 8, 0 },
+      { "diningTable", 2, 3 }, { "plant", 0, 6 }, { "plant", 10, 6 }, { "mat", 4, 7 } },
+    doors = { { 5, 7, "down", to = TOWN, at = 3 } },
+    people = {
+      { "OBJ_EVENT_GFX_OLD_MAN_1", 5, 2, "down", name = "rater", same = { "FR_LAVENDER_TOWN_HOUSE2", 1 } },
+      { "OBJ_EVENT_GFX_LASS", 8, 5, "left", talk = {
+        { "say", "He's my grandpa. When I was born, it\ntook him three weeks." },
+      } },
+    },
+    signs = {
+      { 0, 1, "“Ten thousand names”.\nHe has written most of them." },
+      { 1, 1, "“Ten thousand names”.\nHe has written most of them." },
+    },
+  },
+  {
+    id = "JO_GOLDENROD_FLOWER_SHOP",
+    mapType = INSIDE,
+    song = "MUS_RG_CELADON",
+    room = { walls = "bright", width = 11, height = 8 },
+    things = { { "flowerStand", 0, 0 }, { "window", 4, 0 }, { "flowerStand", 8, 0 }, { "redBucket", 3, 1 },
+      { "blueBucket", 7, 1 }, { "yellowBucket", 0, 3 }, { "redBucket", 0, 4 }, { "blueBucket", 0, 5 },
+      { "blueBucket", 10, 3 }, { "yellowBucket", 10, 4 }, { "redBucket", 10, 5 }, { "showTable", 4, 3 },
+      { "mat", 4, 7 } },
+    doors = { { 5, 7, "down", to = TOWN, at = 4 } },
+    people = {
+      { "OBJ_EVENT_GFX_WOMAN_1", 3, 4, "down", talk = BOTTLE },
+      { "OBJ_EVENT_GFX_LASS", 8, 4, "down", name = "floria", hidden = "FLORIA_OFF_SHOP", restless = true, talk = {
+        { "ifSet", "TREE_FELL", yes = {
+          { "say", "FLORIA: So it was a POKéMON! I knew\nit!" },
+        }, no = { { "ifSet", "PLAIN_BADGE", yes = {
+          { "say", "FLORIA: You beat WHITNEY? Wow! Ask my\nsister now!" },
+        }, no = {
+          { "say", "FLORIA: My sister says that tree may\nbe dangerous.\\p"
+            .. "If I could beat WHITNEY, maybe she'd\nlend me her bottle…" },
+        } } } },
+      } },
+    },
+    signs = {},
+  },
+  TrainStation.place({
+    id = "JO_GOLDENROD_STATION",
+    song = "MUS_RG_VERMILLION",
+    door = { 7, 9, "down", to = TOWN, at = 5 },
+    arrives = { { "set", "SAW_GOLDENROD_STATION" } }, -- from then on the train comes here, too
+    to = "SAFFRON", way = "kanto", seen = "SAW_GOLDENROD_STATION",
+    noPass = "Do you have a PASS for the MAGNET\nTRAIN?\\p…No? Then I can't let you through.\nI'm sorry.\\p"
+      .. "They say that a girl of SAFFRON CITY\nwon one. The one who copies everybody.",
+    unseen = "I'm sorry. The line is closed today.",
+    aside = "The MAGNET TRAIN goes to SAFFRON CITY,\non the other side of the sea.",
+    hello = "Welcome to GOLDENROD CITY!\nMind the step.",
+    people = {
+      { "OBJ_EVENT_GFX_GENTLEMAN", 10, 7, "left", talk = {
+        { "say", "I'm the PRESIDENT of all this. I\ndreamt of a train faster than any\\lPOKéMON.\\p"
+          .. "And there it is! With it KANTO is just\nnext door." },
+      } },
+      { "OBJ_EVENT_GFX_HIKER", 4, 4, "right", restless = true, talk = {
+        { "say", "The train isn't here yet. What if I\ncarry everybody on my back?\\p…No. Better not." },
+      } },
+    },
+  }),
+  {
+    id = "JO_GOLDENROD_BIKE_SHOP",
+    mapType = INSIDE,
+    like = "FR_CERULEAN_CITY_BIKE_SHOP",
+    doors = { { 5, 8, "down", to = TOWN, at = 6 } },
+    people = { { "OBJ_EVENT_GFX_CLERK", 7, 3, "down", name = "seller", talk = BICYCLE } },
+    signs = {
+      { 4, 3, "A brand new BICYCLE!" }, { 4, 4, "A brand new BICYCLE!" }, { 2, 3, "A brand new BICYCLE!" },
+      { 2, 7, "Just out: a BICYCLE that folds!" },
+    },
+  },
+  {
+    id = "JO_GOLDENROD_FRIENDS_HOUSE",
+    mapType = INSIDE,
+    song = "MUS_RG_CELADON",
+    room = { walls = "home", width = 11, height = 8 },
+    things = { { "sink", 0, 0 }, { "fridge", 2, 0 }, { "window", 5, 0 }, { "cupboard", 8, 0 },
+      { "greenTable", 2, 3 }, { "plant", 0, 6 }, { "plant", 10, 6 }, { "mat", 4, 7 } },
+    doors = { { 5, 7, "down", to = TOWN, at = 7 } },
+    people = {
+      { "OBJ_EVENT_GFX_WOMAN_1", 1, 4, "down", name = "friend", talk = FRIEND },
+      { "OBJ_EVENT_GFX_FAT_MAN", 8, 3, "down", restless = true, talk = {
+        { "say", "I lose, and mine faint. I lose again,\nand they faint again…\\p"
+          .. "Maybe that's why they don't like me." },
+      } },
+      { "OBJ_EVENT_GFX_LITTLE_BOY", 9, 5, "left", talk = {
+        { "say", "When I use something on my POKéMON, it\njumps for joy!" },
+      } },
+    },
+    signs = {},
+  },
+  GoldenrodCorner,
+  {
+    id = "JO_GOLDENROD_POINTS_HOUSE",
+    mapType = INSIDE,
+    song = "MUS_RG_CELADON",
+    room = { walls = "wooden", width = 10, height = 8 },
+    things = { { "woodenBookcase", 0, 0 }, { "woodenWindow", 3, 0 }, { "painting", 6, 0 }, { "woodenSink", 8, 0 },
+      { "woodenTable", 3, 3 }, { "plant", 0, 6 }, { "plant", 9, 6 }, { "mat", 3, 7 } },
+    doors = { { 4, 7, "down", to = TOWN, at = 11 } },
+    people = {
+      { "OBJ_EVENT_GFX_COOLTRAINER_M", 2, 4, "right", talk = {
+        { "say", "Once, in the middle of a battle, my\nPOKéMON stood there doing nothing.\\p"
+          .. "Its moves had no PP left. Not one!" },
+      } },
+      { "OBJ_EVENT_GFX_LASS", 7, 5, "left", talk = {
+        { "say", "If a healthy POKéMON can't use its\nmoves, take it to a CENTER.\\p"
+          .. "Or give it an ETHER, if you have one." },
+      } },
+    },
+    signs = {
+      { 0, 1, "“The points that count”.\nIt's about PP. It's quite long." },
+      { 1, 1, "“The points that count”.\nIt's about PP. It's quite long." },
+    },
+  },
+}

@@ -1,0 +1,141 @@
+-- The insides of Cianwood City, but the GYM.
+local TownInsides = require((...):gsub("[^.]+$", "") .. "TownInsides")
+local TOWN = "JO_CIANWOOD_CITY"
+local INSIDE = 8
+
+local function home(id, at, things, people, signs)
+  return { id = id, mapType = INSIDE, song = "MUS_RG_CINNABAR", things = things, people = people, signs = signs,
+    room = { walls = "wooden", width = 10, height = 8 }, doors = { { 4, 7, "down", to = TOWN, at = at } } }
+end
+
+-- He only gives his medicine to who has been asked for it.
+local PHARMACIST = {
+  { "ifIs", "AMPHY", 1, yes = { { "ifSet", "SECRETPOTION_GIVEN", no = {
+    { "say", "Your POKéMON look well to me. But you\nlook worried…\\p"
+      .. "The POKéMON of the LIGHTHOUSE is ill?\nThen this is what you need!" },
+    { "item", "ITEM_SECRETPOTION" },
+    { "set", "SECRETPOTION_GIVEN" },
+    { "say", "My SECRETPOTION is very strong. I only\ngive it when nothing else will do.\\p"
+      .. "Take it to her quickly!" },
+  }, yes = {
+    { "say", "What are you waiting for? Take the\nmedicine to the LIGHTHOUSE!" },
+  } } }, no = {
+    { "say", "We've made medicines here for five\nhundred years. What do you need?" },
+    { "shop", "cianwood" },
+  } },
+}
+
+-- His other one was taken by somebody with long red hair.
+local MANIAC = {
+  { "ifSet", "SHUCKLE_GIVEN", yes = { { "ifSet", "STORM_BADGE", yes = {
+    { "say", "How's my SHUCKLE? …I see. It's grown\nfond of you.\\p"
+      .. "Then keep it! But promise me you'll be\ngood to it." },
+  }, no = {
+    { "say", "How's my SHUCKLE? Look after it a bit\nlonger, please.\\pHe could still come back…" },
+  } } }, no = {
+    { "ask", "I… I'm still shaking!\\p"
+      .. "A boy about your age came in, with\nlong hair and eyes like knives.\\p"
+      .. "He scared me so much that I gave him\nmy best POKéMON!\\p"
+      .. "I've one left. What if he comes back?\\p"
+      .. "You look strong. Will you look after\nit for a while?", yes = {
+      { "mon", "SHUCKLE", 15, yes = {
+        { "set", "SHUCKLE_GIVEN" },
+        { "got", "{PLAYER} received SHUCKLE!" },
+        { "say", "Oh, thank you! Take good care of it,\nplease!" },
+      }, no = {
+        { "say", "But you've no room for another\nPOKéMON…" },
+      } },
+    }, no = {
+      { "say", "Oh, no… What do I do if he comes\nback?" },
+    } },
+  } },
+}
+
+local SEER = {
+  { "ask", "I see all, I know all…\\pShall I tell you what your POKéMON\nfeels?", yes = {
+    { "say", "Hmmm… I look at the first one of\nthem…" },
+    { "ifFond", 200, yes = {
+      { "say", "It would follow you to the end of the\nworld, and that's no figure of speech!" },
+    }, no = { { "ifFond", 100, yes = {
+      { "say", "It trusts you. Little by little you\nare becoming friends." },
+    }, no = {
+      { "say", "It's still watching you from a\ndistance. Walk with it a while." },
+    } } } },
+  }, no = {
+    { "say", "I saw that you would say that." },
+  } },
+}
+
+local STUDIO = {
+  { "ask", "What fine POKéMON you have there!\nA picture, to remember the day?", yes = {
+    { "say", "Get close together… Closer…\nAnd smile!" },
+    { "sound", "SE_PIN" },
+    { "say", "…Click!\\pWonderful! It goes straight into my\nwindow. Come back when you're famous." },
+  }, no = {
+    { "say", "Oh, what a pity. It would have been a\nlovely one." },
+  } },
+}
+
+return {
+  TownInsides.center("JO_CIANWOOD_CENTER", TOWN, 1, 8, {
+    { "OBJ_EVENT_GFX_LASS", 4, 7, "right", name = "visitor", talk = {
+      { "say", "Have you met the man with the rare\nPOKéMON? He never stops talking of it." },
+    } },
+    { "OBJ_EVENT_GFX_GYM_GUY", 10, 5, "left", name = "guide", talk = {
+      { "ifSet", "STORM_BADGE", yes = {
+        { "say", "{PLAYER}! You won! I can see it in\nyour face!" },
+      }, no = {
+        { "say", "The people of the GYM frighten me, so\nI stay here. But listen:\\p"
+          .. "CHUCK's are FIGHTING POKéMON. Use\nPSYCHIC ones, or ones that fly.\\p"
+          .. "And the boulders? Push the middle one\nup, and go around it.\\p"
+          .. "If you get stuck, go out and come\nback in." },
+      } },
+    } },
+    { "OBJ_EVENT_GFX_BOY", 11, 7, "left", name = "friend", talk = {
+      { "say", "I'd love to show my POKéMON to a\nfriend in VIOLET. If it were nearer!" },
+    } },
+  }),
+  home("JO_CIANWOOD_PHARMACY", 3, {
+    { "shelf", 0, 0 }, { "shelf", 1, 0 }, { "woodenCupboard", 2, 0 }, { "woodenWindow", 5, 0 }, { "shelf", 8, 0 },
+    { "shelf", 9, 0 }, { "plant", 9, 6 }, { "plant", 0, 6 }, { "mat", 3, 7 },
+  }, {
+    { "OBJ_EVENT_GFX_OLD_MAN_2", 4, 3, "down", name = "pharmacist", talk = PHARMACIST },
+  }, {
+    { 0, 1, "Jars with roots, powders and leaves.\nThe smell is terrible." },
+    { 9, 1, "“500 years of recipes. Do not touch.”" },
+  }),
+  home("JO_MANIACS_HOUSE", 4, {
+    { "woodenBookcase", 0, 0 }, { "map", 3, 0 }, { "woodenWindow", 6, 0 }, { "redFridge", 9, 0 },
+    { "woodenTable", 5, 3 }, { "plant", 0, 6 }, { "mat", 3, 7 },
+  }, {
+    { "OBJ_EVENT_GFX_POKE_MANIAC", 3, 4, "down", name = "maniac", talk = MANIAC },
+  }, { { 3, 1, "A map with every place where he has\ncaught something rare." } }),
+  home("JO_PHOTO_STUDIO", 5, {
+    { "painting", 1, 0 }, { "painting", 3, 0 }, { "painting", 5, 0 }, { "woodenCupboard", 8, 0 },
+    { "woodenTable", 5, 4 }, { "plant", 0, 2 }, { "mat", 3, 7 },
+  }, {
+    { "OBJ_EVENT_GFX_BALDING_MAN", 3, 3, "down", name = "photographer", talk = STUDIO },
+  }, { { 1, 1, "A TRAINER with six MAGIKARP." }, { 3, 1, "A girl on a TAUROS." },
+    { 5, 1, "CHUCK under the waterfall." } }),
+  home("JO_CIANWOOD_TALES_HOUSE", 6, {
+    { "woodenSink", 0, 0 }, { "stove", 2, 0 }, { "woodenWindow", 4, 0 }, { "woodenBookcase", 8, 0 },
+    { "woodenTable", 3, 3 }, { "plant", 9, 6 }, { "mat", 3, 7 },
+  }, {
+    { "OBJ_EVENT_GFX_WOMAN_2", 2, 4, "right", name = "mother", talk = {
+      { "say", "Did you come from OLIVINE? Then you\npassed four islands.\\p"
+        .. "They say a creature of the sea hides\nin them." },
+    } },
+    { "OBJ_EVENT_GFX_LASS", 8, 5, "left", name = "daughter", talk = {
+      { "say", "You can only see it with a SILVER\nWING. It smells like the creature!" },
+    } },
+    { "OBJ_EVENT_GFX_LITTLE_BOY", 1, 6, "up", name = "boy", talk = {
+      { "say", "And it makes the whirlpools! You need\na special move to get past them." },
+    } },
+  }, { { 8, 1, "Tales of sailors, and a few of them\nare true." } }),
+  home("JO_SEERS_HOUSE", 7, {
+    { "woodenBookcase", 0, 0 }, { "painting", 4, 0 }, { "woodenWindow", 6, 0 }, { "shelf", 9, 0 },
+    { "plant", 0, 6 }, { "plant", 9, 6 }, { "mat", 3, 7 },
+  }, {
+    { "OBJ_EVENT_GFX_OLD_WOMAN", 4, 3, "down", name = "seer", talk = SEER },
+  }, { { 4, 1, "The picture seems to follow you with\nits eyes." } }),
+}

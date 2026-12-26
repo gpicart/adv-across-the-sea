@@ -86,7 +86,7 @@ local profile = { battleSong = function() return songs.MUS_VS_WILD end, victoryS
 local bridge = { start = function(_, _, _, opts) return opts.song end }
 local sight = { encounterMusic = function() return "own" end }
 local audio = { songs = function() return songs end }
-local policy = { live = function() return { songs = songs } end }
+local policy = { live = function() return { songs = songs } end, mapMusicFadeoutSpeed = function() return 4 end }
 Kit.module("RegionMusic").install(kanto, numbers, {
   BattleProfile = profile, BattleBridge = bridge, TrainerSight = sight, Audio = audio, AudioPolicy = policy,
   Trainers = { get = function() return { encounterMusic = 128 + 6 } end },
@@ -101,6 +101,7 @@ t.equal(audio.songs().MUS_LITTLEROOT, songs.MUS_LITTLEROOT, "the rest stay")
 inKanto = false
 t.equal(profile.battleSong(nil, { wild = true }), songs.MUS_VS_WILD, "a battle in Hoenn")
 t.equal(audio.songs().MUS_CYCLING, songs.MUS_CYCLING, "the bicycle in Hoenn")
+t.equal(policy.mapMusicFadeoutSpeed(), 1, "a door does not wait for the music")
 
 -- Floors and furniture.
 local RegionFloor = Kit.module("RegionFloor")

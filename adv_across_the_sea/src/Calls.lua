@@ -1,0 +1,131 @@
+-- When the POKéPAD rings: at the end of a step, outside, as Emerald's own
+-- calls do, and one at a time.  All of them, the story's (src/CallList.lua),
+-- the trainers' (src/Rematches.lua) and Emerald's, share a gap of steps with
+-- no call.
+local folder = (...):gsub("[^.]+$", "")
+local OwnCalendar = require(folder .. "OwnCalendar")
+
+local Calls = {}
+Calls.__index = Calls
+
+Calls.GAP = 300
+-- A trainer who wants to talk waits longer, and then it is a matter of luck,
+-- as in Emerald: three times in ten, asked every ten steps.
+Calls.TRAINERS_GAP = 900
+local EVERY, TRIES, LUCK = 10, 10, 3
+local KEY = "calls" -- in the mod's bucket: the day of the last time, by id
+local DAYS = { "sunday", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday" }
+
+-- `own`: box (src/CallBox.lua), list, save, clock() ({ weekday, 1 is Sunday,
+-- hour }), region(id), its row of src/RegionRows.lua, contacts
+-- (src/PhoneContacts.lua), trainers, by region (src/Rematches.lua), and
+-- random(count), from 1.
+function Calls.new(engine, own)
+  return setmetatable({ engine = engine, own = own, box = own.box, list = own.list, steps = 0 }, Calls)
+end
+
+function Calls:hasFlag(region, name)
+  local flags, space = self.engine.Flags, self.engine.Space
+  return flags.getFlag(space.getStore(), nil, region.flag(name)) == true
+end
+
+local function isAmong(list, value)
+  for _, one in ipairs(list) do
+    if one == value then return true end
+  end
+  return false
+end
+
+local function isWithin(hours, hour)
+  local from, to = hours[1], hours[2]
+  if from <= to then return hour >= from and hour < to end
+  return hour >= from or hour < to
+end
+
+-- Whether the story has got to it.
+function Calls:isTold(row, region)
+  for _, name in ipairs(row.flags or {}) do
+    if not self:hasFlag(region, name) then return false end
+  end
+  for _, name in ipairs(row.without or {}) do
+    if self:hasFlag(region, name) then return false end
+  end
+  if row.league and not region.league() then return false end
+  local badges = region.badges()
+  return badges >= (row.badges or 0) and badges <= (row.most or badges)
+end
+
+-- Whether the player knows who calls, and that one is where the row says.
+function Calls:isKnown(row)
+  local contacts = self.own.contacts
+  if row.waits and contacts:whereIsMapmaker() ~= row.waits then return false end
+  return not row.contact or contacts:hasNumber(row.contact)
+end
+
+-- Whether it is its time, and it has not rung already.
+function Calls:isTime(row)
+  local last = (self.own.save:get(KEY, nil) or {})[row.id]
+  if last and not (row.daily and last ~= OwnCalendar.today(os.time)) then return false end
+  local clock = self.own.clock()
+  if row.days and not isAmong(row.days, DAYS[clock.weekday]) then return false end
+  return not row.hours or isWithin(row.hours, clock.hour)
+end
+
+function Calls:due()
+  local here = self.engine.Map.current
+  for _, row in ipairs(self.list) do
+    local region = self.own.region(row.region)
+    if region and (row.anywhere or region.owns(here)) and self:isTime(row) and self:isTold(row, region)
+      and self:isKnown(row) then
+      return row
+    end
+  end
+end
+
+-- One of the trainers of the region the player is in.
+function Calls:trainer()
+  if self.steps < Calls.TRAINERS_GAP or self.steps % EVERY > 0 or self.own.random(TRIES) > LUCK then return nil end
+  for id, trainers in pairs(self.own.trainers) do
+    local region = self.own.region(id)
+    if region and region.owns(self.engine.Map.current) then
+      return trainers:caller(function(row) return self:isTime(row) end)
+    end
+  end
+end
+
+function Calls:remember(row)
+  local kept = {}
+  for id, day in pairs(self.own.save:get(KEY, nil) or {}) do kept[id] = day end
+  kept[row.id] = OwnCalendar.today(os.time)
+  self.own.save:set(KEY, kept)
+end
+
+function Calls:ring(row, session)
+  local engine = self.engine
+  self:remember(row)
+  self:restart()
+  local text = { ir = engine.TextIR.fromAscii(row.words), ctx = engine.MatchCall.textCtx(session) }
+  engine.StepEvents.queueEvent({ type = "match_call", run = function(done)
+    self.box:start({ session = session, name = row.name, text = text, onDone = done })
+  end })
+end
+
+-- The gap begins again: after any call, and in a save that was just opened.
+function Calls:restart() self.steps = 0 end
+
+-- Emerald asks at each step that had nothing else in it.
+function Calls:install()
+  local match = self.engine.MatchCall
+  local own = match.tryStartMatchCall
+  self.box:install(function() self:restart() end)
+  function match.tryStartMatchCall(session, game)
+    self.steps = self.steps + 1
+    if not session or self.steps < Calls.GAP then return false end
+    local row = match.mapAllowsMatchCall(session) and (self:due() or self:trainer())
+    if not row then return own(session, game) end
+    self:ring(row, session)
+    return true
+  end
+end
+
+return Calls

@@ -5,8 +5,19 @@ local t = Kit.new()
 local kantoRow = { region = Kit.kanto(), numbers = Kit.numbers() }
 local Shores, Voyage, Scenes = Kit.module("Shores"), Kit.module("Voyage"), Kit.module("VoyageScenes")
 local Flags = require("src.core.game3.scripting.flags")
-local KANTO, HOENN = Shores[1], Shores[2]
+local KANTO, HOENN, JOHTO = Shores[1], Shores[2], Shores[3]
 local KANTO_FLAGS, KANTO_VARS = 0x2000, 0x20000
+local JOHTO_FLAGS, JOHTO_VARS, ELM = 0x3000, 0x30000, 0x30020
+local johto = Kit.module("Johto")
+local ELMS_PICTURE = 30001
+
+-- As much of src/OwnStory.lua as the boat asks for.
+local story = { region = johto, flags = {}, vars = {}, sprite = function(_, who)
+  assert(who == "elm")
+  return ELMS_PICTURE, "johto"
+end }
+for name, id in pairs(johto.story.flags) do story.flags[name] = JOHTO_FLAGS + id end
+for name, id in pairs(johto.story.vars) do story.vars[name] = JOHTO_VARS + id end
 
 local session, rested, warped = { gender = 0 }, nil, nil
 local bundle = { scripts = {}, text = {}, events = {} }
@@ -27,7 +38,7 @@ local engine = {
   Natives = { ALLOW = {}, awaitState = function(ctx, task) ctx.waits = task end },
   Seagallop = { start = function(from, to, onWarp) warped = { from = from, to = to } onWarp() end },
   Warp = { scripted = function(_, _, _, map, x, y, _, done) warped.map, warped.x, warped.y = map, x, y done() end },
-  Player = {},
+  Player = {}, Multichoice = { LISTS = {} },
   TextIR = { fromAscii = function(text) return text end },
 }
 local Second, options = Kit.module("SecondRegion"), { levelScaling = "bosses", wildScaling = "off" }
@@ -37,7 +48,8 @@ local scaling = { exports = {
 local function find(id) return id == "adv_scaling" and scaling or nil end
 local badgesRaise = false
 local levels = { isRaised = function() return badgesRaise end }
-local voyage = Voyage.new(engine, Shores, { kantoRow }, function() return Second.news(find, levels) end)
+local ROWS = { kantoRow, { region = johto, story = story } }
+local voyage = Voyage.new(engine, Shores, ROWS, function() return Second.news(find, levels) end)
 
 local function newGame(gender)
   local store = Flags.newStore()
@@ -62,7 +74,7 @@ t.check(voyage:canSail(KANTO, KANTO.landing) and voyage:canSail(HOENN, HOENN.lan
 
 -- From Kanto to Hoenn.
 t.check(store.flags[0x2F11] and store.flags[0x2F12], "nobody waits in Hoenn before the first trip")
-voyage:sail({}, KANTO)
+voyage:sail({}, KANTO, HOENN)
 t.check(warped.map == "EM_ROUTE104" and warped.from == 0 and warped.to == 8, "west, to Route 104")
 t.check(store.vars[0x4084] == 5 and store.vars[0x4050] == 4 and store.flags[0x861] == nil,
   "Hoenn's story after its opening")
@@ -74,15 +86,15 @@ t.equal(engine.Player.facing, "up", "the player looks at the professor")
 
 -- Again: nothing starts over, and with three badges the boat goes to the pier.
 store.vars[0x4084], store.vars[0x2FF10], rested = 6, 0, nil
-voyage:sail({}, KANTO)
+voyage:sail({}, KANTO, HOENN)
 t.check(store.vars[0x4084] == 6 and store.vars[0x2FF10] == 0 and rested == nil, "the second trip changes nothing")
 giveBadges(store, 0x867, 3)
-voyage:sail({}, KANTO)
+voyage:sail({}, KANTO, HOENN)
 t.equal(warped.map, "EM_SLATEPORT_CITY", "with three badges there, the pier")
 
 -- A girl: hers is the house next door.
 store = newGame(1)
-voyage:sail({}, KANTO)
+voyage:sail({}, KANTO, HOENN)
 t.check(store.flags[0x2E0] and not store.flags[0x2DF] and store.vars[0x4082] == 2 and not store.vars[0x408C],
   "the neighbour is Brendan")
 t.check(store.flags[0x2F9] and store.flags[0x2FA], "both trucks are gone all the same")
@@ -90,10 +102,45 @@ t.check(store.flags[0x2F9] and store.flags[0x2FA], "both trucks are gone all the
 -- From Hoenn to Kanto.
 store = newGame(0)
 store.vars[0x4084] = 5
-voyage:sail({}, HOENN)
+voyage:sail({}, HOENN, KANTO)
 t.check(warped.map == "FR_PALLET_TOWN" and warped.from == 8 and warped.to == 0, "east, to Pallet Town")
 t.check(store.vars[KANTO_VARS + 0x4055] == 6 and store.flags[KANTO_FLAGS + 0x258], "Kanto's story after its opening")
 t.check(store.flags[KANTO_FLAGS + 0x2B] == false and rested == 1001, "Oak is in his lab, and home is the place to rest")
+
+-- To Johto and from it: which way, and what is left there.
+store = newGame(0)
+for _, name in ipairs(johto.story.start) do store.flags[story.flags[name]] = true end
+voyage:sail({}, KANTO, JOHTO)
+t.check(warped.map == "JO_NEW_BARK_TOWN" and warped.from == 0 and warped.to == 8, "west from Kanto, to New Bark Town")
+t.check(store.vars[ELM] == 5 and rested == 2001, "Elm's errand is done, and Cherrygrove is the place to rest")
+t.check(store.flags[story.flags.SILVER_GONE] and not store.flags[story.flags.FRIEND_OUTSIDE], "nobody waits for it")
+t.check(store.flags[0x2F31] == false and store.flags[0x2F32] == false and store.vars[0x2FF30] == 1, "Elm waits there")
+voyage:chosen(JOHTO, "grass")
+t.check(store.flags[story.flags.FIRE_TAKEN] and not store.flags[story.flags.GRASS_TAKEN], "Silver took what beats it")
+voyage:chosen(KANTO, "grass")
+t.equal(voyage:badges(JOHTO), 0, "no badges yet")
+giveBadges(store, JOHTO_FLAGS + 0x100, 3)
+voyage:sail({}, HOENN, JOHTO)
+t.check(warped.map == "JO_OLIVINE_CITY" and warped.from == 8, "east from Hoenn, and to the pier with three badges")
+voyage:sail({}, JOHTO, HOENN)
+t.check(warped.map == "EM_ROUTE104" and warped.from == 0, "west to Hoenn")
+voyage:sail({}, JOHTO, KANTO)
+t.check(warped.map == "FR_PALLET_TOWN" and warped.from == 8, "east to Kanto")
+store.vars[ELM] = 2
+voyage:sail({}, KANTO, JOHTO)
+t.equal(store.vars[ELM], 2, "a story that began in Johto is left as it is")
+
+-- Every name of a shore is one of its game, and the numbers are its own.
+local taken = {}
+for _, shore in ipairs(Shores) do
+  for _, isGirl in ipairs({ false, true }) do
+    Kit.module("Arrival").apply(shore.after, voyage.ids[shore], Flags.newStore(), isGirl)
+  end
+  for _, id in pairs(shore.own) do
+    t.check(not taken[id], shore.name .. "'s numbers are its own")
+    taken[id] = true
+  end
+end
 
 -- A save from before the boat gets it when it is read.
 local flags = { loadInto = function(into) into.flags[1] = true return into end }
@@ -109,9 +156,9 @@ Scenes.install(engine, voyage, KANTO, maps, function() return "first" end)
 local count = 0
 for key, rows in pairs(bundle.scripts) do
   count = count + 1
-  t.check(rows[#rows].op == "end" or rows[#rows].op == "return", key .. " ends")
+  t.check(({ ["end"] = 1, ["return"] = 1, ["goto"] = 1 })[rows[#rows].op], key .. " ends")
   for at, row in ipairs(rows) do
-    if row.op == "goto_if" or row.op == "call" then
+    if row.op == "goto_if" or row.op == "goto" or row.op == "call" then
       t.check(bundle.scripts[row.target], key .. " goes to a script: " .. row.target)
     end
     if row.op == "loadword" then
@@ -122,7 +169,16 @@ for key, rows in pairs(bundle.scripts) do
     end
   end
 end
-t.equal(count, 4 * 3 + 2 * 4 + 1, "a captain in four places, two professors, their news of two kinds and their gift")
+t.equal(count, 6 * 5 + 3 * 4 + 1, "a captain in six places, three professors, their news of two kinds and their gift")
+
+-- The captain's lists.
+local function listOf(key)
+  for _, row in ipairs(bundle.scripts[key]) do
+    if row.op == "multichoice" then return table.concat(engine.Multichoice.LISTS[row[3]].labels, " ") end
+  end
+end
+t.equal(listOf("sea:KANTO:harbour:talk"), "HOENN JOHTO STAY HERE", "where to, from Kanto")
+t.equal(listOf("sea:JOHTO:landing:talk"), "KANTO HOENN STAY HERE", "and from Johto")
 
 -- The levels, for whoever arrives with a team that is far ahead: Advance
 -- Scaling's, or without it the ones that the badges make.
@@ -138,7 +194,7 @@ t.equal(news(), 0, "nor without that mod, when the badges change nothing")
 badgesRaise = true
 t.equal(news(), 2, "and then that the badges do")
 for id, events in pairs(bundle.events) do
-  local lands = id == KANTO.landing.map or id == HOENN.landing.map
+  local lands = id == KANTO.landing.map or id == HOENN.landing.map or id == JOHTO.landing.map
   t.check(attached[id] and #events.objects == (lands and 3 or 2), "the people of " .. id)
   t.equal(events.mapScripts.onFrame[lands and 2 or 1].script, "old", "its own scenes stay")
 end

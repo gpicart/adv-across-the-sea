@@ -1,5 +1,7 @@
 -- A region's music.  Emerald's own import has nearly every song of
 -- FireRed's under other names: on a region's map its versions are played.
+local RegionRanges = require((...):gsub("[^.]+$", "") .. "RegionRanges")
+
 local RegionMusic = {}
 
 -- Songs a battle starts and ends with.
@@ -28,9 +30,8 @@ end
 local function wrapEncounter(region, songs, sight, trainers)
   local own = sight.encounterMusic
   function sight.encounterMusic(trainer)
-    local id = tonumber(trainer) or 0
-    if id < region.trainers then return own(trainer) end
-    local row = trainers.get(id)
+    if not RegionRanges.owns(region, "trainers", trainer) then return own(trainer) end
+    local row = trainers.get(tonumber(trainer))
     local code = row and row.encounterMusic % 128 or 0
     return songs[region.encounterSongs[code] or region.encounterSongs[0]]
   end
@@ -56,12 +57,30 @@ local function wrapRides(numbers, audio, policy, here)
   end
 end
 
+-- A warp waits, on a black screen, for the old map's song to fade out, which
+-- takes longer than the screen's own fade: here both take the same.
+local SCREEN_FADE = 1 -- frames a step, as the screen's (Warp)
+local function shortenFade(policy)
+  function policy.mapMusicFadeoutSpeed() return SCREEN_FADE end
+end
+
 -- `here()`: is the map being walked the region's?
 function RegionMusic.install(region, numbers, engine, here)
   local songs = numbers.to.songs.byName
   wrapBattle(numbers, engine.BattleProfile, here)
   wrapLegends(region, songs, engine.BattleBridge, here)
   wrapEncounter(region, songs, engine.TrainerSight, engine.Trainers)
+  wrapRides(numbers, engine.Audio, engine.AudioPolicy, here)
+  shortenFade(engine.AudioPolicy)
+end
+
+-- The same songs on the maps of a region that is read from no game: those of
+-- `host`, whose people walk there too.
+function RegionMusic.lend(region, host, numbers, engine, here)
+  local songs = numbers.to.songs.byName
+  wrapBattle(numbers, engine.BattleProfile, here)
+  wrapEncounter({ trainers = region.trainers, encounterSongs = host.encounterSongs }, songs, engine.TrainerSight,
+    engine.Trainers)
   wrapRides(numbers, engine.Audio, engine.AudioPolicy, here)
 end
 

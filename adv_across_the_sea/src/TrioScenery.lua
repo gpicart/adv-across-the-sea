@@ -1,4 +1,4 @@
--- What is behind each region's three POKéMON (src/TrioPicture.lua), drawn a
+-- What is behind each region where it is chosen (src/RegionStrips.lua), drawn a
 -- pixel at a time with src/Pixels.lua, once: src/SceneryKanto.lua in the
 -- morning, src/SceneryJohto.lua at dusk, src/SceneryHoenn.lua by the sea.
 local folder = (...):gsub("[^.]+$", "")
@@ -14,12 +14,7 @@ local ready = {}
 -- The picture of a region.
 function TrioScenery.of(name)
   if ready[name] then return ready[name] end
-  local data = love.image.newImageData(TrioScenery.WIDTH, TrioScenery.HEIGHT)
-  DRAWN[name](Pixels.new(TrioScenery.WIDTH, TrioScenery.HEIGHT, function(x, y, rgb)
-    data:setPixel(x, y, rgb[1] / 255, rgb[2] / 255, rgb[3] / 255, 1)
-  end))
-  ready[name] = love.graphics.newImage(data)
-  ready[name]:setFilter("nearest", "nearest")
+  ready[name] = Pixels.image(TrioScenery.WIDTH, TrioScenery.HEIGHT, DRAWN[name])
   return ready[name]
 end
 

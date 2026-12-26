@@ -1,5 +1,7 @@
--- The page REGIONS of OPTIONS, right after BATTLE OPTIONS.  Each option is
--- kept per save, in the mod's bucket.
+-- This mod's rows of OPTIONS.  In the game's own list they are on the page
+-- REGIONS, right after BATTLE OPTIONS; on the POKéPAD,
+-- src/OptionSections.lua says where.  Each one is kept per save, in the mod's
+-- bucket.
 local RegionOptions = {}
 RegionOptions.__index = RegionOptions
 
@@ -7,10 +9,14 @@ local PAGE = { id = "group.adv_across_the_sea", label = "REGIONS" }
 local AFTER, PREFIX = "group.battle", "adv_across_the_sea."
 -- A row: its key, its name, and the values it goes round, the default first.
 RegionOptions.ROWS = {
+  { key = "menu", label = "MENU", values = { { "pokepad", "POKéPAD" }, { "classic", "CLASSIC" } } },
+  { key = "screens", label = "SCREENS", values = { { "pokepad", "POKéPAD" }, { "classic", "CLASSIC" } } },
+  { key = "boxes", label = "TEXT BOXES", values = { { "paper", "PAPER" }, { "classic", "CLASSIC" } } },
   { key = "levels", label = "LEVELS", values = { { "badges", "BY BADGES" }, { "original", "ORIGINAL" } } },
 }
 
--- `isShown()`: whether there is a use for them.
+-- `isShown[key]()`: whether there is a use for that row; one that is not in
+-- it is always there.
 function RegionOptions.new(save, isShown)
   return setmetatable({ save = save, isShown = isShown }, RegionOptions)
 end
@@ -52,13 +58,16 @@ function RegionOptions:install(pages, hooks)
   addPage(pages)
   hooks:wrap("ui.options.rows", function(next, game, rows)
     rows = next(game, rows)
-    if type(rows) ~= "table" or not self.isShown() then return rows end
+    if type(rows) ~= "table" then return rows end
     for _, row in ipairs(RegionOptions.ROWS) do
-      rows[#rows + 1] = {
-        id = PREFIX .. row.key, label = row.label,
-        value = function() return self:pair(row)[2] end,
-        step = function(_, direction) return self:step(row, direction) end,
-      }
+      local isShown = self.isShown[row.key]
+      if not isShown or isShown() then
+        rows[#rows + 1] = {
+          id = PREFIX .. row.key, label = row.label,
+          value = function() return self:pair(row)[2] end,
+          step = function(_, direction) return self:step(row, direction) end,
+        }
+      end
     end
     return rows
   end)

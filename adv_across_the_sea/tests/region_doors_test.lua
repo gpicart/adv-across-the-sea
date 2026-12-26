@@ -15,17 +15,23 @@ t.equal(list.by_mid[61].tile, "kanto.General", "and so does the door's name")
 
 local current
 local engine = { _manifest = "emerald's", _manifestLoaded = true }
-function engine.getDoorEntryAt() return engine._manifest end
+function engine.getDoorEntryAt()
+  return { tile = engine._manifest == list and "kanto.General" or "General" }, engine._manifest
+end
+local function listAt() return (select(2, engine.getDoorEntryAt(current, 1, 1))) end
 function engine.draw() engine.drawn = engine._manifest end
 RegionDoors.install(engine, list, owns, function() return current end)
 current = "FR_PALLET_TOWN"
-t.equal(engine.getDoorEntryAt(current, 1, 1), list, "Kanto's list on a Kanto map")
+t.equal(listAt(), list, "Kanto's list on a Kanto map")
 t.equal(engine._manifest, "emerald's", "Emerald's is back after it")
 current = "EM_ROUTE101"
-t.equal(engine.getDoorEntryAt(current, 1, 1), "emerald's", "Emerald's list on Emerald's")
-engine._activeAnim = { mapId = "FR_PALLET_TOWN" }
+t.equal(listAt(), "emerald's", "Emerald's list on Emerald's")
+engine._activeAnim = { mapId = "FR_OAKS_LAB", tile = "kanto.General" }
 engine.draw()
-t.equal(engine.drawn, list, "the door is drawn from the list it came from")
+t.equal(engine.drawn, list, "the door is drawn from the list it came from, whatever map it leads to")
+engine._activeAnim = { mapId = "FR_PALLET_TOWN", tile = "General" }
+engine.draw()
+t.equal(engine.drawn, "emerald's", "and Emerald's from its own")
 
 local entered, clock = {}, nil
 local animation = { _rse = "emerald's clock" }

@@ -1,0 +1,230 @@
+-- Paints a room of ours (src/RoomBlocks.lua) in two layers, as the engine
+-- draws them: under and over the people.  Walls, floor and furniture are
+-- Kanto's (src/Furniture.lua).
+local folder = (...):gsub("[^.]+$", "")
+local Furniture = require(folder .. "Furniture")
+local PlanWalls = require(folder .. "PlanWalls")
+local ThinWalls = require(folder .. "ThinWalls")
+
+local RoomPainter = {}
+RoomPainter.__index = RoomPainter
+
+local CELL, SIZE = 16, 256
+local BLACK = 0
+local WALL = 3 -- rows of cells, the last one walked
+
+-- What becomes of the walls and the floor of a room that has a `tint`: how
+-- much is left of each of their three tones, and what is added, of 31; `keep`: what is black stays so.
+local TINTS = {
+  burnt = { 0.16, 0.24, 0.12, add = { 3, 2, 4 }, even = true },
+  tunnel = { 0.92, 0.9, 1.3, add = { 2, 2, 5 }, keep = true },
+  cellar = { 0.74, 0.84, 1.42, add = { 0, 2, 5 }, keep = true },
+  tin = { 1, 0.85, 0.74, add = { 2, 1, 0 }, keep = true },
+  night = { 0.42, 0.36, 0.62, add = { 1, 1, 4 } },
+}
+
+function RoomPainter.new(blocks, tiles)
+  local room = blocks.place.room
+  local self = setmetatable({ room = room, tiles = tiles, width = blocks.grid.width * CELL,
+    height = blocks.grid.height * CELL, under = {}, over = {} }, RoomPainter)
+  if room.plan then
+    self:planned(assert(Furniture.plans[room.walls], room.walls))
+  else
+    self:walls(assert(Furniture.walls[room.walls], room.walls))
+  end
+  self:furnish(blocks.place.things, true)
+  if room.tint then self:tint(assert(TINTS[room.tint], room.tint)) end
+  self:furnish(blocks.place.things, false)
+  if blocks.place.gates then self:shut(blocks.place.gates) end
+  return self
+end
+
+local function copy(layer)
+  local out = {}
+  for at, color in pairs(layer) do out[at] = color end
+  return out
+end
+
+-- The room once more, with everything that can close its ways.
+function RoomPainter:shut(gates)
+  local open = { self.under, self.over }
+  self.under, self.over = copy(self.under), copy(self.over)
+  for _, row in ipairs(gates) do self:piece(Furniture.pieces[row[2]], row[3], row[4]) end
+  self.shutUnder, self.shutOver = self.under, self.over
+  self.under, self.over = open[1], open[2]
+end
+
+-- `worn`: those that are of the room's own tint, or the rest.
+function RoomPainter:furnish(things, worn)
+  for _, row in ipairs(things) do
+    local piece = Furniture.pieces[row[1]]
+    if (piece.worn or false) == worn then self:piece(piece, row[2], row[3]) end
+  end
+end
+
+-- Puts the pixels of a layer with their corner at (left, top).
+function RoomPainter:put(into, layer, left, top)
+  for at, color in pairs(layer) do
+    local x, y = left + at % CELL, top + math.floor(at / CELL)
+    if x >= 0 and x < self.width and y >= 0 and y < self.height then into[y * self.width + x] = color end
+  end
+end
+
+function RoomPainter:walls(style)
+  local sheet = self.tiles:sheet(style.pair or Furniture.PAIR)
+  for y = 0, self.room.height - 1 do
+    for x = 0, self.room.width - 1 do
+      local block = style.rows[y + 1] or x == 0 and style.shade or style.floor
+      self:put(self.under, sheet:layer(block, "bottom"), x * CELL, y * CELL)
+      self:put(self.under, sheet:layer(block, "middle"), x * CELL, y * CELL)
+      if y < WALL then self:put(self.over, sheet:layer(block, "top"), x * CELL, y * CELL) end
+    end
+  end
+end
+
+function RoomPainter:planned(style)
+  local sheet, walls = self.tiles:sheet(style.pair), PlanWalls.new(self.room.plan, style)
+  for y = 0, #self.room.plan - 1 do
+    for x = 0, #self.room.plan[1] - 1 do
+      local block = walls:block(x, y)
+      if block then
+        self:put(self.under, sheet:layer(block, "bottom"), x * CELL, y * CELL)
+        self:put(self.under, sheet:layer(block, "middle"), x * CELL, y * CELL)
+        self:put(self.over, sheet:layer(block, "top"), x * CELL, y * CELL)
+      end
+    end
+  end
+  for at, color in pairs(ThinWalls.draw(self.room.plan, style.thin).pixels) do self.under[at] = color end
+end
+
+local function tinted(color, tint)
+  if tint.keep and color == BLACK then return color end
+  local tones = { color % 32, math.floor(color / 32) % 32, math.floor(color / 1024) % 32 }
+  local gray, out, step = tones[1] * tint[1] + tones[2] * tint[2] + tones[3] * tint[3], 0, 1
+  for i, tone in ipairs(tones) do
+    out = out + math.min(31, math.floor((tint.even and gray or tone * tint[i]) + tint.add[i])) * step
+    step = step * 32
+  end
+  return out
+end
+
+function RoomPainter:tint(tint)
+  for _, layer in ipairs({ self.under, self.over }) do
+    for at, color in pairs(layer) do layer[at] = tinted(color, tint) end
+  end
+end
+
+local function within(layer, cut, left, top)
+  local out = {}
+  for at, color in pairs(layer) do
+    local x, y = left + at % CELL - cut[1], top + math.floor(at / CELL) - cut[2]
+    if x >= 0 and y >= 0 and x < cut[3] and y < cut[4] then out[at] = color end
+  end
+  return out
+end
+
+-- Without the floor it was drawn on: from its edges inwards, up to where its
+-- own colours begin.
+local function bare(layer, floor, high)
+  local todo = {}
+  for x = 0, CELL - 1 do todo[#todo + 1] = { x, 0 } end
+  for y = 0, high - 1 do
+    todo[#todo + 1], todo[#todo + 2] = { 0, y }, { CELL - 1, y }
+  end
+  local seen = {}
+  while #todo > 0 do
+    local x, y = unpack(table.remove(todo))
+    local at = y * CELL + x
+    if x >= 0 and y >= 0 and x < CELL and y < high and not seen[at] and (not layer[at] or floor[layer[at]]) then
+      seen[at], layer[at] = true, nil
+      for _, step in ipairs({ { 1, 0 }, { -1, 0 }, { 0, 1 }, { 0, -1 } }) do
+        todo[#todo + 1] = { x + step[1], y + step[2] }
+      end
+    end
+  end
+  return layer
+end
+
+-- A piece one cell wide that has some floor in it: its foot is under the
+-- people and the rest over them.
+function RoomPainter:barePiece(piece, sheet, left, top)
+  local whole, floor = {}, { [piece.rim or false] = true }
+  for _, block in ipairs(piece.bare) do
+    for _, color in pairs(sheet:layer(block, "bottom")) do floor[color] = true end
+    for _, color in pairs(sheet:layer(block, "middle")) do floor[color] = true end
+  end
+  for line, row in ipairs(piece.rows) do
+    for _, name in ipairs({ "middle", "top" }) do
+      for at, color in pairs(sheet:layer(row[1], name)) do whole[(line - 1) * SIZE + at] = color end
+    end
+  end
+  whole = bare(whole, floor, #piece.rows * CELL)
+  local foot, rest = {}, {}
+  for at, color in pairs(whole) do
+    if at >= (#piece.rows - 1) * SIZE then foot[at] = color else rest[at] = color end
+  end
+  self:put(self.under, foot, left, top)
+  self:put(self.over, rest, left, top)
+end
+
+-- The lines of floor below a piece, a tone darker.
+function RoomPainter:darken(left, top, wide, high)
+  for y = top, top + high - 1 do
+    for x = left, left + wide - 1 do
+      local at = y * self.width + x
+      local color, out = self.under[at] or 0, 0
+      for _, tone in ipairs({ 1, 32, 1024 }) do
+        out = out + math.floor(math.floor(color / tone) % 32 * 0.86) * tone
+      end
+      self.under[at] = out
+    end
+  end
+end
+
+-- A piece of ours.
+function RoomPainter:drawn(piece, left, top)
+  local picture = piece.draw()
+  local foot = (piece.high - 1) * CELL
+  for at, color in pairs(picture.pixels) do
+    local x, y = at % picture.width, math.floor(at / picture.width)
+    local into = (y >= foot or piece.flat) and self.under or self.over
+    into[(top + y) * self.width + left + x] = color
+  end
+end
+
+function RoomPainter:piece(piece, x, y)
+  if piece.draw then return self:drawn(piece, x * CELL, y * CELL) end
+  local sheet = self.tiles:sheet(piece.pair or Furniture.PAIR)
+  local left, top, cut = x * CELL, y * CELL - (piece.lift or 0), piece.cut
+  if piece.bare then return self:barePiece(piece, sheet, left, top) end
+  if piece.shade then self:darken(left, top + cut[2] + cut[4], cut[3], piece.shade) end
+  for line, row in ipairs(piece.rows) do
+    for column, block in ipairs(row) do
+      local across, down = (column - 1) * CELL, (line - 1) * CELL
+      local function layer(name)
+        local out = sheet:layer(block, name)
+        return cut and within(out, cut, across, down) or out
+      end
+      if cut or piece.whole then self:put(self.under, layer("bottom"), left + across, top + down) end
+      self:put(self.under, layer("middle"), left + across, top + down)
+      self:put(self.over, layer("top"), left + across, top + down)
+    end
+  end
+end
+
+-- The two layers of a block, as src/BlockPainter.lua gives them.
+function RoomPainter:paint(block)
+  local under, over = {}, {}
+  local below, above = block.shut and self.shutUnder or self.under, block.shut and self.shutOver or self.over
+  if not block.cell then
+    for at = 0, SIZE - 1 do under[at] = BLACK end
+    return under, over
+  end
+  for at = 0, SIZE - 1 do
+    local from = (block.cell.y * CELL + math.floor(at / CELL)) * self.width + block.cell.x * CELL + at % CELL
+    under[at], over[at] = below[from] or BLACK, above[from]
+  end
+  return under, over
+end
+
+return RoomPainter

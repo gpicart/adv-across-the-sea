@@ -7,7 +7,7 @@ local Starters, Scripts, Gift = Kit.module("Starters"), Kit.module("StarterScrip
 
 local kept = {}
 local save = { get = function(_, key) return kept[key] end, set = function(_, key, value) kept[key] = value end }
-local starters = Starters.new(Kit.module("Regions"), save)
+local starters = Starters.new({ Kit.module("Johto"), unpack(Kit.module("Regions")) }, save)
 local KANTO, JOHTO, HOENN = unpack(Starters.TRIOS)
 
 local function ids(list)
@@ -27,10 +27,11 @@ starters:choose("kanto", JOHTO)
 t.equal(ids(starters:offered("hoenn")), "kanto hoenn", "the other region does not offer it")
 t.equal(ids(starters:offered("kanto")), "kanto johto hoenn", "its own still does")
 starters:choose("hoenn", HOENN)
+t.equal(ids(starters:offered("johto")), "kanto", "and a third region has what is left")
 t.equal(kept.starters.kanto, "johto", "the second choice keeps the first")
 t.equal(starters:species("kanto", 1), 158, "the number is the type in any trio")
 t.equal(starters:species("kanto", 9), 152, "what is no number is the first one")
-for _, region in ipairs({ "kanto", "hoenn" }) do
+for _, region in ipairs({ "kanto", "johto", "hoenn" }) do
   for _, kind in ipairs(Starters.TYPES) do
     t.equal(starters:species(region, starters:numberOf(region, kind)), starters:trio(region).species[kind],
       region .. " " .. kind)
@@ -90,7 +91,7 @@ local engine = {
   Kit = { stepper = function() return {} end, playSe = function() end },
   Audio = { playCry = function(species) cries[#cries + 1] = species end },
 }
-local Choice, Picture = Kit.module("TrioChoice"), Kit.module("TrioPicture")
+local Choice, Strips = Kit.module("TrioChoice"), Kit.module("RegionStrips")
 local rows = { { name = "KANTO", species = { 1, 4, 7 } }, { name = "HOENN", species = { 277, 280, 283 } } }
 local function press(screen, ...)
   local answer
@@ -110,7 +111,7 @@ t.check(answer.trio == 2 and answer.slot == 3 and cries[1] == 283, "and one of t
 for cursor = 1, 3 do
   local open = { 0, 0, 0 }
   open[cursor] = 1
-  local edges = Picture.edges(open, 0, cursor)
+  local edges = Strips.edges(open, 0, cursor)
   for i = 2, #edges do t.check(edges[i] > edges[i - 1], "no region is lost") end
 end
 

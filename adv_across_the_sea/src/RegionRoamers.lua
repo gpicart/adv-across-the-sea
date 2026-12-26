@@ -4,7 +4,9 @@
 -- is given the one of the region the player is in, with that region's routes;
 -- the others stay where they are, in the mod's part of the save.
 --
--- Whose one is, its species says (`roamers` in Regions.lua).
+-- Whose one is, its species says (`roamers` in Regions.lua), or a mark of its
+-- own, `region`: Johto has two of the three that Kanto's may be
+-- (src/RoamingPack.lua).
 local RegionRoamers = {}
 RegionRoamers.__index = RegionRoamers
 
@@ -22,19 +24,22 @@ end
 local function rulesOf(row, engine)
   local rules = copy(engine.BattleProfile.DEFAULTS.roamer)
   rules.truncateIvs = nil
-  engine.Roamer._locations[rules] = row.import:table(ROUTES).sets
+  rules.level = row.level or rules.level
+  engine.Roamer._locations[rules] = row.routes or row.import:table(ROUTES).sets
   return rules
 end
 
--- `rows` are main.lua's; `host` is the id of Emerald's own region; `save` is
+-- `rows` are main.lua's, or for a region that is read from no game its
+-- `routes` and `level` (src/JohtoRoamers.lua); `host` is the id of Emerald's own region; `save` is
 -- the mod's own values in the save, with get and set.
 function RegionRoamers.new(engine, rows, host, save)
-  local self = setmetatable({ engine = engine, rows = rows, host = host, save = save, owners = {}, rules = {} },
+  local self = setmetatable({ engine = engine, rows = rows, host = host, save = save, owners = {}, rules = {},
+    entered = {} },
     RegionRoamers)
   for _, row in ipairs(rows) do
     local id = row.region.id
     self.rules[id] = rulesOf(row, engine)
-    for _, name in ipairs(row.region.roamers) do
+    for _, name in ipairs(row.numbers and row.region.roamers or {}) do
       self.owners[assert(row.numbers.from.species.byName[name], name)] = id
     end
   end
@@ -42,7 +47,7 @@ function RegionRoamers.new(engine, rows, host, save)
 end
 
 function RegionRoamers:ownerOf(roamer)
-  return self.owners[tonumber(roamer.species)] or self.host
+  return roamer.region or self.owners[tonumber(roamer.species)] or self.host
 end
 
 function RegionRoamers:regionOf(mapId)
@@ -77,15 +82,24 @@ function RegionRoamers:wrapRules(profile)
   end
 end
 
--- The engine gets the one of the map's region.
-function RegionRoamers:enter(session, mapId)
-  local id, current = self:regionOf(mapId), session.roamer
-  self.current = id
+-- `heard(session, id, mapId)`: each time the player comes to a map of a region.
+function RegionRoamers:onEnter(heard) self.entered[#self.entered + 1] = heard end
+
+function RegionRoamers:swap(session, id)
+  local current = session.roamer
   if type(current) == "table" and self:ownerOf(current) == id then return end
   local parked = copy(self.save:get(PARKED))
   if type(current) == "table" then parked[self:ownerOf(current)] = current end
   session.roamer, parked[id] = parked[id], nil
   self.save:set(PARKED, parked)
+end
+
+-- The engine gets the one of the map's region.
+function RegionRoamers:enter(session, mapId)
+  local id = self:regionOf(mapId)
+  self.current = id
+  self:swap(session, id)
+  for _, heard in ipairs(self.entered) do heard(session, id, mapId) end
 end
 
 -- The save as it is written: Emerald alone finds its own one there.  `save`

@@ -1,0 +1,182 @@
+-- From Goldenrod City to Ecruteak City by the buttons: the odd tree, the
+-- DANCE THEATER, BURNED TOWER and MORTY's floor.
+--
+--   EMERALD_ROM=<path> FIRERED_ROM=<path> tools/driver.sh adv_across_the_sea/tests/drivers/ecruteak.lua
+--
+-- SHOT_DIR gets a picture of each scene.  PART=<name> runs one part alone.
+local J = dofile(debug.getinfo(1, "S").source:match("^@(.*/)") .. "johto_kit.lua")
+local Kit, beat, flag, var, has = J.Kit, J.beat, J.flag, J.var, J.has
+local U, M = Kit.U, Kit.M
+local ROAD_35, ROAD_36, ROAD_37 = "JO_ROUTE_35", "JO_ROUTE_36", "JO_ROUTE_37"
+local PARK, TOWN, GYM = "JO_NATIONAL_PARK", "JO_ECRUTEAK_CITY", "JO_ECRUTEAK_GYM"
+local THEATER, TOWER, CELLAR = "JO_DANCE_THEATER", "JO_BURNED_TOWER_1F", "JO_BURNED_TOWER_B1F"
+local STILL = 30 -- frames for a picture to settle
+
+local function setUp() J.begin("JO_GOLDENROD_CITY", 31, 7) end
+
+local function talkTo(place, x, y, way, name)
+  Kit.go(place, x, y, way)
+  Kit.tap("a", 60)
+  if name then Kit.shot(name) end
+  Kit.check(M.Message.isOpen(), place .. " " .. x .. "," .. y .. " says something")
+  Kit.finish("a")
+end
+
+local function meets(place, name, shot)
+  J.meet(place, name)
+  Kit.tap("a", 60)
+  Kit.shot(shot)
+  Kit.check(M.Message.isOpen(), name .. " says something")
+  Kit.finish("a")
+end
+
+local function look(place, spots, name)
+  for i, at in ipairs(spots) do
+    Kit.go(place, at[1], at[2], "down")
+    U.wait(STILL)
+    Kit.shot(name .. "-" .. i)
+  end
+end
+
+local function roads()
+  look(ROAD_35, { { 12, 34 }, { 12, 26 }, { 5, 9 }, { 14, 9 } }, "route-35")
+  look(PARK, { { 13, 47 }, { 20, 38 }, { 20, 25 }, { 20, 12 }, { 36, 19 } }, "park")
+  look(ROAD_36, { { 19, 8 }, { 28, 8 }, { 34, 9 }, { 46, 9 }, { 57, 9 } }, "route-36")
+  look(ROAD_37, { { 12, 15 }, { 14, 8 }, { 15, 2 } }, "route-37")
+  J.cross(ROAD_36, "JO_VIOLET_CITY")
+  J.cross(ROAD_36, ROAD_37)
+  J.cross(ROAD_37, TOWN)
+  talkTo("JO_ROUTE_35_GATE", 3, 5, "left", "letter")
+  Kit.check(flag("KENYA_GIVEN"), "the SPEAROW and its letter")
+  Kit.equal(#M.Session.party, 2, "one POKéMON more")
+  meets("JO_ROUTE_31", "sleepy", "sleeper")
+  Kit.equal(has("ITEM_TM44"), 1, "REST from who is always asleep")
+end
+
+local function tree()
+  Kit.setFlag(J.flagId("PLAIN_BADGE"))
+  meets(ROAD_36, "tree", "odd-tree")
+  Kit.check(not flag("TREE_FELL"), "it stays without water")
+  meets(ROAD_36, "floria", "floria")
+  Kit.check(not flag("FLORIA_OFF_SHOP"), "FLORIA is back at the shop")
+  talkTo("JO_GOLDENROD_FLOWER_SHOP", 3, 5, "up", "bottle")
+  Kit.equal(has("ITEM_SQUIRTBOTTLE"), 1, "the SQUIRTBOTTLE")
+  J.meet(ROAD_36, "tree")
+  Kit.tap("a", 60)
+  Kit.shot("tree-asked")
+  J.win("sudowoodo")
+  Kit.check(flag("TREE_FELL"), "the tree is gone")
+  Kit.shot("tree-gone")
+  meets(ROAD_36, "smasher", "smasher")
+  Kit.equal(has("ITEM_HM06"), 1, "ROCK SMASH")
+end
+
+local function trainers()
+  beat(ROAD_35, "ivan")
+  beat(ROAD_35, "elliot")
+  beat(ROAD_35, "irwin")
+  beat(PARK, "william")
+  beat(PARK, "beverly")
+  beat(ROAD_36, "mark")
+  beat(ROAD_37, "annanne")
+end
+
+local function town()
+  look(TOWN, { { 13, 14 }, { 45, 16 }, { 26, 20 }, { 31, 30 }, { 15, 36 }, { 31, 36 },
+    { 10, 27 }, { 42, 34 } }, "ecruteak")
+  talkTo("JO_ECRUTEAK_CENTER", 9, 5, "right", "bill")
+  Kit.check(flag("BILL_AWAY"), "BILL goes home")
+  talkTo("JO_ECRUTEAK_SEEKERS_HOUSE", 3, 4, "up", "seeker")
+  Kit.equal(has("ITEM_ITEMFINDER"), 1, "an ITEMFINDER")
+  talkTo("JO_ECRUTEAK_OLD_HOUSE", 2, 4, "up", "old-house")
+  talkTo("JO_SAGES_HALL", 7, 3, "up", "sages")
+  Kit.setFlag(J.flagId("FOG_BADGE"))
+  Kit.go("JO_SAGES_HALL", 7, 3, "up")
+  Kit.tap("a", 20)
+  Kit.finish("a")
+  Kit.go("JO_SAGES_HALL", 7, 2, "up")
+  Kit.step("up")
+  Kit.waitFor(function() return M.Map.current == TOWN and not M.Warp._busy end, 300)
+  U.wait(60)
+  Kit.shot("trail-house")
+  Kit.equal(M.Player.cellY, 10, "out on the way to the TIN TOWER")
+  meets(TOWN, "keeper", "tin-tower")
+  Kit.go(TOWN, 24, 10, "up")
+  Kit.step("up")
+  Kit.waitFor(function() return M.Map.current == "JO_SAGES_HALL" and not M.Warp._busy end, 300)
+  Kit.equal(M.Map.current, "JO_SAGES_HALL", "in by the house of the way")
+end
+
+local function theater()
+  talkTo(THEATER, 4, 9, "left", "gentleman")
+  Kit.equal(has("ITEM_HM03"), 0, "no SURF yet")
+  for _, sister in ipairs({ "naoko", "sayo", "zuki", "kuni", "miki" }) do
+    beat(THEATER, sister)
+  end
+  talkTo(THEATER, 4, 9, "left", "surf")
+  Kit.equal(has("ITEM_HM03"), 1, "SURF")
+end
+
+local function tower()
+  Kit.go(TOWER, 7, 15, "up")
+  Kit.shot("burned-tower")
+  talkTo(TOWER, 10, 14, "up", "eusine")
+  talkTo(TOWER, 11, 15, "right", "morty-out")
+  Kit.go(TOWER, 10, 10, "left")
+  Kit.step("left")
+  Kit.waitFor(M.Message.isOpen, 400)
+  Kit.shot("silver")
+  J.win("silver3")
+  Kit.equal(var("BURNED"), 1, "Silver leaves")
+  Kit.go(TOWER, 9, 10, "left")
+  Kit.step("left")
+  Kit.finish("a")
+  Kit.waitFor(function() return M.Map.current == CELLAR end, 600)
+  Kit.equal(M.Map.current, CELLAR, "the player falls")
+  U.wait(60)
+  Kit.shot("cellar")
+  Kit.go(CELLAR, 14, 11, "up")
+  Kit.step("up")
+  U.wait(60)
+  Kit.shot("beasts")
+  Kit.finish("a")
+  Kit.waitFor(function() return var("BEASTS") == 1 end, 1200)
+  Kit.finish("a")
+  Kit.check(flag("BEASTS_GONE"), "the three are gone")
+  Kit.shot("beasts-gone")
+  Kit.go(CELLAR, 14, 14, "down")
+  Kit.step("down")
+  Kit.waitFor(M.Message.isOpen, 400)
+  Kit.shot("eusine-thanks")
+  Kit.finish("a")
+  Kit.equal(var("BEASTS"), 2, "EUSINE follows SUICUNE")
+end
+
+local function gym()
+  Kit.setFlag(J.flagId("BEASTS_GONE"), false) -- as before the tower
+  Kit.go(GYM, 4, 17, "up")
+  Kit.shot("gym")
+  talkTo(GYM, 4, 16, "up", "granny")
+  Kit.setFlag(J.flagId("BEASTS_GONE"))
+  Kit.setFlag(J.flagId("MORTY_OFF_GYM"), false)
+  Kit.go(GYM, 4, 13, "up")
+  Kit.step("up")
+  U.wait(300)
+  Kit.finish("a")
+  Kit.equal(Kit.where(), GYM .. " 4,16", "who falls is back at the door")
+  Kit.shot("gym-fallen")
+  beat(GYM, "martha")
+  beat(GYM, "ping")
+  beat(GYM, "jeffrey")
+  beat(GYM, "grace")
+  beat(GYM, "morty")
+  Kit.check(flag("FOG_BADGE"), "the FOGBADGE")
+  Kit.equal(has("ITEM_TM30"), 1, "and SHADOW BALL")
+  Kit.shot("morty-after")
+end
+
+local PARTS = { roads = roads, tree = tree, trainers = trainers, town = town, theater = theater, tower = tower,
+  gym = gym }
+local only = PARTS[os.getenv("PART") or ""]
+return Kit.run("ecruteak", only and { setUp, only }
+  or { setUp, roads, tree, trainers, town, theater, tower, gym })

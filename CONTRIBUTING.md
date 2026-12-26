@@ -17,8 +17,9 @@ A Tale Across the Sea is developed here: every change is a pull request to `main
 ## Layout
 
 - `adv_across_the_sea/`: the mod (`manifest.json`, `main.lua`, `src/`, `tests/`). Its tests are `adv_across_the_sea/tests/*_test.lua`; they run on LuaJIT from the repository's root, with gen1recomp's modules taken from `.upstream/`.
-- `tools/`: the engine pin (`upstream.sh`), the game driver (`driver.sh`), the long run through both regions (`journey/`), the Release's zip and cartridge (`release.sh`), the public and identity checks. `upstream.sh` is shared as it is with gpicart/adv-day and the other Advance mods: a change to one goes to all.
-- `carts/`: the cartridge ([carts/README.md](carts/README.md)).
+- `tools/`: the engine pin (`upstream.sh`), the game driver (`driver.sh`), the long run through both regions (`journey/`), the Release's zip and cartridges (`release.sh`, `pins.py`), the public and identity checks. `upstream.sh` is shared as it is with gpicart/adv-day and the other Advance mods: a change to one goes to all.
+- `tools/porymap/`: Johto's outside maps to and from Porymap, a map editor ([porymap.md](docs/dev/porymap.md)).
+- `carts/`: the cartridges ([carts/README.md](carts/README.md)).
 - `docs/dev/`: plans, how to release ([releasing.md](docs/dev/releasing.md)), the mod index entry.
 
 ## Before a pull request
@@ -37,8 +38,8 @@ A driver plays the real game headless with the mod installed. It needs the playe
     tools/driver.sh adv_across_the_sea/tests/drivers/walk.lua   # doors, water, edges, both regions
     tools/driver.sh adv_across_the_sea/tests/drivers/roamers.lua # who roams in each region
     tools/driver.sh adv_across_the_sea/tests/drivers/story.lua  # talking, trainers, floors, music in Kanto
-    DRIVER_SHARDS=2 DRIVER_SPEED=3 tools/driver.sh adv_across_the_sea/tests/drivers/opening.lua # NEW GAME to the first badge, both regions
-    DRIVER_SHARDS=4 DRIVER_SPEED=3 tools/driver.sh adv_across_the_sea/tests/drivers/starters.lua # the nine first Pokemon in both regions, each with its rival
+    DRIVER_SHARDS=3 DRIVER_SPEED=3 tools/driver.sh adv_across_the_sea/tests/drivers/opening.lua # NEW GAME to the first badge; in Johto, to the EGG
+    DRIVER_SHARDS=4 DRIVER_SPEED=3 tools/driver.sh adv_across_the_sea/tests/drivers/starters.lua # the nine first Pokemon in the three regions, each with its rival
     DRIVER_SHARDS=4 DRIVER_SPEED=6 tools/driver.sh adv_across_the_sea/tests/drivers/rival.lua # the mapmaker, everywhere he waits, winning and losing
     DRIVER_SHARDS=4 DRIVER_SPEED=3 tools/driver.sh adv_across_the_sea/tests/drivers/boat.lua # the boat, both ways and back, and on to the first badge
     tools/driver.sh adv_across_the_sea/tests/drivers/levels.lua # the levels by badges, in battles of both regions
@@ -50,13 +51,25 @@ A driver plays the real game headless with the mod installed. It needs the playe
                                                                 # corner.lua, seeker.lua, tower.lua, league.lua
     tools/driver.sh adv_across_the_sea/tests/drivers/passport.lua # the trainer card, both sides
     tools/driver.sh adv_across_the_sea/tests/drivers/bag.lua    # both games' key items, and room for all
+    tools/driver.sh adv_across_the_sea/tests/drivers/padbag.lua # the bag on the POKéPAD, everything it does on the map
+    tools/driver.sh adv_across_the_sea/tests/drivers/padbagplaces.lua # and in battle, in a shop, at the item PC, from the team and for berries
+    tools/driver.sh adv_across_the_sea/tests/drivers/padoptions.lua # OPTIONS on the POKéPAD: every row, its values and its help; also with every adv_* mod
+    tools/driver.sh adv_across_the_sea/tests/drivers/padsettings.lua # and what it opens: CONTROLS, MODS and SHADER FX
+    tools/driver.sh adv_across_the_sea/tests/drivers/boxes.lua  # the paper boxes: talking, menus, money, a battle, CLASSIC
+    tools/driver.sh adv_across_the_sea/tests/drivers/calls.lua  # the calls that come in, ours and Emerald's
+    tools/driver.sh adv_across_the_sea/tests/drivers/phone.lua  # the POKéPAD's PHONE: contacts of the three regions, calling them
+    tools/driver.sh adv_across_the_sea/tests/drivers/summary.lua # the POKéPAD's summary of a POKéMON, every page
+    tools/driver.sh adv_across_the_sea/tests/drivers/rematches.lua # Kanto's trainers in the PHONE: numbers, calls, rematches
     DRIVER_SHARDS=4 DRIVER_SPEED=6 tools/driver.sh adv_across_the_sea/tests/drivers/finale.lua # his later meetings, the middle of the sea and the rematch
     tools/driver.sh adv_across_the_sea/tests/drivers/legendmap.lua # the SEA MAP: its marks, the BAG and SELECT
     DRIVER_SPEED=6 DRIVER_SHARDS=2 tools/driver.sh adv_across_the_sea/tests/drivers/weather.lua # the mapmaker keeps his weather up
     tools/driver.sh adv_across_the_sea/tests/drivers/tutors.lua # the three moves of Cape Brink
     DRIVER_SPEED=20 DRIVER_SHARDS=2 tools/driver.sh adv_across_the_sea/tests/drivers/lessons.lua # Teachy TV, Fame Checker
+    tools/driver.sh adv_across_the_sea/tests/drivers/title.lua  # the title screen, its buttons and pictures of it
     tools/driver.sh adv_across_the_sea/tests/drivers/dex.lua    # Emerald's Pokedex with both regions
     tools/driver.sh adv_across_the_sea/tests/drivers/advdex.lua ../adv-dex/adv_pokedex # Advance Pokedex with both
+    tools/driver.sh adv_across_the_sea/tests/drivers/johto.lua  # Johto's maps: every cell and every door
+    tools/driver.sh adv_across_the_sea/tests/drivers/newbark.lua # New Bark Town's story, up to the first battle with Silver
     tools/driver.sh adv_across_the_sea/tests/drivers/regions.lua # what other mods ask of each region
     tools/driver.sh adv_across_the_sea/tests/drivers/memory.lua # memory over a long run
     tools/maps.sh                                               # every map of Kanto against FireRed

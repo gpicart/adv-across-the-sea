@@ -10,6 +10,7 @@
 local U = require("tests.drivers.util")
 local S = require("tests.drivers.em_story_util")
 local Play = dofile(os.getenv("ADV_MODS_ROOT") .. "/adv_across_the_sea/tests/drivers/lib/play.lua")
+local Songs = dofile(os.getenv("ADV_MODS_ROOT") .. "/adv_across_the_sea/tests/drivers/lib/songs.lua")
 local M = Play.M
 
 local SHARD = tonumber((os.getenv("SHARD") or "0/4"):match("^%d+")) + 1
@@ -80,6 +81,7 @@ local function speaks(game, localId, shot)
   Play.must(Play.waitFor(M.Message.isOpen, 1500), "he speaks")
   d.check(facesHim(localId), "beside the player, face to face")
   U.wait(150)
+  d.check(Songs.isHeard(Songs.MEETING), "with his song")
   d.shot(game, shot)
 end
 
@@ -96,6 +98,9 @@ local function settle(game, done, shot, choice)
     if #foes > count and not pictured then
       pictured = true
       U.wait(330)
+      local onDeck = S.mapNow() == "FR_SEA_DECK"
+      d.check(Songs.isHeard(onDeck and Songs.FINAL or Songs.BATTLE), "his battle has its own song")
+      if onDeck then d.check(true, "the last one on the deck") end
       if shot then d.shot(game, shot) end
     end
     return done()
@@ -121,6 +126,7 @@ local function meet(game, region, at)
   d.check(#foes == count + 1, "one battle")
   checkFoe(at.size)
   d.check(not isHere(RIVAL), "and he goes")
+  d.check(Play.waitFor(Songs.isTheMaps), "and the map's song comes back")
   Play.continue(game)
   d.check(not isHere(RIVAL) and var(at.var) == 2, "also after continuing")
 end
@@ -153,6 +159,7 @@ local function sail(game, shot)
   talk(game)
   Play.must(Play.waitFor(M.Message.isOpen), "he speaks by the boat")
   U.wait(60)
+  d.check(Songs.isHeard(Songs.MEETING), "his song by the boat too")
   d.shot(game, shot .. "_pier")
   Play.must(settle(game, function() return isOn("FR_SEA_DECK") end, nil, answers("yes")),
     "sails to the middle of the sea")
@@ -166,6 +173,7 @@ local function turnBack(game, region)
   settle(game, function() return not S.busy() end)
   d.check(var(STATE) == 0 and var(SCENE) == 0 and not M.Space.store.flags[GAVE], "with nothing yet")
   d.check(isHere(PARTNER), "where he still waits")
+  d.check(Play.waitFor(Songs.isTheMaps), "with the map's song")
 end
 
 local function isPerfect(mon)
@@ -194,6 +202,7 @@ local function win(game, region)
   Play.must(settle(game, function() return isOn(region.pier.map) end, nil, answers("no")), "the prize, and back")
   settle(game, function() return not S.busy() end)
   d.check(var(STATE) == 2 and M.Space.store.flags[GAVE], "it is written")
+  d.check(Play.waitFor(Songs.isTheMaps), "the map's song on the pier")
   local party = S.session().party
   d.check(require("src.core.game3.bag").has(S.session().bag, 950, 1), "the map is in the BAG")
   if count == 6 then d.check(Play.wasSaid("went to the PC"), "the prize is in the PC") end
@@ -209,6 +218,7 @@ local function rematch(game)
   talk(game)
   Play.must(settle(game, function() return Play.wasSaid("need a rest") and not S.busy() end), "and then he rests")
   d.check(#foes == count + 1, "one a visit")
+  d.check(Play.waitFor(Songs.isTheMaps), "and the map's song comes back")
 end
 
 local function journey(game)
@@ -235,6 +245,7 @@ end
 return function(game)
   Play.start(d)
   M.Warp, M.Runtime = require("src.core.game3.warp"), require("src.core.game3.runtime")
+  Songs.listen()
   local start = M.Bridge.start
   function M.Bridge.start(mod, owner, foe, ...)
     foes[#foes + 1] = foe

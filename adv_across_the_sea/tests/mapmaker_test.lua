@@ -23,10 +23,10 @@ local function known(rows, width)
 end
 known(Art.FRONT.rows, 64 - Art.FRONT.x)
 t.check(#Art.FRONT.rows + Art.FRONT.y <= 64, "and rows that fit")
-for i, frame in ipairs(Art.WALK) do
-  known(frame.head, 16)
-  known(frame.body, 16)
-  t.check(frame.y + #frame.head + #frame.body <= 32, "frame " .. i .. " fits")
+t.equal(#Art.VIEWS, 3, "three views on the map")
+for i, rows in ipairs(Art.VIEWS) do
+  known(rows, 16)
+  t.check(#rows < 32, "view " .. i .. " fits")
 end
 local cache = {
   read = function(_, rel) return "file " .. rel end, exists = function() return false end,
@@ -140,6 +140,13 @@ local fought, lost
 local adapters = { startTrainerBattle = function(foe, done, opts) fought = { foe = foe, opts = opts } done("lose") end }
 team:fight(4, { defeat = "D", victory = "V" }, adapters, function(result) lost = result end)
 t.check(lost and fought.foe.party[3].species == 159 and fought.opts.noWhiteout, "losing goes on")
+local Songs = Kit.module("MapmakerSongs")
+t.equal(team:songOf(OWN.trainer), Songs.BATTLE, "the song of his battles")
+team:fight(4, { defeat = "D", victory = "V" }, adapters, function() end, Songs.FINAL)
+t.equal(team:songOf(OWN.trainer), Songs.FINAL, "or the one it was given")
+team:fight(4, { defeat = "D", victory = "V" }, adapters, function() end)
+t.equal(team:songOf(OWN.trainer), Songs.BATTLE, "only for that battle")
+t.equal(team:songOf(1), nil, "not another trainer's")
 
 -- Every script leads somewhere, and every text it says is there.
 local function jumps(scripts, texts, key)
@@ -236,6 +243,16 @@ t.check(store.flags[OWN.hidden[0]] and store.flags[OWN.hidden[1]], "and waits no
 store.vars[OWN.stage] = 5
 scenes:cross(store)
 t.check(store.vars[OWN.landing] == 1 and store.vars[OWN.stage] == 5, "or a friend, and the story does not go back")
+
+local begun
+local boat = { begin = function(_, shore) begun = shore end }
+scenes:install(boat)
+engine.Space.store = Flags.newStore()
+boat:begin({ region = "johto" })
+t.check(begun.region == "johto" and engine.Space.store.vars[OWN.stage] == nil, "in Johto he is not by the boat")
+boat:begin({ name = "HOENN" })
+t.equal(engine.Space.store.vars[OWN.landing], 2, "and in Hoenn he is still a stranger")
+store = engine.Space.store
 
 -- When he waits: by the region's BADGES until its LEAGUE is won, and at the
 -- end when both are.

@@ -1,0 +1,67 @@
+-- What the contacts of Kanto and Johto say when they are called.  All of it
+-- is written for this mod.
+--
+--   mother     by how many badges of her region the player has, and
+--              `champion`: where to go next
+--   professor  `count`, and then by how much of the region's POKéDEX is
+--              caught: the last row whose `from` (a share) is reached
+--   mapmaker   by the meeting he waits at (src/MapmakerRoad.lua), or by how
+--              far his map is; `battle` is where he can be fought
+local PhoneWords = {}
+
+PhoneWords.mother = {
+  kanto = {
+    [0] = "Hello, {PLAYER}! Are you eating well?\\pPEWTER CITY is north of VIRIDIAN\nFOREST. It has the first GYM!",
+    "Your first BADGE! I told all PALLET!\\pCERULEAN CITY is on the other side\nof MT. MOON. Take a jacket!",
+    "Two BADGES! You're so grown up.\\pThere's a GYM by the sea, too, in\nVERMILION CITY. Look at the ships!",
+    "Three already? My, my!\\pThey say CELADON CITY has a GYM full\nof flowers. It's past LAVENDER TOWN.",
+    "I saw you on TV, {PLAYER}!\\pFUCHSIA CITY has a GYM, and so does\nSAFFRON CITY. Which one is next?",
+    "Five BADGES! Is your bag heavy?\\pDon't leave SAFFRON CITY or FUCHSIA\nCITY without seeing their GYMS.",
+    "Six! I'm running out of wall.\\pThere's a GYM on CINNABAR ISLAND.\nIt's south of here, over the sea!",
+    "Only one is left, {PLAYER}!\\pThe GYM of VIRIDIAN CITY was always\nclosed. I hear that it's open now.",
+    "Eight BADGES! I knew it!\\pThe LEAGUE is past ROUTE 22 and\nVICTORY ROAD. Sleep well first!",
+    champion = "Is this the CHAMPION of KANTO?\\pThe CHAMPION still has to tidy\ntheir room. Come home soon, dear!",
+  },
+  johto = {
+    [0] = "{PLAYER}! Did you take a towel?\\pVIOLET CITY has the first GYM. Go\nup ROUTE 30 and then ROUTE 31.",
+    "A BADGE! PROF. ELM must be so proud.\\pThe next GYM is in AZALEA TOWN, on\nthe other side of UNION CAVE.",
+    "Two BADGES! That was quick.\\pGoing through ILEX FOREST? GOLDENROD\nCITY is behind it. Don't spend much!",
+    "Three! How was the big city?\\pECRUTEAK CITY is to the north. They\nsay that its GYM has no lights…",
+    "Four BADGES! That's half of them!\\pOLIVINE CITY has a GYM, and there's\none over the sea, in CIANWOOD CITY.",
+    "Five! Have you seen the LIGHTHOUSE?\\pOLIVINE and CIANWOOD have a GYM\neach. Did you go to both of them?",
+    "Six BADGES! Wrap up warm, dear.\\pThe next GYM is in MAHOGANY TOWN,\nand it's all ice inside!",
+    "Seven! The neighbors ask about you.\\pI heard that the road to the east of\nMAHOGANY TOWN is closed. Be careful!",
+    "Eight BADGES! I can't believe it!\\pCome and see me before you go on.\nI'll make your favorite!",
+    champion = "Is this the CHAMPION of JOHTO?\\pI'm so proud that I told the whole\ntown. Twice!",
+  },
+}
+
+PhoneWords.professor = {
+  count = "Hello, {PLAYER}! Let me see…\\pYour {REGION} POKéDEX has %d seen\nand %d caught, out of %d.",
+  { from = 0, says = "It's a start! Look in tall grass,\nin caves and in the water." },
+  { from = 0.1, says = "Good! Some POKéMON only come out\nin one place. Take your time." },
+  { from = 0.25, says = "Very good! Have you tried fishing?\nA better ROD finds other POKéMON." },
+  { from = 0.5, says = "More than half! Now think of those\nthat evolve with a STONE." },
+  { from = 0.75, says = "Wonderful! The ones that are left\nare the hardest to find." },
+  { from = 0.9, says = "You're almost there! I tell everyone\nabout you and your POKéDEX." },
+  { from = 1, says = "It's complete! I have waited all my\nlife to see this. Thank you!" },
+}
+
+PhoneWords.mapmaker = {
+  route12 = { battle = "ROUTE 12", says = "I'm on ROUTE 12, {PLAYER}!\nI'm counting the planks.\\p"
+    .. "Come and lose with me. I mean…\nCome and lose TO me!" },
+  route119 = { battle = "ROUTE 119", says = "I'm on ROUTE 119, {PLAYER}!\nIt's raining on my map.\\p"
+    .. "Come and see me. My POKéMON want\nto show you their weather!" },
+  route23 = { battle = "ROUTE 23", says = "I'm on ROUTE 23, {PLAYER},\non the way to the LEAGUE.\\p"
+    .. "Don't go in without a battle!\nI have to measure you first." },
+  evergrande = { battle = "EVER GRANDE", says = "I'm in EVER GRANDE CITY, {PLAYER}!\nWhat a waterfall!\\p"
+    .. "Don't go in without a battle!\nI have to measure you first." },
+  drawing = { says = "{PLAYER}! Wait, let me put down\nmy pen… Now I have ink on my ear.\\p"
+    .. "I'm still drawing. Win more BADGES,\nand we'll meet on the road!" },
+  pier = { battle = "the boat", says = "Two LEAGUES, {PLAYER}! Two!\\p"
+    .. "I'm by the boat. There's one spot\nleft on my map. Will you help me?" },
+  finished = { battle = "the boat", says = "{PLAYER}! I look at our map\nevery morning.\\p"
+    .. "I'm by the boat, if you want a\nbattle. Any day, any weather!" },
+}
+
+return PhoneWords

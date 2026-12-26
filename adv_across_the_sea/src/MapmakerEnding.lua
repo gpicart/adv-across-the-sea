@@ -22,7 +22,8 @@ local CLOSE = { op = "closemessage" }
 local WAIT = { op = "waitstate" }
 local function special(id) return { op = "special", [1] = id } end
 local function dark() return { op = "fadescreen", [1] = TO_BLACK } end
-local function over() return join(CLOSE, { op = "releaseall" }, { op = "end" }) end
+-- His song is over too, and the map's comes back.
+local function over() return join(CLOSE, { op = "fadedefaultbgm" }, { op = "releaseall" }, { op = "end" }) end
 -- To the next map, which ends the script.
 local function leave(id) return join(CLOSE, dark(), special(id), WAIT, { op = "end" }) end
 
@@ -37,7 +38,7 @@ function MapmakerEnding.pierScripts(key, own, specials)
     return join(steps.rest(key, specials.heal), { say(key .. name, MESSAGE) }, over())
   end
   return {
-    [key .. "talk"] = join({ op = "lock" }, { op = "faceplayer" },
+    [key .. "talk"] = join({ op = "lock" }, { op = "faceplayer" }, steps.SONG,
       { op = "specialvar", [1] = RESULT, [2] = specials.now }, { when(MapmakerEnding.AGAIN, key .. "rematch") },
       { when(MapmakerEnding.TIRED, key .. "rests") }, { when(MapmakerEnding.OWED, key .. "gives") },
       { say(key .. "ask", YES_NO) }, { when(NO, key .. "stays") }, { say(key .. "aboard", MESSAGE) },
@@ -55,7 +56,7 @@ end
 -- `him`: his number on the deck; `deck`: MapmakerFinale's.
 function MapmakerEnding.deckScripts(key, own, specials, him, deck)
   return {
-    [key .. "scene"] = join({ op = "lockall" }, steps.setVar(own.scene, 0),
+    [key .. "scene"] = join({ op = "lockall" }, steps.SONG, steps.setVar(own.scene, 0),
       steps.moves(him, steps.along(deck.comes)), steps.wait(him), { say(key .. "here", MESSAGE) }, CLOSE,
       jump(key .. "fight")),
     [key .. "fight"] = join(special(specials.fight), WAIT, { when(LOST, key .. "lose") },
