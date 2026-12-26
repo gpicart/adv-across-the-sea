@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- The SUMMARY of a POKéMON is on the POKéPAD's cover: its card on the left, with its picture, what it holds, its level and its marks, and on the right INFO or STATS. STATS is one table with each stat, its EVs and its IVs, the one its nature raises in red and the one it lowers in blue, an IV of 31 in green, and how far the next level is. Its moves are still on Emerald's page. MENU on CLASSIC gives back the game's own SUMMARY.
 - Johto's eight GYM LEADERS are drawn again on the map, closer to how HeartGold and SoulSilver have them: WHITNEY's twin tails, JASMINE's hair, CLAIR's ponytail, PRYCE's cane.
 - The POKéNAV is part of the POKéPAD. Its map is MAP and its calls are the PHONE, and the second page has CONTESTS, with the CONDITION of your POKéMON and their RIBBONS, from the moment Devon gives you the POKéNAV. DEXNAV, with Advance DexNav, keeps its tile in the three regions; before, it went inside the POKéNAV. The game's own list still has the POKéNAV as it was.
 - Kanto's trainers are in the PHONE. Beating one of the 85 who come back stronger, from ROUTE 3 to the Sevii Islands, gives their number, and those beaten before are there too. They can be called, each with something of their own to say, and they call: to chat, or to ask for another battle. Whoever wants one is at the top of the list with a green mark, waits on their road with a hand up, and fights with their next team, by the VS. SEEKER's rules. About one in five wants a battle each day.
