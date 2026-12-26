@@ -140,6 +140,13 @@ local fought, lost
 local adapters = { startTrainerBattle = function(foe, done, opts) fought = { foe = foe, opts = opts } done("lose") end }
 team:fight(4, { defeat = "D", victory = "V" }, adapters, function(result) lost = result end)
 t.check(lost and fought.foe.party[3].species == 159 and fought.opts.noWhiteout, "losing goes on")
+local Songs = Kit.module("MapmakerSongs")
+t.equal(team:songOf(OWN.trainer), Songs.BATTLE, "the song of his battles")
+team:fight(4, { defeat = "D", victory = "V" }, adapters, function() end, Songs.FINAL)
+t.equal(team:songOf(OWN.trainer), Songs.FINAL, "or the one it was given")
+team:fight(4, { defeat = "D", victory = "V" }, adapters, function() end)
+t.equal(team:songOf(OWN.trainer), Songs.BATTLE, "only for that battle")
+t.equal(team:songOf(1), nil, "not another trainer's")
 
 -- Every script leads somewhere, and every text it says is there.
 local function jumps(scripts, texts, key)

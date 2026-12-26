@@ -100,7 +100,7 @@ t.check(audio._pack.songCache[BATTLE] ~= nil, "back when the engine reads its so
 -- Whose battles.
 local given
 local bridge = { start = function(_, _, _, opts) given = opts and opts.song end }
-Songs.install(bridge, function(trainer) return trainer == 15001 end)
+Songs.install(bridge, function(trainer) return trainer == 15001 and BATTLE or nil end)
 local function songOf(opts) bridge.start(nil, nil, nil, opts); return given end
 t.equal(songOf({ trainerId = 15001 }), BATTLE, "his")
 t.equal(songOf({ trainerId = 15001, song = 5 }), 5, "one that has another song keeps it")

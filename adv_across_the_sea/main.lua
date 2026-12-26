@@ -38,9 +38,9 @@
 --     src/PadBagTalk.lua, src/PadBagKeys.lua, src/PadBagScreen.lua), the
 --     summary of a POKéMON (src/PadSummary.lua, src/SummaryFacts.lua,
 --     src/SummaryCard.lua, src/SummaryPages.lua, src/SummaryMoves.lua,
---     src/SummaryMovesPage.lua), the pieces both share (src/PadPieces.lua,
---     src/PadTypes.lua), what is left of the POKéNAV (src/PadNav.lua), and
---     the calls that come in (src/Calls.lua,
+--     src/SummaryMovesPage.lua, src/PadRibbons.lua), the pieces both share
+--     (src/PadPieces.lua, src/PadTypes.lua), what is left of the POKéNAV
+--     (src/PadNav.lua), and the calls that come in (src/Calls.lua,
 --     src/CallList.lua, src/CallBox.lua, src/CallPainter.lua,
 --     src/CallWords.lua);
 --   * its PHONE, to call somebody (src/Phone.lua, src/PhoneBook.lua,
@@ -71,8 +71,8 @@
 --   * the rival of both regions, a mapmaker (src/Mapmaker.lua is his story;
 --     src/MapmakerArt.lua, src/MapmakerPictures.lua, src/MapmakerTeam.lua,
 --     src/MapmakerPeople.lua, src/MapmakerScenes.lua), with songs of his own
---     (src/MapmakerSongs.lua; src/SongNotes.lua, src/SongBytes.lua and
---     src/SongDeck.lua play them), his later meetings and how it ends
+--     (src/MapmakerSongs.lua, src/MapmakerFinalSong.lua; src/SongNotes.lua,
+--     src/SongChips.lua, src/SongBytes.lua and src/SongDeck.lua play them), his later meetings and how it ends
 --     (src/MapmakerRoad.lua, src/MapmakerFinale.lua, src/MapmakerEnding.lua,
 --     src/MapmakerVoyage.lua, src/SeaDeck.lua), and the map he finishes
 --     (src/MapSheet.lua, src/SeaChart.lua), a KEY ITEM that marks the
@@ -657,7 +657,7 @@ local function installMapmaker(m, engine, voyage, starters, mod, hunt)
     { picture = picture, difficulty = difficulty, layers = { m.MapmakerWeather.ID } })
   m.MapmakerWeather.new(engine, function(trainer) return team:owns(trainer) end):install(mod)
   m.SongDeck.new(engine.Audio, engine.M4aPlayer, m.MapmakerSongs.byNumber):install()
-  m.MapmakerSongs.install(engine.BattleBridge, function(trainer) return team:owns(trainer) end)
+  m.MapmakerSongs.install(engine.BattleBridge, function(trainer) return team:songOf(trainer) end)
   -- A person of a region keeps a number that Emerald has not got.
   local scenes = m.MapmakerScenes.new(engine, m.Mapmaker, team, { id = picture, region = m.Shores[1].region })
   scenes:install(voyage)

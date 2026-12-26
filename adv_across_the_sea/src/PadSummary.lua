@@ -5,6 +5,7 @@
 local folder = (...):gsub("[^.]+$", "")
 local PadFrame = require(folder .. "PadFrame")
 local PadPieces = require(folder .. "PadPieces")
+local PadRibbons = require(folder .. "PadRibbons")
 local SummaryCard = require(folder .. "SummaryCard")
 local SummaryFacts = require(folder .. "SummaryFacts")
 local SummaryMoves = require(folder .. "SummaryMoves")
@@ -29,7 +30,8 @@ function PadSummary.new(engine, darken, isOn, split)
   return setmetatable({ engine = engine, isOn = isOn, skin = skin, frame = frame, pieces = pieces,
     facts = SummaryFacts.new(engine), card = SummaryCard.new(engine, frame, pieces, skin),
     pages = SummaryPages.new(engine, frame, pieces), moves = SummaryMoves.new(engine, category),
-    movesPage = SummaryMovesPage.new(engine, frame, pieces, drawCategory) }, PadSummary)
+    movesPage = SummaryMovesPage.new(engine, frame, pieces, drawCategory),
+    ribbons = PadRibbons.new(engine) }, PadSummary)
 end
 
 -- A box has holes.
@@ -81,12 +83,17 @@ function PadSummary:keysOnMoves(menu, page)
   return keys
 end
 
+function PadSummary:hasRibbons(menu, page)
+  return page == "info" and self.ribbons:canOpen(menu._playerState, monOf(menu))
+end
+
 function PadSummary:keys(menu, page)
   if page == "learn" or page == "move" then return self:keysOnMoves(menu, page) end
   local keys = { { "B", "Back" } }
   if hasMore(menu._party) then table.insert(keys, 1, { "^v", "POKéMON" }) end
   if page ~= "egg" then table.insert(keys, 1, { "<>", "Page" }) end
   if page == "moves" then table.insert(keys, 1, { "A", "Details" }) end
+  if self:hasRibbons(menu, page) then table.insert(keys, 1, { "A", "Ribbons" }) end
   return keys
 end
 
@@ -129,6 +136,19 @@ function PadSummary:skipCancel(menu)
   end
 end
 
+-- A on INFO: the engine's leaves, ours opens the ribbons when it has any.
+function PadSummary:listen(menu, skin)
+  local handleInput = skin.handleInput
+  function skin.handleInput(input, asked, ...)
+    local own = asked or menu
+    local isStill = not (own._slide and own._slide.active)
+    if input and isStill and input:wasPressed("a") and self:hasRibbons(own, self:page(own)) then
+      return self.ribbons:open(own._playerState, monOf(own))
+    end
+    return handleInput(input, asked, ...)
+  end
+end
+
 function PadSummary:install()
   local menu, skin = self.engine.SummaryMenu, self.skin
   local open, update, draw = menu.openMenu, menu.update, skin.draw
@@ -144,6 +164,7 @@ function PadSummary:install()
     return update(dt, ...)
   end
   self:skipCancel(menu)
+  self:listen(menu, skin)
   function skin.draw(asked, ...)
     local own = asked or menu
     local page = self:page(own)
