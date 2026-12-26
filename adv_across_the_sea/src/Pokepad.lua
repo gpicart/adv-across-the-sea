@@ -3,9 +3,11 @@
 -- truth, with those other mods add, and a tile runs its own row.  Only the
 -- drawing and the buttons are ours.  The Safari Zone's, the Battle Frontier's
 -- and the link rooms' short lists stay lists, on the same cover
--- (src/PadPlaces.lua), and saving is on it too (src/PadSave.lua).  Of Hoenn's
+-- (src/PadPlaces.lua), and saving (src/PadSave.lua) and the bag
+-- (src/PadBag.lua) are on it too.  Of Hoenn's
 -- POKéNAV it keeps two tiles (src/PadNav.lua).
 local folder = (...):gsub("[^.]+$", "")
+local PadBag = require(folder .. "PadBag")
 local PadFrame = require(folder .. "PadFrame")
 local PadListScreen = require(folder .. "PadListScreen")
 local PadNav = require(folder .. "PadNav")
@@ -33,7 +35,8 @@ function Pokepad.new(engine, own)
   local function isPad(menu) return menu._kind == "normal" and not menu._tutorial and own.isOn() end
   return setmetatable({ engine = engine, own = own, frame = frame, screen = PadScreen.new(frame),
     nav = PadNav.new(engine, isPad),
-    list = PadListScreen.new(frame), save = PadSave.new(engine, frame, own.isOn) }, Pokepad)
+    list = PadListScreen.new(frame), save = PadSave.new(engine, frame, own.isOn),
+    bag = PadBag.new(engine, frame, own.isOn) }, Pokepad)
 end
 
 -- The rows this mod adds.  Wrapped by what is done with the list, not by the
@@ -159,6 +162,7 @@ end
 -- what other mods draw round the list has no place here.
 function Pokepad:install()
   self.save:install()
+  self.bag:install()
   self.nav:install(self.own.hooks)
   local menu = self.engine.StartList
   local show, reset, plain = menu.show, menu.resetCursor, nil

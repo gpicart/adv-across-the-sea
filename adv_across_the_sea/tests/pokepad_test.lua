@@ -172,7 +172,7 @@ local engine = {
     return { menus = { [2] = { items = { 1, 2, 3, 4, 5 }, yStart = 42, deltaY = 20 } } }
   end },
   StartList = menu, Font = {}, Renderer = {}, Kit = { playSe = function() end },
-  SaveMenu = { show = function() end },
+  SaveMenu = { show = function() end }, BagMenu = {}, BagSkin = {}, BagChrome = {},
   TownMap = { show = function(options) chosen = "map of " .. options.session end },
 }
 Pokepad.new(engine, { isOn = function() return isOn end, facts = function() end,
