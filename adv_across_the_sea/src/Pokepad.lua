@@ -7,19 +7,22 @@
 -- (src/PadBag.lua), the team (src/PadParty.lua) and the summary of a POKéMON
 -- (src/PadSummary.lua) are on it too, and OPTIONS (src/PadOptions.lua) with
 -- what it opens: CONTROLS (src/PadBindings.lua), MODS (src/PadMods.lua) and
--- SHADER FX (src/PadShaders.lua).  Of Hoenn's POKéNAV it keeps two tiles
--- (src/PadNav.lua).
+-- SHADER FX (src/PadShaders.lua), the keyboard for names (src/PadNames.lua)
+-- and remembering a move (src/PadRelearn.lua).  Of Hoenn's POKéNAV it keeps
+-- two tiles (src/PadNav.lua).
 local folder = (...):gsub("[^.]+$", "")
 local PadBag = require(folder .. "PadBag")
 local PadBindings = require(folder .. "PadBindings")
 local PadFrame = require(folder .. "PadFrame")
 local PadListScreen = require(folder .. "PadListScreen")
 local PadMods = require(folder .. "PadMods")
+local PadNames = require(folder .. "PadNames")
 local PadNav = require(folder .. "PadNav")
 local PadOptions = require(folder .. "PadOptions")
 local PadPages = require(folder .. "PadPages")
 local PadParty = require(folder .. "PadParty")
 local PadPlaces = require(folder .. "PadPlaces")
+local PadRelearn = require(folder .. "PadRelearn")
 local PadSave = require(folder .. "PadSave")
 local PadScreen = require(folder .. "PadScreen")
 local PadShaders = require(folder .. "PadShaders")
@@ -52,6 +55,8 @@ function Pokepad.new(engine, own)
     options = options, bindings = PadBindings.new(engine, frame, own.hasScreens),
     mods = PadMods.new(engine, frame, own.hasScreens),
     shaders = PadShaders.new(engine, frame, function() return options.isOurs end),
+    names = PadNames.new(engine, darken, own.hasScreens),
+    relearn = PadRelearn.new(engine, darken, own.hasScreens, own.split),
     summary = PadSummary.new(engine, darken, own.hasScreens, own.split) }, Pokepad)
 end
 
@@ -185,6 +190,8 @@ function Pokepad:install()
   self.bindings:install()
   self.mods:install()
   self.shaders:install()
+  self.names:install()
+  self.relearn:install()
   self.nav:install(self.own.hooks)
   local menu = self.engine.StartList
   local show, reset, plain = menu.show, menu.resetCursor, nil

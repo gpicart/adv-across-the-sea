@@ -89,7 +89,8 @@ function SummaryMovesPage:drawAll(moves)
 end
 
 -- `view`: moves, chosen, moving (the place of the one that is moved), rows
--- (how many), notice (in place of the words).
+-- (how many), notice (in place of the words), isShort (nothing is said where
+-- there is no move).
 function SummaryMovesPage:drawRow(view, place)
   local rows = ROWS[view.rows]
   local y = rows.y + (place - 1) * rows.pitch
@@ -103,6 +104,7 @@ function SummaryMovesPage:drawRow(view, place)
     self:drawBadge(move, y - 1)
     return self:drawName(move, y, isChosen and INK.held or INK.name)
   end
+  if view.isShort then return end
   if place < SummaryMoves.NEW then return self:drawEmpty(y) end
   self.frame:middle("Forget none of them", BOX.x, y, BOX.width, isChosen and INK.held or INK.name)
 end
@@ -144,7 +146,7 @@ function SummaryMovesPage:drawOne(view)
   for place = 1, view.rows do
     if place ~= view.chosen then self:drawRow(view, place) end
   end
-  self:drawRow(view, view.chosen)
+  if move or not view.isShort then self:drawRow(view, view.chosen) end
   local top = rows.y + (view.rows - 1) * rows.pitch + rows.height
   self.pieces:drawCard(BOX.x, top, BOX.width, WORDS.bottom - top)
   if view.notice then return self:drawWords(view.notice, top - 3) end

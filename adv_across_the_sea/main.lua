@@ -47,6 +47,8 @@
 --     src/OptionWords.lua, src/OptionIcons.lua) and what it opens
 --     (src/PadBindings.lua, src/PadMods.lua, src/PadModsView.lua,
 --     src/PadModsScreen.lua, src/PadShaders.lua, src/PadAnswers.lua), the
+--     keyboard for names (src/PadNames.lua, src/PadNamesScreen.lua,
+--     src/NamePictures.lua), remembering a move (src/PadRelearn.lua), the
 --     pieces they share (src/PadPieces.lua, src/PadTypes.lua), what is left of the POKéNAV
 --     (src/PadNav.lua), and the calls that come in (src/Calls.lua,
 --     src/CallList.lua, src/CallBox.lua, src/CallPainter.lua,
@@ -263,7 +265,7 @@ local ENGINE = {
   Rse = "core.game3.rse.init", Renewable = "core.game3.renewable_hidden_items",
   Adapters = "core.game3.scripting.adapters", Deoxys = "core.game3.deoxys", Ops = "core.game3.scripting.ops_a",
   SongIds = "core.game3.song_ids", Task = "core.game3.task", Tower = "core.game3.trainer_tower",
-  MoveLearn = "core.game3.move_learn",
+  MoveLearn = "core.game3.move_learn", Relearner = "ui.game3.rse.move_relearner",
   HallOfFame = "ui.game3.hall_of_fame", Credits = "ui.game3.credits", PlayerPc = "ui.game3.rse.player_pc",
   Bag = "core.game3.bag", Catching = "core.game3.battle.catching",
   PokedexData = "core.game3.pokedex_data",
