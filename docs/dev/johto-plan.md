@@ -11,8 +11,13 @@ apply here too.
 **It is made on the branch `johto`**, not on `main` (gpicart, 2026-12-26):
 every pull request of this plan goes there, PRs 1 and 2 are already in it, and
 the files named below are there. `main` is Kanto and Hoenn, ready to be
-released at any moment, and is merged into `johto` now and then. When Johto
-is finished, `johto` goes into `main` whole.
+released at any moment, and is merged into `johto` now and then.
+
+Later that day gpicart asked for the new screens, Ethan and Lyra in the first
+version, without Johto. So `main` has all of `johto`'s code, with the region
+closed: `open` in `src/Johto.lua` is false and `main.lua` adds nothing of it.
+On `johto` it is true. When Johto is finished, `johto` goes into `main` with
+it open, and [johto-changes.md](johto-changes.md) into the changelog.
 
 ## What gpicart approved
 

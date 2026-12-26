@@ -1,5 +1,6 @@
 -- What the drivers of Johto's story share (violet.lua and those after it).
 local Kit = dofile(debug.getinfo(1, "S").source:match("^@(.*/)") .. "kit.lua")
+Kit.onlyJohto()
 local Spots = dofile(debug.getinfo(1, "S").source:match("^@(.*/)") .. "johto_spots.lua")
 local U, M = Kit.U, Kit.M
 local Story = require("tests.drivers.em_story_util")

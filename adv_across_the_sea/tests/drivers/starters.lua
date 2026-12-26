@@ -5,14 +5,15 @@
 --   EMERALD_ROM=<path> FIRERED_ROM=<path> DRIVER_SHARDS=4 DRIVER_SPEED=3 \
 --     tools/driver.sh adv_across_the_sea/tests/drivers/starters.lua
 --
--- The copies share out the thirty cases, each in a game started again: it
+-- The copies share out the thirty cases (twenty with Johto closed), each in a game started again: it
 -- ends with 75 (tools/driver.sh) until its last one.  They start where the
 -- first POKéMON is given: opening.lua walks there from NEW GAME.  FIRST=19
 -- plays from that case on.
 local U = require("tests.drivers.util")
 local S = require("tests.drivers.em_story_util")
 
-local AGAIN, CASES = 75, 30
+local HAS_JOHTO = require("mods.adv_across_the_sea.src.Johto").open
+local AGAIN, CASES = 75, HAS_JOHTO and 30 or 20
 local SHARD, SHARDS = (os.getenv("SHARD") or "0/1"):match("^(%d+)/(%d+)$")
 local PROGRESS = ("%s/starters_%s_%s"):format(os.getenv("SHOT_DIR") or "/tmp", os.getenv("ADV_DRIVER_RUN"), SHARD)
 
@@ -25,7 +26,7 @@ local function progress()
   return case, failed == "failed"
 end
 local CASE, FAILED = progress()
-local REGIONS = { "kanto", "hoenn", "johto" }
+local REGIONS = HAS_JOHTO and { "kanto", "hoenn", "johto" } or { "kanto", "hoenn" }
 local HERE = REGIONS[CASE % #REGIONS + 1]
 local TRIOS = {
   { id = "kanto", { 1, "BULBASAUR" }, { 4, "CHARMANDER" }, { 7, "SQUIRTLE" } },

@@ -24,7 +24,7 @@ So does the PC, with a monitor that shows what each row is for. Of the items kep
 
 In the BOXES of POKéMON, SELECT takes the one under the cursor and A puts it somewhere else. To move several, START marks the first, A marks the others, START takes them and A puts them from that place on, in this BOX or in another. Up from the first row is the name of the BOX: left and right change it, and A has JUMP, WALLPAPER and NAME. Up again is PARTY, your team. In MOVE ITEMS, SELECT takes the item and A gives it to another POKéMON; if that one had something, they swap. MAIL stays where it is.
 
-TODAY is what there is each day in the three regions: Johto's BUG-CATCHING CONTEST and its brothers and sisters of the week, Hoenn's lottery, tides, berries and outbreaks, and the trainers of Kanto who want a rematch. Left and right go to another day. Something is on the list once you have been to its place.
+TODAY is what there is each day in both regions: Hoenn's lottery, tides, berries and outbreaks, and the trainers of Kanto who want a rematch. Left and right go to another day. Something is on the list once you have been to its place.
 
 ## With our other mods
 
@@ -34,7 +34,7 @@ With [Advance Pokedex](https://github.com/gpicart/adv-dex/blob/main/adv_pokedex/
 
 With [Advance Scaling](https://github.com/gpicart/adv-challenge), the levels are that mod's business instead of the badges'. Arriving in the second region for the first time turns on its LEVEL SCALING and WILD SCALING, and both can be changed in OPTIONS, on the CHALLENGE page.
 
-With [Advance DexNav](https://github.com/gpicart/adv-dex/blob/main/adv_dexnav/README.md), the POKéPAD has a DEXNAV tile, in the three regions.
+With [Advance DexNav](https://github.com/gpicart/adv-dex/blob/main/adv_dexnav/README.md), the POKéPAD has a DEXNAV tile, in both regions.
 
 Advance Wild, Advance DexNav, Advance Evolutions, Advance Difficulty, Advance Exp, Advance Moves and Advance Day work in both regions too; each one's page says how.
 
@@ -48,7 +48,7 @@ Advance Wild, Advance DexNav, Advance Evolutions, Advance Difficulty, Advance Ex
     if sea then
       sea.exports.regionOf(mapId)   -- "kanto"; nil on Emerald's own maps
       sea.exports.character()       -- "red", "leaf", "ethan", "lyra", "brendan" or "may"; nil in a save from before the choice
-      sea.exports.trio("kanto")     -- the first POKéMON's generation there, in "johto" or in "hoenn": "kanto", "johto" or "hoenn"; nil until it is chosen
+      sea.exports.trio("kanto")     -- the first POKéMON's generation there, or in "hoenn": "kanto", "johto" or "hoenn"; nil until it is chosen
       sea.exports.pokedexBooks()    -- the regional Pokedexes to show, the player's region first; (true) for all
       sea.exports.regions()         -- a row for each region, the player's first
       sea.exports.today.add(event)  -- something of yours in the POKéPAD's TODAY, from "game.ready" on; src/TodayBook.lua says what an event is

@@ -7,6 +7,7 @@
 -- SHOT_DIR gets a picture of each scene.  All of Johto takes some minutes:
 -- STAGE=0 to 5 are runs of their own, and STAGE=5 MAPS=JO_[A-C] a piece of one.
 local Kit = dofile(debug.getinfo(1, "S").source:match("^@(.*/)") .. "kit.lua")
+Kit.onlyJohto()
 local U, M = Kit.U, Kit.M
 local Font = require("src.ui.game3.frlg_font")
 local TOWN, LAB = "JO_NEW_BARK_TOWN", "JO_ELMS_LAB"

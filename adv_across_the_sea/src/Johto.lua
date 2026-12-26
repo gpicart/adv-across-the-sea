@@ -2,6 +2,10 @@
 -- written here (docs/dev/johto-plan.md).  The fields are those of a row of
 -- src/Regions.lua; what only makes sense for an import is not here.
 --
+--   open       whether it is in the game (main.lua).  While it is not, there
+--              is no way there and nothing of it is added; only what the other
+--              regions have of it is there: its first POKéMON, and Ethan and
+--              Lyra
 --   places     its maps, in files of one or more (src/MapGrid.lua says how an
 --              outside is written, and src/RoomBlocks.lua an inside)
 --   visits     who of it is on maps of the region across the sea
@@ -62,6 +66,7 @@ end
 return {
   id = "johto",
   name = "Johto",
+  open = true,
   mapPrefixes = { "JO_" },
   tag = "johto.",
   flags = 0x3000,

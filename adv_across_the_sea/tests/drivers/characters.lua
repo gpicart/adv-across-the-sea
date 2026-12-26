@@ -19,6 +19,12 @@ local CAST = {
   { id = "brendan", region = 1, steps = 4, gender = 0, front = 71, back = 0 },
   { id = "may", region = 3, steps = 1, gender = 1, front = 72, back = 1 },
 }
+local HAS_JOHTO = require("mods.adv_across_the_sea.src.Johto").open
+if not HAS_JOHTO then -- those who begin there do it in Kanto
+  CAST[1].region, CAST[6].region = 2, 2
+  CAST[2].region, CAST[2].steps = 1, 1
+  CAST[4].region, CAST[4].steps = 1, 3
+end
 local HOENN = { map = "EM_OLDALE_TOWN", x = 10, y = 11 }
 local KANTO = { map = "FR_PALLET_TOWN", x = 8, y = 16 }
 local JOHTO = { map = "JO_NEW_BARK_TOWN", x = 30, y = 12 }
@@ -271,8 +277,10 @@ return function(game)
     reflection(game)
     screens(game)
     cableCar(game)
-    go(game, JOHTO)
-    shot(game, "johto")
+    if HAS_JOHTO then
+      go(game, JOHTO)
+      shot(game, "johto")
+    end
     continue(game)
     everyone(game)
   end, function(e) return type(e) == "string" and e:find("%(") and e or debug.traceback(e) end)

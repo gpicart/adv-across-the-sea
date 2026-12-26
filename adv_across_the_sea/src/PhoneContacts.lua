@@ -110,10 +110,11 @@ end
 
 function PhoneContacts:whereIsMapmaker() return self.own.mapmaker() end
 
--- The contacts of a region; nobody until its story begins.
+-- The contacts of a region; nobody until its story begins, or while the
+-- region is closed.
 function PhoneContacts:list(region)
   local progress, out = self.own.progress[region], {}
-  if not progress.begun() then return out end
+  if not (progress and progress.begun()) then return out end
   for _, person in ipairs(PhoneContacts.PEOPLE[region]) do
     local says = SAYS[person.kind](self, region, progress)
     if says then out[#out + 1] = self:contact(person, says) end
