@@ -20,7 +20,7 @@ local BALL = 16
 local BOX = { left = 2, top = 15, width = 27, height = 4 }
 -- Where each one is seen from where Birch and his are, and their feet.
 local PLACES = {
-  birch = { dx = 4, dy = -1, feet = 91, wide = 21 }, lotad = { dx = -10, dy = -7, feet = 88, wide = 16 },
+  birch = { dx = 8, dy = -2, feet = 106, wide = 20 }, lotad = { dx = -10, dy = -7, feet = 88, wide = 16 },
   brendan = { dx = 0, dy = 0, feet = 91, wide = 20 }, may = { dx = 0, dy = 0, feet = 91, wide = 20 },
 }
 local ORDER = { "birch", "lotad", "brendan", "may" }
