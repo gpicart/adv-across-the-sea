@@ -31,8 +31,8 @@ Heroes.ethan = {
     },
     side = {
       "........kKKKKKKk........", ".......KoyyyyyyKK.......", "......KoyyyyyyyoK.......",
-      "......KyyyoKKKKoykkK....", ".....k#yyoKqqqqKokqqK...", "....kqk#oKKKKKKKK#qqq#..",
-      "...kqqK#oKKKKKKKk#qqq#..", "...kqk#ooKKKKKKk#####...", "...#k.uddkkkkkKK#.......",
+      "......KyyyoKKKKoyK......", ".....k#yyoKqqqqKokk.....", "....kqk#oKKKKKKKK#qqk...",
+      "...kqqK#oKKKKKKKk####...", "...kqk#ooKKKKKKk#.......", "...#k.uddkkkkkKK#.......",
       "....k.uFF#FFduk##.......", ".......dF#FFdFu#........",
     },
   },
