@@ -187,4 +187,34 @@ return {
     says = "A cold wind comes out of ICE PATH.\nMy team trains in it.\\pI train in a scarf, by the fire." },
   { trainer = "cybil", map = "JO_ROUTE_44", voice = "ace",
     says = "You have to stay calm in a battle.\\pI shout on the inside. Can you hear\nit?" },
+  { trainer = "ted", map = "JO_ROUTE_46", voice = "camper",
+    says = "MANKEY took my hat and climbed a\ntree.\\p"
+      .. "I said please. It took the other\nshoe." },
+  { trainer = "erin", map = "JO_ROUTE_46", voice = "camper",
+    says = "PONYTA and I raced to the gate!\\p"
+      .. "I came in second. Out of two!" },
+  { trainer = "bailey", map = "JO_ROUTE_46", voice = "hiker",
+    says = "Five GEODUDE, and one sleeping bag.\\p"
+      .. "Guess who slept outside." },
+  { trainer = "erik", map = "JO_ROUTE_45", voice = "hiker",
+    says = "I followed my nose all day, with no\nmap.\\p"
+      .. "It led me to a bakery. I trust it\nmore than ever!" },
+  { trainer = "parry", map = "JO_ROUTE_45", voice = "hiker",
+    says = "My ONIX fell asleep across the\nroad.\\p"
+      .. "Nobody could pass, so we had a\npicnic." },
+  { trainer = "michael", map = "JO_ROUTE_45", voice = "hiker",
+    says = "I packed food for three days!\\p"
+      .. "It's the first morning, and I'm out\nof food." },
+  { trainer = "timothy", map = "JO_ROUTE_45", voice = "hiker",
+    says = "I climbed up to see the view, and\nthere was fog!\\p"
+      .. "Best gray I ever saw." },
+  { trainer = "kenji", map = "JO_ROUTE_45", voice = "fighter",
+    says = "I hit a rock a thousand times!\\p"
+      .. "The rock is fine. I'm holding the\nphone with my elbow." },
+  { trainer = "ryan", map = "JO_ROUTE_45", voice = "ace",
+    says = "PIDGEOT flew to CIANWOOD and back\nbefore lunch.\\p"
+      .. "I only asked it to fetch my cap." },
+  { trainer = "kelly", map = "JO_ROUTE_45", voice = "ace",
+    says = "I made a plan for every battle!\\p"
+      .. "Then it rained on my notes. My\nWARTORTLE loved it." },
 }

@@ -13,7 +13,7 @@ function OwnMaps.define(region, place, blocks, engine, songs)
     width = blocks.grid.width, height = blocks.grid.height, warps = Doorways.warps(place),
     mapType = place.mapType, pair = region.tag .. place.id, connections = place.connections,
     allowRunning = inside and 0 or 1, bikingAllowed = inside and 0 or 1, allowEscaping = 0, showMapName = 0,
-    weather = place.weather, music = songs[place.song],
+    weather = place.weather, cave = place.dark and 1 or 0, music = songs[place.song],
   })
   def.region = region.id
   return setmetatable(def, { __index = function(own, key)

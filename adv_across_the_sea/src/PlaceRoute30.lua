@@ -38,8 +38,8 @@ return {
     tttt,i..,fttggtt,,,,tttttt
     tttt,,..tttt,,ggggtttttttt
     tttt,,..tttt,,ggggtttttttt
-    tttt,,..,,ttttgg,,tttttttt
-    ttttvvV.,,ttttgg,,tttttttt
+    tttt,,...,ttttgg,,tttttttt
+    ttttvvv..,ttttgg,,tttttttt
     tttt,,..ggtttttt,,tttttttt
     tttt,,..ggtttttt,,tttttttt
     tttt,,..ggggtt,,..tttttttt

@@ -9,6 +9,7 @@
 --   ^  a hill           =  a pier
 --   c  a cave's floor   #  its walls       *  a boulder       O  its water
 --   I  ice, where the player slides, and K a ledge in a cave to jump down from
+--   {  }  those of a cave to jump from to a side
 --   T  a wood's trees   d  its bare earth   m  its mushrooms
 --   s  a big city's paving, S where it is darker, and h its blue railing
 --   l  slabs of stone   H  a clipped hedge  a  A  trees in autumn, yellow and red
@@ -24,6 +25,7 @@
 -- connections }.  A connection is the map that goes on past an edge:
 -- { map, dir, offset }, how many cells down or right its first one is.  One
 -- with `cold = true` is a cave of ice (src/FrostBlocks.lua).
+-- With `dark = true`, little is seen in it without FLASH.
 -- One with a `painted` ground (src/PaintedGrid.lua) is seen as that says, and
 -- not as its letters do.
 -- `border` is the letter of what is seen past its edges, and a thing is
@@ -69,6 +71,8 @@ local KINDS = {
   ["#"] = { ground = "wall", coll = SOLID },
   ["*"] = { ground = "boulder", coll = SOLID },
   I = { ground = "ice", behavior = ICE }, K = { ground = "drop", behavior = JUMP_SOUTH, coll = JUMP, elev = 0 },
+  ["{"] = { ground = "cave", behavior = JUMP_WEST, coll = JUMP_LEFT, elev = 0 },
+  ["}"] = { ground = "cave", behavior = JUMP_EAST, coll = JUMP_RIGHT, elev = 0 },
   O = { ground = "pool", behavior = POND, coll = SURF, elev = 1 },
   T = { ground = "wood", coll = SOLID },
   d = { ground = "soil" }, m = { ground = "grass" },

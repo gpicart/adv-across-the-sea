@@ -60,10 +60,16 @@ local function footOf(grid, x, y)
   return 0
 end
 
+-- A cave's wall a single cell deep is all front, as nothing is seen on it.
+local function rowOf(ground, above, below)
+  if ground == "wall" and not above and not below then return 2 end
+  return side(above, below)
+end
+
 local function rock(grid, x, y, ground)
   local blocks = ROCKS[ground]
   local function on(dx, dy) return grid:ground(x + dx, y + dy) == ground end
-  local column, row = side(on(-1, 0), on(1, 0)), side(on(0, -1), on(0, 1))
+  local column, row = side(on(-1, 0), on(1, 0)), rowOf(ground, on(0, -1), on(0, 1))
   if column == 1 and row == 1 then
     for i, bite in ipairs(BITES) do
       if not on(bite[1], bite[2]) then return blocks.bites[i] end
@@ -87,12 +93,27 @@ local function pier(grid, x, y)
   return PIER + side(grid:ground(x - 1, y) == "pier", grid:ground(x + 1, y) == "pier")
 end
 
+-- What is jumped down from in a cave: to the front, and to a side.
+local DROPS = { CAVE + 0x2BC, CAVE + 0x2C1, CAVE + 0x2BD }
+local SIDE_DROPS = { ["{"] = { CAVE + 0x083, CAVE + 0x085 }, ["}"] = { CAVE + 0x084, CAVE + 0x086 } }
+
+local function drop(grid, x, y)
+  return DROPS[side(grid:ground(x - 1, y) == "drop", grid:ground(x + 1, y) == "drop") + 1]
+end
+
+local function sideDrop(grid, x, y)
+  local letter = grid:letter(x, y)
+  return SIDE_DROPS[letter][grid:letter(x, y - 1) == letter and 2 or 1]
+end
+
 -- The block of a cell; nil when it is none of these.
 function RockBlocks.at(grid, x, y)
   local ground = grid:ground(x, y)
   if ground == "hill" then return hill(grid, x, y) end
   if ROCKS[ground] then return rock(grid, x, y, ground) end
   if ground == "pool" then return pool(grid, x, y) end
+  if ground == "drop" then return drop(grid, x, y) end
+  if SIDE_DROPS[grid:letter(x, y)] then return sideDrop(grid, x, y) end
   if ground == "pier" then return pier(grid, x, y) end
   if grid:ground(x, y - 1) == "pier" and ground == "sea" then
     return PIER_FOOT + side(grid:ground(x - 1, y - 1) == "pier", grid:ground(x + 1, y - 1) == "pier")
