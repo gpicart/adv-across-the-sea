@@ -32,15 +32,16 @@ them down.
 - **STATS**: the table of six stats with EV and IV, the nature's raised stat
   in red and its lowered one in blue, an IV of 31 in green, the total of EVs
   and the experience left to the next level.
-- **MOVES**: four rows with the type, the name and the PP. Under them, the
-  card of the move under the cursor: power, accuracy, description and, with
-  adv_split, whether it is physical or special.
+- **MOVES**: the four moves at once, each with its type, name, PP, power and
+  accuracy. A opens the list with a cursor and, under it, the card of the
+  chosen move with its description. With adv_split both say whether it is
+  physical, special or status.
 
 ## Still to pick
 
 | Question | What this plan proposes |
 | --- | --- |
-| Contest moves had their own page | It goes. Inside a contest hall the MOVES tab shows the contest data in place of power and accuracy. |
+| Contest moves had their own page | It stays, so nothing is lost: right of MOVES the tab reads CONTEST and the same four show their contest category and hearts. |
 | Ribbons | One row on INFO, only when the Pokémon has any. A opens Emerald's own ribbon screen. |
 | The list of the team | Not in this plan. It keeps Emerald's blue cards until it is asked for. |
 | Somebody who wants Emerald's screens back | The option that turns the POKéPAD off gives back Emerald's bag and summary too. |
@@ -78,8 +79,8 @@ them down.
   skins. The engine keeps deciding what A does on an item, what a full bag
   says and which move may be forgotten. No rule of the game is written again.
 - **Input changes in two places only.** The bag shows six rows, so
-  `MAX_SHOWN` is 6 while this look is on. The summary has three tabs, so
-  left and right skip Emerald's contest page.
+  `MAX_SHOWN` is 6 while this look is on. The summary's list of moves has no
+  row to leave, so the cursor skips the engine's.
 - **Every state of the engine has a drawing.** A state this mod does not
   know falls back to Emerald's drawing of the whole screen, and a driver
   fails on it. Half of one look over half of the other is never shown.
@@ -87,9 +88,9 @@ them down.
   bar for the POKéPAD's pages. The two screens use it.
 - **Type badges are the engine's.** MOVES and INFO draw them from its sheet
   (`src/PadTypes.lua`), inside the skin's `draw`, so adv_fairy's Fairy badge shows with no work.
-- **A door for other mods.** The summary exports `summary.rows(tab, mon)`:
-  a mod answers with rows to add to a tab. adv_split uses it for the
-  category of a move. Nothing breaks when no mod answers.
+- **No door for other mods yet.** The plan had one, `summary.rows(tab, mon)`,
+  for adv_split's category. adv_split already exports the category and its
+  mark, and the summary reads them, so the door waits for a mod that needs it.
 
 ## The PRs
 
@@ -100,7 +101,7 @@ Each one opens with a picture taken in the game.
 | 1 | The bag on the map: the five pockets, the list, the card, the menu of an item, tossing with its quantity and its question, moving an item, messages | driver walks every state of the five pockets |
 | 2 | The bag everywhere else: in battle, selling in a shop, the item PC, giving from the team, picking a berry. A TM's card shows the move's type, power and accuracy | driver opens each of those places |
 | 3 | The summary: the frame, the card of the Pokémon, INFO and STATS. Eggs. Status, shiny and Pokérus marks | driver with a team, an egg and a traded Pokémon |
-| 4 | MOVES: the list, the card, moving a move, picking the move to forget when a new one is learned, the summary in battle and in the PC boxes. The door for other mods | driver learns a fifth move; run again with adv_fairy and adv_split |
+| 4 | MOVES: the list, the card, moving a move, picking the move to forget when a new one is learned, the summary in battle and in the PC boxes | driver learns a fifth move; run again with adv_fairy and adv_split |
 | 5 | Closing: the option, the picks of "Still to pick", CHANGELOG, docs, a run with every adv_* mod | all drivers of the mod |
 
 PRs 1 and 3 do not touch the same files and can be coded at the same time.

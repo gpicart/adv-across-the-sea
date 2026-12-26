@@ -37,8 +37,9 @@
 --     src/PadSaveScreen.lua), the bag (src/PadBag.lua, src/PadBagView.lua,
 --     src/PadBagScreen.lua), the summary of a POKéMON (src/PadSummary.lua,
 --     src/SummaryFacts.lua, src/SummaryCard.lua, src/SummaryPages.lua,
---     src/PadTypes.lua), the pieces both share (src/PadPieces.lua), what is
---     left of the POKéNAV (src/PadNav.lua),
+--     src/SummaryMoves.lua, src/SummaryMovesPage.lua, src/PadTypes.lua), the
+--     pieces both share (src/PadPieces.lua), what is left of the POKéNAV
+--     (src/PadNav.lua),
 --     and the calls that come in (src/Calls.lua,
 --     src/CallList.lua, src/CallBox.lua, src/CallPainter.lua,
 --     src/CallWords.lua);
@@ -497,7 +498,11 @@ local function installPokepad(m, engine, mod, options, own)
     out.region = own.here():upper()
     return out
   end
-  m.Pokepad.new(engine, { facts = facts, phone = own.phone, today = own.today, hooks = mod.hooks,
+  local function split()
+    local other = mod.find("adv_split")
+    return other and other.exports and other.exports.category and other.exports
+  end
+  m.Pokepad.new(engine, { facts = facts, split = split, phone = own.phone, today = own.today, hooks = mod.hooks,
     isOn = function() return options:get("menu") == "pokepad" end }):install()
 end
 
