@@ -257,6 +257,29 @@ return {
     { { "GEODUDE", 23 }, { "ZUBAT", 23 }, { "GRAVELER", 25 }, { "WOBBUFFET", 20 }, { "WOBBUFFET", 25 },
       { "GOLBAT", 23 }, { "GOLBAT", 23 } }),
     { "MAGIKARP", 15, 19 }, { "MAGIKARP", 10, 14 }, { "MAGIKARP", 5, 9 }),
+  JO_MT_MORTAR_1F = water(cave(
+    { { "RATTATA", 14 }, { "ZUBAT", 13 }, { "MACHOP", 14 }, { "GOLBAT", 13 },
+      { "GEODUDE", 14 }, { "RATICATE", 16 }, { "RATICATE", 16 } }, nil,
+    { { "RATTATA", 14 }, { "ZUBAT", 13 }, { "MARILL", 14 }, { "GOLBAT", 13 },
+      { "GEODUDE", 14 }, { "RATICATE", 16 }, { "RATICATE", 16 } }),
+    { "GOLDEEN", 15, 19 }, { "MARILL", 20, 24 }, { "SEAKING", 20, 24 }),
+  JO_MT_MORTAR_1F_INSIDE = cave(
+    { { "GEODUDE", 13 }, { "RATTATA", 14 }, { "MACHOP", 15 }, { "RATICATE", 14 },
+      { "ZUBAT", 15 }, { "GOLBAT", 15 }, { "GOLBAT", 15 } }, nil,
+    { { "GEODUDE", 13 }, { "RATTATA", 14 }, { "RATICATE", 15 }, { "ZUBAT", 14 },
+      { "MARILL", 15 }, { "GOLBAT", 15 }, { "GOLBAT", 15 } }),
+  JO_MT_MORTAR_2F = water(cave(
+    { { "GRAVELER", 31 }, { "MACHOKE", 32 }, { "GEODUDE", 31 }, { "RATICATE", 30 },
+      { "MACHOP", 28 }, { "GOLBAT", 30 }, { "GOLBAT", 30 } }, nil,
+    { { "GRAVELER", 31 }, { "GEODUDE", 31 }, { "RATICATE", 30 }, { "GOLBAT", 30 },
+      { "MARILL", 28 }, { "GOLBAT", 32 }, { "GOLBAT", 32 } }),
+    { "GOLDEEN", 20, 24 }, { "MARILL", 25, 29 }, { "SEAKING", 25, 29 }),
+  JO_MT_MORTAR_B1F = water(cave(
+    { { "ZUBAT", 15 }, { "ZUBAT", 17 }, { "GOLBAT", 17 }, { "MACHOP", 16 },
+      { "GEODUDE", 16 }, { "RATICATE", 18 }, { "RATICATE", 18 } }, nil,
+    { { "ZUBAT", 15 }, { "ZUBAT", 17 }, { "GOLBAT", 17 }, { "MARILL", 16 },
+      { "GEODUDE", 16 }, { "RATICATE", 18 }, { "RATICATE", 18 } }),
+    { "GOLDEEN", 15, 19 }, { "MARILL", 20, 24 }, { "SEAKING", 20, 24 }),
   JO_ROUTE_27 = water(grass(
     { { "DODUO", 28 }, { "ARBOK", 28 }, { "RATICATE", 30 }, { "DODUO", 30 }, { "PONYTA", 32 },
       { "DODRIO", 30 }, { "DODRIO", 30 } }, nil,

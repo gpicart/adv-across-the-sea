@@ -1,5 +1,5 @@
 -- Route 42, from Ecruteak City's gate to Mahogany Town: two ponds to go over
--- with SURF, and the mouth of MT. MORTAR, closed for now.
+-- with SURF, and the three mouths of MT. MORTAR.
 local function hunter(who, name, x, y, facing, sight, says)
   return { who, x, y, facing, name = name, trainer = name, sight = sight, talk = { { "say", says } } }
 end
@@ -57,6 +57,9 @@ return {
   },
   doors = {
     { 8, 13, "left", to = "JO_ROUTE_42_GATE", at = 2 },
+    { 18, 9, "opening", to = "JO_MT_MORTAR_1F", at = 1 },
+    { 36, 13, "opening", to = "JO_MT_MORTAR_1F", at = 2 },
+    { 54, 11, "opening", to = "JO_MT_MORTAR_1F", at = 3 },
   },
   people = {
     { "OBJ_EVENT_GFX_CUT_TREE", 32, 17, "down", name = "cut1" },
@@ -77,9 +80,9 @@ return {
   },
   buried = { { 24, 15, "ITEM_MAX_POTION", hidden = "ROUTE_42_HIDDEN_POTION" } },
   signs = {
-    { 53, 13, "MT. MORTAR\nRocks came down over its three mouths." },
+    { 53, 13, "MT. MORTAR\nThree mouths, one mountain." },
     { 12, 14, "ROUTE 42\nECRUTEAK CITY - MAHOGANY TOWN" },
-    { 15, 9, "MT. MORTAR\nWaterfalls inside!\\pRocks came down over the mouth. Nobody\ngets in for now." },
+    { 15, 9, "MT. MORTAR\nWaterfalls inside!" },
     { 62, 12, "ROUTE 42\nECRUTEAK CITY - MAHOGANY TOWN" },
   },
   scenes = { { cells = { { 32, 18 } }, var = "BEASTS", is = 3, steps = SUICUNE } },

@@ -59,4 +59,48 @@ function Reach.all(t, map, x, y, from)
   return seen
 end
 
+local function standsBefore(door) return door[1], door[2] + (door[3] == "opening" and 1 or 0) end
+
+-- By map, the cells that are reached from one of `map` going through every way
+-- between `maps`, by their ids.
+function Reach.explore(maps, map, x, y, seen)
+  local own = seen[map.id] or {}
+  seen[map.id] = own
+  if own[x .. "," .. y] then return seen end
+  for cell in pairs(Reach.reached(map, x, y)) do own[cell] = true end
+  for _, door in ipairs(map.doors) do
+    local to = maps[door.to]
+    if to and Reach.near(own, door[1], door[2]) then
+      local ax, ay = standsBefore(to.doors[door.at])
+      Reach.explore(maps, to, ax, ay, seen)
+    end
+  end
+  return seen
+end
+
+local function checkMap(t, map, own)
+  t.check(next(own), map.id .. " is reached")
+  for _, list in ipairs({ map.people, map.doors, map.buried or {} }) do
+    for _, row in ipairs(list) do
+      local x, y = row[1], row[2]
+      if not tonumber(x) then x, y = row[2], row[3] end
+      t.check(Reach.near(own, x, y), ("%s: %s at %s,%s"):format(map.id, tostring(row.name or row[3]), x, y))
+    end
+  end
+end
+
+-- From a cell one gets to all that `maps` hold, and each way between them
+-- leads to one that comes back.
+function Reach.everything(t, maps, map, x, y)
+  local seen = Reach.explore(maps, map, x, y, {})
+  for id, one in pairs(maps) do
+    checkMap(t, one, seen[id] or {})
+    for i, door in ipairs(one.doors) do
+      local back = maps[door.to] and maps[door.to].doors[door.at]
+      t.check(not maps[door.to] or back and back.to == id and back.at == i, ("%s: way %d and back"):format(id, i))
+    end
+  end
+  return seen
+end
+
 return Reach

@@ -106,7 +106,7 @@ return {
   sideGate("JO_ROUTE_42_GATE", { "JO_ECRUTEAK_CITY", 10 }, { "JO_ROUTE_42", 1 }, {
     { "OBJ_EVENT_GFX_POLICEMAN", 6, 2, "down", name = "officer", talk = {
       { "say", "This way to ROUTE 42 and MAHOGANY\nTOWN. There are ponds to cross!\\p"
-        .. "MT. MORTAR is a maze. Better that its\nmouth is closed." },
+        .. "MT. MORTAR is a maze. Someone went in\nto train, and that was years ago." },
     } },
   }),
   cityGate("JO_MAHOGANY_GATE", { "JO_MAHOGANY_TOWN", 5 }, { "JO_ROUTE_43", 6 }, {
