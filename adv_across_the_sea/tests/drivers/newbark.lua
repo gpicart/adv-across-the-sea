@@ -29,6 +29,8 @@ local function talk(way)
   Kit.tap("a", 20)
 end
 
+local function choosing() return M.Stack.has("across_the_sea_trio") end
+
 local function firstVisit()
   Kit.check(flag("SILVER_OFF_ROAD") and var("ELM") == 0, "a save that has not met Johto is ready for it")
   M.Session = Kit.session()
@@ -47,7 +49,13 @@ local function firstVisit()
   M.Message.skipReveal()
   U.wait(20)
   Kit.shot("elm")
+  Kit.press("a", choosing)
+  Kit.check(choosing(), "he lets the player choose which three")
+  U.wait(60)
+  Kit.shot("three")
+  Kit.press("a", function() return not choosing() end) -- Johto's, which he shows first
   Kit.finish()
+  Kit.check(Kit.wasSaid("My own three"), "his own three are on the table")
   Kit.equal(var("ELM"), 1, "Elm has asked for help")
   Kit.equal(Kit.where(), LAB .. " 7,4", "in front of him")
 end

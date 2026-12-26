@@ -6,18 +6,22 @@ NewGame.__index = NewGame
 
 -- `stories`: { card, character, begin(state, context) } in the order of the
 -- cards; `character` is who is pointed at first there.  `screens` makes what
--- asks: `region(cards, cursor)` and `character(cursor)`, and is told who was
--- chosen with `chosen(number)`.
+-- asks: `region(cards, cursor)` and `character(cursor)`; `music(on)` plays while
+-- they ask, until the opening's own; `chosen(number)` is told who was chosen.
 function NewGame.new(stories, screens, state, context)
   local self = setmetatable({ stories = stories, screens = screens, state = state, context = context, cards = {} },
     NewGame)
   for i, story in ipairs(stories) do self.cards[i] = story.card end
+  screens.music(true)
   self.asking = screens.region(self.cards)
   return self
 end
 
 function NewGame:regionAnswered(answer)
-  if answer == 0 then return "menu" end
+  if answer == 0 then
+    self.screens.music(false)
+    return "menu"
+  end
   self.region = answer
   self.asking = self.screens.character(self.stories[answer].character)
 end

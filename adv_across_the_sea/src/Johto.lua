@@ -4,9 +4,11 @@
 --
 --   places     its maps, in files of one or more (src/MapGrid.lua says how an
 --              outside is written, and src/RoomBlocks.lua an inside)
---   starters   as in Regions.lua, for whoever comes by boat
 --   story      what it keeps in the save, its battles and its shops
 --   wilds      the POKéMON of its grass and water
+--   starters   the first POKéMON it gives (src/Starters.lua)
+--   begins     where a story that begins here does: in the bedroom, and with
+--              MOM as who heals the one who loses
 --   drawn      the people drawn for it, on the map and in battle.  `order` is
 --              their number: new ones go last.  "friend" is Gold or Kris, the
 --              one that is not being played
@@ -68,7 +70,6 @@ return {
   classes = 2000,
   sprites = 30000,
   files = {},
-  starters = { trio = "johto", var = "STARTER", order = { "grass", "fire", "water" } },
   places = places("NewBark", "ElmsLab", "PlayersHouse", "NewBarkHouses", "Route29", "Cherrygrove",
     "CherrygroveInsides", "Route30", "Route30Houses", "Route31", "Violet",
     "VioletInsides", "SproutTower", "Route32", "UnionCave", "Route33", "Azalea", "AzaleaInsides", "AzaleaGym",
@@ -84,6 +85,10 @@ return {
     "Route27", "Route26", "TohjoFalls", "LeagueRoad"),
   story = require(folder .. "JohtoStory"),
   wilds = require(folder .. "JohtoWilds"),
+  starters = { trio = "johto", var = "STARTER", order = { "grass", "fire", "water" } },
+  begins = {
+    map = "JO_PLAYERS_HOUSE_2F", x = 5, y = 6, facing = "up", healMap = "JO_PLAYERS_HOUSE_1F", healX = 7, healY = 5,
+  },
   drawn = {
     cast = require(folder .. "JohtoCast"), portraits = require(folder .. "JohtoPortraits"),
     order = { "elm", "silver", "gold", "kris", "friend", "rattata", "falkner", "sage",
