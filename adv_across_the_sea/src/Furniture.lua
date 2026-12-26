@@ -7,7 +7,7 @@
 --   plans   those of an inside of several rooms, by style (src/PlanWalls.lua)
 --   pieces  by name: `rows` of blocks, of which only what stands on the floor
 --           is taken; `solid`, a row of letters for each, "#" where nobody
---           walks.  Besides:
+--           walks and "c" where one talks to who is behind it.  Besides:
 --             whole  the floor is taken too
 --             cut    { left, top, width, height } in pixels: only that part,
 --                    with everything that is on it, as a rug; `lift` is how
@@ -30,12 +30,14 @@ local GymPieces = require(folder .. "GymPieces")
 local HeartPicture = require(folder .. "HeartPicture")
 local HideoutPieces = require(folder .. "HideoutPieces")
 local IceFloor = require(folder .. "IceFloor")
+local RadioPieces = require(folder .. "RadioPieces")
 local RocketMachine = require(folder .. "RocketMachine")
 local SproutPillar = require(folder .. "SproutPillar")
 local SteelFloor = require(folder .. "SteelFloor")
 local TheatreStage = require(folder .. "TheatreStage")
 local TowerFloor = require(folder .. "TowerFloor")
 local TowerRails = require(folder .. "TowerRails")
+local UndergroundPieces = require(folder .. "UndergroundPieces")
 
 local Furniture = { PAIR = "player_house" }
 local DOJO, STORE = "pewter_gym", "building__department_store"
@@ -54,6 +56,14 @@ Furniture.plans = {
     high = 0x289, low = 0x291,
     left = { top = 0x288, side = 0x290, last = 0x298, high = 0x2DE, low = 0x2E6, foot = 0x2B4 },
     right = { top = 0x28C, side = 0x294, last = 0x29C, high = 0x2DF, low = 0x2E7, foot = 0x2B3 } },
+  basement = { pair = "building__silph_co", floor = 0x281, shade = 0x282, last = 0x281, lastShade = 0x282,
+    high = 0x289, low = 0x291,
+    left = { top = 0x288, side = 0x290, last = 0x290, high = 0x2DE, low = 0x2E6, foot = 0x2B4 },
+    right = { top = 0x28C, side = 0x294, last = 0x294, high = 0x2DF, low = 0x2E7, foot = 0x2B3 } },
+  office = { pair = "building__silph_co", floor = 0x334, shade = 0x335, last = 0x334, lastShade = 0x335,
+    high = 0x330, low = 0x338, thin = { face = { 214, 214, 181 }, line = { 181, 107, 165 } },
+    left = { top = 0x288, side = 0x290, last = 0x290, high = 0x33E, low = 0x346, foot = 0x33A },
+    right = { top = 0x28C, side = 0x294, last = 0x294, high = 0x33F, low = 0x347, foot = 0x339 } },
 }
 
 -- Mats of straw, as many as are asked for.
@@ -172,7 +182,7 @@ Furniture.pieces = {
   stairsDown = { whole = true, solid = { "###", "##.", "##." },
     rows = { { 0x015, 0x028, 0x028 }, { 0x005, 0x006, 0x007 }, { 0x00D, 0x00E, 0x00F } } },
 }
-TowerRails.add(GymPieces.add(RocketMachine.add(IceFloor.add(TowerFloor.add(SteelFloor.add(
-  HideoutPieces.add(FarmPieces.add(Furniture.pieces))))))))
+for _, more in ipairs({ FarmPieces, HideoutPieces, SteelFloor, TowerFloor, IceFloor, RocketMachine, GymPieces,
+  TowerRails, RadioPieces, UndergroundPieces }) do more.add(Furniture.pieces) end
 
 return Furniture

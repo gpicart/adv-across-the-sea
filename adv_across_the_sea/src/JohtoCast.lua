@@ -916,4 +916,87 @@ JohtoCast.dragonite = {
   },
 }
 
+JohtoCast.archer = {
+  head = {
+    {
+      ".....######.....", "...##ccccTT#....", "..#ccTTTTTTq#...", "..#cTTTTTTTTq#..",
+      ".#cTTTqTTqTTq#..", ".#TTqFFqFFqTq#..", ".#TqFFFFFFFqq#..", "..#F##FF##Ff#...",
+      "..#FN#FF#NFf#...", "..#fFFffFFfd#...", "..#dfFuuFfdd#...", "...#dfffdd##....",
+    },
+    {
+      ".....######.....", "...##ccccTT#....", "..#ccTTTTTTq#...", "..#cTTTTTTTTq#..",
+      ".#cTTTTTTTTTq#..", ".#TTTTTTTTTTq#..", ".#TTTqTTqTTqq#..", ".#qTTTTTTTTqq#..",
+      "..#qqTqTqTqq#...", "..#dqqqqqqqd#...", "..#ddffffddd#...", "...##dddddd#....",
+    },
+    {
+      "................", "....######......", "...#ccTTTT##....", "..#cTTTTTTTq#...",
+      "..#qTTTTTTTTq#..", "..#FFqqTTTTTq#..", "..#FFFFqFTTqq#..", "..#N#FFFFdTqq#..",
+      "..#F#FFffdqq#...", ".#FFFFFfddq#....", "..#uffFfdd#.....", "...#ffdd##......",
+    },
+  },
+  stand = {
+    {
+      "...#WWw##wWW#...", "..#WWWWwwWWWw#..", ".#WWWWWWWWWWww#.", ".#WW#RRRWWWw#w#.",
+      ".#WW#RWRwWWw#w#.", ".#Ww#RRwwWWw#w#.", "..#kkRwRwWwkk#..", "..#kk#kYYk#kk#..",
+      "...##WWWwWw##...", "....#WWw#Ww#....", "....#Kk##Kk#....", "...#Kkk##Kkk#...",
+      "...####..####...",
+    },
+    {
+      "...#WWWwwWWW#...", "..#WWWWWWWWWw#..", ".#WWWWWWWWWWww#.", ".#WW#WWWWWWw#w#.",
+      ".#WW#WWWWWWw#w#.", ".#Ww#WWWWWWw#w#.", "..#kkWWWWWwkk#..", "..#kk#kkkk#kk#..",
+      "...##WWWwWw##...", "....#WWw#Ww#....", "....#Kk##Kk#....", "...#Kkk##Kkk#...",
+      "...####..####...",
+    },
+    {
+      "....#WwwWw#.....", "....#WWWww#.....", "....#WWWww#.....", "....#WwWWw#.....",
+      "....#WwWWw#.....", "....#WwWww#.....", "....#Wkkww#.....", "....#kkkkk#.....",
+      "....#WWWww#.....", ".....#WWw#......", ".....#KKk#......", "....#KKkk#......",
+      "....#####.......",
+    },
+  },
+}
+
+JohtoCast.proton = {
+  head = {
+    {
+      ".....######.....", "...##KKkkkk#....", "..#KKkkkkkke#...", "..#Kkk333kkke#..",
+      "..#Kkk3k3kkke#..", ".##eeeeeeeeee##.", "#KkkkkkkkkkkkkK#", ".##ZtFFFFtZZ##..",
+      "..#Z##FF##Ft#...", "..#ZG#FF#GFt#...", "..#fFFffFFfd#...", "..#dr#WW#rdd#...",
+      "...#dfuufd##....",
+    },
+    {
+      ".....######.....", "...##KKkkkk#....", "..#KKkkkkkke#...", "..#Kkkkkkkkke#..",
+      "..#Kkkkkkkkke#..", ".##eeeeeeeeee##.", ".#kkkkkkkkkkkk#.", "..#ZZZZZZZZt#...",
+      "..#ZZZZZZZZt#...", "..#ZtZZtZZtt#...", "..#dttttttdd#...", "..#ddffffddd#...",
+      "...##dddddd#....",
+    },
+    {
+      "................", "....######......", "...#KKkkkk##....", "..#Kkkkkkkke#...",
+      "..#3kkkkkkkke#..", ".#eeeeeeeeeee#..", "#Kkkkkkkkkkk#...", ".##FFFtZZZZt#...",
+      "..#G#FFfZZZt#...", "..#F#FFffdtt#...", ".#FFFFFfddt#....", "..#Wrffdd#......",
+      "...#ffdd##......",
+    },
+  },
+  stand = {
+    {
+      "...#Kk#dd#kk#...", "..#Kkkkeekkkk#..", ".#Kkkkkkkkkkk##.", ".#Kk#k333kkk#k#.",
+      ".#Kk#k3k3kkk#k#.", ".#kk#k33kkkk#k#.", "..#WW3k3kkWW#...", "..#WW#wYYw#WW#..",
+      "...##KKkkKk##...", "....#Kk##Kk#....", "....#WW##WW#....", "...#WWw##WWw#...",
+      "...####..####...",
+    },
+    {
+      "...#KkkkkkKk#...", "..#Kkkkkkkkkk#..", ".#Kkkkkkkkkkk##.", ".#Kk#kkkkkkk#k#.",
+      ".#Kk#kkkkkkk#k#.", ".#kk#kkkkkkk#k#.", "..#WWkkkkkWW#...", "..#WW#wwww#WW#..",
+      "...##KKkkKk##...", "....#Kk##Kk#....", "....#WW##WW#....", "...#WWw##WWw#...",
+      "...####..####...",
+    },
+    {
+      "....#KkkKk#.....", "....#kKKkk#.....", "....#kKKkk#.....", "....#KKkKk#.....",
+      "....#KKkKk#.....", "....#KkKkk#.....", "....#KWWkk#.....", "....#wWWww#.....",
+      "....#KKkkk#.....", ".....#KKk#......", ".....#WWw#......", "....#WWWw#......",
+      "....#####.......",
+    },
+  },
+}
+
 return JohtoCast

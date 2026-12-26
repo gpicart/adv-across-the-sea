@@ -1,9 +1,10 @@
--- What the drivers of Johto's story share (violet.lua, azalea.lua).
+-- What the drivers of Johto's story share (violet.lua and those after it).
 local Kit = dofile(debug.getinfo(1, "S").source:match("^@(.*/)") .. "kit.lua")
 local Spots = dofile(debug.getinfo(1, "S").source:match("^@(.*/)") .. "johto_spots.lua")
 local U, M = Kit.U, Kit.M
 local Story = require("tests.drivers.em_story_util")
 local TYPHLOSION, LEVEL = 157, 60
+local STILL = 30 -- frames for a picture to settle
 local SOURCE = "mods.adv_across_the_sea.src."
 
 local JohtoKit = { Kit = Kit }
@@ -17,7 +18,7 @@ function JohtoKit.flag(name) return Kit.flag(JohtoKit.flagId(name)) end
 function JohtoKit.var(name) return M.Flags.getVar(M.Space.store, nil, JohtoKit.varId(name)) end
 function JohtoKit.setVar(name, value) M.Flags.setVar(M.Space.store, nil, JohtoKit.varId(name), value) end
 function JohtoKit.has(item)
-  local number = constants().items.byName[item] or require(SOURCE .. "JohtoItems").numbers()[item]
+  local number = require(SOURCE .. "JohtoItems").numbers()[item] or constants().items.byName[item]
   return M.Bag.get(Kit.session().bag, number)
 end
 
@@ -70,6 +71,60 @@ function JohtoKit.cross(from, to)
   end
   Kit.waitFor(function() return M.Map.current == to and not M.Warp._busy end, 300)
   Kit.equal(M.Map.current, to, "walking " .. way .. " from " .. from)
+end
+
+-- Pictures from some cells of a place.
+function JohtoKit.look(place, spots, name)
+  for i, at in ipairs(spots) do
+    Kit.go(place, at[1], at[2], "down")
+    U.wait(STILL)
+    Kit.shot(name .. "-" .. i)
+  end
+end
+
+-- Somebody who only talks.
+function JohtoKit.meets(place, name, shot)
+  JohtoKit.meet(place, name)
+  Kit.tap("a", 60)
+  Kit.shot(shot)
+  Kit.check(M.Message.isOpen(), name .. " says something")
+  Kit.finish("a")
+end
+
+-- Whatever talks in front of a cell.
+function JohtoKit.talkTo(place, x, y, way, name)
+  Kit.go(place, x, y, way)
+  Kit.tap("a", 60)
+  if name then Kit.shot(name) end
+  Kit.check(M.Message.isOpen(), place .. " " .. x .. "," .. y .. " says something")
+  Kit.finish("a")
+end
+
+-- A step onto cells that start a scene, and its first words.
+function JohtoKit.into(place, x, y, way, name)
+  Kit.go(place, x, y, way)
+  Kit.step(way)
+  Kit.waitFor(M.Message.isOpen, 900)
+  U.wait(STILL)
+  Kit.shot(name)
+end
+
+-- Onto the steps of a floor, from the cell before them.
+function JohtoKit.climb(place, x, y, way, to, name)
+  Kit.go(place, x, y, way)
+  Kit.step(way)
+  Kit.waitFor(function() return M.Map.current == to and not M.Warp._busy end, 300)
+  Kit.equal(M.Map.current, to, name)
+end
+
+-- Out of a place by the way in front of a cell.
+function JohtoKit.through(place, x, y, way, to, name)
+  Kit.go(place, x, y, way)
+  for _ = 1, 3 do
+    if M.Map.current == place and not M.Warp._busy then Kit.step(way) end
+  end
+  Kit.waitFor(function() return M.Map.current == to and not M.Warp._busy end, 300)
+  Kit.equal(M.Map.current, to, name)
 end
 
 return JohtoKit

@@ -16,12 +16,15 @@
 --   scenes  { cells = { { x, y }, ... }, var, is, steps }: what happens when a
 --           cell is stepped on while a variable has a value; without cells,
 --           when the map is entered
+--   gates   what closes its ways for a time (src/RoomGates.lua)
 --   scripts { <name> = <steps> }: those that something else starts, by the key
 --           "<region>:<place>:<name>"
 --
 -- src/OwnScripts.lua says what the steps are.
 local folder = (...):gsub("[^.]+$", "")
 local Doorways = require(folder .. "Doorways")
+local RoomBlocks = require(folder .. "RoomBlocks")
+local RoomGates = require(folder .. "RoomGates")
 
 local OwnEvents = {}
 
@@ -85,12 +88,18 @@ local function addScene(out, scene, key, var)
   end
 end
 
+-- What closes the ways of a room, put as soon as its map is there.
+local function gates(place, writer, start)
+  if not place.gates then return end
+  return writer:gates(start .. "load", start .. RoomGates.SCRIPT, RoomGates.steps(RoomBlocks.new(place)))
+end
+
 -- `writer`: src/OwnScripts.lua; `before`: the people who are there already.
 function OwnEvents.of(region, place, writer, sprite, before)
   before = before or {}
   local start, ids, names = region.id .. ":" .. place.id .. ":", numbers(place, #before), writer.names
   local out = { objects = { unpack(before) }, bgEvents = {}, coordEvents = {}, warps = Doorways.warps(place),
-    mapScripts = { onFrame = {}, onWarpIntoMap = {}, onDiveWarp = {} } }
+    mapScripts = { onLoad = gates(place, writer, start), onFrame = {}, onWarpIntoMap = {}, onDiveWarp = {} } }
   for i, row in ipairs(place.people or {}) do
     local index = #before + i
     out.objects[index] = person(index, row, sprite, names.flags, scriptOf(writer, start .. "person" .. i, ids, row))

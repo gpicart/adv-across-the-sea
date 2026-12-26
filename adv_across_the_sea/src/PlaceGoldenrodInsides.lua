@@ -35,21 +35,6 @@ local FRIEND = fond({
 })
 table.insert(FRIEND, 1, { "say", "Whoever is good to their POKéMON is\nloved in return.\\pLet me see your first one…" })
 
-local QUIZ = {
-  { "ask", "Welcome! Every day we ask our visitors\nthree questions. Shall we?", yes = {
-    { "ask", "The first one! Are there POKéMON that\nonly come out at night?", yes = {
-      { "ask", "Right! Now the second one. Is FALKNER\nthe LEADER of AZALEA TOWN?", yes = {
-        { "say", "Oh, no! He's in VIOLET CITY. Come and\ntry again!" },
-      }, no = {
-        { "ask", "Very good! And the last one. Does KURT\nmake BALLS by hand?", yes = {
-          { "say", "Three out of three! We'll say your\nname on the air tonight.\\p"
-            .. "What a pity that you can't hear it on\nthe road. We're working on that!" },
-        }, no = { { "say", "But he does, one by one! Come and try\nagain." } } },
-      } },
-    }, no = { { "say", "There are! Haven't you heard HOOTHOOT?\nCome and try again." } } },
-  }, no = { { "say", "Another day, then!" } } },
-}
-
 local TRAIN = {
   { "ifFacing", "up", yes = {
     { "say", "Do you have a PASS for the MAGNET\nTRAIN?\\p…No? Then I can't let you through.\nI'm sorry." },
@@ -233,37 +218,6 @@ return {
     signs = {
       { 0, 1, "“The points that count”.\nIt's about PP. It's quite long." },
       { 1, 1, "“The points that count”.\nIt's about PP. It's quite long." },
-    },
-  },
-  {
-    id = "JO_RADIO_TOWER_1F",
-    mapType = INSIDE,
-    song = "MUS_RG_CELADON",
-    room = { walls = "laboratory", width = 17, height = 9 },
-    things = { { "notes", 2, 0 }, { "labWindow", 5, 0 }, { "labWindow", 7, 0 }, { "computer", 9, 0 },
-      { "notes", 12, 0 }, { "stepsUp", 14, 1 }, { "showTable", 4, 4 }, { "machines", 0, 0 }, { "plant", 0, 7 },
-      { "plant", 16, 7 },
-      { "mat", 7, 8 } },
-    doors = { { 8, 8, "down", to = TOWN, at = 12 } },
-    people = {
-      { "OBJ_EVENT_GFX_CABLE_CLUB_RECEPTIONIST", 5, 3, "down", name = "reception", talk = {
-        { "say", "Welcome! I'm sorry, but today nobody\nmay go up. They're on the air." },
-      } },
-      { "OBJ_EVENT_GFX_WOMAN_2", 11, 4, "down", name = "quiz", talk = QUIZ },
-      { "OBJ_EVENT_GFX_POLICEMAN", 14, 3, "down", name = "stairs", talk = {
-        { "say", "Only those who work here may go up.\nCome back another day!" },
-      } },
-      { "OBJ_EVENT_GFX_LASS", 2, 5, "right", restless = true, talk = {
-        { "say", "BEN's voice is so sweet… I leave the\nradio on just to hear him." },
-      } },
-      { "OBJ_EVENT_GFX_YOUNGSTER", 13, 6, "left", talk = {
-        { "say", "I like MARY, the one who talks about\nPOKéMON with PROF. OAK.\\p"
-          .. "I've never seen her. Only heard her." },
-      } },
-    },
-    signs = {
-      { 2, 1, "1F RECEPTION\n2F SALES\\l3F OFFICES\\l4F STUDIOS\\l5F DIRECTOR" },
-      { 12, 1, "THE LUCKY NUMBER!\nListen to us, and it may be yours." },
     },
   },
 }

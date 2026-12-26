@@ -123,6 +123,26 @@ function OwnStory:words(key, bundle)
   }
 end
 
+-- What is done on the way into a place: a Center is where the player wakes up
+-- from then on, and `busySong` = { unless = <flag>, song } is heard instead of
+-- the place's own until the flag is set.
+function OwnStory:arrival(place, writer)
+  local key, rows = self.region.id .. ":" .. place.id .. ":arrival", {}
+  if place.heal then rows[1] = { op = "setrespawn", [1] = self.region.heals + place.heal } end
+  local busy = place.busySong
+  if busy then
+    local after = key .. "After"
+    rows[#rows + 1] = { op = "checkflag", [1] = assert(self.flags[busy.unless], busy.unless) }
+    rows[#rows + 1] = { op = "goto_if", cond = 1, target = after, [1] = 1, [2] = after }
+    rows[#rows + 1] = { op = "savebgm", [1] = assert(self.names.songs.byName[busy.song], busy.song) }
+    writer.out.scripts[after] = { { op = "end" } }
+  end
+  if #rows == 0 then return nil end
+  rows[#rows + 1] = { op = "end" }
+  writer.out.scripts[key] = rows
+  return key
+end
+
 -- A place that is one of the host region's inside keeps its nurse, its
 -- scripts, and who else it says.  In a Center the player wakes up after
 -- losing (`heal`).
@@ -133,11 +153,7 @@ function OwnStory:eventsOf(place, bundle, writer)
   end
   local out = OwnEvents.of(self.region, place, writer, function(who) return self:sprite(who) end, before)
   if like then out.mapScripts.onResume = like.mapScripts.onResume end
-  if place.heal then
-    local key = self.region.id .. ":" .. place.id .. ":heal"
-    writer.out.scripts[key] = { { op = "setrespawn", [1] = self.region.heals + place.heal }, { op = "end" } }
-    out.mapScripts.onTransition = key
-  end
+  out.mapScripts.onTransition = self:arrival(place, writer)
   return out
 end
 

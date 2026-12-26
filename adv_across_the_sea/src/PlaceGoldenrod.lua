@@ -1,5 +1,11 @@
--- Goldenrod City, the biggest one of Johto, by the sea.  The UNDERGROUND is
--- closed for now.
+-- Goldenrod City, the biggest one of Johto, by the sea.  While TEAM ROCKET has
+-- the RADIO TOWER, its people stay at home (src/RadioNews.lua).
+local ROCKET, HERS = "OBJ_EVENT_GFX_ROCKET_M", "OBJ_EVENT_GFX_ROCKET_F"
+
+local function guard(who, x, y, facing, says)
+  return { who, x, y, facing, name = "rocket" .. x, hidden = "RADIO_ROCKETS_OFF", talk = { { "say", says } } }
+end
+
 return {
   id = "JO_GOLDENROD_CITY",
   mapType = 2, -- a city
@@ -57,16 +63,17 @@ return {
     { "track", 28, 15 }, { "track", 34, 15 }, { "track", 36, 15 }, { "track", 38, 15 }, { "track", 40, 15 },
     { "track", 42, 15 }, { "track", 44, 15 }, { "track", 46, 15 }, { "track", 48, 15 }, { "track", 50, 15 },
     { "track", 52, 15 }, { "track", 54, 15 }, { "crossing", 30, 15 }, { "crossing", 32, 15 },
-    { "cityGate", 29, 5 }, { "cityHouse", 13, 6 }, { "cityHouse", 17, 6 }, { "cityHouse", 21, 6 },
+    { "cityGate", 29, 5 }, { "cityHouse", 13, 6 }, { "cityHouse", 17, 6 }, { "undergroundHut", 21, 6 },
     { "nameTent", 25, 8 }, { "cityGym", 35, 8 }, { "flowerShop", 42, 6 }, { "cityHome", 47, 10 },
     { "station", 20, 16 }, { "radioTower", 11, 19 }, { "cityHouse", 36, 19 }, { "cityHouse", 40, 19 },
     { "cityHouse", 46, 19 }, { "cityHouse", 15, 26 }, { "gameCorner", 22, 26 }, { "cityHouse", 12, 31 },
     { "cityHouse", 18, 31 }, { "cityCenter", 24, 35 }, { "cityHouse", 36, 25 }, { "deptStore", 35, 35 },
     { "cityHome", 46, 26 }, { "flats", 46, 32 }, { "bikeShop", 45, 37 }, { "cityHouse", 12, 37 },
-    { "cityHouse", 18, 37 }, { "cityHouse", 12, 43 }, { "cityHouse", 16, 43 }, { "cityHouse", 22, 43 },
+    { "undergroundHut", 18, 37 }, { "cityHouse", 12, 43 }, { "cityHouse", 16, 43 }, { "cityHouse", 22, 43 },
     { "cityHouse", 35, 43 }, { "flats", 39, 43 }, { "cityHouse", 46, 43 }, { "citySign", 28, 6 },
     { "citySign", 18, 19 }, { "citySign", 24, 8 }, { "citySign", 29, 17 }, { "citySign", 44, 37 },
-    { "citySign", 21, 26 }, { "citySign", 34, 35 }, { "citySign", 44, 24 }, { "citySign", 34, 12 },
+    { "citySign", 21, 26 }, { "citySign", 34, 35 }, { "citySign", 20, 7 }, { "citySign", 22, 37 },
+    { "citySign", 34, 12 },
     { "citySign", 46, 7 }, { "cityGymSign", 34, 8 }, { "cityArch", 30, 44 },
     { "lamp", 28, 9 }, { "lamp", 35, 12 }, { "lamp", 28, 20 }, { "lamp", 35, 22 },
     { "lamp", 28, 30 }, { "lamp", 35, 37 }, { "lamp", 28, 42 }, { "lamp", 35, 17 },
@@ -88,42 +95,51 @@ return {
     { 30, 5, "opening", to = "JO_ROUTE_35_GATE", at = 1, aside = true },
     { 32, 5, "opening", to = "JO_ROUTE_35_GATE", at = 1, aside = true },
     { 33, 5, "opening", to = "JO_ROUTE_35_GATE", at = 1, aside = true },
+    { 22, 6, "opening", to = "JO_GOLDENROD_SWITCH_ROOM", at = 8 },
+    { 19, 37, "opening", to = "JO_GOLDENROD_SWITCH_ROOM", at = 5 },
   },
   connections = {
     { map = "JO_ROUTE_34", dir = "south", offset = 14 },
   },
   people = {
-    { "OBJ_EVENT_GFX_FAT_MAN", 12, 21, "up", talk = {
+    { "OBJ_EVENT_GFX_FAT_MAN", 12, 21, "up", hidden = "CITY_AWAY", talk = {
       { "say", "The old RADIO TOWER creaked. You could\nhear it in the news!\\p"
         .. "So they built this one. Isn't it\ntall?" },
     } },
-    { "OBJ_EVENT_GFX_COOLTRAINER_F", 31, 26, "down", restless = true, talk = {
+    { "OBJ_EVENT_GFX_COOLTRAINER_F", 31, 26, "down", restless = true, hidden = "CITY_AWAY", talk = {
       { "say", "There's a new BIKE SHOP, they told me.\\p"
         .. "I've been all over the city. Where did\nthey put it?" },
     } },
-    { "OBJ_EVENT_GFX_BALDING_MAN", 20, 27, "left", talk = {
+    { "OBJ_EVENT_GFX_BALDING_MAN", 20, 27, "left", hidden = "CITY_AWAY", talk = {
       { "ifSet", "PLAIN_BADGE", yes = {
         { "say", "That man in black was a real one? One\nof TEAM ROCKET?\\pAnd I laughed at him…" },
       }, no = {
         { "say", "There's a man dressed in black by the\nTOWER. Like TEAM ROCKET!\\pSome people never grow up." },
       } },
     } },
-    { "OBJ_EVENT_GFX_WORKER_M", 20, 18, "right", name = "black", talk = {
+    { "OBJ_EVENT_GFX_WORKER_M", 20, 18, "right", name = "black", hidden = "SCOUT_GONE", talk = {
       { "say", "…So this is the RADIO TOWER.\\p…What do you want? Out of the way!" },
     } },
-    { "OBJ_EVENT_GFX_LASS", 18, 11, "down", restless = true, talk = {
+    { "OBJ_EVENT_GFX_LASS", 18, 11, "down", restless = true, hidden = "CITY_AWAY", talk = {
       { "say", "The man in that house looks at the\nnames of your POKéMON.\\p"
         .. "He can even give them another one!" },
     } },
-    { "OBJ_EVENT_GFX_LITTLE_BOY", 33, 18, "right", wanders = true, talk = {
+    { "OBJ_EVENT_GFX_LITTLE_BOY", 33, 18, "right", wanders = true, hidden = "CITY_AWAY", talk = {
       { "say", "He he he…\\pThey caught me playing in the cellar\nof the DEPT. STORE!" },
     } },
-    { "OBJ_EVENT_GFX_YOUNGSTER", 25, 38, "right", restless = true, talk = {
+    { "OBJ_EVENT_GFX_YOUNGSTER", 25, 38, "right", restless = true, hidden = "CITY_AWAY", talk = {
       { "say", "This city is huge! I've been here for\na week, and I still get lost." },
     } },
-    { "OBJ_EVENT_GFX_OLD_WOMAN", 15, 33, "left", talk = {
+    { "OBJ_EVENT_GFX_OLD_WOMAN", 15, 33, "left", hidden = "CITY_AWAY", talk = {
       { "say", "I come from the south, on foot. In my\nday there was nothing here but sea." },
     } },
+    guard(ROCKET, 17, 21, "down", "The RADIO TOWER is closed! Orders of\nTEAM ROCKET. Go home!"),
+    guard(HERS, 24, 18, "down", "The trains don't run today. Nobody\ncomes in, and nobody goes out."),
+    guard(ROCKET, 31, 10, "down", "Take over the TOWER and… What was\nnext? It's a secret, anyway!"),
+    guard(ROCKET, 31, 30, "right", "Out of the way! TEAM ROCKET is\nworking here!"),
+    guard(HERS, 33, 24, "left", "Did you hear us on the radio? Weren't\nwe wonderful?"),
+    guard(ROCKET, 21, 40, "up", "The UNDERGROUND? There's nothing down\nthere. Nothing at all! Go away!"),
+    guard(ROCKET, 43, 12, "left", "GIOVANNI must have heard us by now. He\nhas to come back!"),
   },
   signs = {
     { 28, 6, "ROUTE 35 through the gate" },
@@ -133,7 +149,8 @@ return {
     { 44, 37, "The world is one long cycle path!\nBIKE SHOP" },
     { 21, 26, "Here everybody plays!\nGOLDENROD CITY GAME CORNER" },
     { 34, 35, "Everything for you and your POKéMON!\nGOLDENROD CITY DEPT. STORE" },
-    { 44, 24, "UNDERGROUND ENTRANCE\\pClosed. The lights don't work." },
+    { 20, 7, "UNDERGROUND ENTRANCE" },
+    { 22, 37, "UNDERGROUND ENTRANCE" },
     { 34, 12, "GOLDENROD CITY\\pBig, bright and never quiet." },
     { 46, 7, "Everything's in bloom!\nFLOWER SHOP" },
     { 34, 8, "GOLDENROD CITY POKéMON GYM\nLEADER: WHITNEY\\pThe prettiest girl there is!" },

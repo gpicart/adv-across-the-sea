@@ -1,6 +1,6 @@
 -- Where people live and sell in Goldenrod City, as src/CityThings.lua has it:
 -- timber houses under a roof of grey sheets, dark flats with a pale rooftop,
--- a tent, and two small shops.  And what stands in its streets.
+-- a tent, two small shops, and the ways into the UNDERGROUND.  And what stands in its streets.
 local folder = (...):gsub("[^.]+$", "")
 local OldParts = require(folder .. "OldParts")
 local Parts = require(folder .. "HouseParts")
@@ -216,6 +216,40 @@ CityHomes.bikeShop = shop(TEAL, function(c) bicycle(c, 38, 58) end, function(c)
   board(c, 20, 20, 23)
   bicycle(c, 23, 22)
 end)
+
+-- The steps that go down into the dark.
+local function wayDown(c, x, y, w, h)
+  c:box(INK, x, y, w, h)
+  for step = 0, 4 do
+    local tone = STONE[1]
+    if step < 2 then tone = SLATE[4] elseif step < 4 then tone = SLATE[1] end
+    c:box(tone, x + 5 - step, y + 4 + step * 3, w - 10 + step * 2, 2)
+  end
+  c:box(GOLD[2], x + 1, y + 1, 1, h - 2)
+  c:box(GOLD[2], x + w - 2, y + 1, 1, h - 2)
+end
+
+-- One of the two ways into the UNDERGROUND: a hut of steel, on the second
+-- cell the stairs, and over them a board that says where they go.
+function CityHomes.underground()
+  return Picture.draw(64, 80, function(c)
+    c:box(INK, 3, 32, 57, 46)
+    c:box(SHEET[2], 4, 32, 55, 45)
+    for column = 8, 56, 8 do c:box(SHEET[3], column, 32, 1, 41) end
+    c:box(SHEET[1], 4, 32, 2, 45)
+    c:box(SHEET[4], 4, 73, 55, 4)
+    sheets(c, 0, 6, 63, 32)
+    wayDown(c, 13, 58, 22, 20)
+    c:box(INK, 7, 39, 49, 16)
+    c:box(SLATE[3], 8, 40, 47, 14)
+    c:box(SLATE[1], 8, 40, 47, 1)
+    for step = 0, 3 do c:box(WHITE, 12 + step * 4, 43 + step * 2, 4, 9 - step * 2) end
+    for line = 0, 2 do c:box(GOLD[1], 41 + line, 48 + line, 7 - line * 2, 1) end
+    c:box(GOLD[1], 43, 43, 3, 5)
+    pane(c, 40, 60, 14, 10)
+    shadow(c, 3, 32, 57, 46)
+  end)
+end
 
 -- How wide half of the tent is, by the line under its top.
 local function spread(line) return 4 + math.floor(27 * (line / 40) ^ 1.7 + 0.5) end

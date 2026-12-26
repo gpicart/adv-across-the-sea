@@ -15,55 +15,7 @@ local STILL = 30 -- frames for a picture to settle
 
 local function setUp() J.begin(ROAD_42, 38, 13) end
 
-local function look(place, spots, name)
-  for i, at in ipairs(spots) do
-    Kit.go(place, at[1], at[2], "down")
-    U.wait(STILL)
-    Kit.shot(name .. "-" .. i)
-  end
-end
-
-local function meets(place, name, shot)
-  J.meet(place, name)
-  Kit.tap("a", 60)
-  Kit.shot(shot)
-  Kit.check(M.Message.isOpen(), name .. " says something")
-  Kit.finish("a")
-end
-
-local function talkTo(place, x, y, way, name)
-  Kit.go(place, x, y, way)
-  Kit.tap("a", 60)
-  if name then Kit.shot(name) end
-  Kit.check(M.Message.isOpen(), place .. " " .. x .. "," .. y .. " says something")
-  Kit.finish("a")
-end
-
--- A step onto cells that start a scene, and its first words.
-local function into(place, x, y, way, name)
-  Kit.go(place, x, y, way)
-  Kit.step(way)
-  Kit.waitFor(M.Message.isOpen, 900)
-  U.wait(STILL)
-  Kit.shot(name)
-end
-
--- Onto the steps of a floor, from the cell before them.
-local function climb(place, x, y, way, to, name)
-  Kit.go(place, x, y, way)
-  Kit.step(way)
-  Kit.waitFor(function() return M.Map.current == to and not M.Warp._busy end, 300)
-  Kit.equal(M.Map.current, to, name)
-end
-
-local function through(place, x, y, way, to, name)
-  Kit.go(place, x, y, way)
-  for _ = 1, 3 do
-    if M.Map.current == place and not M.Warp._busy then Kit.step(way) end
-  end
-  Kit.waitFor(function() return M.Map.current == to and not M.Warp._busy end, 300)
-  Kit.equal(M.Map.current, to, name)
-end
+local look, meets, talkTo, into, climb, through = J.look, J.meets, J.talkTo, J.into, J.climb, J.through
 
 local function roads()
   look(ROAD_42, { { 12, 14 }, { 34, 14 }, { 34, 19 }, { 48, 15 }, { 62, 12 } }, "route-42")

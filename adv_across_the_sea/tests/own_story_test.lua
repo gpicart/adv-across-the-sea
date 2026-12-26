@@ -106,7 +106,8 @@ local names = { flags = setmetatable(numbered(Johto.story.flags, Johto.flags), {
   items = setmetatable(Kit.module("JohtoItems").numbers(), { __index = emerald.items.byName }),
   species = emerald.species.byName,
   songs = emerald.songs.byName, specials = emerald.specials.byName,
-  own = numbersOf(OwnCalendar.NAMES, Kit.module("BugContest").NAMES, Kit.module("OddWilds").NAMES),
+  own = numbersOf(OwnCalendar.NAMES, Kit.module("BugContest").NAMES, Kit.module("OddWilds").NAMES,
+    Kit.module("Haircuts").NAMES),
   scriptOf = function(map, number) return map .. ":" .. number end,
   signOf = function(map, number) return map .. ":sign" .. number end,
   marts = {}, mapNumber = function(id) return Johto.mapGroups, RegionWarps.numberOf(Johto, id) end,
@@ -134,7 +135,7 @@ for key, rows in pairs(out.scripts) do
     t.check(not (row.op == "goto" or row.op == "goto_if") or out.scripts[row.target], key .. " goes on somewhere")
   end
   local last = rows[#rows].op
-  t.check(last == "end" or last == "goto", key .. " ends")
+  t.check(last == "end" or last == "goto" or last == "return", key .. " ends")
 end
 local town, city = events.JO_NEW_BARK_TOWN, events.JO_CHERRYGROVE_CITY
 t.equal(town.objects[1].graphicsId .. " " .. town.objects[1].region, "30002 johto", "Silver is one of ours")
