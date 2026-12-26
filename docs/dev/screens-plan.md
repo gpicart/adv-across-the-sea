@@ -4,7 +4,7 @@ The POKéPAD opens two screens that still look like Emerald's: the pink bag
 and the green and purple summary of a Pokémon. This plan gives both the
 POKéPAD's look: navy cover, cream paper, red titles, the game's own font.
 
-Status: approved by gpicart on 2026-12-26. It is built on the `johto` branch, as
+Status: approved by gpicart on 2026-12-26. All five PRs are built, on the `johto` branch, as
 the POKéPAD is. The rules of [plan.md](plan.md) and of
 [pokepad-plan.md](pokepad-plan.md) apply here too.
 
@@ -17,7 +17,7 @@ the POKéPAD is. The rules of [plan.md](plan.md) and of
 2. **The summary shows EVs and IVs.** The stats page is one table: the stat,
    its EV and its IV on each row.
 
-## What this plan proposes
+## What this plan proposed
 
 These were drawn and sent with the pictures. gpicart has not turned any of
 them down.
@@ -37,12 +37,12 @@ them down.
   chosen move with its description. With adv_split both say whether it is
   physical, special or status.
 
-## Still to pick
+## What was left to pick
 
-| Question | What this plan proposes |
+| Question | How it was built |
 | --- | --- |
 | Contest moves had their own page | It stays, so nothing is lost: right of MOVES the tab reads CONTEST and the same four show their contest category and hearts. |
-| Ribbons | One row on INFO, only when the Pokémon has any. A opens Emerald's own ribbon screen. |
+| Ribbons | Their count on INFO, only when the Pokémon has any. A opens Emerald's own ribbon screen, with that Pokémon alone (`src/PadRibbons.lua`). Not in a battle, where the engine gives the buttons to no other screen. |
 | The list of the team | Not in this plan. It keeps Emerald's blue cards until it is asked for. |
 | Somebody who wants Emerald's screens back | A row of its own, BAG & SUMMARY (picked 2026-12-26): POKéPAD or CLASSIC. MENU on CLASSIC gives them back too. |
 
@@ -102,7 +102,7 @@ Each one opens with a picture taken in the game.
 | 2 | The bag everywhere else: in battle, selling in a shop, the item PC, giving from the team, picking a berry. A TM's card shows the move's type, power and accuracy | driver opens each of those places |
 | 3 | The summary: the frame, the card of the Pokémon, INFO and STATS. Eggs. Status, shiny and Pokérus marks | driver with a team, an egg and a traded Pokémon |
 | 4 | MOVES: the list, the card, moving a move, picking the move to forget when a new one is learned, the summary in battle and in the PC boxes | driver learns a fifth move; run again with adv_fairy and adv_split |
-| 5 | Closing: the option, the picks of "Still to pick", CHANGELOG, docs, a run with every adv_* mod | all drivers of the mod |
+| 5 | Closing: the option, the picks of "What was left to pick", CHANGELOG, docs, a run with every adv_* mod | all drivers of the mod |
 
 PRs 1 and 3 do not touch the same files and can be coded at the same time.
 PR 2 follows 1, PR 4 follows 3.

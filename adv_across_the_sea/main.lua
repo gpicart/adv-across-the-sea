@@ -38,9 +38,9 @@
 --     src/PadBagTalk.lua, src/PadBagKeys.lua, src/PadBagScreen.lua), the
 --     summary of a POKéMON (src/PadSummary.lua, src/SummaryFacts.lua,
 --     src/SummaryCard.lua, src/SummaryPages.lua, src/SummaryMoves.lua,
---     src/SummaryMovesPage.lua), the pieces both share (src/PadPieces.lua,
---     src/PadTypes.lua), what is left of the POKéNAV (src/PadNav.lua), and
---     the calls that come in (src/Calls.lua,
+--     src/SummaryMovesPage.lua, src/PadRibbons.lua), the pieces both share
+--     (src/PadPieces.lua, src/PadTypes.lua), what is left of the POKéNAV
+--     (src/PadNav.lua), and the calls that come in (src/Calls.lua,
 --     src/CallList.lua, src/CallBox.lua, src/CallPainter.lua,
 --     src/CallWords.lua);
 --   * its PHONE, to call somebody (src/Phone.lua, src/PhoneBook.lua,

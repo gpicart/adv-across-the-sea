@@ -102,7 +102,7 @@ end
 
 -- The first screen comes from black with the POKéNAV's frame, which the main
 -- menu does for the others.
-local function fadeAllOnce(shell)
+function PadNav.fadeAllOnce(shell)
   local fade = shell.fade
   function shell.fade(this)
     shell.fade = nil
@@ -119,7 +119,7 @@ function PadNav:open(session)
     local isMain = id:find("^main_menu") ~= nil
     if not isOpen then
       isOpen = true
-      fadeAllOnce(this)
+      PadNav.fadeAllOnce(this)
       self.engine.Kit.playSe("SE_POKENAV_ON")
     end
     local isThere = setActiveMenu(this, isMain and nav.MENU.CONDITION_MENU or id)
