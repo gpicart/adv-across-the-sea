@@ -18,6 +18,8 @@ The other region's trainers and wild POKéMON are stronger the more badges you b
 
 START opens it, in every region. The arrows go from tile to tile, A opens one, and L and R turn to the second page, where MODS, EXIT and what other mods add are. Once you have HOENN's POKéNAV, CONTESTS is there too, with its CONDITION and its RIBBONS; its map is MAP and its calls are PHONE. If you want the game's own list back, OPTIONS has it on the page REGIONS: MENU, POKéPAD or CLASSIC. In the Safari Zone, the Battle Frontier and the link rooms it shows the short list of that place, with a postcard: the Safari Zone's has the BALLS and the steps that are left, and the Battle Pyramid's the floor you are on.
 
+TODAY is what there is each day in the three regions: Johto's BUG-CATCHING CONTEST and its brothers and sisters of the week, Hoenn's lottery, tides, berries and outbreaks, and the trainers of Kanto who want a rematch. Left and right go to another day. Something is on the list once you have been to its place.
+
 ## With our other mods
 
 It needs none of them, and it knows what to do when they are installed.
@@ -39,6 +41,7 @@ Advance Wild, Advance DexNav, Advance Evolutions, Advance Difficulty, Advance Ex
       sea.exports.trio("kanto")     -- the first POKéMON's generation there, or in "hoenn": "kanto", "johto" or "hoenn"; nil until it is chosen
       sea.exports.pokedexBooks()    -- the regional Pokedexes to show, the player's region first; (true) for all
       sea.exports.regions()         -- a row for each region, the player's first
+      sea.exports.today.add(event)  -- something of yours in the POKéPAD's TODAY, from "game.ready" on; src/TodayBook.lua says what an event is
     end
 
 A row of `regions()` has `id` ("kanto", "hoenn"), `name`, `game` ("firered", "leafgreen", "emerald"), `family` ("frlg", "rse") and `owns(mapId)`. `flag(name)`, `var(name)`, `trainer(id)`, `trainerClass(name)` and `sprite(id)` turn what the region's own game uses into the number it has here, and `ownTrainer(id)` turns a trainer back (nil for another region's). `badges()`, `hasBadge(n)`, `setBadge(n, on)` and `league()` are about the save being played. Ask for them from `game.ready` on. Nothing here changes when the mod is off: `mod.find` answers nil.

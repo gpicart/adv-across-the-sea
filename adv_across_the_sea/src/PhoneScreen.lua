@@ -8,18 +8,12 @@ local PhonePainter = require(folder .. "PhonePainter")
 local PhoneScreen = {}
 PhoneScreen.__index = PhoneScreen
 
-local S, C = PadPainter.SCREEN, PadPainter.COLORS
+local S, C, ink = PadPainter.SCREEN, PadPainter.COLORS, PadPainter.ink
 local ROW, CARD, WINDOW = PhonePainter.ROW, PhonePainter.CARD, PhonePainter.WINDOW
 local FOOT = S.y + S.height - S.bottom + 2
 local RED = "be2c2c"
 
 PhoneScreen.ROWS = 6 -- how many fit
-
-local function ink(hex, shadow, small)
-  local clear = { 0, 0, 0, 0 }
-  return { small = small, colors = { fg = PassPainter.color(hex), bg = clear,
-    shadow = shadow and PassPainter.color(shadow) or clear } }
-end
 
 local INK = {
   title = ink("f8dc82", "3c2c14"), region = ink("ffffff", "283460"), row = ink("383c54", "ece2c4"),
@@ -82,6 +76,13 @@ function PhoneScreen:middle(text, y, look)
   self.font.draw(text, math.floor(x), y, look)
 end
 
+-- A long place alone, when it does not fit with what they want: the mark says
+-- that, too.
+function PhoneScreen:noteOf(contact, look)
+  local fits = self.font.measure(contact.note, look) <= CARD.width - 4
+  return fits and contact.note or contact.place or contact.note
+end
+
 -- `picture`: { image, whole }, whole when it fills the window.
 function PhoneScreen:drawCard(contact, picture)
   love.graphics.draw(self.art.card, CARD.x, CARD.y)
@@ -92,7 +93,8 @@ function PhoneScreen:drawCard(contact, picture)
     love.graphics.draw(picture.image, quad, WINDOW.x + math.floor((WINDOW.width - width) / 2), WINDOW.y)
   end
   self:middle(contact.name, WINDOW.y + WINDOW.height, INK.name)
-  self:middle(contact.note, WINDOW.y + WINDOW.height + 15, INK[contact.mark or "place"])
+  local look = INK[contact.mark or "place"]
+  self:middle(self:noteOf(contact, look), WINDOW.y + WINDOW.height + 15, look)
 end
 
 function PhoneScreen:drawFoot(view)

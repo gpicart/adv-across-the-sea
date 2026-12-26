@@ -121,14 +121,17 @@ local function pixels(width, high, at)
   return table.concat(out)
 end
 
--- A thing made of blocks.  Some have none in a corner, and of the columns
--- in `onGround` only the building is seen, as src/BlockPainter.lua paints it.
+-- A thing made of blocks, as src/MapBlocks.lua and src/BlockPainter.lua put it.
+-- Some have none in a corner; of the columns in `onGround` only the building is
+-- seen, and of the top of a roof, what goes over the people: the grass of its
+-- blocks would hide the trees behind it.
 local function ofBlocks(thing)
-  local nature = thing.onGround and tiles:nature()
+  local nature, tops = thing.onGround and tiles:nature(), #thing.blocks - thing.cells[2]
   return function(x, y)
-    local column = math.floor(x / CELL) + 1
-    local block, at = thing.blocks[math.floor(y / CELL) + 1][column], y % CELL * CELL + x % CELL
-    local color = block and (tiles:block(block, "over")[at] or tiles:block(block, "under")[at])
+    local column, row = math.floor(x / CELL) + 1, math.floor(y / CELL) + 1
+    local block, at = thing.blocks[row][column], y % CELL * CELL + x % CELL
+    local isTop = row <= tops and not (nature and thing.onGround[column])
+    local color = block and (tiles:block(block, "over")[at] or not isTop and tiles:block(block, "under")[at])
     local isBare = nature and thing.onGround[column] and nature[color]
     return color and not isBare and color or nil
   end

@@ -11,7 +11,7 @@ local POKEDEX, POKEMON, POKENAV = 0x861, 0x860, 0x862
 local CHAMPION = 2 ^ 15 -- the League's ribbon
 local LAB = "VAR_MAP_SCENE_PALLET_TOWN_PROFESSOR_OAKS_LAB"
 local OPENING = 200
-local TILES = { "pokedex", "pokemon", "bag", "map", "phone", "trainer", "save", "option" }
+local TILES = { "pokedex", "pokemon", "bag", "map", "phone", "trainer", "save", "option", "today" }
 local OTHERS = { mods = true, exit = true, adv_debug = true, contests = true } -- on the second page
 
 local function menu() return require("src.ui.game3.start_menu") end
