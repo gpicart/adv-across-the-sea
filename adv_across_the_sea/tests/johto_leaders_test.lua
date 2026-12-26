@@ -59,7 +59,9 @@ for name, leader in pairs(drawings) do
   t.check(Johto.drawn.cast[name] == leader, name .. " is one of Johto's people")
   local sheet = pictures:walk(name)
   t.equal(#sheet, widthOf(leader) * HEIGHT * FRAMES * 4, name .. " has nine frames")
-  for frame = 1, 3 do t.equal(feetOf(sheet, frame, widthOf(leader)), HEIGHT - 2, name .. " stands on the last line but one") end
+  for frame = 1, 3 do
+    t.equal(feetOf(sheet, frame, widthOf(leader)), HEIGHT - 2, name .. " stands on the last line but one")
+  end
 end
 t.check(Leaders.jasmine.step, "JASMINE walks out of the lighthouse")
 t.finish()
