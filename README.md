@@ -2,20 +2,22 @@
 
 A mod for gen1recomp. Based on the Pokemon Gen 1 Recompilation Project by BOIS CLUB GAMES, LLC (https://github.com/bryanthaboi/gen1recomp).
 
-**Kanto and Hoenn in one adventure.** Choose where to start, take a boat to the other region, and win both Leagues with one team, one bag and one trainer card.
+Play Kanto and Hoenn in the same save. Pick the region you want to start in, and once you have three badges you can take a boat to the other one. After that you can go back and forth whenever you want.
 
-[See it in pictures](https://github.com/gpicart/adv-across-the-sea/releases/latest/download/across-the-sea-pictures.png)
+Johto is on the way. You cannot go there yet.
 
-## What you get
+[Pictures](https://github.com/gpicart/adv-across-the-sea/releases/latest/download/across-the-sea-pictures.png)
 
-- **Two whole regions, one save.** Kanto is inside Emerald, the Sevii Islands too: its people, story, gyms, wild POKéMON, music and special places. Start in either one, with that region's own opening.
-- **Be who you want.** Red, Leaf, Brendan or May, in both regions.
-- **A first POKéMON from three generations**, Kanto's, Johto's or Hoenn's, and another one when you reach the second region.
-- **A boat between them.** With three badges its captain takes you across, and you can go back whenever you like.
-- **A second region that keeps up.** The more badges you bring, the stronger its trainers and wild POKéMON, so either order works.
-- **ATLAS, a rival who travels too.** A young mapmaker who draws Kanto and Hoenn on one sheet. You meet him in both, and the last battle is in the middle of the sea.
-- **The SEA MAP.** His finished map is yours after that battle: it shows where each legendary you are missing is.
-- **A passport for a trainer card**, with sixteen badges as stamps, both Leagues and a postcard of the ship.
+## Features
+
+- Both regions are complete, with their stories, gyms and Leagues. The Sevii Islands are in too.
+- You keep your team and your bag when you cross.
+- You can do the regions in either order. Trainers and wild Pokemon in the second one get stronger with the badges you bring.
+- You can play as Red, Leaf, Brendan or May.
+- You can start with a Pokemon from Kanto, Johto or Hoenn, and you get another one when you reach the second region.
+- The trainer card is a passport with room for the 16 badges and both Leagues.
+
+You do not need any other mod.
 
 ## What you need
 
@@ -33,9 +35,9 @@ From the [latest Release](https://github.com/gpicart/adv-across-the-sea/releases
 
 It does the same as `two_shores` and `kanto_hoenn`: use only one of them.
 
-## Plays well with
+## Works with
 
-It needs no other mod. These work in both regions: [Advance Dex](https://github.com/gpicart/adv-dex), [Advance Moves](https://github.com/gpicart/adv-moves), [Advance Challenge](https://github.com/gpicart/adv-challenge) and [Advance Day](https://github.com/gpicart/adv-day).
+These are optional and work in both regions: [Advance Dex](https://github.com/gpicart/adv-dex), [Advance Moves](https://github.com/gpicart/adv-moves), [Advance Challenge](https://github.com/gpicart/adv-challenge) and [Advance Day](https://github.com/gpicart/adv-day).
 
 What changed: [CHANGELOG.md](CHANGELOG.md). How to work on it: [CONTRIBUTING.md](CONTRIBUTING.md).
 
