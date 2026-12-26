@@ -106,6 +106,20 @@ JohtoItems.LIST = {
       ".........oggGGo.........", "..........oooo..........", "........................", "........................",
     },
   },
+  {
+    id = "SILVER WING", number = 958,
+    description = "A strange feather that\nshines like silver and\nsmells of the sea.",
+    colors = { o = { 57, 66, 107 }, w = { 255, 255, 255 }, l = { 222, 231, 247 }, s = { 173, 189, 222 },
+      d = { 123, 140, 189 }, q = { 247, 247, 255 }, b = { 99, 132, 206 } },
+    picture = {
+      "........................", ".................oooo...", "..............ooolllo...", "............oolwwwlqo...",
+      "..........oolwwwllqso...", ".........olwwwwllqlso...", "........olwwwwllqllso...", ".......olwwwwllqllsdo...",
+      "......olwwwwllqllsdo....", "......olwwwllqllssdo....", ".....olwwwllqllssdo.....", ".....olwwllqllssddo.....",
+      "....oblwllqllssddo......", "....oblllqllssddo.......", "....obblqllssddo........", "....obbqllssddo.........",
+      "....obqbllsddo..........", ".....oqbbbddo...........", "....oqobbboo............", "...oqo.ooo..............",
+      "..oqo...................", "..oo....................", "........................", "........................",
+    },
+  },
 }
 
 -- Their numbers by the name a step gives them.

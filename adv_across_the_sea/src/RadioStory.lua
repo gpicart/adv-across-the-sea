@@ -177,6 +177,26 @@ local ARCHER = {
   { "clear", "DIRECTOR_OFF_OFFICE" },
 }
 
+local GLAD = { say("DIRECTOR: {PLAYER}! It's always good to\nsee you.\\pBe careful in the TIN TOWER.") }
+
+-- Behind his desk he keeps something for Johto's CHAMPION.
+local DIRECTOR = {
+  { "ifSet", "LUGIA_MET", yes = {
+    say("DIRECTOR: The sea around the WHIRL\nISLANDS is calm again. Was that you?"),
+  }, no = { { "ifSet", "SILVER_WING_GIVEN", yes = {
+    say("DIRECTOR: The sea around the WHIRL\nISLANDS has been noisy these days.\\p"
+      .. "As if somebody down there were\nwaiting for you…"),
+  }, no = { { "ifSet", "CHAMPION", yes = {
+    say("DIRECTOR: {PLAYER}, our CHAMPION! We\nbroadcast every one of your battles.\\p"
+      .. "A listener found this on the beach of\nOLIVINE, after a storm. She wants you\\lto have it."),
+    { "item", "ITEM_SILVER_WING" },
+    { "set", "SILVER_WING_GIVEN" },
+    { "clear", "LUGIA_OFF_ISLANDS" },
+    say("DIRECTOR: It shines like silver, and\nit hums when it's near the sea.\\p"
+      .. "Sailors tell of a great POKéMON that\nsleeps under the WHIRL ISLANDS."),
+  }, no = GLAD } } } } },
+}
+
 function RadioStory.topPeople()
   return {
     { "OBJ_EVENT_GFX_GENTLEMAN", 4, 7, "up", name = "falseDirector", hidden = "FALSE_DIRECTOR_OFF",
@@ -192,9 +212,7 @@ function RadioStory.topPeople()
     { "OBJ_EVENT_GFX_ROCKER", 14, 7, "left", name = "ben", hidden = "CITY_AWAY", talk = {
       say("BEN: Do you like our music?"),
     } },
-    { "OBJ_EVENT_GFX_GENTLEMAN", 4, 7, "up", name = "directorSeated", hidden = "DIRECTOR_OFF_OFFICE", talk = {
-      say("DIRECTOR: {PLAYER}! It's always good to\nsee you.\\pBe careful in the TIN TOWER."),
-    } },
+    { "OBJ_EVENT_GFX_GENTLEMAN", 4, 7, "up", name = "directorSeated", hidden = "DIRECTOR_OFF_OFFICE", talk = DIRECTOR },
     { "OBJ_EVENT_GFX_GENTLEMAN", 13, 2, "down", name = "director", hidden = "DIRECTOR_OFF_TOWER",
       talk = { say("DIRECTOR: …") } },
     { "OBJ_EVENT_GFX_ITEM_BALL", 9, 6, "down", name = "ball", hidden = "TOWER_ULTRA_BALL", found = "ITEM_ULTRA_BALL" },

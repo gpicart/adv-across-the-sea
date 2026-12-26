@@ -31,6 +31,8 @@
 --   mon       a species and a level: a POKéMON; then `yes`, or `no` without room
 --   wild      a species and a level: a battle with it, and what comes after
 --             when the player did not lose; `shiny`, of the other colour
+--   outcome   how that battle ended, as the engine counts it; then an
+--   ifAnswer  a number; then `yes` or `no`
 --   ifMoney   at least so much; then `yes` or `no`
 --   pay       so much, or all there is
 --   got       a text, with the song of something that matters, or another
@@ -279,6 +281,9 @@ function STEPS:wild(step)
   if step.shiny then self:add({ op = "special", [1] = self.names.own.shinyWild }) end
   self:add({ op = "dowildbattle" })
 end
+
+-- How the last battle ended is what `ifAnswer` looks at next.
+function STEPS:outcome() self:add({ op = "special", [1] = self.names.specials.GetBattleOutcome }) end
 
 function STEPS:ifMoney(step)
   self:add({ op = "checkmoney", [1] = step[2], [2] = 0 })

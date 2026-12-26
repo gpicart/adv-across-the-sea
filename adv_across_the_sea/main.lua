@@ -90,7 +90,8 @@
 --     src/CityBlocks.lua, src/RoadThings.lua, src/ParkThings.lua,
 --     src/SeaThings.lua, src/LakeThings.lua, src/PineIsle.lua,
 --     src/Picture.lua, src/BlockFiles.lua), with the caves of ice
---     (src/FrostBlocks.lua) and the boulders that fall (src/Boulders.lua), its houses
+--     (src/FrostBlocks.lua), the boulders that fall (src/Boulders.lua) and
+--     the currents of the sea (src/Currents.lua), its houses
 --     inside put together with Kanto's furniture (src/RoomBlocks.lua,
 --     src/RoomPainter.lua, src/Furniture.lua, src/TheatreStage.lua,
 --     src/BurnedFloor.lua, src/GhostFloor.lua, src/TowerFloor.lua,
@@ -110,7 +111,8 @@
 --     places' files (src/Place*.lua) and what some of them share
 --     (src/TollSteps.lua, src/HideoutTraps.lua, src/HideoutBoss.lua,
 --     src/OddWilds.lua, src/RadioNews.lua, src/RadioStory.lua,
---     src/UndergroundStory.lua, src/SwitchDoors.lua, src/Haircuts.lua); its LEAGUE
+--     src/UndergroundStory.lua, src/SwitchDoors.lua, src/Haircuts.lua,
+--     src/Whirlpool.lua); its LEAGUE
 --     is src/OwnLeague.lua, and how they all look is in
 --     src/OwnPictures.lua, src/JohtoCast.lua, src/JohtoPortraits.lua,
 --     src/LeagueCast.lua and src/LeaguePortraits.lua; what
