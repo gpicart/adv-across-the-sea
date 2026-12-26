@@ -17,3 +17,4 @@ Johto is in the code but closed (`open` in `adv_across_the_sea/src/Johto.lua`): 
 - There is one of each of RAIKOU, ENTEI, SUICUNE, LUGIA and HO-OH: once one is caught, the ones of the other regions are gone.
 - Johto is in 3D with SuperVoxel69 and with Voxel Diorama.
 - Johto has its page on the MAP, with its towns, roads and caves by their names: on the wall, in the TOWN MAP, for FLY, which lands in the ten towns and at the League once you have been there, and in the POKéDEX's AREA. ECRUTEAK CITY is its tower among maples there, VIOLET CITY its SPROUT TOWER, and the region has a tab beside the others. A save and the SUMMARY of a POKéMON say where it was.
+- With Advance Learning's REUSABLE TMS on, the TMs given for coins in Goldenrod's GAME CORNER, and by the man outside, are sold once: with one in the bag or in the PC they say you already have it.

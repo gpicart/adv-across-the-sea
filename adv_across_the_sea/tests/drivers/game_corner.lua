@@ -17,6 +17,10 @@ local function coins(count)
   return M.Bag.Coins.get(Kit.session())
 end
 
+local function needCase()
+  if has("ITEM_COIN_CASE") == 0 then M.Bag.add(Kit.session().bag, COIN_CASE, 1) end
+end
+
 local function setUp() J.begin(CITY, 25, 28) end
 
 local function room()
@@ -162,7 +166,7 @@ end
 
 local function flip()
   coins(100)
-  if has("ITEM_COIN_CASE") == 0 then M.Bag.add(Kit.session().bag, COIN_CASE, 1) end
+  needCase()
   local screen = toFlip()
   Kit.shot("flip")
   memo(screen)
@@ -195,11 +199,24 @@ local function flip()
   Kit.step("left")
 end
 
+-- With Advance Learning (adv_learn as an extra mod) nobody needs two.
+local function onlyOne()
+  coins(7000)
+  Kit.said = {}
+  choose(15, 1, "prize-again")
+  check(Kit.wasSaid("already have that TM"), "THUNDER is not given twice")
+  equal(has("ITEM_TM25"), 1, "there is still one")
+  equal(coins(), 7000, "and no coins are taken")
+  coins(1500)
+end
+
 local function prizes()
+  needCase()
   coins(7000)
   choose(15, 1, "prize-machines")
   equal(has("ITEM_TM25"), 1, "THUNDER")
   equal(coins(), 1500, "for 5500")
+  if Kit.game.mods.exports.adv_learn then onlyOne() end
   choose(18, 3, "prize-mons")
   local party = Kit.session().party
   equal(party[#party].species, WOBBUFFET, "WOBBUFFET")
@@ -220,6 +237,7 @@ local function onDay(weekday, work)
 end
 
 local function street()
+  needCase()
   coins(4000)
   J.meet(CITY, "moves")
   Kit.tap("a", 60)
