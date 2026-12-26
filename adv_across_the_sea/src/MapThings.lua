@@ -89,6 +89,7 @@ return DragonHall.add(RoadThings.add(LakeThings.add(SeaThings.add(ParkThings.add
       { 7, 3, NOT_WEST }, { 6, 4, NOT_SOUTH } } },
   playersHome = { cells = { 5, 4 }, high = 6, draw = JohtoHouses.playersHome },
   home = { cells = { 5, 3 }, high = 5, draw = JohtoHouses.cabin },
+  researchCenter = { cells = { 5, 3 }, high = 5, draw = JohtoHouses.researchCabin },
   pinkHome = { cells = { 5, 3 }, high = 5, draw = JohtoHouses.pinkCabin },
   oldHome = { cells = { 5, 3 }, high = 5, draw = OldHouses.home },
   kurtsHome = { cells = { 5, 3 }, high = 5, draw = ThatchHouses.kurts },

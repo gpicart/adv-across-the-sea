@@ -1,6 +1,6 @@
 -- Route 36, from the National Park to Violet City, with the tree that is not
--- one where it meets the road to Ecruteak City.  The RUINS OF ALPH are closed
--- for now.
+-- one where it meets the road to Ecruteak City, and the way down to the RUINS
+-- OF ALPH.
 local FALLS = {
   { "say", "That odd tree doesn't like water at\nall! It comes at you!" },
   { "wild", "SUDOWOODO", 20 },
@@ -46,6 +46,8 @@ return {
   },
   doors = {
     { 18, 8, "left", to = "JO_ROUTE_36_GATE", at = 2 },
+    { 47, 13, "down", to = "JO_RUINS_NORTH_GATE", at = 2 },
+    { 48, 13, "down", to = "JO_RUINS_NORTH_GATE", at = 2, aside = true },
   },
   people = {
     { "sudowoodo", 35, 9, "down", name = "tree", hidden = "TREE_FELL", talk = {
@@ -105,9 +107,9 @@ return {
           .. "Somebody should do something!" },
       } },
     } },
-    { "OBJ_EVENT_GFX_SCIENTIST", 47, 12, "up", name = "scholar", talk = {
-      { "say", "The RUINS OF ALPH are down there, but\nour team is still measuring them.\\p"
-        .. "Nobody goes in for now. Sorry!" },
+    { "OBJ_EVENT_GFX_SCIENTIST", 46, 12, "right", name = "scholar", talk = {
+      { "say", "The RUINS OF ALPH are down there. Four\nchambers, and a picture in each!\\p"
+        .. "Somebody broke the pictures in pieces\nlong ago. We need patient people." },
     } },
     { "fruitTree", 21, 4, "down", talk = { { "fruit", "TREE_ROUTE_36", "ITEM_RAWST_BERRY" } } },
   },

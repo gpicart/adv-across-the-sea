@@ -104,18 +104,23 @@
 --     src/RadioPlans.lua, src/RadioPieces.lua, src/UndergroundPlans.lua,
 --     src/UndergroundPieces.lua, src/DragonFloor.lua, src/DragonHall.lua,
 --     src/RoomGates.lua, src/LeagueRooms.lua, src/TinPlans.lua,
---     src/TinPieces.lua, src/TinRoof.lua), with
+--     src/TinPieces.lua, src/TinRoof.lua, src/RuinPieces.lua,
+--     src/RuinLetters.lua), with
 --     their doors (src/Doorways.lua, src/OwnDoors.lua); its people, words
 --     and battles are in src/OwnStory.lua, src/JohtoStory.lua,
 --     src/SeaFights.lua, src/RocketFights.lua, src/RadioFights.lua,
 --     src/DragonFights.lua, src/HillFights.lua,
---     src/LeagueRoadFights.lua, src/LeagueFights.lua, src/OwnEvents.lua,
+--     src/LeagueRoadFights.lua, src/LeagueFights.lua,
+--     src/RuinFights.lua, src/OwnEvents.lua,
 --     src/OwnScripts.lua, src/OwnTrainers.lua, src/OwnBadges.lua, the
 --     places' files (src/Place*.lua) and what some of them share
 --     (src/TollSteps.lua, src/HideoutTraps.lua, src/HideoutBoss.lua,
 --     src/OddWilds.lua, src/RadioNews.lua, src/RadioStory.lua,
 --     src/UndergroundStory.lua, src/SwitchDoors.lua, src/Haircuts.lua,
---     src/Whirlpool.lua); its LEAGUE
+--     src/Whirlpool.lua, src/RuinWords.lua, src/LaprasSong.lua), with the
+--     puzzles of the RUINS OF ALPH and their UNOWN (src/RuinSecrets.lua,
+--     src/RuinPuzzle.lua, src/RuinPuzzleScreen.lua,
+--     src/RuinPuzzlePicture.lua); its LEAGUE
 --     is src/OwnLeague.lua, and how they all look is in
 --     src/OwnPictures.lua, src/JohtoCast.lua, src/JohtoLeaders.lua,
 --     src/JohtoPortraits.lua, src/LeagueCast.lua and
@@ -176,8 +181,8 @@ local MODULES = {
   "MapmakerSongs", "SongDeck",
   "MapItem", "PerfectGift", "LegendSpots", "LegendHunt",
   "Johto", "JohtoItems", "OwnBadges", "OwnImport", "OwnMaps", "OwnPictures", "OwnStory", "OwnTrainers", "OwnWilds",
-  "MapThings", "HostTiles", "BugContest", "OddWilds", "Haircuts", "OwnLeague", "FruitTrees", "OwnCalendar", "Boulders",
-  "OwnRematches", "NewBarkFriend", "TitleScreen", "TitlePainter",
+  "MapThings", "HostTiles", "BugContest", "OddWilds", "RuinSecrets", "LaprasSong", "Haircuts", "OwnLeague",
+  "FruitTrees", "OwnCalendar", "Boulders", "OwnRematches", "NewBarkFriend", "TitleScreen", "TitlePainter",
 }
 
 -- The engine's modules the steps below use, by the name they are given.
@@ -766,13 +771,16 @@ local function installOwnRegion(m, engine, region, kanto, mod, scenes)
     function() return owns(engine.Map.current) end)
   local contest = m.BugContest.new(region, engine, mod.save)
   contest:install()
+  local ruins = m.RuinSecrets.new(region, engine, scenes)
+  ruins:install(mod.hooks)
   local haircuts, trees = m.Haircuts.new(region, engine), m.FruitTrees.new(region, engine)
   local friend = m.NewBarkFriend.new(engine, mod.save)
   trees:install()
   local league = m.OwnLeague.new(region, engine, HOME, function() return owns(engine.Map.current) end)
   league:install(mod.events)
   local story = newOwnStory(m, engine, region, pictures, kanto,
-    { contest, league, m.OddWilds.new(engine), haircuts, trees, m.ElmsTable.new(region, scenes), friend })
+    { contest, league, m.OddWilds.new(engine), haircuts, trees, m.ElmsTable.new(region, scenes), friend,
+      ruins, m.LaprasSong.new(region, engine) })
   story:install(function() return friend:name() end)
   m.Boulders.install(region, engine.Field, story.flags, function() return engine.Map.current end)
   lendToOwnRegion(m, engine, region, kanto, owns)

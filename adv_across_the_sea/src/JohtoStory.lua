@@ -22,6 +22,7 @@ local DragonFights = require(folder .. "DragonFights")
 local HillFights = require(folder .. "HillFights")
 local LeagueFights = require(folder .. "LeagueFights")
 local LeagueRoadFights = require(folder .. "LeagueRoadFights")
+local RuinFights = require(folder .. "RuinFights")
 local RadioFights = require(folder .. "RadioFights")
 local RocketFights = require(folder .. "RocketFights")
 local SeaFights = require(folder .. "SeaFights")
@@ -167,6 +168,17 @@ JohtoStory.flags = {
   TIN_HIDDEN_MAX_POTION = 0x17E, TIN_RARE_CANDY = 0x17F, TIN_HIDDEN_FULL_RESTORE = 0x180,
   TIN_HIDDEN_CARBOS = 0x181, TIN_MAX_POTION = 0x182, TIN_MAX_REVIVE = 0x183, TIN_NUGGET = 0x184,
   TIN_MAX_ELIXIR = 0x185, TIN_FULL_RESTORE = 0x186, TIN_HP_UP = 0x187,
+  -- Under Union Cave.
+  UNION_TM = 0x188, UNION_X_DEFEND = 0x189, UNION_ELIXIR = 0x18A, UNION_HYPER_POTION = 0x18B, LAPRAS_AWAY = 0x18C,
+  -- In the RUINS OF ALPH: the pictures that are whole, the walls that are open.
+  RUINS_SOLVED_KABUTO = 0x18D, RUINS_SOLVED_OMANYTE = 0x18E, RUINS_SOLVED_AERODACTYL = 0x18F,
+  RUINS_SOLVED_HO_OH = 0x190, RUINS_WALL_KABUTO = 0x191, RUINS_WALL_OMANYTE = 0x192,
+  RUINS_WALL_AERODACTYL = 0x193, RUINS_WALL_HO_OH = 0x194, RUINS_KABUTO_1 = 0x195, RUINS_KABUTO_2 = 0x196,
+  RUINS_KABUTO_3 = 0x197, RUINS_KABUTO_4 = 0x198, RUINS_OMANYTE_1 = 0x199, RUINS_OMANYTE_2 = 0x19A,
+  RUINS_OMANYTE_3 = 0x19B, RUINS_OMANYTE_4 = 0x19C, RUINS_AERODACTYL_1 = 0x19D, RUINS_AERODACTYL_2 = 0x19E,
+  RUINS_AERODACTYL_3 = 0x19F, RUINS_AERODACTYL_4 = 0x1A0, RUINS_HO_OH_1 = 0x1A1, RUINS_HO_OH_2 = 0x1A2,
+  RUINS_HO_OH_3 = 0x1A3, RUINS_HO_OH_4 = 0x1A4, RUINS_PRIZE = 0x1A5, RUINS_VISITORS_OFF = 0x1A6,
+  RUINS_SCHOLAR_OFF = 0x1A7,
 }
 JohtoStory.start = { "SILVER_OFF_ROAD", "FRIEND_OUTSIDE", "GUIDE_OUTSIDE", "ROAD_BUSY", "OFFICER_GONE",
   "EARL_OUTSIDE", "AIDE_AWAY", "KURT_IN_WELL", "SLOWPOKE_AWAY", "SILVER_OFF_AZALEA",
@@ -180,7 +192,7 @@ JohtoStory.start = { "SILVER_OFF_ROAD", "FRIEND_OUTSIDE", "GUIDE_OUTSIDE", "ROAD
   "GYM_STEP_3", "CLAIR_OFF_SHRINE", "CLAIR_OFF_DEN", "DEN_GUARD_ASIDE_OFF",
   "SILVER_OFF_VICTORY_ROAD", "LEAGUE_GUARD_ASIDE_OFF", "OAK_OFF_LEAGUE", "MARY_OFF_LEAGUE",
   "WILL_WAITS", "KOGA_WAITS", "BRUNO_WAITS", "KAREN_WAITS", "LANCE_WAITS", "LUGIA_OFF_ISLANDS",
-  "EUSINE_OFF_TIN", "TIN_WISE_OFF", "HO_OH_OFF_ROOF" }
+  "EUSINE_OFF_TIN", "TIN_WISE_OFF", "HO_OH_OFF_ROOF", "RUINS_VISITORS_OFF" }
 
 JohtoStory.vars = {
   -- 0 never met, 1 asked for help, 2 a POKéMON was chosen, 3 MR. POKéMON gave
@@ -225,6 +237,8 @@ JohtoStory.vars = {
   VICTORY_ROAD = 0x87, -- 1 SILVER was fought there
   LEAGUE_ROOM = 0x88, -- how many rooms the player went into, in this try; 6 LANCE lost
   TIN_TOWER = 0x89, -- 1 SUICUNE was met there
+  LAPRAS_DAY = 0x8A, -- the last one it was met on (src/LaprasSong.lua)
+  RUINS = 0x8B, -- 1 a scholar saw an UNOWN, 2 the player was in their center
   RADIO = 0x82,
   HAIRCUT_1 = 0x83, HAIRCUT_2 = 0x84, -- the day of the last one of each brother
   -- The day each fruit tree was last picked.
@@ -675,7 +689,7 @@ JohtoStory.fights = {
 }
 
 for _, list in ipairs({ SeaFights, RocketFights, RadioFights, DragonFights, HillFights, LeagueRoadFights,
-  LeagueFights }) do
+  LeagueFights, RuinFights }) do
   for _, fight in ipairs(list) do JohtoStory.fights[#JohtoStory.fights + 1] = fight end
 end
 

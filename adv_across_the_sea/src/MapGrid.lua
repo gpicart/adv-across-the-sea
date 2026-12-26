@@ -91,7 +91,8 @@ local KINDS = {
 }
 
 -- What lives in a cell, as the engine counts it: 1 on land, 2 in the water.
-MapGrid.WILDS = { [GRASS] = 1, [POND] = 2, [SEA] = 2 }
+MapGrid.CAVE, MapGrid.ROOM = 0x08, 0x0B -- MB_CAVE and MB_INDOOR_ENCOUNTER
+MapGrid.WILDS = { [GRASS] = 1, [POND] = 2, [SEA] = 2, [MapGrid.CAVE] = 1, [MapGrid.ROOM] = 1 }
 MapGrid.SURF = SURF -- what only who swims stands on
 
 local LAND = 3 -- the height people walk at

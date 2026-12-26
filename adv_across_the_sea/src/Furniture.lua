@@ -36,6 +36,7 @@ local IceFloor = require(folder .. "IceFloor")
 local LeagueRooms = require(folder .. "LeagueRooms")
 local RadioPieces = require(folder .. "RadioPieces")
 local RocketMachine = require(folder .. "RocketMachine")
+local RuinPieces = require(folder .. "RuinPieces")
 local SproutPillar = require(folder .. "SproutPillar")
 local SteelFloor = require(folder .. "SteelFloor")
 local TheatreStage = require(folder .. "TheatreStage")
@@ -55,6 +56,7 @@ Furniture.walls = {
   laboratory = { rows = { 0x069, 0x071, 0x079 }, floor = 0x081, shade = 0x082 },
   dojo = { pair = DOJO, rows = { 0x2C1, 0x2C9, 0x2DB }, floor = 0x2C0, shade = 0x2C8 },
   pink = { pair = STORE, rows = { 0x283, 0x28B, 0x282 }, floor = 0x281, shade = 0x281 },
+  ruins = { pair = RuinPieces.PAIR, rows = { 0x284, 0x287, 0x2DC }, floor = 0x288, shade = 0x290 },
 }
 
 Furniture.plans = {
@@ -191,6 +193,6 @@ Furniture.pieces = {
 }
 for _, more in ipairs({ FarmPieces, HideoutPieces, SteelFloor, TowerFloor, IceFloor, RocketMachine, GymPieces,
   TowerRails, RadioPieces, UndergroundPieces, DragonFloor,
-  LeagueRooms, TinPieces, TinRoof }) do more.add(Furniture.pieces) end
+  LeagueRooms, TinPieces, TinRoof, RuinPieces }) do more.add(Furniture.pieces) end
 
 return Furniture

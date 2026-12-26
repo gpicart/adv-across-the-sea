@@ -1,5 +1,5 @@
--- Union Cave, between Route 32 and Route 33.  What is below it comes with the
--- Ruins of Alph.
+-- Union Cave, between Route 32 and Route 33.  What is under it is in
+-- src/PlaceUnionDeep.lua.
 return {
   id = "JO_UNION_CAVE_1F",
   mapType = 4, -- under the ground
@@ -51,10 +51,12 @@ return {
     ############################
     ############################
   ]],
-  things = { { "caveExit", 19, 8 }, { "caveExit", 19, 36 } },
+  things = { { "caveExit", 19, 8 }, { "caveExit", 19, 36 }, { "ladderDown", 7, 24 }, { "ladderDown", 7, 37 } },
   doors = {
     { 20, 7, "down", to = "JO_ROUTE_32", at = 2 },
     { 20, 35, "down", to = "JO_ROUTE_33", at = 1 },
+    { 7, 24, "ladder", to = "JO_UNION_CAVE_B1F", at = 3 },
+    { 7, 37, "ladder", to = "JO_UNION_CAVE_B1F", at = 4 },
   },
   people = {
     { "OBJ_EVENT_GFX_HIKER", 7, 10, "right", name = "daniel", trainer = "daniel", sight = 4, talk = {
