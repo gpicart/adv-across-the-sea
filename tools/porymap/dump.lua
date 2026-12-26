@@ -121,11 +121,16 @@ local function pixels(width, high, at)
   return table.concat(out)
 end
 
-local function ofBlocks(rows)
+-- A thing made of blocks.  Some have none in a corner, and of the columns
+-- in `onGround` only the building is seen, as src/BlockPainter.lua paints it.
+local function ofBlocks(thing)
+  local nature = thing.onGround and tiles:nature()
   return function(x, y)
-    local block = rows[math.floor(y / CELL) + 1][math.floor(x / CELL) + 1]
-    local at = y % CELL * CELL + x % CELL
-    return tiles:block(block, "over")[at] or tiles:block(block, "under")[at]
+    local column = math.floor(x / CELL) + 1
+    local block, at = thing.blocks[math.floor(y / CELL) + 1][column], y % CELL * CELL + x % CELL
+    local color = block and (tiles:block(block, "over")[at] or tiles:block(block, "under")[at])
+    local isBare = nature and thing.onGround[column] and nature[color]
+    return color and not isBare and color or nil
   end
 end
 
@@ -143,7 +148,7 @@ local function writeThings()
     if not isGround(thing) then
       local high, width = thing.blocks and #thing.blocks or thing.high, thing.cells[1]
       writeFile("thing-" .. name .. ".rgba",
-        pixels(width, high, thing.blocks and ofBlocks(thing.blocks) or ofDrawing(thing.draw(), high)))
+        pixels(width, high, thing.blocks and ofBlocks(thing) or ofDrawing(thing.draw(), high)))
       out[#out + 1] = { name = name, width = width, high = high, deep = thing.cells[2] }
     end
   end
