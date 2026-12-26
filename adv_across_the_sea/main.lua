@@ -24,7 +24,10 @@
 --     src/RegionLeague.lua, src/RegionPlaces.lua);
 --   * its pages on the map of the wall, of Fly and of the PokeNav
 --     (src/RegionMapScreen.lua, src/RegionMapPages.lua, src/RegionTravel.lua,
---     src/RegionMapNav.lua, src/RegionTownMap.lua);
+--     src/RegionMapNav.lua, src/RegionTownMap.lua, and src/OwnMapRow.lua for
+--     Johto's), drawn in the POKéPAD's look (src/PadMap.lua, src/MapCover.lua,
+--     src/RegionSheet.lua, src/MapLand.lua, src/MapRoads.lua,
+--     src/MapPainting.lua, src/MapMarks.lua);
 --   * what is one for the whole adventure: the badges (src/RegionBadges.lua),
 --     the bag's items (src/RegionItems.lua, src/RegionLessons.lua), the
 --     Pokedex (src/RegionDex.lua, src/RegionDexTabs.lua, src/RegionDexArea.lua)
@@ -209,7 +212,7 @@ local MODULES = {
   "OneOfEach", "SecondRegion",
   "RegionOptions", "RegionLevels",
   "RegionSafari", "RegionVsSeeker", "RegionFinds", "RegionLeague", "RegionTower", "RegionPlaces",
-  "RegionTravel", "RegionMapScreen", "RegionMapNav", "RegionTownMap",
+  "RegionTravel", "PadMap", "RegionMapScreen", "RegionMapNav", "RegionTownMap",
   "RegionBadges", "RegionRows", "RegionItems", "RegionLessons", "RegionTutors", "RegionDex", "RegionDexArea",
   "PassLog", "PassPages", "Passport", "Pokepad", "TextBoxes", "CallBox", "CallList", "Calls",
   "Today", "TodayBook", "TodayHoenn", "TodayJohto", "TodayPlaces", "TodayRematches", "TodayBeasts",
@@ -221,7 +224,8 @@ local MODULES = {
   "Mapmaker", "MapmakerPictures", "MapmakerWeather", "MapmakerTeam", "MapmakerScenes", "MapmakerVoyage",
   "MapmakerSongs", "SongDeck",
   "MapItem", "PerfectGift", "LegendSpots", "LegendHunt",
-  "Johto", "JohtoItems", "OwnBadges", "OwnImport", "OwnMaps", "OwnPictures", "OwnStory", "OwnTrainers", "OwnWilds",
+  "Johto", "JohtoItems", "OwnBadges", "OwnImport", "OwnMaps", "OwnMapRow", "OwnPictures",
+  "OwnStory", "OwnTrainers", "OwnWilds",
   "MapThings", "HostTiles", "BugContest", "OddWilds", "RuinSecrets", "LaprasSong", "Haircuts", "OwnLeague",
   "SilverPass", "SaffronStation", "TrainRide",
   "Apricorns", "KurtBalls", "KurtBallPainter", "KurtsWork", "CornerPrizes", "CornerFlip", "JohtoTrades",
@@ -286,7 +290,7 @@ local ENGINE = {
   MovementTypes = "core.game3.movement_types", ItemUse = "core.game3.item_use", ItemsData = "core.game3.items_data",
   PartyMenu = "ui.game3.party_menu", Oam = "core.game3.oam",
   BagChrome = "ui.game3.rse.bag_chrome", BagMenu = "ui.game3.bag_menu", BagSkin = "ui.game3.rse.bag_menu",
-  Mapsec = "ui.game3.rse.mapsec",
+  Mapsec = "ui.game3.rse.mapsec", Protocol = "link.Protocol",
   Rse = "core.game3.rse.init", Renewable = "core.game3.renewable_hidden_items",
   Adapters = "core.game3.scripting.adapters", Deoxys = "core.game3.deoxys", Ops = "core.game3.scripting.ops_a",
   SongIds = "core.game3.song_ids", Task = "core.game3.task", Tower = "core.game3.trainer_tower",
@@ -570,9 +574,12 @@ local function installPack(m, engine, kanto, region, roamers, mod)
 end
 
 -- The map on the wall, Fly's, the PokeNav's and the TOWN MAP, and the
--- Pokedex, which has the same pages.
-local function installMaps(m, engine, rows, mod, roamers)
-  local screen = m.RegionMapScreen.new(engine, m.RegionTravel.new(engine, rows), rows, "HOENN")
+-- Pokedex, which has the same pages.  `own`: Johto's (src/OwnMapRow.lua), or
+-- nil while it is closed.
+local function installMaps(m, engine, rows, mod, roamers, own)
+  local charted = { unpack(rows) }
+  charted[#charted + 1] = own
+  local screen = m.RegionMapScreen.new(engine, m.RegionTravel.new(engine, charted), charted, "HOENN")
   screen:install()
   m.RegionMapNav.new(engine, screen):install()
   m.RegionTownMap.install(engine, rows)
@@ -583,7 +590,7 @@ local function installMaps(m, engine, rows, mod, roamers)
     local wild = mod.find("adv_wild")
     return wild and wild.exports and wild.exports.mapsOf and wild.exports.mapsOf(species) or {}
   end
-  m.RegionDexArea.new(engine, screen, rows, added, roamers):install()
+  m.RegionDexArea.new(engine, screen, charted, added, roamers):install()
   return dex
 end
 
@@ -908,6 +915,19 @@ local function installOwnLooks(m, engine, region, kanto)
   return { pictures = pictures, import = import }
 end
 
+-- Its page on the map, and where the player has been.
+local function installChart(m, engine, region, mod, own)
+  local chart = m.OwnMapRow.new(region, engine, {
+    owns = own.owns, won = own.progress.isChampion, save = mod.save, wilds = function() return own.wilds:wholeDay() end,
+    isSet = function(name)
+      return engine.Flags.getFlag(engine.Space.getStore(), nil, own.progress.flag(name)) == true
+    end,
+  })
+  chart:install()
+  mod.events:on("map.entered", function() chart.travel:entered(engine.Map.current) end)
+  return chart
+end
+
 -- Johto, which is read from no game (src/Johto.lua).  `looks`: as above.
 local function installOwnRegion(m, engine, region, kanto, mod, scenes, looks)
   local cache, owns, pictures, import = engine.Dataset.cache(), ownsMap(m, region), looks.pictures, looks.import
@@ -947,8 +967,9 @@ local function installOwnRegion(m, engine, region, kanto, mod, scenes, looks)
   local wilds = m.OwnWilds.new(region, engine, function() return hourOf(mod) end)
   for _, event in ipairs({ "map.entered", "map.reloaded" }) do mod.events:on(event, function() wilds:refresh() end) end
   local numbers = story.trainers:numbers()
+  local chart = installChart(m, engine, region, mod, { owns = owns, progress = progress, wilds = wilds })
   return { region = region, import = import, pictures = pictures, owns = owns, story = story, wilds = wilds,
-    again = again, progress = progress, trainer = function(name) return numbers[name] end,
+    again = again, progress = progress, chart = chart, trainer = function(name) return numbers[name] end,
     daily = { contest = contest, haircuts = haircuts } }
 end
 
@@ -956,7 +977,8 @@ local function addOwnRegion(m, engine, row, game, kanto)
   local songs, bundle = engine.Constants.of(engine.GameVersion.get()).songs.byName, engine.Space.ensureBundle(nil)
   row.story:addAll(bundle)
   row.again:addTeams()
-  m.OwnMaps.install(row.region, row.import, engine, songs, game.data.maps, bundle)
+  m.OwnMaps.install(row.region, row.import, engine, songs, game.data.maps, bundle,
+    function(id) return row.chart.places:numberOf(id) end)
   m.SaffronStation.build(game.data.maps, engine.Interactions, kanto.region.tag)
   row.wilds:install(row.import.blocks)
 end
@@ -1070,7 +1092,7 @@ return function(mod)
   m.TitleScreen.install(engine.Title, function() return m.TitlePainter.new(mod.path .. "/art/title") end)
   local roamers = installRoamers(m, engine, regions, johto, mod)
   if johto then johto.daily.pack = installPack(m, engine, regions[1], johto.region, roamers, mod) end
-  local dex = installMaps(m, engine, regions, mod, roamers)
+  local dex = installMaps(m, engine, regions, mod, roamers, johto and johto.chart)
   local list = m.RegionRows.new(engine, regions, { id = m.Starters.HOST.id, name = "HOENN",
     owns = function(mapId) return regionOf(mapId) == nil end })
   local levels, options = installLevels(m, engine, withOwnRegion(engine, list, johto and johto.progress), mod)
@@ -1089,6 +1111,9 @@ return function(mod)
   installPokepad(m, engine, mod, options, { here = here, today = newToday(m, engine, mod, johto, here, trainers),
     phone = newPhone(m, engine, regions[1], { contacts = contacts, here = here,
       call = function(call) calls.box:start(call) end }) })
+  dex.screen:wear(m.PadMap.new(engine, dex.screen, function()
+    return options:get("menu") == "pokepad" and options:get("screens") == "pokepad"
+  end))
   m.TextBoxes.new(engine, function() return options:get("boxes") == "paper" end):install()
   installPassport(m, engine, regions, { here = here, save = mod.save, voyage = voyage, dex = dex })
   m.RegionSaves.install(mod.id, engine.SaveData, regionOf, engine.HealLocations)

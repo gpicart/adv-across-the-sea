@@ -86,11 +86,11 @@ t.equal(names(page, "fly"), "KANTO", "but Fly does not go there")
 set("FLAG_VISITED_OLDALE_TOWN", true)
 t.equal(names(page), "KANTO, SEVII 1-3", "Hoenn, not before a League")
 set("FLAG_SYS_GAME_CLEAR")
-t.equal(names(page, "fly"), "HOENN, KANTO, SEVII 1-3", "after a League Fly crosses")
+t.equal(names(page, "fly"), "KANTO, SEVII 1-3, HOENN", "after a League Fly crosses")
 inKanto = false
 t.equal(names(HOENN, "fly"), "HOENN", "but not to a region the player was never in")
 set("FLAG_WORLD_MAP_PALLET_TOWN")
-t.equal(names(HOENN, "fly"), "HOENN, KANTO, SEVII 1-3", "from Hoenn too")
+t.equal(names(HOENN, "fly"), "KANTO, SEVII 1-3, HOENN", "from Hoenn too")
 t.equal(townMap.mode, "wall", "the engine's map is left as it was")
 
 -- The TOWN MAP and the Cycling Road.

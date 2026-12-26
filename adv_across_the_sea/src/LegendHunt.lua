@@ -56,7 +56,7 @@ function LegendHunt:locate(mapId)
   local def = self.maps()[mapId]
   local sec = def and tonumber(def.regionMapSectionId)
   local entry = sec and self.engine.Mapsec.entry(sec)
-  if not entry then return nil end
+  if not entry or def.region and not self.rows[def.region] then return nil end -- the sheet has no Johto
   for id, row in pairs(self.rows) do
     if row.owns(mapId) then
       self.screen:load()

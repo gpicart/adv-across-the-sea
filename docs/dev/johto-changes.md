@@ -16,3 +16,4 @@ Johto is in the code but closed (`open` in `adv_across_the_sea/src/Johto.lua`): 
 - There is one of each of RAIKOU, ENTEI, SUICUNE, LUGIA and HO-OH: once one is caught, the ones of the other regions are gone.
 - Johto is in 3D with SuperVoxel69 and with Voxel Diorama.
 - MT. SILVER opens to the CHAMPION of the three regions, past the west door of the gate of Johto's LEAGUE: Route 28, a POKéMON CENTER and a cave of four floors, with RED at the top, or LEAF for whoever plays as him.
+- Johto has its page on the MAP, with its towns, roads and caves by their names: on the wall, in the TOWN MAP, for FLY, which lands in the ten towns, at the League and at MT. SILVER once you have been there, and in the POKéDEX's AREA. ECRUTEAK CITY is its tower among maples there, VIOLET CITY its SPROUT TOWER, and the region has a tab beside the others. A save and the SUMMARY of a POKéMON say where it was.

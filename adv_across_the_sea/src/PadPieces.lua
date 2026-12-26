@@ -24,6 +24,7 @@ PadPieces.INK = {
 }
 local INK = PadPieces.INK
 PadPieces.SLOT = 30
+PadPieces.KEYS_X = S.x + 6 -- where the line of the buttons starts
 
 -- `drawIcon(id, x, y)`: the engine's drawing of an item, 24 by 24, asked for
 -- each time because other mods change it.
@@ -195,13 +196,22 @@ end
 
 -- The line at the bottom, which answers with where it ends: { { "A", "Use" }, { "<>", "Page" } }.
 function PadPieces:drawKeys(keys)
-  local x = S.x + 6
+  local x = PadPieces.KEYS_X
   for _, key in ipairs(keys) do
     x = x + self:drawKey(key[1], x) + 4
     self.font.draw(key[2], x, FOOT, INK.word)
     x = x + self.font.measure(key[2], INK.word) + 12
   end
   return x - 12
+end
+
+-- How long that line is, when its buttons are letters.
+function PadPieces:keysWidth(keys)
+  local width = -12
+  for _, key in ipairs(keys) do
+    width = width + self.font.measure(key[1], INK.key) + self.font.measure(key[2], INK.word) + 16
+  end
+  return width
 end
 
 function PadPieces:lines(text, width, look)

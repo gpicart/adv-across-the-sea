@@ -38,7 +38,32 @@ local function speaker()
   return self
 end
 
+local CENTER = 368 -- MUS_HEAL
+local healing -- the last time that it was played: which song it cut, and how loud that one had been
+
+local function hearFanfares()
+  local play = Audio.playFanfare
+  function Audio.playFanfare(id, ...)
+    local cut = Songs.current()
+    if id == CENTER then healing = { cut = cut, loud = loud[cut] or 0 } end
+    return play(id, ...)
+  end
+end
+
+-- Whether a POKéMON CENTER's music was played since the last time it was
+-- asked, and the song that it cut went on after it.
+function Songs.hasHealed()
+  local last = healing
+  healing = nil
+  local now = last and loud[last.cut] or 0
+  if last and now > last.loud then return true end
+  print(("healing cut %s, loud %s then and %d now"):format(tostring(last and last.cut), tostring(last and last.loud),
+    now))
+  return false
+end
+
 function Songs.listen()
+  hearFanfares()
   Audio._bgmRate = Audio._bgmRate or require("src.core.game3.m4a_player").SAMPLE_RATE
   Audio._bgmSource = speaker()
 end

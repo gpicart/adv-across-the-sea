@@ -170,6 +170,7 @@ end
 local function turnBack(game, region)
   sail(game, "finale_lost" .. SHARD)
   Play.must(settle(game, function() return isOn(region.pier.map) end, nil, answers("no")), "and goes back")
+  d.check(Songs.hasHealed(), "after the music of a CENTER on the deck")
   settle(game, function() return not S.busy() end)
   d.check(var(STATE) == 0 and var(SCENE) == 0 and not M.Space.store.flags[GAVE], "with nothing yet")
   d.check(isHere(PARTNER), "where he still waits")

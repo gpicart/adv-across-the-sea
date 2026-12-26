@@ -67,6 +67,10 @@ end
 return {
   id = "johto",
   name = "Johto",
+  map = {
+    pages = { { name = "JOHTO" } }, secrets = {},
+    places = require(folder .. "JohtoPlaces"), land = require(folder .. "JohtoLand"),
+  },
   open = true,
   mapPrefixes = { "JO_" },
   tag = "johto.",

@@ -174,6 +174,18 @@ local function fits(texts)
   end
 end
 local specials = { fight = 1, heal = 2, map = 3 }
+local HEALED = require("src.core.game3.constants.emerald.songs").byName.MUS_HEAL
+-- A POKéMON CENTER's music, to its end, before the lights come back.
+local function rests(rows, heal, name)
+  local order = {}
+  for _, row in ipairs(rows) do
+    if row.op:find("fanfare") or row.op == "fadescreen" or row.op == "special" then
+      order[#order + 1] = row.op .. " " .. tostring(row[1])
+    end
+  end
+  t.equal(table.concat(order, ", "), "fadescreen 1, playfanfare " .. HEALED
+    .. ", waitfanfare nil, special " .. heal .. ", fadescreen 0", name .. ": he heals with its music")
+end
 local walked = {}
 for _, list in ipairs({ Story.meetings, Story.road }) do
   for _, meeting in ipairs(list) do walked[#walked + 1] = meeting end
@@ -182,6 +194,7 @@ for _, meeting in ipairs(walked) do
   local scripts, texts = People.meetingScripts("k:", meeting, OWN, specials), People.meetingTexts("k:", meeting, Story)
   jumps(scripts, texts, meeting.id)
   fits(texts)
+  rests(scripts["k:after"], specials.heal, meeting.id)
   for _, trigger in ipairs(People.triggers("k:", meeting, OWN)) do
     t.check(scripts[trigger.scriptKey] and trigger.value == (meeting.stage or 1), "a scene for each cell")
   end
@@ -214,6 +227,10 @@ local function complete(scripts, words)
   end
 end
 complete(Ending.pierScripts("k:", finale.own, last), finale.pierTexts)
+local ending = Ending.pierScripts("k:", finale.own, last)
+rests(ending["k:won"], last.heal, "won by the boat")
+rests(ending["k:lost"], last.heal, "lost by the boat")
+rests(Ending.deckScripts("k:", finale.own, last, finale.person, finale.deck)["k:lose"], last.heal, "lost on the deck")
 complete(Ending.deckScripts("k:", finale.own, last, finale.person, finale.deck), finale.deckTexts)
 
 -- He walks to the player's side.

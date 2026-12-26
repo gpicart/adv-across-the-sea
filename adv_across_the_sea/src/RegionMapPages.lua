@@ -68,19 +68,25 @@ local function manifest(host, layout, picture)
   return out
 end
 
-local function newPage(self, index, host)
-  local nothing = host.mapsecs.NONE
-  local source = self.layouts[index - 1]
-  local layout = RegionMapPages.grid(source.map, nothing)
-  local picture = self.region.id .. ".map:" .. index
+-- A page of `map`, a region's.  `source`: { over, under, picture }, the grid
+-- of its places, the one of the caves in them and the name of its drawing.
+function RegionMapPages.page(map, index, host, source)
+  local nothing, words = host.mapsecs.NONE, map.region.map.pages[index]
+  local layout = RegionMapPages.grid(source.over, nothing)
   return {
-    region = self.region, map = self, index = index, picture = picture,
-    name = self.region.map.pages[index].name, opens = self.region.map.pages[index].flag,
-    drawing = source.name .. "_map.png",
-    manifest = manifest(host, layout, picture),
+    region = map.region, map = map, index = index, picture = source.picture, name = words.name, opens = words.flag,
+    manifest = manifest(host, layout, source.picture),
     cells = RegionMapPages.cells(layout, nothing),
-    under = RegionMapPages.grid(source.dungeon, nothing),
+    under = RegionMapPages.grid(source.under, nothing),
   }
+end
+
+local function newPage(self, index, host)
+  local source = self.layouts[index - 1]
+  local page = RegionMapPages.page(self, index, host,
+    { over = source.map, under = source.dungeon, picture = self.region.id .. ".map:" .. index })
+  page.drawing = source.name .. "_map.png"
+  return page
 end
 
 -- `host` is Emerald's manifest.
@@ -128,6 +134,10 @@ end
 -- The page's drawing.  `isSecret(sec)`: a place that is not told yet, and is
 -- covered with sea.
 function RegionMapPages.image(page, isSecret)
+  if page.paint then
+    page.painted = page.painted or page.paint()
+    return page.painted
+  end
   local import, patches = page.map.import, {}
   for _, secret in ipairs(page.region.map.secrets) do
     if secret.page == page.index and isSecret(secret.sec) then

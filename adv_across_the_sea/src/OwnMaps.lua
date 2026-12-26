@@ -17,13 +17,14 @@ end
 
 -- The map as Emerald keeps it.  Its blocks are worked out when it is walked,
 -- as the engine does with its own (dataset.lua, LazyDef).
-function OwnMaps.define(region, place, blocks, engine, songs)
+function OwnMaps.define(region, place, blocks, engine, songs, section)
   local inside = place.mapType == INSIDE
   local def = engine.Dataset.newMapDef(place.id, {
     width = blocks.grid.width, height = blocks.grid.height, warps = Doorways.warps(place),
     mapType = place.mapType, pair = region.tag .. place.id, connections = place.connections,
     allowRunning = inside and 0 or 1, bikingAllowed = inside and 0 or 1, allowEscaping = 0,
     weather = place.weather, cave = place.dark and 1 or 0, music = songs[place.song],
+    regionMapSectionId = section,
   })
   def.region = region.id
   return setmetatable(named(def, place), { __index = function(own, key)
@@ -36,10 +37,10 @@ end
 
 -- An inside that is one of another region's, with its tiles: a POKéMON CENTER
 -- is the same everywhere.
-function OwnMaps.like(region, place, host)
+function OwnMaps.like(region, place, host, section)
   local def = { midLayout = host.midLayout }
   for key, value in pairs(host) do def[key] = value end
-  def.id, def.name, def.region, def.regionMapSectionId = place.id, place.id, region.id, nil
+  def.id, def.name, def.region, def.regionMapSectionId = place.id, place.id, region.id, section
   def.warps, def.connections = Doorways.warps(place), {}
   return named(def, place)
 end
@@ -63,15 +64,16 @@ end
 
 -- `import` is src/OwnImport.lua; `songs` are Emerald's by name and `maps` the
 -- game's.  `bundle` has the events of the region's maps already.
-function OwnMaps.install(region, import, engine, songs, maps, bundle)
+-- `sectionOf(id)` is the number of a map's place (src/PlaceChart.lua).
+function OwnMaps.install(region, import, engine, songs, maps, bundle, sectionOf)
   local added = {}
   for _, place in ipairs(region.places) do
-    local blocks = import.blocks[place.id]
+    local blocks, section = import.blocks[place.id], sectionOf(place.id)
     if place.like then
-      added[place.id] = OwnMaps.like(region, place, assert(maps[place.like], place.like))
+      added[place.id] = OwnMaps.like(region, place, assert(maps[place.like], place.like), section)
       if place.west then openWest(added[place.id], place, maps, engine) end
     else
-      added[place.id] = OwnMaps.define(region, place, blocks, engine, songs)
+      added[place.id] = OwnMaps.define(region, place, blocks, engine, songs, section)
       addBlocks(engine.Interactions, region.tag .. place.id, blocks:behaviors())
     end
     maps[place.id] = added[place.id]
