@@ -11,6 +11,7 @@
 local U = require("tests.drivers.util")
 local S = require("tests.drivers.em_story_util")
 local Play = dofile(os.getenv("ADV_MODS_ROOT") .. "/adv_across_the_sea/tests/drivers/lib/play.lua")
+local Songs = dofile(os.getenv("ADV_MODS_ROOT") .. "/adv_across_the_sea/tests/drivers/lib/songs.lua")
 local M = Play.M
 
 local SHARD = tonumber((os.getenv("SHARD") or "0/4"):match("^%d+")) + 1
@@ -98,6 +99,7 @@ local function comesOver(game, localId, shot)
   Play.must(Play.waitFor(M.Message.isOpen, 900), "he comes and speaks")
   d.check(facesHim(localId), "beside the player, face to face")
   U.wait(90)
+  d.check(Songs.isHeard(Songs.MEETING), "with his song")
   d.shot(game, shot)
 end
 
@@ -124,6 +126,7 @@ local function meet(game, at, index)
     if #foes > count and not pictured then
       pictured = true
       U.wait(330)
+      d.check(Songs.isHeard(Songs.BATTLE), "his battle has its own song")
       d.shot(game, name .. "_battle")
     end
     return stage() == index and not S.busy()
@@ -135,6 +138,7 @@ local function meet(game, at, index)
   d.check(Play.wasSaid(IS_LOSING and (index == 1 and "upside down" or "finger away")
     or (index == 1 and "off the scale" or "capital")), "he says who won")
   d.check(not isHere(RIVAL), "and goes")
+  d.check(Play.waitFor(Songs.isTheMaps), "and the map's song comes back")
   d.shot(game, name .. "_after")
   Play.continue(game)
   d.check(not isHere(RIVAL) and stage() == index, "also after continuing")
@@ -163,6 +167,7 @@ local function cross(game, from, to)
   U.wait(30)
   d.shot(game, "rival_landed" .. SHARD)
   d.check(not isHere(LANDED) and stage() == 2, "he goes")
+  d.check(Play.waitFor(Songs.isTheMaps), "and the map's song comes back")
   Play.continue(game)
   d.check(not isHere(LANDED), "and is not there after continuing")
 end
@@ -181,6 +186,7 @@ return function(game)
   Play.start(d)
   M.Warp, M.Runtime = require("src.core.game3.warp"), require("src.core.game3.runtime")
   M.MapScreen = require("src.ui.game3.rse.region_map")
+  Songs.listen()
   local start = M.Bridge.start
   function M.Bridge.start(mod, owner, foe, ...)
     foes[#foes + 1] = foe
