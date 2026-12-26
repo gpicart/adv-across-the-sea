@@ -26,7 +26,7 @@
 --     (src/RegionMapScreen.lua, src/RegionMapPages.lua, src/RegionTravel.lua,
 --     src/RegionMapNav.lua, src/RegionTownMap.lua, and src/OwnMapRow.lua for
 --     Johto's), drawn in the POKéPAD's look (src/PadMap.lua, src/MapCover.lua,
---     src/MapSheet.lua, src/MapLand.lua, src/MapRoads.lua,
+--     src/RegionSheet.lua, src/MapLand.lua, src/MapRoads.lua,
 --     src/MapPainting.lua, src/MapMarks.lua);
 --   * what is one for the whole adventure: the badges (src/RegionBadges.lua),
 --     the bag's items (src/RegionItems.lua, src/RegionLessons.lua), the

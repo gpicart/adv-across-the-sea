@@ -4,7 +4,7 @@ local Kit = dofile("adv_across_the_sea/tests/kit.lua")
 local t = Kit.new()
 local MapLand, MapRoads = Kit.module("MapLand"), Kit.module("MapRoads")
 local MapMarks, MapPainting = Kit.module("MapMarks"), Kit.module("MapPainting")
-local MapSheet, PadMap = Kit.module("MapSheet"), Kit.module("PadMap")
+local RegionSheet, PadMap = Kit.module("RegionSheet"), Kit.module("PadMap")
 local JohtoPlaces, OwnMapPicture = Kit.module("JohtoPlaces"), Kit.module("OwnMapPicture")
 
 local W, H = MapLand.WIDTH, MapLand.HEIGHT
@@ -76,7 +76,7 @@ t.check(dull.colors.B:sub(1, 2) == dull.colors.B:sub(3, 4), "and its roof is gre
 
 -- One drawing for all the squares of a city, inside the page.
 local mark = { x = -8, y = -6, rows = { ("a"):rep(17), ("a"):rep(17) } }
-local marks = MapSheet.marksOf({
+local marks = RegionSheet.marksOf({
   [0] = { sec = 7, mark = mark, isCity = true }, [28] = { sec = 7, mark = mark, isCity = true },
   [30] = { sec = 8, mark = mark }, [31] = { sec = 8, mark = mark }, [40] = { sec = 9 },
 })

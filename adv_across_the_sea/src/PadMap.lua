@@ -3,7 +3,7 @@
 -- and flying); this only draws it.
 local folder = (...):gsub("[^.]+$", "")
 local MapCover = require(folder .. "MapCover")
-local MapSheet = require(folder .. "MapSheet")
+local RegionSheet = require(folder .. "RegionSheet")
 local PadFrame = require(folder .. "PadFrame")
 local PadPieces = require(folder .. "PadPieces")
 local PassPainter = require(folder .. "PassPainter")
@@ -27,7 +27,7 @@ local ROSES = { KANTO = { 187, 15 }, ["SEVII 1-3"] = { 183, 15 } }
 
 -- `map`: src/RegionMapScreen.lua; `isOn()`: whether the screens are ours.
 function PadMap.new(engine, map, isOn)
-  local sheets = MapSheet.new(engine, function(page, sec) return map:isSecret(page, sec) end)
+  local sheets = RegionSheet.new(engine, function(page, sec) return map:isSecret(page, sec) end)
   return setmetatable({ engine = engine, map = map, isOn = isOn, sheets = sheets,
     pieces = PadPieces.new(engine.Font), }, PadMap)
 end

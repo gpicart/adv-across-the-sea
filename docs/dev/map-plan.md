@@ -81,7 +81,7 @@ look is two lines of the same drawing.
 ## Where it is
 
 `src/PadMap.lua` draws the screen, on the cover of `src/MapCover.lua`.
-`src/MapSheet.lua` makes each page once: `src/MapLand.lua` reads the heights
+`src/RegionSheet.lua` makes each page once: `src/MapLand.lua` reads the heights
 from the game's picture, `src/MapRoads.lua` joins the squares,
 `src/MapPainting.lua` paints the ground, and `src/MapMarks.lua` has the
 drawings. A new city needs a row in `MapMarks.CITIES`, by its number or, in
