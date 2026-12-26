@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- ATLAS has two songs of his own, made for this adventure: one for when he comes, and one for his battles, on the same melody.
+- ATLAS has two songs of his own, made for this adventure: one for when he comes, and one for his battles, on the same melody. The last battle, on the deck, has a longer one.
 - NEW GAME asks between three regions, KANTO, JOHTO and HOENN, on a new screen: a landscape of each one with its professor, the region pointed at wide open, and the music from the start. In Johto PROF. ELM speaks, with a MARILL, and the story begins in the player's bedroom in New Bark Town, where whoever loses before resting anywhere wakes up again.
 - Johto's first POKéMON can be of any of the three generations: PROF. ELM asks which region's three to put on his table, and shows another three until one is taken. A generation taken in another region is not offered. SILVER always takes one of Johto's.
 - The title screen is A Tale Across the Sea's own: the ship sails in at sunset, with Kanto, Johto's tower and Hoenn on the horizon. The song and the buttons are Emerald's.

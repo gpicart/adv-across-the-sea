@@ -58,14 +58,14 @@ function MapmakerScenes:text(words)
 end
 
 -- A meeting's battle, from a script: RESULT is 1 when the player lost.
-function MapmakerScenes:fight(index, meeting, ctx, adapters)
+function MapmakerScenes:fight(index, meeting, ctx, adapters, song)
   local engine, over = self.engine, false
   engine.Natives.awaitState(ctx, function() return over end)
   local words = { defeat = self:text(meeting.texts.defeat), victory = self:text(meeting.texts.victory) }
   self.team:fight(index, words, adapters, function(lost)
     engine.Flags.setVar(engine.Space.store, ctx, RESULT, lost and 1 or 0)
     over = true
-  end)
+  end, song)
   return false
 end
 
