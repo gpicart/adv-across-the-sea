@@ -40,6 +40,11 @@ PlaceSignPainter.KINDS = {
       "..................", "......lll.........", "....llrrrrl.......", "...lrrrrrrrrl.....", "..lrrrddddrrrl....",
       ".lrrrdkkkkdrrrl...", ".rrrdkkkkkkdrrr...", "lrrrdkkkkkkdrrrl..", "rrrdkkkkkkkkdrrr..", "rrrdkkkkkkkkdrrrl.",
       "rrrdkkkkkkkkdrrrr.", "rrrdkkkkkkkkdrrrr.", "..................", ".................." } },
+  pagoda = { sky = "f0c8a0", ground = "8c9c58", colors = { r = "6c4478", d = "482c5c", w = "f4e4c0", b = "a84838",
+    y = "f8d060", t = "d87838", s = "b85c34" }, rows = {
+      "........y.........", "........y.........", ".......rrr........", ".....drrrrrd......", "......wbwbw.......",
+      "....drrrrrrrd.....", ".....wwbwbww......", "...drrrrrrrrrd..t.", "....wbwbwbwbw..tts", ".tddrrrrrrrrrddtts",
+      "tts.wwbwwwbww.ttss", "tss.wwbwwwbww..ts.", "..................", ".................." } },
   sea = { sky = "a4dcf4", ground = "3c84d0", colors = { w = "d8f0ff", b = "5ca4e4", y = "fff0a0" }, rows = {
       "..................", ".............yy...", "............yyyy..", "............yyyy..", ".............yy...",
       "..................", "..................", "bbbbbbbbbbbbbbbbbb", "..www.......www...", "ww...wwwwwww...www",

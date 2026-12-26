@@ -16,13 +16,25 @@ The other region's trainers and wild POKéMON are stronger the more badges you b
 
 ## The POKéPAD
 
-START opens it, in every region. The arrows go from tile to tile, A opens one, and L and R turn to the second page, where OPTIONS, MODS, EXIT and what other mods add are. BOX opens your stored POKéMON anywhere, and heals those you store as a PC does; during a challenge of the Battle Frontier it is not there. Once you have HOENN's POKéNAV, CONTESTS is there too: left and right go from your team to the best at COOL, BEAUTY, CUTE, SMART and TOUGH, and to those with RIBBONS; its map is MAP and its calls are PHONE. If you want the game's own list back, OPTIONS has it in SCREEN: MENU, POKéPAD or CLASSIC. SCREENS, under it, gives back only the game's own BAG, team, SUMMARY, OPTIONS, shops, PC, CONTESTS, POKéBLOCK CASE and the sign with the name of a place. TEXT BOXES has PAPER or CLASSIC for the boxes people talk in and the menus over the map. On CLASSIC they are on the page REGIONS of the game's own OPTION. In the Safari Zone, the Battle Frontier and the link rooms it shows the short list of that place, with a postcard: the Safari Zone's has the BALLS and the steps that are left, and the Battle Pyramid's the floor you are on.
+START opens it, in every region. The arrows go from tile to tile, A opens one, and L and R turn to the second page, where OPTIONS, MODS, EXIT and what other mods add are. BOX opens your stored POKéMON anywhere, and heals those you store as a PC does; during a challenge of the Battle Frontier it is not there. Once you have HOENN's POKéNAV, CONTESTS is there too: left and right go from your team to the best at COOL, BEAUTY, CUTE, SMART and TOUGH, and to those with RIBBONS; its map is MAP and its calls are PHONE. In the Safari Zone, the Battle Frontier and the link rooms it shows the short list of that place, with a postcard: the Safari Zone's has the BALLS and the steps that are left, and the Battle Pyramid's the floor you are on.
 
 The BAG, your team and the SUMMARY of a POKéMON open in it too. In the BAG, left and right change the pocket and the card on the right says what the item does. The team has a card of the POKéMON under the cursor and, at the bottom, the item it holds; A says what you can do with it, with the moves it can use outside a battle in blue, and B leaves. Where several are chosen, START goes to READY. The SUMMARY has INFO, STATS and MOVES, and left and right go from one to the next: STATS has the EVs and the IVs of each stat, A on MOVES goes one by one to read them or change their places, and right of MOVES is what they do in a CONTEST. If INFO says that it has RIBBONS, A shows them.
 
 So does the PC, with a monitor that shows what each row is for. Of the items kept in it, A takes one out or throws it away, and SELECT changes its place. The MAILBOX shows each letter as you go through them; A has READ, MOVE TO BAG and GIVE.
 
-In the BOXES of POKéMON, SELECT takes the one under the cursor and A puts it somewhere else. To move several, START marks the first, A marks the others, START takes them and A puts them from that place on, in this BOX or in another. Up from the first row is the name of the BOX: left and right change it, and A has JUMP, WALLPAPER and NAME. Up again is PARTY, your team. In MOVE ITEMS, SELECT takes the item and A gives it to another POKéMON; if that one had something, they swap. MAIL stays where it is.
+In the BOXES of POKéMON, SELECT takes the one under the cursor and A puts it somewhere else. Your team is the row under the BOX: go down to it to take one, or to put there the one you carry, and up to go back. To move several, START marks the first, A marks the others, START takes them and A puts them from that place on, in this BOX or in another. Up from the first row is the name of the BOX: left and right change it, and A has JUMP, WALLPAPER and NAME. Up again goes round to your team. In MOVE ITEMS, SELECT takes the item and A gives it to another POKéMON; if that one had something, they swap. MAIL stays where it is.
+
+In a shop, the card on the right says what each thing does and how many you have, and what you cannot pay is pale. When names are written, L and R turn to capitals, small letters or numbers.
+
+OPTIONS has ten tiles, and L and R go from one to the next without leaving. The line at the bottom says what the option under the cursor does, and those of our other mods are there too. In BUTTONS, CONTROLS sets the keys and the gamepad's buttons. In MODS, SELECT turns a mod on or off, A opens it, and START applies the changes, which restarts the game.
+
+To have the game's own screens back, look in SCREEN:
+
+- **MENU** on CLASSIC gives back all of them, with the game's own list for START.
+- **SCREENS** on CLASSIC keeps the POKéPAD and gives back what opens from it, the shops, the PC, the keyboard for names and the sign with the name of a place.
+- **TEXT BOXES** on CLASSIC gives back the boxes people talk in and the menus over the map.
+
+On the game's own OPTION the three are on the page REGIONS.
 
 TODAY is what there is each day in both regions: Hoenn's lottery, tides, berries and outbreaks, and the trainers of Kanto who want a rematch. Left and right go to another day. Something is on the list once you have been to its place.
 

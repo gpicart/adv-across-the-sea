@@ -175,7 +175,7 @@ end
 local function levels(game, isOn)
   local scaling = game.mods.exports.adv_scaling
   if not scaling then
-    d.check(Play.wasSaid("REGIONS page") == isOn and not Play.wasSaid("keep up"),
+    d.check(Play.wasSaid("called LEVELS") == isOn and not Play.wasSaid("keep up"),
       "the badges make it stronger" .. (isOn and "" or ": not yet"))
     return
   end
@@ -185,7 +185,7 @@ local function levels(game, isOn)
 end
 
 local function welcome(game, to, gift)
-  local before, isRaised = balls(), Play.wasSaid("REGIONS page") or Play.wasSaid("keep up")
+  local before, isRaised = balls(), Play.wasSaid("called LEVELS") or Play.wasSaid("keep up")
   Play.must(Play.waitFor(M.Message.isOpen), "the professor speaks at once")
   d.check(M.Player.facing == "up" and isHere(PROFESSOR), "in front of the player")
   U.wait(90)

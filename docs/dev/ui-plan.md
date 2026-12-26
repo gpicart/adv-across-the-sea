@@ -5,11 +5,8 @@ cream paper, brass, the game's own font. OPTION, the boxes people talk in,
 the shops and the PC still have Emerald's. This plan gives them the
 POKéPAD's.
 
-Status: designs picked and plan approved by gpicart on 2026-12-26. PR 1,
-the boxes, PR 2, OPTION, PR 3, what it opens, PR 4, buying in a shop,
-PRs 5 and 6, the PC and its boxes, PR 7, names and remembering a move, and
-PR 8, CONTESTS, the POKéBLOCK CASE and the sign of a place, are done. The
-rules of [plan.md](plan.md),
+Status: designs picked and plan approved by gpicart on 2026-12-26. All nine
+PRs are done. The rules of [plan.md](plan.md),
 [pokepad-plan.md](pokepad-plan.md) and [screens-plan.md](screens-plan.md)
 apply here too. All of it goes to the branch `johto`, never `main`.
 
@@ -80,7 +77,7 @@ Each one opens with a picture taken in the game.
 
 | PR | What | Tested by |
 | --- | --- | --- |
-| 1 | The boxes: frames, cursor, waiting arrow, the row TEXT BOXES | driver: talking, YES and NO, long menus, money, a sign, a battle, CLASSIC |
+| 1, done | The boxes: frames, cursor, waiting arrow, the row TEXT BOXES | driver: talking, YES and NO, long menus, money, a sign, a battle, CLASSIC |
 | 2, done | OPTION: cover, pages, switches, bars and lines of help | unit test of the sections; driver changes every kind of row, alone and with every adv_* mod, and compares the rows with the engine's |
 | 3, done | What OPTION opens: CONTROLS, MODS and SHADER FX | driver sets and clears a key, turns a mod off and on, walks the three tabs |
 | 4, done | Buying in a shop. Selling is the bag's and is done | driver buys one, buys ten, lacks money, has no room; decoration and Kanto's shops |
@@ -88,7 +85,7 @@ Each one opens with a picture taken in the game.
 | 6, done | POKéMON storage: the box, the card on the left, moving one and several, the items they hold, names and wallpapers | driver walks every mode of the storage |
 | 7, done | The keyboard for names, and remembering a move | driver names a POKéMON, a box and the player; learns a move back |
 | 8, done | CONTESTS and ribbons, the POKéBLOCK CASE, the sign with the name of a place | driver opens each |
-| 9 | Closing: CHANGELOG, guide, a run with every adv_* mod | all drivers of the mod |
+| 9, done | Closing: CHANGELOG, guide, a run with every adv_* mod | all drivers of the mod |
 
 PRs 1 and 2 come first and touch different files, so they can be coded at the
 same time. PRs 3 to 8 need 1 merged and do not depend on each other.
@@ -106,9 +103,9 @@ same time. PRs 3 to 8 need 1 merged and do not depend on each other.
   keeps deciding what a shop sells, what fits and what a key does.
 - A state this mod does not know is drawn by the engine, whole, and a driver
   fails on it. Never half of each look.
-- CLASSIC always gives the game's screens back: MENU for all, BAG & SUMMARY
+- CLASSIC always gives the game's screens back: MENU for all, SCREENS
   for the screens opened from the POKéPAD, the shops and the PC, TEXT BOXES
-  for the boxes. BAG & SUMMARY is renamed SCREENS, since it covers more now.
+  for the boxes. SCREENS was BAG & SUMMARY until it covered more.
 - Functions of up to about 40 lines, one task each.
 - No picture in the repo; nothing copied from a ROM. Icons are drawn for this
   mod and kept as letters, as `src/PadIcons.lua` does.
