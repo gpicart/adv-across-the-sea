@@ -14,9 +14,9 @@ Heroes.ethan = {
   },
   head = {
     {
-      "....eyyyyyye....", "...eKYYYYYYke...", "..eKYYYYYYYYke..", "..ekYYYYYYYYke..", ".#kkYYYYYYYYkk#.",
-      ".#k####YYYYykk#.", ".##KKKk#YYyykk#.", ".##kKKkk#yyyk##.", ".d#k#dk#uuyd##d.", ".ud#Fd#FF#dF#du.",
-      "..#udF#FF#Fdu#..", "...##uddddu##...",
+      "....eyyyyyye....", "...eKYYYYYYke...", "..eKYYYYYYYYke..", "..ekYYYYYYYYke..", ".#kk##YYYYYykk#.",
+      ".#k#KK##YYYykk#.", ".##KKKkk#yyykk#.", ".u#Kkk##kkkkk#u.", ".Fd#kFFFFFFFFdF.", ".udFFF#FF#FFFdu.",
+      "..udFF#FF#FFdu..", "...#uddddddu#...",
     },
     {
       "....eyyyyyye....", "...ekYYYYYYke...", "..eKkYYYYYYkke..", "..ekkYYYYYYkke..", ".#kkkYYYYYYkkk#.",
@@ -25,8 +25,8 @@ Heroes.ethan = {
     },
     {
       "....eeeeeeee....", "...eyYYYYYYye...", "..eyYYYkkYYYye..", "..yYYkKKkkYYy##.", ".KyYkkkkkkkYykk#",
-      ".KyYkkkkkkkyyk#k", ".#uykkkkkkkyykk#", "..#eeeeeeeeeee#.", "..udFdkddkkkk#..", "..dF#FkFduk##...",
-      "..uF#ddddukk#...", "...udddduu##....",
+      ".KyYkkkkkkkyyk#k", ".#uykkkkkkkyykk#", "..#eeeeeeeeeee#.", "..uFFFFkkkkkk#..", "..uFF#Fd#dkk#...",
+      "..udF#ddFdkk#...", "...uddddduu#....",
     },
   },
   stand = {
@@ -72,8 +72,8 @@ Heroes.lyra = {
   head = {
     {
       "....eeeeeeee....", "..eeWWWWWWWWee..", "..eWWWWWWWWWwe..", ".eWWWWWWWWWWwwe.", ".eWWWWWWWWWwRRe.",
-      "#eRRwwwwwwRRORe#", "uaaROOOOOORRRaau", "#uu#aauuuuaa#uu#", ".#u#dduuuudd#u#.", "..#uFd#FF#dFu#..",
-      "..#udF#FF#Fdu#..", "...##uddddu##...",
+      "#eRRwwwwwwRRORe#", "uaaROOOOOORRRaau", "#uu#auuuuuua#uu#", ".#u#uFFFFFFu#u#.", "..#uFF#FF#FFu#..",
+      "..#udF#FF#Fdu#..", "...#uddddddu#...",
     },
     {
       "....eeeeeeee....", "..eeWWWWWWWWee..", "..eWWWWWWWWWwe..", ".eWWWWWWWWWWwwe.", ".eWWWWWWWWWWwwe.",
@@ -82,7 +82,7 @@ Heroes.lyra = {
     },
     {
       "....eeeeeee.....", "..eeWWWWWWWee...", ".eWWWWWWWWWWwe..", ".eWWWWWWWWWwwwe.", ".eRRWWWWWWwwwwe.",
-      ".eeRRwwwwwwRRR#.", "..uaROOOOORRR##.", "..udauuhhuu##uu#", "..dF#duhuua#auua", "..uF#dduuua#aau#",
+      ".eeRRwwwwwwRRR#.", "..uaROOOOORRR##.", "..uFFFuhhuu##uu#", "..uFF#Fduua#auua", "..udF#dduua#aau#",
       "...udddduua.###.", "....uuuuaa#.....",
     },
   },
