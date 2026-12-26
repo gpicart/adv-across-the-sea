@@ -3,11 +3,12 @@
 local folder = (...):gsub("[^.]+$", "")
 local MapmakerArt = require(folder .. "MapmakerArt")
 local Pixels = require(folder .. "Pixels")
+local Strides = require(folder .. "Strides")
 
 local MapmakerPictures = {}
 
 MapmakerPictures.NUMBER = 19900 -- past the player's painted sheets (CharacterWalk.lua)
-local FRONT, WIDTH, HEIGHT = 64, 16, 32
+local FRONT, WIDTH, HEIGHT, FRAMES = 64, 16, 32, 9
 local OW = "/ow/" .. MapmakerPictures.NUMBER
 local WALK, META = OW .. ".rgba", OW .. ".meta"
 local BATTLE = "/trainers/front/" .. MapmakerPictures.NUMBER .. ".rgba"
@@ -28,21 +29,19 @@ function MapmakerPictures.front()
   return paint(FRONT, FRONT, function(pixels) pixels:stamp(art.rows, MapmakerArt.COLORS, art.x, art.y) end)
 end
 
--- His nine frames, one under the other.
+-- His nine frames, one under the other: the three that stand, and the steps.
 function MapmakerPictures.walk()
-  return paint(WIDTH, HEIGHT * #MapmakerArt.WALK, function(pixels)
-    for i, frame in ipairs(MapmakerArt.WALK) do
-      local y = (i - 1) * HEIGHT + frame.y
-      pixels:stamp(frame.head, MapmakerArt.COLORS, 0, y)
-      pixels:stamp(frame.body, MapmakerArt.COLORS, 0, y + #frame.head)
+  return Strides.of(paint(WIDTH, HEIGHT * #MapmakerArt.VIEWS, function(pixels)
+    for i, rows in ipairs(MapmakerArt.VIEWS) do
+      pixels:stamp(rows, MapmakerArt.COLORS, 0, i * HEIGHT - 1 - #rows)
     end
-  end)
+  end), WIDTH)
 end
 
 local function meta(owExtract, like)
   local sheet = assert(owExtract.decodeMeta(like))
   sheet.graphicsId, sheet.width, sheet.height, sheet.frameCount =
-    MapmakerPictures.NUMBER, WIDTH, HEIGHT, #MapmakerArt.WALK
+    MapmakerPictures.NUMBER, WIDTH, HEIGHT, FRAMES
   return owExtract.encodeMeta(sheet)
 end
 
