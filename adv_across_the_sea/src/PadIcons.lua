@@ -87,19 +87,18 @@ PadIcons.dexnav = {
 }
 
 PadIcons.phone = {
-  colors = { A = "b8c0d4", B = "e8ecf4", C = "f8c840", D = "304878", E = "c8ecff", F = "50b0d8", G = "48547c",
-    K = "24223a" },
+  colors = { A = "f8d848", B = "e04038", C = "f88070", D = "f8f0e0", E = "a82830", K = "24223a" },
   rows = {
-    "................KAAK........", "................KAAK........", ".......KKKKKKKKKKAAKsKKK....",
-    ".......KAABBBBBBBAAKsKCKK...", ".......KAABBBBBBBBBKKKKCK...", ".......KAABBBBBBBBBBK.KCKs..",
-    ".......KAABDDDDDDDBBKKKCKs..", ".......KAABDEEEFFDBBKKCKKs..", ".......KAABDFFFFFDBBKKKKss..",
-    ".......KAABDFFFFFDBBKsssss..", ".......KAABDFFFFFDBBKssss...", ".......KAABDFFFFFDBBKs......",
-    ".......KAABDFFFFFDBBKs......", ".......KAABDDDDDDDBBKs......", ".......KAABBBBBBBBBBKs......",
-    ".......KAABBBBBBBBBBKs......", ".......KAABBGBGBGBBBKs......", ".......KAABBBBBBBBBBKs......",
-    ".......KAABBGBGBGBBBKs......", ".......KAABBBBBBBBBBKs......", ".......KAABBGBGBGBBBKs......",
-    ".......KAABBBBBBBBBBKs......", ".......KAABBBBBBBBBBKs......", ".......KAABBBBBBBBBKKs......",
-    ".......KAABBBBBBBBKKss......", ".......KKKKKKKKKKKKsss......", "........sssssssssssss.......",
-    "........ssssssssssss........",
+    "............................", "..................KK........", "...........K.....KAAKK......",
+    ".........KKBK.....KKAAK.....", "......KKKCCDBK..K.ssKKAK....", ".....KBCDDDDBBKKAKKsssKAK...",
+    ".....KCBBDDDDBBKKAAK.sKAKs..", "....KBBBBDDDBBKssKKAK..KAK..", "....KBBBBBDBBKssssKAKs.KAKs.",
+    "...KBBCBBBBBBKss..sKss..Kss.", "...KBECBBBBBKss....sss..sss.", "...KBEBCBBBBKss.....s....s..",
+    "....KBECBBBKss..............", "....KBECBBBKss..............", "....KBEBCBBBK........K......",
+    ".....KBECBBBBK......KBK.....", ".....KBEBCBBBBK...KKBBBK....", "......KBEBCBBBBKKKBBBDBBK...",
+    "......sKBECBBBBBBBBDDDBBBK..", ".......sKEBCBBBBBBBDDDDBBKs.", "........KBEBCBBBBBBDDDDBKss.",
+    ".........KBEBCCBBBDDDDBBKss.", ".........sKBEEBCCBDDDDBKss..", "..........sKKBEEBCBBBBBKss..",
+    "...........ssKKBEBBBKKKss...", "............sssKKBKKsssss...", "..............sssKssssss....",
+    "................sssss.......",
   },
 }
 
