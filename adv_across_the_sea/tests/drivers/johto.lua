@@ -51,7 +51,8 @@ local function startOf(blocks)
   end
   for y = 1, grid.height - 2 do
     for x = 1, grid.width - 2 do
-      if grid:letter(x, y) == "." and blocks:cell(x, y).coll == 0 then return x, y end
+      local road = not grid.letter or grid:letter(x, y) == "." -- a painted map has no letters
+      if road and blocks:cell(x, y).coll == 0 then return x, y end
     end
   end
 end

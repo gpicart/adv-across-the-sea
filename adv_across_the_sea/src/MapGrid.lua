@@ -8,12 +8,16 @@
 -- Trees and rocks begin on even cells.
 --
 -- A place (src/Place*.lua) is { id, name, song, border, grid, things, doors }.
+-- One with a `painted` ground (src/PaintedGrid.lua) is seen as that says, and
+-- not as its letters do.
 -- `border` is the letter of what is seen past its edges, and a thing is
 -- { "<name in src/MapThings.lua>", x, y }: the cell its lower left corner
 -- stands on, counted from 0.  src/Doorways.lua says what a door is,
 -- src/OwnEvents.lua how its people and signs are written, and
 -- src/RoomBlocks.lua how an inside is.
-local Doorways = require((...):gsub("[^.]+$", "") .. "Doorways")
+local folder = (...):gsub("[^.]+$", "")
+local Doorways = require(folder .. "Doorways")
+local PaintedGrid = require(folder .. "PaintedGrid")
 
 local MapGrid = {}
 MapGrid.__index = MapGrid
@@ -56,6 +60,7 @@ local function check(place, rows)
 end
 
 function MapGrid.new(place)
+  if place.painted then return PaintedGrid.new(place) end
   local rows = rowsOf(place.grid)
   return setmetatable({ place = place, rows = rows, width = check(place, rows), height = #rows }, MapGrid)
 end

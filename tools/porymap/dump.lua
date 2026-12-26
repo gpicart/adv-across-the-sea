@@ -1,0 +1,198 @@
+-- What tools/porymap/build.py and read.py need of the mod and of the player's
+-- import of FireRed, written in a folder: Johto's outside maps as they are in
+-- the mod's files, and the pictures of the ground, the buildings and the
+-- people.
+--
+--   luajit tools/porymap/dump.lua <import of FireRed> <folder to write in>
+--
+-- Run from the repository's root, with .upstream/ there (tools/upstream.sh).
+-- The import is <save folder>/firered/; it holds data of the game, and so does
+-- what is written: never commit it.
+local from, to = assert(arg[1], "where is FireRed's import?"), assert(arg[2], "where to write?")
+package.path = "./?.lua;.upstream/?.lua;" .. package.path
+local function mod(name) return require("adv_across_the_sea.src." .. name) end
+local NativePack = require("src.import.gba.native_pack")
+local Json = dofile("tools/porymap/json.lua")
+local GroundBlocks, HostTiles, MapGrid = mod("GroundBlocks"), mod("HostTiles"), mod("MapGrid")
+local Johto, MapThings, OwnPictures, Picture = mod("Johto"), mod("MapThings"), mod("OwnPictures"), mod("Picture")
+
+local CELL, SIZE = 16, 256
+local GENERAL = 0x280 -- blocks before it are in every set of FireRed's towns
+local PERSON = 32 -- how high one is
+local CLEAR = "\0\0\0\0"
+
+local function readFile(path)
+  local file = io.open(path, "rb")
+  if not file then return nil end
+  local bytes = file:read("*a")
+  file:close()
+  return bytes
+end
+
+local function writeFile(name, bytes)
+  local file = assert(io.open(to .. "/" .. name, "wb"))
+  file:write(bytes)
+  file:close()
+end
+
+local tiles = HostTiles.new({ ROOT = "data/generated/gba/", read = function(_, rel)
+  return readFile(from .. "/" .. rel)
+end }, NativePack.decodePalettes)
+
+local function rgba(color)
+  if not color then return CLEAR end
+  local r, g, b = Picture.rgb(color)
+  return string.char(r, g, b, 255)
+end
+
+-- A thing that is one piece of the ground, as a log of a fence, is painted as
+-- part of it.
+local function isGround(thing)
+  if not thing.blocks or thing.steps or thing.cells[1] * thing.cells[2] > 1 then return false end
+  return #thing.blocks == 1 and thing.blocks[1][1] < GENERAL
+end
+
+local function cellsOf(place, grid)
+  local ground, loose = {}, {}
+  for _, row in ipairs(place.things or {}) do
+    local thing = MapThings[row[1]]
+    if isGround(thing) then
+      ground[row[3] * grid.width + row[2]] = thing.blocks[1][1]
+    else
+      loose[#loose + 1] = { row[1], row[2], row[3] }
+    end
+  end
+  local cells = {}
+  for y = 0, grid.height - 1 do
+    for x = 0, grid.width - 1 do
+      local own = ground[y * grid.width + x]
+      local cell = grid:cell(x, y, { [y * grid.width + x] = own and true or nil })
+      cells[#cells + 1] = { own or GroundBlocks.at(grid, x, y), cell.coll, cell.elev, cell.behavior }
+    end
+  end
+  return cells, loose
+end
+
+local function borderOf(place)
+  local row = place.border:rep(2)
+  local grid, out = MapGrid.new({ id = place.id, grid = row .. "\n" .. row }), {}
+  for y = 0, 1 do
+    for x = 0, 1 do out[#out + 1] = GroundBlocks.at(grid, x, y) end
+  end
+  return out
+end
+
+local function events(place)
+  local out = { people = {}, signs = {}, doors = {}, buried = {}, scenes = {} }
+  for i, row in ipairs(place.people or {}) do
+    out.people[i] = { who = row[1], x = row[2], y = row[3], facing = row[4], name = row.name }
+  end
+  for i, row in ipairs(place.signs or {}) do out.signs[i] = { x = row[1], y = row[2] } end
+  for i, row in ipairs(place.doors or {}) do
+    out.doors[i] = { x = row[1], y = row[2], way = row[3], to = row.to, at = row.at }
+  end
+  for i, row in ipairs(place.buried or {}) do out.buried[i] = { x = row[1], y = row[2], item = row[3] } end
+  for i, scene in ipairs(place.scenes or {}) do
+    for _, cell in ipairs(scene.cells or {}) do
+      table.insert(out.scenes, { x = cell[1], y = cell[2], scene = i })
+    end
+  end
+  return out
+end
+
+local function mapOf(place)
+  local grid = MapGrid.new(place)
+  local cells, things = cellsOf(place, grid)
+  return { id = place.id, width = grid.width, height = grid.height, mapType = place.mapType,
+    border = borderOf(place), cells = cells, things = things, connections = place.connections or {},
+    events = events(place) }
+end
+
+-- The rows of a picture `width` cells wide and `high` cells high; `at(x, y)`
+-- is the colour of a pixel.
+local function pixels(width, high, at)
+  local out = {}
+  for y = 0, high * CELL - 1 do
+    for x = 0, width * CELL - 1 do out[#out + 1] = rgba(at(x, y)) end
+  end
+  return table.concat(out)
+end
+
+local function ofBlocks(rows)
+  return function(x, y)
+    local block = rows[math.floor(y / CELL) + 1][math.floor(x / CELL) + 1]
+    local at = y % CELL * CELL + x % CELL
+    return tiles:block(block, "over")[at] or tiles:block(block, "under")[at]
+  end
+end
+
+local function ofDrawing(picture, high)
+  local above = high * CELL - picture.height
+  return function(x, y)
+    y = y - above
+    return x < picture.width and y >= 0 and picture.pixels[y * picture.width + x] or nil
+  end
+end
+
+local function writeThings()
+  local out = {}
+  for name, thing in pairs(MapThings) do
+    if not isGround(thing) then
+      local high, width = thing.blocks and #thing.blocks or thing.high, thing.cells[1]
+      writeFile("thing-" .. name .. ".rgba",
+        pixels(width, high, thing.blocks and ofBlocks(thing.blocks) or ofDrawing(thing.draw(), high)))
+      out[#out + 1] = { name = name, width = width, high = high, deep = thing.cells[2] }
+    end
+  end
+  table.sort(out, function(a, b) return a.name < b.name end)
+  return out
+end
+
+-- The people drawn for the mod, each standing and seen from the front.
+local function writePeople()
+  local drawn, out = Johto.drawn, {}
+  local pictures = OwnPictures.new(drawn, 0)
+  for _, name in ipairs(drawn.order) do
+    if drawn.cast[name] then
+      local sheet, width = pictures:walk(name), drawn.cast[name].wide and 32 or 16
+      writeFile("person-" .. name .. ".rgba", sheet:sub(1, width * PERSON * #CLEAR))
+      out[#out + 1] = { name = name, width = width, height = PERSON }
+    end
+  end
+  return out
+end
+
+-- The two layers of each block of the maps that is not in every set.
+local function writeBlocks(maps)
+  local seen, order = {}, {}
+  local function note(block)
+    if block >= GENERAL and not seen[block] then seen[block], order[#order + 1] = true, block end
+  end
+  for _, map in ipairs(maps) do
+    for _, cell in ipairs(map.cells) do note(cell[1]) end
+    for _, block in ipairs(map.border) do note(block) end
+  end
+  table.sort(order)
+  local out = {}
+  for _, block in ipairs(order) do
+    for _, layer in ipairs({ "under", "over" }) do
+      local colors = tiles:block(block, layer)
+      for at = 0, SIZE - 1 do out[#out + 1] = rgba(colors[at]) end
+    end
+  end
+  writeFile("blocks.rgba", table.concat(out))
+  return order
+end
+
+-- A map with the letters of another one, as the National Park in its contest,
+-- is painted with it.
+local maps, seen = {}, {}
+for _, place in ipairs(Johto.places) do
+  if place.grid and not place.like and not seen[place.grid] then
+    seen[place.grid], maps[#maps + 1] = true, mapOf(place)
+  end
+end
+writeFile("johto.json", Json.write({
+  maps = maps, blocks = writeBlocks(maps), things = writeThings(), people = writePeople(),
+}))
+print(("%d maps in %s"):format(#maps, to))

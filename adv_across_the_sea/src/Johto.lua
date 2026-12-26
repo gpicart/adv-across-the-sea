@@ -14,11 +14,28 @@
 -- to name a variable.
 local folder = (...):gsub("[^.]+$", "")
 
+local PaintedMaps = require(folder .. "PaintedMaps")
+
+local names = {} -- of the paintings, by the letters they are instead of
+
+-- A place with its ground as it was painted in Porymap, if it was; so is
+-- another one with the same letters, as the National Park in its contest.
+local function painted(place)
+  local letters = place.grid or place.id
+  local name = PaintedMaps[place.id] or names[letters]
+  if name then
+    names[letters] = name
+    place.painted = require(folder .. name)
+    place.things = place.painted.things
+  end
+  return place
+end
+
 local function places(...)
   local out = {}
   for _, name in ipairs({ ... }) do
     local file = require(folder .. "Place" .. name)
-    for _, place in ipairs(file.id and { file } or file) do out[#out + 1] = place end
+    for _, place in ipairs(file.id and { file } or file) do out[#out + 1] = painted(place) end
   end
   return out
 end
