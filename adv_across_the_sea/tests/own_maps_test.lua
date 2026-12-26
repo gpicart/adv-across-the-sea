@@ -59,6 +59,30 @@ t.equal(does(6, 1), "41 1 21", "SURF on the sea")
 t.equal(does(8, 1), "7 1 21", "but not over the rocks")
 t.equal(does(8, 3), "7 1 21", "nor on the far one")
 
+-- A high floor in a cave, with water over it.
+local high = MapGrid.new({ id = "HIGH", border = "#", grid = [[
+  ########
+  ##OOOO##
+  #cEuuE##
+  #cEuuE##
+  #cEnEE##
+  #cccccc#
+]], things = {}, doors = {} })
+local function goes(x, y)
+  local cell = high:cell(x, y, {})
+  return cell.coll .. " " .. cell.elev
+end
+t.equal(goes(3, 3) .. ", " .. goes(3, 4) .. ", " .. goes(3, 5), "0 4, 0 0, 0 3", "the stairs join both floors")
+t.equal(goes(2, 3) .. ", " .. goes(4, 4), "7 3, 7 3", "the rock around it does not let through")
+t.equal(goes(2, 1) .. ", " .. goes(3, 1), "41 1, 7 1", "nobody surfs down from it")
+t.equal(MapGrid.heightAt(high.place, 3, 3) .. MapGrid.heightAt(high.place, 1, 3), "43", "nor are its people lower")
+
+local CAVE = 0x10000
+local function seen(x, y) return ("%03X"):format(GroundBlocks.at(high, x, y) - CAVE) end
+t.equal(seen(3, 2) .. " " .. seen(4, 3), "2D0 2E2", "the high floor is pale where it ends")
+t.equal(seen(2, 3) .. " " .. seen(5, 3), "290 292", "with rock at its sides")
+t.equal(seen(2, 4) .. " " .. seen(3, 4) .. " " .. seen(4, 4), "298 284 299", "and in front, but for the stairs")
+
 local function ground(x, y) return ("%03X"):format(GroundBlocks.at(grid, x, y)) end
 local function line(y, from, to)
   local out = {}

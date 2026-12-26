@@ -3,7 +3,7 @@
 local Reach = {}
 
 local FREE = {}
-for letter in (",.gfcOo=~Wy"):gmatch(".") do FREE[letter] = true end
+for letter in (",.gfcOo=~Wyun"):gmatch(".") do FREE[letter] = true end
 local DOWN, LEFT, RIGHT = { 0, 1 }, { -1, 0 }, { 1, 0 }
 local JUMPS = { v = DOWN, V = DOWN, K = DOWN, ["<"] = LEFT, ["{"] = LEFT, [">"] = RIGHT, ["}"] = RIGHT }
 local WAYS = { { 0, 1 }, { 0, -1 }, { 1, 0 }, { -1, 0 } }
@@ -14,10 +14,19 @@ local function letters(map)
   return function(x, y) return x >= 0 and (rows[y + 1] or ""):sub(x + 1, x + 1) or "" end
 end
 
+-- The high floors of a cave are only got to by their stairs.
+local function apart(from, to)
+  return from == "u" and to ~= "u" and to ~= "n" or to == "u" and from ~= "u" and from ~= "n"
+end
+
 -- The cell where a step ends, or nothing.
 local function step(at, x, y, way)
+  local from = at(x, y)
   x, y = x + way[1], y + way[2]
-  if FREE[at(x, y)] then return x, y end
+  if FREE[at(x, y)] then
+    if not apart(from, at(x, y)) then return x, y end
+    return
+  end
   local jump = JUMPS[at(x, y)]
   if jump and jump[1] == way[1] and jump[2] == way[2] and FREE[at(x + way[1], y + way[2])] then
     return x + way[1], y + way[2]

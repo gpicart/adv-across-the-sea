@@ -139,6 +139,9 @@ return {
   JO_GOLDENROD_CITY = water({}, { "TENTACOOL", 20, 24 }, { "TENTACOOL", 15, 19 }, { "TENTACRUEL", 20, 24 }),
   JO_SLOWPOKE_WELL_B1F = water(cave({ { "ZUBAT", 5 }, { "ZUBAT", 6 }, { "ZUBAT", 7 }, { "SLOWPOKE", 6 }, { "ZUBAT", 8 },
       { "SLOWPOKE", 8 }, { "SLOWPOKE", 8 } }), { "SLOWPOKE", 15, 24 }, { "SLOWPOKE", 20, 24 }, { "SLOWPOKE", 10, 19 }),
+  JO_SLOWPOKE_WELL_B2F = water(cave({ { "ZUBAT", 21 }, { "ZUBAT", 23 }, { "ZUBAT", 19 }, { "SLOWPOKE", 21 },
+      { "GOLBAT", 23 }, { "SLOWPOKE", 23 }, { "SLOWPOKE", 23 } }),
+    { "SLOWPOKE", 15, 19 }, { "SLOWPOKE", 20, 24 }, { "SLOWBRO", 20, 24 }),
   JO_ROUTE_35 = water(grass(
     { { "SNUBBULL", 12 }, { "PIDGEY", 14 }, { "GROWLITHE", 13 }, { "ABRA", 10 }, { "JIGGLYPUFF", 12 },
       { "DITTO", 10 }, { "YANMA", 12 } }, nil,

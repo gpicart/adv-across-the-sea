@@ -26,12 +26,13 @@
 local folder = (...):gsub("[^.]+$", "")
 local Doorways = require(folder .. "Doorways")
 local FruitTrees = require(folder .. "FruitTrees")
+local MapGrid = require(folder .. "MapGrid")
 local RoomBlocks = require(folder .. "RoomBlocks")
 local RoomGates = require(folder .. "RoomGates")
 
 local OwnEvents = {}
 
-local LAND, WATER = 3, 1
+local WATER = 1
 local STAND = { up = 7, down = 8, left = 9, right = 10 } -- MOVEMENT_TYPE_FACE_
 local LOOK_AROUND, WANDER = 1, 2
 local TRAINER, HIDDEN_ITEM = 1, 7
@@ -41,13 +42,15 @@ local function movement(row)
 end
 
 -- Who is in the water is as low as who comes to them on a POKéMON.
-local function level(row) return (row.floats or row[1]:find("_WATER$")) and WATER or LAND end
+local function level(place, row)
+  return (row.floats or row[1]:find("_WATER$")) and WATER or MapGrid.heightAt(place, row[2], row[3])
+end
 
 -- `sprite(who)`: their picture's number and the region it is read for.
-local function person(index, row, sprite, flags, key)
+local function person(place, index, row, sprite, flags, key)
   local graphics, region = sprite(row[1])
   return {
-    localId = index, index = index, x = row[2], y = row[3], elevation = level(row), graphicsId = graphics,
+    localId = index, index = index, x = row[2], y = row[3], elevation = level(place, row), graphicsId = graphics,
     graphics = graphics, region = region, flag = row.hidden and assert(flags[row.hidden], row.hidden) or 0,
     scriptKey = key, movementType = movement(row), movement = "STAY",
     range = row[4]:upper(), rangeX = row.wanders and 1 or 0, rangeY = row.wanders and 1 or 0, kind = 0,
@@ -76,10 +79,11 @@ local function signOf(writer, key, ids, sign)
   return writer:sign(key, ids, sign[3])
 end
 
-local function buried(row, names)
+local function buried(place, row, names)
   local flag = assert(names.flags[row.hidden], row.hidden)
-  return { type = "hidden_item", x = row[1], y = row[2], elevation = LAND, kind = HIDDEN_ITEM, flag = flag,
-    hiddenItemId = flag, item = assert(names.items[row[3]], row[3]), quantity = 1, underfoot = false }
+  return { type = "hidden_item", x = row[1], y = row[2], elevation = MapGrid.heightAt(place, row[1], row[2]),
+    kind = HIDDEN_ITEM, flag = flag, hiddenItemId = flag, item = assert(names.items[row[3]], row[3]), quantity = 1,
+    underfoot = false }
 end
 
 local function addScene(out, scene, key, var)
@@ -108,14 +112,14 @@ function OwnEvents.of(region, place, writer, sprite, before)
       onFrame = {}, onWarpIntoMap = {}, onDiveWarp = {} } }
   for i, row in ipairs(place.people or {}) do
     local index = #before + i
-    local who = person(index, row, sprite, names.flags, scriptOf(writer, start .. "person" .. i, ids, row))
+    local who = person(place, index, row, sprite, names.flags, scriptOf(writer, start .. "person" .. i, ids, row))
     out.objects[index] = row[1] == FruitTrees.WHO and FruitTrees.plant(who, row, names.vars) or who
   end
   for i, sign in ipairs(place.signs or {}) do
     out.bgEvents[i] = { x = sign[1], y = sign[2], elevation = 0, kind = 0, type = "sign",
       scriptKey = signOf(writer, start .. "sign" .. i, ids, sign) }
   end
-  for _, row in ipairs(place.buried or {}) do table.insert(out.bgEvents, buried(row, names)) end
+  for _, row in ipairs(place.buried or {}) do table.insert(out.bgEvents, buried(place, row, names)) end
   for i, scene in ipairs(place.scenes or {}) do
     local key = writer:scene(start .. "scene" .. i, ids, scene.steps)
     addScene(out, scene, key, assert(names.vars[scene.var], scene.var))

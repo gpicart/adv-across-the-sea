@@ -1,4 +1,5 @@
--- The well of the SLOWPOKE, where TEAM ROCKET cuts off their tails.
+-- The well of the SLOWPOKE, where TEAM ROCKET cuts off their tails.  Over its
+-- water is the way down to src/PlaceWellDeep.lua.
 local TOWN = "JO_AZALEA_TOWN"
 
 -- The last of them has lost: KURT comes to, and takes the player home.
@@ -29,20 +30,20 @@ return {
     ############################
     ############################
     ############################
-    ##############ccccc#########
-    ######cccccc##ccccc#########
-    ######cc*ccc##ccccc#########
-    ######c*cccc###c##c#########
-    ######c*cccc###c##c#########
+    ############################
+    ######ccccccEuuuuuuE########
+    ######cc*cccEuuuuuuE########
+    ######c*ccccEuuuuuuE########
+    ######c*ccccEEEnEEnE########
     ######cc*ccccccc*ccc########
     ######*c**********cc########
-    ######cc****######cc########
-    ######c*****######cc########
-    ######c*##########cc########
-    ######c*##########*c########
-    ######OO######OOOOcccc######
-    ######OO######OOOOcccc######
-    ######OOOOOO**OOOOcccc######
+    ######cc****EuuuuEcc########
+    ######c*****EuuuuEcc########
+    ######c*EuuuuuuuuEcc########
+    ######c*EuuuuEEEEE*c########
+    ######OOEuuuuEOOOOcccc######
+    ######OOEEEnEEOOOOcccc######
+    ######OOOOOc**OOOOcccc######
     ######OOOOOO**OOOOcccc######
     ############################
     ############################
@@ -51,8 +52,11 @@ return {
     ############################
     ############################
   ]],
-  things = { { "ladderUp", 21, 18 } },
-  doors = { { 21, 19, "ladder", to = TOWN, at = 6 } },
+  things = { { "ladderUp", 21, 18 }, { "ladderDown", 11, 15 } },
+  doors = {
+    { 21, 19, "ladder", to = TOWN, at = 6 },
+    { 11, 15, "ladder", to = "JO_SLOWPOKE_WELL_B2F", at = 1 },
+  },
   people = {
     { "kurt", 20, 18, "up", hidden = "KURT_IN_WELL", talk = {
       { "say", "KURT: {PLAYER}! The one up there ran\noff when I shouted at him.\\p"
@@ -64,7 +68,7 @@ return {
       sight = 4, talk = { { "say", "Of course we sell them.\nTEAM ROCKET does it all for money!" } } },
     { "OBJ_EVENT_GFX_ROCKET_M", 9, 10, "right", name = "rocket2", hidden = "ROCKETS_GONE", trainer = "rocket2",
       sight = 5, talk = { { "say", "Leave the tails alone? And what do we\nlive on, then?" } } },
-    { "OBJ_EVENT_GFX_ROCKET_F", 14, 7, "right", name = "rocket3", hidden = "ROCKETS_GONE", trainer = "rocket3",
+    { "OBJ_EVENT_GFX_ROCKET_F", 14, 8, "right", name = "rocket3", hidden = "ROCKETS_GONE", trainer = "rocket3",
       sight = 5, talk = { { "say", "They grow back in no time!\nWhat's wrong with that?" } } },
     { "OBJ_EVENT_GFX_ROCKET_M", 9, 6, "down", name = "rocket4", hidden = "ROCKETS_GONE", trainer = "rocket4",
       won = OVER, talk = { { "say", "We'll be back…" } } },
@@ -75,8 +79,9 @@ return {
       { "say", "A SLOWPOKE without a tail. There's a\nletter tied to it. Read it?\\p"
         .. "“Look after grandpa and the SLOWPOKE.\nI'll write again soon. Dad.”" },
     } },
-    { "OBJ_EVENT_GFX_ITEM_BALL", 14, 6, "down", name = "ball1", hidden = "WELL_POTION",
+    { "OBJ_EVENT_GFX_ITEM_BALL", 14, 7, "down", name = "ball1", hidden = "WELL_POTION",
       found = "ITEM_SUPER_POTION" },
+    { "OBJ_EVENT_GFX_PUSHABLE_BOULDER", 7, 6, "down", name = "boulder" },
   },
   signs = {},
   scenes = {},
