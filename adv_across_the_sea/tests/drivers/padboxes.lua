@@ -97,21 +97,19 @@ local function takingOut()
   Kit.tap("up", 4)
   shot("out-5-title")
   Kit.tap("up", 4)
-  shot("out-6-party")
-  Kit.tap("right", 4)
-  equal(boxes().cursorSlot, -10, "there is no button to close")
-  Kit.tap("a", 6)
-  shot("out-7-team")
+  equal(boxes().mode, "party_drawer", "over the name is the team")
+  shot("out-6-team")
+  Kit.tap("left", 4)
+  equal(boxes().partyCursor, 6, "its places go round")
   Kit.tap("up", 4)
-  equal(boxes().partyCursor, 6, "the team has no CANCEL")
-  Kit.tap("b", 6)
+  equal(boxes().cursorSlot, 30, "and over the team is the last row of the box")
   shut()
 end
 
 local function storing()
   open(2)
   shot("in-1")
-  for _ = 1, 3 do Kit.tap("down", 4) end
+  for _ = 1, 3 do Kit.tap("right", 4) end
   shot("in-2")
   Kit.tap("a", 6)
   shot("in-3-what")
@@ -146,6 +144,48 @@ local function moving()
   U.wait(20)
   shot("move-5-box-2")
   Kit.tap("l", 24)
+end
+
+local function down(times)
+  for _ = 1, times do Kit.tap("down", 4) end
+end
+
+-- MOVE, down to the team, and the change of one for another.
+local function toTheTeam()
+  local count, other = #party(), party()[1]
+  to(4)
+  Kit.tap("a", 6)
+  Kit.tap("a", 6)
+  local mon = boxes().holdingMon
+  check(mon ~= nil, "MOVE takes it")
+  shot("team-1-held")
+  down(5)
+  equal(boxes().partyCursor, 4, "under the last row is the team")
+  Kit.tap("right", 4)
+  Kit.tap("right", 4)
+  shot("team-2-over")
+  Kit.tap("a", 8)
+  equal(#party(), count + 1, "A puts it in the team")
+  equal(boxes().partyCursor, count + 1, "and the cursor goes with it")
+  shot("team-3-put")
+  for _ = 1, count do Kit.tap("left", 4) end
+  Kit.tap("select", 6)
+  equal(boxes().holdingMon, other, "SELECT takes the first of the team")
+  Kit.tap("r", 24)
+  equal(storage().currentBox, 2, "R turns the box from the team")
+  Kit.tap("l", 24)
+  Kit.tap("b", 8)
+  shot("team-4-no")
+  Kit.tap("a", 6)
+  equal(boxes().mode, "party_drawer", "with one in the hand it stays there")
+  for _ = 1, count - 1 do Kit.tap("right", 4) end
+  Kit.tap("a", 8)
+  equal(boxes().holdingMon, mon, "over another one they change")
+  shot("team-5-change")
+  Kit.tap("up", 4)
+  to(4)
+  Kit.tap("a", 8)
+  equal(#party() .. " " .. tostring(monAt(4) == mon), count .. " true", "and back to the box")
 end
 
 local function several()
@@ -253,8 +293,7 @@ local function fromPad()
   shot("pad-2-box")
   Kit.tap("up", 5)
   Kit.tap("up", 5)
-  Kit.tap("a", 6)
-  Kit.tap("down", 5)
+  Kit.tap("right", 5)
   shot("pad-3-team")
   for _ = 1, 3 do Kit.tap("a", 8) end
   equal(#party(), count - 1, "it is stored")
@@ -280,4 +319,5 @@ local function classic()
   own.step(ctx, 1)
 end
 
-return Kit.run("padboxes", { setup, takingOut, storing, moving, several, goodbye, theBox, items, classic, fromPad })
+return Kit.run("padboxes",
+  { setup, takingOut, storing, moving, toTheTeam, several, goodbye, theBox, items, classic, fromPad })

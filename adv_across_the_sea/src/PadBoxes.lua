@@ -16,7 +16,7 @@ local PadBoxes = {}
 PadBoxes.__index = PadBoxes
 
 local LAYER, FRAME = "box_storage", 1 / 60
-local TITLE, PARTY, TEAM = 0, -10, 6
+local TITLE, TEAM, COLUMNS, LAST_ROW = 0, 6, 6, 24
 local WAYS = { up = "up", down = "down", left = "left", right = "right" }
 local FULL, MAIL = "The BOX has no room for all of them.", "MAIL can't be moved from here."
 
@@ -32,6 +32,15 @@ function PadBoxes:sound(name) self.engine.Kit.playSe(name) end
 -- An input with one button, whichever the player pressed.
 local function only(button)
   return { wasPressed = function(_, key) return key == button end, isDown = function() return false end }
+end
+
+-- Where the engine's cursor is.
+local function toBox(menu, slot)
+  menu.mode, menu.drawerOpen, menu.cursorSlot = "browse", false, slot
+end
+
+local function toTeam(menu, place)
+  menu.mode, menu.drawerOpen, menu.partyCursor = "party_drawer", true, place
 end
 
 function PadBoxes:say(menu, words)
@@ -88,7 +97,6 @@ function PadBoxes:carryItem(menu, input)
     return self:sound("SE_SELECT")
   end
   if not input:wasPressed("a") then return self:walk(menu, input) end
-  if menu.cursorSlot == PARTY and menu.mode == "browse" then return self.handle(input) end
   if not mon or self.engine.Pokemon.isEgg(mon) then return self:sound("SE_FAILURE") end
   local item = BoxItems.of(mon)
   if item and self.engine.Mail.isMailItem(self.engine.ItemsData.toNumericId(item)) then return self:say(menu, MAIL) end
@@ -104,7 +112,8 @@ function PadBoxes:putGroup(menu)
   self:sound("SE_SELECT")
 end
 
--- Marking them, and then carrying them.  The cursor stays in the box.
+-- Marking them, and then carrying them.  The cursor stays among the places of
+-- the box.
 function PadBoxes:carryGroup(menu, input)
   local group, storage = self.own.group, menu._session.storage
   if input:wasPressed("b") then
@@ -122,7 +131,7 @@ function PadBoxes:carryGroup(menu, input)
   end
   local slot = menu.cursorSlot
   self:walk(menu, input)
-  if menu.cursorSlot <= TITLE then menu.cursorSlot = slot end
+  if menu.mode ~= "browse" or menu.cursorSlot <= TITLE then toBox(menu, slot) end
 end
 
 -- The rows of a box, with NAME, which the engine does not have.
@@ -158,13 +167,42 @@ function PadBoxes:pickBox(menu, input)
   self:sound("SE_SELECT")
 end
 
--- The engine's cursor, without the two places this screen does not have: the
--- button that closes the boxes and the team's CANCEL.
-function PadBoxes:step(menu, input)
-  if menu.mode == "browse" and menu.cursorSlot == PARTY and input:wasPressed("right") then return end
-  local wasUp = input:wasPressed("up")
+-- The team has no holes: the cursor goes with the one that was put in it.
+function PadBoxes:chooseInTeam(menu, input)
+  local wasHolding = menu.holdingMon ~= nil
   self.handle(input)
-  if menu.mode == "party_drawer" and menu.partyCursor > TEAM then menu.partyCursor = wasUp and TEAM or 1 end
+  if wasHolding and not menu.holdingMon then menu.partyCursor = math.min(menu.partyCursor, #menu._session.party) end
+end
+
+-- In the team, a row under the box: its sides go round, up is the box's last
+-- row and down its name.  L, R and B are the box's.
+function PadBoxes:stepTeam(menu, input)
+  local place = menu.partyCursor
+  local by = input:wasPressed("left") and -1 or input:wasPressed("right") and 1
+  if by then menu.partyCursor = (place - 1 + by) % TEAM + 1
+  elseif input:wasPressed("up") then toBox(menu, LAST_ROW + place)
+  elseif input:wasPressed("down") then toBox(menu, TITLE)
+  elseif input:wasPressed("a") then return self:chooseInTeam(menu, input)
+  else
+    menu.mode, menu.cursorSlot = "browse", LAST_ROW + place
+    self.handle(input)
+    if menu.open and menu.mode == "browse" then toTeam(menu, place) end
+    return
+  end
+  self:sound("SE_SELECT")
+end
+
+-- The engine's cursor in the box, with the team under its last row and over
+-- its name, where the engine has two buttons.
+function PadBoxes:step(menu, input)
+  if menu.mode == "party_drawer" then return self:stepTeam(menu, input) end
+  local slot = menu.cursorSlot
+  local isLast = slot > LAST_ROW and input:wasPressed("down")
+  if isLast or slot == TITLE and input:wasPressed("up") then
+    toTeam(menu, isLast and (slot - 1) % COLUMNS + 1 or 1)
+    return self:sound("SE_SELECT")
+  end
+  self.handle(input)
 end
 
 -- The arrows go on while they are held, among the POKéMON.

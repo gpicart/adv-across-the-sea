@@ -1,6 +1,6 @@
 -- Draws the POKéPAD's BOXES: the card of the POKéMON on the left, as in the
--- team, and on the right the thirty places of the box on its own wallpaper,
--- the team, or the fourteen boxes to choose one.
+-- team, and on the right the thirty places of the box on its own wallpaper with
+-- the team under them, or the fourteen boxes to choose one.
 local folder = (...):gsub("[^.]+$", "")
 local BoxItems = require(folder .. "BoxItems")
 local PadBoxPicker = require(folder .. "PadBoxPicker")
@@ -21,13 +21,22 @@ local GRID = { x = 91, y = 34, columns = 6, rows = 5, wide = 22, high = 19 }
 local PAPER = { x = 12, y = 34 } -- of the wallpaper, what goes in the corner of the panel
 local WALL = { x = 80, y = 16 } -- where the engine draws them
 local ICON = { half = 16, up = 10, held = 9 } -- from the top of a place to its POKéMON's, and in the hand
-local TOP = { y = S.y + 2, height = 13, count = 180, right = S.x + S.width - 5 }
+local TOP = { y = S.y + 2, height = 13, right = S.x + S.width - 5, key = 3, gap = 8 }
+local ON_TITLE = { x = S.x + 40, y = S.y + 28 } -- what is in the hand, under the name of the box
 local LIST = { wide = 74, pitch = 16, pad = 4, y = 36 }
 local SIDE = { x = 17, y = 34, width = 70, height = 94, seen = 5 }
 local TURN = 0.16 -- seconds from one box to the next
 local ITEM = 10
+local CHIP = { x = 20, y = 87, width = 64, height = 13 } -- the item, over the foot of the card's window
 local INK = { word = ink("383c54", nil, true), chosen = ink("be2c2c", nil, true), lit = ink("121c40"),
-  count = ink("ffffff", nil, true) }
+  count = ink("ffffff", nil, true), key = ink("f8dc82", nil, true), hint = ink("c4d0f0", nil, true) }
+
+-- What is dull: who cannot be chosen now, or is somewhere else.
+local function alphaOf(view, mon, isMarked)
+  if view.group and view.group.isCarried and isMarked then return 0.4 end
+  if view.lifted and view.lifted.mon == mon then return 1 end
+  return view.isItems and not view.lifted and not BoxItems.of(mon) and 0.4 or 1
+end
 
 -- `engine`: Pokemon, PcChrome, BagChrome and what src/SummaryCard.lua asks for.
 function PadBoxScreen.new(frame, engine)
@@ -39,7 +48,7 @@ function PadBoxScreen.new(frame, engine)
   return self
 end
 
-PadBoxScreen.PANEL, PadBoxScreen.INK = PANEL, INK
+PadBoxScreen.PANEL, PadBoxScreen.INK, PadBoxScreen.alphaOf = PANEL, INK, alphaOf
 PadBoxScreen.pickedBeside = PadBoxPicker.beside
 
 -- A POKéMON's small picture, by the middle of its feet's line.  `look`:
@@ -80,19 +89,12 @@ function PadBoxScreen:drawPlace(slot, isMarked)
   love.graphics.setColor(1, 1, 1, 1)
 end
 
--- What is dull: who cannot be chosen now, or is somewhere else.
-local function alphaOf(view, mon, isMarked)
-  if view.group and view.group.isCarried and isMarked then return 0.4 end
-  if view.lifted and view.lifted.mon == mon then return 1 end
-  return view.isItems and not view.lifted and not BoxItems.of(mon) and 0.4 or 1
-end
-
-function PadBoxScreen:drawItemMark(mon, slot)
-  local item = BoxItems.of(mon)
+-- What it holds, small, up to a corner; the one in the hand is not there.
+function PadBoxScreen:drawItemMark(view, mon, right, bottom)
+  local item = not (view.lifted and view.lifted.mon == mon) and BoxItems.of(mon)
   local image = item and self.items:of(self.engine.ItemsData.toNumericId(item))
   if not image then return end
-  local x, y = placeOf(slot)
-  love.graphics.draw(image, x + GRID.wide - 2 - image:getWidth(), y + GRID.high - 2 - image:getHeight())
+  love.graphics.draw(image, right - image:getWidth(), bottom - image:getHeight())
 end
 
 -- The places first, so that no POKéMON is cut by the one beside it.
@@ -111,7 +113,9 @@ function PadBoxScreen:drawMons(view, box, id)
       local isUp = isHere and view.cursor == slot and view.isBouncing and not view.holding
       self:drawMon(mon, x, y - (isUp and 1 or 0),
         { isUp = isUp, alpha = alphaOf(view, mon, group and group:indexOf(id, slot)) })
-      if view.isItems and not (view.lifted and view.lifted.mon == mon) then self:drawItemMark(mon, slot) end
+      if view.isItems then
+        self:drawItemMark(view, mon, x + GRID.wide / 2 - 2, y + ICON.up - ICON.half + GRID.high - 2)
+      end
     end
   end
 end
@@ -198,15 +202,30 @@ function PadBoxScreen:drawTitle(view)
   self.pieces:drawMore(">", x + width + 5, view.onTitle)
 end
 
--- At the right, the team's door; and before it how full the box is, or the
--- item that moves.
+-- What the buttons do, at the right of the title, for the team is on the line
+-- at the bottom.
+function PadBoxScreen:drawHints(keys)
+  local x = TOP.right
+  for index = #keys, 1, -1 do
+    local key, words = keys[index][1], keys[index][2]
+    x = x - self.font.measure(words, INK.hint)
+    self.font.draw(words, x, TOP.y - 1, INK.hint)
+    x = x - TOP.key - self.font.measure(key, INK.key)
+    self.font.draw(key, x, TOP.y - 1, INK.key)
+    x = x - TOP.gap
+  end
+end
+
 function PadBoxScreen:drawTop(view)
   if view.picker then return self.pieces:drawTitle(view.picker.title) end
   self:drawTitle(view)
-  self.pieces:drawTab({ name = "PARTY" }, TOP.right, view.onParty or view.team ~= nil)
-  local look = PadPieces.INK.closed
-  local words = view.item and view.item.name or ("%d/%d"):format(view.count, view.most)
-  self.font.draw(words, TOP.count - self.font.measure(words, look), TOP.y - 1, look)
+  self:drawHints(view.keys)
+end
+
+-- The item that moves, or the one under the cursor.
+function PadBoxScreen:drawItemName(item)
+  love.graphics.draw(self.pieces:box(CHIP.width, CHIP.height, "fffaea", C.bronze), CHIP.x, CHIP.y)
+  self.frame:middle(self.frame:fitted(item.name, CHIP.width - 6, INK.word), CHIP.x, CHIP.y - 1, CHIP.width, INK.word)
 end
 
 -- What can be done, away from the one it is for.
@@ -240,7 +259,10 @@ end
 
 function PadBoxScreen:drawLeft(view)
   if view.side then return self:drawSide(view.side) end
-  if view.card then return self.card:draw(nil, view.card) end
+  if view.card then
+    self.card:draw(nil, view.card)
+    return view.item and self:drawItemName(view.item)
+  end
   self.crate = self.crate or PcPainter.scene("storage")
   local box, count = view.box, view.count
   if view.picker then
@@ -252,13 +274,13 @@ end
 
 function PadBoxScreen:drawRight(view)
   if view.picker then return self.picker:draw(view.picker) end
-  if view.team then
-    self.team:draw(view)
-    return self:drawHand(view, self.team.middleOf(view.team.cursor))
-  end
   self:drawBox(view)
+  if view.said then return end
+  self.team:draw(view)
   if view.leaving then self:drawLeaving(view.leaving) end
-  if view.cursor > 0 then self:drawHand(view, middleOf(view.cursor)) end
+  if view.team.cursor then return self:drawHand(view, self.team.middleOf(view.team.cursor)) end
+  if view.cursor > 0 then return self:drawHand(view, middleOf(view.cursor)) end
+  self:drawHand(view, ON_TITLE.x, ON_TITLE.y)
 end
 
 -- `view`: what src/PadBoxView.lua reads; `walda`: the wallpaper a friend gave.
@@ -269,11 +291,9 @@ function PadBoxScreen:draw(view, walda)
     self:drawLeft(view)
     self:drawRight(view)
     if view.actions then
-      local isRight = view.team and view.team.cursor == 1
-        or not view.team and (view.cursor - 1) % GRID.columns < GRID.columns / 2
-      self:drawActions(view.actions, isRight)
+      self:drawActions(view.actions, ((view.team.cursor or view.cursor) - 1) % GRID.columns < GRID.columns / 2)
     end
-    self.pieces:drawKeys(view.keys)
+    if view.picker then self.pieces:drawKeys(view.keys) end
     if view.said then self.pieces:drawSaid(view.said, self.frame.age) end
   end)
 end
