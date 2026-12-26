@@ -1,5 +1,7 @@
 -- The mapmaker's battles among the game's trainers.  He took his first
 -- POKéMON from the same three as the player: the one that loses to theirs.
+local MapmakerSongs = require((...):gsub("[^.]+$", "") .. "MapmakerSongs")
+
 local MapmakerTeam = {}
 MapmakerTeam.__index = MapmakerTeam
 
@@ -8,7 +10,7 @@ local RANK = { normal = 0, hard = 1, ultra = 2 }
 local AHEAD, TOP = 2, 100 -- levels: his first one's over the others, and the last there is
 local BERRY, LATE_BERRY = "ITEM_ORAN_BERRY", "ITEM_SITRUS_BERRY" -- what it holds
 local IVS = { [0] = 12, 20, 31 } -- how good they are, by RANK
-local CLASS = "TRAINER_CLASS_RIVAL" -- for its song in battle, and its prize
+local CLASS = "TRAINER_CLASS_RIVAL" -- for its prize
 local CLEVER = 7 -- the AI of the games' rivals: no useless moves, and the best one
 
 -- `story`: Mapmaker.lua.  `starterVars[region]`: where the game keeps which
@@ -112,6 +114,11 @@ function MapmakerTeam:owns(number)
   return self.story.battles[index] ~= nil
 end
 
+-- What a battle with a trainer sounds like, if it is his.
+function MapmakerTeam:songOf(number)
+  return self:owns(number) and (self.song or MapmakerSongs.BATTLE) or nil
+end
+
 function MapmakerTeam:install()
   local trainers = self.engine.Trainers.pack().trainers
   for i, meeting in ipairs(self.story.battles) do
@@ -122,8 +129,10 @@ function MapmakerTeam:install()
   end
 end
 
--- `done(lost)`.  Losing does not send the player back: the story goes on.
-function MapmakerTeam:fight(index, texts, adapters, done)
+-- `done(lost)`; `song` when it is not that of all his battles.  Losing does
+-- not send the player back: the story goes on.
+function MapmakerTeam:fight(index, texts, adapters, done, song)
+  self.song = song
   local trainers, number = self.engine.Trainers, self:number(index)
   trainers.pack().trainers[number].party = self:party(self.story.battles[index])
   adapters.startTrainerBattle(trainers.foeFromId(number), function(result) done(result ~= "win") end, {

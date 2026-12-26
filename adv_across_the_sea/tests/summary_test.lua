@@ -97,6 +97,21 @@ t.equal(facts:egg(egg).hatch, "gText_EggAboutToHatch end", "about to hatch, on o
 egg.eggCycles = 41
 t.equal(facts:egg(egg).hatch, "gText_EggWillTakeALongTime end", "or far from it")
 
+local PadRibbons = Kit.module("PadRibbons")
+local boxed, held = mon({ ribbons = 2 }), mon({ ribbons = 1 })
+local session = { party = { mon(), held }, storage = { boxes = { { mons = {} }, { mons = { [7] = boxed } } } } }
+local isFighting = false
+engine.Battle = { isActive = function() return isFighting end }
+local own = PadRibbons.new(engine)
+t.equal(PadRibbons.placeOf(session, held).monId, 2, "its place in the team")
+t.equal(PadRibbons.placeOf(session, boxed).boxId, 2, "or its box")
+t.equal(PadRibbons.placeOf(session, boxed).monId, 7, "and its place there")
+t.check(own:canOpen(session, held), "RIBBONS can be seen")
+t.check(not own:canOpen(session, session.party[1]), "when there are any")
+t.check(not own:canOpen(session, mon({ ribbons = 1 })), "and it is the player's")
+isFighting = true
+t.check(not own:canOpen(session, held), "not in a battle")
+
 -- Its moves ---------------------------------------------------------------
 local SummaryMoves = Kit.module("SummaryMoves")
 local MOVES = {

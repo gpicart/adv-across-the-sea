@@ -222,6 +222,38 @@ local function inBattle()
   Kit.shot("moves-14-battle-after")
 end
 
+-- From INFO to Emerald's screen of its ribbons, and back to the same one.
+local function ribbons()
+  local nav = require("src.ui.game3.rse.pokenav.init")
+  open(6)
+  Kit.shot("ribbons-1-info")
+  Kit.tap("a", 150)
+  check(nav.isOpen() and nav.active().menuId == nav.MENU.RIBBONS_SUMMARY_SCREEN, "A opens its RIBBONS")
+  Kit.shot("ribbons-2-screen")
+  Kit.tap("a", 40)
+  Kit.shot("ribbons-3-one")
+  Kit.tap("b", 40)
+  check(menu().isOpen() and menu()._cursor == 6, "with the summary under it, as it was")
+  Kit.tap("b", 150)
+  check(not nav.isOpen() and menu().isOpen(), "B goes back to the summary")
+  check(isOurs(), "on the POKéPAD")
+  Kit.shot("ribbons-4-back")
+  Kit.tap("b", 30)
+  check(not menu().isOpen(), "and B leaves it")
+  local session = Kit.session()
+  local mons = session.storage.boxes[2].mons
+  mons[5] = session.party[6]
+  open(5, { party = mons, context = "box" })
+  Kit.tap("a", 150)
+  check(nav.isOpen(), "from a box too")
+  Kit.tap("b", 150)
+  Kit.tap("b", 30)
+  mons[5] = nil
+  open(1)
+  Kit.tap("a", 40)
+  check(not nav.isOpen() and not menu().isOpen(), "with none, A leaves as in Emerald")
+end
+
 -- A box has holes.
 local function atThePc()
   local session = Kit.session()
@@ -302,5 +334,5 @@ local function classic()
   rows["adv_across_the_sea.screens"].step(ctx, 1)
 end
 
-return Kit.run("summary", { team, pages, words, moves, twoMoves, learning, moveWords, fromTheTeam, classic,
+return Kit.run("summary", { team, pages, words, moves, twoMoves, learning, moveWords, ribbons, fromTheTeam, classic,
   atThePc, evolving, inBattle })

@@ -1,27 +1,20 @@
 -- The mapmaker's own songs, a storm front: his POKéMON bring the weather.
--- MEETING is for when he comes, BATTLE for his battles; both have the same
--- melody.  An original composition of this mod.  How a part is written is in
--- SongNotes.lua.
+-- MEETING is for when he comes, BATTLE for his battles and FINAL for the last
+-- one, on the deck (MapmakerFinalSong.lua); all have the same melody.  An
+-- original composition of this mod.  How a part is written is in SongNotes.lua.
 --
 --   tempo    half the quarter notes in a minute; `ticks` a step, `steps` a bar
 --   loop     the bar it goes back to when the `bars` are over
 --   gates    how much of its length a note of the track sounds
 --   tracks   the first ones keep their voice when there are too many.
 --            Instruments: `group` and `voice` in the player's game, or `chip`
+local folder = (...):gsub("[^.]+$", "")
+local SongChips = require(folder .. "SongChips")
+
 local MapmakerSongs = {}
 
 -- Numbers that no song of the games has.
-MapmakerSongs.MEETING, MapmakerSongs.BATTLE = 0x7F01, 0x7F02
-
-local function square(channel, duty, sustain)
-  return { type = channel, wavParam = duty, attack = 0, decay = 2, sustain = sustain, release = 1, key = 60 }
-end
-
-local function saw()
-  local wave = {}
-  for i = 1, 32 do wave[i] = math.floor(15 - 15 * (i - 1) / 32 + 0.5) end
-  return { type = 3, attack = 0, decay = 7, sustain = 12, release = 1, key = 60, wave = wave }
-end
+MapmakerSongs.MEETING, MapmakerSongs.BATTLE, MapmakerSongs.FINAL = 0x7F01, 0x7F02, 0x7F03
 
 local RAIN = { 6, 5, 4, 3, 5, 4, 3, 2 } -- how it falls
 local DROPS = { 5, 3, 4, 2 }
@@ -38,7 +31,7 @@ local MEETING = {
     { name = "harp", group = 19, voice = 46, volume = 70, pan = 84 },
     { name = "pizzicato", group = 14, voice = 45, volume = 78, pan = 44 },
     { name = "timpani", group = 128, voice = 47, volume = 68, tune = -16 },
-    { name = "square", chip = square(1, 1, 1), volume = 75, pan = 36 },
+    { name = "square", chip = SongChips.square(1, 1, 1), volume = 75, pan = 36 },
   },
   parts = {
     { "harp", bar = 0, notes = "c6:1 g5:1 eb5:1 c5:1 g5:1 eb5:1 c5:1 g4:1 eb5:1 c5:1 g4:1 eb4:1 c4:4" },
@@ -80,9 +73,9 @@ local BATTLE = {
     { name = "bass", group = 128, voice = 33, volume = 84 },
     { name = "timpani", group = 128, voice = 47, volume = 71, tune = -16 },
     { name = "harp", group = 19, voice = 46, volume = 67, pan = 86 },
-    { name = "rain", chip = square(1, 1, 3), volume = 71, pan = 36 },
-    { name = "drops", chip = square(2, 1, 3), volume = 65, pan = 92 },
-    { name = "low", chip = saw(), volume = 60 },
+    { name = "rain", chip = SongChips.square(1, 1, 3), volume = 71, pan = 36 },
+    { name = "drops", chip = SongChips.square(2, 1, 3), volume = 65, pan = 92 },
+    { name = "low", chip = SongChips.saw(), volume = 60 },
   },
   parts = {
     -- It comes nearer.
@@ -141,13 +134,16 @@ local BATTLE = {
   },
 }
 
-MapmakerSongs.byNumber = { [MapmakerSongs.MEETING] = MEETING, [MapmakerSongs.BATTLE] = BATTLE }
+MapmakerSongs.byNumber = {
+  [MapmakerSongs.MEETING] = MEETING, [MapmakerSongs.BATTLE] = BATTLE,
+  [MapmakerSongs.FINAL] = require(folder .. "MapmakerFinalSong"),
+}
 
--- His battles start with his song.  `owns(trainer)`: is it one of his?
-function MapmakerSongs.install(bridge, owns)
+-- His battles start with his song.  `songOf(trainer)`: nil when it is not him.
+function MapmakerSongs.install(bridge, songOf)
   local start = bridge.start
   function bridge.start(mod, game, foe, opts, ...)
-    if opts and opts.trainerId and not opts.song and owns(opts.trainerId) then opts.song = MapmakerSongs.BATTLE end
+    if opts and opts.trainerId and not opts.song then opts.song = songOf(opts.trainerId) end
     return start(mod, game, foe, opts, ...)
   end
 end

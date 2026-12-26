@@ -98,7 +98,9 @@ local function settle(game, done, shot, choice)
     if #foes > count and not pictured then
       pictured = true
       U.wait(330)
-      d.check(Songs.isHeard(Songs.BATTLE), "his battle has its own song")
+      local onDeck = S.mapNow() == "FR_SEA_DECK"
+      d.check(Songs.isHeard(onDeck and Songs.FINAL or Songs.BATTLE), "his battle has its own song")
+      if onDeck then d.check(true, "the last one on the deck") end
       if shot then d.shot(game, shot) end
     end
     return done()
