@@ -153,7 +153,7 @@ local function writeThings()
     if not isGround(thing) then
       local high, width = thing.blocks and #thing.blocks or thing.high, thing.cells[1]
       writeFile("thing-" .. name .. ".rgba",
-        pixels(width, high, thing.blocks and ofBlocks(thing) or ofDrawing(thing.draw(), high)))
+        pixels(width, high, thing.blocks and ofBlocks(thing) or ofDrawing(thing.draw(tiles), high)))
       out[#out + 1] = { name = name, width = width, high = high, deep = thing.cells[2] }
     end
   end

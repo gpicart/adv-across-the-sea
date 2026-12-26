@@ -128,6 +128,19 @@ t.equal(tiles:frame("water", 299, 1)[0], Picture.color({ 32, 32, 32 }), "its sec
 ok, why = pcall(function() HostTiles.new({ ROOT = "", read = function() end }):block(1, "under") end)
 t.check(not ok and why:find("import it again", 1, true), "an old import is told")
 
+-- The islet of Violet's lake: its shore and grass are Kanto's blocks, and the
+-- water is seen around it and behind the point of its tree.
+local isle = Kit.module("PineIsle").draw(tiles)
+local function isleAt(x, y) return isle.pixels[y * isle.width + x] end
+local function first(block) return tiles:block(block, "under")[0] end
+t.equal(isle.width .. "x" .. isle.height, "48x64", "three cells wide, and one higher than its three")
+t.equal(isleAt(0, 0), nil, "the lake is seen past its corner")
+t.equal(isleAt(24, 59), first(0x1A6), "in front it ends in the rocks of the lake's shore")
+t.equal(isleAt(24, 62), first(0x1A6), "with their shade on the water")
+t.equal(isleAt(2, 40), first(0x1AF), "its left side is the lake's right one")
+t.equal(isleAt(45, 36), first(0x1AD), "and its right side the left one")
+t.equal(isleAt(7, 40), first(0x008), "there is grass within")
+
 -- What is past the edges: the next map where there is one, and the border.
 local yard = { id = "Y", border = "^", grid = ",,\n,,", connections = { { map = "Z", dir = "south", offset = 1 } } }
 local edged = MapGrid.new(yard, { Z = { grid = "tf\ntt" } })
