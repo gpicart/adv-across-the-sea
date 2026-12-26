@@ -179,6 +179,11 @@ the Game Boy's Johto.
 The DARK CAVE's ledges lead from Route 45 to Route 31 and not back, as there:
 `tests/hills_test.lua` walks both halves.
 
+MT. MORTAR came after the League: its three mouths on Route 42 lead to a hall
+with a waterfall, and that to a maze on three floors, all on Crystal's plan.
+It is not dark, as there. KIYO waits at the bottom with his TYROGUE.
+`tests/mt_mortar_test.lua` gets from the road to every person, item and way.
+
 **The way to the League** (13) comes in two PRs. The first opens New Bark
 Town's sea to the east: a whirlpool closes it until CLAIR's badge. Routes 27
 and 26 and the TOHJO FALLS lead from there to the League's gate, whose guard

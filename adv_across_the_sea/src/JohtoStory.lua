@@ -22,6 +22,7 @@ local DragonFights = require(folder .. "DragonFights")
 local HillFights = require(folder .. "HillFights")
 local LeagueFights = require(folder .. "LeagueFights")
 local LeagueRoadFights = require(folder .. "LeagueRoadFights")
+local MortarFights = require(folder .. "MortarFights")
 local RuinFights = require(folder .. "RuinFights")
 local RadioFights = require(folder .. "RadioFights")
 local RocketFights = require(folder .. "RocketFights")
@@ -183,6 +184,17 @@ JohtoStory.flags = {
   ENTEI_OFF_TIN = 0x1AB,
   -- Caught in any region (src/OneOfEach.lua).
   SUICUNE_CAUGHT = 0x1AC, HO_OH_CAUGHT = 0x1AD, LUGIA_CAUGHT = 0x1AE,
+  -- MT. MORTAR, from its hall to the bottom.
+  MORTAR_1F_ETHER = 0x1AF, MORTAR_1F_REVIVE = 0x1B0, MORTAR_1F_HIDDEN_POTION = 0x1B1,
+  MORTAR_INSIDE_ESCAPE_ROPE = 0x1B2, MORTAR_INSIDE_MAX_REVIVE = 0x1B3, MORTAR_INSIDE_HYPER_POTION = 0x1B4,
+  MORTAR_INSIDE_MAX_POTION = 0x1B5, MORTAR_INSIDE_NUGGET = 0x1B6, MORTAR_INSIDE_IRON = 0x1B7,
+  MORTAR_INSIDE_ULTRA_BALL = 0x1B8, MORTAR_INSIDE_HIDDEN_REPEL = 0x1B9,
+  MORTAR_2F_MAX_POTION = 0x1BA, MORTAR_2F_RARE_CANDY = 0x1BB, MORTAR_2F_BULK_UP = 0x1BC,
+  MORTAR_2F_DRAGON_SCALE = 0x1BD, MORTAR_2F_ELIXIR = 0x1BE, MORTAR_2F_ESCAPE_ROPE = 0x1BF,
+  MORTAR_2F_HIDDEN_RESTORE = 0x1C0,
+  MORTAR_B1F_HYPER_POTION = 0x1C1, MORTAR_B1F_CARBOS = 0x1C2, MORTAR_B1F_FULL_RESTORE = 0x1C3,
+  MORTAR_B1F_MAX_ETHER = 0x1C4, MORTAR_B1F_PP_UP = 0x1C5, MORTAR_B1F_HIDDEN_REVIVE = 0x1C6,
+  KIYO_BEATEN = 0x1C7, TYROGUE_GIVEN = 0x1C8,
 }
 JohtoStory.start = { "SILVER_OFF_ROAD", "FRIEND_OUTSIDE", "GUIDE_OUTSIDE", "ROAD_BUSY", "OFFICER_GONE",
   "EARL_OUTSIDE", "AIDE_AWAY", "KURT_IN_WELL", "SLOWPOKE_AWAY", "SILVER_OFF_AZALEA",
@@ -697,7 +709,7 @@ JohtoStory.fights = {
 }
 
 for _, list in ipairs({ SeaFights, RocketFights, RadioFights, DragonFights, HillFights, LeagueRoadFights,
-  LeagueFights, RuinFights }) do
+  LeagueFights, RuinFights, MortarFights }) do
   for _, fight in ipairs(list) do JohtoStory.fights[#JohtoStory.fights + 1] = fight end
 end
 

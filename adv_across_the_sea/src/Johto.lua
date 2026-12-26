@@ -83,7 +83,7 @@ return {
     "Route36", "Route37", "Ecruteak", "EcruteakInsides", "TinTower", "DanceTheater", "BurnedTower", "EcruteakGym",
     "ParkContest", "Route38", "Route39", "Farm", "Olivine", "OlivineInsides", "Lighthouse", "OlivineGym", "Route40",
     "Route41", "WhirlIslands",
-    "Cianwood", "CianwoodInsides", "CianwoodGym", "Route42", "Mahogany", "MahoganyInsides", "MahoganyGym",
+    "Cianwood", "CianwoodInsides", "CianwoodGym", "Route42", "MtMortar", "Mahogany", "MahoganyInsides", "MahoganyGym",
     "Route43",
     "LakeOfRage", "RocketHideout", "RadioTower", "GoldenrodUnderground", "Route44", "IcePath", "Blackthorn",
     "BlackthornInsides", "BlackthornGym", "DragonsDen",
