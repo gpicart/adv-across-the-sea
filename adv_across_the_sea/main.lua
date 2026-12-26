@@ -44,7 +44,7 @@
 --     src/PhonePictures.lua, src/PhoneScene.lua, src/ListCursor.lua,
 --     src/HeldArrows.lua), and the trainers in it, who
 --     fight again (src/Rematches.lua, src/PhoneTrainers.lua,
---     src/PhoneVoices.lua);
+--     src/PhoneJohto.lua, src/PhoneVoices.lua, src/OwnRematches.lua);
 --   * its TODAY, what there is on each day of the week (src/Today.lua,
 --     src/TodayBook.lua, src/TodayWeek.lua, src/TodayJohto.lua,
 --     src/TodayHoenn.lua, src/TodayRematches.lua, src/TodayPlaces.lua,
@@ -151,6 +151,7 @@ local MODULES = {
   "MapItem", "PerfectGift", "LegendSpots", "LegendHunt",
   "Johto", "JohtoItems", "OwnBadges", "OwnImport", "OwnMaps", "OwnPictures", "OwnStory", "OwnTrainers", "OwnWilds",
   "MapThings", "HostTiles", "BugContest", "OddWilds", "Haircuts", "FruitTrees", "OwnCalendar", "Boulders",
+  "OwnRematches",
 }
 
 -- The engine's modules the steps below use, by the name they are given.
@@ -184,7 +185,8 @@ local ENGINE = {
   CallTexts = "ui.game3.rse.pokenav.match_call", Rematch = "core.game3.rse.rematch",
   Options = "core.game3.options", StepEvents = "core.game3.step_events",
   Message = "ui.game3.message", Fade = "ui.game3.fade", Stack = "ui.game3.stack", Party = "core.game3.party",
-  PalFade = "core.game3.pal_fade", Kit = "ui.game3.rse.scene_kit", Runtime = "core.game3.runtime",
+  PalFade = "core.game3.pal_fade", Evolution = "core.game3.evolution",
+  Kit = "ui.game3.rse.scene_kit", Runtime = "core.game3.runtime",
   Prize = "core.game3.battle.prize", PrizeCorner = "ui.game3.prize_corner", Profile = "core.game3.profile",
   Seagallop = "ui.game3.seagallop", Warp = "core.game3.warp",
   Semantics = "core.game3.field_semantics", Space = "core.game3.scripting.space", Tiles = "core.game3.tileset_native",
@@ -485,28 +487,29 @@ local function installPokepad(m, engine, mod, options, own)
     isOn = function() return options:get("menu") == "pokepad" end }):install()
 end
 
--- The trainers with a number, by region.  `list`: src/RegionRows.lua's.
-local function installRematches(m, engine, mod, kanto, list)
-  local out = {}
+-- A region's row by its id: of src/RegionRows.lua, or that of src/Johto.lua,
+-- which is in no list yet.
+local function rowOf(list, johto, id)
+  if id == johto.region.id then return johto.progress end
   for _, row in ipairs(list:list()) do
-    if row.id == kanto.region.id then
-      out[row.id] = m.Rematches.new(engine, { region = row.id, people = m.PhoneTrainers[row.id], id = row.trainer,
-        save = mod.save, random = math.random,
-        today = function() return m.OwnCalendar.today(os.time) end })
-      out[row.id]:install()
-    end
+    if row.id == id then return row end
+  end
+end
+
+-- The trainers with a number, by region.
+local function installRematches(m, engine, mod, row, johto)
+  local out = {}
+  for id, trainer in pairs({ [row.id] = row.trainer, [johto.region.id] = johto.trainer }) do
+    out[id] = m.Rematches.new(engine, { region = id, people = m.PhoneTrainers[id], id = trainer,
+      save = mod.save, random = math.random, today = function() return m.OwnCalendar.today(os.time) end })
+    out[id]:install()
   end
   return out
 end
 
--- The calls that come in.  `list`: src/RegionRows.lua's; `known`: contacts
--- and trainers.
-local function installCalls(m, engine, mod, list, known)
-  local function region(id)
-    for _, row in ipairs(list:list()) do
-      if row.id == id then return row end
-    end
-  end
+-- The calls that come in.  `region(id)`: its row; `known`: contacts and
+-- trainers.
+local function installCalls(m, engine, mod, region, known)
   local calls = m.Calls.new(engine, { box = m.CallBox.new(engine), list = m.CallList, save = mod.save, region = region,
     contacts = known.contacts, trainers = known.trainers, random = math.random,
     clock = function() return clockOf(mod) end })
@@ -515,15 +518,11 @@ local function installCalls(m, engine, mod, list, known)
   return calls
 end
 
--- Kanto's and Johto's contacts.  `kanto`: main.lua's row, and `list` is of
--- src/RegionRows.lua.  `own`: trainers and mapmaker.
-local function newContacts(m, engine, mod, kanto, list, johto, own)
-  local progress = { johto = m.PhoneProgress.ofJohto(engine, johto) }
-  for _, row in ipairs(list:list()) do
-    if row.id == kanto.region.id then
-      progress[row.id] = m.PhoneProgress.ofGame(engine, row, kanto.region, m.Shores[1].begun)
-    end
-  end
+-- Kanto's and Johto's contacts.  `row`: Kanto's, of src/RegionRows.lua.
+-- `own`: trainers and mapmaker.
+local function newContacts(m, engine, mod, kanto, row, johto, own)
+  local progress = { johto = johto.progress,
+    [row.id] = m.PhoneProgress.ofGame(engine, row, kanto.region, m.Shores[1].begun) }
   return m.PhoneContacts.new(engine, { save = mod.save, progress = progress, trainers = own.trainers,
     mapmaker = own.mapmaker })
 end
@@ -693,15 +692,21 @@ local function installOwnRegion(m, engine, region, kanto, mod)
   story:install()
   m.Boulders.install(region, engine.Field, story.flags, function() return engine.Map.current end)
   lendToOwnRegion(m, engine, region, kanto, owns)
+  local progress = m.PhoneProgress.ofJohto(engine, region, owns)
+  local again = m.OwnRematches.new(region, engine, story.trainers, m.PhoneTrainers[region.id], progress.badges)
+  again:install()
   local wilds = m.OwnWilds.new(region, engine, function() return hourOf(mod) end)
   for _, event in ipairs({ "map.entered", "map.reloaded" }) do mod.events:on(event, function() wilds:refresh() end) end
-  return { region = region, import = import, owns = owns, story = story, wilds = wilds,
+  local numbers = story.trainers:numbers()
+  return { region = region, import = import, owns = owns, story = story, wilds = wilds, again = again,
+    progress = progress, trainer = function(name) return numbers[name] end,
     daily = { contest = contest, haircuts = haircuts } }
 end
 
 local function addOwnRegion(m, engine, row, game)
   local songs, bundle = engine.Constants.of(engine.GameVersion.get()).songs.byName, engine.Space.ensureBundle(nil)
   row.story:addAll(bundle)
+  row.again:addTeams()
   m.OwnMaps.install(row.region, row.import, engine, songs, game.data.maps, bundle)
   row.wilds:install(row.import.blocks)
 end
@@ -781,10 +786,12 @@ return function(mod)
   local scenes = installStarters(m, engine, regions, mod)
   local mapmaker, later = installMapmaker(m, engine, voyage, scenes.starters, mod,
     newHunt(m, engine, regions, mod, { roamers = roamers, screen = dex.screen }))
-  local trainers = installRematches(m, engine, mod, regions[1], list)
-  local contacts = newContacts(m, engine, mod, regions[1], list, m.Johto,
+  local function region(id) return rowOf(list, johto, id) end
+  local kanto = region(regions[1].region.id)
+  local trainers = installRematches(m, engine, mod, kanto, johto)
+  local contacts = newContacts(m, engine, mod, regions[1], kanto, johto,
     { trainers = trainers, mapmaker = function() return later:news() end })
-  local calls = installCalls(m, engine, mod, list, { contacts = contacts, trainers = trainers })
+  local calls = installCalls(m, engine, mod, region, { contacts = contacts, trainers = trainers })
   local function here() return regionOf(engine.Map.current) or m.Starters.HOST.id end
   installPokepad(m, engine, mod, options, { here = here, today = newToday(m, engine, mod, johto, here, trainers),
     phone = newPhone(m, engine, regions[1], { contacts = contacts, here = here,

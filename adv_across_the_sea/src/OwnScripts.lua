@@ -68,9 +68,11 @@ local LOST, NO_ROOM = 1, 2
 local NO_WARP = 0xFF
 local ALL_MONEY = 999999
 local GOES_ON = 1 -- the kind of battle that a script follows
+local AGAIN = 5 -- and that of somebody who was beaten and wants another
 
 -- `names`: flags, vars, fights (specials by name), trainers, items, songs,
 -- marts, the engine's specials, and `own` ones (src/OwnCalendar.lua), by name;
+-- `comesBack(fight)`: whether they fight again (src/PhoneTrainers.lua);
 -- `gives(kind)`: the rows that give the first POKéMON.  `out`: where `scripts`
 -- and `texts` are written.
 function OwnScripts.new(names, out)
@@ -380,7 +382,8 @@ function OwnScripts:beaten(key, steps)
 end
 
 -- A trainer who is met by their eyes, and what they say from then on; `won`:
--- the steps right after losing to the player.
+-- the steps right after losing to the player.  The second battle is the one of
+-- those who come back; the engine passes over it until they want it.
 function OwnScripts:trainer(key, people, fight, steps, won)
   self.key, self.people, self.count = key, people, 0
   local after = won and self:beaten(key .. ":won", won)
@@ -389,6 +392,10 @@ function OwnScripts:trainer(key, people, fight, steps, won)
     self:text(fight.texts.defeat)
   self:add({ op = "trainerbattle", type = after and GOES_ON or 0, trainer = number, localId = 0, introText = intro,
     defeatText = defeat, eventScript = after, [1] = number, [2] = 0 })
+  if self.names.comesBack(fight.id) then
+    self:add({ op = "trainerbattle", type = AGAIN, trainer = number, localId = 0, introText = intro,
+      defeatText = defeat, [1] = number, [2] = 0 })
+  end
   self:add({ op = "lockall" }, { op = "faceplayer" })
   self:steps(steps)
   self:add({ op = "closemessage" }, { op = "releaseall" }, { op = "end" })

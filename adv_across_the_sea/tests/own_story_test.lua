@@ -100,6 +100,8 @@ local function numbersOf(...)
   end
   return out
 end
+local backs = {}
+for _, person in ipairs(Kit.module("PhoneTrainers").johto) do backs[person.trainer] = true end
 local names = { flags = setmetatable(numbered(Johto.story.flags, Johto.flags), { __index = emerald.flags.byName }),
   vars = numbered(Johto.story.vars, Johto.vars), firstVar = Johto.vars,
   fights = numbered(numbers(Johto.story.fights), Johto.specials),
@@ -111,6 +113,7 @@ local names = { flags = setmetatable(numbered(Johto.story.flags, Johto.flags), {
     Kit.module("Haircuts").NAMES, FruitTrees.NAMES),
   scriptOf = function(map, number) return map .. ":" .. number end,
   signOf = function(map, number) return map .. ":sign" .. number end,
+  comesBack = function(id) return backs[id] end,
   marts = {}, mapNumber = function(id) return Johto.mapGroups, RegionWarps.numberOf(Johto, id) end,
   gives = function(kind) return { { op = "gives", kind } } end }
 function names.fightOf(id) return Johto.story.fights[numbers(Johto.story.fights)[id]] end

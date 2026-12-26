@@ -1,13 +1,14 @@
 -- Who calls the player as the story goes on, when, and what they say.  The
--- first row that may ring is the one that does (src/Calls.lua).  Johto's are
--- a later pull request of docs/dev/pokepad-plan.md.  The trainers who call are
--- not here (src/Rematches.lua), nor are Emerald's calls: it picks its own.
+-- first row that may ring is the one that does (src/Calls.lua).  The trainers
+-- who call are not here (src/Rematches.lua), nor are Emerald's calls: it picks
+-- its own.
 --
 --   id        its name in the save, never changed once it is out
 --   name      who calls, as the tab of the box says it
 --   region    where the player has to be: "kanto", "hoenn" or "johto"
 --   anywhere  it rings in the other regions too
---   flags     flags that have to be set, by the names of the region's game
+--   flags     flags that have to be set, by the names of the region's game or, in
+--             Johto, of its story
 --   without   flags that must not be
 --   badges    how many of the region's, at least
 --   most      and at most: a save that is further on does not hear old news
@@ -63,4 +64,54 @@ return {
     without = { "FLAG_SYS_NATIONAL_DEX" },
     words = "{PLAYER}, CHAMPION or not, there's\nstill work to do!\\pWhen you have caught sixty kinds of\n"
       .. "POKéMON, come to my LAB.\\pI have something new for you." },
+  { id = "johto.mom.first", name = "MOM", contact = "johto.mom", region = "johto",
+    most = 0, flags = { "OAK_LEFT" },
+    words = "{PLAYER}! PROF. ELM put my number\nin your phone.\\p"
+      .. "He tried it out first. Six times!\\p"
+      .. "Call me when you get to VIOLET\nCITY, or before, or after!" },
+  { id = "johto.elm.egg", name = "PROF. ELM", contact = "johto.professor", region = "johto",
+    badges = 1, most = 1, without = { "AIDE_AWAY" },
+    words = "Your first BADGE! And I have a\nfavor to ask, {PLAYER}.\\p"
+      .. "MR. POKéMON's EGG needs somebody\nwho walks a lot.\\p"
+      .. "My AIDE has it with him. He's in\nthe POKéMON CENTER of VIOLET CITY!" },
+  { id = "johto.mom.slowpoke", name = "MOM", contact = "johto.mom", region = "johto",
+    flags = { "ROCKETS_GONE" }, most = 2,
+    words = "The SLOWPOKE of AZALEA TOWN are\nhome again! It was in the paper.\\p"
+      .. "It says that a child from NEW BARK\nTOWN helped them.\\p"
+      .. "I cut it out. It's on the fridge." },
+  { id = "johto.elm.tree", name = "PROF. ELM", contact = "johto.professor", region = "johto",
+    badges = 3, most = 3, without = { "TREE_FELL" },
+    words = "{PLAYER}, have you seen the odd\ntree on ROUTE 36?\\p"
+      .. "It moves when there is no wind. A\ntree that hates rain!\\p"
+      .. "Ask at the FLOWER SHOP in GOLDENROD\nCITY. They know about watering." },
+  { id = "johto.mom.milk", name = "MOM", contact = "johto.mom", region = "johto",
+    badges = 4, most = 5,
+    words = "There's a farm on ROUTE 39, dear,\nnear OLIVINE CITY.\\p"
+      .. "They have the best milk in JOHTO!\\p"
+      .. "Drink some. And a MILTANK is not a\nhorse. Please don't ride it." },
+  { id = "johto.elm.lake", name = "PROF. ELM", contact = "johto.professor", region = "johto",
+    badges = 6, most = 6, without = { "RED_GYARADOS_GONE" },
+    words = "{PLAYER}! People talk about a red\nGYARADOS in the LAKE OF RAGE.\\p"
+      .. "GYARADOS are blue. I looked it up\nthree times!\\p"
+      .. "It's north of MAHOGANY TOWN. Would\nyou go and see?" },
+  { id = "johto.elm.radio", name = "PROF. ELM", contact = "johto.professor", region = "johto",
+    badges = 7, most = 7, without = { "RADIO_ROCKETS_OFF" },
+    words = "{PLAYER}! Turn on the radio! No,\nwait, don't!\\p"
+      .. "TEAM ROCKET has taken the RADIO\nTOWER of GOLDENROD CITY!\\p"
+      .. "They want GIOVANNI back. Somebody\nhas to stop them!" },
+  { id = "johto.mom.radio", name = "MOM", contact = "johto.mom", region = "johto",
+    badges = 7, most = 7, flags = { "CARD_KEY_GIVEN", "RADIO_ROCKETS_OFF" },
+    words = "My favorite program is on the radio\nagain!\\p"
+      .. "They thanked somebody called\n{PLAYER} before the music.\\p"
+      .. "I turned it up so that the whole\nstreet could hear." },
+  { id = "johto.elm.master", name = "PROF. ELM", contact = "johto.professor", region = "johto",
+    badges = 8, without = { "MASTER_BALL_GIVEN" },
+    words = "CLAIR's BADGE! You have all eight\nof them, {PLAYER}!\\p"
+      .. "Come to my LAB when you can. I kept\nsomething for you.\\p"
+      .. "It's a BALL. I'm not saying which.\nIt's… No, I'm not saying!" },
+  { id = "johto.mom.eight", name = "MOM", contact = "johto.mom", region = "johto",
+    badges = 8, flags = { "MASTER_BALL_GIVEN" },
+    words = "Eight BADGES, {PLAYER}! I sewed a\npocket for each one.\\p"
+      .. "Then I saw that they were all on\nthe same side.\\p"
+      .. "You'll walk in circles, but you'll\nlook wonderful!" },
 }

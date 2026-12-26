@@ -6,6 +6,7 @@ local JohtoItems = require(folder .. "JohtoItems")
 local OwnCalendar = require(folder .. "OwnCalendar")
 local OwnEvents = require(folder .. "OwnEvents")
 local OwnScripts = require(folder .. "OwnScripts")
+local PhoneTrainers = require(folder .. "PhoneTrainers")
 local RegionWarps = require(folder .. "RegionWarps")
 local StarterGift = require(folder .. "StarterGift")
 
@@ -21,7 +22,8 @@ local GIRL = 1
 function OwnStory.new(region, engine, trainers, pictures, host, firsts, others)
   local names = engine.Constants.of(engine.GameVersion.get())
   local self = setmetatable({ region = region, engine = engine, trainers = trainers, pictures = pictures, host = host,
-    firsts = firsts, others = others, flags = {}, vars = {}, names = names }, OwnStory)
+    firsts = firsts, others = others, comesBack = {}, flags = {}, vars = {}, names = names }, OwnStory)
+  for _, person in ipairs(PhoneTrainers[region.id]) do self.comesBack[person.trainer] = true end
   for name, id in pairs(region.story.flags) do self.flags[name] = region.flags + id end
   for name, id in pairs(region.story.vars) do self.vars[name] = region.vars + id end
   return self
@@ -120,6 +122,7 @@ function OwnStory:words(key, bundle)
     mapNumber = function(id) return self.region.mapGroups, RegionWarps.numberOf(self.region, id) end,
     scriptOf = function(map, number) return bundle.events[map].objects[number].scriptKey end,
     signOf = function(map, number) return bundle.events[map].bgEvents[number].scriptKey end,
+    comesBack = function(fight) return self.comesBack[fight] end,
     marts = self:marts(), own = OwnCalendar.install(self.region, self.engine, self.others),
     gives = function(kind) return self:giving(key, kind) end,
   }

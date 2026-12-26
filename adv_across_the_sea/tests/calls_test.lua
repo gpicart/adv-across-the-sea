@@ -172,7 +172,11 @@ luck, engine.Map.current = 1, "EM_LITTLEROOT_TOWN"
 t.equal(walk(Calls.TRAINERS_GAP * 2), 0, "only in their region")
 
 -- The list that is played.
-local firered = Kit.constants()
+local firered, story = Kit.constants(), Kit.module("Johto").story
+local function isFlag(region, name)
+  if region == "johto" then return story.flags[name] ~= nil end
+  return firered:flag(name) ~= nil
+end
 local ids, people = {}, { atlas = true }
 for _, rows in pairs(Kit.module("PhoneContacts").PEOPLE) do
   for _, person in ipairs(rows) do people[person.id] = true end
@@ -182,7 +186,7 @@ for _, row in ipairs(Kit.module("CallList")) do
   ids[row.id] = true
   t.check(people[row.contact], row.id .. " is of somebody in the PHONE")
   for _, names in ipairs({ row.flags or {}, row.without or {} }) do
-    for _, name in ipairs(names) do t.check(firered:flag(name), row.id .. " asks for " .. name) end
+    for _, name in ipairs(names) do t.check(isFlag(row.region, name), row.id .. " asks for " .. name) end
   end
   Kit.fits(t, row.words, row.id)
 end

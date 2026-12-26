@@ -231,6 +231,26 @@ what the tile under the cursor is for, or the news of the phone.
   after it.
 - **Devon's lesson and MENU on CLASSIC** have the POKéNAV as it was.
 
+## What PR 8 settled
+
+- **Who**: the 89 trainers met outside, in caves and in the LIGHTHOUSE, from
+  JOEY to CYBIL. LEADERS, sages, dancers and TEAM ROCKET are left out. The
+  table is `src/PhoneJohto.lua`, by the name of each one's battle in
+  `src/JohtoStory.lua`; whoever writes a new road adds its people there.
+- **Their later teams are made, not written** (`src/OwnRematches.lua`): the
+  same POKéMON, grown, at level 22, 29 and 37 with four, six and eight badges.
+  A team that would not be at least three levels stronger is left out. Stones,
+  trades and friendship have done their work from level 30 on.
+- Those teams have numbers of their own, 1000 past the region's first trainer
+  and four for each battle, and are added to the engine's VS. SEEKER table. So
+  `src/Rematches.lua`, the hands up and TODAY are Kanto's, with no change.
+- **A script that a trainer's eyes start has two battles**: the first, and one
+  that the engine passes over until they want it.
+- **Ten calls** of MOM and PROF. ELM, each by the flags of the story. The radio
+  still tells of the RADIO TOWER, at the seventh badge; ELM calls about it if
+  the player walks away from it.
+- ATLAS does not wait in Johto yet, so he does not call there.
+
 ## The PRs
 
 Each one sends its picture before it is coded, and has a driver.

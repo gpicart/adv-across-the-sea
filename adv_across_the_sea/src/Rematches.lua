@@ -25,7 +25,7 @@ function Rematches.new(engine, own)
   for index, row in ipairs(own.people) do
     local id = own.id(row.trainer)
     self.people[index] = { key = tostring(row.trainer), id = id, map = row.map, voice = row.voice, says = row.says,
-      place = PhoneTrainers.place(row.map), contact = ("%s.trainer%d"):format(own.region, row.trainer) }
+      place = PhoneTrainers.place(row.map), contact = ("%s.trainer%s"):format(own.region, row.trainer) }
     self.byId[id] = self.people[index]
   end
   return self
