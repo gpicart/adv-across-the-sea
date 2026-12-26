@@ -53,17 +53,26 @@ function OwnPictures:still(rows)
   end)
 end
 
+-- How wide the sheet of a drawing is.
+local function widthOf(who) return who.wide and WIDE or WIDTH end
+
+-- A head and a body, in the middle of the sheet, down to the line `foot`.
+local function stand(pixels, colors, width, foot, head, body)
+  pixels:stamp(head, colors, math.floor((width - #head[1]) / 2), foot - #body - #head)
+  pixels:stamp(body, colors, math.floor((width - #body[1]) / 2), foot - #body)
+end
+
 -- Standing, the feet are on the last line but one; walking, on the last.
 function OwnPictures:walk(name)
-  local who, colors = self.cast[name], self.cast.COLORS
+  local who = self.cast[name]
   if who.still then return self:still(who.still) end
-  return paint(WIDTH, HEIGHT * FRAMES, function(pixels)
+  local width, colors = widthOf(who), who.colors or self.cast.COLORS
+  return paint(width, HEIGHT * FRAMES, function(pixels)
     for i, frame in ipairs(WALK) do
       local bodies = who[frame[2]]
-      local head, body = who.head[frame[1]], bodies and bodies[frame[3]] or who.stand[frame[1]]
+      local body = bodies and bodies[frame[3]] or who.stand[frame[1]]
       local foot = i * HEIGHT - (frame[2] == "step" and 0 or 1)
-      pixels:stamp(head, colors, 0, foot - #body - #head)
-      pixels:stamp(frame[4] and mirrored(body) or body, colors, 0, foot - #body)
+      stand(pixels, colors, width, foot, who.head[frame[1]], frame[4] and mirrored(body) or body)
     end
   end)
 end
