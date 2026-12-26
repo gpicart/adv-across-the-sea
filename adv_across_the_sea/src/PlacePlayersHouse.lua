@@ -3,6 +3,16 @@ local function mom(words)
   return { { "say", words }, { "rest" }, { "say", "MOM: There, as good as new!\nCall if you're late for dinner." } }
 end
 
+-- When they come home without a POKéMON that can fight.
+local waking = {
+  { "walk", "mom", "look down" },
+  { "say", "MOM: {PLAYER}! Look at the state\nof you… all of you!\\pSit down. Dinner can wait." },
+  { "rest" },
+  { "say", "MOM: There. That's better, isn't it?\\p"
+    .. "It's no shame to turn back. There's\nalways a CENTER on the road, too." },
+  { "walk", "mom", "look left" },
+}
+
 return {
   {
     id = "JO_PLAYERS_HOUSE_1F",
@@ -38,6 +48,8 @@ return {
         } },
       } },
     },
+    bed = { heal = 90, x = 7, y = 5, healer = 1, script = "waking" },
+    scripts = { waking = waking },
     signs = {
       { 0, 1, "The sink shines. It must be MOM's\nturn this week." },
       { 1, 1, "The sink shines. It must be MOM's\nturn this week." },

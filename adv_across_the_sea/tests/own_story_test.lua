@@ -110,7 +110,7 @@ local names = { flags = setmetatable(numbered(Johto.story.flags, Johto.flags), {
   species = emerald.species.byName,
   songs = emerald.songs.byName, specials = emerald.specials.byName,
   own = numbersOf(OwnCalendar.NAMES, Kit.module("BugContest").NAMES, Kit.module("OddWilds").NAMES,
-    Kit.module("Haircuts").NAMES, FruitTrees.NAMES),
+    Kit.module("Haircuts").NAMES, FruitTrees.NAMES, Kit.module("ElmsTable").NAMES),
   scriptOf = function(map, number) return map .. ":" .. number end,
   signOf = function(map, number) return map .. ":sign" .. number end,
   comesBack = function(id) return backs[id] end,

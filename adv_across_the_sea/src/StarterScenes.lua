@@ -14,10 +14,17 @@ StarterScenes.__index = StarterScenes
 local ASK, BALL, NAME = 29101, 29102, 29103
 local FIRST_GIFT = 29110 -- one for each region that gives one
 local VAR_RESULT = 0x800D
+local ARGUMENT = 0x8004
 local SLOT, HELD = 0x4001, 0x4002 -- the ball on Oak's table, and what it holds
 -- The man in Petalburg's Pokemon Center explains the types with the player's
 -- own.
 local TYPES_MAN = "EM_PETALBURG_CITY_POKEMON_CENTER_1F"
+
+local function numberIn(list, wanted)
+  for i, value in ipairs(list) do
+    if value == wanted then return i end
+  end
+end
 
 function StarterScenes.new(starters, engine)
   return setmetatable({ starters = starters, engine = engine, gifts = 0 }, StarterScenes)
@@ -44,10 +51,11 @@ function StarterScenes:ask(regionId, done)
   end)
 end
 
--- A special that opens a screen from a script, in the dark: `open(ctx, done)`.
-function StarterScenes:addSpecial(id, open)
+-- What a special does to open a screen from a script, in the dark:
+-- `open(ctx, done)`.
+function StarterScenes:inTheDark(open)
   local Natives, Fade = self.engine.Natives, self.engine.Fade
-  Natives.ALLOW["special:" .. id] = function(ctx, adapters)
+  return function(ctx, adapters)
     return Natives.yieldHost(ctx, adapters, function(done)
       Fade.clear()
       open(ctx, function()
@@ -55,6 +63,39 @@ function StarterScenes:addSpecial(id, open)
         done()
       end)
     end)
+  end
+end
+
+function StarterScenes:addSpecial(id, open) self.engine.Natives.ALLOW["special:" .. id] = self:inTheDark(open) end
+
+function StarterScenes:setVar(ctx, var, value) self.engine.Flags.setVar(self.engine.Space.store, ctx, var, value) end
+
+-- The special that asks which trio a region gives, and answers its number.
+function StarterScenes:asker(regionId)
+  return self:inTheDark(function(ctx, done)
+    self:ask(regionId, function(trio)
+      self:setVar(ctx, VAR_RESULT, numberIn(Starters.TRIOS, trio))
+      done()
+    end)
+  end)
+end
+
+-- The first text of a script from now on is the name of a species.
+function StarterScenes:tell(ctx, adapters, species)
+  local name = self.engine.Pokemon.name(species)
+  if adapters and adapters.setStringVar then adapters.setStringVar(1, name) end
+  ctx.stringVars[1] = name
+end
+
+-- The special that says what is in the ball whose number, as the region's
+-- variable counts, it is asked about: to be named, and to be given.
+function StarterScenes:ballReader(regionId)
+  return function(ctx, adapters)
+    local store = self.engine.Space.store
+    local species = self.starters:species(regionId, self.engine.Flags.getVar(store, ctx, ARGUMENT))
+    self:setVar(ctx, StarterGift.SPECIES, species)
+    self:tell(ctx, adapters, species)
+    return false
   end
 end
 
@@ -81,22 +122,11 @@ function StarterScenes:addGift(regionId, var, numbers, bundle, after)
   return key
 end
 
-local function numberIn(list, wanted)
-  for i, value in ipairs(list) do
-    if value == wanted then return i end
-  end
-end
-
 -- What the changed scripts of a region call.
 function StarterScenes:installSpecials(region, numbers)
   local engine, id, starters = self.engine, region.id, self.starters
   local flags, allow = engine.Flags, engine.Natives.ALLOW
-  self:addSpecial(ASK, function(ctx, done)
-    self:ask(id, function(trio)
-      flags.setVar(engine.Space.store, ctx, VAR_RESULT, numberIn(Starters.TRIOS, trio))
-      done()
-    end)
-  end)
+  allow["special:" .. ASK] = self:asker(id)
   allow["special:" .. BALL] = function(ctx)
     local store = engine.Space.store
     flags.setVar(store, ctx, HELD, starters:species(id, flags.getVar(store, ctx, SLOT)))
@@ -176,9 +206,7 @@ function StarterScenes:installNames(numbers, bundle)
   local var = numbers.to.vars.byName[host.starters.var]
   engine.Natives.ALLOW["special:" .. NAME] = function(ctx, adapters)
     local species = self.starters:species(host.id, engine.Flags.getVar(engine.Space.store, ctx, var))
-    local name = engine.Pokemon.name(species)
-    if adapters and adapters.setStringVar then adapters.setStringVar(1, name) end
-    ctx.stringVars[1] = name
+    self:tell(ctx, adapters, species)
     return false
   end
   StarterScripts.rename(bundle, StarterScripts.reached(bundle, TYPES_MAN), self:romNames(host.starters.trio),

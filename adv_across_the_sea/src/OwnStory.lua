@@ -70,26 +70,33 @@ end
 
 local NURSE = { x = 7, y = 4, healer = 1 } -- where the player stands, and hers
 
--- Where they wake up after losing, by number.
+-- Where they wake up after losing, by number: in the Centers, and at home,
+-- with a `script` of its own there.
 function OwnStory.heals(region)
   local out = {}
   for _, place in ipairs(region.places) do
     if place.heal then
       out[region.heals + place.heal] = { map = place.id, x = NURSE.x, y = NURSE.y, healerLocalId = NURSE.healer }
     end
+    local bed = place.bed
+    if bed then
+      out[region.heals + bed.heal] = { map = place.id, x = bed.x, y = bed.y, healerLocalId = bed.healer, isHome = true,
+        script = region.id .. ":" .. place.id .. ":" .. bed.script }
+    end
   end
   return out
 end
 
--- The rows that give one of the region's three: `key` starts the names of the
--- scripts of src/StarterGift.lua.
-function OwnStory:giving(key, kind)
+-- The rows that give one of the three on the table: `key` starts the names of
+-- the scripts of src/StarterGift.lua; `lookInBall`: src/ElmsTable.lua.
+function OwnStory:giving(key, kind, lookInBall)
   for number, name in pairs(self.region.story.TYPES) do
     if name == kind then
       return {
         { op = "setflag", [1] = self.names.flags.byName.FLAG_SYS_POKEMON_GET },
         { op = "setvar", [1] = self.vars.STARTER, [2] = number },
-        { op = "setvar", [1] = StarterGift.SPECIES, [2] = self.firsts[kind] },
+        { op = "setvar", [1] = OwnScripts.ARGUMENT, [2] = number },
+        { op = "special", [1] = lookInBall },
         { op = "call", target = key .. "give", [1] = key .. "give" },
       }
     end
@@ -111,7 +118,7 @@ end
 
 -- Everything a step can name (src/OwnScripts.lua).
 function OwnStory:words(key, bundle)
-  local names = self.names
+  local names, own = self.names, OwnCalendar.install(self.region, self.engine, self.others)
   return {
     flags = setmetatable({}, { __index = function(_, name) return self.flags[name] or names.flags.byName[name] end }),
     vars = self.vars, firstVar = self.region.vars, fights = self.trainers:specials(),
@@ -123,8 +130,8 @@ function OwnStory:words(key, bundle)
     scriptOf = function(map, number) return bundle.events[map].objects[number].scriptKey end,
     signOf = function(map, number) return bundle.events[map].bgEvents[number].scriptKey end,
     comesBack = function(fight) return self.comesBack[fight] end,
-    marts = self:marts(), own = OwnCalendar.install(self.region, self.engine, self.others),
-    gives = function(kind) return self:giving(key, kind) end,
+    marts = self:marts(), own = own,
+    gives = function(kind) return self:giving(key, kind, own.lookInBall) end,
   }
 end
 

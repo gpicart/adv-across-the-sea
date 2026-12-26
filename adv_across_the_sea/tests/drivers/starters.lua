@@ -1,18 +1,18 @@
 -- The first POKéMON of each region: every one of the nine, from the question
--- to the rival's first battle, in Professor Oak's laboratory and with
--- Professor Birch's bag.
+-- to the rival's first battle, in Professor Oak's laboratory, with Professor
+-- Birch's bag and on Professor Elm's table.
 --
 --   EMERALD_ROM=<path> FIRERED_ROM=<path> DRIVER_SHARDS=4 DRIVER_SPEED=3 \
 --     tools/driver.sh adv_across_the_sea/tests/drivers/starters.lua
 --
--- The copies share out the twenty cases, each in a game started again: it
+-- The copies share out the thirty cases, each in a game started again: it
 -- ends with 75 (tools/driver.sh) until its last one.  They start where the
 -- first POKéMON is given: opening.lua walks there from NEW GAME.  FIRST=19
 -- plays from that case on.
 local U = require("tests.drivers.util")
 local S = require("tests.drivers.em_story_util")
 
-local AGAIN, CASES = 75, 20
+local AGAIN, CASES = 75, 30
 local SHARD, SHARDS = (os.getenv("SHARD") or "0/1"):match("^(%d+)/(%d+)$")
 local PROGRESS = ("%s/starters_%s_%s"):format(os.getenv("SHOT_DIR") or "/tmp", os.getenv("ADV_DRIVER_RUN"), SHARD)
 
@@ -25,15 +25,15 @@ local function progress()
   return case, failed == "failed"
 end
 local CASE, FAILED = progress()
-local KANTO = CASE % 2 == 0
-local HERE = KANTO and "kanto" or "hoenn"
+local REGIONS = { "kanto", "hoenn", "johto" }
+local HERE = REGIONS[CASE % #REGIONS + 1]
 local TRIOS = {
   { id = "kanto", { 1, "BULBASAUR" }, { 4, "CHARMANDER" }, { 7, "SQUIRTLE" } },
   { id = "johto", { 152, "CHIKORITA" }, { 155, "CYNDAQUIL" }, { 158, "TOTODILE" } },
   { id = "hoenn", { 277, "TREECKO" }, { 280, "TORCHIC" }, { 283, "MUDKIP" } },
 }
 -- By the type of the player's, in the order above.
-local RIVALS = KANTO and { 4, 7, 1 } or { 280, 283, 277 }
+local RIVALS = ({ kanto = { 4, 7, 1 }, hoenn = { 280, 283, 277 }, johto = { 155, 158, 152 } })[HERE]
 local LAB, BALLS = "FR_OAKS_LAB", { 5, 7, 6 }
 local SCENE = 0x24055 -- of the laboratory
 local BAG = { map = "EM_ROUTE101", x = 7, y = 15 }
@@ -226,13 +226,76 @@ local function hoennTypes(game)
   d.check(wasSaid("example, your CYNDAQUIL"), "with its own name: " .. said[#said])
 end
 
+-- Johto ---------------------------------------------------------------------
+
+local ELMS_LAB, TABLE, CITY, GATE = "JO_ELMS_LAB", { 5, 6, 7 }, "JO_CHERRYGROVE_CITY", 42
+local ELM = 1
+
+local function story() return require("mods.adv_across_the_sea.src.JohtoStory") end
+local function johtoVar(name) return M.Space.getStore().vars[0x30000 + story().vars[name]] or 0 end
+local function isTaken(kind) return M.Space.getStore().flags[0x3000 + story().flags[kind .. "_TAKEN"]] == true end
+
+local function elmIs(game, value, choice)
+  return S.settle(game, { limit = LONG, choice = choice, until_ = function()
+    return johtoVar("ELM") == value and not S.busy()
+  end })
+end
+
+local function johtoTakes(game, trio, slot)
+  local own, name = TRIOS[trio][slot][1], TRIOS[trio][slot][2]
+  S.talkTo(game, S.object(TABLE[slot]))
+  must(elmIs(game, 2, noNickname()), "a ball is taken")
+  must(S.session().party[1].species == own, name .. " is in it")
+  d.check(wasSaid("It's " .. name), "and Elm said so")
+end
+
+-- Silver is met on the way back; what he took was on the table only when the
+-- three were Johto's.
+local function johtoOne(game, trio, slot)
+  go(game, ELMS_LAB, 6, 10)
+  chooseTrio(game, trio, 2)
+  must(elmIs(game, 1), "Elm lets the player choose")
+  local from = trio == 2 and "My own three" or "from " .. TRIOS[trio].id:upper()
+  d.check(wasSaid(from), "and says where they are from")
+  johtoTakes(game, trio, slot)
+  S.setLevel(S.session().party[1], 40)
+  M.Space.getStore().vars[0x30000 + story().vars.ELM] = 3
+  go(game, CITY, GATE - 1, 10)
+  S.goTo(game, { GATE, 10 }, { settle = { limit = LONG } })
+  must(elmIs(game, 4), "Silver goes away")
+  local left = 0
+  for _, kind in ipairs({ "GRASS", "FIRE", "WATER" }) do left = left + (isTaken(kind) and 0 or 1) end
+  d.check(left == (trio == 2 and 1 or 2), "balls left on the table: " .. left)
+end
+
+-- Elm shows another three until one is taken, also after the game is closed.
+local function johtoAgain(game)
+  go(game, ELMS_LAB, 6, 10)
+  chooseTrio(game, 3, 2)
+  must(elmIs(game, 1), "Elm lets the player choose")
+  must(game:saveGame() ~= false, "saves")
+  game:_handleBootAction({ action = "continue" })
+  U.wait(60)
+  S.settle(game)
+  d.check(game.mods.exports.adv_across_the_sea.trio(HERE) == "hoenn", "the save knows the trio")
+  S.talkTo(game, S.object(ELM), { settle = { limit = LONG, choice = function() return "yes" end, until_ = asking } })
+  chooseTrio(game, 1, 3)
+  S.settle(game, { limit = LONG })
+  johtoTakes(game, 1, 2)
+end
+
+local PLAY = {
+  kanto = { one = kantoOne, last = kantoAgain }, hoenn = { one = hoennOne, last = hoennTypes },
+  johto = { one = johtoOne, last = johtoAgain },
+}
+
 local function play(game)
   must(waitFor(function() return game.phase == "boot" and game.boot end), "the game starts")
   newGame(game)
-  local number = math.floor(CASE / 2)
-  if number == 9 then return (KANTO and kantoAgain or hoennTypes)(game) end
-  local trio, slot = math.floor(number / 3) + 1, number % 3 + 1;
-  (KANTO and kantoOne or hoennOne)(game, trio, slot)
+  local number = math.floor(CASE / #REGIONS)
+  if number == 9 then return PLAY[HERE].last(game) end
+  local trio, slot = math.floor(number / 3) + 1, number % 3 + 1
+  PLAY[HERE].one(game, trio, slot)
   local foe = foes[#foes]
   d.check(foe and foe.party[1].species == RIVALS[slot], "the rival has " .. tostring(foe and foe.party[1].species))
 end
