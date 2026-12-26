@@ -39,6 +39,20 @@ function OwnWilds:tableOf(wild, part)
     water = wild.water and self:area(wild.water, WATER, WATER_RATE) }
 end
 
+-- Each map's, with those of the whole day together.
+function OwnWilds:wholeDay()
+  local out = {}
+  for mapId, wild in pairs(self.region.wilds) do
+    local all = self:tableOf(wild, "morning")
+    for _, part in ipairs({ "day", "night" }) do
+      local land = self:tableOf(wild, part).land
+      for _, slot in ipairs(all.land and land and land.slots or {}) do all.land.slots[#all.land.slots + 1] = slot end
+    end
+    out[mapId] = all
+  end
+  return out
+end
+
 function OwnWilds:refresh()
   local part = OwnWilds.part(self.hour())
   if part == self.current then return end

@@ -72,7 +72,7 @@ function RegionDexArea:search(page, species)
   local function sectionOf(map)
     return row.owns(map) and self.maps[map] and tonumber(self.maps[map].regionMapSectionId)
   end
-  row.wilds = row.wilds or row.import:table("encounters.lua")
+  row.wilds = row.wilds or row.wildTables and row:wildTables() or row.import:table("encounters.lua")
   local sections = RegionDexArea.sections(row.wilds, species, sectionOf, self.added(species))
   if tonumber(walker.species) == species then
     local sec = walker.active ~= false and type(walker.map) == "string" and sectionOf(walker.map)

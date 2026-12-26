@@ -1,6 +1,6 @@
 -- The maps that are not Fly's: the TOWN MAP and the one on the wall, the
--- PokeNav's and the Pokedex's, in both regions; and that every map of Kanto
--- has the player somewhere on its page.
+-- PokeNav's and the Pokedex's, in each region; and that every map of Kanto
+-- and Johto has the player somewhere on its page.
 --
 --   EMERALD_ROM=<path> FIRERED_ROM=<path> tools/driver.sh adv_across_the_sea/tests/drivers/map.lua
 local U = require("tests.drivers.util")
@@ -36,7 +36,8 @@ local function start(game)
     Constants = "core.game3.constants", Flags = "core.game3.scripting.flags", ItemUse = "core.game3.item_use",
     Space = "core.game3.scripting.space", Screen = "ui.game3.rse.region_map", Field = "core.game3.field",
     TownMap = "ui.game3.region_map", Nav = "ui.game3.rse.pokenav.init", Dex = "ui.game3.rse.pokedex",
-    Seen = "core.game3.dex",
+    Seen = "core.game3.dex", Save = "ui.game3.save_menu", Pokemon = "core.game3.pokemon",
+    Party = "core.game3.party", Mapsec = "ui.game3.rse.mapsec", Protocol = "link.Protocol",
   }) do M[name] = require("src." .. path) end
   waitFor(function() return game.phase == "boot" and game.boot end, 2500)
   game:_handleBootAction({ action = "new_game", name = "MAY", gender = 1 })
@@ -140,6 +141,23 @@ return function(game)
     go(game, "FR_VIRIDIAN_FOREST", 29, 60)
     nav(game, "Kanto") -- the forest is told under Route 2
     everyMap(game)
+    go(game, "JO_VIOLET_CITY", 31, 43)
+    shot(game, "Johto_sign")
+    townMaps(game, "Johto", "VIOLET CITY")
+    local session = M.Runtime.getSession()
+    check(M.Save.locationName(session) == "VIOLET CITY", "a save says where it is")
+    M.Party.giveMonToPlayer(session, TREECKO, 5)
+    local own = session.party[1]
+    own.metLocation = M.Pokemon.currentMapSec(session)
+    check(M.Mapsec.name(own.metLocation) == "VIOLET CITY", "and a Pokemon where it was met")
+    check(M.Protocol.packMon3(own).metLocation == own.metLocation % 256, "which a trade takes to nowhere")
+    dex(game, "Johto")
+    go(game, "JO_SPROUT_TOWER_1F", 8, 8)
+    shows(game, "Johto's map in a tower", "VIOLET CITY", function()
+      M.TownMap.show({ session = M.Runtime.getSession(), mode = "wall" })
+    end)
+    go(game, "JO_ROUTE_32", 10, 20)
+    nav(game, "Johto")
     go(game, "EM_OLDALE_TOWN", 6, 17)
     townMaps(game, "Hoenn", "OLDALE TOWN")
     nav(game, "Hoenn")
