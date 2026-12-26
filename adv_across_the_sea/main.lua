@@ -969,7 +969,8 @@ local function installOwnRegion(m, engine, region, kanto, mod, scenes, looks)
   local silver = m.SilverWeek.new(region, engine)
   local story = newOwnStory(m, engine, region, pictures, kanto,
     { contest, league, m.OddWilds.new(engine), haircuts, trees, m.ElmsTable.new(region, scenes), friend,
-      ruins, m.LaprasSong.new(region, engine), m.KurtsWork.new(region, engine), m.CornerPrizes.new(region, engine),
+      ruins, m.LaprasSong.new(region, engine), m.KurtsWork.new(region, engine),
+      m.CornerPrizes.new(region, engine, mod.find),
       m.CornerFlip.new(region, engine, scenes), trades, newTrain(m, engine, mod), pass, silver })
   story:install({ friend = function() return friend:name() end, peak = function() return pass:name() end })
   m.Boulders.install(region, engine.Field, story.flags, function() return engine.Map.current end)
