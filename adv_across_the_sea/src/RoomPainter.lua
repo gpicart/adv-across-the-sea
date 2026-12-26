@@ -192,6 +192,13 @@ function RoomPainter:drawn(piece, left, top)
   end
 end
 
+-- Some of its colours changed for others.
+local function dyed(layer, dyes)
+  local out = {}
+  for at, color in pairs(layer) do out[at] = dyes[color] or color end
+  return out
+end
+
 function RoomPainter:piece(piece, x, y)
   if piece.draw then return self:drawn(piece, x * CELL, y * CELL) end
   local sheet = self.tiles:sheet(piece.pair or Furniture.PAIR)
@@ -203,6 +210,7 @@ function RoomPainter:piece(piece, x, y)
       local across, down = (column - 1) * CELL, (line - 1) * CELL
       local function layer(name)
         local out = sheet:layer(block, name)
+        if piece.dyes then out = dyed(out, piece.dyes) end
         return cut and within(out, cut, across, down) or out
       end
       if cut or piece.whole then self:put(self.under, layer("bottom"), left + across, top + down) end

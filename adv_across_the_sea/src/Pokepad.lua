@@ -8,7 +8,8 @@
 -- (src/PadSummary.lua) are on it too, and OPTIONS (src/PadOptions.lua) with
 -- what it opens: CONTROLS (src/PadBindings.lua), MODS (src/PadMods.lua) and
 -- SHADER FX (src/PadShaders.lua), buying in a shop (src/PadShop.lua), the
--- PC (src/PadPc.lua), the keyboard for names (src/PadNames.lua), remembering a move
+-- PC (src/PadPc.lua) with its BOXES of POKéMON (src/PadBoxes.lua), the
+-- keyboard for names (src/PadNames.lua), remembering a move
 -- (src/PadRelearn.lua), the POKéBLOCK CASE (src/PadPokeblocks.lua) and the
 -- sign with the name of a place (src/PlaceSign.lua).  Of Hoenn's POKéNAV it
 -- keeps two tiles (src/PadNav.lua), CONTESTS on a page of ours
@@ -16,6 +17,7 @@
 local folder = (...):gsub("[^.]+$", "")
 local PadBag = require(folder .. "PadBag")
 local PadBindings = require(folder .. "PadBindings")
+local PadBoxes = require(folder .. "PadBoxes")
 local PadContests = require(folder .. "PadContests")
 local PadFrame = require(folder .. "PadFrame")
 local PadListScreen = require(folder .. "PadListScreen")
@@ -69,6 +71,7 @@ function Pokepad.new(engine, own)
     relearn = PadRelearn.new(engine, darken, own.hasScreens, own.split),
     shop = PadShop.new(engine, frame, own.hasScreens),
     pc = PadPc.new(engine, frame, own.hasScreens),
+    boxes = PadBoxes.new(engine, frame, own.hasScreens),
     summary = PadSummary.new(engine, darken, own.hasScreens, own.split, contests) }, Pokepad)
 end
 
@@ -208,6 +211,7 @@ function Pokepad:install()
   self.blocks:install()
   self.sign:install()
   self.pc:install()
+  self.boxes:install()
   self.nav:install(self.own.hooks)
   local menu = self.engine.StartList
   local show, reset, plain = menu.show, menu.resetCursor, nil

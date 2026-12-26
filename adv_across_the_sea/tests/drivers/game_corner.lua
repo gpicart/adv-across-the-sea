@@ -1,5 +1,5 @@
--- Goldenrod City's GAME CORNER by the buttons: coins, a machine, prizes, and
--- the man outside who sells three moves.
+-- Goldenrod City's GAME CORNER by the buttons: coins, a machine, VOLTORB FLIP,
+-- prizes, and the man outside who sells three moves.
 --
 --   EMERALD_ROM=<path> FIRERED_ROM=<path> tools/driver.sh adv_across_the_sea/tests/drivers/game_corner.lua
 --
@@ -104,6 +104,97 @@ local function machines()
   check(Kit.wasSaid("no coins"), "nobody plays without coins")
 end
 
+-- What VOLTORB FLIP is at while it is played, and to a card of it.
+local function toCard(screen, x, y)
+  for _ = 1, 10 do
+    if screen.x == x then break end
+    Kit.tap("right", 4)
+  end
+  for _ = 1, 10 do
+    if screen.y == y then break end
+    Kit.tap("down", 4)
+  end
+  equal(screen.x * 10 + screen.y, x * 10 + y, "the hand is on the card")
+end
+
+-- Turns every card whose value is wanted, while the round goes on.
+local function turnAll(screen, isWanted)
+  local game = screen.game
+  for y = 0, 4 do
+    for x = 0, 4 do
+      if game.state == "playing" and isWanted(game:cardAt(x, y).value) then
+        toCard(screen, x, y)
+        Kit.tap("a", 5)
+        Kit.waitFor(function() return screen.mode ~= "turning" end, 60)
+      end
+    end
+  end
+end
+
+local function toFlip()
+  local Screen, seen = require("mods.adv_across_the_sea.src.VoltorbFlipScreen"), nil
+  local new = Screen.new
+  Screen.new = function(...)
+    seen = new(...)
+    return seen
+  end
+  Kit.go(CORNER, 17, 8, "right")
+  Kit.press("a", M.Boxes.isOpen, 40)
+  U.wait(STILL)
+  Kit.shot("flip-menu")
+  Kit.press("a", function() return seen end, 60)
+  Screen.new = new
+  U.wait(60)
+  return seen
+end
+
+local function memo(screen)
+  toCard(screen, 1, 1)
+  Kit.tap("select", 10)
+  Kit.tap("a", 10)
+  Kit.tap("r", 10)
+  Kit.tap("a", 10)
+  Kit.shot("flip-memo")
+  local notes = screen.game:cardAt(1, 1).notes
+  check(notes[0] and notes[1] and not notes[2], "a VOLTORB and a 1 are written")
+  Kit.tap("b", 10)
+end
+
+local function flip()
+  coins(100)
+  if has("ITEM_COIN_CASE") == 0 then M.Bag.add(Kit.session().bag, COIN_CASE, 1) end
+  local screen = toFlip()
+  Kit.shot("flip")
+  memo(screen)
+  turnAll(screen, function(value) return value > 1 end)
+  U.wait(STILL * 2)
+  Kit.shot("flip-won")
+  local won = screen.game.coins
+  check(won >= 24, "a round won")
+  equal(coins(), 100 + won, "its coins are the player's")
+  Kit.press("a", function() return screen.mode == "play" end, 60)
+  equal(screen.game.level, 2, "one level up")
+  toCard(screen, 2, 2)
+  turnAll(screen, function(value) return value == 0 end)
+  U.wait(12)
+  Kit.shot("flip-blast")
+  U.wait(90)
+  Kit.shot("flip-lost")
+  equal(screen.game.next, 1, "and down again")
+  Kit.press("a", function() return screen.mode == "play" end, 60)
+  turnAll(screen, function(value) return value == 3 end)
+  local kept = screen.game.coins
+  if screen.mode == "over" then Kit.press("a", function() return screen.mode == "play" end, 60) end
+  local before = coins()
+  Kit.tap("b", 10)
+  Kit.shot("flip-quit")
+  Kit.tap("a", 60)
+  Kit.finish("b")
+  equal(coins(), screen.game.state == "left" and before + screen.game.coins or before + kept, "who leaves keeps them")
+  equal(M.Map.current, CORNER, "back in the room")
+  Kit.step("left")
+end
+
 local function prizes()
   coins(7000)
   choose(15, 1, "prize-machines")
@@ -148,6 +239,6 @@ local function street()
   equal(coins(), 0, "for 4000")
 end
 
-local PARTS = { room = room, buying = buying, machines = machines, prizes = prizes, street = street }
+local PARTS = { room = room, buying = buying, machines = machines, flip = flip, prizes = prizes, street = street }
 local only = PARTS[os.getenv("PART") or ""]
-return Kit.run("game corner", only and { setUp, only } or { setUp, room, buying, machines, prizes, street })
+return Kit.run("game corner", only and { setUp, only } or { setUp, room, buying, machines, flip, prizes, street })

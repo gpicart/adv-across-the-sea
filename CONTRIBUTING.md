@@ -59,6 +59,7 @@ A driver plays the real game headless with the mod installed. It needs the playe
     tools/driver.sh adv_across_the_sea/tests/drivers/names.lua  # the keyboard for names, and remembering a move
     tools/driver.sh adv_across_the_sea/tests/drivers/contests.lua  # CONTESTS, the POKéBLOCK CASE and the sign of a place
     tools/driver.sh adv_across_the_sea/tests/drivers/padpc.lua # the PC on the POKéPAD: its menus, its items and the MAILBOX
+    tools/driver.sh adv_across_the_sea/tests/drivers/padboxes.lua # the BOXES of POKéMON: one, several, items, names and wallpapers
     tools/driver.sh adv_across_the_sea/tests/drivers/boxes.lua  # the paper boxes: talking, menus, money, a battle, CLASSIC
     tools/driver.sh adv_across_the_sea/tests/drivers/calls.lua  # the calls that come in, ours and Emerald's
     tools/driver.sh adv_across_the_sea/tests/drivers/phone.lua  # the POKéPAD's PHONE: contacts of the three regions, calling them

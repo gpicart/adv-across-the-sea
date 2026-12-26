@@ -47,6 +47,16 @@ function PadPieces:drawCard(x, y, width, height)
   love.graphics.draw(self:box(width, height, "f0e4c4", C.rule), x, y)
 end
 
+-- Draws with `paint` nothing out of a part of the screen.
+function PadPieces.within(x, y, width, height, paint)
+  local left, top = love.graphics.transformPoint(x, y)
+  local right, bottom = love.graphics.transformPoint(x + width, y + height)
+  love.graphics.push("all")
+  love.graphics.intersectScissor(left, top, right - left, bottom - top)
+  paint()
+  love.graphics.pop()
+end
+
 -- What the cursor is on.
 function PadPieces:drawHeld(x, y, width, height)
   love.graphics.draw(self:box(width, height, "fff4c8", C.bronze), x, y)

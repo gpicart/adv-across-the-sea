@@ -53,8 +53,10 @@
 --     remembering a move (src/PadRelearn.lua), the PC
 --     (src/PadPc.lua, src/PadPcView.lua, src/PadPcScreen.lua,
 --     src/PcPainter.lua, src/PcPictures.lua, src/PadStoreView.lua,
---     src/PadMailView.lua, src/PadMailScreen.lua, src/PadLetter.lua),
---     CONTESTS
+--     src/PadMailView.lua, src/PadMailScreen.lua, src/PadLetter.lua) with its
+--     BOXES (src/PadBoxes.lua, src/PadBoxView.lua, src/PadBoxKeys.lua,
+--     src/PadBoxScreen.lua, src/PadBoxTeam.lua, src/PadBoxPicker.lua,
+--     src/BoxGroup.lua, src/BoxItems.lua), CONTESTS
 --     (src/PadContests.lua, src/ContestScreen.lua, src/ContestFacts.lua,
 --     src/ConditionGraph.lua), the POKéBLOCK CASE (src/PadPokeblocks.lua,
 --     src/PokeblockScreen.lua, src/PokeblockPictures.lua,
@@ -158,7 +160,9 @@
 --     in src/JohtoItems.lua, KURT's BALLS in src/KurtBalls.lua and
 --     src/KurtBallPainter.lua (drawn in src/KurtBallArt.lua), with their
 --     APRICORNS in src/Apricorns.lua and his days in src/KurtsWork.lua,
---     what the GAME CORNER gives for coins in src/CornerPrizes.lua, those
+--     what the GAME CORNER gives for coins in src/CornerPrizes.lua, its
+--     VOLTORB FLIP in src/CornerFlip.lua, src/VoltorbFlip.lua,
+--     src/VoltorbFlipScreen.lua and src/VoltorbFlipPicture.lua, those
 --     who trade a POKéMON in src/JohtoTrades.lua, and
 --     the BUG-CATCHING CONTEST in src/BugContest.lua, src/ContestScore.lua
 --     and src/ContestSteps.lua;
@@ -215,7 +219,7 @@ local MODULES = {
   "Johto", "JohtoItems", "OwnBadges", "OwnImport", "OwnMaps", "OwnPictures", "OwnStory", "OwnTrainers", "OwnWilds",
   "MapThings", "HostTiles", "BugContest", "OddWilds", "RuinSecrets", "LaprasSong", "Haircuts", "OwnLeague",
   "SaffronStation", "TrainRide",
-  "Apricorns", "KurtBalls", "KurtBallPainter", "KurtsWork", "CornerPrizes", "JohtoTrades",
+  "Apricorns", "KurtBalls", "KurtBallPainter", "KurtsWork", "CornerPrizes", "CornerFlip", "JohtoTrades",
   "FruitTrees", "OwnCalendar", "Boulders", "OwnRematches", "NewBarkFriend", "TitleScreen", "TitlePainter",
 }
 
@@ -285,6 +289,7 @@ local ENGINE = {
   ShopMenu = "ui.game3.shop_menu", ShopSkin = "ui.game3.rse.shop_menu",
   Decorations = "core.game3.rse.decoration", DecorBox = "core.game3.rse.decoration_inventory",
   PcMenu = "ui.game3.pc_menu", ItemStorage = "ui.game3.rse.item_storage", Mailbox = "ui.game3.rse.mailbox",
+  BoxStorage = "ui.game3.box_storage_ui", PcChrome = "ui.game3.pc_chrome", ReleaseSeq = "ui.game3.release_seq",
   MailRead = "ui.game3.rse.mail", Mail = "core.game3.mail",
   Bag = "core.game3.bag", Catching = "core.game3.battle.catching",
   PokedexData = "core.game3.pokedex_data",
@@ -879,7 +884,7 @@ local function installOwnRegion(m, engine, region, kanto, mod, scenes)
   local story = newOwnStory(m, engine, region, pictures, kanto,
     { contest, league, m.OddWilds.new(engine), haircuts, trees, m.ElmsTable.new(region, scenes), friend,
       ruins, m.LaprasSong.new(region, engine), m.KurtsWork.new(region, engine), m.CornerPrizes.new(region, engine),
-      trades, newTrain(m, engine, mod) })
+      m.CornerFlip.new(region, engine, scenes), trades, newTrain(m, engine, mod) })
   story:install(function() return friend:name() end)
   m.Boulders.install(region, engine.Field, story.flags, function() return engine.Map.current end)
   lendToOwnRegion(m, engine, region, kanto, owns)

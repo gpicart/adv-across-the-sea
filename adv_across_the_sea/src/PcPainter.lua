@@ -75,6 +75,13 @@ local function glass(color)
   return on
 end
 
+-- A scene alone, with nothing behind it.
+function PcPainter.scene(name)
+  local on = PassPainter.new(GLASS.width, GLASS.height)
+  for _, thing in ipairs(PcPainter.SCENES[name]) do PadPainter.stamp(on, drawing(thing[1]), thing[2], thing[3]) end
+  return on:image()
+end
+
 -- `name` is one of SCENES, or nil for a row of another mod.
 function PcPainter.monitor(name, color)
   local on, screen = PassPainter.new(PcPainter.SIZE.width, PcPainter.SIZE.height), glass(color)

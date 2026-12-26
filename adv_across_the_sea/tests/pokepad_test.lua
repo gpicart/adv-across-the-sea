@@ -174,11 +174,9 @@ local engine = {
   StartList = menu, Font = {}, Renderer = {}, Kit = { playSe = function() end },
   SaveMenu = { show = function() end }, BagMenu = {}, BagSkin = {}, BagChrome = {},
   SummaryMenu = {}, SummarySkin = {}, Battle = {}, PartyMenu = {}, OptionMenu = {},
-  ControlsMenu = {}, ShopMenu = {}, ShopSkin = {},
-  ModManager = {}, ShaderMenu = {},
-  Naming = {}, Relearner = {},
+  ControlsMenu = {}, ShopMenu = {}, ShopSkin = {}, ModManager = {}, ShaderMenu = {}, Naming = {}, Relearner = {},
   BlockCase = {}, BlockUse = {}, PlaceName = { Rse = {} },
-  PcMenu = {}, ItemStorage = {}, Mailbox = {}, MailRead = {},
+  BoxStorage = {}, PcMenu = {}, ItemStorage = {}, Mailbox = {}, MailRead = {},
   TownMap = { show = function(options) chosen = "map of " .. options.session end },
 }
 Pokepad.new(engine, { isOn = function() return isOn end, facts = function() end,

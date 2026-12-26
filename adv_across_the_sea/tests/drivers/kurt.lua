@@ -10,11 +10,25 @@ local U, M = Kit.U, Kit.M
 local SOURCE = "mods.adv_across_the_sea.src."
 local KURTS, FIELDS = "JO_KURTS_HOUSE", "JO_ROUTE_29"
 local STILL, POOCHYENA, FRIENDLY = 30, 286, 200
+local LAST_BALL = 12 -- of those of the games
 local balls, apricorns = require(SOURCE .. "KurtBalls").LIST, require(SOURCE .. "Apricorns").LIST
 
 local function setUp() J.begin("JO_AZALEA_TOWN", 12, 8) end
 
 local function give(number, count) M.Bag.add(M.Session.bag, number, count) end
+
+local function takeAll(number)
+  local count = M.Bag.get(M.Session.bag, number)
+  if count > 0 then M.Bag.remove(M.Session.bag, number, count) end
+end
+
+-- No ball and no APRICORN is left from the part before.
+local function empty()
+  for number = 1, LAST_BALL do takeAll(number) end
+  for _, list in ipairs({ balls, apricorns }) do
+    for _, item in ipairs(list) do takeAll(item.number) end
+  end
+end
 
 local function pick(place, x, y, item, name)
   Kit.go(place, x, y, "up")
@@ -48,6 +62,7 @@ local function toKurt(name)
 end
 
 local function kurt()
+  empty()
   J.setVar("WELL", 3)
   toKurt("kurt-idle")
   Kit.finish("a")
@@ -76,6 +91,7 @@ local function kurt()
 end
 
 local function bag()
+  empty()
   for _, list in ipairs({ balls, apricorns }) do
     for _, item in ipairs(list) do give(item.number, 2) end
   end
@@ -89,6 +105,8 @@ local function bag()
     Kit.check(true, ball.id)
     Kit.tap("down", 30)
   end
+  for _ = 1, #balls do Kit.tap("up", 10) end -- the bag opens again where it was
+  Kit.tap("left", 60)
   Kit.press("b", function() return not BagMenu.isOpen() end, 20)
 end
 
@@ -113,6 +131,7 @@ local function throw(ball, species, sure)
 end
 
 local function thrown()
+  empty()
   Kit.go(FIELDS, 20, 10, "down")
   for i, ball in ipairs(balls) do
     give(ball.number, 1)
