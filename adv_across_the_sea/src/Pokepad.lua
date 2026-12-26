@@ -3,10 +3,12 @@
 -- truth, with those other mods add, and a tile runs its own row.  Only the
 -- drawing and the buttons are ours.  The Safari Zone's, the Battle Frontier's
 -- and the link rooms' short lists stay lists, on the same cover
--- (src/PadPlaces.lua), and saving is on it too (src/PadSave.lua).
+-- (src/PadPlaces.lua), and saving is on it too (src/PadSave.lua).  Of Hoenn's
+-- POKéNAV it keeps two tiles (src/PadNav.lua).
 local folder = (...):gsub("[^.]+$", "")
 local PadFrame = require(folder .. "PadFrame")
 local PadListScreen = require(folder .. "PadListScreen")
+local PadNav = require(folder .. "PadNav")
 local PadPages = require(folder .. "PadPages")
 local PadPlaces = require(folder .. "PadPlaces")
 local PadSave = require(folder .. "PadSave")
@@ -22,13 +24,15 @@ local BACK = { up = true, left = true }
 local LESSON = { id = "pokenav", words = "L and R turn to the POKéNAV." }
 
 -- `own`: isOn(), whether the player wants it; facts(), for the top bar; phone
--- (src/Phone.lua).
+-- (src/Phone.lua); hooks, the mod's.
 function Pokepad.new(engine, own)
   -- What the window shows of the map past the game's own screen; the engine
   -- forgets it at every frame.
   local function darken(share) engine.Renderer.battleDim = share end
   local frame = PadFrame.new(engine.Font, own.facts, darken)
+  local function isPad(menu) return menu._kind == "normal" and not menu._tutorial and own.isOn() end
   return setmetatable({ engine = engine, own = own, frame = frame, screen = PadScreen.new(frame),
+    nav = PadNav.new(engine, isPad),
     list = PadListScreen.new(frame), save = PadSave.new(engine, frame, own.isOn) }, Pokepad)
 end
 
@@ -44,6 +48,7 @@ function Pokepad:addRows(menu)
   if phone and phone:hasContacts() then
     entries[#entries + 1] = { id = "phone", label = "PHONE", onSelect = function() phone:open(session) end }
   end
+  self.nav:addRows(entries, session)
 end
 
 local function indexOf(entries, id)
@@ -150,6 +155,7 @@ end
 -- what other mods draw round the list has no place here.
 function Pokepad:install()
   self.save:install()
+  self.nav:install(self.own.hooks)
   local menu = self.engine.StartList
   local show, reset, plain = menu.show, menu.resetCursor, nil
   function menu.show(...)

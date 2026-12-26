@@ -34,7 +34,8 @@
 --     src/PadPainter.lua, src/PadIcons.lua), with the short lists of some
 --     places (src/PadPlaces.lua, src/PadListScreen.lua, src/PadPostcard.lua,
 --     src/PadPictures.lua) and saving (src/PadSave.lua,
---     src/PadSaveScreen.lua), and the calls that come in (src/Calls.lua,
+--     src/PadSaveScreen.lua), what is left of the POKéNAV (src/PadNav.lua),
+--     and the calls that come in (src/Calls.lua,
 --     src/CallList.lua, src/CallBox.lua, src/CallPainter.lua,
 --     src/CallWords.lua);
 --   * its PHONE, to call somebody (src/Phone.lua, src/PhoneBook.lua,
@@ -152,6 +153,7 @@ local ENGINE = {
   Birch = "ui.game3.rse.birch_speech", Font = "ui.game3.frlg_font", Chrome = "ui.game3.chrome",
   RomText = "core.game3.rom_text", Roamer = "core.game3.roamer",
   MapScreen = "ui.game3.rse.region_map", TownMap = "ui.game3.region_map", Player = "core.game3.player",
+  Pokenav = "ui.game3.rse.pokenav.init", Ribbons = "core.game3.rse.ribbons",
   NavMap = "ui.game3.rse.pokenav.region_map", NavGfx = "ui.game3.rse.pokenav.gfx",
   MapNatives = "core.game3.scripting.natives_region_map_rse", Items = "core.game3.items_data",
   MapPosition = "ui.game3.region_map_position",
@@ -448,7 +450,7 @@ local function installPokepad(m, engine, mod, options, regionOf, phone)
     out.region = (regionOf(engine.Map.current) or m.Starters.HOST.id):upper()
     return out
   end
-  m.Pokepad.new(engine, { facts = facts, phone = phone,
+  m.Pokepad.new(engine, { facts = facts, phone = phone, hooks = mod.hooks,
     isOn = function() return options:get("menu") == "pokepad" end }):install()
 end
 

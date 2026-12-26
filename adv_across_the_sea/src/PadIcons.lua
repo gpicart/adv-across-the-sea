@@ -185,6 +185,41 @@ PadIcons.pokenav = {
   },
 }
 
+PadIcons.condition = {
+  colors = { A = "ffb0a0", B = "e84038", C = "344284", D = "7c9ae8", E = "fad44c", F = "ffe098", G = "f89830",
+    H = "fff6be", I = "c4e2ff", J = "4898f8", K = "24223a", L = "e0982c", M = "5c78d0", N = "bcf8b8", O = "48c060",
+    P = "ffd8ec", Q = "f878b4" },
+  rows = {
+    "............................", "...........KKKKKK...........", "...........KAABBK...........",
+    "...........KABBBKs..........", "..........KKBBBBKK..........", "........KKKCBBBBCKKK........",
+    ".......KKCCCDEEDCCCKK.......", "......KKCCCDDEEDDCCCKK......", ".....KKCCCDDEEEEDDCCCKK.....",
+    ".KKKKKCCDDDDEEEEDDDDCCKKKKK.", ".KFFGGCDDDDEEHHEEDDDDCIIJJK.", ".KFGGGEEEEEEEHHEEDDDDCIJJJKs",
+    ".KGGGGDEEEEEHHHHEEEELDJJJJKs", ".KGGGGMMMEEEHHHHEEELMMJJJJKs", ".KKKCCMMMMEEHHHHEELMMMCCKKKs",
+    "..sKCCMMMMEHEEHHELMMMMCCKsss", "..sKKCMMMMEELEEHELMMMMCKKsss", "....KCCMMELLMMLEELMMMCCKss..",
+    "....KCCMMLCMMMMLELMMMCCKss..", "....KKCMMMCMMMMMLLMMMCKKs...", ".....KCCMCMMMMMMMLCMCCKss...",
+    ".....KNNOOMMMMMMMMPPQQKss...", ".....KNOOOCCCCCCCCPQQQKs....", ".....KOOOOCCCCCCCCQQQQKs....",
+    ".....KOOOOKKKKKKKKQQQQKs....", ".....KKKKKKssssssKKKKKKs....", "......ssssssssssssssssss....",
+    "......ssssss......ssssss....",
+  },
+}
+
+PadIcons.ribbons = {
+  colors = { A = "e43c40", B = "ff8c7c", C = "a82034", D = "b87820", E = "facc48", F = "fff4b8", G = "fffcec",
+    H = "4070d8", I = "88b8ff", J = "2848a0", K = "24223a" },
+  rows = {
+    ".........KKKKKKKKK..........", "........KKAAAKAAAKK.........", "......KKKAAAABAAAAKKK.......",
+    ".....KKAABAAABAAACAAKK......", ".....KAAABAAABAAACAAAK......", "....KKAAAABDDDDDCAAAAKK.....",
+    "...KKABBAADEFFFEDAACCAKK....", "...KAAAABDFFEGEEEDCAAAAK....", "...KAAAADEFEEGEEEEDAAAAKs...",
+    "...KAAAADFGGGGGGGEDAAAAKs...", "...KKBBBDFEGGGGGEEDCCCKKs...", "...KAAAADEEGGGGGEEDAAAAKs...",
+    "...KAAAADEEGGGGGEEDAAAAKs...", "...KAAAABDEGEEEGEDCAAAAKs...", "...KKABBAADEEEEEDAACCAKKs...",
+    "....KKAAAACDDDDDCAAAAKKss...", "....sKAAACAAACAAACAAAKsss...", ".....KKAACAAACAAACAAHKKs....",
+    ".....KHHIAAAACAAAAHJHHK.....", "....KKHIHHAAAKAAAHHHJHKK....", "....KHHIHHHJHKKHHHHHJHHK....",
+    "...KKHIHHHHJKKKKHHHHHJHKK...", "...KHHIHHHJHKssKHHHHHJHHK...", "...KHKKKKHJHKssKHHHKKKKHKs..",
+    "...KKKssKHHKKs.KKHHKssKKKs..", "....ssssKKHKss..KHKKssssss..", "....sss..KKKss..KKKss..sss..",
+    ".........ssss....ssss.......",
+  },
+}
+
 PadIcons.exit = {
   colors = { A = "cc9c60", B = "96683c", C = "fcdc96", D = "282c4c", E = "e8b460", F = "b8803c", G = "58c068",
     H = "b0f0a8", I = "fff8d2", J = "30884c", K = "24223a", L = "6e4020" },

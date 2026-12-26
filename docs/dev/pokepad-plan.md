@@ -32,8 +32,9 @@ the `johto` branch, as Johto is, and reaches `main` with it. The rules of
 
 ## Still to pick
 
-- **Condition and Ribbons**, the PokéNav's other two pages. Proposed: two rows
-  at the end of a POKéMON's menu in the party screen, in Hoenn only.
+- **Condition and Ribbons**, the PokéNav's other two pages. Proposed: two tiles
+  on the second page, as PR 7 has them. Two rows at the end of a POKéMON's
+  menu do not fit when it knows four HMs: the engine draws nine at most.
 
 ## The ten tiles
 
@@ -108,7 +109,7 @@ what the tile under the cursor is for, or the news of the phone.
 - **EXIT's question** is asked on the bottom line.
 - **The POKéNAV had the PHONE's place** until PR 3; now it is on the second
   page, for its map and ribbons. With it adv_dexnav moves DEXNAV inside the
-  POKéNAV, so in Hoenn that tile goes away until PR 7.
+  POKéNAV, so in Hoenn that tile went away until PR 7.
 - **MAP is there already**, with the same screen as the TOWN MAP. TODAY is
   an empty place until its PR.
 - **The time** is the one the rest of the mod goes by: Advance Day's hour when
@@ -176,6 +177,16 @@ what the tile under the cursor is for, or the news of the phone.
   empty until PR 5. What has rung is kept in the mod's own part of the save.
 - **PHONE calls through the same box**: `CallBox:start({ session, name, text,
   onDone })`.
+
+## What PR 7 settled
+
+- **The POKéNAV has no tile** (`src/PadNav.lua`). Its row is taken out of
+  START's list before the other mods see it, so adv_dexnav, which gives its row
+  up to a POKéNAV, keeps DEXNAV with no change of its own.
+- **CONDITION and RIBBONS are the engine's screens**, opened with no main menu
+  before them; leaving them comes back to the POKéPAD. They come after MODS, so
+  that nothing moves the day the POKéNAV is given.
+- **Devon's lesson and MENU on CLASSIC** have the POKéNAV as it was.
 
 ## The PRs
 

@@ -31,9 +31,9 @@ t.equal(pages.pages[2][2].tile.name, "GUIDE", "another mod's row keeps its label
 local early = list("bag trainer save option exit map")
 t.equal(placed(PadPages.new(early), 1, early),
   "- - bag map - - trainer save option -", "nobody moves when a row is missing")
-local later = list("bag pokenav phone exit")
+local later = list("bag condition phone exit")
 t.equal(placed(PadPages.new(later), 1, later), "- - bag - - phone - - - -", "the PHONE is among the ten")
-t.equal(placed(PadPages.new(later), 2, later):sub(1, 12), "pokenav exit", "and the POKéNAV with the others")
+t.equal(placed(PadPages.new(later), 2, later):sub(1, 12), "condition ex", "and CONDITION with the others")
 local many = {}
 for number = 1, 13 do many[number] = { id = "mod" .. number, label = "MOD" } end
 t.equal(#PadPages.new(many).pages, 3, "a page more past ten others")
@@ -119,24 +119,51 @@ t.equal(PadSave.placeOf("PALLET TOWN", "FR_PALLET_TOWN"), "PALLET TOWN", "a plac
 t.equal(PadSave.placeOf("", "JO_NEW_BARK_TOWN"), "NEW BARK TOWN", "one of Johto's")
 
 -- The menu.
-local menu, isOn, chosen = { cursor = 1 }, true, nil
+local menu, isOn, chosen, hook, hasDexnav = { cursor = 1 }, true, nil, nil, false
+
+-- What adv_dexnav does: a row, unless there is a POKéNAV.
+local function withDexnav(items)
+  if not hasDexnav then return items end
+  for _, item in ipairs(items) do
+    if item.id == "pokenav" then return items end
+  end
+  items[#items + 1] = { id = "dexnav", label = "DEXNAV" }
+  return items
+end
+
 local function ownDraw() end
 local function ownUpdate() end
 menu.draw, menu.update = ownDraw, ownUpdate
 function menu.show(options)
   menu.open, menu._kind, menu._tutorial, menu._session = true, options.kind, options.tutorial, "session"
   menu.ENTRIES = list(options.ids or "pokedex pokemon bag trainer save option exit")
+  if hook then menu.ENTRIES = hook(function(_, items) return withDexnav(items) end, nil, menu.ENTRIES) end
 end
 function menu.resetCursor() menu.cursor = 1 end
 function menu.confirm() chosen = menu.ENTRIES[menu.cursor].id end
 function menu.cancel() menu.open = false end
 function menu.move() menu._confirmCursor = 3 - menu._confirmCursor end
+local shell, hasRibbon = nil, false
+local function newShell()
+  return { fades = {}, headerY = 0, fade = function(this, kind) this.fades[#this.fades + 1] = kind end,
+    setActiveMenu = function(this, id)
+      this.menuId, this.screen = id, { callback = function() return 3 end, loopTask = function() end }
+      return true
+    end }
+end
+-- Its methods are the class's, as the engine's are.
+local Shell = newShell()
+Shell.__index = Shell
+local pokenav = { EXIT = -1, MENU = { CONDITION_MENU = "condition_menu", RIBBONS_MON_LIST = "ribbons_mon_list" },
+  show = function() shell = setmetatable({}, Shell) return shell end }
 local engine = {
+  Pokenav = pokenav, Ribbons = { anyMonHasRibbon = function() return hasRibbon end },
   StartList = menu, Font = {}, Renderer = {}, Kit = { playSe = function() end },
   SaveMenu = { show = function() end },
   TownMap = { show = function(options) chosen = "map of " .. options.session end },
 }
-Pokepad.new(engine, { isOn = function() return isOn end, facts = function() end }):install()
+Pokepad.new(engine, { isOn = function() return isOn end, facts = function() end,
+  hooks = { wrap = function(_, _, wrapper) hook = wrapper end } }):install()
 local function press(button) menu.handleInput({ wasPressed = function(_, name) return name == button end }) end
 
 menu.show({ kind = "normal" })
@@ -176,10 +203,47 @@ t.check(menu.draw ~= ownDraw and #menu.ENTRIES == 8, "a lesson has the tiles and
 press("r")
 press("a")
 t.equal(chosen, "pokenav", "and the POKéNAV can be found")
+
+-- What is left of the POKéNAV.
+local WITH_NAV = "pokedex pokemon bag pokenav trainer save option exit"
+local function ids()
+  local out = {}
+  for index, entry in ipairs(menu.ENTRIES) do out[index] = entry.id end
+  return table.concat(out, " ")
+end
+local function choose(id)
+  for _, entry in ipairs(menu.ENTRIES) do
+    if entry.id == id then entry.onSelect() end
+  end
+end
+hasDexnav = true
+menu.show({ kind = "normal", ids = WITH_NAV })
+t.equal(ids(), "pokedex pokemon bag trainer save option exit dexnav map condition",
+  "with the POKéNAV: DEXNAV stays, and CONDITION")
+hasRibbon = true
+menu.show({ kind = "normal", ids = WITH_NAV })
+t.equal(menu.ENTRIES[#menu.ENTRIES].id, "ribbons", "RIBBONS with the first one")
+choose("condition")
+t.check(shell:setActiveMenu("main_menu"), "the POKéNAV opens")
+t.equal(shell.menuId, "condition_menu", "on CONDITION")
+shell:fade("from_black")
+shell:fade("from_black")
+t.equal(table.concat(shell.fades, " "), "from_black_all from_black", "all of it comes from black, once")
+t.equal(shell.screen:callback(), 3, "its menu goes on as it was")
+shell.screen:returnToMain()
+t.equal(shell.screen:callback(), pokenav.EXIT, "and ends where the main menu would come")
+choose("ribbons")
+shell:setActiveMenu("main_menu")
+t.equal(shell.menuId .. shell.headerY, "ribbons_mon_list32", "on RIBBONS")
+t.equal(shell:setActiveMenu("main_menu_cursor_on_ribbons"), false, "which ends there too")
+menu.show({ kind = "normal" })
+t.check(not ids():find("condition") and not ids():find("ribbons"), "neither before the POKéNAV")
 menu.show({ kind = "another" })
 t.check(menu.draw == ownDraw and not menu.handleInput, "a list nobody knows is the engine's")
 isOn = false
 menu.show({ kind = "normal" })
 t.check(menu.draw == ownDraw and not menu.handleInput, "CLASSIC is the engine's")
+menu.show({ kind = "normal", ids = WITH_NAV })
+t.equal(ids(), WITH_NAV, "with its POKéNAV")
 
 t.finish()
