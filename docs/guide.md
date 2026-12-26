@@ -40,7 +40,7 @@ Advance Wild, Advance DexNav, Advance Evolutions, Advance Difficulty, Advance Ex
 
 ## In 3D
 
-[Voxel Diorama](https://github.com/Tooandorisu/Voxel-Diorama) and [SuperVoxel69](https://github.com/bryanthaboi/supervoxel69), made by others, show the map in 3D, and work in the three regions; use only one of them. Kanto's houses, rocks and signs look as they do in FireRed. SuperVoxel69 prepares every map of the game the first time, and with three regions that takes longer. With Voxel Diorama's DAY/NIGHT on GAME CLOCK, Kanto and Johto go by the clock of your computer, as FireRed does.
+[Voxel Diorama](https://github.com/Tooandorisu/Voxel-Diorama) and [SuperVoxel69](https://github.com/bryanthaboi/supervoxel69), made by others, show the map in 3D, and work in both regions; use only one of them. Kanto's houses, rocks and signs look as they do in FireRed. SuperVoxel69 prepares every map of the game the first time, and with two regions that takes longer. With Voxel Diorama's DAY/NIGHT on GAME CLOCK, Kanto goes by the clock of your computer, as FireRed does.
 
 ## For other mods
 

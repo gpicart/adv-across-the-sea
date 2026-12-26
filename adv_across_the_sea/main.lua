@@ -948,7 +948,6 @@ local function addOwnRegion(m, engine, row, game, kanto)
   row.story:addAll(bundle)
   row.again:addTeams()
   m.OwnMaps.install(row.region, row.import, engine, songs, game.data.maps, bundle)
-  m.MapLayouts.install(engine, function(mapId) return game.data.maps[mapId] end)
   m.SaffronStation.build(game.data.maps, engine.Interactions, kanto.region.tag)
   row.wilds:install(row.import.blocks)
 end
@@ -980,6 +979,7 @@ end
 -- The mods that show the map in three dimensions, if one is there.  `maps` are
 -- the game's, and Johto's are made of the tiles of `kanto`'s game.
 local function fitMapViewers(m, engine, mod, maps, kanto)
+  m.MapLayouts.install(engine, function(mapId) return maps[mapId] end)
   local function gameOf(mapId)
     local pair = maps[mapId] and maps[mapId].pair or ""
     local isRegions = pair:find(kanto.region.tag, 1, true) == 1 or pair:find(m.Johto.tag, 1, true) == 1
