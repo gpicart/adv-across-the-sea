@@ -78,12 +78,12 @@ return {
       ##############################
       ####**ccc***########*cccccc*##
       ####*cccc***########ccccccc*##
-      ##cccccc**################cc##
-      ##ccKK****#ccccccc########cc##
-      ##cccc####ccccccccccccccc#cc##
-      ##ccKK#cccccc######c######cc##
-      ##cccc#cccccc#####ccccc*OOOO##
-      ##cccc###c########ccccc*OOOO##
+      ##cccccc**Euuuuuuuuu#####Ecc##
+      ##ccKK****EuuuuuuuuuuuuuuEcc##
+      ##ccccEuuuuuuuuuuuuuuuuuuEcc##
+      ##ccKKEuuuuuuEEEEEEnEEEEEEcc##
+      ##ccccEuuuuuuE####ccccc*OOOO##
+      ##ccccEEEnEEEE####ccccc*OOOO##
       ####cccccc****######cc**OOOO##
       ####*ccccccc**######cc**OOOO##
       ####ccccccc*########c*OOOOOO##
@@ -94,12 +94,12 @@ return {
       ##KKKK######OOOOOOOOOOOOOOOO##
       ##cccc######OOOOOOOOOOOOOOOO##
       ##cccc######OOOOOOOOOOOOOOOO##
-      ##cc*c{c*cc**cccOOOO######cc##
-      ##cccc{cccccccc*OOOO#cccc#cc##
-      ##cccc{ccc####ccOOOO#cccc#cc##
-      ##*ccc{c**####ccOOOO#cc#c#cc##
-      ##cc##########*ccc**#cc#ccc*##
-      ##cc##########**cccc####ccc*##
+      ##cc*c{c*cc**cccOOOOEuuuuEcc##
+      ##cccc{cccccccc*OOOOEuuuuEcc##
+      ##cccc{ccc####ccOOOOEuuuuEcc##
+      ##*ccc{c**####ccOOOOEuuEnEcc##
+      ##cc##########*ccc**EuuEccc*##
+      ##cc##########**ccccEEEEccc*##
       ##################cccccccc####
       ##################ccccccc*####
       ##############################

@@ -12,8 +12,9 @@
 --   I  ice, where the player slides, and K a ledge in a cave to jump down from
 --   W  a waterfall in a cave, with its water O above and below
 --   {  }  those of a cave to jump from to a side
---   u  a high floor in a cave, E the rock around it, and n its stairs: that is
---      the only way up.  At its upper side it ends without any rock
+--   u  a high floor in a cave, U one on top of it, E the rock around both, and
+--      n their stairs: that is the only way up.  At its upper side a high floor
+--      ends without any rock
 --   T  a wood's trees   d  its bare earth   m  its mushrooms
 --   s  a big city's paving, S where it is darker, and h its blue railing
 --   l  slabs of stone   H  a clipped hedge  a  A  trees in autumn, yellow and red
@@ -47,7 +48,7 @@ MapGrid.__index = MapGrid
 
 -- The engine's own numbers for what a cell does (CollPermissions.lua) and for
 -- what is walked on (pokeemerald/include/constants/metatile_behaviors.h).
-local LAND, HIGH = 3, 4 -- the heights people walk at
+local LAND, HIGH, TOP = 3, 4, 5 -- the heights people walk at
 local WALK, SOLID, SURF, TALL = 0x00, 0x07, 0x29, 0x18
 local JUMP, JUMP_LEFT, JUMP_RIGHT = 0xA3, 0xA1, 0xA0
 local ICE, FALL = 0x23, 0x13
@@ -79,7 +80,8 @@ local KINDS = {
   I = { ground = "ice", behavior = ICE }, K = { ground = "drop", behavior = JUMP_SOUTH, coll = JUMP, elev = 0 },
   ["{"] = { ground = "cave", behavior = JUMP_WEST, coll = JUMP_LEFT, elev = 0 },
   ["}"] = { ground = "cave", behavior = JUMP_EAST, coll = JUMP_RIGHT, elev = 0 },
-  u = { ground = "upper", elev = HIGH }, E = { ground = "edge", coll = SOLID }, n = { ground = "stairs", elev = 0 },
+  u = { ground = "upper", elev = HIGH }, U = { ground = "top", elev = TOP },
+  E = { ground = "edge", coll = SOLID }, n = { ground = "stairs", elev = 0 },
   O = { ground = "pool", behavior = POND, coll = SURF, elev = 1 },
   W = { ground = "waterfall", behavior = FALL, coll = SURF, elev = 1 },
   T = { ground = "wood", coll = SOLID },
@@ -138,7 +140,7 @@ function MapGrid:letter(x, y)
 end
 
 -- The height of a floor, also with something on it.
-local function floorOf(kind) return kind and kind.elev == HIGH and HIGH or LAND end
+local function floorOf(kind) return math.max(kind and kind.elev or LAND, LAND) end
 
 -- The height of who or what stands on a cell of a place.
 function MapGrid.heightAt(place, x, y)
@@ -176,7 +178,7 @@ end
 -- Nobody goes on a POKéMON's back from a high floor: there would be no way up.
 function MapGrid:isUnderHigh(x, y)
   for _, way in ipairs({ { 0, 1 }, { 0, -1 }, { 1, 0 }, { -1, 0 } }) do
-    if self:ground(x + way[1], y + way[2]) == "upper" then return true end
+    if floorOf(KINDS[self:letter(x + way[1], y + way[2])]) > LAND then return true end
   end
   return false
 end

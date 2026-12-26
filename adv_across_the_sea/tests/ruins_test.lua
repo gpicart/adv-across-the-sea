@@ -8,13 +8,15 @@ local Johto, RoomBlocks = Kit.module("Johto"), Kit.module("RoomBlocks")
 local RuinPuzzle, RuinSecrets = Kit.module("RuinPuzzle"), Kit.module("RuinSecrets")
 local HALL, OUTSIDE = "JO_RUINS_INNER_CHAMBER", "JO_RUINS_OF_ALPH"
 
--- A place's letters with its doors open.
+-- A place's letters with its doors open: those on a high floor (`u`) are.
 local function opened(place)
   local rows = {}
   for row in place.grid:gmatch("%S+") do rows[#rows + 1] = row end
   for _, door in ipairs(place.doors) do
     local row = rows[door[2] + 1]
-    rows[door[2] + 1] = row:sub(1, door[1]) .. "." .. row:sub(door[1] + 2)
+    if row:sub(door[1] + 1, door[1] + 1) ~= "u" then
+      rows[door[2] + 1] = row:sub(1, door[1]) .. "." .. row:sub(door[1] + 2)
+    end
   end
   return table.concat(rows, "\n")
 end

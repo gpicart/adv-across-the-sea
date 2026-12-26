@@ -50,16 +50,16 @@ return {
     ##############cc########
     ########cc####cc########
     #######cccc##cccc#######
-    ##cccccc##ccccccccccc###
-    ##ccccc####ccccccccccc##
-    ##ccc###############cc##
-    ###########cccccccc#cc##
-    ###cccccc##cccccccc#cc##
-    ###cccccc##cc#####c#cc##
-    ###cccccc##cc#cccccccc##
-    #####c#cc##cc#cccc######
-    ###ccc#cccccc#####cc####
-    ###ccc##########cccc####
+    ##cccccc**ccccccccccc###
+    ##ccccc****ccccccccccc##
+    ##ccc*****EuuuuuuuuEcc##
+    ##********EuuuuuuuuEcc##
+    ##EuuuuuuEEuuuuuuuuEcc##
+    ##EuuuuuuEEuuEEEEEnEcc##
+    ##EuuuuuuEEuuEcccccccc##
+    ##EEEnEuuEEuuEcccc**####
+    ###cccEuuuuuuE****cc####
+    ###cccEEEEEEEE**cccc####
     ####ccccccc}ccccccc#####
     #####cccccc}ccccc#######
     ########################
@@ -74,14 +74,14 @@ return {
     ####KK#######ccc###ccc##
     ####cc########cc##cccc##
     ##cccc########cc##cccc##
-    ##cc##ccccccc#ccc#cccc##
-    ##cc#cccccccc#ccc#KKKK##
-    ##cc#cccccccc#cccccccc##
-    ##cc###c###cc##ccccccc##
-    ##cccccc{c#cccc#####cc##
-    ###cc*cc{c#cccccccc#cc##
-    ####cccc{c#cccccccc#cc##
-    ######cc{c#####c####cc##
+    ##ccEuuuuuuuuEccc#cccc##
+    ##ccEuuuuuuuuEccc#KKKK##
+    ##ccEuuuuuuuuEcccccccc##
+    ##ccEEEnEEEuuE*ccccccc##
+    ##cccccc{cEuuuuuuuuEcc##
+    ###cc*cc{cEuuuuuuuuEcc##
+    ####cccc{cEuuuuuuuuEcc##
+    ######cc{cEEEEEnEEEEcc##
     #########ccccccccccccc##
     ############cccccccc####
     ########################
@@ -92,20 +92,20 @@ return {
     ##cccc########c###cc####
     ###ccccc####cccccccc####
     ###cccccc#####cc*cccc###
-    ###ccc###ccccc**c###cc##
-    ###ccc#cccccccccccc#cc##
-    ####cc#cccccccccccc#cc##
-    ####cc###c###cc##c##cc##
-    ####cccccccc#cc##ccccc##
-    ####cccccccc#cc##cccc###
-    ####c########cc#########
-    ####cc#cc####cc#########
-    ####cc#cccccccc#########
-    ####KK#cccccccc#########
-    ####cc#cccccccc#########
-    ####cc###c##############
+    ###cccEuuuuuuuuuuuuEcc##
+    ###cccEuuuuuuuuuuuuEcc##
+    ####ccEuuuuuuuuuuuuEcc##
+    ####ccEEEnEEEuuEEnEEcc##
+    ####ccccccccEuuE#ccccc##
+    ####ccccccccEuuE#cccc###
+    ####c*EuuE**EuuE########
+    ####ccEuuE**EuuE########
+    ####ccEuuuuuuuuE########
+    ####KKEuuuuuuuuE########
+    ####ccEuuuuuuuuE########
+    ####ccEEEnEEEEEE########
     ###cccc*cc**ccccc#######
-    ###cc*ccc*#cccccc#######
+    ###cc*ccc**cccccc#######
     ####cccccccccccc########
     ########cccc##c#########
     ########################

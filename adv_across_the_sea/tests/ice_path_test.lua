@@ -3,6 +3,7 @@
 -- way to the last ladder, and one back from wherever the player stops.
 local Kit = dofile("adv_across_the_sea/tests/kit.lua")
 local t = Kit.new()
+local Reach = dofile("adv_across_the_sea/tests/reach.lua")
 local Boulders, Johto = Kit.module("Boulders"), Kit.module("Johto")
 local MapGrid, RoomBlocks = Kit.module("MapGrid"), Kit.module("RoomBlocks")
 local Cave, Gym = Kit.module("PlaceIcePath"), Kit.module("PlaceBlackthornGym")
@@ -78,7 +79,11 @@ local function slide(grid, stones, x, y, step)
     if cx < 0 or cy < 0 or cx >= grid.width or cy >= grid.height or stones[at(cx, cy)] then return "#" end
     return grid:letter(cx, cy)
   end
-  while letter(x + step[1], y + step[2]):find("[cIK]") do
+  local function goesOn()
+    local to = letter(x + step[1], y + step[2])
+    return to:find("[cIKun]") and not Reach.apart(letter(x, y), to)
+  end
+  while goesOn() do
     x, y = x + step[1], y + step[2]
     if letter(x, y) == "K" then
       if step[2] ~= 1 then return x - step[1], y - step[2] end

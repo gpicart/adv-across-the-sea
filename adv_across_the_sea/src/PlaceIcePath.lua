@@ -32,26 +32,26 @@ return {
     grid = [[
       ########################################
       ########################################
-      ##IIIII*IIIIIIII###cccccccccccccccc#####
-      ##IIIIIIIIIIIIII###cccccccccccccccc*c###
-      ##IIIIIIIIIIIIII*cccccccccccccccccc*cc##
-      ##IIIIIIIIII*III*cccc*********##*c**cc##
-      ##*IIIIIIIIIIII**cccc*IIII*III##cccccc##
-      ##IIIIIIIIIIIIII***c**IIIIIIIIcc*cccc###
-      ##IIIIIIIIIIIIIIcccccc*IIIIIII###****###
-      ##IIIIIIIII*IIIIccccccII*IIII*###cccc###
-      ##II*IIIIIIIIIII#########****cc##cccc###
-      ##IIII*IIIIIIII*#########cccccc###*c*###
-      ##IIIIII*IIIIIII####cc###cccccc###cccc##
-      ##IIIIIIIIIIIIII##ccccc##**c*cc##ccccc##
-      #########****##ccccc*ccccccc*cc*cccccc##
-      #########cccc##*#######cc*cc*cc*cccccc##
-      #####cccccccccII########ccc##cc*II*ccc##
-      ###cccccccccccII########***##cc*II*KKK##
-      ####cc########II#######cccccccc*IIIIII##
-      ####cc########II#######cccccc###IIIIII##
-      ##############IIIIII###cccccc###IIIIII##
-      ##############IIIIII###**c######I*IIII##
+      ##IIIII*IIIIIIII###uuuuuuuuuuuuuuuuE####
+      ##IIIIIIIIIIIIII###uuuuuuuuuuuuuuuuEc###
+      ##IIIIIIIIIIIIIIEuuuuuuuuuuuuuuuuuuEcc##
+      ##IIIIIIIIII*IIIEuuuuEEEEEEEEEEEEnEEcc##
+      ##*IIIIIIIIIIII*EuuuuEIIII*III**cccccc##
+      ##IIIIIIIIIIIIIIEEEnEEIIIIIIIIcc*cccc###
+      ##IIIIIIIIIIIIIIcccccc*IIIIIII##EuuuuE##
+      ##IIIIIIIII*IIIIccccccII*IIII*##EuuuuE##
+      ##II*IIIIIIIIIII########Euuuuuu#EuuuuE##
+      ##IIII*IIIIIIII*########EuuuuuuEEEEnEE##
+      ##IIIIII*IIIIIII####cc##EuuuuuuE**cccc##
+      ##IIIIIIIIIIIIII##ccccc#EEEnEuuE*ccccc##
+      #########******ccccc*cccccccEuuEcccccc##
+      #########cccc***EuuuuuEcc*ccEuuEcccccc##
+      #####cccccccccIIEuuuuuEcccc*EuuEII*ccc##
+      ###cccccccccccIIEuuuuuE*****EuuEII*KKK##
+      ####cc########IIEuuuuuuuuuuuuuuEIIIIII##
+      ####cc########IIEEEEEEEuuuuuuEEEIIIIII##
+      ##############IIIIII**EuuuuuuE##IIIIII##
+      ##############IIIIII**EEEnEEEE##I*IIII##
       ##################IIcccccc######c*ccc*##
       ##################IIcccccc######c*cccc##
       ######################ccc###########cc##
@@ -88,8 +88,8 @@ return {
       ###cc*ccc###cc*###ccc###
       ###cc*cc*###*cc##cccc###
       ##cc###ccccc*cc##cc*c###
-      ##cc###ccccc##c###ccc###
-      ##cc*cc****c##c###*cc###
+      ##cc###ccccc**c###ccc###
+      ##cc*cc****c**c###*cc###
       ##cc*cccccccc*cc*cccc###
       ##cc*ccc*c*cc*cc*ccccc##
       ##cc**ccccccc*ccccc*cc##
@@ -101,14 +101,14 @@ return {
       ########################
       ########################
       ########################
-      #####cccc###############
-      #####cccc###############
-      #####cc*c##cccccccccc###
-      #####cccc##cccccccccc###
-      #####cccc##cccccccccc###
-      ######*c*##cccc****c*###
-      ######ccc##cccc*I*II*I##
-      ######cccc******IIIIII##
+      #####uuuu###############
+      ####EuuuuE##############
+      ####EuuuuEEuuuuuuuuuu###
+      ####EuuuuEEuuuuuuuuuuE##
+      ####EuuuuEEuuuuuuuuuuE##
+      ####EEEnEEEuuuuEEEEnEE##
+      ######ccc*EuuuuEI*II*I##
+      ######ccccEEEEEEIIIIII##
       #######cccccccIIIII*II##
       ##############*IIIIIII##
       ##############I*IIIIII##
@@ -184,12 +184,12 @@ return {
       ##############
       ########ccc###
       #####ccccccc##
-      ####cc****cc##
-      ###ccc*cc*cc##
-      ##cc**ccc*II##
-      ##c**cc*c*II##
-      ##II*cc*IIII##
-      ##II*c**IIII##
+      ####ccEuuEcc##
+      ###cccEuuEcc##
+      ##ccEuuuuEII##
+      ##c*EuuEnEII##
+      ##IIEuuEIIII##
+      ##IIEnEEIIII##
       ##IIII*ccccc##
       ##IIII*KKKKK##
       ##II*IIIIIII##
@@ -217,12 +217,12 @@ return {
       ####################
       #######c##cc########
       ######cccccccc######
-      #####ccc****cccc####
-      ###ccccc*cc**cccc###
-      ##c*ccc##cccc*c*cc##
-      #cccccc##c*cc*cccc##
-      #ccc**c##c*cc*ccc###
-      ##cc*ccccc**c*cc####
+      #####cccEuuEcccc####
+      ###cccccEuuE*cccc###
+      ##c*ccc*EuuuuEc*cc##
+      #cccccc*EnEuuEcccc##
+      #ccc**c**cEuuEccc###
+      ##cc*cccccEEnEcc####
       #######cccc*cccc####
       ########c*c*ccc#####
       ####################
