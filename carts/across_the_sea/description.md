@@ -1,9 +1,16 @@
 # A Tale Across the Sea
 
-Kanto and Hoenn in one adventure, on Emerald: one team, one bag and one trainer card. The cartridge installs the mod and keeps its saves apart from your Emerald's.
+Play Kanto and Hoenn in the same save. Pick the region you want to start in, and once you have three badges you can take a boat to the other one. After that you can go back and forth whenever you want.
 
-It needs your own Emerald ROM and your own FireRed or LeafGreen ROM, both imported in the launcher.
+This is a beta: both regions can be played from start to end, but there may be bugs.
 
-Choose where to start and who you are, pick a first POKéMON from three generations, win three badges and take the boat to the other region, where its own story waits. ATLAS, a young mapmaker, is your rival in both, and his map shows the legendary POKéMON you are missing.
+- Both regions are complete, with their stories, gyms and Leagues. The Sevii Islands are in too.
+- You keep your team and your bag when you cross.
+- You can do the regions in either order. Trainers and wild Pokemon in the second one get stronger with the badges you bring.
+- You can play as Red, Leaf, Brendan or May, and start with a Pokemon from Kanto, Johto or Hoenn.
+
+The cartridge installs the mod and keeps its saves apart from your normal Emerald ones.
+
+It needs two ROMs of your own: Emerald, and FireRed or LeafGreen. Import both in the launcher.
 
 By gpicart. Based on the Pokemon Gen 1 Recompilation Project by BOIS CLUB GAMES, LLC (https://github.com/bryanthaboi/gen1recomp).
