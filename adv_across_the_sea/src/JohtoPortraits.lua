@@ -1,7 +1,7 @@
 -- The trainers of Johto as they are seen in battle, 64 by 64, drawn a pixel at a
 -- time: nothing here is taken from any game.  Each letter is a colour of
 -- `colors` and a dot is nothing; the rows begin at `x`, `y`.
-return {
+local portraits = {
   silver = {
     x = 17, y = 2,
     colors = {
@@ -1155,3 +1155,7 @@ return {
     },
   },
 }
+
+for name, one in pairs(require((...):gsub("[^.]+$", "") .. "LeaguePortraits")) do portraits[name] = one end
+
+return portraits

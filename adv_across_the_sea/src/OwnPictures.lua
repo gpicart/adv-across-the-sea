@@ -47,9 +47,9 @@ function OwnPictures.new(drawn, first, owExtract, like)
 end
 
 -- The same picture in all of them.
-function OwnPictures:still(rows)
+local function still(rows, colors)
   return paint(#rows[1], HEIGHT * FRAMES, function(pixels)
-    for frame = 1, FRAMES do pixels:stamp(rows, self.cast.COLORS, 0, frame * HEIGHT - #rows) end
+    for frame = 1, FRAMES do pixels:stamp(rows, colors, 0, frame * HEIGHT - #rows) end
   end)
 end
 
@@ -65,7 +65,7 @@ end
 -- Standing, the feet are on the last line but one; walking, on the last.
 function OwnPictures:walk(name)
   local who = self.cast[name]
-  if who.still then return self:still(who.still) end
+  if who.still then return still(who.still, who.colors or self.cast.COLORS) end
   local width, colors = widthOf(who), who.colors or self.cast.COLORS
   return paint(width, HEIGHT * FRAMES, function(pixels)
     for i, frame in ipairs(WALK) do

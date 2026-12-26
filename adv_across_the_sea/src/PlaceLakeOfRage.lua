@@ -125,7 +125,7 @@ return {
     { "OBJ_EVENT_GFX_CUT_TREE", 5, 16, "down", name = "cut4" },
     { "OBJ_EVENT_GFX_CUT_TREE", 6, 23, "down", name = "cut5" },
     { "redGyarados", 18, 24, "down", name = "red", floats = true, hidden = "RED_GYARADOS_GONE", talk = RED_ONE },
-    { "OBJ_EVENT_GFX_LANCE", 21, 30, "down", name = "lance", hidden = "LANCE_OFF_LAKE", talk = LANCE },
+    { "lance", 21, 30, "down", name = "lance", hidden = "LANCE_OFF_LAKE", talk = LANCE },
     { "OBJ_EVENT_GFX_OLD_MAN_1", 20, 28, "down", name = "gramps", talk = {
       { "ifSet", "HIDEOUT_GONE", yes = {
         { "say", "Ha ha! The MAGIKARP are biting\nagain!" },

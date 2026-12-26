@@ -95,7 +95,7 @@ end
 function HideoutBoss.officePeople(others)
   local out = hatch(10, 10, "OFFICE_OPEN", OFFICE_DOOR)
   return with(with(out, {
-    { "OBJ_EVENT_GFX_LANCE", 25, 15, "right", name = "lance", hidden = "LANCE_OFF_B3F" },
+    { "lance", 25, 15, "right", name = "lance", hidden = "LANCE_OFF_B3F" },
     { "silver", 4, 6, "down", name = "silver", hidden = "SILVER_OFF_B3F" },
     { "petrel", 8, 4, "down", name = "petrel", hidden = "PETREL_GONE" },
     { "murkrow", 7, 3, "down", name = "murkrow", hidden = "HIDEOUT_GONE", talk = {
@@ -238,8 +238,8 @@ function HideoutBoss.machinePeople(others)
   return with(with(out, {
     { "ariana", 6, 14, "right", name = "ariana", hidden = "ARIANA_GONE" },
     { "OBJ_EVENT_GFX_ROCKET_M", 5, 14, "right", name = "helper", hidden = "ARIANA_GONE" },
-    { "OBJ_EVENT_GFX_LANCE", 6, 14, "right", name = "lance", hidden = "LANCE_OFF_B2F" },
-    { "OBJ_EVENT_GFX_LANCE", 5, 14, "down", name = "healer", hidden = "LANCE_OFF_STAIRS" },
+    { "lance", 6, 14, "right", name = "lance", hidden = "LANCE_OFF_B2F" },
+    { "lance", 5, 14, "down", name = "healer", hidden = "LANCE_OFF_STAIRS" },
     { "dragonite", 9, 14, "left", name = "dragonite", hidden = "LANCE_OFF_STAIRS" },
     electrode(1, 7, 6, true), electrode(2, 7, 8, true), electrode(3, 7, 10, true),
     electrode(4, 22, 6), electrode(5, 22, 8), electrode(6, 22, 10),

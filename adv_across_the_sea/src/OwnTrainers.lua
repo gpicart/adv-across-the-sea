@@ -83,6 +83,14 @@ function OwnTrainers:like(kind, woman)
   error("no woman is a " .. kind)
 end
 
+-- The picture of somebody of the host region, by their name.
+function OwnTrainers:face(name)
+  for id, row in pairs(self.engine.Trainers.pack().trainers) do
+    if row.name == name and RegionRanges.owns(self.host, "trainers", id) then return row.pic end
+  end
+  error("nobody is called " .. name)
+end
+
 function OwnTrainers:row(fight)
   local out = { name = fight.name, className = "TRAINER", class = self.classes[fight.class], gender = 0,
     aiFlags = CLEVER, party = self:party(fight), dialogs = {} }
@@ -98,6 +106,7 @@ function OwnTrainers:row(fight)
     out.className = fight.title
   end
   if fight.front then out.pic = self.picture(fight.front) end
+  if fight.face then out.pic = self:face(fight.face) end
   return out
 end
 
@@ -106,20 +115,26 @@ function OwnTrainers:install()
   for i, fight in ipairs(self.region.story.fights) do trainers[self:number(i)] = self:row(fight) end
 end
 
+-- How a battle ends when it is lost: what FireRed's first rival asks for,
+-- heal, and no way back to a CENTER; in the LEAGUE there is one.
+local function ending(fight)
+  if fight.league then return {} end
+  return { earlyRival = true, rivalFlags = 1, noWhiteout = true }
+end
+
 -- From a script: RESULT is 1 when the player lost.  The story goes on.
 function OwnTrainers:fight(index, ctx, adapters)
   local engine, fight, number, over = self.engine, self.region.story.fights[index], self:number(index), false
   local function text(words) return engine.TextIR.fromAscii(words) end
   engine.Trainers.pack().trainers[number].party = self:party(fight)
   engine.Natives.awaitState(ctx, function() return over end)
+  local options = ending(fight)
+  options.trainerId, options.defeatText = number, text(fight.texts.defeat)
+  options.victoryText = fight.texts.victory and text(fight.texts.victory)
   adapters.startTrainerBattle(engine.Trainers.foeFromId(number), function(result)
     engine.Flags.setVar(engine.Space.store, ctx, RESULT, result == "win" and 0 or 1)
     over = true
-  end, {
-    trainerId = number, defeatText = text(fight.texts.defeat), victoryText = text(fight.texts.victory),
-    -- What FireRed's first rival asks for: heal, and no way back to a CENTER.
-    earlyRival = true, rivalFlags = 1, noWhiteout = true,
-  })
+  end, options)
   return false
 end
 

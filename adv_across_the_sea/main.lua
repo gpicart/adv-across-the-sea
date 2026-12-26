@@ -100,18 +100,20 @@
 --     src/PlanWalls.lua, src/HideoutPlans.lua, src/ThinWalls.lua,
 --     src/RadioPlans.lua, src/RadioPieces.lua, src/UndergroundPlans.lua,
 --     src/UndergroundPieces.lua, src/DragonFloor.lua, src/DragonHall.lua,
---     src/RoomGates.lua), with
+--     src/RoomGates.lua, src/LeagueRooms.lua), with
 --     their doors (src/Doorways.lua, src/OwnDoors.lua); its people, words
 --     and battles are in src/OwnStory.lua, src/JohtoStory.lua,
 --     src/SeaFights.lua, src/RocketFights.lua, src/RadioFights.lua,
 --     src/DragonFights.lua, src/HillFights.lua,
---     src/LeagueRoadFights.lua, src/OwnEvents.lua,
+--     src/LeagueRoadFights.lua, src/LeagueFights.lua, src/OwnEvents.lua,
 --     src/OwnScripts.lua, src/OwnTrainers.lua, src/OwnBadges.lua, the
 --     places' files (src/Place*.lua) and what some of them share
 --     (src/TollSteps.lua, src/HideoutTraps.lua, src/HideoutBoss.lua,
 --     src/OddWilds.lua, src/RadioNews.lua, src/RadioStory.lua,
---     src/UndergroundStory.lua, src/SwitchDoors.lua, src/Haircuts.lua), and how they look in
---     src/OwnPictures.lua, src/JohtoCast.lua and src/JohtoPortraits.lua; what
+--     src/UndergroundStory.lua, src/SwitchDoors.lua, src/Haircuts.lua); its LEAGUE
+--     is src/OwnLeague.lua, and how they all look is in
+--     src/OwnPictures.lua, src/JohtoCast.lua, src/JohtoPortraits.lua,
+--     src/LeagueCast.lua and src/LeaguePortraits.lua; what
 --     lives in its grass is in src/JohtoWilds.lua and src/OwnWilds.lua, and
 --     what asks for the day in src/OwnCalendar.lua and
 --     src/FruitTrees.lua; its own KEY ITEMS are
@@ -166,7 +168,7 @@ local MODULES = {
   "MapmakerSongs", "SongDeck",
   "MapItem", "PerfectGift", "LegendSpots", "LegendHunt",
   "Johto", "JohtoItems", "OwnBadges", "OwnImport", "OwnMaps", "OwnPictures", "OwnStory", "OwnTrainers", "OwnWilds",
-  "MapThings", "HostTiles", "BugContest", "OddWilds", "Haircuts", "FruitTrees", "OwnCalendar", "Boulders",
+  "MapThings", "HostTiles", "BugContest", "OddWilds", "Haircuts", "OwnLeague", "FruitTrees", "OwnCalendar", "Boulders",
   "OwnRematches", "TitleScreen", "TitlePainter",
 }
 
@@ -475,7 +477,7 @@ end
 
 -- The badges of all the regions, and the passport that shows them.
 local function installPassport(m, engine, rows, own)
-  local log = m.PassLog.new(engine, rows, own.save)
+  local log = m.PassLog.new(engine, own.here, own.save)
   log:install(own.voyage)
   local badges = m.RegionBadges.new(engine, rows)
   badges:install()
@@ -685,6 +687,7 @@ local function addRegion(m, engine, row, game)
   m.RegionWilds.install(region, import:table("encounters.lua"), pack.encounterTypes, engine.Encounters, row.owns)
 end
 
+local HOME = { map = "JO_NEW_BARK_TOWN", x = 30, y = 12 } -- where the CHAMPION of Johto goes back to
 local COMMON_MAN = "data/generated/gba/ow/7.meta" -- Emerald's
 
 -- The three a region gives first, by type.
@@ -743,8 +746,10 @@ local function installOwnRegion(m, engine, region, kanto, mod, scenes)
   contest:install()
   local haircuts, trees = m.Haircuts.new(region, engine), m.FruitTrees.new(region, engine)
   trees:install()
+  local league = m.OwnLeague.new(region, engine, HOME, function() return owns(engine.Map.current) end)
+  league:install(mod.events)
   local story = newOwnStory(m, engine, region, pictures, kanto,
-    { contest, m.OddWilds.new(engine), haircuts, trees, m.ElmsTable.new(region, scenes) })
+    { contest, league, m.OddWilds.new(engine), haircuts, trees, m.ElmsTable.new(region, scenes) })
   story:install()
   m.Boulders.install(region, engine.Field, story.flags, function() return engine.Map.current end)
   lendToOwnRegion(m, engine, region, kanto, owns)
@@ -854,7 +859,7 @@ return function(mod)
   installPokepad(m, engine, mod, options, { here = here, today = newToday(m, engine, mod, johto, here, trainers),
     phone = newPhone(m, engine, regions[1], { contacts = contacts, here = here,
       call = function(call) calls.box:start(call) end }) })
-  installPassport(m, engine, regions, { save = mod.save, voyage = voyage, dex = dex })
+  installPassport(m, engine, regions, { here = here, save = mod.save, voyage = voyage, dex = dex })
   m.RegionSaves.install(mod.id, engine.SaveData, regionOf, engine.HealLocations)
   mod.events:on("game.ready", function(event)
     for _, row in ipairs(regions) do addRegion(m, engine, row, event.game) end

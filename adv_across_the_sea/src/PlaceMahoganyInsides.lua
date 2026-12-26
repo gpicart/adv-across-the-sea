@@ -104,7 +104,7 @@ return {
         { "say", "Those men took my shop from me. But\nnow I'm back, dear!" },
         { "shop", "mahogany" },
       } },
-      { "OBJ_EVENT_GFX_LANCE", 5, 3, "left", name = "lance", hidden = "LANCE_OFF_SHOP" },
+      { "lance", 5, 3, "left", name = "lance", hidden = "LANCE_OFF_SHOP" },
       { "dragonite", 6, 3, "down", name = "dragonite", hidden = "LANCE_OFF_SHOP" },
       { "cabinetLeft", 6, 1, "down", name = "cabinetLeft", hidden = "CABINET_GONE", talk = {
         { "say", "A cabinet full of sweets. There's a\ndraft behind it…" },

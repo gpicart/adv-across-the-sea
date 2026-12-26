@@ -68,15 +68,16 @@ function OwnStory:install()
   end
 end
 
-local NURSE = { x = 7, y = 4, healer = 1 } -- where the player stands, and hers
+local NURSE, HEALER = { 7, 4 }, 1 -- where the player stands in front of her, and her number
 
--- Where they wake up after losing, by number: in the Centers, and at home,
--- with a `script` of its own there.
+-- Where they wake up after losing, by number: in the Centers (`healAt` when it
+-- is another cell), and at home, with a `script` of its own there.
 function OwnStory.heals(region)
   local out = {}
   for _, place in ipairs(region.places) do
     if place.heal then
-      out[region.heals + place.heal] = { map = place.id, x = NURSE.x, y = NURSE.y, healerLocalId = NURSE.healer }
+      local at = place.healAt or NURSE
+      out[region.heals + place.heal] = { map = place.id, x = at[1], y = at[2], healerLocalId = HEALER }
     end
     local bed = place.bed
     if bed then

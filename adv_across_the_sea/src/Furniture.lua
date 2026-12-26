@@ -13,7 +13,8 @@
 --                    with everything that is on it, as a rug; `lift` is how
 --                    much higher it is put, and `shade` the lines of floor it
 --                    darkens below
---             bare   blocks of a floor it was drawn on, which is taken away
+--             bare   blocks of a floor it was drawn on, which is taken away,
+--                    and `rim` one more colour that goes with it
 --             worn   it takes the tint of its room
 --             draw   gives its picture, in place of `rows`: its last cell is
 --                    under the people and the rest over them, unless it is
@@ -32,6 +33,7 @@ local GymPieces = require(folder .. "GymPieces")
 local HeartPicture = require(folder .. "HeartPicture")
 local HideoutPieces = require(folder .. "HideoutPieces")
 local IceFloor = require(folder .. "IceFloor")
+local LeagueRooms = require(folder .. "LeagueRooms")
 local RadioPieces = require(folder .. "RadioPieces")
 local RocketMachine = require(folder .. "RocketMachine")
 local SproutPillar = require(folder .. "SproutPillar")
@@ -186,6 +188,7 @@ Furniture.pieces = {
     rows = { { 0x015, 0x028, 0x028 }, { 0x005, 0x006, 0x007 }, { 0x00D, 0x00E, 0x00F } } },
 }
 for _, more in ipairs({ FarmPieces, HideoutPieces, SteelFloor, TowerFloor, IceFloor, RocketMachine, GymPieces,
-  TowerRails, RadioPieces, UndergroundPieces, DragonFloor }) do more.add(Furniture.pieces) end
+  TowerRails, RadioPieces, UndergroundPieces, DragonFloor,
+  LeagueRooms }) do more.add(Furniture.pieces) end
 
 return Furniture
