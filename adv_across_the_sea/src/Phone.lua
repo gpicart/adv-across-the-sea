@@ -1,6 +1,7 @@
 -- The PHONE of the POKéPAD (docs/dev/pokepad-plan.md): the contacts of each
 -- region, and calling one.  A layer of the engine's menus, over START's.
 local folder = (...):gsub("[^.]+$", "")
+local HeldArrows = require(folder .. "HeldArrows")
 local PhoneBook = require(folder .. "PhoneBook")
 local PhoneScreen = require(folder .. "PhoneScreen")
 
@@ -8,9 +9,7 @@ local Phone = {}
 Phone.__index = Phone
 
 local LAYER = "adv_phone"
-local STEPS = { up = -1, down = 1 }
 local TURNS = { l = -1, left = -1, r = 1, right = 1 }
-local WAIT, REPEAT = 0.35, 0.08 -- seconds until a held button goes on, and between its steps
 local NO_SIGNAL = "gText_CallCantBeMadeHere"
 local DIM = 0.5 -- the map round the screen, as the POKéPAD has it
 
@@ -18,7 +17,8 @@ local DIM = 0.5 -- the map round the screen, as the POKéPAD has it
 -- id of the region the player is in; pictures (src/PhonePictures.lua);
 -- call(options), which opens src/CallBox.lua.
 function Phone.new(engine, own)
-  local self = setmetatable({ engine = engine, own = own, screen = PhoneScreen.new(engine.Font), held = 0 }, Phone)
+  local self = setmetatable({ engine = engine, own = own, screen = PhoneScreen.new(engine.Font),
+    arrows = HeldArrows.new() }, Phone)
   self.layer = {
     draw = function() self:draw() end,
     update = function(dt) self:update(dt or 1 / 60) end,
@@ -40,7 +40,7 @@ function Phone:open(session)
   for index, region in ipairs(self.own.regions) do
     pages[index] = { id = region.id, name = region.name, contacts = region.list() }
   end
-  self.session, self.held = session, 0
+  self.session = session
   self.book = PhoneBook.new(pages, PhoneScreen.ROWS, self.own.here())
   self.engine.Stack.push(LAYER, self.layer, { hideBelow = true })
 end
@@ -84,21 +84,6 @@ function Phone:sound(moved)
   if moved then self.engine.Kit.playSe("SE_SELECT") end
 end
 
--- Up and down go on while they are held.
-function Phone:step(input)
-  for button, by in pairs(STEPS) do
-    if input:wasPressed(button) then
-      self.held = 0
-      return self:sound(self.book:move(by))
-    end
-    if input:isDown(button) and self.held > WAIT then
-      self.held = self.held - REPEAT
-      return self:sound(self.book:move(by, true))
-    end
-  end
-  if not (input:isDown("up") or input:isDown("down")) then self.held = 0 end
-end
-
 function Phone:handleInput(input)
   if input:wasPressed("b") or input:wasPressed("start") then
     self:sound(true)
@@ -108,10 +93,11 @@ function Phone:handleInput(input)
   for button, by in pairs(TURNS) do
     if input:wasPressed(button) then return self:sound(self.book:turn(by)) end
   end
-  self:step(input)
+  local by, held = self.arrows:asked(input)
+  if by then self:sound(self.book:move(by, held)) end
 end
 
-function Phone:update(dt) self.held = self.held + dt end
+function Phone:update(dt) self.arrows:tick(dt) end
 
 function Phone:draw()
   if not self.book then return end

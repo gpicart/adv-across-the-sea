@@ -36,6 +36,28 @@ t.check(not pcall(book.add, book, { region = "sinnoh", name = "X" }), "a region 
 t.check(not pcall(book.add, book, { region = "kanto" }), "an event with no name")
 t.equal(TodayBook.beside(7, 1) .. TodayBook.beside(1, -1) .. TodayBook.beside(3, 1), "174", "round the week")
 
+-- The week as it is open: two of its events are seen at once.
+weekday, region = 3, "johto"
+local week = Kit.module("TodayWeek").new(book, 3, 2)
+week:move(1)
+week:move(1)
+t.equal(week.chosen .. week.top, "31", "the list goes down with the cursor")
+for _ = 1, 9 do week:move(1, true) end
+t.equal(week.chosen, #week.events, "a held button stops at the end")
+week:turn(1)
+t.equal(week.day .. week.chosen .. week.top .. #week.events, "4104", "another day begins at its first event")
+weekday, region = 7, "hoenn"
+
+-- Every event has its drawing, all of them of the same size.
+local TodayIcons = Kit.module("TodayIcons")
+for name, icon in pairs(TodayIcons) do
+  t.equal(#icon.rows, 16, name .. ": its height")
+  for _, line in ipairs(icon.rows) do
+    t.equal(#line, 16, name .. ": its width")
+    for letter in line:gmatch("%a") do t.check(icon.colors[letter], name .. ": a colour for " .. letter) end
+  end
+end
+
 -- A save, as the mod sees it.
 local function newSave()
   local kept = {}
@@ -107,11 +129,16 @@ end
 
 local johto = TodayBook.new(clock)
 places = TodayPlaces.new(newSave())
-TodayJohto.addTo(johto, engine, Johto, contest, places, now)
+local cuts = 2
+TodayJohto.addTo(johto, engine, Johto, { contest = contest, haircuts = { left = function() return cuts end } }, places,
+  now)
 t.equal(#johto:list(3), 0, "nothing of Johto before going there")
 for _, place in ipairs(Johto.places) do places:entered(place.id) end
 weekday = 3
-t.equal(said(johto:list(3)), "BUG CONTEST, TUSCANY, FRUIT TREES", "a Tuesday in Johto")
+t.equal(said(johto:list(3)), "BUG CONTEST, TUSCANY, HAIRCUTS, FRUIT TREES", "a Tuesday in Johto")
+t.equal(statusOf(johto:list(3), "HAIRCUTS"), "2 left", "the two brothers of the salon")
+cuts = 0
+t.equal(statusOf(johto:list(3), "HAIRCUTS"), "Done*", "when both have done it")
 t.equal(statusOf(johto:list(3), "BUG CONTEST"), "Open", "the contest")
 running = {}
 t.equal(statusOf(johto:list(3), "BUG CONTEST"), "On now", "while the player is in it")
@@ -168,5 +195,8 @@ session.pokeNews = { [0] = { kind = 3, state = 2 }, { kind = 1, state = 1 } }
 t.equal(statusOf(today(), "ROOFTOP SALE"), "On now", "a sale")
 t.check(not rowOf(today(), "ENERGY GURU"), "one that has not come yet")
 t.check(not rowOf(hoenn:list(1), "OUTBREAK"), "news are for today")
+for _, shown in ipairs({ johto, hoenn }) do
+  for _, event in ipairs(shown.events) do t.check(TodayIcons[event.icon], event.name .. " has a drawing") end
+end
 
 t.finish()

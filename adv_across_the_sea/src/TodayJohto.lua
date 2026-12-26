@@ -1,5 +1,6 @@
 -- Johto's days, for TODAY (src/TodayBook.lua): the BUG-CATCHING CONTEST, the
--- brothers and sisters who wait on one day of the week, and the fruit trees.
+-- brothers and sisters who wait on one day of the week, the salon under
+-- Goldenrod City and the fruit trees.
 local folder = (...):gsub("[^.]+$", "")
 local BugContest = require(folder .. "BugContest")
 local OwnCalendar = require(folder .. "OwnCalendar")
@@ -65,8 +66,18 @@ local function treesEvent(trees, ripe)
     known = known, state = state }
 end
 
+local function haircutsEvent(haircuts, seen)
+  return { region = "johto", name = "HAIRCUTS", icon = "scissors", hint = "Under GOLDENROD CITY, one a day each.",
+    known = seen,
+    state = function()
+      local left = haircuts:left()
+      return left > 0 and { status = left .. " left" } or { status = "Done", done = true }
+    end }
+end
+
+-- `own`: contest (src/BugContest.lua) and haircuts (src/Haircuts.lua);
 -- `places`: src/TodayPlaces.lua's; `now()`: the time, as os.time gives it.
-function TodayJohto.addTo(book, engine, region, contest, places, now)
+function TodayJohto.addTo(book, engine, region, own, places, now)
   local flags, store = engine.Flags, engine.Space
   local function isSet(name)
     return flags.getFlag(store.getStore(), nil, region.flags + region.story.flags[name]) == true
@@ -74,12 +85,13 @@ function TodayJohto.addTo(book, engine, region, contest, places, now)
   local function ripe(tree)
     return flags.getVar(store.getStore(), nil, region.vars + region.story.vars[tree.var]) ~= OwnCalendar.today(now)
   end
-  book:add(contestEvent(contest, places:watch("JO_NATIONAL_PARK")))
+  book:add(contestEvent(own.contest, places:watch("JO_NATIONAL_PARK")))
   for _, row in ipairs(TodayJohto.WEEK) do
     book:add(presentEvent(row, places:watch(row.map), function() return isSet(row.flag) end))
   end
   local trees = TodayJohto.trees(region.places)
   for _, tree in ipairs(trees) do tree.seen = places:watch(tree.map) end
+  book:add(haircutsEvent(own.haircuts, places:watch("JO_GOLDENROD_UNDERGROUND")))
   book:add(treesEvent(trees, ripe))
 end
 
