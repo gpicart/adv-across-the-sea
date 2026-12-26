@@ -72,6 +72,7 @@ return {
     places = require(folder .. "JohtoPlaces"), land = require(folder .. "JohtoLand"),
   },
   open = true,
+  dex = 251, dexOrder = require(folder .. "JohtoDex"), dexGiven = 2, dexFirst = 152, dexCover = "gold",
   mapPrefixes = { "JO_" },
   tag = "johto.",
   flags = 0x3000,

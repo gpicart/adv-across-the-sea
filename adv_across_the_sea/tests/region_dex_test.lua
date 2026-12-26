@@ -95,6 +95,36 @@ all.caught[150] = true
 t.check(books:isComplete(row, all), "Kanto's is complete without MEW")
 t.check(not books:isComplete(nil, all), "and Hoenn's is not")
 
+-- Johto's, which has an order of its own and is read from no game.
+local Johto = Kit.module("Johto")
+local TOGEPI, CHIKORITA, CELEBI = 175, 152, 251
+local johto = { region = Johto, owns = function(map) return map:sub(1, 3) == "JO_" end }
+local three = RegionDex.new(engine, screen, { row, johto })
+three.hostNumber = function(species) return HOENN[species] end
+local listed, isTwice = {}, false
+for _, species in ipairs(Johto.dexOrder) do isTwice, listed[species] = isTwice or listed[species], true end
+t.check(#Johto.dexOrder == Johto.dex and #listed == 251 and not isTwice, "each of the 251, once")
+local book = three.books[johto]
+t.equal(three:numberOf(book, CHIKORITA) .. " " .. three:numberOf(book, PIDGEY) .. " " .. three:numberOf(book, CELEBI),
+  "1 10 251", "by its own numbers")
+t.equal(three:numberOf(book, TREECKO), nil, "and nobody from Hoenn")
+session.dex.seen = { [25] = true, [150] = true }
+been.hoenn, been[johto] = nil, nil
+t.equal(#three:shelf(false), 1, "one of Kanto's does not tell of Johto")
+session.dex.seen[TOGEPI] = true
+t.equal(three:shelf(false)[2].name, "JOHTO", "one of its own does")
+three.open = book
+t.equal(three:context(function() return { orders = {} } end, {}).orders.numerical_hoenn[1], CHIKORITA, "its list")
+three.open = nil
+t.check(not three:isComplete(johto, all), "Kanto's 150 are not enough")
+for species = 1, 250 do all.caught[species] = species ~= 151 or nil end
+t.check(three:isComplete(johto, all), "all but MEW and CELEBI are")
+local own = three:exported(true)[3]
+t.equal(own.id .. " " .. own.game .. " " .. own.family, "johto emerald rse", "for Advance Pokedex it is as Emerald's")
+t.check(own.owns("JO_ROUTE_29"), "with its maps")
+local gold = Tabs.cover({ GREEN, NAVY }, "gold")
+t.check(gold[1] == 20 + 17 * 32 + 2 * 1024 and gold[2] == NAVY, "and a cover of gold")
+
 -- Where they live.
 local wilds = {
   FR_ROUTE1 = { land = { slots = { { species = PIDGEY } } } }, FR_CAVE = { fishing = { slots = { { species = 41 } } } },

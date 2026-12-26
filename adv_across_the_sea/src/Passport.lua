@@ -15,7 +15,8 @@ local BADGES, BADGE = 8, 16
 local LAST_HOUR = 999
 
 -- `own`: log (PassLog.lua), badges (RegionBadges.lua), dex (RegionDex.lua)
--- and, once it is open, johto: its row of PhoneProgress.lua and `badgeSheet()`.
+-- and, once it is open, johto: its row of PhoneProgress.lua, `chart` of
+-- OwnMapRow.lua and `badgeSheet()`.
 function Passport.new(engine, rows, own, pages)
   return setmetatable({ engine = engine, rows = rows, own = own, Pages = pages }, Passport)
 end
@@ -42,8 +43,8 @@ function Passport:load()
   end
   local johto = self.own.johto
   if johto then
-    self.shown[#self.shown + 1] = { id = johto.row.id, name = johto.row.name, own = johto.row, quads = quads,
-      image = johto.badgeSheet() }
+    self.shown[#self.shown + 1] = { id = johto.row.id, name = johto.row.name, own = johto.row, chart = johto.chart,
+      quads = quads, image = johto.badgeSheet() }
   end
   self.shown[#self.shown + 1] = { id = PassLog.HOST, name = PassLog.HOST:upper(), quads = quads,
     image = kit.image(kit.manifest("rse/trainer_card").badges.png) }
@@ -56,7 +57,7 @@ function Passport:earned(region, card, session)
   if region.own then
     local held = {}
     for number = 1, BADGES do held[number] = region.own.hasBadge(number) end
-    return held, own.dex.hasAll(region.own.dex, session.dex)
+    return held, own.dex:isComplete(region.chart, session.dex)
   end
   local badges = region.row and own.badges:held(region.row, self.engine.Space.store) or card.badges
   return badges, own.dex:isComplete(region.row, session.dex)

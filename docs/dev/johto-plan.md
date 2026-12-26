@@ -218,7 +218,11 @@ cave is FireRed's here.
 **The passport** (7) shows the three regions while Johto is open, and two
 otherwise (`src/PassPages.lua`). Johto's BADGES are drawn in
 `src/JohtoBadges.lua`. Its POKéDEX star asks for 249 POKéMON: all 251 but MEW
-and CELEBI. The POKéDEX has no book of Johto yet.
+and CELEBI.
+
+**The POKéDEX** has a book of Johto in Crystal's order (`src/JohtoDex.lua`),
+with a golden cover. It is there once the player has been in Johto, or has
+seen a POKéMON that is first found there.
 
 **High floors in the caves.** Crystal's caves have floors one climbs to by a
 stair. `src/PlateauBlocks.lua` draws them: `u` is the floor (`U` one more up),

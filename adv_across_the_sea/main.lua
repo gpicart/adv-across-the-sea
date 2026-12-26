@@ -587,7 +587,7 @@ local function installMaps(m, engine, rows, mod, roamers, own)
   screen:install()
   m.RegionMapNav.new(engine, screen):install()
   m.RegionTownMap.install(engine, rows)
-  local dex = m.RegionDex.new(engine, screen, rows)
+  local dex = m.RegionDex.new(engine, screen, charted)
   dex:install()
   -- Advance Wild puts Pokemon on maps where their game has none.
   local function added(species)
@@ -604,7 +604,7 @@ local function installPassport(m, engine, rows, own)
   log:install(own.voyage)
   local badges = m.RegionBadges.new(engine, rows)
   badges:install()
-  local johto = own.johto and { row = own.johto.progress, badgeSheet = m.JohtoBadges.sheet }
+  local johto = own.johto and { row = own.johto.progress, chart = own.johto.chart, badgeSheet = m.JohtoBadges.sheet }
   m.Passport.new(engine, rows, { log = log, badges = badges, dex = own.dex, johto = johto }, m.PassPages):install()
 end
 
