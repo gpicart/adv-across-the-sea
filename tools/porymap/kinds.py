@@ -51,7 +51,8 @@ class Kinds:
     def of_kanto(self, project):
         seen = defaultdict(Counter)
         for layout in json.loads((project / "data/layouts/layouts.json").read_text())["layouts"]:
-            if layout.get("primary_tileset") != "gTileset_General" or layout["secondary_tileset"] == "gTileset_Johto":
+            if layout.get("primary_tileset") != "gTileset_General" or \
+                    layout["secondary_tileset"].startswith("gTileset_Johto"):
                 continue
             for block, collision, elevation in unpack((project / layout["blockdata_filepath"]).read_bytes()):
                 seen[block][collision, elevation] += 1

@@ -68,7 +68,7 @@ def things(row, sizes, objects):
         before[f"thing{i}"] = (x, y, name)
     ours = {constant(name) for name in sizes}
     found = [e for e in objects if e["graphics_id"] in ours]
-    told = compare("building", before, found, lambda e: e.get("local_id"), lambda e: e["graphics_id"])
+    told = compare("thing", before, found, lambda e: e.get("local_id"), lambda e: e["graphics_id"])
     return told + carried(row, sizes, found, before)
 
 

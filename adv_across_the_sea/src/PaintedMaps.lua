@@ -1,4 +1,5 @@
--- The maps whose ground was painted in Porymap, by their id: the name of the
--- file each is in (src/PaintedGrid.lua).  tools/porymap/read.py writes this.
+-- The maps made in Porymap, by their id: the name of the file each is in, with
+-- its ground (src/PaintedGrid.lua) or, for an inside, its size and furniture
+-- (src/RoomBlocks.lua).  tools/porymap/read.py writes this.
 return {
 }

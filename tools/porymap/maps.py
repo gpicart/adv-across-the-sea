@@ -5,8 +5,9 @@ import struct
 from blocks import SOLID, anchor, constant, word, write_notes
 
 SECTION = "MAPSEC_JOHTO"
-GROUP = "gMapGroup_Johto"
-TYPES = {1: "MAP_TYPE_TOWN", 2: "MAP_TYPE_CITY", 3: "MAP_TYPE_ROUTE", 4: "MAP_TYPE_UNDERGROUND"}
+GROUP, INSIDES = "gMapGroup_Johto", "gMapGroup_JohtoInsides"
+TYPES = {1: "MAP_TYPE_TOWN", 2: "MAP_TYPE_CITY", 3: "MAP_TYPE_ROUTE", 4: "MAP_TYPE_UNDERGROUND",
+         8: "MAP_TYPE_INDOOR"}
 WAYS = {"north": "up", "south": "down", "west": "left", "east": "right"}
 LAND = 3
 
@@ -93,12 +94,17 @@ def write_map(project, row, block_set, things, known):
     write_notes(project, row["id"] + ".json", row)
 
 
+def tileset_of(row):
+    """An inside says which of its own sets it has."""
+    return "gTileset_Johto" + row.get("tileset", "")
+
+
 def layout_row(row):
     base = f"data/layouts/{row['id']}/"
     return {
         "id": layout_id(row["id"]), "name": row["id"] + "_Layout", "width": row["width"], "height": row["height"],
         "border_width": 2, "border_height": 2, "primary_tileset": "gTileset_General",
-        "secondary_tileset": "gTileset_Johto", "border_filepath": base + "border.bin",
+        "secondary_tileset": tileset_of(row), "border_filepath": base + "border.bin",
         "blockdata_filepath": base + "map.bin",
     }
 
@@ -113,10 +119,12 @@ def list_maps(project, rows):
 
     path = project / "data/maps/map_groups.json"
     groups = json.loads(path.read_text())
-    if GROUP not in groups["group_order"]:
-        groups["group_order"].insert(0, GROUP)
-        groups[GROUP] = []
-    groups[GROUP] += [row["id"] for row in rows if row["id"] not in groups[GROUP]]
+    for at, (group, own) in enumerate(((GROUP, [r for r in rows if "tileset" not in r]),
+                                       (INSIDES, [r for r in rows if "tileset" in r]))):
+        if group not in groups["group_order"]:
+            groups["group_order"].insert(at, group)
+            groups[group] = []
+        groups[group] += [row["id"] for row in own if row["id"] not in groups[group]]
     dump(path, groups)
 
     path = project / "src/data/region_map/region_map_sections.json"

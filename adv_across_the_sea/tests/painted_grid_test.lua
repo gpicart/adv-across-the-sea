@@ -60,4 +60,24 @@ for _, own in ipairs(Johto.places) do known[own.id] = own end
 for id in pairs(PaintedMaps) do
   t.check(known[id] and known[id].painted, id .. " is one of Johto's, with its painting")
 end
+
+-- A room made in Porymap: Johto's list is read again with one of them.
+local SRC = "adv_across_the_sea.src."
+local function berryHouse()
+  for _, own in ipairs(require(SRC .. "Johto").places) do
+    if own.id == "JO_BERRY_HOUSE" then return own end
+  end
+end
+local walls = berryHouse().room.walls
+for name in pairs(package.loaded) do
+  local isRead = name:find(SRC .. "Johto", 1, true) or name:find(SRC .. "Place", 1, true)
+  if isRead == 1 then package.loaded[name] = nil end
+end
+package.loaded[SRC .. "PaintedMaps"] = { JO_BERRY_HOUSE = "PaintedBerryHouse" }
+package.loaded[SRC .. "PaintedBerryHouse"] = { width = 12, height = 9, things = { { "plant", 3, 4 } } }
+local house = berryHouse()
+t.equal(house.room.width .. "x" .. house.room.height .. " " .. house.room.walls, "12x9 " .. walls,
+  "a room has the size it was given, and its own walls")
+local blocks = Kit.module("RoomBlocks").new(house)
+t.equal(blocks:cell(3, 5).coll .. " " .. blocks:cell(4, 5).coll, "7 0", "and the furniture it was given")
 t.finish()
