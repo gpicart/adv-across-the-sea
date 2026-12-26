@@ -40,7 +40,9 @@
 --   * its PHONE, to call somebody (src/Phone.lua, src/PhoneBook.lua,
 --     src/PhoneContacts.lua, src/PhoneHoenn.lua, src/PhoneWords.lua,
 --     src/PhoneProgress.lua, src/PhoneScreen.lua, src/PhonePainter.lua,
---     src/PhonePictures.lua, src/PhoneScene.lua);
+--     src/PhonePictures.lua, src/PhoneScene.lua), and the trainers in it, who
+--     fight again (src/Rematches.lua, src/PhoneTrainers.lua,
+--     src/PhoneVoices.lua);
 --   * what other mods ask of each region (src/RegionRows.lua);
 --   * the boat between the regions, and the professor who waits on the other
 --     side (src/Shores.lua, src/Voyage.lua, src/VoyageScenes.lua,
@@ -128,7 +130,7 @@ local MODULES = {
   "RegionTravel", "RegionMapScreen", "RegionMapNav", "RegionTownMap",
   "RegionBadges", "RegionRows", "RegionItems", "RegionLessons", "RegionTutors", "RegionDex", "RegionDexArea",
   "PassLog", "PassPages", "Passport", "Pokepad", "CallBox", "CallList", "Calls",
-  "Phone", "PhoneContacts", "PhoneHoenn", "PhonePictures", "PhoneProgress",
+  "Phone", "PhoneContacts", "PhoneHoenn", "PhonePictures", "PhoneProgress", "PhoneTrainers", "Rematches",
   "RegionRival", "RegionOpening", "RegionChoice", "NewGame",
   "Characters", "CharacterWalk", "CharacterPictures", "CharacterOpening", "CharacterChoice",
   "Starters", "StarterScenes",
@@ -136,7 +138,7 @@ local MODULES = {
   "Mapmaker", "MapmakerPictures", "MapmakerWeather", "MapmakerTeam", "MapmakerScenes", "MapmakerVoyage",
   "MapItem", "PerfectGift", "LegendSpots", "LegendHunt",
   "Johto", "JohtoItems", "OwnBadges", "OwnImport", "OwnMaps", "OwnPictures", "OwnStory", "OwnTrainers", "OwnWilds",
-  "MapThings", "HostTiles", "BugContest", "OddWilds", "Haircuts",
+  "MapThings", "HostTiles", "BugContest", "OddWilds", "Haircuts", "OwnCalendar",
 }
 
 -- The engine's modules the steps below use, by the name they are given.
@@ -166,7 +168,7 @@ local ENGINE = {
   CallWindow = "ui.game3.rse.pokenav.call_window", MatchCall = "core.game3.rse.match_call",
   CallTexts = "ui.game3.rse.pokenav.match_call", Rematch = "core.game3.rse.rematch",
   Options = "core.game3.options", StepEvents = "core.game3.step_events",
-  Fade = "ui.game3.fade", Stack = "ui.game3.stack", Party = "core.game3.party",
+  Message = "ui.game3.message", Fade = "ui.game3.fade", Stack = "ui.game3.stack", Party = "core.game3.party",
   PalFade = "core.game3.pal_fade", Kit = "ui.game3.rse.scene_kit", Runtime = "core.game3.runtime",
   Prize = "core.game3.battle.prize", PrizeCorner = "ui.game3.prize_corner", Profile = "core.game3.profile",
   Seagallop = "ui.game3.seagallop", Warp = "core.game3.warp",
@@ -452,14 +454,30 @@ local function installPokepad(m, engine, mod, options, regionOf, phone)
     isOn = function() return options:get("menu") == "pokepad" end }):install()
 end
 
--- The calls that come in.  `list`: src/RegionRows.lua's.
-local function installCalls(m, engine, mod, list)
+-- The trainers with a number, by region.  `list`: src/RegionRows.lua's.
+local function installRematches(m, engine, mod, kanto, list)
+  local out = {}
+  for _, row in ipairs(list:list()) do
+    if row.id == kanto.region.id then
+      out[row.id] = m.Rematches.new(engine, { region = row.id, people = m.PhoneTrainers[row.id], id = row.trainer,
+        save = mod.save, random = math.random,
+        today = function() return m.OwnCalendar.today(os.time) end })
+      out[row.id]:install()
+    end
+  end
+  return out
+end
+
+-- The calls that come in.  `list`: src/RegionRows.lua's; `known`: contacts
+-- and trainers.
+local function installCalls(m, engine, mod, list, known)
   local function region(id)
     for _, row in ipairs(list:list()) do
       if row.id == id then return row end
     end
   end
   local calls = m.Calls.new(engine, { box = m.CallBox.new(engine), list = m.CallList, save = mod.save, region = region,
+    contacts = known.contacts, trainers = known.trainers, random = math.random,
     clock = function() return clockOf(mod) end })
   calls:install()
   mod.events:on("save.loading", function() calls:restart() end)
@@ -467,15 +485,16 @@ local function installCalls(m, engine, mod, list)
 end
 
 -- Kanto's and Johto's contacts.  `kanto`: main.lua's row, and `list` is of
--- src/RegionRows.lua.
-local function newContacts(m, engine, mod, kanto, list, johto, mapmaker)
+-- src/RegionRows.lua.  `own`: trainers and mapmaker.
+local function newContacts(m, engine, mod, kanto, list, johto, own)
   local progress = { johto = m.PhoneProgress.ofJohto(engine, johto) }
   for _, row in ipairs(list:list()) do
     if row.id == kanto.region.id then
       progress[row.id] = m.PhoneProgress.ofGame(engine, row, kanto.region, m.Shores[1].begun)
     end
   end
-  return m.PhoneContacts.new(engine, { save = mod.save, progress = progress, mapmaker = mapmaker })
+  return m.PhoneContacts.new(engine, { save = mod.save, progress = progress, trainers = own.trainers,
+    mapmaker = own.mapmaker })
 end
 
 -- The POKéPAD's PHONE.  `own`: contacts, call, and here(), the region's id.
@@ -721,12 +740,14 @@ return function(mod)
   local list = m.RegionRows.new(engine, regions, { id = m.Starters.HOST.id, name = "HOENN",
     owns = function(mapId) return regionOf(mapId) == nil end })
   local levels, options = installLevels(m, engine, list, mod)
-  local calls = installCalls(m, engine, mod, list)
   local voyage = installVoyage(m, engine, regions, mod.find, levels)
   local scenes = installStarters(m, engine, regions, mod)
   local mapmaker, later = installMapmaker(m, engine, voyage, scenes.starters, mod,
     newHunt(m, engine, regions, mod, { roamers = roamers, screen = dex.screen }))
-  local contacts = newContacts(m, engine, mod, regions[1], list, m.Johto, function() return later:news() end)
+  local trainers = installRematches(m, engine, mod, regions[1], list)
+  local contacts = newContacts(m, engine, mod, regions[1], list, m.Johto,
+    { trainers = trainers, mapmaker = function() return later:news() end })
+  local calls = installCalls(m, engine, mod, list, { contacts = contacts, trainers = trainers })
   installPokepad(m, engine, mod, options, regionOf, newPhone(m, engine, regions[1], {
     contacts = contacts, call = function(call) calls.box:start(call) end,
     here = function() return regionOf(engine.Map.current) or m.Starters.HOST.id end,

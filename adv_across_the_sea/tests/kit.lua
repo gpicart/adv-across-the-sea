@@ -18,6 +18,23 @@ function Kit.new()
   return t
 end
 
+-- Every line of a call fits: the box takes two of 36 letters.  The words that
+-- are filled in are as long as they get.
+local LONGEST = { ["{PLAYER}"] = "BRENDAN", ["{REGION}"] = "JOHTO", ["{MON}"] = "WIGGLYTUFF",
+  ["{PLACE}"] = "RESORT GORGEOUS", ["%d"] = "251" }
+function Kit.fits(t, words, what)
+  words = words:gsub("{%u+}", LONGEST):gsub("%%d", LONGEST)
+  for page in (words:gsub("\\p", "\f") .. "\f"):gmatch("(.-)\f") do
+    local lines = 0
+    for line in (page .. "\n"):gmatch("(.-)\n") do
+      lines = lines + 1
+      local length = #line:gsub("[\128-\191]", "")
+      t.check(length <= 36, ("%s: %d letters in \"%s\""):format(what, length, line))
+    end
+    t.check(lines <= 2, what .. ": two lines a page")
+  end
+end
+
 -- By the name `require` knows it by, as main.lua loads it: some modules load
 -- the ones beside them.
 function Kit.module(name)
