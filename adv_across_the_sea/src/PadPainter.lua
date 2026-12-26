@@ -74,13 +74,14 @@ local function leather(on)
   clasp(on, right - 3, math.floor((y + bottom) / 2) - 9)
 end
 
--- The page: a dark bar on top, waves as a map's sea, the band of the hints.
-local function paper(on)
+-- The page: a dark bar on top, waves as a map's sea, and the band of the
+-- words, `band` high.
+local function paper(on, band)
   local s = PadPainter.SCREEN
   local bottom = s.y + s.height
   on:rect(C.edge, s.x - 2, s.y - 2, s.width + 4, s.height + 4)
   on:rect(C.paper, s.x, s.y, s.width, s.height)
-  for y = s.y + 24, bottom - 20, 9 do
+  for y = s.y + 24, bottom - band - 3, 9 do
     for x = s.x + 3, s.x + s.width - 10, 16 do
       on:rect(C.wave, x, y, 2, 1)
       on:rect(C.wave, x + 2, y - 1, 5, 1)
@@ -90,14 +91,15 @@ local function paper(on)
   on:rect(C.deep, s.x, s.y, s.width, s.top)
   on:rect(C.brass, s.x, s.y + s.top, s.width, 1)
   on:rect(C.bronze, s.x, s.y + s.top + 1, s.width, 1)
-  on:rect(C.rule, s.x, bottom - s.bottom - 1, s.width, 1)
-  on:rect(C.band, s.x, bottom - s.bottom, s.width, s.bottom)
+  on:rect(C.rule, s.x, bottom - band - 1, s.width, 1)
+  on:rect(C.band, s.x, bottom - band, s.width, band)
 end
 
-function PadPainter.cover()
+-- `band`: how high the band of the words is, one line unless told.
+function PadPainter.cover(band)
   local on = PassPainter.new(WIDTH, HEIGHT)
   leather(on)
-  paper(on)
+  paper(on, band or PadPainter.SCREEN.bottom)
   return on:image()
 end
 
@@ -173,12 +175,16 @@ function PadPainter.pocket()
   return on:image()
 end
 
+-- The sky of the top bar, by its name.
+function PadPainter.skies()
+  return { sun = PadPainter.icon("sun"), dusk = PadPainter.icon("dusk"), moon = PadPainter.icon("moon") }
+end
+
 -- Everything PadScreen draws, by name.
 function PadPainter.all()
   local out = {
-    cover = PadPainter.cover(), pocket = PadPainter.pocket(), tiles = {},
+    pocket = PadPainter.pocket(), tiles = {},
     rings = { PadPainter.ring(false), PadPainter.ring(true) },
-    sky = { sun = PadPainter.icon("sun"), dusk = PadPainter.icon("dusk"), moon = PadPainter.icon("moon") },
   }
   for _, group in ipairs({ PadTiles.PLACES, PadTiles.OTHERS, { PadTiles.PLAIN } }) do
     for _, tile in pairs(group) do out.tiles[tile.icon] = PadPainter.tile(tile) end

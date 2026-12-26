@@ -3,7 +3,8 @@
 local Kit = dofile("adv_across_the_sea/tests/kit.lua")
 local t = Kit.new()
 local PadPages, PadTiles, PadIcons = Kit.module("PadPages"), Kit.module("PadTiles"), Kit.module("PadIcons")
-local PadScreen, Pokepad = Kit.module("PadScreen"), Kit.module("Pokepad")
+local PadFrame, PadPlaces, Pokepad = Kit.module("PadFrame"), Kit.module("PadPlaces"), Kit.module("Pokepad")
+local PadPictures, PadSave = Kit.module("PadPictures"), Kit.module("PadSave")
 
 local function list(ids)
   local out = {}
@@ -79,8 +80,43 @@ for _, group in ipairs({ PadTiles.PLACES, PadTiles.OTHERS, { PadTiles.PLAIN } })
 end
 
 -- The top bar.
-t.equal(PadScreen.clock({ weekday = 7, hour = 9, minute = 5 }), "SAT 9:05", "the clock")
-t.equal(PadScreen.sky(5) .. PadScreen.sky(6) .. PadScreen.sky(18) .. PadScreen.sky(20), "moonsunduskmoon", "the sky")
+t.equal(PadFrame.clock({ weekday = 7, hour = 9, minute = 5 }), "SAT 9:05", "the clock")
+t.equal(PadFrame.sky(5) .. PadFrame.sky(6) .. PadFrame.sky(18) .. PadFrame.sky(20), "moonsunduskmoon", "the sky")
+
+-- The short lists.
+local rows = PadPlaces.rows("safari", list("retire pokedex trainer guide exit"))
+t.equal(rows[1].name .. ": " .. rows[1].hint, "RETIRE: Leave the SAFARI ZONE.", "a row that is no tile")
+t.equal(rows[3].name, "PASSPORT", "a tile's row has the tile's name")
+t.equal(rows[4].name .. ": " .. rows[4].hint, "GUIDE: Added by another mod.", "another mod's keeps its own")
+t.equal(PadPlaces.rows("pyramid", list("pyramid_bag"))[1].name, "BAG", "the climb's bag")
+local steps = PadPlaces.facts("safari", { balls = 27, mostBalls = 30, steps = 412, mostSteps = 600 })
+t.equal(steps[1][2] .. " " .. steps[2][2], "27/30 412/600", "the Safari Zone's balls and steps")
+t.equal(PadPlaces.facts("pyramid", { floor = 2 })[1][2], "3", "the third floor")
+t.equal(PadPlaces.facts("pyramid", { floor = 7 })[1][1], "THE PEAK", "and the top")
+for index, above in ipairs({ 0, 0, 0, 0, 1, 2, 2, 2, 2 }) do
+  t.equal(PadPlaces.above(index, 9), above, "nine rows, on number " .. index)
+end
+t.equal(PadPlaces.above(3, 5), 0, "five rows fit")
+
+local function isPicture(name, width, height)
+  local picture = PadPictures[name]
+  if not t.check(picture and #picture.rows == height, name .. " has its lines") then return end
+  for _, row in ipairs(picture.rows) do
+    if #row ~= width then t.check(false, name .. " has a line of " .. #row) end
+    for letter in row:gmatch("[^.]") do
+      if not picture.colors[letter] then t.check(false, name .. " has no colour " .. letter) end
+    end
+  end
+end
+for kind, place in pairs(PadPlaces.KINDS) do
+  isPicture(place.picture, 86, 54)
+  t.check(place.facts or place.line, kind .. " says something under its picture")
+end
+isPicture("stamp", 58, 34)
+
+-- Saving.
+t.equal(PadSave.placeOf("PALLET TOWN", "FR_PALLET_TOWN"), "PALLET TOWN", "a place the game knows")
+t.equal(PadSave.placeOf("", "JO_NEW_BARK_TOWN"), "NEW BARK TOWN", "one of Johto's")
 
 -- The menu.
 local menu, isOn, chosen = { cursor = 1 }, true, nil
@@ -97,6 +133,7 @@ function menu.cancel() menu.open = false end
 function menu.move() menu._confirmCursor = 3 - menu._confirmCursor end
 local engine = {
   StartList = menu, Font = {}, Renderer = {}, Kit = { playSe = function() end },
+  SaveMenu = { show = function() end },
   TownMap = { show = function(options) chosen = "map of " .. options.session end },
 }
 Pokepad.new(engine, { isOn = function() return isOn end, facts = function() end }):install()
@@ -122,12 +159,25 @@ menu._confirmExit = nil
 menu.resetCursor()
 menu.show({ kind = "normal" })
 t.equal(menu.cursor, 1, "another game starts on the first one")
-for name, options in pairs({ safari = { kind = "safari" }, lesson = { kind = "normal", tutorial = true } }) do
-  menu.show(options)
-  t.check(menu.draw == ownDraw and menu.update == ownUpdate and not menu.handleInput, name .. " keeps its list")
-  t.equal(#menu.ENTRIES, 7, name .. " has no row of ours")
-  menu.show({ kind = "normal" })
-end
+menu.show({ kind = "safari", ids = "retire pokedex pokemon bag trainer option exit" })
+t.check(menu.draw ~= ownDraw and #menu.ENTRIES == 7, "the Safari Zone's list, with no row of ours")
+menu.move = function(by) menu.cursor = (menu.cursor - 1 + by) % #menu.ENTRIES + 1 end
+menu.cursor = 1
+press("down")
+press("right")
+press("up")
+t.equal(menu.cursor, 2, "its cursor goes along the rows")
+press("l")
+t.equal(menu.cursor, 2, "and it has one page")
+menu.show({ kind = "safari", ids = "retire pokedex option exit" })
+t.equal(menu.cursor, 2, "it is where it was left")
+menu.show({ kind = "tutorial", tutorial = true, ids = "pokedex pokemon bag pokenav trainer save option exit" })
+t.check(menu.draw ~= ownDraw and #menu.ENTRIES == 8, "a lesson has the tiles and no row of ours")
+press("r")
+press("a")
+t.equal(chosen, "pokenav", "and the POKéNAV can be found")
+menu.show({ kind = "another" })
+t.check(menu.draw == ownDraw and not menu.handleInput, "a list nobody knows is the engine's")
 isOn = false
 menu.show({ kind = "normal" })
 t.check(menu.draw == ownDraw and not menu.handleInput, "CLASSIC is the engine's")
