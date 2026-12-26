@@ -23,6 +23,7 @@ PadPieces.INK = {
   said = ink("383c54", "ece2c4"), answer = ink("383c54", nil, true), chosen = ink(RED, nil, true),
 }
 local INK = PadPieces.INK
+PadPieces.SLOT = 30
 
 -- `drawIcon(id, x, y)`: the engine's drawing of an item, 24 by 24, asked for
 -- each time because other mods change it.
@@ -49,6 +50,13 @@ end
 -- What the cursor is on.
 function PadPieces:drawHeld(x, y, width, height)
   love.graphics.draw(self:box(width, height, "fff4c8", C.bronze), x, y)
+end
+
+-- Where the picture of an item stands, 24 by 24 at 3 pixels from the corner.
+function PadPieces:drawSlot(x, y)
+  local size, floor = PadPieces.SLOT, 17
+  love.graphics.draw(self:box(size, size, "ffffff", C.rule, 4), x, y)
+  love.graphics.draw(self:box(size - 2, size - floor - 1, "f0ead4", "f0ead4", 3), x + 1, y + floor)
 end
 
 function PadPieces:drawTitle(title)

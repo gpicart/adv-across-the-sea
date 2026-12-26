@@ -7,8 +7,8 @@
 -- (src/PadBag.lua), the team (src/PadParty.lua) and the summary of a POKéMON
 -- (src/PadSummary.lua) are on it too, and OPTIONS (src/PadOptions.lua) with
 -- what it opens: CONTROLS (src/PadBindings.lua), MODS (src/PadMods.lua) and
--- SHADER FX (src/PadShaders.lua).  Of Hoenn's POKéNAV it keeps two tiles
--- (src/PadNav.lua).
+-- SHADER FX (src/PadShaders.lua), and buying in a shop (src/PadShop.lua).  Of
+-- Hoenn's POKéNAV it keeps two tiles (src/PadNav.lua).
 local folder = (...):gsub("[^.]+$", "")
 local PadBag = require(folder .. "PadBag")
 local PadBindings = require(folder .. "PadBindings")
@@ -23,6 +23,7 @@ local PadPlaces = require(folder .. "PadPlaces")
 local PadSave = require(folder .. "PadSave")
 local PadScreen = require(folder .. "PadScreen")
 local PadShaders = require(folder .. "PadShaders")
+local PadShop = require(folder .. "PadShop")
 local PadSummary = require(folder .. "PadSummary")
 
 local Pokepad = {}
@@ -35,7 +36,7 @@ local BACK = { up = true, left = true }
 local LESSON = { id = "pokenav", words = "L and R turn to the POKéNAV." }
 
 -- `own`: isOn(), whether the player wants it; hasScreens(), whether the bag, the
--- team, the summary and OPTIONS go in it too; facts(), for the top bar; phone
+-- team, the summary, OPTIONS and shops go in it too; facts(), for the top bar; phone
 -- (src/Phone.lua); today (src/Today.lua); split(), Advance Split's exports; hooks, the mod's.
 function Pokepad.new(engine, own)
   -- What the window shows of the map past the game's own screen; the engine
@@ -52,6 +53,7 @@ function Pokepad.new(engine, own)
     options = options, bindings = PadBindings.new(engine, frame, own.hasScreens),
     mods = PadMods.new(engine, frame, own.hasScreens),
     shaders = PadShaders.new(engine, frame, function() return options.isOurs end),
+    shop = PadShop.new(engine, frame, own.hasScreens),
     summary = PadSummary.new(engine, darken, own.hasScreens, own.split) }, Pokepad)
 end
 
@@ -182,6 +184,7 @@ function Pokepad:install()
   self.bag:install()
   self.party:install()
   self.options:install()
+  self.shop:install()
   self.bindings:install()
   self.mods:install()
   self.shaders:install()

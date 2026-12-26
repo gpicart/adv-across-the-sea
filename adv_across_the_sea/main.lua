@@ -46,8 +46,10 @@
 --     (src/PadOptions.lua, src/PadOptionScreen.lua, src/OptionSections.lua,
 --     src/OptionWords.lua, src/OptionIcons.lua) and what it opens
 --     (src/PadBindings.lua, src/PadMods.lua, src/PadModsView.lua,
---     src/PadModsScreen.lua, src/PadShaders.lua, src/PadAnswers.lua), the
---     pieces they share (src/PadPieces.lua, src/PadTypes.lua), what is left of the POKéNAV
+--     src/PadModsScreen.lua, src/PadShaders.lua, src/PadAnswers.lua),
+--     buying in a shop (src/PadShop.lua, src/PadShopView.lua,
+--     src/PadShopScreen.lua, src/DecorPicture.lua), the pieces they share
+--     (src/PadPieces.lua, src/PadTypes.lua), what is left of the POKéNAV
 --     (src/PadNav.lua), and the calls that come in (src/Calls.lua,
 --     src/CallList.lua, src/CallBox.lua, src/CallPainter.lua,
 --     src/CallWords.lua);
@@ -266,6 +268,8 @@ local ENGINE = {
   SongIds = "core.game3.song_ids", Task = "core.game3.task", Tower = "core.game3.trainer_tower",
   MoveLearn = "core.game3.move_learn",
   HallOfFame = "ui.game3.hall_of_fame", Credits = "ui.game3.credits", PlayerPc = "ui.game3.rse.player_pc",
+  ShopMenu = "ui.game3.shop_menu", ShopSkin = "ui.game3.rse.shop_menu",
+  Decorations = "core.game3.rse.decoration", DecorBox = "core.game3.rse.decoration_inventory",
   Bag = "core.game3.bag", Catching = "core.game3.battle.catching",
   PokedexData = "core.game3.pokedex_data",
   Storage = "core.game3.storage", Capabilities = "core.game3.capabilities",
