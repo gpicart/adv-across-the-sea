@@ -188,8 +188,10 @@ So did the floor under the SLOWPOKE WELL (`src/PlaceWellDeep.lua`).
 **Goldenrod's GAME CORNER** has its own room now, on Crystal's plan and with
 Celadon's furniture (`src/PlaceGoldenrodCorner.lua`, `src/CasinoPieces.lua`):
 coins, thirty machines (Emerald's) and Crystal's prizes at Crystal's prices
-(`src/CornerPrizes.lua`). There is no card flip. The man who teaches three
-moves on two days of the week sells their TMs.
+(`src/CornerPrizes.lua`). The man who teaches three moves on two days of the
+week sells their TMs. The green machines at the wall have HeartGold's VOLTORB
+FLIP in place of the card flip, and take no coins: `src/VoltorbFlip.lua` has
+its rules, eight levels and forty boards.
 
 **Trades with people** (`src/JohtoTrades.lua`): MIKE in Goldenrod's store,
 KYLE in Violet, TIM in Olivine and EMY in Blackthorn give Crystal's POKéMON
