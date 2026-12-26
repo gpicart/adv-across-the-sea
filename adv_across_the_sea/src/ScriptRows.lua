@@ -4,6 +4,7 @@ local ScriptRows = {}
 ScriptRows.MESSAGE, ScriptRows.YES_NO = 4, 5 -- Emerald's standard scripts
 ScriptRows.RESULT = 0x800D
 local EQUAL = 1
+local TO_BLACK, FROM_BLACK, REST, HEALED = 1, 0, 40, 368 -- MUS_HEAL
 
 function ScriptRows.say(key, std)
   return { op = "loadword", dest = 0, value = key, [1] = 0, [2] = key }, { op = "callstd", std = std, [1] = std }
@@ -17,6 +18,15 @@ function ScriptRows.when(value, target)
 end
 
 function ScriptRows.jump(target) return { op = "goto", target = target, [1] = target } end
+
+-- The team rests: the dark, and the music of a POKéMON CENTER.  `heal` is the
+-- special that does it.
+function ScriptRows.rest(heal)
+  return { { op = "closemessage" }, { op = "fadescreen", [1] = TO_BLACK }, ScriptRows.healed(), { op = "waitfanfare" },
+    { op = "special", [1] = heal }, { op = "delay", [1] = REST }, { op = "fadescreen", [1] = FROM_BLACK } }
+end
+
+function ScriptRows.healed() return { op = "playfanfare", [1] = HEALED } end
 
 -- One script out of steps and of lists of steps.
 function ScriptRows.join(...)
