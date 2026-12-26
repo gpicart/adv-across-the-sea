@@ -1,8 +1,11 @@
 -- The people, words and battles of a region written here, put among
 -- Emerald's.  Its story (src/JohtoStory.lua) says what is kept in the save.
 local folder = (...):gsub("[^.]+$", "")
+local JohtoItems = require(folder .. "JohtoItems")
+local OwnCalendar = require(folder .. "OwnCalendar")
 local OwnEvents = require(folder .. "OwnEvents")
 local OwnScripts = require(folder .. "OwnScripts")
+local RegionWarps = require(folder .. "RegionWarps")
 local StarterGift = require(folder .. "StarterGift")
 
 local OwnStory = {}
@@ -12,11 +15,12 @@ local GIRL = 1
 
 -- `trainers`: src/OwnTrainers.lua; `pictures`: src/OwnPictures.lua; `host`:
 -- { region, event_objects }, the region whose people walk here too;
--- `firsts`: the species of the region's three by type.
-function OwnStory.new(region, engine, trainers, pictures, host, firsts)
+-- `firsts`: the species of the region's three by type; `others`: what gives
+-- its scripts more specials (src/OwnCalendar.lua).
+function OwnStory.new(region, engine, trainers, pictures, host, firsts, others)
   local names = engine.Constants.of(engine.GameVersion.get())
   local self = setmetatable({ region = region, engine = engine, trainers = trainers, pictures = pictures, host = host,
-    firsts = firsts, flags = {}, vars = {}, names = names }, OwnStory)
+    firsts = firsts, others = others, flags = {}, vars = {}, names = names }, OwnStory)
   for name, id in pairs(region.story.flags) do self.flags[name] = region.flags + id end
   for name, id in pairs(region.story.vars) do self.vars[name] = region.vars + id end
   return self
@@ -60,6 +64,19 @@ function OwnStory:install()
   end
 end
 
+local NURSE = { x = 7, y = 4, healer = 1 } -- where the player stands, and hers
+
+-- Where they wake up after losing, by number.
+function OwnStory.heals(region)
+  local out = {}
+  for _, place in ipairs(region.places) do
+    if place.heal then
+      out[region.heals + place.heal] = { map = place.id, x = NURSE.x, y = NURSE.y, healerLocalId = NURSE.healer }
+    end
+  end
+  return out
+end
+
 -- The rows that give one of the region's three: `key` starts the names of the
 -- scripts of src/StarterGift.lua.
 function OwnStory:giving(key, kind)
@@ -75,16 +92,60 @@ function OwnStory:giving(key, kind)
   end
 end
 
-function OwnStory:addAll(bundle)
-  local names, key, out = self.names, self.region.id .. ":first:", { scripts = {}, texts = {} }
-  local specials = names.specials.byName
-  local writer = OwnScripts.new({
-    flags = self.flags, vars = self.vars, fights = self.trainers:specials(), items = names.items.byName,
-    songs = names.songs.byName, specials = specials,
+-- What the region's shops sell, by the name of each list.
+function OwnStory:marts()
+  local out, items = {}, self.names.items.byName
+  self.engine.Marts.ensure()
+  for name, list in pairs(self.region.story.marts) do
+    local key, row = self.region.id .. ":mart:" .. name, {}
+    for i, item in ipairs(list) do row[i] = assert(items[item], item) end
+    self.engine.Marts._byKey[key] = { key = key, items = row }
+    out[name] = key
+  end
+  return out
+end
+
+-- Everything a step can name (src/OwnScripts.lua).
+function OwnStory:words(key, bundle)
+  local names = self.names
+  return {
+    flags = setmetatable({}, { __index = function(_, name) return self.flags[name] or names.flags.byName[name] end }),
+    vars = self.vars, firstVar = self.region.vars, fights = self.trainers:specials(),
+    trainers = self.trainers:numbers(), fightOf = function(id) return self.trainers:named(id) end,
+    items = setmetatable(JohtoItems.numbers(), { __index = names.items.byName }),
+    species = names.species.byName, songs = names.songs.byName,
+    specials = names.specials.byName,
+    mapNumber = function(id) return self.region.mapGroups, RegionWarps.numberOf(self.region, id) end,
+    scriptOf = function(map, number) return bundle.events[map].objects[number].scriptKey end,
+    signOf = function(map, number) return bundle.events[map].bgEvents[number].scriptKey end,
+    marts = self:marts(), own = OwnCalendar.install(self.region, self.engine, self.others),
     gives = function(kind) return self:giving(key, kind) end,
-  }, out)
+  }
+end
+
+-- A place that is one of the host region's inside keeps its nurse, its
+-- scripts, and who else it says.  In a Center the player wakes up after
+-- losing (`heal`).
+function OwnStory:eventsOf(place, bundle, writer)
+  local like, before = place.like and bundle.events[place.like], {}
+  for i, person in ipairs(like and like.objects or {}) do
+    if place.keep == "all" or i <= (place.keep or 0) then before[i] = person end
+  end
+  local out = OwnEvents.of(self.region, place, writer, function(who) return self:sprite(who) end, before)
+  if like then out.mapScripts.onResume = like.mapScripts.onResume end
+  if place.heal then
+    local key = self.region.id .. ":" .. place.id .. ":heal"
+    writer.out.scripts[key] = { { op = "setrespawn", [1] = self.region.heals + place.heal }, { op = "end" } }
+    out.mapScripts.onTransition = key
+  end
+  return out
+end
+
+function OwnStory:addAll(bundle)
+  local key, out = self.region.id .. ":first:", { scripts = {}, texts = {} }
+  local specials, writer = self.names.specials.byName, OwnScripts.new(self:words(key, bundle), out)
   for _, place in ipairs(self.region.places) do
-    bundle.events[place.id] = OwnEvents.of(self.region, place, writer, function(who) return self:sprite(who) end)
+    bundle.events[place.id] = self:eventsOf(place, bundle, writer)
   end
   self.trainers:install()
   for name, rows in pairs(StarterGift.giving(key,

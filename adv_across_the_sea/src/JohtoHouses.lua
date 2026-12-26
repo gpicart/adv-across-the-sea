@@ -6,6 +6,19 @@ local Picture = require(folder .. "Picture")
 
 local JohtoHouses = {}
 
+-- Plaster and a roof of the sea's blue, for a port; canes under straw, for an
+-- island; and boards under red, for a farm.
+local PLASTER = { { 247, 247, 239 }, { 222, 214, 206 }, { 231, 231, 222 }, { 165, 156, 165 } }
+local SEA = { { 173, 214, 255 }, { 115, 173, 239 }, { 82, 132, 214 }, { 57, 99, 173 }, { 41, 66, 132 } }
+local CANES = { { 231, 206, 140 }, { 189, 148, 90 }, { 206, 173, 107 }, { 140, 99, 57 } }
+local STRAW = { { 247, 231, 165 }, { 222, 198, 123 }, { 189, 156, 82 }, { 148, 115, 57 }, { 107, 82, 49 } }
+local FARM = { { 255, 173, 140 }, { 239, 123, 90 }, { 206, 82, 66 }, { 165, 57, 57 }, { 115, 41, 49 } }
+
+-- The town of the ninja: dark tiles over boards of mahogany.
+local TILES = { { 189, 148, 181 }, { 140, 99, 140 }, { 107, 74, 115 }, { 82, 49, 90 }, { 49, 33, 66 } }
+local MAHOGANY = { { 206, 140, 107 }, { 156, 82, 66 }, { 181, 115, 82 }, { 115, 57, 49 } }
+local CLOTH = { { 90, 123, 189 }, { 57, 82, 148 }, { 41, 57, 107 } }
+
 local INK, GRAY, WHITE = Parts.INK, Parts.GRAY, Parts.WHITE
 local WOOD = { { 247, 222, 173 }, { 206, 165, 107 }, { 230, 197, 140 }, { 165, 123, 82 } }
 local LOGS = { { 239, 206, 148 }, { 214, 173, 115 }, { 181, 132, 82 }, { 140, 99, 66 } }
@@ -15,25 +28,57 @@ local TEAL = { { 165, 239, 222 }, { 99, 206, 189 }, { 66, 165, 156 }, { 41, 132,
 local BLUE = { { 165, 222, 247 }, { 99, 181, 230 }, { 66, 140, 206 }, { 49, 107, 173 } }
 local RED = { { 255, 165, 132 }, { 222, 99, 74 }, { 189, 66, 58 } }
 local NAVY = { { 156, 206, 239 }, { 66, 140, 189 }, { 41, 99, 148 } }
+local PINK = { { 255, 206, 197 }, { 239, 156, 156 }, { 214, 115, 123 }, { 173, 82, 99 }, { 132, 58, 82 } }
+local OCHRE = { { 255, 222, 148 }, { 239, 181, 90 }, { 214, 140, 58 }, { 173, 99, 41 }, { 132, 66, 41 } }
 local BRICK, STONE = { { 189, 123, 99 }, { 165, 90, 74 }, { 140, 66, 58 } }, { 189, 197, 222 }
 local CLAY = { 222, 206, 173 }
 
--- A neighbour's home, its door on the second cell.
-function JohtoHouses.cabin()
+-- A home like most of them, its door on the second cell: `tones` are those
+-- of its roof, `trim` that of its lower edge, `door` those of its door, and
+-- `walls` those of its walls; `more` draws over it.
+local function cabin(tones, trim, door, walls, more)
+  walls = walls or WOOD
   local roof = { w = 80, flat = 38, high = 11, deep = 36, seam = 4, lines = true }
   return Picture.draw(80, 72, function(c)
-    Parts.wall(c, WOOD, 5, 2, { w = 69, inset = 5, foot = 69, roof = roof })
-    c:box(BLUE[3], 6, 66, 67, 3)
-    Parts.post(c, WOOD, 6, 51, 18, BLUE[3])
-    Parts.post(c, WOOD, 67, 51, 18, BLUE[3])
-    Parts.door(c, NAVY, 17, 54, 15)
+    Parts.wall(c, walls, 5, 2, { w = 69, inset = 5, foot = 69, roof = roof })
+    c:box(trim, 6, 66, 67, 3)
+    Parts.post(c, walls, 6, 51, 18, trim)
+    Parts.post(c, walls, 67, 51, 18, trim)
+    Parts.door(c, door, 17, 54, 15)
     Parts.window(c, 40, 54, 2, 9, 9)
     c:box(INK, 33, 42, 14, 5)
     c:box(WHITE, 34, 43, 12, 3)
     c:box(Parts.DUSK, 36, 44, 8, 1)
-    Parts.roof(c, GREEN, 0, 2, roof)
+    Parts.roof(c, tones, 0, 2, roof)
+    if more then more(c) end
   end)
 end
+
+function JohtoHouses.cabin() return cabin(GREEN, BLUE[3], NAVY) end
+function JohtoHouses.pinkCabin() return cabin(PINK, BRICK[2], RED) end
+function JohtoHouses.ochreCabin() return cabin(OCHRE, BRICK[2], RED) end
+function JohtoHouses.portCabin() return cabin(SEA, NAVY[2], RED, PLASTER) end
+function JohtoHouses.islandCabin() return cabin(STRAW, CANES[4], NAVY, CANES) end
+function JohtoHouses.farmCabin() return cabin(FARM, BRICK[2], NAVY, PLASTER) end
+
+function JohtoHouses.ninjaCabin() return cabin(TILES, MAHOGANY[4], NAVY, MAHOGANY) end
+
+-- A cloth over a door, and a paper lantern on each side.
+local function shopFront(c)
+  c:box(INK, 14, 51, 21, 9)
+  for i = 0, 3 do
+    c:box(CLOTH[i % 2 + 1], 15 + i * 5, 52, 4, 7)
+    c:box(CLOTH[3], 15 + i * 5, 58, 4, 1)
+  end
+  c:box(WHITE, 21, 54, 7, 3)
+  for _, x in ipairs({ 8, 35 }) do
+    c:box(INK, x, 51, 5, 8)
+    c:box(RED[2], x + 1, 52, 3, 6)
+    c:box(RED[1], x + 1, 53, 1, 4)
+  end
+end
+
+function JohtoHouses.souvenirs() return cabin(TILES, MAHOGANY[4], NAVY, MAHOGANY, shopFront) end
 
 local HOME = { w = 80, middle = 39.5, high = 26, front = 38, slope = 36, foot = 91 }
 

@@ -2,12 +2,26 @@
 --
 --   ,  grass            .  a path          ~  the sea
 --   x  :  w  the same, where nobody goes: what is seen past the edges
+--   _  a city's paving  o  a pond          g  tall grass, with POKéMON
 --   t  trees, four letters a tree          r  rocks in the sea, four a rock
---   f  flowers          i  a sign
+--   v  a ledge to jump down from, and V one across a path
+--   <  >  ledges to jump from to a side, and L J where they turn below
+--   ^  a hill           =  a pier
+--   c  a cave's floor   #  its walls       *  a boulder       O  its water
+--   T  a wood's trees   d  its bare earth   m  its mushrooms
+--   s  a big city's paving, S where it is darker, and h its blue railing
+--   l  slabs of stone   H  a clipped hedge  a  A  trees in autumn, yellow and red
+--   D  a forest's, darker
+--   y  the sand of a beach, and j a sign on it
+--   f  flowers          i  a sign          b  a bush          F  a fence
+--   [  ]  a fence that goes down, on the left or on the right of its cell
 --
--- Trees and rocks begin on even cells.
+-- Trees and rocks begin on even cells; src/WoodBlocks.lua says where a wood
+-- does.
 --
--- A place (src/Place*.lua) is { id, name, song, border, grid, things, doors }.
+-- A place (src/Place*.lua) is { id, name, song, border, grid, things, doors,
+-- connections }.  A connection is the map that goes on past an edge:
+-- { map, dir, offset }, how many cells down or right its first one is.
 -- One with a `painted` ground (src/PaintedGrid.lua) is seen as that says, and
 -- not as its letters do.
 -- `border` is the letter of what is seen past its edges, and a thing is
@@ -17,6 +31,7 @@
 -- src/RoomBlocks.lua how an inside is.
 local folder = (...):gsub("[^.]+$", "")
 local Doorways = require(folder .. "Doorways")
+local MapEdges = require(folder .. "MapEdges")
 local PaintedGrid = require(folder .. "PaintedGrid")
 
 local MapGrid = {}
@@ -24,8 +39,9 @@ MapGrid.__index = MapGrid
 
 -- The engine's own numbers for what a cell does (CollPermissions.lua) and for
 -- what is walked on (pokeemerald/include/constants/metatile_behaviors.h).
-local WALK, SOLID, SURF = 0x00, 0x07, 0x29
-local PLAIN, SEA = 0, 21
+local WALK, SOLID, SURF, TALL = 0x00, 0x07, 0x29, 0x18
+local JUMP, JUMP_LEFT, JUMP_RIGHT = 0xA3, 0xA1, 0xA0
+local PLAIN, GRASS, POND, SEA, JUMP_SOUTH, JUMP_WEST, JUMP_EAST = 0, 2, 16, 21, 0x3B, 0x39, 0x38
 
 local KINDS = {
   [","] = { ground = "grass" },
@@ -35,9 +51,36 @@ local KINDS = {
   [":"] = { ground = "path", coll = SOLID },
   w = { ground = "sea", behavior = SEA, coll = SOLID, elev = 1 },
   t = { ground = "trees", coll = SOLID },
+  a = { ground = "trees", coll = SOLID }, A = { ground = "trees", coll = SOLID },
+  D = { ground = "trees", coll = SOLID },
   r = { ground = "sea", behavior = SEA, coll = SOLID, elev = 1 },
   f = { ground = "grass" }, i = { ground = "grass", coll = SOLID },
+  b = { ground = "grass", coll = SOLID }, F = { ground = "grass", coll = SOLID },
+  ["["] = { ground = "grass", coll = SOLID }, ["]"] = { ground = "grass", coll = SOLID },
+  ["_"] = { ground = "paving" },
+  g = { ground = "grass", behavior = GRASS, coll = TALL },
+  o = { ground = "pond", behavior = POND, coll = SURF, elev = 1 },
+  ["^"] = { ground = "hill", coll = SOLID },
+  ["="] = { ground = "pier" },
+  c = { ground = "cave" },
+  ["#"] = { ground = "wall", coll = SOLID },
+  ["*"] = { ground = "boulder", coll = SOLID },
+  O = { ground = "pool", behavior = POND, coll = SURF, elev = 1 },
+  T = { ground = "wood", coll = SOLID },
+  d = { ground = "soil" }, m = { ground = "grass" },
+  l = { ground = "slabs" }, H = { ground = "hedge", coll = SOLID },
+  y = { ground = "sand" }, j = { ground = "sand", coll = SOLID },
+  s = { ground = "plaza" }, S = { ground = "shade" }, h = { ground = "railing", coll = SOLID },
+  v = { ground = "grass", behavior = JUMP_SOUTH, coll = JUMP, elev = 0 },
+  ["<"] = { ground = "grass", behavior = JUMP_WEST, coll = JUMP_LEFT, elev = 0 },
+  [">"] = { ground = "grass", behavior = JUMP_EAST, coll = JUMP_RIGHT, elev = 0 },
+  L = { ground = "grass", coll = SOLID }, J = { ground = "grass", coll = SOLID },
+  V = { ground = "path", behavior = JUMP_SOUTH, coll = JUMP, elev = 0 },
 }
+
+-- What lives in a cell, as the engine counts it: 1 on land, 2 in the water.
+MapGrid.WILDS = { [GRASS] = 1, [POND] = 2, [SEA] = 2 }
+MapGrid.SURF = SURF -- what only who swims stands on
 
 local LAND = 3 -- the height people walk at
 local BIGGEST = 4000 -- blocks: the engine reads no more than 4096 of a map
@@ -59,20 +102,32 @@ local function check(place, rows)
   return width
 end
 
-function MapGrid.new(place)
+-- `places`, by id, are those that may be seen past its edges.
+function MapGrid.new(place, places)
   if place.painted then return PaintedGrid.new(place) end
   local rows = rowsOf(place.grid)
-  return setmetatable({ place = place, rows = rows, width = check(place, rows), height = #rows }, MapGrid)
+  local width = check(place, rows)
+  return setmetatable({ place = place, rows = rows, width = width, height = #rows,
+    edges = places and MapEdges.new(place, width, #rows, places) }, MapGrid)
 end
 
--- The letter of a cell; past the edges, that of the nearest one.
+-- The letter of a cell; past the edges what is seen there or, if it is not
+-- known, that of the nearest one.
 function MapGrid:letter(x, y)
+  local isPast = x < 0 or y < 0 or x >= self.width or y >= self.height
+  if isPast and self.edges then return self.edges:letter(x, y) end
   x = math.max(0, math.min(self.width - 1, x))
   y = math.max(0, math.min(self.height - 1, y))
   return self.rows[y + 1]:sub(x + 1, x + 1)
 end
 
 function MapGrid:ground(x, y) return KINDS[self:letter(x, y)].ground end
+
+-- Whether the ground of a cell is walked.
+function MapGrid:isOpen(x, y)
+  local coll = KINDS[self:letter(x, y)].coll or WALK
+  return coll == WALK or coll == TALL
+end
 
 -- The cells a thing stands on: true where nobody walks, or what the cell does
 -- where its `steps` or a door are.  `things` is src/MapThings.lua.

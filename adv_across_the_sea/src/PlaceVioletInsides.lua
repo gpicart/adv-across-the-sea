@@ -1,0 +1,224 @@
+-- The insides of Violet City, but the tower.
+local folder = (...):gsub("[^.]+$", "")
+local RoomLetters = require(folder .. "RoomLetters")
+local TownInsides = require(folder .. "TownInsides")
+local TOWN = "JO_VIOLET_CITY"
+
+-- The GYM's wind machines and statues (src/RoomLetters.lua).
+local GYM = {
+  "..........",
+  "..WW..WW..",
+  "..........",
+  "..........",
+  "..........",
+  "..........",
+  "..........",
+  "..........",
+  "..........",
+  "..........",
+  "..........",
+  "WW......WW",
+  "...S..S...",
+  "WW......WW",
+}
+
+-- Elm's aide, who comes when FALKNER has been beaten: the EGG has to be
+-- carried by somebody.
+local aide = {
+  { "say", "{PLAYER}! I was looking for you.\nPROF. ELM sends me.\\p"
+    .. "That EGG won't hatch in a drawer. It\nwants to be with other POKéMON!\\p"
+    .. "And you're the only one we can ask.\nWould you carry it?" },
+  { "egg", "TOGEPI", yes = {
+    { "got", "{PLAYER} received the EGG!" },
+    { "set", "AIDE_AWAY" },
+    { "say", "Keep walking, and it will hatch. The\nprofessor wants to know what it is!" },
+  }, no = {
+    { "say", "Oh, there's no room for it anywhere.\nI'll wait here while you make some." },
+  } },
+}
+
+local BOARD = {
+  { "say", "The blackboard is full of notes about\nwhat can happen to a POKéMON." },
+  { "ask", "Read about POISON and BURNS?", yes = {
+    { "say", "POISON takes HP away, even on foot.\nAn ANTIDOTE cures it.\\p"
+      .. "A BURN takes HP away too, and makes\nATTACK weaker. Use a BURN HEAL." },
+  } },
+  { "ask", "Read about SLEEP, ICE and\nPARALYSIS?", yes = {
+    { "say", "Asleep or frozen, a POKéMON can't\nmove. AWAKENING, or ICE HEAL.\\p"
+      .. "Paralysed it's slow, and sometimes\ndoesn't move. PARLYZ HEAL cures it." },
+  } },
+}
+
+return {
+  TownInsides.center("JO_VIOLET_CENTER", TOWN, 1, 2, {
+    { "OBJ_EVENT_GFX_SCIENTIST", 6, 4, "down", name = "aide", hidden = "AIDE_AWAY", talk = aide },
+    { "OBJ_EVENT_GFX_FAT_MAN", 10, 6, "right", talk = {
+      { "say", "BILL made the system that keeps\nPOKéMON in the PC.\\p"
+        .. "He comes from GOLDENROD, they say.\nAll the clever ones do." },
+    } },
+    { "OBJ_EVENT_GFX_YOUNGSTER", 4, 7, "down", restless = true, talk = {
+      { "say", "POKéMON are clever. Without the right\nBADGES they won't do what you say." },
+    } },
+  }),
+  TownInsides.mart("JO_VIOLET_MART", TOWN, 2, { { "shop", "violet" } }, {
+    { "OBJ_EVENT_GFX_OLD_WOMAN", 7, 5, "down", restless = true, talk = {
+      { "say", "When you've just caught it, it may be\nweak. Give it time, and love!" },
+    } },
+    { "OBJ_EVENT_GFX_COOLTRAINER_M", 9, 3, "up", talk = {
+      { "say", "A POKéMON can hold a POTION, but it\ndoesn't know how to use it.\\p"
+        .. "A BERRY, on the other hand…" },
+    } },
+  }),
+  {
+    id = "JO_VIOLET_ACADEMY",
+    mapType = 8, -- an inside
+    like = "FR_VIRIDIAN_CITY_SCHOOL",
+    doors = { { 4, 7, "down", to = TOWN, at = 4 }, { 3, 7, "down", to = TOWN, at = 4, aside = true },
+      { 5, 7, "down", to = TOWN, at = 4, aside = true } },
+    people = {
+      { "OBJ_EVENT_GFX_BALDING_MAN", 3, 3, "down", name = "earl", hidden = "EARL_OUTSIDE", talk = {
+        { "ask", "EARL, I am! Of POKéMON,\nshall I teach you?", yes = {
+          { "say", "The first of your team, first into\nbattle goes. Its place change, and\\leasier it is!" },
+          { "say", "And the one that comes out, though\nlittle it fights, EXP. gets.\\p"
+            .. "So the weak one first put, and\nquickly another send. Strong it\\lwill be!" },
+        }, no = {
+          { "say", "Back you will come. All of them do!" },
+        } },
+      } },
+      { "OBJ_EVENT_GFX_YOUNGSTER", 4, 6, "up", talk = {
+        { "say", "I write down all he says.\\pThen I read it backwards, and then I\nget it." },
+      } },
+      { "OBJ_EVENT_GFX_LASS", 5, 6, "up", talk = {
+        { "say", "A POKéMON with a BERRY eats it by\nitself in the middle of a battle!" },
+      } },
+      { "OBJ_EVENT_GFX_GBA_KID", 8, 5, "down", talk = {
+        { "say", "I swapped my best POKéMON with the\nboy who sits next to me.\\p"
+          .. "And it was holding something! He\ndidn't know. I didn't tell him." },
+      } },
+    },
+    signs = { { 4, 1, BOARD }, { 5, 1, BOARD } },
+  },
+  {
+    id = "JO_VIOLET_NAMES_HOUSE",
+    mapType = 8,
+    song = "MUS_RG_CELADON",
+    room = { walls = "wooden", width = 10, height = 8 },
+    things = {
+      { "woodenCupboard", 0, 0 },
+      { "woodenWindow", 3, 0 },
+      { "painting", 6, 0 },
+      { "woodenSink", 8, 0 },
+      { "woodenTable", 3, 3 },
+      { "plant", 0, 6 },
+      { "plant", 9, 6 },
+      { "mat", 3, 7 },
+    },
+    doors = { { 4, 7, "down", to = TOWN, at = 6 } },
+    people = {
+      { "OBJ_EVENT_GFX_OLD_MAN_2", 2, 3, "right", talk = {
+        { "say", "My daughter calls her PIDGEY after\nwhat she likes to eat.\\p"
+          .. "Better not to ask about the others." },
+      } },
+      { "OBJ_EVENT_GFX_LASS", 7, 4, "down", restless = true, talk = {
+        { "say", "This is STRAWBERRY, my PIDGEY!\nAnd at home I have CUSTARD." },
+      } },
+      { "OBJ_EVENT_GFX_PIDGEY", 6, 5, "left", talk = {
+        { "say", "STRAWBERRY: Pidgii!" },
+      } },
+    },
+    signs = {
+      { 0, 1, "Three bags of seeds.\nOn each there's a name of a fruit." },
+      { 1, 1, "Three bags of seeds.\nOn each there's a name of a fruit." },
+      { 6, 1, "SPROUT TOWER, painted by somebody who\nhad never seen it straight." },
+    },
+  },
+  {
+    id = "JO_VIOLET_TRADES_HOUSE",
+    mapType = 8,
+    song = "MUS_RG_CELADON",
+    room = { walls = "wooden", width = 10, height = 8 },
+    things = {
+      { "woodenBookcase", 0, 0 },
+      { "map", 3, 0 },
+      { "woodenWindow", 6, 0 },
+      { "stove", 9, 0 },
+      { "woodenTable", 4, 4 },
+      { "plant", 0, 6 },
+      { "mat", 3, 7 },
+    },
+    doors = { { 4, 7, "down", to = TOWN, at = 7 } },
+    people = {
+      { "OBJ_EVENT_GFX_FISHER", 2, 3, "down", talk = {
+        { "say", "A POKéMON from a trade grows quickly.\\p"
+          .. "But without the BADGE for it, it may\nlook the other way when you talk." },
+      } },
+      { "OBJ_EVENT_GFX_YOUNGSTER", 8, 5, "left", name = "kyle", talk = {
+        { "say", "KYLE: I'm looking for a BELLSPROUT.\nHere everybody loves them.\\p"
+          .. "I'd give anything for one…\nWell, nearly anything!" },
+      } },
+    },
+    signs = {
+      { 0, 1, "“Trades and tears”.\nIt has been read many times." },
+      { 1, 1, "“Trades and tears”.\nIt has been read many times." },
+      { 3, 1, "A map of JOHTO. Somebody has marked\nwhere each friend lives." },
+      { 4, 1, "A map of JOHTO. Somebody has marked\nwhere each friend lives." },
+    },
+  },
+  {
+    id = "JO_VIOLET_GYM",
+    mapType = 8,
+    song = "MUS_RG_GYM",
+    room = { walls = "dojo", width = 10, height = 17 },
+    things = RoomLetters.of(GYM, 2, "logs", {
+      { "fan", 0, 0 }, { "scroll", 3, 0 }, { "scroll", 6, 0 }, { "fan", 8, 0 },
+      { "skyFloor", 0, 2 }, { "gymMat", 4, 16 },
+    }),
+    doors = {
+      { 4, 16, "down", to = TOWN, at = 3 },
+      { 5, 16, "down", to = TOWN, at = 3, aside = true },
+    },
+    people = {
+      { "falkner", 5, 2, "down", trainer = "falkner", won = {
+        { "say", "FALKNER: Father's beloved birds…\\p"
+          .. "All right. Take this. It's the\nZEPHYRBADGE of the LEAGUE." },
+        { "got", "{PLAYER} received the\nZEPHYRBADGE!", "MUS_OBTAIN_BADGE" },
+        { "set", "ZEPHYR_BADGE" },
+        { "clear", "AIDE_AWAY" },
+        { "say", "FALKNER: And take this one with you." },
+        { "item", "ITEM_TM40" },
+        { "set", "FALKNER_TM" },
+        { "say", "FALKNER: It's AERIAL ACE. No matter\nhow they hide, it never misses." },
+      }, talk = {
+        { "ifSet", "FALKNER_TM", no = {
+          { "say", "FALKNER: Have you made some room?\nThen this is yours." },
+          { "item", "ITEM_TM40" },
+          { "set", "FALKNER_TM" },
+        } },
+        { "say", "FALKNER: There are GYMS in other\ncities. Try yourself there!\\p"
+          .. "I'll train harder. One day I'll be\nthe greatest master of the birds!" },
+      } },
+      { "OBJ_EVENT_GFX_CAMPER", 2, 11, "right", name = "abe", trainer = "abe", sight = 3, talk = {
+        { "say", "Losing to somebody who has just\nstarted… I have to train!" },
+      } },
+      { "OBJ_EVENT_GFX_CAMPER", 7, 7, "left", name = "rod", trainer = "rod", sight = 3, talk = {
+        { "say", "FALKNER is the real thing!\nDon't think it's done with me." },
+      } },
+      { "OBJ_EVENT_GFX_GYM_GUY", 7, 14, "down", name = "guide", talk = {
+        { "ifSet", "ZEPHYR_BADGE", yes = {
+          { "say", "What a battle! Keep it up, and you'll\nbe the CHAMPION in no time.\\p"
+            .. "By the way, a man with glasses is\nlooking for you at the CENTER." },
+        }, no = {
+          { "say", "Hey! I don't fight, but I give good\nadvice. Do you believe in yourself?\\p"
+            .. "Then listen: GRASS is weak against\nthese birds. Don't forget it!\\p"
+            .. "And they say that electricity makes\nthem come down in a hurry." },
+        } },
+      } },
+    },
+    signs = {
+      { 3, 14, "VIOLET CITY POKéMON GYM\nLEADER: FALKNER" },
+      { 6, 14, "VIOLET CITY POKéMON GYM\nLEADER: FALKNER" },
+      { 3, 1, "“The wind has no master.”" },
+      { 6, 1, "“Who looks up falls less.”" },
+    },
+  },
+}

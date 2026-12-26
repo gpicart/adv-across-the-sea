@@ -1,0 +1,299 @@
+-- From Ecruteak City to PRYCE's GYM by the buttons: Route 42, Mahogany Town,
+-- the toll of Route 43, the red GYARADOS, and TEAM ROCKET's hideout with
+-- LANCE, from its hidden stairs to the machine.
+--
+--   EMERALD_ROM=<path> FIRERED_ROM=<path> tools/driver.sh adv_across_the_sea/tests/drivers/mahogany.lua
+--
+-- SHOT_DIR gets a picture of each scene.  PART=<name> runs one part alone.
+local J = dofile(debug.getinfo(1, "S").source:match("^@(.*/)") .. "johto_kit.lua")
+local Kit, beat, flag, var, has = J.Kit, J.beat, J.flag, J.var, J.has
+local U, M = Kit.U, Kit.M
+local ROAD_42, TOWN, ROAD_43, LAKE = "JO_ROUTE_42", "JO_MAHOGANY_TOWN", "JO_ROUTE_43", "JO_LAKE_OF_RAGE"
+local GATE, SHOP, GYM = "JO_ROUTE_43_GATE", "JO_MAHOGANY_SHOP", "JO_MAHOGANY_GYM"
+local FIRST, SECOND, THIRD = "JO_ROCKET_HIDEOUT_B1F", "JO_ROCKET_HIDEOUT_B2F", "JO_ROCKET_HIDEOUT_B3F"
+local STILL = 30 -- frames for a picture to settle
+
+local function setUp() J.begin(ROAD_42, 38, 13) end
+
+local function look(place, spots, name)
+  for i, at in ipairs(spots) do
+    Kit.go(place, at[1], at[2], "down")
+    U.wait(STILL)
+    Kit.shot(name .. "-" .. i)
+  end
+end
+
+local function meets(place, name, shot)
+  J.meet(place, name)
+  Kit.tap("a", 60)
+  Kit.shot(shot)
+  Kit.check(M.Message.isOpen(), name .. " says something")
+  Kit.finish("a")
+end
+
+local function talkTo(place, x, y, way, name)
+  Kit.go(place, x, y, way)
+  Kit.tap("a", 60)
+  if name then Kit.shot(name) end
+  Kit.check(M.Message.isOpen(), place .. " " .. x .. "," .. y .. " says something")
+  Kit.finish("a")
+end
+
+-- A step onto cells that start a scene, and its first words.
+local function into(place, x, y, way, name)
+  Kit.go(place, x, y, way)
+  Kit.step(way)
+  Kit.waitFor(M.Message.isOpen, 900)
+  U.wait(STILL)
+  Kit.shot(name)
+end
+
+-- Onto the steps of a floor, from the cell before them.
+local function climb(place, x, y, way, to, name)
+  Kit.go(place, x, y, way)
+  Kit.step(way)
+  Kit.waitFor(function() return M.Map.current == to and not M.Warp._busy end, 300)
+  Kit.equal(M.Map.current, to, name)
+end
+
+local function through(place, x, y, way, to, name)
+  Kit.go(place, x, y, way)
+  for _ = 1, 3 do
+    if M.Map.current == place and not M.Warp._busy then Kit.step(way) end
+  end
+  Kit.waitFor(function() return M.Map.current == to and not M.Warp._busy end, 300)
+  Kit.equal(M.Map.current, to, name)
+end
+
+local function roads()
+  look(ROAD_42, { { 12, 14 }, { 34, 14 }, { 34, 19 }, { 48, 15 }, { 62, 12 } }, "route-42")
+  look(ROAD_43, { { 13, 56 }, { 14, 45 }, { 24, 37 }, { 22, 14 }, { 6, 27 }, { 14, 2 } }, "route-43")
+  J.cross(ROAD_42, "JO_ROUTE_42_GATE")
+  J.cross(ROAD_42, TOWN)
+  J.cross(TOWN, "JO_MAHOGANY_GATE")
+  J.cross("JO_MAHOGANY_GATE", ROAD_43)
+  J.cross(ROAD_43, LAKE)
+end
+
+local function trainers()
+  beat(ROAD_42, "tully")
+  beat(ROAD_42, "benjamin")
+  beat(ROAD_42, "shane")
+  beat(ROAD_43, "spencer")
+  beat(LAKE, "andre")
+  beat(LAKE, "lois")
+end
+
+local function suicune()
+  J.setVar("BEASTS", 3)
+  Kit.setFlag(J.flagId("SUICUNE_OFF_ROUTE_42"), false)
+  Kit.go(ROAD_42, 33, 18, "left")
+  Kit.step("left")
+  U.wait(80)
+  Kit.shot("suicune")
+  Kit.waitFor(M.Message.isOpen, 900)
+  Kit.finish("a")
+  Kit.equal(var("BEASTS"), 4, "SUICUNE runs on")
+end
+
+local function town()
+  look(TOWN, { { 11, 14 }, { 6, 22 }, { 15, 22 }, { 9, 9 } }, "mahogany")
+  into(TOWN, 17, 14, "right", "seller")
+  Kit.finish("a")
+  Kit.equal(Kit.where(), TOWN .. " 17,14", "back from Route 44")
+  meets(TOWN, "guard", "gym-guard")
+  talkTo("JO_MAHOGANY_NINJA_HOUSE", 2, 3, "left", "ninja-house")
+  talkTo("JO_MAHOGANY_CENTER", 9, 5, "right", "center")
+  talkTo(SHOP, 4, 3, "up", "shop-before")
+  Kit.finish("b") -- out of what it sells
+end
+
+local function toll()
+  M.Session.money = 1500
+  into(GATE, 4, 6, "up", "toll")
+  Kit.finish("a")
+  Kit.equal(M.Session.money, 500, "1000 less")
+  into(GATE, 4, 6, "up", "toll-again")
+  Kit.finish("a")
+  Kit.equal(M.Session.money, 0, "and then all of it")
+end
+
+local function lake()
+  look(LAKE, { { 20, 35 }, { 27, 34 }, { 32, 24 }, { 37, 14 }, { 7, 6 }, { 9, 34 } }, "lake")
+  Kit.go(LAKE, 18, 25, "up")
+  M.Player.surfing, M.Player.elevation, M.Player.currentElevation = true, 1, 1
+  U.wait(STILL)
+  Kit.shot("red-gyarados")
+  Kit.tap("a", 20)
+  Kit.press("a", M.Battle.isActive, 300)
+  U.wait(200)
+  local foe = M.Battle._st and M.Battle._st.enemy.mon
+  Kit.check(foe and require("src.core.game3.pokemon").isShiny(foe), "it is red")
+  J.win("red-gyarados")
+  Kit.equal(has("ITEM_RED_SCALE"), 1, "a RED SCALE")
+  Kit.equal(var("ROCKETS"), 1, "and LANCE is there")
+  M.Player.surfing = false
+  meets(LAKE, "lance", "lance")
+  Kit.equal(var("ROCKETS"), 2, "he goes to Mahogany")
+  Kit.check(flag("LANCE_OFF_LAKE") and not flag("LANCE_OFF_SHOP"), "to the shop")
+  talkTo("JO_LAKE_GURUS_HOUSE", 3, 5, "up", "guru")
+  talkTo("JO_LAKE_HIDDEN_HOUSE", 4, 4, "up", "hidden-power")
+end
+
+local function shop()
+  J.setVar("ROCKETS", 2)
+  Kit.setFlag(J.flagId("LANCE_OFF_SHOP"), false)
+  Kit.go(TOWN, 11, 14, "up")
+  Kit.step("up")
+  Kit.waitFor(function() return M.Map.current == SHOP and not M.Warp._busy end, 300)
+  Kit.waitFor(M.Message.isOpen, 900)
+  U.wait(STILL)
+  Kit.shot("shop-lance")
+  Kit.press("a", function() return Kit.wasSaid("better split") end, 100)
+  Kit.shot("shop-stairs")
+  Kit.finish("a")
+  Kit.equal(var("ROCKETS"), 3, "the stairs are open")
+  through(SHOP, 6, 3, "up", FIRST, "down to the hideout")
+  Kit.equal(Kit.where(), FIRST .. " 27,3", "beside its stairs")
+  climb(FIRST, 27, 4, "up", SHOP, "and up again")
+end
+
+-- A camera, seen by a step onto a cell it looks at, and its guard.
+local function alarm(number, x, y, way)
+  into(FIRST, x, y, way, "alarm-" .. number)
+  J.win("camera" .. number)
+  Kit.equal(var("CAMERA_" .. number), 1, "its guard goes away")
+end
+
+local function first()
+  look(FIRST, { { 20, 4 }, { 10, 9 }, { 10, 13 }, { 3, 13 }, { 14, 17 } }, "b1f")
+  alarm(1, 25, 3, "left")
+  alarm(2, 7, 4, "left")
+  alarm(3, 23, 7, "right")
+  alarm(4, 23, 17, "left")
+  talkTo(FIRST, 19, 13, "up", "switch")
+  Kit.equal(var("CAMERA_5"), 9, "the cameras are off")
+  beat(FIRST, "jed")
+end
+
+-- What a row of traps lets out, and the plate and the stairs of each floor.
+local function ways()
+  into(FIRST, 4, 9, "down", "trap")
+  J.win("trap")
+  Kit.equal(var("TRAP_3"), 1, "it goes off once")
+  Kit.go(FIRST, 5, 17, "up")
+  Kit.step("up")
+  Kit.waitFor(function() return Kit.where() == FIRST .. " 25,3" and not M.Warp._busy end, 300)
+  Kit.equal(Kit.where(), FIRST .. " 25,3", "the plate leads to the stairs")
+  climb(FIRST, 3, 16, "up", SECOND, "down to the second floor")
+  climb(SECOND, 27, 16, "up", THIRD, "and to the third")
+  climb(THIRD, 27, 4, "up", SECOND, "up by the other side")
+  climb(SECOND, 3, 4, "up", THIRD, "and to the boss's door")
+  climb(THIRD, 3, 8, "up", SECOND, "a room with a ball")
+  climb(SECOND, 3, 16, "up", FIRST, "and up")
+end
+
+local function rest()
+  M.Session.party[1].hp = 1
+  into(SECOND, 4, 15, "right", "lance-heals")
+  Kit.finish("a")
+  Kit.check(M.Session.party[1].hp > 1, "LANCE looks after the POKéMON")
+  Kit.check(var("STAIRS_REST") == 1 and flag("LANCE_OFF_STAIRS"), "and goes ahead")
+end
+
+local function third()
+  J.setVar("ROCKETS", 3)
+  look(THIRD, { { 11, 9 }, { 22, 9 }, { 7, 16 }, { 20, 3 } }, "b3f")
+  into(THIRD, 27, 15, "left", "lance-advice")
+  Kit.finish("a")
+  Kit.equal(var("ROCKETS"), 4, "LANCE goes")
+  into(THIRD, 7, 11, "right", "silver")
+  Kit.finish("a")
+  Kit.equal(var("ROCKETS"), 5, "and Silver")
+  talkTo(THIRD, 10, 11, "up", "office-door")
+  Kit.check(not flag("OFFICE_OPEN"), "shut without the passwords")
+  beat(THIRD, "keeper1")
+  beat(THIRD, "keeper2")
+  talkTo(THIRD, 10, 11, "up")
+  Kit.check(flag("OFFICE_OPEN"), "and open with them")
+  into(THIRD, 11, 10, "up", "petrel")
+  J.win("petrel")
+  Kit.equal(var("ROCKETS"), 6, "MURKROW says the password")
+  Kit.shot("murkrow")
+end
+
+local function ambush()
+  into(SECOND, 15, 13, "up", "ariana-stops")
+  Kit.press("a", function() return Kit.wasSaid("Share the") end, 100)
+  Kit.shot("lance-helps")
+  J.win("ariana")
+  Kit.equal(var("ROCKETS"), 7, "ARIANA goes")
+  Kit.shot("electrodes")
+end
+
+local function second()
+  Kit.setFlag(J.flagId("LANCE_OFF_STAIRS"))
+  look(SECOND, { { 14, 12 }, { 8, 8 }, { 19, 14 }, { 26, 10 } }, "b2f")
+  J.setVar("ROCKETS", 5)
+  talkTo(SECOND, 14, 14, "up", "machine-door")
+  J.setVar("ROCKETS", 6)
+  talkTo(SECOND, 14, 14, "up")
+  Kit.check(flag("MACHINE_OPEN"), "HAIL GIOVANNI")
+  ambush()
+  for i, y in ipairs({ 6, 8, 10 }) do
+    Kit.go(SECOND, 8, y, "left")
+    Kit.tap("a", 20)
+    J.win("electrode" .. i)
+  end
+  Kit.shot("machine-off")
+  Kit.equal(has("ITEM_SEA_CHARM"), 1, "a SEA CHARM")
+  Kit.check(var("ROCKETS") == 8 and flag("HIDEOUT_GONE"), "nobody is left")
+  Kit.go(SECOND, 14, 12, "up")
+  U.wait(STILL)
+  Kit.shot("empty")
+end
+
+local function peace()
+  J.setVar("TOLL", 1)
+  for _, name in ipairs({ "HIDEOUT_GONE", "CABINET_GONE" }) do Kit.setFlag(J.flagId(name)) end
+  for _, name in ipairs({ "GRANNY_AWAY", "TOLL_OFFICER_AWAY" }) do Kit.setFlag(J.flagId(name), false) end
+  talkTo(GATE, 2, 5, "left", "officer")
+  Kit.equal(has("ITEM_TM36"), 1, "SLUDGE BOMB")
+  Kit.go(SHOP, 4, 3, "up")
+  Kit.press("a", M.Boxes.isOpen, 20)
+  Kit.shot("granny")
+  Kit.finish("b")
+end
+
+-- The way over the ice, by where each slide ends.
+local WAY = {
+  { "up", 4, 7 }, { "left", 2, 7 }, { "up", 2, 5 }, { "right", 6, 5 },
+  { "down", 6, 13 }, { "left", 3, 13 }, { "up", 3, 4 }, { "right", 5, 4 },
+}
+
+local function slide()
+  Kit.go(GYM, 4, 15, "up")
+  Kit.shot("ice-gym")
+  for i, row in ipairs(WAY) do
+    Kit.step(row[1])
+    U.wait(60)
+    if M.Battle.isActive() or M.Message.isOpen() then J.win("on-the-ice-" .. i) end
+    Kit.equal(Kit.where(), GYM .. " " .. row[2] .. "," .. row[3], "slide " .. i)
+  end
+  Kit.shot("pryce-near")
+end
+
+local function gym()
+  slide()
+  beat(GYM, "brad")
+  beat(GYM, "pryce")
+  Kit.check(flag("GLACIER_BADGE"), "the GLACIERBADGE")
+  Kit.equal(has("ITEM_TM07"), 1, "and HAIL")
+end
+
+local PARTS = { roads = roads, trainers = trainers, suicune = suicune, town = town, toll = toll, lake = lake,
+  shop = shop, first = first, ways = ways, rest = rest, third = third, second = second, peace = peace, gym = gym }
+local only = PARTS[os.getenv("PART") or ""]
+return Kit.run("mahogany", only and { setUp, only }
+  or { setUp, roads, trainers, suicune, town, toll, lake, shop, first, ways, rest, third, second, peace,
+    gym })

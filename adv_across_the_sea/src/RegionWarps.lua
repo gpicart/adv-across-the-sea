@@ -27,6 +27,20 @@ function RegionWarps.named(catalog, names)
   return out
 end
 
+-- The maps of a region written here are all in one group, in their order.
+function RegionWarps.numberOf(region, mapId)
+  for number, place in ipairs(region.places) do
+    if place.id == mapId then return number end
+  end
+  error("no place is called " .. tostring(mapId))
+end
+
+function RegionWarps.written(region)
+  local group = {}
+  for number, place in ipairs(region.places) do group[number] = place.id end
+  return { [0] = group }
+end
+
 function RegionWarps.install(region, maps, catalog)
   local own = catalog.mapIdFor
   function catalog.mapIdFor(group, number, ...)

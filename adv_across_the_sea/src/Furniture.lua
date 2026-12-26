@@ -4,6 +4,7 @@
 --
 --   walls   by style: the three rows of the wall, the floor, and the floor in
 --           the shade of the left side
+--   plans   those of an inside of several rooms, by style (src/PlanWalls.lua)
 --   pieces  by name: `rows` of blocks, of which only what stands on the floor
 --           is taken; `solid`, a row of letters for each, "#" where nobody
 --           walks.  Besides:
@@ -13,17 +14,58 @@
 --                    much higher it is put, and `shade` the lines of floor it
 --                    darkens below
 --             bare   blocks of a floor it was drawn on, which is taken away
+--             worn   it takes the tint of its room
+--             draw   gives its picture, in place of `rows`: its last cell is
+--                    under the people and the rest over them, unless it is
+--                    `flat`; `high` is how many cells it has downwards
 --
 -- Most blocks are the same in all of Kanto's houses; `pair` is the set of
 -- tiles of those that are not.
+local folder = (...):gsub("[^.]+$", "")
+local BurnedFloor = require(folder .. "BurnedFloor")
+local FarmPieces = require(folder .. "FarmPieces")
+local FlowerStand = require(folder .. "FlowerStand")
+local GhostFloor = require(folder .. "GhostFloor")
+local GymPieces = require(folder .. "GymPieces")
+local HeartPicture = require(folder .. "HeartPicture")
+local HideoutPieces = require(folder .. "HideoutPieces")
+local IceFloor = require(folder .. "IceFloor")
+local RocketMachine = require(folder .. "RocketMachine")
+local SproutPillar = require(folder .. "SproutPillar")
+local SteelFloor = require(folder .. "SteelFloor")
+local TheatreStage = require(folder .. "TheatreStage")
+local TowerFloor = require(folder .. "TowerFloor")
+local TowerRails = require(folder .. "TowerRails")
+
 local Furniture = { PAIR = "player_house" }
+local DOJO, STORE = "pewter_gym", "building__department_store"
 
 Furniture.walls = {
   home = { rows = { 0x020, 0x028, 0x009 }, floor = 0x001, shade = 0x009 },
   bright = { rows = { 0x09B, 0x0A3, 0x0B1 }, floor = 0x0A9, shade = 0x0B1 },
   wooden = { rows = { 0x108, 0x110, 0x111 }, floor = 0x109, shade = 0x111 },
   laboratory = { rows = { 0x069, 0x071, 0x079 }, floor = 0x081, shade = 0x082 },
+  dojo = { pair = DOJO, rows = { 0x2C1, 0x2C9, 0x2DB }, floor = 0x2C0, shade = 0x2C8 },
+  pink = { pair = STORE, rows = { 0x283, 0x28B, 0x282 }, floor = 0x281, shade = 0x281 },
 }
+
+Furniture.plans = {
+  hideout = { pair = "building__silph_co", floor = 0x281, shade = 0x282, last = 0x29A, lastShade = 0x299,
+    high = 0x289, low = 0x291,
+    left = { top = 0x288, side = 0x290, last = 0x298, high = 0x2DE, low = 0x2E6, foot = 0x2B4 },
+    right = { top = 0x28C, side = 0x294, last = 0x29C, high = 0x2DF, low = 0x2E7, foot = 0x2B3 } },
+}
+
+-- Mats of straw, as many as are asked for.
+local function tatami(wide, high)
+  local rows = {}
+  for y = 1, high do
+    local first = y == 1 and 0x2C2 or y == high and 0x2D2 or 0x2CA
+    rows[y] = {}
+    for x = 1, wide do rows[y][x] = first + (x == 1 and 0 or x == wide and 2 or 1) end
+  end
+  return rows
+end
 
 local NOBODY = { "##", "##", "##" }
 
@@ -57,7 +99,40 @@ Furniture.pieces = {
   painting = { rows = { { 0x119 }, { 0x121 } } },
   notes = { rows = { { 0x096 }, { 0x0A6 } } },
   calendar = { pair = "oak_lab", rows = { { 0x28D }, { 0x295 } } },
+  -- A dojo's: scrolls, banners down to the floor, a fan and flowers.
+  scroll = { pair = DOJO, whole = true, rows = { { 0x2C7 }, { 0x2CF } } },
+  fan = { pair = DOJO, whole = true, rows = { { 0x2C6 }, { 0x2CE } } },
+  flowers = { pair = DOJO, whole = true, solid = { ".", "#" }, rows = { { 0x2E3 }, { 0x2E4 } } },
+  banner = { pair = DOJO, whole = true, solid = { "..", "..", "#.", "#.", "#.", "#." }, rows = {
+    { 0x2C5, 0x2C1 }, { 0x2CD, 0x2C9 }, { 0x2CD, 0x2DB }, { 0x2CD, 0x2D0 }, { 0x2D5, 0x2D0 }, { 0x2DD, 0x2D0 } } },
+  -- A shop's: glass cases, and Whitney's cushions.
+  glassCase = { pair = STORE, solid = { "...", "###" }, rows = { { 0x2F8, 0x2F9, 0x2FA }, { 0x300, 0x301, 0x302 } } },
+  flowerStand = { draw = FlowerStand.stand, high = 3, solid = { "...", "###", "###" } },
+  redBucket = { draw = FlowerStand.red, high = 2, solid = { ".", "#" } },
+  yellowBucket = { draw = FlowerStand.yellow, high = 2, solid = { ".", "#" } },
+  blueBucket = { draw = FlowerStand.blue, high = 2, solid = { ".", "#" } },
+  backdrop = { draw = TheatreStage.backdrop, high = 2, flat = true },
+  stage = { draw = TheatreStage.stage, high = 6, flat = true, solid = { "", "", "", "", "", "#####...#####" } },
+  seat = { draw = TheatreStage.seat, high = 1, flat = true },
+  smallPit = { draw = BurnedFloor.smallPit, high = 1, flat = true },
+  ladderHole = { draw = BurnedFloor.ladder, high = 1, flat = true },
+  ghostFloor = { draw = GhostFloor.draw, high = #GhostFloor.ROWS, flat = true },
+  candle = { draw = GhostFloor.candle, high = 2, solid = { ".", "#" } },
+  heartPicture = { draw = HeartPicture.draw, high = 2, flat = true },
   -- On the floor.
+  statue = { pair = DOJO, whole = true, solid = { "..", "#.", ".." },
+    rows = { { 0x2D6, 0x2C0 }, { 0x2DE, 0x2D0 }, { 0x2D1, 0x2D8 } } },
+  lowStatue = { pair = DOJO, worn = true, solid = { ".", "#" }, rows = { { 0x2D6 }, { 0x2DE } },
+    bare = { 0x2C0, 0x2C8, 0x2D0 } },
+  mats = { pair = DOJO, whole = true, rows = tatami(5, 5) },
+  wideMats = { pair = DOJO, whole = true, rows = tatami(7, 4) },
+  longMats = { pair = DOJO, whole = true, rows = tatami(3, 7) },
+  dojoMat = { pair = DOJO, whole = true, worn = true, rows = { { 0x2E0, 0x2E1, 0x2E2 }, { 0x01A, 0x01B, 0x01C } } },
+  nightMat = { pair = DOJO, whole = true, rows = { { 0x2E0, 0x2E1, 0x2E2 }, { 0x01A, 0x01B, 0x01C } } },
+  pillar = { draw = SproutPillar.pillar, high = 11,
+    solid = { "..", "..", "..", "..", "..", "..", "..", "..", "##", "##", "##" } },
+  stepsUp = { draw = SproutPillar.stepsUp, high = 2, flat = true },
+  pillarTop = { draw = SproutPillar.top, high = 5, solid = { "..", "..", "##", "##", "##" } },
   diningTable = { cut = { 3, 3, 90, 58 }, solid = { "......", "..##..", "..##..", "......" }, rows = {
     { 0x0C3, 0x0C4, 0x0C4, 0x0C4, 0x0C4, 0x0C5 }, { 0x0CB, 0x0C6, 0x0C8, 0x0C9, 0x0C7, 0x0CD },
     { 0x0CB, 0x0C6, 0x0D0, 0x0D1, 0x0C7, 0x0CD }, { 0x0D3, 0x0D4, 0x0D4, 0x0D4, 0x0D4, 0x0D5 },
@@ -97,5 +172,7 @@ Furniture.pieces = {
   stairsDown = { whole = true, solid = { "###", "##.", "##." },
     rows = { { 0x015, 0x028, 0x028 }, { 0x005, 0x006, 0x007 }, { 0x00D, 0x00E, 0x00F } } },
 }
+TowerRails.add(GymPieces.add(RocketMachine.add(IceFloor.add(TowerFloor.add(SteelFloor.add(
+  HideoutPieces.add(FarmPieces.add(Furniture.pieces))))))))
 
 return Furniture

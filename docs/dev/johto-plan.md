@@ -157,6 +157,12 @@ trainers.
 | 17 | Our other mods, one PR in each repository | every adv_* mod on, in Johto |
 | 18 | Closing: docs, cartridge, the long run through three regions | the bot from each start |
 
+PR 3 brought more than its row: the roads, cities, insides and stories from
+Route 29 to PRYCE's badge, which is most of 9 to 12. What is left of those:
+the Ruins of Alph and Kurt's Balls (9), the train, the Underground and the
+upper floors of the Radio Tower (10), the roaming beasts and the Whirl Islands
+(11), the Radio Tower's takeover and from Route 44 on (12). Every map follows the plan of the Game Boy's Johto.
+
 A stretch may be split in two (places, then story) if it gets too big to
 review. PRs 1 to 3 go in order. After 3, PRs 4 to 8 can be written at the same
 time, and so can the stretches, two at a time, since each has its own files.

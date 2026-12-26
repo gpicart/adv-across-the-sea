@@ -6,6 +6,8 @@ local firered, emerald = Kit.constants()
 local Johto, Doorways = Kit.module("Johto"), Kit.module("Doorways")
 local OwnScripts, OwnEvents, OwnTrainers = Kit.module("OwnScripts"), Kit.module("OwnEvents"), Kit.module("OwnTrainers")
 local OwnImport, OwnPictures, OwnStory = Kit.module("OwnImport"), Kit.module("OwnPictures"), Kit.module("OwnStory")
+local OwnCalendar, OwnWilds = Kit.module("OwnCalendar"), Kit.module("OwnWilds")
+local RegionWarps = Kit.module("RegionWarps")
 local RegionRanges, kanto = Kit.module("RegionRanges"), Kit.kanto()
 local LONGEST = 38 -- letters of a line in the box
 
@@ -19,31 +21,64 @@ t.check(not RegionRanges.owns(Johto, "sprites", nil), "no number is nobody's")
 -- The doors.
 local byId = {}
 for _, place in ipairs(Johto.places) do byId[place.id] = place end
-local function around(blocks, x, y)
+local TALL, SURF = 0x18, Kit.module("MapGrid").SURF -- tall grass is walked too
+local function isOpen(blocks, x, y, swims)
+  local coll = blocks:cell(x, y).coll
+  if swims then return coll == SURF end
+  return coll == 0 or coll == TALL
+end
+local function around(blocks, x, y, swims)
   for _, step in ipairs({ { 0, 1 }, { 0, -1 }, { 1, 0 }, { -1, 0 } }) do
     local cx, cy = x + step[1], y + step[2]
     if cx >= 0 and cy >= 0 and cx < blocks.grid.width and cy < blocks.grid.height
-      and blocks:cell(cx, cy).coll == 0 then return true end
+      and isOpen(blocks, cx, cy, swims) then return true end
   end
 end
 local import = OwnImport.new(Johto, Kit.module("MapThings"), nil, nil)
-for _, place in ipairs(Johto.places) do
-  local blocks = import.blocks[place.id]
+
+local function checkDoors(place, blocks)
   for i, door in ipairs(place.doors) do
     local what = place.id .. " door " .. i
     local back = byId[door.to] and byId[door.to].doors[door.at]
-    t.check(back and back.to == place.id and back.at == i, what .. " leads back")
-    local cell = blocks:cell(door[1], door[2])
-    t.equal(cell.coll .. " " .. cell.behavior, "0 " .. Doorways.WAYS[door[3]], what .. " is walked into")
+    local here = back and (back.to == place.id or back.to == place.sameAs)
+    t.check(here and (door.aside or back.at == i), what .. " leads back")
+    local cell = blocks and blocks:cell(door[1], door[2])
+    local does = cell and cell.coll .. " " .. cell.behavior
+    if cell then t.equal(does, "0 " .. Doorways.WAYS[door[3]], what .. " is walked into") end
   end
+end
+
+-- Whoever and whatever can be talked to, read or picked up.
+local function checkReached(place, blocks)
   for i, sign in ipairs(place.signs) do
     t.check(around(blocks, sign[1], sign[2]), place.id .. " sign " .. i .. " can be reached")
   end
   for _, person in ipairs(place.people or {}) do
-    if person.talk then
-      t.check(around(blocks, person[2], person[3]), place.id .. " " .. person[1] .. " can be reached")
-    end
+    local what = ("%s %s at %d,%d"):format(place.id, person[1], person[2], person[3])
+    local swims = person.floats or person[1]:find("_WATER$")
+    t.check(around(blocks, person[2], person[3], swims), what .. " can be reached")
+    local onTable = person[1]:find("ITEM_BALL") and not person.found
+    t.check(onTable or isOpen(blocks, person[2], person[3], swims), what .. " stands on open ground")
   end
+end
+
+-- What is next to a map leads back, as far the other way.
+local OPPOSITE = { north = "south", south = "north", east = "west", west = "east" }
+local function checkConnections(place)
+  for _, side in ipairs(place.connections or {}) do
+    local found
+    for _, back in ipairs(byId[side.map] and byId[side.map].connections or {}) do
+      found = found or back.map == place.id and back.dir == OPPOSITE[side.dir] and back.offset == -side.offset
+    end
+    t.check(found, place.id .. " joins " .. side.map .. " and back")
+  end
+end
+
+for _, place in ipairs(Johto.places) do
+  local blocks = import.blocks[place.id]
+  checkDoors(place, blocks)
+  checkConnections(place)
+  if blocks then checkReached(place, blocks) end
 end
 
 -- Everything that is said, by the real writer.
@@ -52,9 +87,32 @@ local function numbered(list, first)
   for name, id in pairs(list) do out[name] = first + id end
   return out
 end
-local names = { flags = numbered(Johto.story.flags, Johto.flags), vars = numbered(Johto.story.vars, Johto.vars),
-  fights = { silverRoad = 40001 }, items = emerald.items.byName, songs = emerald.songs.byName,
-  specials = { HealPlayerParty = 9 }, gives = function(kind) return { { op = "gives", kind } } end }
+local function numbers(list)
+  local ids = {}
+  for i, row in ipairs(list) do ids[row.id] = i end
+  return ids
+end
+local function numbersOf(...)
+  local out, last = {}, 0
+  for _, list in ipairs({ ... }) do
+    for _, name in ipairs(list) do last = last + 1 out[name] = last end
+  end
+  return out
+end
+local names = { flags = setmetatable(numbered(Johto.story.flags, Johto.flags), { __index = emerald.flags.byName }),
+  vars = numbered(Johto.story.vars, Johto.vars), firstVar = Johto.vars,
+  fights = numbered(numbers(Johto.story.fights), Johto.specials),
+  trainers = numbered(numbers(Johto.story.fights), Johto.trainers),
+  items = setmetatable(Kit.module("JohtoItems").numbers(), { __index = emerald.items.byName }),
+  species = emerald.species.byName,
+  songs = emerald.songs.byName, specials = emerald.specials.byName,
+  own = numbersOf(OwnCalendar.NAMES, Kit.module("BugContest").NAMES, Kit.module("OddWilds").NAMES),
+  scriptOf = function(map, number) return map .. ":" .. number end,
+  signOf = function(map, number) return map .. ":sign" .. number end,
+  marts = {}, mapNumber = function(id) return Johto.mapGroups, RegionWarps.numberOf(Johto, id) end,
+  gives = function(kind) return { { op = "gives", kind } } end }
+function names.fightOf(id) return Johto.story.fights[numbers(Johto.story.fights)[id]] end
+for name in pairs(Johto.story.marts) do names.marts[name] = "johto:mart:" .. name end
 local out = { scripts = {}, texts = {} }
 local writer = OwnScripts.new(names, out)
 local pictures = OwnPictures.new(Johto.drawn, Johto.sprites)
@@ -64,7 +122,7 @@ local function sprite(who)
   return kanto.sprites + assert(firered.event_objects.byName[who], who), kanto.id
 end
 local events = {}
-for _, place in ipairs(Johto.places) do events[place.id] = OwnEvents.of(Johto, place, writer, sprite) end
+for _, place in ipairs(Johto.places) do events[place.id] = OwnEvents.of(Johto, place, writer, sprite, {}) end
 for key, words in pairs(out.texts) do
   for line in (words:gsub("\\[pl]", "\n") .. "\n"):gmatch("(.-)\n") do
     -- {PLAYER} is up to seven letters, as long as the word.
@@ -78,12 +136,28 @@ for key, rows in pairs(out.scripts) do
   local last = rows[#rows].op
   t.check(last == "end" or last == "goto", key .. " ends")
 end
-local town = events.JO_NEW_BARK_TOWN
+local town, city = events.JO_NEW_BARK_TOWN, events.JO_CHERRYGROVE_CITY
 t.equal(town.objects[1].graphicsId .. " " .. town.objects[1].region, "30002 johto", "Silver is one of ours")
 t.equal(town.objects[2].region, "kanto", "a neighbour is FireRed's")
 t.equal(town.objects[1].flag, 0x3001, "and leaves with his flag")
-t.equal(#town.coordEvents, 3, "Silver stops who goes by on any row of the road")
-t.equal(events.JO_ELMS_LAB.mapScripts.onFrame[1].value, 0, "Elm begins when the laboratory is entered")
+t.equal(#town.coordEvents, 8, "nobody goes into the grass without a POKéMON, on any row of the road")
+t.equal(#city.coordEvents, 4, "Silver and the guide wait on every row of theirs")
+t.equal(#events.JO_CHERRYGROVE_CENTER.coordEvents, 0, "nothing happens by itself in a CENTER")
+t.equal(events.JO_ELMS_LAB.mapScripts.onFrame[2].value, 0, "Elm begins when the laboratory is entered")
+
+-- A battle that a scene begins says something also when it is lost.
+local function battles(steps, found)
+  for _, step in pairs(type(steps) == "table" and steps or {}) do
+    if type(step) == "table" then
+      if step[1] == "fight" then found[step[2]] = true end
+      battles(step, found)
+    end
+  end
+  return found
+end
+for name in pairs(battles(Johto.places, {})) do
+  t.check(names.fightOf(name).texts.victory, name .. " says something to who loses")
+end
 
 -- Steps, one by one.
 local rows = out.scripts[writer:scene("x", { elm = 4 }, { { "walk", "elm", "!", "look left", "up" }, { "stop" } })]
@@ -103,18 +177,43 @@ t.check(pictures:exists("gba/trainers/front/2.rgba") and not pictures:exists("gb
 t.check(not pictures:exists("gba/ow/99.rgba"), "a number with nobody is not there")
 
 -- The battle: the one that beats the player's.
-local pack = { trainers = {} }
+local kinds = { YOUNGSTER = kanto.trainers + 89, ["BUG CATCHER"] = kanto.trainers + 102,
+  ["BLACK BELT"] = kanto.trainers + 200, ["BIRD KEEPER"] = kanto.trainers + 201, LEADER = kanto.trainers + 414,
+  PICNICKER = kanto.trainers + 202, CAMPER = kanto.trainers + 203, FISHERMAN = kanto.trainers + 204,
+  HIKER = kanto.trainers + 205, ["POKéMANIAC"] = kanto.trainers + 206, BURGLAR = kanto.trainers + 207,
+  ["TEAM ROCKET"] = kanto.trainers + 208, TWINS = kanto.trainers + 209, GENTLEMAN = kanto.trainers + 210,
+  LASS = kanto.trainers + 211, BEAUTY = kanto.trainers + 212, JUGGLER = kanto.trainers + 213,
+  PSYCHIC = kanto.trainers + 214,
+  CHANNELER = kanto.trainers + 215, SAILOR = kanto.trainers + 216, ["SWIMMER♂"] = kanto.trainers + 217,
+  ["SWIMMER♀"] = kanto.trainers + 218, COOLTRAINER = kanto.trainers + 219, SCIENTIST = kanto.trainers + 220 }
+local pack = { trainers = { [5] = { className = "YOUNGSTER" } } }
+for name, id in pairs(kinds) do pack.trainers[id] = { className = name, pic = id } end
+for i, name in ipairs({ "TEAM ROCKET", "COOLTRAINER" }) do
+  pack.trainers[kanto.trainers + 300 + i] = { className = name, pic = kanto.trainers + 300 + i }
+end
 local store = { flags = {}, vars = {} }
 local engine = { Constants = { of = function() return emerald end }, GameVersion = { get = function() end },
   Space = { store = store }, Trainers = { pack = function() return pack end }, Natives = { ALLOW = {} } }
 local firsts = { grass = 152, fire = 155, water = 158 }
-local trainers = OwnTrainers.new(Johto, engine, firsts, function() return 30002 end)
+local trainers = OwnTrainers.new(Johto, engine, firsts, function() return 30002 end, kanto)
 trainers:install()
 t.equal(pack.trainers[12001].name, "???", "nobody knows his name yet")
+t.equal(pack.trainers[12002].pic, kinds.YOUNGSTER, "JOEY is like Kanto's first of his kind")
+t.equal(trainers:like("TEAM ROCKET", true).pic, kanto.trainers + 301, "a woman has another picture")
 for kind, against in pairs({ [0] = 155, 158, 152 }) do
   store.vars[Johto.vars + Johto.story.vars.STARTER] = kind
   t.equal(trainers:party(Johto.story.fights[1])[1].species, against, "against type " .. kind)
 end
+local _, second = trainers:named("silver2")
+t.equal(pack.trainers[Johto.trainers + second].party[3].species, 156, "Silver's has grown when he is met again")
+
+-- A step to another place, by numbers that lead back to it.
+local catalog = { mapIdFor = function() return "elsewhere" end }
+RegionWarps.install(Johto, RegionWarps.written(Johto), catalog)
+rows = out.scripts[writer:scene("x", {}, { { "go", "JO_KURTS_HOUSE", 4, 5 } })]
+t.equal(catalog.mapIdFor(rows[3][1], rows[3][2]) .. " " .. rows[3][4] .. "," .. rows[3][5], "JO_KURTS_HOUSE 4,5",
+  "it goes to KURT's house")
+t.equal(catalog.mapIdFor(0, 1), "elsewhere", "and other numbers are not Johto's")
 
 -- A save that has not met Johto.
 local story = OwnStory.new(Johto, engine, trainers, pictures, {}, firsts)
@@ -123,4 +222,50 @@ t.check(store.flags[0x3002] and store.flags[0x3007] and not store.flags[0x3001],
 store.flags[0x3002] = nil
 story:seed(store)
 t.equal(store.flags[0x3002], nil, "and it is done once")
+
+-- Those who are met by their eyes, and what lies around.
+local road = events.JO_ROUTE_30
+local joey, ball, hidden
+for _, person in ipairs(road.objects) do
+  if person.flag == names.flags.ROAD_BUSY then joey = joey or person end
+  if person.flag == names.flags.ROUTE_30_ANTIDOTE then ball = person end
+end
+for _, sign in ipairs(road.bgEvents) do hidden = hidden or sign.type == "hidden_item" and sign end
+local fight = out.scripts[joey.scriptKey][1]
+t.equal(fight.op .. " " .. fight.trainer, "trainerbattle 12002", "JOEY looks for a fight")
+t.equal(out.scripts[ball.scriptKey][1][2], emerald.items.byName.ITEM_ANTIDOTE, "a ball on the ground")
+
+-- The day, and trees that grow something every day.
+local asked, now = {}, 1766750400 -- a Friday, at noon
+local vars = {}
+local clock = { Natives = { ALLOW = {} }, Space = {}, Flags = {
+  getVar = function(_, _, id) return vars[id] or 0 end, setVar = function(_, _, id, value) vars[id] = value end } }
+local specials = OwnCalendar.install(Johto, clock, {}, function() return now end)
+function asked.special(name) clock.Natives.ALLOW["special:" .. specials[name]]({}) return vars[0x800D] end
+t.equal(asked.special("weekday"), os.date("*t", now).wday, "the day of the week")
+vars[0x8004] = Johto.story.vars.TREE_ROUTE_30
+t.equal(asked.special("treeRipe"), 1, "a tree nobody has touched has something")
+asked.special("treePicked")
+t.equal(asked.special("treeRipe"), 0, "and once picked, nothing")
+now = now + 86400
+t.equal(asked.special("treeRipe"), 1, "until the next day")
+
+-- What lives in the grass, by the hour.
+local tables = { _tables = {}, _encounterTypes = {}, ensureLoaded = function() end }
+function tables.installEncounterTypes(types) tables.types = types end
+local hour = 12
+local wilds = OwnWilds.new(Johto, { Encounters = tables, Constants = engine.Constants,
+  GameVersion = engine.GameVersion }, function() return hour end)
+wilds:install(import.blocks)
+local function first(map) return tables._tables[map].land.slots[1].species end
+local byDay = first("JO_ROUTE_29")
+hour = 22
+wilds:refresh()
+t.check(byDay ~= first("JO_ROUTE_29"), "others come out at night")
+for map, wild in pairs(Johto.wilds) do
+  t.check(byId[map], map .. " is a map")
+  if wild.day then t.check(next(tables.types[Johto.tag .. map]), map .. " has where to meet them") end
+end
+t.equal(tables._tables.JO_NATIONAL_PARK_CONTEST.land.slots[9].species, emerald.species.byName.SPECIES_SCYTHER,
+  "twelve rows are the twelve slots")
 t.finish()

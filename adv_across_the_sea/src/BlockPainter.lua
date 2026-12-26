@@ -31,13 +31,31 @@ local function stand(picture, thing, cell, under, over)
   end
 end
 
+-- The side of a building, out of a block of Kanto's: all of it but the grass
+-- and the path there.
+local function lean(tiles, side, under, over)
+  local ground, seen = tiles:nature(), tiles:block(side, "under")
+  for at = 0, SIZE - 1 do
+    if seen[at] and not ground[seen[at]] then under[at] = seen[at] end
+  end
+  local tip = copy(over)
+  for at, color in pairs(tiles:block(side, "over")) do
+    if not ground[color] then over[at] = tip[at] or color end
+  end
+end
+
 -- The two layers of a block: colours by pixel, nil where it is see-through.
 function BlockPainter:paint(block)
   local under, over = self.tiles:block(block.ground, "under"), self.tiles:block(block.ground, "over")
-  if not block.cell then return under, over end
+  if not (block.cell or block.side) then return under, over end
   under, over = copy(under), copy(over)
+  if block.side then lean(self.tiles, block.side, under, over) end
+  if not block.cell then return under, over end
   for _, thing in ipairs(block.cell.things) do
     stand(self.pictures(thing.name), thing, block.cell, under, over)
+  end
+  if block.cell.tip then
+    for at, color in pairs(self.tiles:block(block.cell.tip, "over")) do over[at] = color end
   end
   return under, over
 end

@@ -1,0 +1,130 @@
+-- The insides of Ecruteak City, but the GYM and BURNED TOWER.
+local TownInsides = require((...):gsub("[^.]+$", "") .. "TownInsides")
+local TOWN = "JO_ECRUTEAK_CITY"
+local INSIDE = 8
+
+local HISTORY = {
+  { "ask", "“Things that happened in ECRUTEAK”.\nRead it?", yes = {
+    { "say", "“There were two towers, and on each a\ngreat bird used to rest.\\p"
+      .. "One of them burned down, and neither\nbird has been seen since.”" },
+    { "ask", "Go on reading?", yes = {
+      { "say", "“Three POKéMON used to run around the\ntown. They were born of water, of\\l"
+        .. "lightning and of fire.\\p"
+        .. "But there was too much strength in\nthem, and they went away with the\\lwind.”" },
+    } },
+  } },
+}
+
+-- The one who asks if there is treasure in an adventure.
+local SEEKER = {
+  { "ifSet", "ITEMFINDER_GIVEN", yes = {
+    { "say", "It tells you that something is near,\nbut not exactly where.\\p"
+      .. "I heard there's something in the\nBURNED TOWER…" },
+  }, no = {
+    { "ask", "You go on adventures with your\nPOKéMON, don't you?\\p"
+      .. "And what's an adventure without\ntreasure? Am I right?", yes = {
+      { "say", "Ha! You understand life. Then this is\nfor you." },
+      { "item", "ITEM_ITEMFINDER" },
+      { "set", "ITEMFINDER_GIVEN" },
+      { "say", "There are many things on the ground\nthat nobody sees. Look for them!" },
+    }, no = {
+      { "say", "Oh… Well. To each their own." },
+    } },
+  } },
+}
+
+local function home(id, at, things, people, signs)
+  return { id = id, mapType = INSIDE, song = "MUS_RG_LAVENDER", things = things, people = people, signs = signs,
+    room = { walls = "wooden", width = 10, height = 8 }, doors = { { 4, 7, "down", to = TOWN, at = at } } }
+end
+
+-- One of the sages who keep the way to the tower, by the BADGE that opens it.
+local GUARD = {
+  { "ifSet", "FOG_BADGE", yes = {
+    { "say", "You carry the BADGE of this city, so\nthe way is yours.\\p"
+      .. "Beyond this hall the leaves are always\nred. Go and see the TIN TOWER." },
+    { "leave", "guard" },
+    { "set", "SAGE_ASIDE" },
+  }, no = {
+    { "say", "Beyond is the TIN TOWER. Nobody goes\nin without the BADGE of this city.\\p"
+      .. "I'm sorry, but you have to go back." },
+  } },
+}
+
+return {
+  TownInsides.center("JO_ECRUTEAK_CENTER", TOWN, 1, 6, {
+    { "OBJ_EVENT_GFX_BILL", 10, 5, "left", name = "bill", hidden = "BILL_AWAY", talk = {
+      { "say", "Hi! I'm BILL. And you are…?\n{PLAYER}! You come at a good time.\\p"
+        .. "I've just finished with the machine\nthat links POKéMON of all regions.\\p"
+        .. "Now I'm going home to GOLDENROD. My\nfamily is waiting. See you!" },
+      { "sound", "SE_EXIT" },
+      { "leave", "bill" },
+      { "set", "BILL_AWAY" },
+    } },
+    { "OBJ_EVENT_GFX_COOLTRAINER_M", 4, 7, "right", name = "watcher", talk = {
+      { "say", "The KIMONO GIRLS dance beautifully.\\p"
+        .. "And they battle just as they dance.\nBe careful!" },
+    } },
+    { "OBJ_EVENT_GFX_LASS", 11, 7, "left", talk = {
+      { "say", "MORTY, the LEADER, is soooo cool!\nAnd his POKéMON give me the shivers." },
+    } },
+  }),
+  TownInsides.mart("JO_ECRUTEAK_MART", TOWN, 2, { { "shop", "ecruteak" } }, {
+    { "OBJ_EVENT_GFX_GYM_GUY", 7, 5, "down", name = "shopper", restless = true, talk = {
+      { "say", "A REVIVE wakes up a POKéMON that has\nfainted. Never go without one!" },
+    } },
+    { "OBJ_EVENT_GFX_WOMAN_2", 9, 3, "up", talk = {
+      { "say", "My EEVEE became an ESPEON. I walked\nwith it every morning.\\p"
+        .. "My friend's turned into an UMBREON.\nThose two go out at night." },
+    } },
+  }),
+  home("JO_ECRUTEAK_OLD_HOUSE", 7, {
+    { "woodenCupboard", 0, 0 }, { "woodenWindow", 3, 0 }, { "painting", 6, 0 }, { "woodenSink", 8, 0 },
+    { "woodenTable", 3, 3 }, { "plant", 9, 6 }, { "mat", 3, 7 },
+  }, {
+    { "OBJ_EVENT_GFX_OLD_MAN_1", 2, 3, "right", talk = {
+      { "say", "It happened when I was young. The sky\nturned black all of a sudden.\\p"
+        .. "It was a POKéMON! It flew so low that\nit covered the sun.\\p"
+        .. "It looked like a bird, and like a\ndragon, too." },
+    } },
+    { "OBJ_EVENT_GFX_YOUNGSTER", 7, 5, "left", talk = {
+      { "say", "Can a POKéMON be that big? Then it\nmust be very strong!" },
+    } },
+  }, { { 6, 1, "Two towers under the moon.\nOn each one, a great bird." } }),
+  home("JO_ECRUTEAK_SEEKERS_HOUSE", 8, {
+    { "woodenBookcase", 0, 0 }, { "map", 3, 0 }, { "woodenWindow", 6, 0 }, { "stove", 9, 0 },
+    { "woodenTable", 4, 4 }, { "plant", 0, 6 }, { "mat", 3, 7 },
+  }, {
+    { "OBJ_EVENT_GFX_COOLTRAINER_M", 3, 3, "down", name = "seeker", talk = SEEKER },
+  }, { { 0, 1, HISTORY }, { 1, 1, HISTORY },
+    { 3, 1, "A map of JOHTO full of crosses.\nMost of them are crossed out." } }),
+  {
+    id = "JO_SAGES_HALL",
+    mapType = INSIDE,
+    song = "MUS_RG_POKE_TOWER",
+    room = { walls = "dojo", width = 15, height = 13 },
+    things = {
+      { "fan", 1, 0 }, { "banner", 3, 0 }, { "scroll", 5, 0 }, { "towerUp", 7, 0 }, { "scroll", 9, 0 },
+      { "banner", 10, 0 }, { "fan", 12, 0 }, { "statue", 1, 7 }, { "statue", 12, 7 }, { "mats", 5, 5 },
+      { "dojoMat", 6, 12 },
+    },
+    doors = { { 7, 12, "down", to = TOWN, at = 6 },
+      { 7, 1, "opening", to = TOWN, at = 11 } },
+    people = {
+      { "sage", 7, 2, "down", name = "guard", hidden = "SAGE_ASIDE", talk = GUARD },
+      { "sage", 11, 5, "left", name = "wise", talk = {
+        { "say", "The tower behind this hall has nine\nroofs, and soothes whoever sees it.\\p"
+          .. "When the other one burned, both birds\nleft. One day they'll come back." },
+      } },
+      { "sage", 3, 6, "right", name = "young", talk = {
+        { "ifSet", "BEASTS_GONE", yes = {
+          { "say", "RAIKOU, ENTEI and SUICUNE are awake!\nIs the legend coming true?" },
+        }, no = {
+          { "say", "We train at the BURNED TOWER, too.\\p"
+            .. "They say something is asleep under\nit. We've never heard a thing." },
+        } },
+      } },
+    },
+    signs = { { 5, 1, "“What burns, lights the way.”" }, { 9, 1, "“The bell rings for the pure.”" } },
+  },
+}

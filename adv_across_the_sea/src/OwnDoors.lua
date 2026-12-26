@@ -1,5 +1,6 @@
 -- The doors of the houses drawn here, as they open: the leaf goes back to its
--- hinges, on the left, and inside it is dark.  They are made out of what is
+-- hinges, on the left (a door with `leaf = "right"` is the other half of a
+-- double one), and inside it is dark.  They are made out of what is
 -- seen on the door's cell, so a house needs no more pictures.
 local folder = (...):gsub("[^.]+$", "")
 local Picture = require(folder .. "Picture")
@@ -20,19 +21,29 @@ end
 local function name(mapId, x, y) return ("%s_%d_%d"):format(mapId, x, y) end
 
 -- A colour of a frame: its own, one of the leaf seen from the side, or dark.
-local function colorAt(cell, frame, x, y)
-  local column, seen = x - LEAF.x, LEFT_OPEN[frame]
+-- `mirrored`: its hinges are on the right.
+local function colorAt(cell, frame, x, y, mirrored)
+  local side = mirrored and CELL - 1 - x or x
+  local column, seen = side - LEAF.x, LEFT_OPEN[frame]
   local inside = column >= 0 and column < LEAF.w and y >= LEAF.y and y < LEAF.y + LEAF.h
   if not inside then return cell[y * CELL + x] end
   if column >= seen then return DARK end
-  return cell[y * CELL + LEAF.x + math.floor(column * LEAF.w / seen)]
+  local from = LEAF.x + math.floor(column * LEAF.w / seen)
+  return cell[y * CELL + (mirrored and CELL - 1 - from or from)]
+end
+
+local function mirrored(place, x, y)
+  for _, door in ipairs(place.doors or {}) do
+    if door[1] == x and door[2] == y then return door.leaf == "right" end
+  end
 end
 
 function OwnDoors:draw(mapId, x, y)
   local cell, out = self.import:cell(mapId, x, y), {}
+  local right = mirrored(self.import.blocks[mapId].grid.place, x, y)
   for frame = 0, FRAMES - 1 do
     for at = 0, CELL * CELL - 1 do
-      local r, g, b = Picture.rgb(colorAt(cell, frame, at % CELL, math.floor(at / CELL)) or DARK)
+      local r, g, b = Picture.rgb(colorAt(cell, frame, at % CELL, math.floor(at / CELL), right) or DARK)
       out[#out + 1] = string.char(r, g, b, 255)
     end
   end

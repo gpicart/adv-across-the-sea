@@ -1,10 +1,12 @@
 -- The ways from one map of ours to another.  A place's `doors` are
 -- { x, y, way, to = <map>, at = <which of its doors, from 1> }; a door is
--- walked into, and the others are left by the side they are named after.
+-- walked into, as an `opening` is, which has no leaf, and the others are left
+-- by the side they are named after.
 local Doorways = {}
 
 -- What the cell does (pokeemerald/include/constants/metatile_behaviors.h).
-Doorways.WAYS = { door = 0x69, right = 0x62, left = 0x63, up = 0x64, down = 0x65, stairsUp = 0x6C, stairsDown = 0x6F }
+Doorways.WAYS = { door = 0x69, opening = 0x60, ladder = 0x61, right = 0x62, left = 0x63, up = 0x64, down = 0x65,
+  stairsUp = 0x6C, stairsLeft = 0x6D, stairsRight = 0x6E, stairsDown = 0x6F }
 
 -- Writes them over what the cells do, by y * width + x.
 function Doorways.put(place, width, cells)

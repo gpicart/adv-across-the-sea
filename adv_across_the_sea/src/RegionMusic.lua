@@ -66,4 +66,14 @@ function RegionMusic.install(region, numbers, engine, here)
   wrapRides(numbers, engine.Audio, engine.AudioPolicy, here)
 end
 
+-- The same songs on the maps of a region that is read from no game: those of
+-- `host`, whose people walk there too.
+function RegionMusic.lend(region, host, numbers, engine, here)
+  local songs = numbers.to.songs.byName
+  wrapBattle(numbers, engine.BattleProfile, here)
+  wrapEncounter({ trainers = region.trainers, encounterSongs = host.encounterSongs }, songs, engine.TrainerSight,
+    engine.Trainers)
+  wrapRides(numbers, engine.Audio, engine.AudioPolicy, here)
+end
+
 return RegionMusic

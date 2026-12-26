@@ -1,0 +1,127 @@
+-- Route 34, along the sea from Ilex Forest to Goldenrod City, with the
+-- DAY-CARE halfway.  The beach in the south is closed for now.
+local DAY_CARE = "FR_FOUR_ISLAND_POKEMON_DAY_CARE"
+
+return {
+  {
+    id = "JO_ROUTE_34",
+    mapType = 3, -- a road
+    song = "MUS_RG_ROUTE24",
+    border = "t",
+    grid = [[
+    wwwwwwww~~~~tttt....,,tttttttt
+    wwwwwwww~~~~tttt....,,tttttttt
+    wwwwwwwwrr~~tttt....,,tttttttt
+    wwwwwwwwrr~~tttt....,,tttttttt
+    wwwwwwww~~rr~~tt......ggtttttt
+    wwwwwwww~~rr~~tt......ggtttttt
+    wwwwwwww~~rrrrgg....i.ggtttttt
+    wwwwwwww~~rrrrgg......ggtttttt
+    wwwwwwww~~~~~~......ggggtttttt
+    wwwwwwww~~~~~~......ggggtttttt
+    wwwwwwwwrr~~~~....tttttttttttt
+    wwwwwwwwrr~~~~....tttttttttttt
+    wwwwwwww~~~~~~....bb,,,,,,,,tt
+    wwwwwwww~~~~~~....iF,,,,,,,,tt
+    wwwwwwww~~~~~~......,,,,,,,,tt
+    wwwwwwww~~~~~~......,,,,,,,,tt
+    wwwwwwww~~~~~~gg....,,,,,,f,tt
+    wwwwwwww~~~~~~gg....,,f,,,,ftt
+    wwwwwwww~~~~~~~~....,f,f,,o,tt
+    wwwwwwww~~~~~~~~....,,,,,,o,tt
+    wwwwwwww~~~~~~~~gg..,,ooooo,tt
+    wwwwwwww~~~~~~~~gg..,,,,,,,,tt
+    wwwwwwww~~~~~~~~gg........ggtt
+    wwwwwwww~~~~~~~~gg........ggtt
+    wwwwwwww~~~~~~~~FFgggggg....tt
+    wwwwwwww~~~~~~~~y,gggggg....tt
+    wwwwwwww~~~~~~~~y,....gggg..tt
+    wwwwwwww~~~~~~~~y,....gggg..tt
+    wwwwwwww~~~~~~yyy,gggggggg..tt
+    wwwwwwww~~~~~~yyy,gggggggg..tt
+    wwwwwwww~~~~~~yyy,gggggg....tt
+    wwwwwwww~~~~~~yyy,gggggg....tt
+    wwwwwwww~~~~~~yyttgg,,ff..ggtt
+    wwwwwwww~~~~~~yyttggfi,,..ggtt
+    wwwwwwww~~~~~~ttttgg......ggtt
+    wwwwwwww~~~~~~ttttgg......ggtt
+    wwwwwwww~~~~~~tttttt....tttttt
+    wwwwwwww~~~~~~tttttt....tttttt
+    wwwwwwww~~~~~~tttt,,,,,,,,tttt
+    wwwwwwww~~~~~~tttt,,,,,,,,tttt
+    wwwwwwww~~~~~~tttt,,,,,,,,tttt
+    wwwwwwww~~~~~~tttt,,,,,,,,tttt
+    wwwwwwww~~~~~~yytt,,,,,,,,tttt
+    wwwwwwww~~~~~~yytt,,,,,,,,tttt
+    wwwwwwwwtttt^^yytt,,,,,,,,tttt
+    wwwwwwwwtttt^^yytt,,,,,,,,tttt
+    ttttttttttttttyytttttttttttttt
+    ttttttttttttttyytttttttttttttt
+    ttttttttttyyyyyyyyyy^^tttttttt
+    ttttttttttyyyyyyyyyy^^tttttttt
+    ttttttttttttyyyy^^tttttttttttt
+    ttttttttttttyyyy^^tttttttttttt
+    tttttttttttttttttttttttttttttt
+    tttttttttttttttttttttttttttttt
+    tttttttttttttttttttttttttttttt
+    tttttttttttttttttttttttttttttt
+  ]],
+    connections = {
+      { map = "JO_GOLDENROD_CITY", dir = "north", offset = -14 },
+    },
+    things = {
+      { "ochreHome", 20, 15 }, { "gateBehind", 19, 45 }, { "gateLightBehind", 20, 37 }, { "fence", 20, 21 },
+      { "fence", 21, 21 }, { "fence", 22, 21 }, { "fence", 23, 21 }, { "fence", 24, 21 }, { "fence", 25, 21 },
+      { "fence", 26, 21 }, { "sideFence", 20, 16 }, { "sideFence", 20, 18 }, { "sideFence", 20, 19 },
+      { "sideFence", 20, 20 },
+    },
+    doors = {
+      { 21, 37, "down", to = "JO_ROUTE_34_GATE", at = 2 },
+      { 21, 15, "door", to = "JO_DAY_CARE", at = 1 },
+      { 22, 37, "down", to = "JO_ROUTE_34_GATE", at = 2, aside = true },
+    },
+    people = {
+      -- He keeps the EGG, as the one of the other region's islands does.
+      { "OBJ_EVENT_GFX_OLD_MAN_1", 23, 16, "down", name = "dayCare", same = { "FR_FOUR_ISLAND", 1 } },
+      { "OBJ_EVENT_GFX_PSYDUCK", 22, 18, "left", name = "guest1", talk = { { "say", "PSYDUCK: …Psy?" } } },
+      { "OBJ_EVENT_GFX_JIGGLYPUFF", 25, 19, "left", name = "guest2", talk = { { "say", "JIGGLYPUFF: Jiggly!" } } },
+      { "OBJ_EVENT_GFX_YOUNGSTER", 21, 7, "left", name = "samuel", trainer = "samuel", sight = 3, talk = {
+        { "say", "I'll train twice as hard. One day I'll\nbe a GYM LEADER, you'll see." },
+      } },
+      { "OBJ_EVENT_GFX_YOUNGSTER", 23, 32, "down", name = "ian", trainer = "ian", sight = 3, talk = {
+        { "say", "I do my best so that the whole class\nlooks up to me." },
+      } },
+      { "OBJ_EVENT_GFX_CAMPER", 19, 20, "down", name = "todd", trainer = "todd", sight = 4, talk = {
+        { "say", "I was going to buy at the DEPARTMENT\nSTORE of GOLDENROD. Not any more." },
+      } },
+      { "OBJ_EVENT_GFX_PICNICKER", 18, 26, "left", name = "gina", trainer = "gina", sight = 2, talk = {
+        { "say", "You're too good to practise with!" },
+      } },
+      { "OBJ_EVENT_GFX_GENTLEMAN", 26, 28, "up", name = "brandon", trainer = "brandon", sight = 3, talk = {
+        { "say", "It came back with moves that I didn't\nknow it had. I got all mixed up!" },
+      } },
+      { "OBJ_EVENT_GFX_POLICEMAN", 17, 11, "right", name = "officer", talk = {
+        { "say", "All quiet today. Behave yourself, and\nit will stay that way.\\p"
+          .. "If you see anybody dressed in black,\ncall me." },
+      } },
+    },
+    buried = {
+      { 16, 31, "ITEM_RARE_CANDY", hidden = "ROUTE_34_HIDDEN_CANDY" },
+      { 25, 18, "ITEM_SUPER_POTION", hidden = "ROUTE_34_HIDDEN_POTION" },
+    },
+    signs = {
+      { 20, 6, "ROUTE 34\nGOLDENROD CITY - AZALEA TOWN" },
+      { 18, 13, "DAY-CARE\\pLet us raise your POKéMON for you!" },
+      { 21, 33, "TRAINER TIPS\\pSome trees give fruit again every day.\nRemember where each one is." },
+    },
+  },
+  {
+    id = "JO_DAY_CARE",
+    mapType = 8, -- an inside
+    like = DAY_CARE,
+    keep = "all",
+    doors = { { 4, 7, "down", to = "JO_ROUTE_34", at = 2 } },
+    people = {},
+    signs = {},
+  },
+}
