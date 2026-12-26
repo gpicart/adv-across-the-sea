@@ -1,0 +1,201 @@
+-- TEAM ROCKET in Goldenrod's RADIO TOWER, by the buttons: the news from the
+-- last of the seven LEADERS, PETREL on top, the switches and the DIRECTOR
+-- under the city, the lift of the DEPT. STORE, ARCHER, and the quiet after.
+--
+--   EMERALD_ROM=<path> FIRERED_ROM=<path> tools/driver.sh adv_across_the_sea/tests/drivers/radio.lua
+--
+-- SHOT_DIR gets a picture of each scene.  PART=<name> runs one part alone.
+local J = dofile(debug.getinfo(1, "S").source:match("^@(.*/)") .. "johto_kit.lua")
+local Kit, beat, flag, var, has = J.Kit, J.beat, J.flag, J.var, J.has
+local look, meets, talkTo, into, climb, through = J.look, J.meets, J.talkTo, J.into, J.climb, J.through
+local U, M = Kit.U, Kit.M
+local TOWN, GYM, STORE = "JO_GOLDENROD_CITY", "JO_MAHOGANY_GYM", "JO_GOLDENROD_STORE_1F"
+local TUNNEL, SWITCHES = "JO_GOLDENROD_UNDERGROUND", "JO_GOLDENROD_SWITCH_ROOM"
+local WAREHOUSE, CELLAR = "JO_GOLDENROD_WAREHOUSE", "JO_GOLDENROD_CELLAR"
+local BADGES = { "ZEPHYR_BADGE", "HIVE_BADGE", "PLAIN_BADGE", "FOG_BADGE", "STORM_BADGE", "MINERAL_BADGE" }
+
+local function floor(number) return "JO_RADIO_TOWER_" .. number .. "F" end
+
+local function setUp() J.begin(TOWN, 14, 20) end
+
+-- As the news leaves it, for the parts that run alone.
+local function taken(step)
+  Kit.setFlag(J.flagId("RADIO_ROCKETS_OFF"), false)
+  for _, name in ipairs({ "CITY_AWAY", "TOWER_GUARD_OFF", "SCOUT_GONE" }) do Kit.setFlag(J.flagId(name)) end
+  J.setVar("RADIO", step)
+end
+
+local function give(item)
+  M.Bag.add(M.Session.bag, require("mods.adv_across_the_sea.src.JohtoItems").numbers()[item], 1)
+end
+
+local function before()
+  talkTo(floor(1), 6, 5, "down", "reception")
+  meets(floor(2), "guard", "guard")
+  look(TOWN, { { 22, 7 }, { 19, 38 } }, "entrance")
+  through(TOWN, 22, 7, "up", SWITCHES, "down the northern stairs")
+  through(SWITCHES, 22, 24, "down", TUNNEL, "and to the tunnel")
+  through(TUNNEL, 3, 34, "down", SWITCHES, "out by the southern ones")
+  through(SWITCHES, 5, 28, "down", TOWN, "to the street")
+end
+
+local function shops()
+  look(TUNNEL, { { 4, 5 }, { 4, 13 }, { 4, 23 }, { 12, 8 }, { 18, 8 } }, "tunnel")
+  M.Session.money = 9000
+  local first = M.Session.party[1]
+  local fond = first.friendship
+  talkTo(TUNNEL, 5, 15, "right", "older-brother")
+  Kit.equal(M.Session.money, 8500, "the older one asks for 500")
+  Kit.check(first.friendship > fond, "and it is fonder of the player")
+  talkTo(TUNNEL, 5, 15, "right")
+  Kit.equal(M.Session.money, 8500, "once a day")
+  talkTo(TUNNEL, 5, 12, "right", "bargain")
+  Kit.equal(M.Session.money, 5500, "a bargain")
+  Kit.go(TUNNEL, 5, 22, "right")
+  Kit.press("a", M.Boxes.isOpen, 20)
+  Kit.shot("herbs")
+  Kit.finish("b")
+  for _, name in ipairs({ "eric", "teru", "issac", "donald" }) do beat(TUNNEL, name) end
+  talkTo(TUNNEL, 18, 8, "up", "iron-door")
+  Kit.check(not flag("BASEMENT_OPEN"), "locked")
+end
+
+local function news()
+  for _, name in ipairs(BADGES) do Kit.setFlag(J.flagId(name)) end
+  J.meet(GYM, "pryce")
+  Kit.tap("a", 20)
+  J.win("pryce")
+  Kit.equal(var("RADIO"), 1, "the news")
+  Kit.check(Kit.wasSaid("This is TEAM ROCKET"), "from the radio")
+  Kit.check(not flag("RADIO_ROCKETS_OFF"), "they are in the city")
+end
+
+local function city()
+  taken(1)
+  look(TOWN, { { 17, 22 }, { 24, 19 }, { 31, 11 }, { 31, 31 }, { 33, 25 }, { 21, 41 }, { 42, 12 } }, "city")
+  meets(TOWN, "rocket17", "street-guard")
+end
+
+local function tower()
+  taken(1)
+  through(TOWN, 14, 20, "up", floor(1), "into the TOWER")
+  for i = 1, 4 do look(floor(i), { { 9, 3 }, { 15, 3 } }, "floor-" .. i) end
+  beat(floor(1), "radio1")
+  climb(floor(1), 16, 2, "up", floor(2), "up to the second floor")
+  for i = 2, 5 do beat(floor(2), "radio" .. i) end
+  climb(floor(2), 1, 2, "up", floor(3), "to the third")
+  beat(floor(3), "radio6")
+  beat(floor(3), "radio7")
+  beat(floor(3), "marc")
+  talkTo(floor(3), 15, 4, "up", "card-slot")
+  Kit.check(not flag("SHUTTER_OPEN"), "nobody opens it without the CARD KEY")
+  climb(floor(3), 8, 2, "up", floor(4), "to the fourth")
+  for _, name in ipairs({ "radio9", "rich" }) do beat(floor(4), name) end
+  climb(floor(4), 1, 2, "up", floor(5), "and to the top")
+end
+
+local function top()
+  taken(1)
+  into(floor(5), 1, 3, "down", "false-director")
+  Kit.press("a", function() return Kit.wasSaid("Remember me") end, 100)
+  U.wait(30)
+  Kit.shot("petrel")
+  J.win("petrel2")
+  Kit.equal(var("RADIO"), 2, "PETREL tells where the DIRECTOR is")
+  Kit.equal(has("ITEM_BASEMENT_KEY"), 1, "and gives the key")
+  meets(floor(5), "petrel", "petrel-after")
+end
+
+local function down()
+  taken(2)
+  if has("ITEM_BASEMENT_KEY") == 0 then give("ITEM_BASEMENT_KEY") end
+  talkTo(TUNNEL, 18, 8, "up", "iron-door-key")
+  Kit.check(flag("BASEMENT_OPEN"), "the BASEMENT KEY opens it")
+  Kit.shot("iron-door-open")
+  through(TUNNEL, 18, 8, "up", TUNNEL, "through the iron door")
+  through(TUNNEL, 22, 29, "up", SWITCHES, "down to the switches")
+end
+
+local function silver()
+  taken(2)
+  into(SWITCHES, 21, 4, "left", "silver")
+  J.win("silver4")
+  Kit.equal(var("RADIO"), 3, "Silver goes")
+  Kit.shot("silver-gone")
+end
+
+local function switches()
+  taken(3)
+  look(SWITCHES, { { 14, 4 }, { 5, 4 }, { 10, 8 }, { 20, 12 } }, "switches")
+  for _, name in ipairs({ "switch1", "switch2", "switch3" }) do beat(SWITCHES, name) end
+  for _, cell in ipairs({ { 3, 3 }, { 11, 2 }, { 17, 1 } }) do
+    talkTo(SWITCHES, cell[1], 2, "up", "switch-" .. cell[2])
+    Kit.check(flag("SWITCH_" .. cell[2]), "switch " .. cell[2] .. " is on")
+  end
+  look(SWITCHES, { { 17, 5 }, { 11, 5 }, { 3, 5 } }, "shutters")
+  beat(SWITCHES, "eddie") -- who would see the player come down
+  Kit.go(SWITCHES, 3, 5, "down")
+  for _ = 1, 3 do Kit.step("down") end
+  Kit.check(Kit.where():find(SWITCHES .. " 3,[89]$"), "through the third shutter")
+  for _, name in ipairs({ "duncan", "switch4" }) do beat(SWITCHES, name) end
+  through(SWITCHES, 23, 11, "up", WAREHOUSE, "into the WAREHOUSE")
+end
+
+local function warehouse()
+  taken(3)
+  look(WAREHOUSE, { { 3, 9 }, { 12, 13 }, { 15, 3 } }, "warehouse")
+  for _, name in ipairs({ "store1", "store2", "store3" }) do beat(WAREHOUSE, name) end
+  meets(WAREHOUSE, "director", "director")
+  Kit.check(var("RADIO") == 4 and has("ITEM_CARD_KEY") == 1, "the CARD KEY")
+  climb(WAREHOUSE, 17, 4, "up", CELLAR, "to the cellar")
+  look(CELLAR, { { 16, 7 }, { 8, 8 }, { 9, 6 }, { 5, 11 } }, "cellar")
+  through(CELLAR, 9, 6, "up", STORE, "and up in the lift")
+  through(STORE, 6, 2, "up", CELLAR, "and back")
+end
+
+local function shutter()
+  taken(4)
+  if has("ITEM_CARD_KEY") == 0 then give("ITEM_CARD_KEY") end
+  talkTo(floor(3), 15, 4, "up", "card-slot-key")
+  Kit.check(flag("SHUTTER_OPEN"), "the CARD KEY opens the shutter")
+  Kit.shot("shutter-open")
+  Kit.go(floor(3), 15, 5, "right")
+  for _ = 1, 2 do Kit.step("right") end
+  Kit.equal(Kit.where(), floor(3) .. " 17,5", "one walks through")
+  beat(floor(3), "radio8")
+  climb(floor(3), 18, 2, "up", floor(4), "up behind it")
+  beat(floor(4), "proton")
+  beat(floor(4), "radio10")
+  climb(floor(4), 13, 2, "up", floor(5), "to the studio")
+end
+
+local function archer()
+  taken(4)
+  beat(floor(5), "ariana2")
+  into(floor(5), 17, 5, "down", "archer")
+  J.win("archer")
+  Kit.shot("archer-after")
+  Kit.equal(var("RADIO"), 5, "it is over")
+  Kit.equal(has("ITEM_CLEAR_BELL"), 1, "a CLEAR BELL")
+  Kit.check(flag("RADIO_ROCKETS_OFF") and not flag("CITY_AWAY"), "TEAM ROCKET left the city")
+  Kit.check(not flag("DIRECTOR_OFF_OFFICE"), "the DIRECTOR is back in his chair")
+end
+
+local function peace()
+  J.setVar("RADIO", 5)
+  Kit.setFlag(J.flagId("RADIO_ROCKETS_OFF"))
+  for _, name in ipairs({ "CITY_AWAY", "DIRECTOR_OFF_OFFICE" }) do Kit.setFlag(J.flagId(name), false) end
+  meets(floor(3), "sunny", "sunny")
+  Kit.equal(has("ITEM_TM11"), 1, "SUNNY DAY")
+  meets(floor(4), "mary", "mary")
+  Kit.equal(has("ITEM_SILK_SCARF"), 1, "a SILK SCARF")
+  meets(floor(2), "buena", "buena")
+  meets(floor(5), "directorSeated", "director-office")
+  meets(floor(5), "ben", "ben")
+end
+
+local PARTS = { before = before, shops = shops, news = news, city = city, tower = tower, top = top, down = down,
+  silver = silver, switches = switches, warehouse = warehouse, shutter = shutter, archer = archer, peace = peace }
+local only = PARTS[os.getenv("PART") or ""]
+return Kit.run("radio", only and { setUp, only }
+  or { setUp, before, shops, news, city, tower, top, down, silver, switches, warehouse, shutter, archer, peace })

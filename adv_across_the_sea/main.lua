@@ -15,7 +15,9 @@
 --   * a save that opens without this mod too (src/RegionSaves.lua);
 --   * its trainers, wild Pokemon and music (src/RegionTrainers.lua,
 --     src/RegionWilds.lua, src/RegionMusic.lua), and the Pokemon that walks
---     along its routes (src/RegionRoamers.lua);
+--     along its routes (src/RegionRoamers.lua), or two at a time in Johto
+--     (src/RoamingPack.lua, src/JohtoRoamers.lua), and one of each of legend
+--     among them all (src/OneOfEach.lua);
 --   * its Safari, its Vs. Seeker, what is hidden on its floors, its League
 --     and its other special places (src/RegionSafari.lua,
 --     src/RegionVsSeeker.lua, src/RegionFinds.lua, src/RegionTower.lua,
@@ -29,78 +31,219 @@
 --     and the passport, which is the trainer card (src/Passport.lua,
 --     src/PassPages.lua, src/PassPostcard.lua, src/PassPainter.lua,
 --     src/PassLog.lua);
+--   * the POKéPAD, which is the START menu (src/Pokepad.lua, src/PadTiles.lua,
+--     src/PadPages.lua, src/PadFrame.lua, src/PadScreen.lua,
+--     src/PadPainter.lua, src/PadIcons.lua), with the short lists of some
+--     places (src/PadPlaces.lua, src/PadListScreen.lua, src/PadPostcard.lua,
+--     src/PadPictures.lua) and saving (src/PadSave.lua,
+--     src/PadSaveScreen.lua), the bag (src/PadBag.lua, src/PadBagView.lua,
+--     src/PadBagTalk.lua, src/PadBagKeys.lua, src/PadBagScreen.lua), the
+--     team (src/PadParty.lua, src/PadPartyView.lua, src/PadPartyKeys.lua,
+--     src/PadPartyScreen.lua, src/PadSmallIcon.lua), the
+--     summary of a POKéMON (src/PadSummary.lua, src/SummaryFacts.lua,
+--     src/SummaryCard.lua, src/SummaryPages.lua, src/SummaryMoves.lua,
+--     src/SummaryMovesPage.lua, src/PadRibbons.lua), OPTIONS
+--     (src/PadOptions.lua, src/PadOptionScreen.lua, src/OptionSections.lua,
+--     src/OptionWords.lua, src/OptionIcons.lua) and what it opens
+--     (src/PadBindings.lua, src/PadMods.lua, src/PadModsView.lua,
+--     src/PadModsScreen.lua, src/PadShaders.lua, src/PadAnswers.lua),
+--     buying in a shop (src/PadShop.lua, src/PadShopView.lua,
+--     src/PadShopScreen.lua, src/DecorPicture.lua), the keyboard for names
+--     (src/PadNames.lua, src/PadNamesScreen.lua, src/NamePictures.lua),
+--     remembering a move (src/PadRelearn.lua), the PC
+--     (src/PadPc.lua, src/PadPcView.lua, src/PadPcScreen.lua,
+--     src/PcPainter.lua, src/PcPictures.lua, src/PadStoreView.lua,
+--     src/PadMailView.lua, src/PadMailScreen.lua, src/PadLetter.lua) with its
+--     BOXES (src/PadBoxes.lua, src/PadBoxView.lua, src/PadBoxKeys.lua,
+--     src/PadBoxScreen.lua, src/PadBoxTeam.lua, src/PadBoxPicker.lua,
+--     src/BoxGroup.lua, src/BoxItems.lua), CONTESTS
+--     (src/PadContests.lua, src/ContestScreen.lua, src/ContestFacts.lua,
+--     src/ConditionGraph.lua), the POKéBLOCK CASE (src/PadPokeblocks.lua,
+--     src/PokeblockScreen.lua, src/PokeblockPictures.lua,
+--     src/FeedScreen.lua), the sign with the name of a place
+--     (src/PlaceSign.lua, src/PlaceSignPainter.lua), the pieces they share
+--     (src/PadPieces.lua, src/PadTypes.lua), what is left of the POKéNAV
+--     (src/PadNav.lua), and the calls that come in (src/Calls.lua,
+--     src/CallList.lua, src/CallBox.lua, src/CallPainter.lua,
+--     src/CallWords.lua);
+--   * the paper of the boxes people talk in and of every menu
+--     (src/TextBoxes.lua, src/BoxPainter.lua);
+--   * its PHONE, to call somebody (src/Phone.lua, src/PhoneBook.lua,
+--     src/PhoneContacts.lua, src/PhoneHoenn.lua, src/PhoneWords.lua,
+--     src/PhoneProgress.lua, src/PhoneScreen.lua, src/PhonePainter.lua,
+--     src/PhonePictures.lua, src/PhoneScene.lua, src/ListCursor.lua,
+--     src/HeldArrows.lua), and the trainers in it, who
+--     fight again (src/Rematches.lua, src/PhoneTrainers.lua,
+--     src/PhoneJohto.lua, src/PhoneVoices.lua, src/OwnRematches.lua);
+--   * its TODAY, what there is on each day of the week (src/Today.lua,
+--     src/TodayBook.lua, src/TodayWeek.lua, src/TodayJohto.lua,
+--     src/TodayHoenn.lua, src/TodayRematches.lua, src/TodayBeasts.lua,
+--     src/TodayPlaces.lua, src/TodayScreen.lua, src/TodayPainter.lua,
+--     src/TodayIcons.lua);
 --   * what other mods ask of each region (src/RegionRows.lua);
 --   * the boat between the regions, and the professor who waits on the other
 --     side (src/Shores.lua, src/Voyage.lua, src/VoyageScenes.lua,
 --     src/VoyagePeople.lua, src/Arrival.lua), who has a word about the
 --     levels there: Advance Scaling's (src/SecondRegion.lua), or without it
 --     the ones the badges of the other regions make (src/RegionLevels.lua,
---     src/BadgeLevels.lua), on the page REGIONS of OPTIONS
---     (src/RegionOptions.lua);
+--     src/BadgeLevels.lua), in OPTIONS (src/RegionOptions.lua);
 --   * doors that open, tiles that move and floors that push
 --     (src/RegionDoors.lua, src/RegionTiles.lua, src/RegionFloor.lua);
 --   * the first POKéMON, of any generation (src/Starters.lua,
 --     src/StarterScenes.lua, src/StarterScripts.lua, src/StarterGift.lua,
---     src/TrioChoice.lua);
+--     src/TrioChoice.lua, src/TrioPicture.lua, src/RegionStrips.lua), also
+--     on Professor Elm's table (src/ElmsTable.lua);
 --   * the rival of both regions, a mapmaker (src/Mapmaker.lua is his story;
 --     src/MapmakerArt.lua, src/MapmakerPictures.lua, src/MapmakerTeam.lua,
---     src/MapmakerPeople.lua, src/MapmakerScenes.lua), his later meetings and
---     how it ends (src/MapmakerRoad.lua, src/MapmakerFinale.lua,
---     src/MapmakerEnding.lua, src/MapmakerVoyage.lua, src/SeaDeck.lua), and
---     the map he finishes (src/MapSheet.lua, src/SeaChart.lua), a KEY ITEM
---     that marks the legendary POKéMON (src/MapItem.lua, src/LegendSpots.lua,
+--     src/MapmakerPeople.lua, src/MapmakerScenes.lua), with songs of his own
+--     (src/MapmakerSongs.lua, src/MapmakerFinalSong.lua; src/SongNotes.lua,
+--     src/SongChips.lua, src/SongBytes.lua and src/SongDeck.lua play them), his later meetings and how it ends
+--     (src/MapmakerRoad.lua, src/MapmakerFinale.lua, src/MapmakerEnding.lua,
+--     src/MapmakerVoyage.lua, src/SeaDeck.lua), and the map he finishes
+--     (src/MapSheet.lua, src/SeaChart.lua), a KEY ITEM that marks the
+--     legendary POKéMON (src/MapItem.lua, src/LegendSpots.lua,
 --     src/LegendHunt.lua, src/LegendMarks.lua);
+--   * Johto, which no game has for this console (docs/dev/johto-plan.md): its
+--     maps are written with letters and painted when they are walked
+--     (src/Johto.lua, src/OwnImport.lua, src/OwnMaps.lua, src/MapGrid.lua,
+--     src/MapEdges.lua, src/MapBlocks.lua, src/GroundBlocks.lua, src/TreeTips.lua, src/HostTiles.lua,
+--     src/HostSheet.lua, src/RockBlocks.lua, src/PlateauBlocks.lua, src/WoodBlocks.lua,
+--     src/HedgeBlocks.lua, src/BlockPainter.lua, src/MapThings.lua,
+--     src/JohtoHouses.lua, src/HouseParts.lua, src/OldParts.lua,
+--     src/OldHouses.lua, src/ThatchHouses.lua, src/EcruteakHouses.lua,
+--     src/CityHouses.lua, src/CityHomes.lua, src/CityThings.lua,
+--     src/CityBlocks.lua, src/RoadThings.lua, src/ParkThings.lua,
+--     src/SeaThings.lua, src/LakeThings.lua, src/PineIsle.lua,
+--     src/Picture.lua, src/BlockFiles.lua), with the caves of ice
+--     (src/FrostBlocks.lua), the boulders that fall (src/Boulders.lua) and
+--     the currents of the sea (src/Currents.lua), its houses
+--     inside put together with Kanto's furniture (src/RoomBlocks.lua,
+--     src/RoomPainter.lua, src/Furniture.lua, src/TheatreStage.lua,
+--     src/BurnedFloor.lua, src/GhostFloor.lua, src/TowerFloor.lua,
+--     src/TowerRails.lua, src/SteelFloor.lua, src/IceFloor.lua,
+--     src/GymPieces.lua, src/HeartPicture.lua, src/RoomLetters.lua,
+--     src/FarmPieces.lua, src/HideoutPieces.lua, src/RocketMachine.lua,
+--     src/PlanWalls.lua, src/HideoutPlans.lua, src/ThinWalls.lua,
+--     src/RadioPlans.lua, src/RadioPieces.lua, src/UndergroundPlans.lua,
+--     src/UndergroundPieces.lua, src/DragonFloor.lua, src/DragonHall.lua,
+--     src/RoomGates.lua, src/LeagueRooms.lua, src/TinPlans.lua,
+--     src/TinPieces.lua, src/TinRoof.lua, src/RuinPieces.lua,
+--     src/RuinLetters.lua), with
+--     their doors (src/Doorways.lua, src/OwnDoors.lua); its people, words
+--     and battles are in src/OwnStory.lua, src/JohtoStory.lua,
+--     src/SeaFights.lua, src/RocketFights.lua, src/RadioFights.lua,
+--     src/DragonFights.lua, src/HillFights.lua,
+--     src/LeagueRoadFights.lua, src/LeagueFights.lua,
+--     src/RuinFights.lua, src/MortarFights.lua, src/OwnEvents.lua,
+--     src/OwnScripts.lua, src/OwnTrainers.lua, src/OwnBadges.lua, the
+--     places' files (src/Place*.lua) and what some of them share
+--     (src/TollSteps.lua, src/HideoutTraps.lua, src/HideoutBoss.lua,
+--     src/OddWilds.lua, src/RadioNews.lua, src/RadioStory.lua,
+--     src/UndergroundStory.lua, src/SwitchDoors.lua, src/Haircuts.lua,
+--     src/Whirlpool.lua, src/RuinWords.lua, src/LaprasSong.lua), with the
+--     puzzles of the RUINS OF ALPH and their UNOWN (src/RuinSecrets.lua,
+--     src/RuinPuzzle.lua, src/RuinPuzzleScreen.lua,
+--     src/RuinPuzzlePicture.lua); the MAGNET TRAIN is in
+--     src/TrainRide.lua, src/TrainPicture.lua, src/TrainScenery.lua and
+--     src/TrainStation.lua, with its other station on Saffron City
+--     (src/SaffronStation.lua, src/AddedBlocks.lua) and who gives its PASS
+--     (src/TrainVisits.lua, src/OwnVisits.lua); its LEAGUE
+--     is src/OwnLeague.lua, and how they all look is in
+--     src/OwnPictures.lua, src/Strides.lua, src/JohtoCast.lua,
+--     src/JohtoPeople.lua,
+--     src/JohtoPortraits.lua, src/StoryPortraits.lua, src/LeagueCast.lua and
+--     src/LeaguePortraits.lua; who lives next door is in
+--     src/NewBarkFriend.lua; what
+--     lives in its grass is in src/JohtoWilds.lua and src/OwnWilds.lua, and
+--     what asks for the day in src/OwnCalendar.lua and
+--     src/FruitTrees.lua; its own KEY ITEMS are
+--     in src/JohtoItems.lua, KURT's BALLS in src/KurtBalls.lua and
+--     src/KurtBallPainter.lua (drawn in src/KurtBallArt.lua), with their
+--     APRICORNS in src/Apricorns.lua and his days in src/KurtsWork.lua,
+--     what the GAME CORNER gives for coins in src/CornerPrizes.lua, its
+--     VOLTORB FLIP in src/CornerFlip.lua, src/VoltorbFlip.lua,
+--     src/VoltorbFlipScreen.lua and src/VoltorbFlipPicture.lua, those
+--     who trade a POKéMON in src/JohtoTrades.lua, and
+--     the BUG-CATCHING CONTEST in src/BugContest.lua, src/ContestScore.lua
+--     and src/ContestSteps.lua;
 --   * who the player can be (src/Characters.lua): on the map
 --     (src/CharacterWalk.lua, src/CharacterSheets.lua) and in pictures
---     (src/CharacterPictures.lua).
+--     (src/CharacterPictures.lua); Ethan and Lyra are drawn by us
+--     (src/JohtoHeroes.lua, src/HeroClothes.lua, src/JohtoHeroPictures.lua).
+--
+-- The title screen has this adventure's name (src/TitleScreen.lua,
+-- src/TitleTimes.lua, src/TitlePainter.lua; its pictures, art/title, are
+-- drawn by tools/title).
 --
 -- NEW GAME asks where and who (src/NewGame.lua, src/RegionChoice.lua,
--- src/CharacterChoice.lua) and plays that region's opening
--- (src/RegionOpening.lua, src/CharacterOpening.lua).
+-- src/RegionPicture.lua, src/CharacterChoice.lua) and plays that region's opening
+-- (src/RegionOpening.lua, src/CharacterOpening.lua, and Johto's
+-- src/ElmOpening.lua, src/ElmWords.lua, src/ElmPicture.lua and
+-- src/SceneryNewBark.lua).
 --
 -- A region's names and numbers are moved so that they are never Emerald's:
--- src/RegionKeys.lua and src/RegionNumbers.lua say where.
+-- src/RegionKeys.lua, src/RegionNumbers.lua and src/RegionRanges.lua say
+-- where.
 --
 -- Other mods: `mod.find("adv_across_the_sea").exports.regionOf(mapId)` is
--- "kanto", or nil on Emerald's own maps, and `exports.character()` is who is
--- being played: "red", "leaf", "brendan", "may", or nil in a save made before
--- there was a choice.  `exports.trio("kanto")`, or "hoenn", is the generation
+-- "kanto" or "johto", or nil on Emerald's own maps, and `exports.character()` is who is
+-- being played: "red", "leaf", "ethan", "lyra", "brendan", "may", or nil in a save made before
+-- there was a choice.  `exports.trio("kanto")`, "johto" or "hoenn", is the generation
 -- of the first POKéMON chosen there: "kanto", "johto", "hoenn", or nil.
 -- `exports.pokedexBooks(all)` are the regional Pokedexes to show, or all of
 -- them (RegionDex:exported).  `exports.regions()` says of each region what
 -- its game is, its numbers in the save, and the badges won there
--- (src/RegionRows.lua).
+-- (src/RegionRows.lua).  `exports.today.add(event)` puts something of another
+-- mod on TODAY's list, from "game.ready" on; src/TodayBook.lua says what an
+-- event is.
 
 local MODULES = {
   "Regions", "RegionImport", "AsGame", "RegionCache", "RegionNumbers", "RegionMaps", "RegionPeople", "RegionDoors",
   "RegionTiles", "RegionStory", "RegionBundle", "RegionSpecials", "RegionWarps", "RegionTrainers", "RegionWilds",
-  "RegionMusic", "RegionFloor", "RegionWhiteout", "RegionSaves", "RegionRoamers", "SecondRegion",
+  "RegionMusic", "RegionFloor", "RegionWhiteout", "RegionSaves", "RegionRoamers", "RoamingPack", "JohtoRoamers",
+  "OneOfEach", "SecondRegion",
   "RegionOptions", "RegionLevels",
   "RegionSafari", "RegionVsSeeker", "RegionFinds", "RegionLeague", "RegionTower", "RegionPlaces",
   "RegionTravel", "RegionMapScreen", "RegionMapNav", "RegionTownMap",
   "RegionBadges", "RegionRows", "RegionItems", "RegionLessons", "RegionTutors", "RegionDex", "RegionDexArea",
-  "PassLog", "PassPages", "Passport",
-  "RegionRival", "RegionOpening", "RegionChoice", "NewGame",
+  "PassLog", "PassPages", "Passport", "Pokepad", "TextBoxes", "CallBox", "CallList", "Calls",
+  "Today", "TodayBook", "TodayHoenn", "TodayJohto", "TodayPlaces", "TodayRematches", "TodayBeasts",
+  "Phone", "PhoneContacts", "PhoneHoenn", "PhonePictures", "PhoneProgress", "PhoneTrainers", "Rematches",
+  "RegionRival", "RegionOpening", "RegionChoice", "ElmOpening", "NewGame",
   "Characters", "CharacterWalk", "CharacterPictures", "CharacterOpening", "CharacterChoice",
-  "Starters", "StarterScenes",
+  "Starters", "StarterScenes", "ElmsTable",
   "Shores", "Voyage", "VoyageScenes",
   "Mapmaker", "MapmakerPictures", "MapmakerWeather", "MapmakerTeam", "MapmakerScenes", "MapmakerVoyage",
+  "MapmakerSongs", "SongDeck",
   "MapItem", "PerfectGift", "LegendSpots", "LegendHunt",
+  "Johto", "JohtoItems", "OwnBadges", "OwnImport", "OwnMaps", "OwnPictures", "OwnStory", "OwnTrainers", "OwnWilds",
+  "MapThings", "HostTiles", "BugContest", "OddWilds", "RuinSecrets", "LaprasSong", "Haircuts", "OwnLeague",
+  "SaffronStation", "TrainRide",
+  "Apricorns", "KurtBalls", "KurtBallPainter", "KurtsWork", "CornerPrizes", "CornerFlip", "JohtoTrades",
+  "FruitTrees", "OwnCalendar", "Boulders", "OwnRematches", "NewBarkFriend", "TitleScreen", "TitlePainter",
 }
 
 -- The engine's modules the steps below use, by the name they are given.
 local ENGINE = {
+  BerryTrees = "core.game3.rse.berry_trees",
   CacheFs = "import.CacheFs", GameVersion = "core.GameVersion", Versions = "import.gba.versions",
   ScriptCollision = "core.game3.scripting.collision",
-  MapCatalog = "import.gba.map_catalog", Audio = "core.game3.audio", AudioPolicy = "core.game3.audio_policy_rse",
+  MapCatalog = "import.gba.map_catalog", Audio = "core.game3.audio", M4aPlayer = "core.game3.m4a_player",
+  AudioPolicy = "core.game3.audio_policy_rse",
   BattleBridge = "core.game3.battle_bridge", BattleProfile = "core.game3.battle.profile",
   Constants = "core.game3.constants", Ctx = "core.game3.scripting.ctx", Dataset = "core.game3.dataset",
   Doors = "core.game3.doors", Encounters = "core.game3.encounters", Field = "core.game3.field",
   Flags = "core.game3.scripting.flags",
   ForcedMovement = "core.game3.forced_movement", HealLocations = "core.game3.heal_locations",
-  Birch = "ui.game3.rse.birch_speech", Font = "ui.game3.frlg_font", Chrome = "ui.game3.chrome",
+  Title = "ui.game3.rse.title_rse",
+  Birch = "ui.game3.rse.birch_speech",
+  Font = "ui.game3.frlg_font", Chrome = "ui.game3.chrome", Window = "ui.game3.window",
   RomText = "core.game3.rom_text", Roamer = "core.game3.roamer",
   MapScreen = "ui.game3.rse.region_map", TownMap = "ui.game3.region_map", Player = "core.game3.player",
+  Pokenav = "ui.game3.rse.pokenav.init", NavMenu = "ui.game3.rse.pokenav.main_menu",
+  NavCondition = "ui.game3.rse.pokenav.condition", Pokeblock = "core.game3.rse.pokeblock",
+  BlockCase = "ui.game3.rse.pokeblock_case", BlockUse = "ui.game3.rse.use_pokeblock",
+  PlaceName = "ui.game3.map_name_popup",
   NavMap = "ui.game3.rse.pokenav.region_map", NavGfx = "ui.game3.rse.pokenav.gfx",
   MapNatives = "core.game3.scripting.natives_region_map_rse", Items = "core.game3.items_data",
   MapPosition = "ui.game3.region_map_position",
@@ -109,34 +252,56 @@ local ENGINE = {
   NamingChrome = "ui.game3.naming_chrome", Naming = "ui.game3.naming", NewGameScene = "ui.game3.new_game_scene",
   Objects = "core.game3.objects", Opcodes = "core.game3.scripting.opcodes", OwSprites = "core.game3.ow_sprites",
   SaveData = "core.SaveData", TrainerPic = "core.game3.trainer_pic", OwExtract = "import.gba.ow_extract",
+  FieldSheets = "core.game3.field_effects",
   FieldEffects = "core.game3.field_effects_rse", Contest = "core.game3.rse.contest_util",
+  FieldNatives = "core.game3.scripting.natives_field_rse", Rtc = "core.game3.rtc", Tv = "core.game3.rse.tv",
   CableCar = "ui.game3.rse.cable_car", StarterChoose = "ui.game3.rse.starter_choose",
   PicCoords = "core.game3.battle.pic_coords",
-  Fade = "ui.game3.fade", Stack = "ui.game3.stack", Party = "core.game3.party",
-  PalFade = "core.game3.pal_fade", Kit = "ui.game3.rse.scene_kit", Runtime = "core.game3.runtime",
+  CallWindow = "ui.game3.rse.pokenav.call_window", MatchCall = "core.game3.rse.match_call",
+  CallTexts = "ui.game3.rse.pokenav.match_call", Rematch = "core.game3.rse.rematch",
+  Options = "core.game3.options", StepEvents = "core.game3.step_events",
+  Message = "ui.game3.message", Fade = "ui.game3.fade", Stack = "ui.game3.stack", Party = "core.game3.party",
+  PalFade = "core.game3.pal_fade", Evolution = "core.game3.evolution",
+  Kit = "ui.game3.rse.scene_kit", Runtime = "core.game3.runtime",
   Prize = "core.game3.battle.prize", PrizeCorner = "ui.game3.prize_corner", Profile = "core.game3.profile",
   Seagallop = "ui.game3.seagallop", Warp = "core.game3.warp",
   Semantics = "core.game3.field_semantics", Space = "core.game3.scripting.space", Tiles = "core.game3.tileset_native",
   TileAnimation = "core.game3.tileset_anim", Trade = "core.game3.scripting.natives_trade",
   TextIR = "core.game3.scripting.text_ir",
   Safari = "core.game3.safari", SaveRules = "core.game3.profiles.emerald_rules",
+  StartList = "ui.game3.start_menu", SaveMenu = "ui.game3.save_menu",
+  SummaryMenu = "ui.game3.summary_menu", SummarySkin = "ui.game3.rse.summary_menu",
+  SummaryData = "core.game3.summary_data", LevelDisplay = "ui.LevelDisplay", MonAnim = "core.game3.mon_anim",
+  BallOpen = "core.game3.battle.ball_open", Ribbons = "core.game3.rse.ribbons",
+  Strings = "core.Strings", Renderer = "render.Renderer",
   StartMenu = "ui.game3.rse.start_menu_data", StartMenuFrlg = "ui.game3.start_menu_frlg",
   BattleUi = "core.game3.battle.ui", FieldModules = "core.game3.field_modules",
   VsSeeker = "core.game3.vs_seeker", VsSeekerData = "core.game3.vs_seeker_data",
   MovementTypes = "core.game3.movement_types", ItemUse = "core.game3.item_use", ItemsData = "core.game3.items_data",
-  BagChrome = "ui.game3.rse.bag_chrome", Mapsec = "ui.game3.rse.mapsec",
+  PartyMenu = "ui.game3.party_menu", Oam = "core.game3.oam",
+  BagChrome = "ui.game3.rse.bag_chrome", BagMenu = "ui.game3.bag_menu", BagSkin = "ui.game3.rse.bag_menu",
+  Mapsec = "ui.game3.rse.mapsec",
   Rse = "core.game3.rse.init", Renewable = "core.game3.renewable_hidden_items",
   Adapters = "core.game3.scripting.adapters", Deoxys = "core.game3.deoxys", Ops = "core.game3.scripting.ops_a",
   SongIds = "core.game3.song_ids", Task = "core.game3.task", Tower = "core.game3.trainer_tower",
-  MoveLearn = "core.game3.move_learn",
+  MoveLearn = "core.game3.move_learn", Relearner = "ui.game3.rse.move_relearner",
   HallOfFame = "ui.game3.hall_of_fame", Credits = "ui.game3.credits", PlayerPc = "ui.game3.rse.player_pc",
-  Bag = "core.game3.bag", Storage = "core.game3.storage", Capabilities = "core.game3.capabilities",
+  ShopMenu = "ui.game3.shop_menu", ShopSkin = "ui.game3.rse.shop_menu",
+  Decorations = "core.game3.rse.decoration", DecorBox = "core.game3.rse.decoration_inventory",
+  PcMenu = "ui.game3.pc_menu", ItemStorage = "ui.game3.rse.item_storage", Mailbox = "ui.game3.rse.mailbox",
+  BoxStorage = "ui.game3.box_storage_ui", PcChrome = "ui.game3.pc_chrome", ReleaseSeq = "ui.game3.release_seq",
+  MailRead = "ui.game3.rse.mail", Mail = "core.game3.mail",
+  Bag = "core.game3.bag", Catching = "core.game3.battle.catching",
+  PokedexData = "core.game3.pokedex_data",
+  Storage = "core.game3.storage", Capabilities = "core.game3.capabilities",
   FameChecker = "core.game3.fame_checker", FameScreen = "ui.game3.fame_checker", TeachyTv = "core.game3.teachy_tv",
-  BattleKinds = "core.game3.battle.kinds", BagMenu = "ui.game3.bag_menu",
+  BattleKinds = "core.game3.battle.kinds",
   Battle = "core.game3.battle", FieldMoves = "core.game3.field_moves", BattleEngine = "core.game3.battle.engine",
-  OptionPages = "ui.game3.option_rows", BattleState = "core.game3.battle.state",
-  BattleRules = "core.game3.battle.rules",
-  LayoutNative = "core.game3.layout_native", Damage = "core.game3.battle.damage",
+  OptionPages = "ui.game3.option_rows", OptionMenu = "ui.game3.rse.option_menu",
+  ShaderMenu = "ui.game3.shaderfx_menu", ControlsMenu = "ui.game3.controls_menu",
+  ModManager = "ui.game3.mod_manager", BattleState = "core.game3.battle.state",
+  BattleRules = "core.game3.battle.rules", Types = "core.game3.battle.types",
+  LayoutNative = "core.game3.layout_native", NativePack = "import.gba.native_pack", Damage = "core.game3.battle.damage",
   MainMenu = "ui.game3.rse.main_menu_rse", Dex = "core.game3.dex", Pokedex = "ui.game3.rse.pokedex",
   Pokemon = "core.game3.pokemon", TrainerCard = "ui.game3.trainer_card",
   DexGfx = "ui.game3.rse.pokedex_gfx",
@@ -174,7 +339,8 @@ local function installLooks(m, engine, row)
   m.RegionCache.install(engine.Dataset.cache(), region, import)
   m.RegionPeople.wrapSprites(region, engine.Space)
   m.RegionTiles.install(engine.TileAnimation, engine.Map, row.owns)
-  m.RegionDoors.install(engine.Doors, m.RegionDoors.adapt(region, import:table("doors/manifest.lua")), row.owns,
+  row.doors = m.RegionDoors.adapt(region, import:table("doors/manifest.lua"))
+  m.RegionDoors.install(engine.Doors, row.doors, row.owns,
     function() return engine.Map.current end)
 end
 
@@ -188,6 +354,7 @@ local function installWarps(m, engine, row)
   end)
   m.RegionWarps.install(row.region, maps, engine.MapCatalog)
   heals = m.RegionWarps.heals(numbers, heals)
+  row.heals = heals
   m.RegionWarps.installHeals(heals, engine.HealLocations)
   m.RegionWhiteout.install(row.region, numbers, heals, engine)
   m.RegionWarps.installFly(places, engine.Field)
@@ -253,7 +420,7 @@ end
 local function installCharacters(m, engine, rows, mod)
   local sources = {}
   for _, row in ipairs(rows) do sources[row.region.id] = row end
-  local characters = m.Characters.new(m.Regions, mod.save)
+  local characters = m.Characters.new({ m.Regions[1], m.Johto }, mod.save)
   local walk = m.CharacterWalk.new(characters, sources, engine)
   walk:install()
   local pictures = m.CharacterPictures.new(characters, sources, engine)
@@ -267,49 +434,72 @@ local function installCharacters(m, engine, rows, mod)
   return { characters = characters, walk = walk, pictures = pictures }
 end
 
--- The screens that ask, for src/NewGame.lua.
+local function placeOf(region) return region and region.name:upper() or "HOENN" end
+
+-- The screens that ask, for src/NewGame.lua, with the song of Emerald's own
+-- NEW GAME.
 local function choiceScreens(m, engine, cast)
   local rows = {}
   for i, character in ipairs(cast.characters.list) do
     rows[i] = {
-      name = character.name, sheet = cast.walk:standing(character),
+      name = character.name, place = placeOf(cast.characters.byId[character.id].region),
+      sheet = cast.walk:standing(character),
       picture = function() return cast.pictures:picture(character) end,
     }
   end
   return {
     region = function(cards, cursor) return m.RegionChoice.new(cards, engine, cursor) end,
     character = function(cursor) return m.CharacterChoice.new(rows, engine, cursor) end,
+    music = function(on)
+      if not on then return engine.Audio.fadeOutBgm(1) end
+      engine.Audio.playSong(engine.Kit.song("MUS_ROUTE122"), { restart = true })
+    end,
     chosen = function(number) cast.characters:choose(cast.characters.list[number]) end,
   }
 end
 
+local FRONT = "data/generated/gba/trainers/front/%d.rgba"
+
 -- A region's opening, with whoever was chosen in it.
 local function beginRegion(m, engine, row, cast, state)
-  local character, region = cast.characters:current()
-  local own = m.CharacterOpening.pictures(character, region, function(who) return cast.pictures:pixels(who) end)
+  local character = cast.characters:current()
+  local rival = row.numbers.from.trainer_classes.byName[row.region.opening.rival]
+  local own = m.CharacterOpening.pictures(character, character and cast.pictures:pixels(character),
+    row.import:read(FRONT:format(rival)))
   return m.RegionOpening.new(engine, row, state.textSpeed, own)
 end
 
--- NEW GAME: Emerald's own opening, or a region's.
-local function installNewGame(m, engine, rows, cast)
-  local birch = engine.Birch.new
-  local stories = {}
-  local function current() return (cast.characters:current()) end
+-- The cards of NEW GAME and what each one begins, from Kanto to Hoenn.
+local function newStories(m, engine, rows, cast)
+  local birch, stories = engine.Birch.new, {}
   for i, row in ipairs(rows) do
     local opening = row.region.opening
     stories[i] = {
-      card = { name = row.region.name:upper(), professor = opening.professor,
+      card = { name = row.region.name:upper(), feet = opening.feet,
         picture = function() return row.import:picture(opening.picture) end },
       character = cast.characters:firstOf(row.region),
       begin = function(state) return beginRegion(m, engine, row, cast, state) end,
     }
   end
+  if m.Johto.open then
+    stories[#stories + 1] = {
+      card = { name = m.Johto.name:upper(), feet = m.ElmOpening.FEET, picture = m.ElmOpening.picture },
+      character = cast.characters:firstOf(m.Johto),
+      begin = function(...) return m.ElmOpening.new(engine, birch(...), m.Johto.begins) end,
+    }
+  end
   stories[#stories + 1] = {
-    card = { name = "HOENN", professor = "PROF. BIRCH",
+    card = { name = "HOENN", feet = 64,
       picture = function() return engine.Kit.image("data/generated/gba/birch/birch.png") end },
     character = cast.characters:firstOf(nil),
     begin = birch,
   }
+  return stories
+end
+
+local function installNewGame(m, engine, rows, cast)
+  local stories = newStories(m, engine, rows, cast)
+  local function current() return (cast.characters:current()) end
   function engine.Birch.new(...)
     return m.NewGame.new(stories, choiceScreens(m, engine, cast), ...)
   end
@@ -318,12 +508,14 @@ local function installNewGame(m, engine, rows, cast)
   m.RegionOpening.wrapNaming(engine.Naming)
 end
 
--- The first POKéMON of each region.
-local function installStarters(m, engine, rows, mod)
-  local scenes = m.StarterScenes.new(m.Starters.new(m.Regions, mod.save), engine)
+-- What asks for the first POKéMON of each region.
+local function newStarterScenes(m, engine, mod)
+  return m.StarterScenes.new(m.Starters.new({ m.Johto, unpack(m.Regions) }, mod.save), engine)
+end
+
+local function installStarters(scenes, engine, rows)
   scenes:installBag(engine.StarterChoose)
   for _, row in ipairs(rows) do scenes:installSpecials(row.region, row.numbers) end
-  return scenes
 end
 
 -- In the scripts, once every region's are there.
@@ -333,11 +525,40 @@ local function addStarters(scenes, engine, rows)
   scenes:installNames(rows[1].numbers, bundle)
 end
 
--- A Pokemon that walks from route to route in each region.
-local function installRoamers(m, engine, rows, mod)
-  local roamers = m.RegionRoamers.new(engine, rows, m.Starters.HOST.id, mod.save)
+-- One of each POKéMON of legend, whatever the region.
+local function newOneOfEach(m, engine, kanto, johto)
+  local hoenn = engine.Constants.of(engine.GameVersion.get()).flags.byName
+  return m.OneOfEach.new(engine, {
+    hoenn = function(name) return hoenn[name] end,
+    kanto = function(name) return kanto.numbers:flag(kanto.numbers.from.flags.byName[name]) end,
+    johto = function(name) return johto.flags + johto.story.flags[name] end,
+  })
+end
+
+-- A Pokemon that walks from route to route in each region.  `johto`:
+-- main.lua's row, or nil while it is closed.
+local function installRoamers(m, engine, rows, johto, mod)
+  local list = { unpack(rows) }
+  if johto then
+    list[#list + 1] = { region = johto.region, owns = johto.owns, routes = m.JohtoRoamers.routes,
+      level = m.JohtoRoamers.level }
+  end
+  local roamers = m.RegionRoamers.new(engine, list, m.Starters.HOST.id, mod.save)
   roamers:install(mod.id)
   return roamers
+end
+
+-- Johto's two, who walk at the same time, and the one of each there is.
+local function installPack(m, engine, kanto, region, roamers, mod)
+  local each = newOneOfEach(m, engine, kanto, region)
+  each:install(roamers)
+  local function number(name) return region.flags + region.story.flags[name] end
+  local pack = m.RoamingPack.new(engine, roamers, region.id, m.JohtoRoamers, mod.save, {
+    isSet = function(name) return engine.Flags.getFlag(engine.Space.getStore(), nil, number(name)) == true end,
+    set = function(name) engine.Flags.setFlag(engine.Space.getStore(), nil, number(name), true) end,
+  }, each)
+  pack:install()
+  return pack
 end
 
 -- The map on the wall, Fly's, the PokeNav's and the TOWN MAP, and the
@@ -360,23 +581,150 @@ end
 
 -- The badges of all the regions, and the passport that shows them.
 local function installPassport(m, engine, rows, own)
-  local log = m.PassLog.new(engine, rows, own.save)
+  local log = m.PassLog.new(engine, own.here, own.save)
   log:install(own.voyage)
   local badges = m.RegionBadges.new(engine, rows)
   badges:install()
   m.Passport.new(engine, rows, { log = log, badges = badges, dex = own.dex }, m.PassPages):install()
 end
 
+-- RegionRows' list with Johto in it, whose badges count for the others and
+-- theirs for it.  `own`: its row, of src/PhoneProgress.lua, or nil while it
+-- is closed.
+local function withOwnRegion(engine, list, own)
+  if not own then return list end
+  return { list = function()
+    local out = list:list()
+    table.insert(out, own.owns(engine.Map.current) and 1 or #out + 1, own)
+    return out
+  end }
+end
+
 -- How strong a region is for who comes from another one.
 local function installLevels(m, engine, list, mod)
   local levels = m.RegionLevels.new(engine, list, mod.find)
-  levels:install(m.RegionOptions.new(mod.save, function() return levels:isOurs() end), engine.OptionPages, mod.hooks)
-  return levels
+  local options = m.RegionOptions.new(mod.save, { levels = function() return levels:isOurs() end })
+  levels:install(options, engine.OptionPages, mod.hooks)
+  return levels, options
 end
 
--- The boat between the regions.
+-- The day of the week and the time.  The hour is the sky's, when the day and
+-- night mod is there.
+local function clockOf(mod)
+  local now, clock = os.date("*t"), mod.find("adv_day")
+  local read = clock and clock.exports or {}
+  return { weekday = now.wday, hour = read.hour and read.hour() or now.hour,
+    minute = read.minute and read.minute() or now.min }
+end
+
+-- The POKéPAD's TODAY.  `johto`: main.lua's row; `here()`: the id of the
+-- region the player is in; `trainers`: src/Rematches.lua's, by region.
+local function newToday(m, engine, mod, johto, here, trainers)
+  local function clock() return clockOf(mod) end
+  local book = m.TodayBook.new({ weekday = function() return clock().weekday end, region = here })
+  local places = m.TodayPlaces.new(mod.save)
+  if johto then
+    m.TodayJohto.addTo(book, engine, johto.region, johto.daily, places, os.time)
+    m.TodayBeasts.addTo(book, johto.region.id, johto.daily.pack)
+  end
+  m.TodayHoenn.addTo(book, engine)
+  for region, rematches in pairs(trainers) do m.TodayRematches.addTo(book, region, rematches) end
+  for _, event in ipairs({ "map.entered", "map.reloaded" }) do
+    mod.events:on(event, function() places:entered(engine.Map.current) end)
+  end
+  mod.exports.today = { add = function(event) book:add(event) end }
+  return m.Today.new(engine, book, clock)
+end
+
+-- START's menu.  `own`: here(), as above, phone and today.
+local function installPokepad(m, engine, mod, options, own)
+  local function facts()
+    local out = clockOf(mod)
+    out.region = own.here():upper()
+    return out
+  end
+  local function split()
+    local other = mod.find("adv_split")
+    return other and other.exports and other.exports.category and other.exports
+  end
+  local function isOn() return options:get("menu") == "pokepad" end
+  m.Pokepad.new(engine, { facts = facts, split = split, phone = own.phone, today = own.today, hooks = mod.hooks,
+    isOn = isOn, hasScreens = function() return isOn() and options:get("screens") == "pokepad" end }):install()
+end
+
+-- A region's row by its id: of src/RegionRows.lua, or that of src/Johto.lua,
+-- which is in no list yet.
+local function rowOf(list, johto, id)
+  if johto and id == johto.region.id then return johto.progress end
+  for _, row in ipairs(list:list()) do
+    if row.id == id then return row end
+  end
+end
+
+-- The trainers with a number, by region.
+local function installRematches(m, engine, mod, row, johto)
+  local out, trainerOf = {}, { [row.id] = row.trainer }
+  if johto then trainerOf[johto.region.id] = johto.trainer end
+  for id, trainer in pairs(trainerOf) do
+    out[id] = m.Rematches.new(engine, { region = id, people = m.PhoneTrainers[id], id = trainer,
+      save = mod.save, random = math.random, today = function() return m.OwnCalendar.today(os.time) end })
+    out[id]:install()
+  end
+  return out
+end
+
+-- The calls that come in.  `region(id)`: its row; `known`: contacts and
+-- trainers.
+local function installCalls(m, engine, mod, region, known)
+  local calls = m.Calls.new(engine, { box = m.CallBox.new(engine), list = m.CallList, save = mod.save, region = region,
+    contacts = known.contacts, trainers = known.trainers, random = math.random,
+    clock = function() return clockOf(mod) end })
+  calls:install()
+  mod.events:on("save.loading", function() calls:restart() end)
+  return calls
+end
+
+-- Kanto's and Johto's contacts.  `row`: Kanto's, of src/RegionRows.lua.
+-- `own`: trainers and mapmaker.
+local function newContacts(m, engine, mod, kanto, row, johto, own)
+  local progress = { johto = johto and johto.progress,
+    [row.id] = m.PhoneProgress.ofGame(engine, row, kanto.region, m.Shores[1].begun) }
+  return m.PhoneContacts.new(engine, { save = mod.save, progress = progress, trainers = own.trainers,
+    mapmaker = own.mapmaker })
+end
+
+-- The POKéPAD's PHONE.  `own`: contacts, call, and here(), the region's id.
+local function newPhone(m, engine, kanto, own)
+  local contacts, hoenn = own.contacts, m.PhoneHoenn.new(engine)
+  local function page(id, name)
+    return { id = id, name = name, list = function() return contacts:list(id) end }
+  end
+  local pictures = m.PhonePictures.new(engine, {
+    oak = function() return kanto.import:pixels("trainers/front/professor_oak.png") end,
+    birch = function()
+      local file = engine.Dataset.cache():read("data/generated/gba/birch/birch.png")
+      return love.image.newImageData(love.filesystem.newFileData(file, "birch.png"))
+    end,
+  }, function() return engine.Field._game.data.maps end)
+  local pages = {
+    page("kanto", "KANTO"), { id = m.Starters.HOST.id, name = "HOENN", list = function() return hoenn:list() end },
+  }
+  if m.Johto.open then pages[#pages + 1] = page("johto", "JOHTO") end
+  return m.Phone.new(engine, { here = own.here, call = own.call, pictures = pictures, regions = pages })
+end
+
+-- The shores the boat goes to: Johto's is there once the region is open.
+local function openShores(m)
+  local out = {}
+  for _, shore in ipairs(m.Shores) do
+    if m.Johto.open or shore.region ~= m.Johto.id then out[#out + 1] = shore end
+  end
+  return out
+end
+
+-- The boat between the regions.  `rows`: those with a game, and Johto's.
 local function installVoyage(m, engine, rows, find, levels)
-  local voyage = m.Voyage.new(engine, m.Shores, rows, function() return m.SecondRegion.news(find, levels) end)
+  local voyage = m.Voyage.new(engine, openShores(m), rows, function() return m.SecondRegion.news(find, levels) end)
   voyage:installSeed(engine.Flags)
   return voyage
 end
@@ -385,8 +733,8 @@ end
 local function addVoyage(m, engine, voyage, scenes, maps)
   local bundle = engine.Space.ensureBundle(nil)
   m.VoyageScenes.install(engine, voyage, m.Shores[1], maps, function(shore)
-    return scenes:addGift(shore.region or m.Starters.HOST.id, voyage.ids[shore].var("VAR_STARTER_MON"),
-      voyage.rows[1].numbers, bundle)
+    return scenes:addGift(shore.region or m.Starters.HOST.id, voyage.ids[shore].var(shore.starter),
+      voyage.rows[1].numbers, bundle, function(kind) voyage:chosen(shore, kind) end)
   end)
 end
 
@@ -418,7 +766,7 @@ local function installMapmaker(m, engine, voyage, starters, mod, hunt)
   local picture, starterVars = m.MapmakerPictures.NUMBER, {}
   m.MapmakerPictures.install(engine.Dataset.cache(), engine.OwExtract)
   for shore, ids in pairs(voyage.ids) do
-    starterVars[shore.region or m.Starters.HOST.id] = ids.var("VAR_STARTER_MON")
+    starterVars[shore.region or m.Starters.HOST.id] = ids.var(shore.starter)
   end
   local function difficulty()
     local other = mod.find("adv_difficulty")
@@ -428,15 +776,28 @@ local function installMapmaker(m, engine, voyage, starters, mod, hunt)
   local team = m.MapmakerTeam.new(engine, m.Mapmaker, starters, starterVars,
     { picture = picture, difficulty = difficulty, layers = { m.MapmakerWeather.ID } })
   m.MapmakerWeather.new(engine, function(trainer) return team:owns(trainer) end):install(mod)
+  m.SongDeck.new(engine.Audio, engine.M4aPlayer, m.MapmakerSongs.byNumber):install()
+  m.MapmakerSongs.install(engine.BattleBridge, function(trainer) return team:songOf(trainer) end)
   -- A person of a region keeps a number that Emerald has not got.
   local scenes = m.MapmakerScenes.new(engine, m.Mapmaker, team, { id = picture, region = m.Shores[1].region })
   scenes:install(voyage)
   local later = m.MapmakerVoyage.new(scenes, voyage, function() return ownMaps(engine, voyage.rows[1]) end,
     m.PerfectGift.new(engine), hunt)
   local refused = m.MapItem.register(mod.content)
-  if refused then error("the mapmaker's map is not an item: " .. refused, 0) end
+  if refused then error("the map is not an item: " .. refused, 0) end
   later:install()
   return scenes, later
+end
+
+-- What is found only in Johto.
+local function installJohtoItems(m, engine, mod)
+  local refused = m.JohtoItems.register(mod.content) or m.KurtBalls.register(mod.content)
+    or m.Apricorns.register(mod.content)
+  if refused then error("an item of Johto is not one: " .. refused, 0) end
+  m.JohtoItems.install(engine)
+  m.Apricorns.install(engine)
+  m.KurtBalls.new(engine):install(mod.events)
+  m.KurtBallPainter.install(engine)
 end
 
 -- What is added to the game's data.
@@ -456,6 +817,135 @@ local function addRegion(m, engine, row, game)
   m.RegionWilds.install(region, import:table("encounters.lua"), pack.encounterTypes, engine.Encounters, row.owns)
 end
 
+local HOME = { map = "JO_NEW_BARK_TOWN", x = 30, y = 12 } -- where the CHAMPION of Johto goes back to
+local COMMON_MAN = "data/generated/gba/ow/7.meta" -- Emerald's
+local MAP_SHEET = "data/generated/gba/ow/%d.rgba"
+local PLAYER_BACK = "data/generated/gba/trainers/back_%d.rgba"
+
+-- The three a region gives first, by type.
+local function firstsOf(m, regionId)
+  for _, trio in ipairs(m.Starters.TRIOS) do
+    if trio.id == regionId then return trio.species end
+  end
+end
+
+-- The story of a region that is read from no game.  `kanto`: the row of the
+-- region whose people walk there too.
+local function newOwnStory(m, engine, region, pictures, kanto, others)
+  local firsts = firstsOf(m, region.id)
+  local trainers = m.OwnTrainers.new(region, engine, firsts, function(name)
+    return region.sprites + pictures.numbers[name]
+  end, kanto.region)
+  return m.OwnStory.new(region, engine, trainers, pictures,
+    { region = kanto.region, event_objects = kanto.numbers.from.event_objects }, firsts, others)
+end
+
+-- What the hour is for what lives in the grass: that of the day and night mod
+-- when it is there.
+local function hourOf(mod)
+  local clock = mod.find("adv_day")
+  local hour = clock and clock.exports and clock.exports.hour
+  return hour and hour() or os.date("*t").hour
+end
+
+-- The MAGNET TRAIN, by the order of OwnScripts.RIDES.
+local function newTrain(m, engine, mod)
+  local station = m.SaffronStation
+  return m.TrainRide.new(engine, { { map = station.INSIDE, east = true }, { map = station.TWIN } },
+    function() return hourOf(mod) end)
+end
+
+-- What Johto shares with `kanto`: its songs of battle, and the way of waking
+-- up in front of a nurse.
+local function lendToOwnRegion(m, engine, region, kanto, owns)
+  m.RegionMusic.lend(region, kanto.region, kanto.numbers, engine, function() return owns(engine.Map.current) end)
+  for id, place in pairs(m.OwnStory.heals(region)) do kanto.heals[id] = place end
+end
+
+-- Ethan and Lyra are drawn over the bodies of the player's own games.
+local function dressHeroes(engine, pictures, walk)
+  local cache = engine.Dataset.cache()
+  pictures:lend(function(name) return walk:steps(name) end,
+    function(number) return cache:read(PLAYER_BACK:format(number)) end)
+end
+
+-- Who is seen in Johto as in FireRed, `kanto`'s game, or in Emerald.
+local function borrowPeople(engine, pictures, kanto)
+  local cache, host = engine.Dataset.cache(), engine.Constants.of(engine.GameVersion.get())
+  pictures:borrow(function(who)
+    local isKantos = who.from == "kanto"
+    local game, files = isKantos and kanto.numbers.from or host, isKantos and kanto.import or cache
+    return files:read(MAP_SHEET:format(game.event_objects.byName[who.lent]))
+  end)
+end
+
+-- How the pictures of Johto are found, the same as an import's.  Ethan's and
+-- Lyra's are there, so it is needed also while the region is closed.  Its
+-- ground is read from `kanto`'s import.
+local function installOwnLooks(m, engine, region, kanto)
+  local cache = engine.Dataset.cache()
+  local pictures = m.OwnPictures.new(region.drawn, region.sprites, engine.OwExtract,
+    function() return cache:read(COMMON_MAN) end)
+  pictures:keepDull(engine.Objects)
+  borrowPeople(engine, pictures, kanto)
+  local import = m.OwnImport.new(region, m.MapThings,
+    m.HostTiles.new(kanto.import, engine.NativePack.decodePalettes), pictures)
+  m.RegionCache.install(cache, region, import)
+  return { pictures = pictures, import = import }
+end
+
+-- Johto, which is read from no game (src/Johto.lua).  `looks`: as above.
+local function installOwnRegion(m, engine, region, kanto, mod, scenes, looks)
+  local cache, owns, pictures, import = engine.Dataset.cache(), ownsMap(m, region), looks.pictures, looks.import
+  m.SaffronStation.lend(cache, kanto.region.tag)
+  m.SaffronStation.addDoor(kanto.doors, import.doors, region.places)
+  m.RegionMaps.addPrefixes(region, engine.Profile.active().map.prefixes)
+  m.RegionDoors.install(engine.Doors, function(mapId) return import.doors:list(mapId) end, owns,
+    function() return engine.Map.current end)
+  m.RegionStory.wrapTrainers(region, engine.Flags)
+  m.RegionWarps.install(region, m.RegionWarps.written(region), engine.MapCatalog)
+  m.RegionFloor.wrapCells(engine.ScriptCollision, function() return owns(engine.Map.current) end)
+  m.OwnBadges.install(region, engine.FieldMoves, function() return owns(engine.Map.current) end)
+  m.RegionFloor.wrapObstacles(kanto.region, kanto.numbers.from.event_objects, engine.FieldMoves,
+    function() return owns(engine.Map.current) end)
+  local contest = m.BugContest.new(region, engine, mod.save)
+  contest:install()
+  local ruins = m.RuinSecrets.new(region, engine, scenes)
+  ruins:install(mod.hooks)
+  local trades = m.JohtoTrades.new(engine)
+  trades:install()
+  local haircuts, trees = m.Haircuts.new(region, engine), m.FruitTrees.new(region, engine)
+  local friend = m.NewBarkFriend.new(engine, mod.save)
+  trees:install()
+  local league = m.OwnLeague.new(region, engine, HOME, function() return owns(engine.Map.current) end)
+  league:install(mod.events)
+  local story = newOwnStory(m, engine, region, pictures, kanto,
+    { contest, league, m.OddWilds.new(engine), haircuts, trees, m.ElmsTable.new(region, scenes), friend,
+      ruins, m.LaprasSong.new(region, engine), m.KurtsWork.new(region, engine), m.CornerPrizes.new(region, engine),
+      m.CornerFlip.new(region, engine, scenes), trades, newTrain(m, engine, mod) })
+  story:install(function() return friend:name() end)
+  m.Boulders.install(region, engine.Field, story.flags, function() return engine.Map.current end)
+  lendToOwnRegion(m, engine, region, kanto, owns)
+  local progress = m.PhoneProgress.ofJohto(engine, region, owns)
+  local again = m.OwnRematches.new(region, engine, story.trainers, m.PhoneTrainers[region.id], progress.badges)
+  again:install()
+  local wilds = m.OwnWilds.new(region, engine, function() return hourOf(mod) end)
+  for _, event in ipairs({ "map.entered", "map.reloaded" }) do mod.events:on(event, function() wilds:refresh() end) end
+  local numbers = story.trainers:numbers()
+  return { region = region, import = import, pictures = pictures, owns = owns, story = story, wilds = wilds,
+    again = again, progress = progress, trainer = function(name) return numbers[name] end,
+    daily = { contest = contest, haircuts = haircuts } }
+end
+
+local function addOwnRegion(m, engine, row, game, kanto)
+  local songs, bundle = engine.Constants.of(engine.GameVersion.get()).songs.byName, engine.Space.ensureBundle(nil)
+  row.story:addAll(bundle)
+  row.again:addTeams()
+  m.OwnMaps.install(row.region, row.import, engine, songs, game.data.maps, bundle)
+  m.SaffronStation.build(game.data.maps, engine.Interactions, kanto.region.tag)
+  row.wilds:install(row.import.blocks)
+end
+
 -- The engine gives its tiles and sprites a cache of their own when it loads;
 -- they are given the one that has the regions.
 local function useSharedCache(engine)
@@ -465,12 +955,13 @@ local function useSharedCache(engine)
 end
 
 -- What other mods can ask of a region (src/RegionRows.lua), and what a test
--- can: `land` takes the player to a region as the boat does.
-local function addRegionExports(mod, m, list, voyage)
+-- can: `land` takes the player to a region as the boat does, `calls` is what
+-- makes the POKéPAD ring.
+local function addRegionExports(mod, m, list, voyage, calls)
   function mod.exports.regions() return list:list() end
-  mod.exports.tests = {}
+  mod.exports.tests = { calls = calls, hasJohto = m.Johto.open }
   function mod.exports.tests.land(regionId)
-    for _, shore in ipairs(m.Shores) do
+    for _, shore in ipairs(voyage.shores) do
       if (shore.region or m.Starters.HOST.id) == regionId then return voyage:land(shore) end
     end
   end
@@ -491,6 +982,7 @@ local function addExports(mod, regionOf, dex, characters, starters)
 end
 
 return function(mod)
+  mod.exports = mod.exports or {}
   local m = loadModules(mod.path:gsub("[/\\]", ".") .. ".src.")
   local engine = loadEngine()
   local regions = {}
@@ -512,24 +1004,47 @@ return function(mod)
     installPlaces(m, engine, row)
     installRival(m, engine, row)
   end
-  local cast = installCharacters(m, engine, regions, mod)
-  installNewGame(m, engine, regions, cast)
-  local roamers = installRoamers(m, engine, regions, mod)
-  local dex = installMaps(m, engine, regions, mod, roamers)
-  local list = m.RegionRows.new(engine, regions, { id = m.Starters.HOST.id, name = "HOENN" })
-  local voyage = installVoyage(m, engine, regions, mod.find, installLevels(m, engine, list, mod))
-  local scenes = installStarters(m, engine, regions, mod)
-  local mapmaker, later = installMapmaker(m, engine, voyage, scenes.starters, mod,
-    newHunt(m, engine, regions, mod, { roamers = roamers, screen = dex.screen }))
-  installPassport(m, engine, regions, { save = mod.save, voyage = voyage, dex = dex })
+  local scenes = newStarterScenes(m, engine, mod)
+  local looks = installOwnLooks(m, engine, m.Johto, regions[1])
+  local johto = m.Johto.open and installOwnRegion(m, engine, m.Johto, regions[1], mod, scenes, looks) or nil
+  local walked = { unpack(regions) }
+  walked[#walked + 1] = johto
   local function regionOf(mapId)
-    for _, row in ipairs(regions) do
+    for _, row in ipairs(walked) do
       if row.owns(mapId) then return row.region.id end
     end
   end
+  local cast = installCharacters(m, engine, regions, mod)
+  dressHeroes(engine, looks.pictures, cast.walk)
+  installNewGame(m, engine, regions, cast)
+  m.TitleScreen.install(engine.Title, function() return m.TitlePainter.new(mod.path .. "/art/title") end)
+  local roamers = installRoamers(m, engine, regions, johto, mod)
+  if johto then johto.daily.pack = installPack(m, engine, regions[1], johto.region, roamers, mod) end
+  local dex = installMaps(m, engine, regions, mod, roamers)
+  local list = m.RegionRows.new(engine, regions, { id = m.Starters.HOST.id, name = "HOENN",
+    owns = function(mapId) return regionOf(mapId) == nil end })
+  local levels, options = installLevels(m, engine, withOwnRegion(engine, list, johto and johto.progress), mod)
+  local voyage = installVoyage(m, engine, walked, mod.find, levels)
+  installStarters(scenes, engine, regions)
+  local mapmaker, later = installMapmaker(m, engine, voyage, scenes.starters, mod,
+    newHunt(m, engine, regions, mod, { roamers = roamers, screen = dex.screen }))
+  if johto then installJohtoItems(m, engine, mod) end
+  local function region(id) return rowOf(list, johto, id) end
+  local kanto = region(regions[1].region.id)
+  local trainers = installRematches(m, engine, mod, kanto, johto)
+  local contacts = newContacts(m, engine, mod, regions[1], kanto, johto,
+    { trainers = trainers, mapmaker = function() return later:news() end })
+  local calls = installCalls(m, engine, mod, region, { contacts = contacts, trainers = trainers })
+  local function here() return regionOf(engine.Map.current) or m.Starters.HOST.id end
+  installPokepad(m, engine, mod, options, { here = here, today = newToday(m, engine, mod, johto, here, trainers),
+    phone = newPhone(m, engine, regions[1], { contacts = contacts, here = here,
+      call = function(call) calls.box:start(call) end }) })
+  m.TextBoxes.new(engine, function() return options:get("boxes") == "paper" end):install()
+  installPassport(m, engine, regions, { here = here, save = mod.save, voyage = voyage, dex = dex })
   m.RegionSaves.install(mod.id, engine.SaveData, regionOf, engine.HealLocations)
   mod.events:on("game.ready", function(event)
     for _, row in ipairs(regions) do addRegion(m, engine, row, event.game) end
+    if johto then addOwnRegion(m, engine, johto, event.game, regions[1]) end
     addStarters(scenes, engine, regions)
     addVoyage(m, engine, voyage, scenes, event.game.data.maps)
     local specials = regions[1].numbers.to.specials.byName
@@ -537,7 +1052,6 @@ return function(mod)
     later:addAll(specials, event.game.data.maps)
     useSharedCache(engine)
   end)
-  mod.exports = mod.exports or {}
   addExports(mod, regionOf, dex, cast.characters, scenes.starters)
-  addRegionExports(mod, m, list, voyage)
+  addRegionExports(mod, m, list, voyage, calls)
 end

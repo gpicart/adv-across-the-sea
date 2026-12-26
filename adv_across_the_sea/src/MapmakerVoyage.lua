@@ -3,6 +3,7 @@
 local folder = (...):gsub("[^.]+$", "")
 local MapmakerPeople = require(folder .. "MapmakerPeople")
 local MapmakerEnding = require(folder .. "MapmakerEnding")
+local MapmakerSongs = require(folder .. "MapmakerSongs")
 local StarterGift = require(folder .. "StarterGift")
 local SeaDeck = require(folder .. "SeaDeck")
 local MapSheet = require(folder .. "MapSheet")
@@ -79,6 +80,18 @@ function MapmakerVoyage:now()
   return self:value("tired") > 0 and MapmakerEnding.TIRED or MapmakerEnding.AGAIN
 end
 
+-- How far he is, for the PHONE (src/PhoneWords.lua): the meeting he waits at,
+-- "pier", "finished" or "drawing"; nil before the first one.
+function MapmakerVoyage:news()
+  local vars = self.engine.Space.store.vars
+  if (vars[self.story.OWN.stage] or 0) == 0 then return nil end
+  for _, meeting in ipairs(self.story.road) do
+    if vars[meeting.own.var] == WAITS then return meeting.id end
+  end
+  if self:value("state") == DONE then return "finished" end
+  return self:hasWonBoth() and "pier" or "drawing"
+end
+
 -- His battles' places among `battles` follow the piers'.
 function MapmakerVoyage:battleOf(pier) return #self.story.battles - #self.finale.piers + pier end
 
@@ -114,16 +127,22 @@ function MapmakerVoyage:shared(heal, pierNow)
   }
 end
 
+-- The shore of a pier, and that of the other one.
+function MapmakerVoyage:ends(pier)
+  local piers = self.finale.piers
+  return self.shores[piers[pier].region], self.shores[piers[#piers + 1 - pier].region]
+end
+
 function MapmakerVoyage:sail(ctx, pier)
   local own, store = self.finale.own, self.engine.Space.store
   store.vars[own.from], store.vars[own.scene] = pier, 1
-  local there = self.voyage:across(self.shores[self.finale.piers[pier].region])
-  self.voyage:cross(ctx, there, function() self.voyage:disembark(SeaDeck.MAP, self.finale.deck.lands) end)
+  local from, there = self:ends(pier)
+  self.voyage:cross(ctx, from, there, function() self.voyage:disembark(SeaDeck.MAP, self.finale.deck.lands) end)
 end
 
 function MapmakerVoyage:goBack(ctx)
-  local shore = self.shores[self.finale.piers[self:value("from")].region]
-  self.voyage:cross(ctx, shore, function() self.voyage:disembark(shore.harbour.map, shore.harbour.lands) end)
+  local shore, there = self:ends(self:value("from"))
+  self.voyage:cross(ctx, there, shore, function() self.voyage:disembark(shore.harbour.map, shore.harbour.lands) end)
 end
 
 function MapmakerVoyage:addPier(index, pier, heal)
@@ -169,7 +188,7 @@ end
 -- The battle of the pier they left.
 function MapmakerVoyage:fightOnDeck(ctx, adapters)
   local pier = self:value("from")
-  return self.scenes:fight(self:battleOf(pier), self.finale.piers[pier], ctx, adapters)
+  return self.scenes:fight(self:battleOf(pier), self.finale.piers[pier], ctx, adapters, MapmakerSongs.FINAL)
 end
 
 -- After MapmakerScenes:addAll.  `names`: Emerald's specials by name.

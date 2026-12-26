@@ -1,22 +1,25 @@
--- Takes the boat from each region to the other with the buttons: the captain
--- who wants three badges, the crossing, the professor on the other side, the
--- way back at once, and the story from there to its first badge, going by the
--- places of the opening that was not played.  Then the boat between the piers.
+-- Takes the boat between the three regions with the buttons: the captain who
+-- wants three badges and asks where to, the crossing, the professor on the
+-- other side, the way back at once, and the story from there to its first
+-- badge, going by the places of the opening that was not played.  Then the
+-- boat between the piers.
 --
---   EMERALD_ROM=<path> FIRERED_ROM=<path> DRIVER_SHARDS=4 tools/driver.sh adv_across_the_sea/tests/drivers/boat.lua
+--   EMERALD_ROM=<path> FIRERED_ROM=<path> DRIVER_SHARDS=8 tools/driver.sh adv_across_the_sea/tests/drivers/boat.lua
 --
--- Copies 1 and 3 leave Kanto, 2 and 4 Hoenn; 3 and 4 are a girl, and stop
--- before the way to the badge.  1 and 4 give the first POKéMON of the other
--- region a name, and 4 gets there with a full party.  The region left behind is not played: it gets
--- its badges by hand.  With `../adv-challenge/adv_scaling` as one more argument
--- it looks at its options too.
+-- Each copy takes one crossing (JOURNEYS): the six there are, and the first
+-- two again with a girl, who stops before the way to the badge.  Some give the
+-- first POKéMON of the other region a name, and 4 gets there with a full
+-- party.  Those that go to Johto go on from its landing to the third region;
+-- with it closed only the first four play.
+-- The region left behind is not played: it gets its badges by hand.  With
+-- `../adv-challenge/adv_scaling` as one more argument it looks at its options
+-- too.
 local U = require("tests.drivers.util")
 local S = require("tests.drivers.em_story_util")
 local Play = dofile(os.getenv("ADV_MODS_ROOT") .. "/adv_across_the_sea/tests/drivers/lib/play.lua")
 local M = Play.M
 
 local SHARD = tonumber((os.getenv("SHARD") or "0/4"):match("^%d+")) + 1
-local IS_GIRL = SHARD > 2
 local CAPTAIN, PROFESSOR = 101, 103
 local POKE_BALL = 4
 local d = S.new("boat " .. SHARD, "/tmp")
@@ -29,17 +32,36 @@ local HOENN = {
   name = "HOENN", flags = 0, vars = 0, badge = 0x867, begun = { 0x4084, 5 }, starter = 0x4023,
   pier = { "EM_SLATEPORT_CITY", 27, 40 }, landing = "EM_ROUTE104", rest = "EM_PETALBURG_CITY",
 }
--- The first POKéMON there: Hoenn's own, or Johto's in Kanto.  `number` is how
+local JOHTO = {
+  name = "JOHTO", flags = 0x3000, vars = 0x30000, badge = 0x100, begun = { 0x20, 5 }, starter = 0x21,
+  pier = { "JO_OLIVINE_CITY", 20, 25 }, landing = "JO_NEW_BARK_TOWN", rest = "JO_CHERRYGROVE_CENTER",
+}
+local JOURNEYS = {
+  { KANTO, HOENN, isNamed = true }, { HOENN, KANTO }, { KANTO, HOENN, isGirl = true },
+  { HOENN, KANTO, isGirl = true, isNamed = true, isFull = true },
+  { KANTO, JOHTO, HOENN }, { HOENN, JOHTO, KANTO, isGirl = true, isNamed = true },
+  { JOHTO, KANTO }, { JOHTO, HOENN, isGirl = true },
+}
+local TRIP = JOURNEYS[SHARD]
+local HAS_JOHTO = require("mods.adv_across_the_sea.src.Johto").open
+local IS_GIRL, IS_NAMED, IS_FULL = TRIP.isGirl, TRIP.isNamed == true, TRIP.isFull == true
+-- The first POKéMON there: Hoenn's own, or Johto's in Kanto and in Johto.  `number` is how
 -- the region counts its type; `trio` and `slot`, the steps to it on the screen.
 local GRASS = {
   [KANTO] = { number = 0, trio = 1, slot = 0, species = 152 },
+  [JOHTO] = { number = 0, trio = 0, slot = 0, species = 152, stolen = 0x3004 },
   [HOENN] = { number = 0, trio = 0, slot = 0, species = 277 },
 }
 local FIRE = {
   [KANTO] = { number = 2, trio = 1, slot = 1, species = 155 },
+  [JOHTO] = { number = 1, trio = 0, slot = 1, species = 155, stolen = 0x3005 },
   [HOENN] = { number = 1, trio = 0, slot = 1, species = 280 },
 }
-local IS_NAMED, IS_FULL = SHARD == 1 or SHARD == 4, SHARD == 4
+-- In the third region Johto's is taken, and the lists are one shorter.
+local THIRD = {
+  [KANTO] = { number = 0, trio = 0, slot = 0, species = 1 },
+  [HOENN] = { number = 0, trio = 0, slot = 0, species = 277 },
+}
 
 local function var(region, id) return M.Space.store.vars[region.vars + id] or 0 end
 local function balls() return M.Bag.get(S.session().bag, POKE_BALL) end
@@ -80,10 +102,10 @@ local function talkToCaptain(game, answer, until_)
   return S.settle(game, { limit = 6000, choice = function() return answer end, until_ = until_ })
 end
 
--- From beside the captain to `map`.
-local function sail(game, map, shot)
+-- From beside the captain to `map`, in the region `to`.
+local function sail(game, to, map, shot)
   local crossed = false
-  Play.must(talkToCaptain(game, "yes", function()
+  Play.must(talkToCaptain(game, to.name, function()
     if M.Seagallop.isActive() and not crossed then
       crossed = true
       U.wait(60)
@@ -101,8 +123,12 @@ local function refusals(game, from)
   talkToCaptain(game, "yes")
   d.check(S.mapNow() == map and Play.wasSaid("three BADGES"), "with two badges the captain does not sail")
   badges(from, 3)
-  talkToCaptain(game, "no")
-  d.check(S.mapNow() == map and Play.wasSaid("Take your time"), "nor when the player says no")
+  for _, answer in ipairs({ "STAY", "b" }) do
+    local before = #Play.said
+    talkToCaptain(game, answer)
+    d.check(S.mapNow() == map and Play.said[#Play.said]:find("Take your time") and #Play.said > before,
+      "nor when the player stays: " .. answer)
+  end
 end
 
 local function sayNo() return "no" end
@@ -133,6 +159,7 @@ local function takeGift(game, to, gift)
   d.check(mon and mon.species == gift.species, "gets " .. gift.species .. ": " .. tostring(mon and mon.species))
   d.check(mon and (mon.nickname == "BB") == IS_NAMED, "called " .. tostring(mon and mon.nickname))
   d.check(var(to, to.starter) == gift.number, "the rival there knows its type")
+  d.check(not gift.stolen or M.Space.store.flags[gift.stolen], "and took the one that beats it")
   d.check(Play.wasSaid("went to the PC") == IS_FULL, "in the PC only with a full party")
 end
 
@@ -157,14 +184,14 @@ local function levels(game, isOn)
   d.check(isRight and Play.wasSaid("keep up") == isOn, "LEVEL and WILD SCALING: " .. now)
 end
 
-local function welcome(game, to, starter)
-  local before = balls()
+local function welcome(game, to, gift)
+  local before, isRaised = balls(), Play.wasSaid("REGIONS page") or Play.wasSaid("keep up")
   Play.must(Play.waitFor(M.Message.isOpen), "the professor speaks at once")
   d.check(M.Player.facing == "up" and isHere(PROFESSOR), "in front of the player")
   U.wait(90)
   d.shot(game, "boat_welcome_" .. to.name)
-  levels(game, false)
-  takeGift(game, to, starter[to])
+  levels(game, isRaised)
+  takeGift(game, to, gift)
   if to == KANTO then nameRival(game) end
   Play.must(S.settle(game, { limit = 9000, choice = sayNo, watch = Play.closeMap(game) }),
     "and leaves the player free")
@@ -181,10 +208,10 @@ local function welcome(game, to, starter)
 end
 
 local function thereAndBack(game, from, to)
-  sail(game, from.pier[1])
+  sail(game, from, from.pier[1])
   d.check(isHere(CAPTAIN), "back at the pier")
   local spoken = #Play.said
-  sail(game, to.landing)
+  sail(game, to, to.landing)
   U.wait(120)
   d.check(not S.busy() and #Play.said - spoken <= 6, "the second landing has no welcome")
   Play.continue(game)
@@ -217,34 +244,72 @@ local OLD_PLACES = {
     d.shot(game, "boat_lab_" .. HOENN.name .. SHARD)
     Play.go(game, LITTLEROOT, "EM_ROUTE101", "EM_OLDALE_TOWN", "EM_ROUTE102", "EM_PETALBURG_CITY")
   end,
+  [JOHTO] = function(game)
+    Play.go(game, "JO_PLAYERS_HOUSE_1F", "JO_PLAYERS_HOUSE_2F", "JO_PLAYERS_HOUSE_1F", "JO_NEW_BARK_TOWN",
+      "JO_FRIENDS_HOUSE", "JO_NEW_BARK_TOWN", "JO_ELMS_LAB")
+    Play.talkTo(game, 1)
+    d.check(Play.wasSaid("It doesn't hatch"), "Elm has the EGG")
+    d.shot(game, "boat_lab_" .. JOHTO.name .. SHARD)
+    Play.go(game, "JO_NEW_BARK_TOWN")
+  end,
 }
+
+local FALKNER = 0x3100
+local function falkner()
+  for _, person in ipairs(require("mods.adv_across_the_sea.src.PlaceVioletInsides")) do
+    if person.id == "JO_VIOLET_GYM" then
+      for number, row in ipairs(person.people) do
+        if row[1] == "falkner" then return number end
+      end
+    end
+  end
+end
+
+local function johtoBadge(game)
+  Play.go(game, "JO_ROUTE_29", "JO_CHERRYGROVE_CITY", "JO_ROUTE_30", "JO_ROUTE_31", "JO_ROUTE_31_GATE",
+    "JO_VIOLET_CITY", "JO_VIOLET_GYM")
+  Play.talkTo(game, falkner())
+  Play.must(M.Space.store.flags[FALKNER], "FALKNER gives the ZEPHYR BADGE")
+  d.shot(game, "badge_" .. S.mapNow())
+  Play.go(game, "JO_VIOLET_CITY")
+  Play.continue(game)
+end
+
+local BADGE = { [KANTO] = Play.kantoBadge, [HOENN] = Play.hoennBadge, [JOHTO] = johtoBadge }
 
 local function piers(game, from, to)
   badges(to, 3)
   warp(game, unpack(to.pier))
-  sail(game, from.pier[1])
-  sail(game, to.pier[1])
+  sail(game, from, from.pier[1])
+  sail(game, to, to.pier[1])
   d.check(isHere(CAPTAIN), "from pier to pier, with three badges in both")
   Play.continue(game)
 end
 
+-- From Johto's landing, where nobody asks for badges.
+local function goOn(game, there)
+  sail(game, there, there.landing, "boat_crossing_third_" .. there.name)
+  d.check(var({ vars = 0 }, 0x2FF21) == 2 or Play.wasSaid("I'm ATLAS"), "ATLAS has not met the player yet")
+  welcome(game, there, THIRD[there])
+  sail(game, JOHTO, JOHTO.landing)
+end
+
 local function journey(game)
-  local from, to = KANTO, HOENN
-  if SHARD % 2 == 0 then from, to = to, from end
+  local from, to, third = unpack(TRIP)
   local starter = IS_GIRL and FIRE or GRASS
   begin(game, from)
   refusals(game, from)
-  sail(game, to.landing, "boat_crossing_" .. to.name)
-  welcome(game, to, starter)
+  sail(game, to, to.landing, "boat_crossing_" .. to.name)
+  welcome(game, to, starter[to])
   thereAndBack(game, from, to)
+  if third then goOn(game, third) end
   OLD_PLACES[to](game)
-  if not IS_GIRL then
-    if to == KANTO then Play.kantoBadge(game) else Play.hoennBadge(game) end
-  end
+  if not IS_GIRL then BADGE[to](game) end
   piers(game, from, to)
 end
 
 return function(game)
+  if not HAS_JOHTO and (TRIP[1] == JOHTO or TRIP[2] == JOHTO) then os.exit(0) end
   Play.start(d)
   M.Warp, M.Runtime = require("src.core.game3.warp"), require("src.core.game3.runtime")
   M.Bag, M.Seagallop = require("src.core.game3.bag"), require("src.ui.game3.seagallop")

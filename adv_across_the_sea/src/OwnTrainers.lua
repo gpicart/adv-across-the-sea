@@ -1,0 +1,153 @@
+-- The battles of a region written here, among the game's trainers: they are
+-- in its story (src/JohtoStory.lua, `fights`).
+local RegionRanges = require((...):gsub("[^.]+$", "") .. "RegionRanges")
+
+local OwnTrainers = {}
+OwnTrainers.__index = OwnTrainers
+
+local RESULT, GIRL = 0x800D, 1
+local BEATS = { grass = "fire", fire = "water", water = "grass" }
+local CLEVER = 7 -- the AI of the games' rivals: no useless moves, and the best one
+local PLAIN = 1 -- that of most people: no useless moves
+local SKILL = 12 -- how good their POKéMON are, of 31
+
+-- `firsts`: the species of the region's three by type (src/Starters.lua);
+-- `picture(name)` the number of a portrait; `host`: the region whose kinds of
+-- trainers are found here too.
+function OwnTrainers.new(region, engine, firsts, picture, host)
+  local names = engine.Constants.of(engine.GameVersion.get())
+  return setmetatable({ region = region, engine = engine, firsts = firsts, picture = picture, host = host,
+    classes = names.trainer_classes.byName, species = names.species.byName, moves = names.moves.byName }, OwnTrainers)
+end
+
+function OwnTrainers:number(index) return self.region.trainers + index end
+
+-- The type of the player's first one here; before there is a save, any.
+function OwnTrainers:kind()
+  local store, story = self.engine.Space.store, self.region.story
+  return story.TYPES[store and store.vars[self.region.vars + story.vars.STARTER] or 0] or story.TYPES[0]
+end
+
+-- Those of its level, unless the story names them.
+function OwnTrainers:movesOf(row)
+  if not row.moves then return nil end
+  local out = {}
+  for i, name in ipairs(row.moves) do out[i] = assert(self.moves["MOVE_" .. name], name) end
+  return out
+end
+
+function OwnTrainers:speciesOf(row)
+  if row[1] ~= "starter" then return self.species["SPECIES_" .. row[1]] end
+  local kind, grown = BEATS[self:kind()], row.grown or 0
+  return self.firsts[kind] + (type(grown) == "table" and grown[kind] or grown)
+end
+
+function OwnTrainers:party(fight)
+  local out = {}
+  for i, row in ipairs(fight.party) do
+    local species = self:speciesOf(row)
+    out[i] = { species = assert(species, row[1]), level = row[2], iv = fight.like and not fight.clever and 0 or SKILL,
+      moves = self:movesOf(row) }
+  end
+  return out
+end
+
+-- One of those of the story, by its name and its number in it.
+function OwnTrainers:named(id)
+  for i, fight in ipairs(self.region.story.fights) do
+    if fight.id == id then return fight, i end
+  end
+  error("no battle is called " .. tostring(id))
+end
+
+function OwnTrainers:numbers()
+  local out = {}
+  for i, fight in ipairs(self.region.story.fights) do out[fight.id] = self:number(i) end
+  return out
+end
+
+-- One of the host region's of a kind, as "YOUNGSTER": what is theirs because
+-- of it (their picture, the money, the song) is taken from the first.  A
+-- `woman` is the first with another picture: her games don't always say so.
+function OwnTrainers:like(kind, woman)
+  local trainers, ids = self.engine.Trainers.pack().trainers, {}
+  for id, row in pairs(trainers) do
+    if row.className == kind and RegionRanges.owns(self.host, "trainers", id) then ids[#ids + 1] = id end
+  end
+  table.sort(ids)
+  local first = trainers[assert(ids[1], kind)]
+  if not woman then return first end
+  for _, id in ipairs(ids) do
+    if trainers[id].pic ~= first.pic then return trainers[id] end
+  end
+  error("no woman is a " .. kind)
+end
+
+-- The picture of somebody of the host region, by their name.
+function OwnTrainers:face(name)
+  for id, row in pairs(self.engine.Trainers.pack().trainers) do
+    if row.name == name and RegionRanges.owns(self.host, "trainers", id) then return row.pic end
+  end
+  error("nobody is called " .. name)
+end
+
+function OwnTrainers:row(fight)
+  local out = { name = fight.name, className = "TRAINER", class = self.classes[fight.class], gender = 0,
+    aiFlags = CLEVER, party = self:party(fight), dialogs = {} }
+  if fight.like then
+    local like = self:like(fight.like, fight.woman)
+    for _, field in ipairs({ "className", "class", "pic", "gender", "baseMoney", "encounterMusic", "items" }) do
+      out[field] = like[field]
+    end
+    if fight.woman then out.gender = GIRL end
+    out.aiFlags, out.partySize = fight.clever and CLEVER or PLAIN, #out.party
+  end
+  if fight.title then
+    out.className = fight.title
+  end
+  if fight.front then out.pic = self.picture(fight.front) end
+  if fight.face then out.pic = self:face(fight.face) end
+  return out
+end
+
+function OwnTrainers:install()
+  local trainers = self.engine.Trainers.pack().trainers
+  for i, fight in ipairs(self.region.story.fights) do trainers[self:number(i)] = self:row(fight) end
+end
+
+-- How a battle ends when it is lost: what FireRed's first rival asks for,
+-- heal, and no way back to a CENTER; in the LEAGUE there is one.
+local function ending(fight)
+  if fight.league then return {} end
+  return { earlyRival = true, rivalFlags = 1, noWhiteout = true }
+end
+
+-- From a script: RESULT is 1 when the player lost.  The story goes on.
+function OwnTrainers:fight(index, ctx, adapters)
+  local engine, fight, number, over = self.engine, self.region.story.fights[index], self:number(index), false
+  local function text(words) return engine.TextIR.fromAscii(words) end
+  engine.Trainers.pack().trainers[number].party = self:party(fight)
+  engine.Natives.awaitState(ctx, function() return over end)
+  local options = ending(fight)
+  options.trainerId, options.defeatText = number, text(fight.texts.defeat)
+  options.victoryText = fight.texts.victory and text(fight.texts.victory)
+  adapters.startTrainerBattle(engine.Trainers.foeFromId(number), function(result)
+    engine.Flags.setVar(engine.Space.store, ctx, RESULT, result == "win" and 0 or 1)
+    over = true
+  end, options)
+  return false
+end
+
+-- A special for each, by the fight's name.
+function OwnTrainers:specials()
+  local out = {}
+  for i, fight in ipairs(self.region.story.fights) do
+    out[fight.id] = self.region.specials + i
+    self.engine.Natives.ALLOW["special:" .. out[fight.id]] = function(ctx, adapters)
+      return self:fight(i, ctx, adapters)
+    end
+  end
+  return out
+end
+
+return OwnTrainers

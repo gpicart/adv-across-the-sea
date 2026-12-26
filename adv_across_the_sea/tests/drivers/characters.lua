@@ -1,23 +1,33 @@
 -- Everyone the player can be, from NEW GAME on: the choice, the professor's
--- speech, and every way they are seen in both regions, with a picture of each.
+-- speech, and every way they are seen in the three regions, with a picture of each.
 --
---   EMERALD_ROM=<path> FIRERED_ROM=<path> DRIVER_SHARDS=4 DRIVER_SPEED=3 \
+--   EMERALD_ROM=<path> FIRERED_ROM=<path> DRIVER_SHARDS=6 DRIVER_SPEED=3 \
 --     tools/driver.sh adv_across_the_sea/tests/drivers/characters.lua
 --
--- Each copy plays one of them, who begins in the region that is not theirs.
+-- Each copy plays one of them, most of them in a region that is not theirs.
 local U = require("tests.drivers.util")
 local S = require("tests.drivers.em_story_util")
 
-local SHARD = tonumber((os.getenv("SHARD") or "0/4"):match("^%d+")) + 1
--- `steps` from who is pointed at first in the region they begin in.
+local SHARD = tonumber((os.getenv("SHARD") or "0/6"):match("^%d+")) + 1
+-- `region`: where they begin, by its place in the first screen, and `steps`
+-- from who is pointed at first there.
 local CAST = {
-  { id = "red", hoenn = true, steps = -2, gender = 0, front = 89, back = 2 },
-  { id = "leaf", hoenn = false, steps = 1, gender = 1, front = 90, back = 3 },
-  { id = "brendan", hoenn = false, steps = 2, gender = 0, front = 71, back = 0 },
-  { id = "may", hoenn = true, steps = 1, gender = 1, front = 72, back = 1 },
+  { id = "red", region = 3, steps = -4, gender = 0, front = 89, back = 2 },
+  { id = "leaf", region = 2, steps = -1, gender = 1, front = 90, back = 3 },
+  { id = "ethan", region = 1, steps = 2, gender = 0, front = 30003, back = 30003 },
+  { id = "lyra", region = 2, steps = 1, gender = 1, front = 30004, back = 30004 },
+  { id = "brendan", region = 1, steps = 4, gender = 0, front = 71, back = 0 },
+  { id = "may", region = 3, steps = 1, gender = 1, front = 72, back = 1 },
 }
+local HAS_JOHTO = require("mods.adv_across_the_sea.src.Johto").open
+if not HAS_JOHTO then -- those who begin there do it in Kanto
+  CAST[1].region, CAST[6].region = 2, 2
+  CAST[2].region, CAST[2].steps = 1, 1
+  CAST[4].region, CAST[4].steps = 1, 3
+end
 local HOENN = { map = "EM_OLDALE_TOWN", x = 10, y = 11 }
 local KANTO = { map = "FR_PALLET_TOWN", x = 8, y = 16 }
+local JOHTO = { map = "JO_NEW_BARK_TOWN", x = 30, y = 12 }
 local POND = { map = "EM_PETALBURG_CITY", x = 5, y = 13 }
 local who = CAST[SHARD]
 local M = {}
@@ -64,7 +74,7 @@ end
 
 local function choose(game)
   U.wait(60)
-  if who.hoenn then U.tap(game, "right") U.wait(20) end
+  for _ = 2, who.region do U.tap(game, "right") U.wait(30) end
   U.tap(game, "a")
   U.wait(80)
   for _ = 1, math.abs(who.steps) do U.tap(game, who.steps < 0 and "left" or "right") U.wait(20) end
@@ -82,7 +92,7 @@ end
 local function isShown(game)
   local scene = game.boot and game.boot.custom.newGame and game.boot.custom.newGame.telling
   if not scene then return false end
-  if who.hoenn then return scene.main.func == "WaitForWhatsYourNameToPrint" end
+  if who.region > 1 then return scene.main.func == "WaitForWhatsYourNameToPrint" end
   return scene.tasks[1] and scene.tasks[1].func == M.Oak.Task_OakSpeech_YourNameWhatIsIt
 end
 
@@ -245,7 +255,7 @@ local function everyone(game)
   U.tap(game, "a")
   U.wait(80)
   shot(game, "everyone")
-  local seen, rows = {}, game.boot.custom.newGame.asking.rows
+  local seen, rows = {}, game.boot.custom.newGame.asking.cards
   for _, row in ipairs(rows) do
     local picture = row.picture()
     d.check(not seen[picture], row.name .. " has a picture of their own")
@@ -267,6 +277,10 @@ return function(game)
     reflection(game)
     screens(game)
     cableCar(game)
+    if HAS_JOHTO then
+      go(game, JOHTO)
+      shot(game, "johto")
+    end
     continue(game)
     everyone(game)
   end, function(e) return type(e) == "string" and e:find("%(") and e or debug.traceback(e) end)

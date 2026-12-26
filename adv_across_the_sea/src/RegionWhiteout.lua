@@ -4,6 +4,7 @@
 -- Whoever rested in the region wakes up as in its own game: in front of the
 -- nurse, or of Mom, who says something and heals.  The engine has both ways
 -- and picks one by the kind of heal places the game has; here it is told.
+-- A region written here says what is told at home with a `script` of its own.
 local RegionKeys = require((...):gsub("[^.]+$", "") .. "RegionKeys")
 
 local RegionWhiteout = {}
@@ -27,20 +28,23 @@ function RegionWhiteout.resetLeague(region, numbers, flags, store)
   store.vars[numbers:var(ids.vars.byName[league.var])] = 0
 end
 
--- Runs `work` with the engine's heal places being the region's kind.
-local function asRegion(numbers, healLocations, work, ...)
+-- Runs `work` with the engine's heal places being the region's kind, and
+-- `home` the player's own house.
+local function asRegion(home, healLocations, work, ...)
   local model, get = healLocations.model, healLocations.get
   function healLocations.model() end
-  function healLocations.get(id) return get(id == HOME and numbers:heal(HOME) or id) end
+  function healLocations.get(id) return id == HOME and home or get(id) end
   local ok, why = pcall(work, ...)
   healLocations.model, healLocations.get = model, get
   if not ok then error(why, 0) end
 end
 
-local function wrapWakingScripts(region, space)
+-- `woke.place` is where they did.
+local function wrapWakingScripts(region, space, woke)
   local own = space.startScript
   function space.startScript(key, ...)
-    return own(WAKING_SCRIPTS[key] and RegionKeys.tag(region, key) or key, ...)
+    if not WAKING_SCRIPTS[key] then return own(key, ...) end
+    return own(woke.place and woke.place.script or RegionKeys.tag(region, key), ...)
   end
 end
 
@@ -48,7 +52,7 @@ end
 -- (RegionWarps.heals).
 function RegionWhiteout.install(region, numbers, heals, engine)
   local field, space = engine.Field, engine.Space
-  local own = field.respawnAtHeal
+  local own, woke = field.respawnAtHeal, {}
   function field.resetEliteFour() RegionWhiteout.resetLeague(region, numbers, engine.Flags, space.store) end
   function field.respawnAtHeal(opts)
     if opts and opts.fieldMove then return own(opts) end
@@ -62,9 +66,10 @@ function RegionWhiteout.install(region, numbers, heals, engine)
     space.runImmediately(HOST_SCRIPT)
     -- The save does not keep who heals.
     session.healHealerLocalId = place.healerLocalId
-    asRegion(numbers, engine.HealLocations, own, opts)
+    woke.place = place
+    asRegion(place.isHome and place or heals[numbers:heal(HOME)], engine.HealLocations, own, opts)
   end
-  wrapWakingScripts(region, space)
+  wrapWakingScripts(region, space, woke)
 end
 
 return RegionWhiteout

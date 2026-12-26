@@ -15,8 +15,10 @@ Johto is on the way. You cannot go there yet.
 - Both regions are complete, with their stories, gyms and Leagues. The Sevii Islands are in too.
 - You keep your team and your bag when you cross.
 - You can do the regions in either order. Trainers and wild Pokemon in the second one get stronger with the badges you bring.
-- You can play as Red, Leaf, Brendan or May.
+- You can play as Red, Leaf, Ethan, Lyra, Brendan or May.
 - You can start with a Pokemon from Kanto, Johto or Hoenn, and you get another one when you reach the second region.
+- START opens the POKéPAD, a new menu that is the same in both regions. It has the bag, the team, the map, the phone, and a page with what there is to do each day.
+- Trainers you beat in Kanto give you their number, and some call you for a rematch.
 - The trainer card is a passport with room for the 16 badges and both Leagues.
 
 You do not need any other mod.

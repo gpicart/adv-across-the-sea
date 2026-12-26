@@ -1,0 +1,134 @@
+-- The blocks of a map of ours, by number: one for each block of Kanto's
+-- towns it uses and what it does there, and one for each cell that a picture is
+-- seen on.  What a map is and does is known from this before anything of it is
+-- painted.
+--
+--   list  by number: { ground = <Kanto's block>, behavior, cell, side }.  `side`
+--         is a block of which only the building goes on the ground, and `cell` is
+--         { x, y, things, tip } where there are pictures: `tip` is the block
+--         whose tree is before them, and a thing is
+--         { name, x, y, kind = <its row in src/MapThings.lua> }
+--
+-- Block 0 is left empty.
+local folder = (...):gsub("[^.]+$", "")
+local BlockPainter = require(folder .. "BlockPainter")
+local GroundBlocks = require(folder .. "GroundBlocks")
+local MapGrid = require(folder .. "MapGrid")
+local TreeTips = require(folder .. "TreeTips")
+
+local MapBlocks = {}
+MapBlocks.__index = MapBlocks
+
+local BORDER = 2 -- cells of what is seen past the edges, each way
+
+function MapBlocks.new(grid, things)
+  local self = setmetatable({
+    grid = grid, solids = grid:solids(things), list = {}, plain = {}, numbers = {}, tiles = {}, feet = {},
+    tops = {}, sides = {}, pictured = {},
+  }, MapBlocks)
+  for _, row in ipairs(grid.place.things or {}) do self:place(row, things[row[1]]) end
+  for y = 0, grid.height - 1 do
+    for x = 0, grid.width - 1 do self.numbers[#self.numbers + 1] = self:number(x, y) end
+  end
+  self.border = self:borderOf(grid.place)
+  return self
+end
+
+function MapBlocks:key(x, y) return y * self.grid.width + x end
+
+-- Notes on which cells a thing is seen.
+function MapBlocks:place(row, kind)
+  local name, left, foot = row[1], row[2], row[3]
+  local high = kind.blocks and #kind.blocks or kind.high
+  local thing = { name = name, x = left, y = foot, kind = kind }
+  for line = 1, high do
+    for column = 1, kind.cells[1] do
+      local key = self:key(left + column - 1, foot - high + line)
+      self.feet[key] = self.feet[key] or line == high and kind.cells[2] > 0
+      self.tops[key] = line <= high - kind.cells[2]
+      if kind.blocks and kind.onGround and kind.onGround[column] then
+        self.sides[key] = kind.blocks[line][column] or nil
+      elseif kind.blocks then
+        self.tiles[key] = kind.blocks[line][column]
+      else
+        self.pictured[key] = self.pictured[key] or {}
+        table.insert(self.pictured[key], thing)
+      end
+    end
+  end
+end
+
+-- What a cell does: { coll, elev, behavior }.
+function MapBlocks:cell(x, y) return self.grid:cell(x, y, self.solids) end
+
+function MapBlocks:add(block)
+  self.list[#self.list + 1] = block
+  return #self.list
+end
+
+-- The number of a block that is only ground: one for each thing it does, as the
+-- floor of a cave does nothing but at its way out.
+function MapBlocks:plainNumber(ground, behavior, side)
+  local key = ground .. ":" .. behavior .. ":" .. (side or "")
+  self.plain[key] = self.plain[key] or self:add({ ground = ground, behavior = behavior, side = side })
+  return self.plain[key]
+end
+
+function MapBlocks:number(x, y)
+  local key = self:key(x, y)
+  local ground = self:groundAt(x, y, key)
+  local behavior, things = self:cell(x, y).behavior, self.pictured[key]
+  if not things then return self:plainNumber(ground, behavior, self.sides[key]) end
+  local _, tip = TreeTips.split(GroundBlocks.withTip(self.grid, x, y, 0))
+  return self:add({ ground = ground, behavior = behavior,
+    cell = { x = x, y = y, things = things, tip = self.feet[key] and tip or nil } })
+end
+
+-- A thing hides the ground, but not the tips of the trees before it, nor what
+-- is behind the top of its roof.
+function MapBlocks:groundAt(x, y, key)
+  local tile = self.tiles[key]
+  if not tile or self.tops[key] then return TreeTips.roof(GroundBlocks.at(self.grid, x, y), tile) end
+  return self.feet[key] and GroundBlocks.withTip(self.grid, x, y, tile) or tile
+end
+
+-- What is seen past the edges, out of a map of nothing but the place's border.
+function MapBlocks:borderOf(place)
+  local row, out = place.border:rep(BORDER), {}
+  local grid = MapGrid.new({ id = place.id, cold = place.cold, grid = table.concat({ row, row }, "\n") })
+  for y = 0, BORDER - 1 do
+    for x = 0, BORDER - 1 do
+      out[#out + 1] = self:plainNumber(GroundBlocks.at(grid, x, y), grid:cell(x, y, {}).behavior)
+    end
+  end
+  return out
+end
+
+-- As the engine keeps a map's blocks once read (native_pack.lua,
+-- decodeMidLayout).
+function MapBlocks:layout()
+  local grid, cells = self.grid, {}
+  for y = 0, grid.height - 1 do
+    for x = 0, grid.width - 1 do
+      local cell = self:cell(x, y)
+      cells[#cells + 1] = { mid = self.numbers[#cells + 1], coll = cell.coll, elev = cell.elev }
+    end
+  end
+  return {
+    width = grid.width, height = grid.height, trueWidth = grid.width, trueHeight = grid.height,
+    borderWidth = BORDER, borderHeight = BORDER, borderMids = self.border, cells = cells,
+  }
+end
+
+-- What each block does when stepped on.
+function MapBlocks:behaviors()
+  local out = { [0] = 0 }
+  for id, block in ipairs(self.list) do out[id] = block.behavior end
+  return out
+end
+
+-- Who paints them; `pictures(name)` gives the picture of one of
+-- src/MapThings.lua.
+function MapBlocks:painter(tiles, pictures) return BlockPainter.new(self, tiles, pictures) end
+
+return MapBlocks

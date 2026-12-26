@@ -1,5 +1,7 @@
 -- A region's music.  Emerald's own import has nearly every song of
 -- FireRed's under other names: on a region's map its versions are played.
+local RegionRanges = require((...):gsub("[^.]+$", "") .. "RegionRanges")
+
 local RegionMusic = {}
 
 -- Songs a battle starts and ends with.
@@ -28,9 +30,8 @@ end
 local function wrapEncounter(region, songs, sight, trainers)
   local own = sight.encounterMusic
   function sight.encounterMusic(trainer)
-    local id = tonumber(trainer) or 0
-    if id < region.trainers then return own(trainer) end
-    local row = trainers.get(id)
+    if not RegionRanges.owns(region, "trainers", trainer) then return own(trainer) end
+    local row = trainers.get(tonumber(trainer))
     local code = row and row.encounterMusic % 128 or 0
     return songs[region.encounterSongs[code] or region.encounterSongs[0]]
   end
@@ -71,6 +72,16 @@ function RegionMusic.install(region, numbers, engine, here)
   wrapEncounter(region, songs, engine.TrainerSight, engine.Trainers)
   wrapRides(numbers, engine.Audio, engine.AudioPolicy, here)
   shortenFade(engine.AudioPolicy)
+end
+
+-- The same songs on the maps of a region that is read from no game: those of
+-- `host`, whose people walk there too.
+function RegionMusic.lend(region, host, numbers, engine, here)
+  local songs = numbers.to.songs.byName
+  wrapBattle(numbers, engine.BattleProfile, here)
+  wrapEncounter({ trainers = region.trainers, encounterSongs = host.encounterSongs }, songs, engine.TrainerSight,
+    engine.Trainers)
+  wrapRides(numbers, engine.Audio, engine.AudioPolicy, here)
 end
 
 return RegionMusic

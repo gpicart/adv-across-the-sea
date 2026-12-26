@@ -1,17 +1,21 @@
 -- How the player's character is drawn on the map, whatever they are doing.
 -- Emerald asks for a sheet by the state of the player; for a region's
 -- character it is one of their own, or one painted for them
--- (src/CharacterSheets.lua), which gets a number of its own.
+-- (src/CharacterSheets.lua), which gets a number of its own.  Those we draw,
+-- who are in no game, do everything with a body lent to them
+-- (src/HeroClothes.lua), so all of theirs are painted.
 local folder = (...):gsub("[^.]+$", "")
 local CharacterSheets = require(folder .. "CharacterSheets")
 local Characters = require(folder .. "Characters")
+local HeroClothes = require(folder .. "HeroClothes")
 
 local CharacterWalk = {}
 CharacterWalk.__index = CharacterWalk
 
-local FIRST_PAINTED = 19000 -- past the regions' own, and below 20000, where Advance Wild's begin
-local ROW = 10 -- painted sheets a character may have
+local FIRST_PAINTED, AFTER_PAINTED = 19000, 20000 -- past Kanto's own; Advance Wild's begin where they end
+local ROW = 20 -- painted sheets a character may have
 local HEIGHT = 32
+local STEPS = 9 * 32 * HEIGHT * 4 -- the bytes of the frames of somebody who walks
 local ROOT = "data/generated/gba/ow/"
 
 -- By state, the end of a sheet's name or the recipe it is painted with.
@@ -22,8 +26,16 @@ local OF_REGION = {
   VS_SEEKER_BIKE = { own = "VS_SEEKER_BIKE" },
 }
 local OF_HOST = { VS_SEEKER = { paint = "seeking" }, VS_SEEKER_BIKE = { paint = "seekingOnBike" } }
+local OF_DRAWN = {
+  NORMAL = { paint = "walking" }, MACH_BIKE = { paint = "BIKE" }, ACRO_BIKE = { paint = "tricks" },
+  SURFING = { paint = "SURF" }, UNDERWATER = { paint = "diving" }, FIELD_MOVE = { paint = "FIELD_MOVE" },
+  FISHING = { paint = "FISH" }, WATERING = { paint = "watering" }, VS_SEEKER = { paint = "VS_SEEKER" },
+  VS_SEEKER_BIKE = { paint = "VS_SEEKER_BIKE" },
+}
 local SEEKING = { vs_seeker = "VS_SEEKER", vs_seeker_bike = "VS_SEEKER_BIKE" }
-local PAINTED = { "walking", "tricks", "diving", "watering", "seeking", "seekingOnBike" }
+-- By number: the recipes, and the sheets that are only dressed.
+local PAINTED = { "walking", "tricks", "diving", "watering", "seeking", "seekingOnBike",
+  "BIKE", "SURF", "FIELD_MOVE", "FISH", "VS_SEEKER", "VS_SEEKER_BIKE" }
 local POSITION = {}
 for i, name in ipairs(PAINTED) do POSITION[name] = i end
 
@@ -51,7 +63,7 @@ end
 -- The number of the sheet for a state; nil when it is Emerald's business.
 function CharacterWalk:sheetFor(character, state)
   local entry = self.characters.byId[character.id]
-  local sheet = (entry.region and OF_REGION or OF_HOST)[state]
+  local sheet = (character.drawn and OF_DRAWN or entry.region and OF_REGION or OF_HOST)[state]
   if not sheet then return nil end
   if sheet.own then return self:ownNumber(entry, sheet.own) + entry.region.sprites end
   return FIRST_PAINTED + entry.index * ROW + POSITION[sheet.paint]
@@ -80,6 +92,30 @@ function CharacterWalk:decode(meta, pixels)
   return sheet
 end
 
+-- One we draw, in a sheet of whom they have the body of.  `drawn` says whose:
+-- { art, body, twin }, the drawing and the names of two characters whose
+-- sheets show the same things in their hands.
+function CharacterWalk:dressed(character, what)
+  local drawn, byId = character.drawn, self.characters.byId
+  local body, twin = self:regionSheet(byId[drawn.body], what), self:regionSheet(byId[drawn.twin], what)
+  local sheet = HeroClothes.dress(drawn.art, what, body, twin)
+  for key, value in pairs(body) do
+    if sheet[key] == nil then sheet[key] = value end
+  end
+  sheet.palette, sheet.mappedReflectionPalette = HeroClothes.palettes(drawn.art)
+  return sheet
+end
+
+-- Standing and walking, for whoever we draw when it is not the player.
+function CharacterWalk:steps(id)
+  return self:dressed(self.characters.byId[id].character, "NORMAL").pixels:sub(1, STEPS)
+end
+
+function CharacterWalk:ownSheet(entry, what)
+  if entry.character.drawn then return self:dressed(entry.character, what) end
+  return self:regionSheet(entry, what)
+end
+
 -- Finds a sheet by the name a recipe gives it, reading each only once.
 function CharacterWalk:sheets(entry)
   local own = entry.region and { walk = "NORMAL", bike = "BIKE" } or { throw = "FIELD_MOVE", bike = "MACH_BIKE" }
@@ -89,11 +125,13 @@ function CharacterWalk:sheets(entry)
     local what = name:match("^own%.(.+)$")
     if name == "lent.seeker" then found[name] = self:regionSheet(self.characters:first(), "VS_SEEKER")
     elseif not what then found[name] = self:hostSheet(self:hostNumber(entry.character, LENT[name]))
-    elseif entry.region then found[name] = self:regionSheet(entry, own[what])
+    elseif entry.region then found[name] = self:ownSheet(entry, own[what])
     else found[name] = self:hostSheet(self:hostNumber(entry.character, own[what])) end
     return found[name]
   end
 end
+
+local function isPainted(number) return number ~= nil and number >= FIRST_PAINTED and number < AFTER_PAINTED end
 
 function CharacterWalk:painted(number)
   local at = number - FIRST_PAINTED
@@ -102,17 +140,25 @@ function CharacterWalk:painted(number)
   if character and name then return self.characters.byId[character.id], name end
 end
 
+-- One of the two files of a sheet.
+function CharacterWalk:file(sheet, number, extension)
+  if extension == "rgba" then return sheet.pixels end
+  sheet.graphicsId = number
+  return self.engine.OwExtract.encodeMeta(sheet)
+end
+
 -- Both files of a painted sheet; its colours are those of who it is of.
 function CharacterWalk:paint(number, extension)
   local entry, name = self:painted(number)
   if not entry then return nil end
-  local sheetOf = self:sheets(entry)
   local recipe = CharacterSheets.RECIPES[name]
+  if not recipe then return self:file(self:dressed(entry.character, name), number, extension) end
+  local sheetOf = self:sheets(entry)
   if extension == "rgba" then return CharacterSheets.paint(name, sheetOf).pixels end
   local like, meta = sheetOf(entry.region and "own.walk" or "own.throw"), {}
   for key, value in pairs(like) do meta[key] = value end
-  meta.graphicsId, meta.width, meta.height, meta.frameCount = number, recipe.width, HEIGHT, #recipe.frames
-  return self.engine.OwExtract.encodeMeta(meta)
+  meta.width, meta.height, meta.frameCount = CharacterSheets.widthOf(name, sheetOf), HEIGHT, #recipe.frames
+  return self:file(meta, number, extension)
 end
 
 function CharacterWalk:wrapCache(cache)
@@ -120,7 +166,7 @@ function CharacterWalk:wrapCache(cache)
   local function numberIn(rel)
     local number, extension = rel:match("/ow/(%d+)%.(%a+)$")
     number = tonumber(number)
-    if number and number >= FIRST_PAINTED then return number, extension end
+    if isPainted(number) then return number, extension end
   end
   function cache.read(own, rel)
     local number, extension = numberIn(rel)
@@ -134,7 +180,7 @@ function CharacterWalk:wrapCache(cache)
   end
   -- Painted on the main thread: the engine's worker only knows files.
   function cache.assetWorkerSpec(own, root, kind, key)
-    if kind == "sprite" and (tonumber(key) or 0) >= FIRST_PAINTED then return nil end
+    if kind == "sprite" and isPainted(tonumber(key)) then return nil end
     return spec(own, root, kind, key)
   end
 end
@@ -180,7 +226,7 @@ end
 -- Emerald's list of who is reflected how, with this character's sheets after
 -- it: like those of Emerald's own character, in their own colours.
 function CharacterWalk:addReflections(manifest, entry)
-  local sheet = self:regionSheet(entry, "NORMAL")
+  local sheet = self:ownSheet(entry, "NORMAL")
   if not sheet.mappedReflectionPalette then return end
   local tag = FIRST_PAINTED + entry.index * ROW
   manifest.palettes[tag] = colorsOf(sheet.palette)

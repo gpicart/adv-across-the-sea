@@ -18,7 +18,9 @@
 --   sharedFlags, sharedVars
 --               what there is one of in the whole adventure: these are
 --               Emerald's own; a pair is what the region and Emerald call it
---   opening     its card in NEW GAME; professor's picture in its import
+--   opening     the professor who tells it: their picture in its import, and
+--               how far down it the feet are, and the picture of the rival
+--               they talk of
 --   rival       the kinds of trainer that are its own rival, whom the player
 --               names, and his name until then
 --   starters    the trio of its game, how `var` counts the types from 0, and
@@ -81,7 +83,7 @@ return {
       { "FLAG_SYS_BLACK_FLUTE_ACTIVE", "FLAG_SYS_ENC_DOWN_ITEM" },
     },
     sharedVars = { "VAR_NATIONAL_DEX" },
-    opening = { professor = "PROF. OAK", picture = "data/generated/gba/intro/oak.png" },
+    opening = { picture = "data/generated/gba/intro/oak.png", feet = 93, rival = "TRAINER_PIC_RIVAL_EARLY" },
     rival = {
       name = "BLUE",
       classes = { "TRAINER_CLASS_RIVAL_EARLY", "TRAINER_CLASS_RIVAL_LATE", "TRAINER_CLASS_CHAMPION" },

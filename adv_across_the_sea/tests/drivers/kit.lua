@@ -37,6 +37,21 @@ end
 
 function Kit.session() return M.Runtime.getSession() end
 
+-- Whether Johto is open (src/Johto.lua).
+function Kit.hasJohto() return require("mods.adv_across_the_sea.src.Johto").open end
+
+-- A part of a driver that is only played with Johto open.
+function Kit.inJohto(part)
+  return function() if Kit.hasJohto() then part() end end
+end
+
+-- For a driver that is all Johto's.
+function Kit.onlyJohto()
+  if Kit.hasJohto() then return end
+  print("Johto is closed (adv_across_the_sea/src/Johto.lua)")
+  os.exit(0)
+end
+
 -- Every text shown from the last `go` on.
 local function listen()
   for _, name in ipairs({ "show", "showStay" }) do
@@ -133,6 +148,7 @@ function Kit.setFlag(id, on) M.Flags.setFlag(M.Space.store, nil, id, on ~= false
 -- A driver: a new game, then each part in its own right.
 function Kit.run(name, parts)
   Kit.name = name
+  io.stdout:setvbuf("line") -- a run that is cut short still tells how far it came
   return function(game)
     Kit.game = game
     local function guard(part)
