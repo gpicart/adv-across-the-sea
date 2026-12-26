@@ -12,6 +12,7 @@ local KANTO = require("mods.adv_across_the_sea.src.Regions")[1]
 local TEACHY_TV, FAME_CHECKER, LESSONS, PEOPLE, FACTS, KNOWN = 366, 363, 4, 16, 6, 2
 
 local OLD_MAN_VAR, HIS_BATTLE, CATCHING = 0x4051, 1, 3
+local POTION, POKE_BALL = 13, 4
 
 local function closed() return not M.Stack.top() end
 
@@ -55,12 +56,8 @@ local function listenBag()
   return taken
 end
 
--- The old man: one step up in front of him, with the POKeDEX just given.
-local function oldMan(taken)
-  local session = Kit.session()
-  M.Party.giveMon(session, 1, 8, "")
-  local hp = session.party[1].hp
-  M.Space.store.vars[KANTO.vars + OLD_MAN_VAR] = HIS_BATTLE
+-- One step up in front of the old man, his battle, and what he says after it.
+local function lessonOfHis()
   Kit.go("FR_VIRIDIAN_CITY", 22, 9, "up")
   Kit.step("up")
   check(Kit.press("a", M.Battle.isActive, 300), "the old man's battle starts")
@@ -69,9 +66,33 @@ local function oldMan(taken)
   Kit.shot("lessons-old-man")
   check(Kit.press("a", function() return not M.Battle.isActive() end, 400), "and the battle ends")
   Kit.finish("a")
+end
+
+-- The player's things are theirs again after the lesson, with his gift.
+local function checkBag(bag)
+  Kit.equal(M.Bag.get(bag, POTION), 3, "the player's POTIONS")
+  Kit.equal(M.Bag.get(bag, POKE_BALL), 5, "and BALLS")
+  Kit.equal(M.Bag.get(bag, TEACHY_TV), 1, "and the TEACHY TV")
+end
+
+-- The old man, with the POKeDEX just given; then without his gift, as the
+-- version that lost it left the player.
+local function oldMan(taken)
+  local session = Kit.session()
+  M.Party.giveMon(session, 1, 8, "")
+  M.Bag.set(session.bag, POTION, 3)
+  M.Bag.set(session.bag, POKE_BALL, 5)
+  local hp = session.party[1].hp
+  M.Space.store.vars[KANTO.vars + OLD_MAN_VAR] = HIS_BATTLE
+  lessonOfHis()
   Kit.equal(table.remove(taken), "POKE_BALLS", "he takes the ball from the BALLS")
   check(Kit.wasSaid("WEEDLE was caught") and not Kit.wasSaid("BULBASAUR"), "alone: nobody else fights")
   check(session.party[1].hp == hp and #session.party == 1, "and the player's team is as it was")
+  checkBag(session.bag)
+  M.Bag.remove(session.bag, TEACHY_TV, 1)
+  Kit.go("FR_ROUTE_2", 8, 20)
+  lessonOfHis()
+  checkBag(session.bag)
 end
 
 -- One lesson, with its battle; it ends on the list again.

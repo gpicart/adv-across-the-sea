@@ -18,11 +18,18 @@ local plans = {
   catching = { { at = 102, key = "right" }, { at = 204, key = "right" }, { at = 306, key = "down" } },
   status = { { at = 102, key = "down" } },
 }
+local GIFT, HIS_VAR = 366, 0x20000 + 0x4051
+local held, stored, loaded = {}, {}, {}
+local objects = { loadMap = function(_, map) loaded[#loaded + 1] = map end }
+local space = { store = { vars = { [HIS_VAR] = 2 } } }
 local row = { region = Kit.kanto(), numbers = Kit.numbers(), import = {
   table = function() return { [4] = "dude", [5] = "old man" } end,
 } }
 Kit.module("RegionLessons").install(row, {
   Capabilities = capabilities, FameChecker = fame, FameScreen = screen, TeachyTv = tv, TrainerPic = pictures,
+  Objects = objects, Space = space, Runtime = { getSession = function() return { bag = held } end },
+  Bag = { has = function(bag, item) return bag[item] == true end },
+  Storage = { ensure = function() return { items = stored } end },
   Battle = battle, BattleKinds = kinds, BagMenu = { POKEDUDE_PLANS = plans },
 })
 
@@ -47,6 +54,24 @@ t.check(#plans.oldman == 2 and plans.oldman[1].key == "right" and plans.oldman[1
 t.check(plans.oldman[2].key == "a" and plans.oldman[2].at == 204 and plans.oldman.noInterrupt, "and there he takes one")
 t.check(#plans.catching == 2 and plans.catching[2].at == 204, "the POKe DUDE the same")
 t.equal(#plans.status, 1, "and not when he looks for a medicine")
+
+-- What his var is at after going to a map with it at `at`.
+local function after(at, map)
+  space.store.vars[HIS_VAR] = at
+  objects.loadMap(nil, map or "FR_VIRIDIAN_CITY")
+  return space.store.vars[HIS_VAR]
+end
+t.equal(after(2), 1, "without the TEACHY TV, the old man waits again")
+t.equal(after(0), 0, "but not before his coffee")
+t.equal(after(2, "FR_ROUTE_2"), 2, "nor from another map")
+objects._mapId = "FR_VIRIDIAN_CITY"
+t.equal(after(2), 2, "nor while the player is there")
+objects._mapId = nil
+stored[1] = { id = GIFT, qty = 1 }
+t.equal(after(2), 2, "in the PC it is not lost")
+stored[1], held[GIFT] = nil, true
+t.equal(after(2), 2, "nor in the bag")
+t.equal(#loaded, 6, "and the map is always loaded")
 
 local cache, kanto = Kit.module("RegionCache"), Kit.kanto()
 t.equal(cache.pathIn(kanto, "gba/trainers/back_10004.rgba"), "gba/trainers/back_4.rgba", "where his picture is")
