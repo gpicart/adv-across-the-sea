@@ -22,15 +22,15 @@ local function placed(pages, number, entries)
 end
 
 -- Where the rows go.
-local FULL = "pokedex dexnav pokemon bag phone trainer save option mods exit guide map"
+local FULL = "pokedex dexnav pokemon bag phone trainer save option mods exit guide map box"
 local entries = list(FULL)
 local pages = PadPages.new(entries)
-t.equal(placed(pages, 1, entries), "pokedex pokemon bag map dexnav phone trainer save option -", "the ten")
-t.equal(placed(pages, 2, entries), "guide mods exit - - - - - - -", "the others, MODS and EXIT the last")
+t.equal(placed(pages, 1, entries), "pokedex pokemon bag box dexnav phone trainer save map -", "the ten")
+t.equal(placed(pages, 2, entries), "guide option mods exit - - - - - -", "the others, OPTIONS, MODS and EXIT the last")
 t.equal(pages.pages[2][1].tile.name, "GUIDE", "another mod's row keeps its label")
 local early = list("bag trainer save option exit map")
 t.equal(placed(PadPages.new(early), 1, early),
-  "- - bag map - - trainer save option -", "nobody moves when a row is missing")
+  "- - bag - - - trainer save map -", "nobody moves when a row is missing")
 local later = list("bag contests phone exit")
 t.equal(placed(PadPages.new(later), 1, later), "- - bag - - phone - - - -", "the PHONE is among the ten")
 t.equal(placed(PadPages.new(later), 2, later):sub(1, 12), "contests exi", "and CONTESTS with the others")
@@ -53,11 +53,11 @@ end
 t.equal(walk("pokedex", "right"), "pokemon", "right")
 t.equal(walk("pokedex", "down"), "phone", "down")
 t.equal(walk("pokedex", "up"), "phone", "up goes round")
-t.equal(walk("dexnav", "down"), "option", "down where there is nothing: the nearest")
+t.equal(walk("dexnav", "down"), "map", "down where there is nothing: the nearest")
 t.equal(walk("dexnav", "right"), "guide", "past the last column, the next page")
 t.equal(walk("exit", "right"), "pokedex", "and past the last page, the first")
 t.equal(walk("pokedex", "left"), "exit", "and back")
-t.equal(walk("option", "right right right right"), "phone", "through a page of one line and on along the second")
+t.equal(walk("map", "right right right right right"), "phone", "through a page of one line and on along the second")
 t.equal(walk("mods", "down"), "mods", "nothing under it")
 t.equal(walk("trainer", "R L"), "trainer", "L undoes R")
 local alone = PadPages.new(list("bag"))
@@ -189,7 +189,9 @@ t.check(menu.draw ~= ownDraw and menu.handleInput, "the ordinary menu is a POKé
 press("right")
 press("a")
 t.equal(chosen, "pokemon", "A runs the row under the cursor")
-for _ = 1, 2 do press("right") end
+press("down")
+press("right")
+press("right")
 t.equal(menu.ENTRIES[menu.cursor].id, "map", "MAP is one of ours")
 menu.ENTRIES[menu.cursor].onSelect()
 t.equal(chosen, "map of session", "and opens the map")

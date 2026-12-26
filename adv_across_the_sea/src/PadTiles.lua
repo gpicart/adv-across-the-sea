@@ -13,13 +13,13 @@ PadTiles.PLACES = {
   { name = "POKéDEX", rows = { "pokedex" }, icon = "dex", color = "f0968c", hint = "Every POKéMON you have met." },
   { name = "POKéMON", rows = { "pokemon" }, icon = "ball", color = "fac478", hint = "Your team of up to six." },
   { name = "BAG", rows = { "bag" }, icon = "bag", color = "b0dca8", hint = "Items, balls, TMs and berries." },
-  { name = "MAP", rows = { "map" }, icon = "map", color = "96c8f0", hint = "Where you are, on each shore." },
+  { name = "BOX", rows = { "box" }, icon = "box", color = "f0c8a0", hint = "Your stored POKéMON, without a PC." },
   { name = "DEXNAV", rows = { "dexnav" }, icon = "dexnav", color = "a0e0b8", hint = "Wild POKéMON of this place." },
   { name = "PHONE", rows = { "phone" }, icon = "phone", color = "8cd0e0", hint = "Who you can call." },
   { name = "PASSPORT", rows = { "trainer" }, icon = "passport", color = "bec4f0",
     hint = "Your badges and your journey." },
   { name = "SAVE", rows = { "save" }, icon = "save", color = "c4b4f0", hint = "Write down your adventure." },
-  { name = "OPTIONS", rows = { "option" }, icon = "gear", color = "c8cedc", hint = "Text speed, sound and rules." },
+  { name = "MAP", rows = { "map" }, icon = "map", color = "96c8f0", hint = "Where you are, on each shore." },
   { name = "TODAY", rows = { "today" }, icon = "today", color = "f8bccc", hint = "The day's events." },
 }
 
@@ -28,6 +28,7 @@ PadTiles.OTHERS = {
   -- Only in Devon's lesson (src/PadNav.lua).
   pokenav = { name = "POKéNAV", icon = "pokenav", color = "f8b0a8", hint = "HOENN's map and ribbons." },
   contests = { name = "CONTESTS", icon = "ribbons", color = "f8e09c", hint = "Your team's condition and ribbons." },
+  option = { name = "OPTIONS", icon = "gear", color = "c8cedc", hint = "Text speed, sound and rules." },
   mods = { name = "MODS", icon = "mods", color = "b0d4f0", hint = "The mods that are installed." },
   exit = { name = "EXIT", icon = "exit", color = "c4b8e0", hint = "Leave the game for the title." },
 }
