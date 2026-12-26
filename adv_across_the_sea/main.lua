@@ -129,8 +129,8 @@
 --     (src/SaffronStation.lua, src/AddedBlocks.lua) and who gives its PASS
 --     (src/TrainVisits.lua, src/OwnVisits.lua); its LEAGUE
 --     is src/OwnLeague.lua, and how they all look is in
---     src/OwnPictures.lua, src/LentPeople.lua, src/JohtoCast.lua,
---     src/JohtoLeaders.lua,
+--     src/OwnPictures.lua, src/Strides.lua, src/JohtoCast.lua,
+--     src/JohtoPeople.lua,
 --     src/JohtoPortraits.lua, src/StoryPortraits.lua, src/LeagueCast.lua and
 --     src/LeaguePortraits.lua; who lives next door is in
 --     src/NewBarkFriend.lua; what

@@ -1,12 +1,14 @@
--- Johto's GYM LEADERS, its LEAGUE, Ethan and Lyra on the map: each drawing is
--- whole, keeps to the colours of a GBA sprite and comes out as a sheet of nine
--- steps, in the middle of it.  Ethan and Lyra are no bigger than Red or May.
+-- Johto's GYM LEADERS, its LEAGUE, those of its story, Ethan and Lyra on the
+-- map: each drawing is whole, keeps to the colours of a GBA sprite and comes
+-- out as a sheet of nine steps, in the middle of it.  Ethan and Lyra are no
+-- bigger than Red or May.
 local Kit = dofile("adv_across_the_sea/tests/kit.lua")
 local t = Kit.new()
 local Johto, OwnPictures = Kit.module("Johto"), Kit.module("OwnPictures")
-local Leaders, League = Kit.module("JohtoLeaders"), Kit.module("LeagueCast")
-local NAMES = { "falkner", "bugsy", "whitney", "morty", "chuck", "jasmine", "pryce", "clair" }
-local TWO, THREE = { "will", "karen" }, { "koga", "bruno", "lance" }
+local People, League = Kit.module("JohtoPeople"), Kit.module("LeagueCast")
+local NAMES = { "falkner", "bugsy", "whitney", "morty", "chuck", "jasmine", "pryce", "clair",
+  "will", "karen", "archer", "ariana", "petrel", "proton", "eusine", "kimono", "sage", "kurt", "dragonMaster" }
+local THREE = { "koga", "bruno", "lance" }
 local COMMON, WIDE, HEIGHT, FRAMES, COLORS = 16, 32, 32, 9, 15
 
 local function widthOf(who) return who.wide and WIDE or COMMON end
@@ -25,14 +27,12 @@ local function checkRows(rows, colors, width, what)
   t.check(#rows[1] <= width, what .. " fits the sheet")
 end
 
-local function checkDrawing(name, leader)
-  t.check(count(leader.colors) <= COLORS, name .. " has at most fifteen colours")
-  for part, views in pairs({ head = leader.head, stand = leader.stand, step = leader.step }) do
-    t.equal(#views, part == "step" and 4 or 3, name .. " has every " .. part)
-    for view, rows in ipairs(views) do checkRows(rows, leader.colors, widthOf(leader), name .. " " .. part .. view) end
-  end
-  for view = 1, 3 do
-    t.check(#leader.head[view] + #leader.stand[view] < HEIGHT, name .. " is not taller than the sheet")
+local function checkDrawing(name, one)
+  t.check(count(one.colors) <= COLORS, name .. " has at most fifteen colours")
+  t.equal(#one.views, 3, name .. " has three views")
+  for view, rows in ipairs(one.views) do
+    checkRows(rows, one.colors, widthOf(one), name .. " view " .. view)
+    t.check(#rows >= 19 and #rows <= 20, name .. " is as tall as FireRed's people")
   end
 end
 
@@ -45,7 +45,6 @@ local function feetOf(sheet, frame, width)
   end
 end
 
-t.equal(count(Leaders), #NAMES, "eight leaders")
 local pictures = OwnPictures.new(Johto.drawn, Johto.sprites)
 local function check(name, leader)
   checkDrawing(name, leader)
@@ -56,8 +55,17 @@ local function check(name, leader)
     t.equal(feetOf(sheet, frame, widthOf(leader)), HEIGHT - 2, name .. " stands on the last line but one")
   end
 end
-for _, name in ipairs(NAMES) do check(name, Leaders[name]) end
-for _, name in ipairs(TWO) do check(name, League[name]) end
+for _, name in ipairs(NAMES) do check(name, People[name]) end
+
+for _, name in ipairs({ "redGyarados", "ampharos", "dratini" }) do
+  local one = People[name]
+  t.check(count(one.colors) <= COLORS, name .. " has at most fifteen colours")
+  checkRows(one.still, one.colors, widthOf(one), name)
+end
+local dragonite = pictures:walk("dragonite")
+local view = #dragonite / FRAMES
+t.equal(dragonite:sub(view + 1, view * 2), dragonite:sub(1, view),
+  "DRAGONITE is seen from the front, not from behind")
 
 -- Who is seen as in the player's own games: nothing of them is in the mod.
 local INK = "\1\2\3\255"
@@ -86,6 +94,9 @@ t.equal(lineOf(lance, 4, 31), CLEAR_LINE:sub(1, half) .. BODY_LINE:sub(1, half),
 t.equal(lineOf(lance, 5, 31), BODY_LINE:sub(1, half) .. CLEAR_LINE:sub(1, half), "and then the right one")
 t.equal(lineOf(lance, 4, 29):sub(1, 4), "\0\0\0\255", "which keeps its outline")
 t.equal(lineOf(lance, 8, 31), BODY_LINE, "from the side both are down")
+local jasmine, frameSize = pictures:walk("jasmine"), WIDE * HEIGHT * 4
+t.check(jasmine:sub(-frameSize) ~= jasmine:sub(frameSize * 2 + 1, frameSize * 3),
+  "JASMINE walks out of the lighthouse")
 
 -- Those of the story in battle: whole, and in the colours of a GBA picture.
 local Story, size = Kit.module("StoryPortraits"), 64
@@ -96,5 +107,4 @@ for name, art in pairs(Story) do
   t.check(art.y + #art.rows <= size, name .. " fits the picture")
 end
 t.equal(count(Story), 8, "eight of them")
-t.check(Leaders.jasmine.step, "JASMINE walks out of the lighthouse")
 t.finish()
