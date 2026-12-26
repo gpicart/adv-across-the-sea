@@ -1,6 +1,7 @@
 -- What the trainers of src/PhoneTrainers.lua have in common to say, by their
 -- voice.  All of it is written for this mod.
 --
+--   gives   they lost for the first time and give their number
 --   asks    they want a battle from now on
 --   waits   they still do
 --   sees    they do, and the player is on the same road
@@ -10,6 +11,7 @@
 local PhoneVoices = {}
 
 PhoneVoices.kid = {
+  gives = "You're so strong! Wait, wait!\nGive me your number!\\pI'll call you when I'm stronger!",
   asks = { "{PLAYER}! I trained all week! My\n{MON} is super strong!\\pBattle me at {PLACE}!\nRight now! Please!",
     "I figured out why I lost! I wasn't\nready! Now I'm ready!\\pI'm at {PLACE}. Hurry!" },
   waits = "Where are you? I've been standing at\n{PLACE} forever!\\pMy {MON} fell asleep!",
@@ -19,6 +21,7 @@ PhoneVoices.kid = {
 }
 
 PhoneVoices.bug = {
+  gives = "Your team scared all my bugs!\\pLet's swap numbers. I'll call you\nwhen they come back out.",
   asks = { "My {MON} has new moves,\n{PLAYER}! Bug ones!\\pI'm at {PLACE}.\nCome and see them up close!",
     "The bugs held a meeting, and they\nwant a rematch!\\pWe wait at {PLACE}!" },
   waits = "We're still at {PLACE}!\\pMy {MON} is getting\nbored and it's eating my net.",
@@ -28,6 +31,7 @@ PhoneVoices.bug = {
 }
 
 PhoneVoices.lass = {
+  gives = "That was fun, even if I lost!\\pWe should swap numbers. I'll call\nyou. A lot!",
   asks = { "Hi, {PLAYER}! My {MON}\nand I have a surprise for you.\\p"
       .. "Come to {PLACE}!\nThe surprise is that you'll lose.",
     "I told all my friends that I'll beat\nyou today. Don't make me wait!\\pI'm at {PLACE}." },
@@ -38,6 +42,7 @@ PhoneVoices.lass = {
 }
 
 PhoneVoices.camper = {
+  gives = "Good battle! That's how I like to\nspend a day outdoors.\\pTake my number, for the next one.",
   asks = { "The weather's perfect for a battle,\n{PLAYER}!\\pMy {MON} and I set up\nat {PLACE}. Come over!",
     "Fresh air made us stronger! Do you\nwant to see how much?\\pLook for us at {PLACE}!" },
   waits = "The campfire's still lit at\n{PLACE}, {PLAYER}!\\pCome before we run out of snacks.",
@@ -47,6 +52,7 @@ PhoneVoices.camper = {
 }
 
 PhoneVoices.hiker = {
+  gives = "HO HO! You hit like a landslide!\\pLet me put my number in that\nthing of yours.",
   asks = { "HO HO! My {MON} and I\nclimbed up and down all week!\\pMeet us at {PLACE}!\nWe're solid as rock!",
     "There's one mountain left for me to\nclimb, and it's you, {PLAYER}!\\pCome to {PLACE}!" },
   waits = "I'm still at {PLACE}!\\pI don't mind waiting. Rocks taught\nme how.",
@@ -56,6 +62,7 @@ PhoneVoices.hiker = {
 }
 
 PhoneVoices.nerd = {
+  gives = "I didn't see that coming. I need\nmore data!\\pGive me your number, for science.",
   asks = { "By my numbers, my {MON}\nwins this time. I checked twice!\\pBring your team to {PLACE}\nand we'll test it.",
     "I have a new theory, {PLAYER}, and\nyou're the experiment.\\pI'm at {PLACE}." },
   waits = "You are late by my numbers. I'm\nstill at {PLACE}.\\pMy numbers are never wrong. Mostly.",
@@ -65,6 +72,7 @@ PhoneVoices.nerd = {
 }
 
 PhoneVoices.biker = {
+  gives = "Not bad, kid. Not bad at all.\\pHere's my number. Don't go giving\nit around.",
   asks = { "Hey! My {MON} is\nlooking for trouble!\\pBe at {PLACE},\nor I'll tell everyone you ran!",
     "Nobody beats me and rides away!\\pI'm at {PLACE}.\nBring your best!" },
   waits = "Still at {PLACE}, and\nthe engine's getting cold!\\pAre you scared, {PLAYER}?",
@@ -74,6 +82,7 @@ PhoneVoices.biker = {
 }
 
 PhoneVoices.fisher = {
+  gives = "You reeled me in, fair and square.\\pTake my number. I'll call when\nthey're biting.",
   asks = { "Something big is biting today! My\n{MON} can feel it!\\pCome to {PLACE},\nand I'll reel you in!",
     "I changed my bait and my team!\\pI'm sitting at {PLACE}.\nTake a seat and battle me!" },
   waits = "Shhh… I'm still at\n{PLACE}, waiting for you.\\pA fisherman never leaves first.",
@@ -83,6 +92,7 @@ PhoneVoices.fisher = {
 }
 
 PhoneVoices.swimmer = {
+  gives = "Phew! You left me out of breath!\\pTake my number. It's waterproof,\nI think.",
   asks = { "The water's great, and so is my\n{MON}!\\pSwim over to {PLACE},\n{PLAYER}! We're ready!",
     "I did a hundred laps thinking of our\nbattle!\\pI'm at {PLACE}.\nJump in!" },
   waits = "I'm still floating at\n{PLACE}!\\pMy fingers look like raisins. Hurry!",
@@ -92,6 +102,7 @@ PhoneVoices.swimmer = {
 }
 
 PhoneVoices.bird = {
+  gives = "My birds want to see you again.\nThey told me so!\\pLet's swap numbers.",
   asks = { "The wind changed, {PLAYER}! My\n{MON} feels it too!\\pLook up when you get to\n{PLACE}!",
     "We learned to dive from much higher!\\pWe're flying over {PLACE}.\nCome and be amazed!" },
   waits = "My {MON} is still\ncircling over {PLACE}.\\pI'm getting dizzy just looking!",
@@ -101,6 +112,7 @@ PhoneVoices.bird = {
 }
 
 PhoneVoices.pair = {
+  gives = "We lost together! Now we'll write\ndown your number together!\\pHere's ours.",
   asks = { "We trained together! Our\n{MON} did, too!\\pThe two of us are at\n{PLACE}. Come and lose!",
     "One of us wants a rematch! And the\nother one does, too!\\pMeet us at {PLACE}!" },
   waits = "We're both waiting at\n{PLACE}!\\pThat's twice as much waiting!",
@@ -110,6 +122,7 @@ PhoneVoices.pair = {
 }
 
 PhoneVoices.fighter = {
+  gives = "A strong blow! I felt it from here!\\pGive me your number. We'll train\nand call you.",
   asks = { "HIYAAA! That was my\n{MON} saying hello!\\pOur fists are ready at\n{PLACE}!",
     "I have trained my body and my mind.\\pFace me at {PLACE},\n{PLAYER}! It will be an honor!" },
   waits = "I have not moved from\n{PLACE}, {PLAYER}!\\pMy legs hurt. That is also training!",
@@ -119,6 +132,7 @@ PhoneVoices.fighter = {
 }
 
 PhoneVoices.psychic = {
+  gives = "I knew you'd win. I also know your\nnumber now.\\pHere is mine, to be fair.",
   asks = { "You were about to call me. I know.\\pMy {MON} saw our battle\nat {PLACE}. Come!",
     "I dreamed of you, {PLAYER}. You\nlost. It was beautiful.\\pLet's do it again at\n{PLACE}." },
   waits = "I know that you will come to\n{PLACE}.\\pI just can't see WHEN.",
@@ -128,6 +142,7 @@ PhoneVoices.psychic = {
 }
 
 PhoneVoices.sailor = {
+  gives = "You sail a tight ship, matey!\\pHere's my number. Call from any\nport!",
   asks = { "AHOY! My {MON} and I have\nour sea legs back!\\pDrop anchor at {PLACE},\nand let's battle!",
     "There's a storm coming, {PLAYER}!\nIt's me! I'm the storm!\\pMeet me at {PLACE}!" },
   waits = "I'm still on watch at\n{PLACE}!\\pNo sign of you on the horizon.",
@@ -137,6 +152,7 @@ PhoneVoices.sailor = {
 }
 
 PhoneVoices.rich = {
+  gives = "Well played, my dear! One so rarely\nloses in style.\\pDo take my number.",
   asks = { "My dear {PLAYER}! My\n{MON} has a new coach.\\pDo come to {PLACE}.\nWe insist on a battle!",
     "I've put on my best for a rematch!\\pI'm at {PLACE}.\nDo wipe your shoes." },
   waits = "One does not keep people waiting at\n{PLACE}, my dear!\\pI've had three cups of tea.",
@@ -146,6 +162,7 @@ PhoneVoices.rich = {
 }
 
 PhoneVoices.ace = {
+  gives = "A clean win. I respect that.\\pLet's swap numbers. I'll want\nanother try.",
   asks = { "I've studied how you battle,\n{PLAYER}.\\pMy {MON} is ready at\n{PLACE}. Are you?",
     "A good TRAINER learns from a loss. I\nlearned plenty!\\pI'm waiting at {PLACE}." },
   waits = "My team is still warm at\n{PLACE}.\\pTake your time. You'll need it.",

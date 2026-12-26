@@ -198,16 +198,25 @@ function Rematches:personOf(id)
   return row and self.byId[row[1]]
 end
 
--- After the battle, once the player can walk.
-function Rematches:announce(person)
+-- The message that their number is in the PHONE, with its fanfare.
+function Rematches:tellNumber(person, done)
   local engine = self.engine
   local words = ("%s's number is now in the\nPHONE of the POKéPAD!"):format(self:nameOf(person))
+  engine.Audio.playFanfare(FANFARE)
+  engine.Message.show(words, { done = done })
+end
+
+-- After their first battle, once the player can walk: they say a word of
+-- their own, and then the number is the player's.
+function Rematches:announce(person)
+  local engine = self.engine
   engine.StepEvents.queueEvent({ type = "phone_number", run = function(done)
     engine.Field.lock()
-    engine.Audio.playFanfare(FANFARE)
-    engine.Message.show(words, { done = function()
-      engine.Field.unlock()
-      done()
+    engine.Message.show(PhoneVoices[person.voice].gives, { done = function()
+      self:tellNumber(person, function()
+        engine.Field.unlock()
+        done()
+      end)
     end })
   end })
 end
