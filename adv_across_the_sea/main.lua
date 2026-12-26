@@ -34,9 +34,11 @@
 --     src/PadPainter.lua, src/PadIcons.lua), with the short lists of some
 --     places (src/PadPlaces.lua, src/PadListScreen.lua, src/PadPostcard.lua,
 --     src/PadPictures.lua) and saving (src/PadSave.lua,
---     src/PadSaveScreen.lua), the summary of a POKéMON (src/PadSummary.lua,
+--     src/PadSaveScreen.lua), the bag (src/PadBag.lua, src/PadBagView.lua,
+--     src/PadBagScreen.lua), the summary of a POKéMON (src/PadSummary.lua,
 --     src/SummaryFacts.lua, src/SummaryCard.lua, src/SummaryPages.lua,
---     src/PadPieces.lua, src/PadTypes.lua), what is left of the POKéNAV (src/PadNav.lua),
+--     src/PadTypes.lua), the pieces both share (src/PadPieces.lua), what is
+--     left of the POKéNAV (src/PadNav.lua),
 --     and the calls that come in (src/Calls.lua,
 --     src/CallList.lua, src/CallBox.lua, src/CallPainter.lua,
 --     src/CallWords.lua);
@@ -205,7 +207,8 @@ local ENGINE = {
   BattleUi = "core.game3.battle.ui", FieldModules = "core.game3.field_modules",
   VsSeeker = "core.game3.vs_seeker", VsSeekerData = "core.game3.vs_seeker_data",
   MovementTypes = "core.game3.movement_types", ItemUse = "core.game3.item_use", ItemsData = "core.game3.items_data",
-  BagChrome = "ui.game3.rse.bag_chrome", Mapsec = "ui.game3.rse.mapsec",
+  BagChrome = "ui.game3.rse.bag_chrome", BagMenu = "ui.game3.bag_menu", BagSkin = "ui.game3.rse.bag_menu",
+  Mapsec = "ui.game3.rse.mapsec",
   Rse = "core.game3.rse.init", Renewable = "core.game3.renewable_hidden_items",
   Adapters = "core.game3.scripting.adapters", Deoxys = "core.game3.deoxys", Ops = "core.game3.scripting.ops_a",
   Task = "core.game3.task", Tower = "core.game3.trainer_tower",
