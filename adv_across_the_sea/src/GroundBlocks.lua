@@ -60,6 +60,7 @@ end
 local PLANTS = { f = 0x004, i = 0x003 } -- flowers, a sign
 
 function GroundBlocks.at(grid, x, y)
+  if grid.blockAt then return grid:blockAt(x, y) end
   local letter, ground = grid:letter(x, y), grid:ground(x, y)
   if letter == "t" then return tree(grid, x, y) end
   if ground == "path" then return path(grid, x, y) end
