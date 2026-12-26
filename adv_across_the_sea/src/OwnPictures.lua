@@ -2,8 +2,8 @@
 -- engine reads them from: the sheet of their steps, and their picture in
 -- battle.
 local folder = (...):gsub("[^.]+$", "")
-local LentPeople = require(folder .. "LentPeople")
 local Pixels = require(folder .. "Pixels")
+local Strides = require(folder .. "Strides")
 
 local OwnPictures = {}
 OwnPictures.__index = OwnPictures
@@ -63,11 +63,29 @@ local function stand(pixels, colors, width, foot, head, body)
   pixels:stamp(body, colors, math.floor((width - #body[1]) / 2), foot - #body)
 end
 
+-- Who is drawn from head to feet, in three views.
+local function whole(who)
+  local width = widthOf(who)
+  return Strides.of(paint(width, HEIGHT * SIDE_VIEW, function(pixels)
+    for i = 1, SIDE_VIEW do
+      local rows = who.views[i] or who.views[FRONT_VIEW]
+      pixels:stamp(rows, who.colors, math.floor((width - #rows[1]) / 2), i * HEIGHT - 1 - #rows)
+    end
+  end), width)
+end
+
+-- Who is seen as in one of the player's games, from the sheet there.
+local function lent(who, sheet)
+  if who.strides then return Strides.of(sheet, WIDTH) end
+  return sheet:sub(1, WIDTH * HEIGHT * FRAMES * #EMPTY)
+end
+
 -- Standing, the feet are on the last line but one; walking, on the last.
 function OwnPictures:walk(name)
   local who = self.cast[name]
   if who.dressed then return self.dressed(name) end
-  if who.lent then return LentPeople.walk(who, self.sheetOf(who)) end
+  if who.lent then return lent(who, self.sheetOf(who)) end
+  if who.views then return whole(who) end
   if who.still then return still(who.still, who.colors or self.cast.COLORS) end
   local width, colors = widthOf(who), who.colors or self.cast.COLORS
   return paint(width, HEIGHT * FRAMES, function(pixels)

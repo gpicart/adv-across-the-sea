@@ -8,16 +8,20 @@
 --   step   the same, on the left foot; from the left, first one foot and then
 --          the other.  From the front and from behind the other foot is this
 --          one in a mirror; who never walks has none
+--   views  or all of them in one piece, in the same three views, with the steps
+--          made from it (src/Strides.lua); from behind it can be `false`, for
+--          who is seen from the front instead
 --   still  or only one picture, for what is always seen the same way
 --   dull   it lies in the ice or the water, which doesn't mirror it
 --   wide   the sheet is two cells wide, with the drawing in the middle
 --   dressed  walks as the player does when it is them (src/CharacterWalk.lua)
 --   lent   who is seen as in a game of the player's own, Kanto's when `from` says
---          so and Emerald if not (src/LentPeople.lua); `strides`, they walk
+--          so and Emerald if not ; `strides`, they walk
+--          and there they only stand (src/Strides.lua)
 --   colors the letters of this drawing alone, instead of COLORS
 --
--- The GYM LEADERS are in src/JohtoLeaders.lua, the ELITE FOUR in
--- src/LeagueCast.lua, and Ethan and Lyra in src/JohtoHeroes.lua.
+-- The GYM LEADERS and more are in src/JohtoPeople.lua, KOGA, BRUNO and LANCE
+-- in src/LeagueCast.lua, and Ethan and Lyra in src/JohtoHeroes.lua.
 local folder = (...):gsub("[^.]+$", "")
 
 local JohtoCast = {}
@@ -320,16 +324,6 @@ JohtoCast.kimono = {
   },
 }
 
-JohtoCast.ampharos = {
-  still = {
-    "......####......", ".....#RRRr#.....", "...#.#####.#....", "..#Y##YCYY##y#..",
-    "..#k#YCCYYy#k#..", "..#Y#YYYYYy#y#..", "...##k#YY#k#....", "....#Y#YY#y#....",
-    "....#RYyyYr#....", "....#yYYYYy#....", "...#kkYYyykk#...", "...#YYWWWWyy#...",
-    "..#YYWWWWWwyy#..", "..#Y#WWWWWw#y#..", "..#Y#WWWWWw#y#..", "..##YWWWWwyy##..",
-    "...#YYWWwyyy##..", "...#YYyyYYyy#k#.", "...#YY#.#Yy##Rr#", "...####.####.##.",
-  },
-}
-
 JohtoCast.miltank = {
   still = {
     "..#..........#..", ".#Y#.######.#y#.", ".#Y##kkkkkk##y#.", "..##kkkkkkkk##..",
@@ -420,28 +414,6 @@ JohtoCast.petrel = {
   },
 }
 
-JohtoCast.redGyarados = {
-  wide = true,
-  still = {
-    "............#.......#...........", "...........#Y#..#..#Y#..........",
-    "...........#YY##Y##YY#..........", "............#YY#Y#YY#...........",
-    "..........###33#3#33###.........", ".........#4433333333333##.......",
-    "........#443333333333322#.......", "...##..#44333333333333322#..##..",
-    "..#WW#.#4333333333333332#.#WW#..", "..#WwW##22333333333322r##WwW#...",
-    "...#wW#W#2233333333r2#W#Ww#.....", "....##3#WW#23333332#WW#3##......",
-    "....#43##W#23333332#W##32#......", "....#433#2#33333333#2#332#......",
-    "....#4433333333333333332r#......", "...#YY#u##33333333##u#YYr#......",
-    "..#Y##.#uW#uuuuuu#Wu#.##Y#......", "...#...#uWuuuuuuuuWu#...#.......",
-    ".......#uuu1uuuu1uuu#....##.....", ".......#ruuWuuuuWuur#...#Y3#....",
-    "........#rW#uuuu#Wr#...#Y332#...", "......###2rrrrrrrr2#..#4332#....",
-    "....##443#YYYYYYYY#3##4332#.....", "...#4433#CYYYYYYYYy#33332#......",
-    "..#44333#yyyyyyyyyy#3332#.......", "..#c333#CYYYYYYYYYYy#32#c#......",
-    ".#cWc3#CYYYYYYYYYYYYy#cWWc#.....", "#cWWWcccWWccccccccWWccWWWWc#....",
-    ".##ccWWWWWWWccWWWWWWWWWcc##.....", "...##qqccccccccccccccqq##.......",
-    ".....##qqqqqqqqqqqqqq##.........", ".......##############...........",
-  },
-}
-
 JohtoCast.hatchLeft = {
   still = {
     "################", "#WWWWWWWWWWWWWW#", "#wwwwwwwwwwwwww#", "#wwwwwwwwwwwwww#",
@@ -520,27 +492,6 @@ JohtoCast.murkrow = {
     ".##kNNNNNk##....", "#kkkkkkkkkkk#...", ".####NNNNN###...", "...#N#NNNNN#....",
     "..###WNNNNN#....", ".#YYY#NNNNkk#...", "#YyyyNNNNkkkk#..", ".####kNNkkeekk#.",
     "...#kkkkkeeekk#.", "....#kkkkkeek##.", ".....##kkkk#....", "......#y#y#.....",
-  },
-}
-
-JohtoCast.dragonite = {
-  wide = true,
-  still = {
-    "..........#......#..............", "..........#O#...#O#.............",
-    "...........#O###O#..............", "..........##YYYYYY##............",
-    ".........#CYYYYYYYYy#...........", ".........#YYYYYYYYYy#...........",
-    "........#YW#YYYYW#YYy#..........", "..##....#Y##YYYY##YYy#....##....",
-    ".#MM##..#YYYYYYYYYYYy#..##MM#...", "#MLMMM#.#YYy#YY#YYYyy#.#MMMLM#..",
-    "#MLLMMM##YYYYYYYYYyy##MMMLLMM#..", "#MMLLMMM##CCCCCCCyy##MMMLLMM#...",
-    ".#MMLLMMM##YYYYYYy##MMMLLMM#....", ".#mMMLMMM#YYCCCCYYy#MMLLMMm#....",
-    "..#mMMMM#YYCWCCCCYYy#MMMMm#.....", "...#mmM#YYCCCCCCCCYYy#Mmm#......",
-    "....###YYYyyyyyyyyYYYy###.......", "...#YYYYYCCCCCCCCCCYYYYy#.......",
-    "...#WYYyYyyyyyyyyyyYyYYW#.......", "....###YYCCCCCCCCCCYYy##........",
-    ".......#YCCCCCCCCCCYy#..........", "......#YYyyyyyyyyyyYYy#...##....",
-    ".....#YYYCCCCCCCCCCYYYy#.#Yy#...", ".....#YYYYyyyyyyyyYYYYy##YYy#...",
-    ".....#YYYYYy####yYYYYYyYYYy#....", ".....#yYYYy#....#YYYYyyYYy#.....",
-    "......#YYYy#....#YYYy###y#......", ".....#WYWYW#....#WYWYW#.........",
-    "......######.....######.........",
   },
 }
 
@@ -667,15 +618,6 @@ JohtoCast.dragonMaster = {
   },
 }
 
-JohtoCast.dratini = {
-  still = {
-    "................", "....##..........", "...#WW#.##......", "..#WWcW#cc#.....",
-    ".#ccccccW#......", ".#cN#ccTT#......", "#WWccccTT#......", "#WWWWcTT#..##...",
-    ".##WWcT#..#cT#..", "...#WcT#.#cTT#..", "...#WcTT#cTq#...", "...#wWcTTTTq#.T.",
-    "....#wWWccq#.#N#", "....#gwWWcTTTTq#", ".....##wwWccTq#.", ".......######...",
-  },
-}
-
 JohtoCast.whirlpool = {
   dull = true,
   still = {
@@ -686,7 +628,7 @@ JohtoCast.whirlpool = {
   },
 }
 
-for _, file in ipairs({ "JohtoLeaders", "LeagueCast" }) do
+for _, file in ipairs({ "JohtoPeople", "LeagueCast" }) do
   for name, one in pairs(require(folder .. file)) do JohtoCast[name] = one end
 end
 for name in pairs(require(folder .. "JohtoHeroes")) do JohtoCast[name] = { wide = true, dressed = true } end
