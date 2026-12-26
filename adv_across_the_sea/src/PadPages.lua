@@ -65,8 +65,11 @@ function PadPages.new(entries)
     pages[page] = pages[page] or {}
     pages[page][(count - 1) % PER_PAGE + 1] = { entry = index, tile = otherTile(entries[index]) }
   end
-  return setmetatable({ pages = pages }, PadPages)
+  return PadPages.of(pages)
 end
+
+-- With the pages already made.
+function PadPages.of(pages) return setmetatable({ pages = pages }, PadPages) end
 
 -- The page and the place of an entry.
 function PadPages:find(entry)

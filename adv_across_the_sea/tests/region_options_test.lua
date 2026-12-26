@@ -20,7 +20,7 @@ local pad, screens, row = rows()[2], rows()[3], rows()[4]
 t.equal(table.concat(pages.GROUPS[3].members, " "), pad.id .. " " .. screens.id .. " " .. row.id,
   "the page has the rows")
 t.equal(pad.label .. " " .. pad.value(), "MENU POKéPAD", "START is the POKéPAD unless the player says so")
-t.equal(screens.label .. " " .. screens.value(), "BAG & SUMMARY POKéPAD", "and so are the bag and the summary")
+t.equal(screens.label .. " " .. screens.value(), "SCREENS POKéPAD", "and so are the bag and the rest")
 t.equal(row.label .. " " .. row.value(), "LEVELS BY BADGES", "by badges unless the player says so")
 row.step(nil, 1)
 t.equal(options:get("levels") .. " " .. row.value(), "original ORIGINAL", "the other value")

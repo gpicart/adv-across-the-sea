@@ -173,7 +173,7 @@ local engine = {
   end },
   StartList = menu, Font = {}, Renderer = {}, Kit = { playSe = function() end },
   SaveMenu = { show = function() end }, BagMenu = {}, BagSkin = {}, BagChrome = {},
-  SummaryMenu = {}, SummarySkin = {}, Battle = {}, PartyMenu = {},
+  SummaryMenu = {}, SummarySkin = {}, Battle = {}, PartyMenu = {}, OptionMenu = {},
   TownMap = { show = function(options) chosen = "map of " .. options.session end },
 }
 Pokepad.new(engine, { isOn = function() return isOn end, facts = function() end,

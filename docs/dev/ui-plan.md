@@ -5,8 +5,8 @@ cream paper, brass, the game's own font. OPTION, the boxes people talk in,
 the shops and the PC still have Emerald's. This plan gives them the
 POKéPAD's.
 
-Status: designs picked by gpicart on 2026-12-26; the plan waits for approval.
-Nothing is built. The rules of [plan.md](plan.md),
+Status: designs picked and plan approved by gpicart on 2026-12-26. PR 2,
+OPTION, is done. The rules of [plan.md](plan.md),
 [pokepad-plan.md](pokepad-plan.md) and [screens-plan.md](screens-plan.md)
 apply here too. All of it goes to the branch `johto`, never `main`.
 
@@ -49,9 +49,10 @@ The ten sections, and the rows each one takes, by their ids in the engine:
   arrow for a row that opens a screen, words for the rest.
 - **A line of help for every row**, ours and those of our other mods, in one
   table here. A row from anybody else's mod shows its section's line.
-- The page REGIONS goes away: its rows are in SCREEN and CHALLENGE.
+- The page REGIONS goes away: its rows are in SCREEN and CHALLENGE. Only the
+  game's own list, on CLASSIC, still has it.
 - OPTION is also opened from the main menu, before a save is loaded. There is
-  no map to draw behind it there, so the cover goes over a plain page.
+  no map to draw behind it there: that menu is.
 
 ## The boxes
 
@@ -75,7 +76,7 @@ Each one opens with a picture taken in the game.
 | PR | What | Tested by |
 | --- | --- | --- |
 | 1 | The boxes: frames, cursor, waiting arrow, the row TEXT BOXES | driver: talking, YES and NO, long menus, money, a sign, a battle, CLASSIC |
-| 2 | OPTION: cover, pages, switches, bars and lines of help | unit test of the sections; driver changes every kind of row, alone and with every adv_* mod, and compares the rows with the engine's |
+| 2, done | OPTION: cover, pages, switches, bars and lines of help | unit test of the sections; driver changes every kind of row, alone and with every adv_* mod, and compares the rows with the engine's |
 | 3 | What OPTION opens: CONTROLS, MODS and SHADER FX | driver sets and clears a key, turns a mod off and on, walks the three tabs |
 | 4 | Buying in a shop. Selling is the bag's and is done | driver buys one, buys ten, lacks money, has no room; decoration and Kanto's shops |
 | 5 | The PC, but for its boxes: the player's PC, items, mail | driver leaves and takes an item, reads and moves a letter |
