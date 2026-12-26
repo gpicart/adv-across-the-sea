@@ -18,7 +18,7 @@ local function numbered(entries)
 end
 
 local function firstOf(byId, tile)
-  for _, id in ipairs(tile and tile.rows or {}) do
+  for _, id in ipairs(tile.rows) do
     if byId[id] then return byId[id] end
   end
 end
@@ -28,10 +28,6 @@ local function mainPage(entries, placed)
   local page, byId = {}, numbered(entries)
   for place, tile in ipairs(PadTiles.PLACES) do
     local entry = firstOf(byId, tile)
-    if not entry then
-      tile = PadTiles.STAND_INS[place]
-      entry = firstOf(byId, tile)
-    end
     if entry then page[place], placed[entry] = { entry = entry, tile = tile }, true end
   end
   return page

@@ -52,6 +52,7 @@ A driver plays the real game headless with the mod installed. It needs the playe
     tools/driver.sh adv_across_the_sea/tests/drivers/passport.lua # the trainer card, both sides
     tools/driver.sh adv_across_the_sea/tests/drivers/bag.lua    # both games' key items, and room for all
     tools/driver.sh adv_across_the_sea/tests/drivers/calls.lua  # the calls that come in, ours and Emerald's
+    tools/driver.sh adv_across_the_sea/tests/drivers/phone.lua  # the POKéPAD's PHONE: contacts of the three regions, calling them
     DRIVER_SHARDS=4 DRIVER_SPEED=6 tools/driver.sh adv_across_the_sea/tests/drivers/finale.lua # his later meetings, the middle of the sea and the rematch
     tools/driver.sh adv_across_the_sea/tests/drivers/legendmap.lua # the SEA MAP: its marks, the BAG and SELECT
     DRIVER_SPEED=6 DRIVER_SHARDS=2 tools/driver.sh adv_across_the_sea/tests/drivers/weather.lua # the mapmaker keeps his weather up

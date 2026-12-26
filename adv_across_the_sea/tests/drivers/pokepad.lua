@@ -8,8 +8,9 @@ local Kit = dofile(debug.getinfo(1, "S").source:match("^@(.*/)") .. "kit.lua")
 local M, U, check, equal = Kit.M, Kit.U, Kit.check, Kit.equal
 
 local POKEDEX, POKEMON, POKENAV = 0x861, 0x860, 0x862
+local LAB = "VAR_MAP_SCENE_PALLET_TOWN_PROFESSOR_OAKS_LAB"
 local OPENING = 200
-local OTHERS = { mods = true, exit = true, adv_debug = true } -- on the second page
+local OTHERS = { mods = true, exit = true, adv_debug = true, pokenav = true } -- on the second page
 
 local function menu() return require("src.ui.game3.start_menu") end
 local function layer() return (M.Stack.top() or {}).id end
@@ -50,7 +51,15 @@ local function newGame()
   close("start")
 end
 
+-- Kanto's story has begun, so there is somebody to call.
+local function beginKanto()
+  for _, row in ipairs(Kit.game.mods.exports.adv_across_the_sea.regions()) do
+    if row.id == "kanto" then M.Space.store.vars[row.var(LAB)] = 6 end
+  end
+end
+
 local function fill()
+  beginKanto()
   local session = Kit.session()
   for _, flag in ipairs({ POKEDEX, POKEMON }) do Kit.setFlag(flag) end
   for _, species in ipairs({ 3, 25, 130 }) do M.Party.giveMon(session, species, 50) end
@@ -63,7 +72,7 @@ local function moving()
   Kit.shot("pokepad-2-full")
   goTo("pokedex")
   Kit.tap("down", 6)
-  equal(under(), "trainer", "down from the POKéDEX is the PASSPORT: the PHONE is not there yet")
+  equal(under(), "phone", "down from the POKéDEX is the PHONE")
   Kit.tap("left", 6)
   check(OTHERS[under()], "left of the first is the last page: " .. under())
   Kit.shot("pokepad-3-others")
@@ -79,7 +88,7 @@ end
 -- Each tile opens its own screen, and B comes back.
 local function tiles()
   open()
-  for _, id in ipairs({ "pokedex", "pokemon", "bag", "map", "trainer", "save", "option" }) do
+  for _, id in ipairs({ "pokedex", "pokemon", "bag", "map", "phone", "trainer", "save", "option" }) do
     goTo(id)
     Kit.tap("a", OPENING)
     check(layer() ~= "start", id .. " opens " .. tostring(layer()))
@@ -110,7 +119,10 @@ local function hoenn()
   Kit.setFlag(POKENAV)
   Kit.go("EM_PETALBURG_CITY", 10, 16)
   open()
-  goTo("pokenav")
+  goTo("bag")
+  Kit.tap("l", 6)
+  Kit.press("right", function() return under() == "pokenav" end, 6)
+  equal(under(), "pokenav", "the POKéNAV is on the second page")
   Kit.shot("pokepad-7-hoenn")
   Kit.tap("a", OPENING)
   check(layer() ~= "start", "the POKéNAV opens " .. tostring(layer()))

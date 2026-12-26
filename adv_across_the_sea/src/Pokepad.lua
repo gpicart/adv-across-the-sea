@@ -14,7 +14,8 @@ Pokepad.__index = Pokepad
 local ARROWS = { "up", "down", "left", "right" }
 local TURNS = { { "l", -1 }, { "r", 1 } }
 
--- `own`: isOn(), whether the player wants it; facts(), for the top bar.
+-- `own`: isOn(), whether the player wants it; facts(), for the top bar; phone
+-- (src/Phone.lua).
 function Pokepad.new(engine, own)
   -- What the window shows of the map past the game's own screen; the engine
   -- forgets it at every frame.
@@ -30,6 +31,10 @@ function Pokepad:addRows(menu)
   entries[#entries + 1] = { id = "map", label = "MAP", onSelect = function()
     engine.TownMap.show({ session = session, onClose = function() engine.Fade.clear() end })
   end }
+  local phone = self.own.phone
+  if phone and phone:hasContacts() then
+    entries[#entries + 1] = { id = "phone", label = "PHONE", onSelect = function() phone:open(session) end }
+  end
 end
 
 local function indexOf(entries, id)
