@@ -29,6 +29,7 @@ for name, voice in pairs(PhoneVoices) do
     t.equal(#list, 2, name .. " has two of each")
     for _, words in ipairs(list) do Kit.fits(t, words, name) end
   end
+  Kit.fits(t, voice.gives, name)
 end
 
 -- Two trainers, on stand-ins for the engine's pieces: BEN with a second team,
@@ -72,6 +73,15 @@ t.equal(#rematches:contacts(), 0, "nobody before a battle")
 t.equal(rematches:caller(always), nil, "nor do they call")
 engine.Rematch.onTrainerBattleWon({}, BEN)
 t.equal(#queued, 1, "beating him gives the number")
+local said, locked = {}, 0
+engine.Field = { lock = function() locked = locked + 1 end, unlock = function() locked = locked - 1 end }
+engine.Audio = { playFanfare = function() said[#said + 1] = "fanfare" end }
+engine.Message = { show = function(words, options) said[#said + 1] = words options.done() end }
+queued[1].run(function() said[#said + 1] = "done" end)
+t.equal(said[1], PhoneVoices.kid.gives, "first he says a word of his own")
+local NUMBER = "fanfare BEN's number is now in the PHONE of the POKéPAD!"
+t.equal(said[2] .. " " .. said[3]:gsub("\n", " "), NUMBER, "then the number")
+t.equal(said[4] .. locked, "done0", "and the player walks again")
 engine.Rematch.onTrainerBattleWon({}, 8200)
 t.equal(#queued, 1, "somebody else's does not")
 flags[BEN], flags[MEG] = true, true

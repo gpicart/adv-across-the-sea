@@ -161,7 +161,8 @@ end
 local function scalingRules()
   give("kanto", 9)
   equal(leaderTop("hoenn"), 15, "with Advance Scaling the badges change nothing")
-  check(not openPage(), "and the page is not there")
+  local rows = require("src.ui.game3.option_rows").build({ game = Kit.game, options = Kit.session().options })
+  for _, row in ipairs(rows) do check(row.id ~= "adv_across_the_sea.levels", "and OPTIONS has no LEVELS") end
 end
 
 return Kit.run("levels", {
