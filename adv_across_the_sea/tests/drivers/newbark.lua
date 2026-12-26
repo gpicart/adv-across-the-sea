@@ -4,7 +4,8 @@
 --
 --   EMERALD_ROM=<path> FIRERED_ROM=<path> tools/driver.sh adv_across_the_sea/tests/drivers/newbark.lua
 --
--- SHOT_DIR gets a picture of each scene.
+-- SHOT_DIR gets a picture of each scene.  All of Johto takes some minutes:
+-- STAGE=0 to 5 are runs of their own, and STAGE=5 MAPS=JO_[A-C] a piece of one.
 local Kit = dofile(debug.getinfo(1, "S").source:match("^@(.*/)") .. "kit.lua")
 local U, M = Kit.U, Kit.M
 local Font = require("src.ui.game3.frlg_font")
@@ -117,6 +118,8 @@ local function run(key)
   M.Space.startScript(key)
   U.wait(4)
   Kit.waitFor(function() return #Kit.said > 0 or not Kit.busy() end, 300) -- who walks first, then talks
+  Kit.press("b", function() return choosing() or not Kit.busy() end, 400)
+  Kit.press("a", function() return not choosing() end) -- B does not leave Elm's question
   Kit.finish("b")
 end
 
@@ -138,15 +141,28 @@ local function asks(place)
   return not maps or place.id:find(maps) ~= nil
 end
 
+-- Elm's errand changes what is said only on its way; the rest of Johto is
+-- asked once, when it is over.
+local ERRAND = { "NEW_BARK", "ELMS", "PLAYERS_HOUSE", "FRIENDS_HOUSE", "ROUTE_29",
+  "CHERRYGROVE", "ROUTE_30", "MR_POKEMON" }
+local LAST = 5
+local function changes(place, stage)
+  if stage == LAST then return true end
+  for _, words in ipairs(ERRAND) do
+    if place.id:find(words) then return true end
+  end
+  return false
+end
+
 -- STAGE=<value of ELM> asks about that moment alone, MAPS=<words of its name>
 -- about some places.
 local function everybody()
   local count, silent, wide = 0, 0, 0
   local texts = M.Space.bundle.text
   local only = tonumber(os.getenv("STAGE"))
-  for stage = only or 0, only or 5 do
+  for stage = only or 0, only or LAST do
     for _, place in ipairs(source("Johto").places) do
-      if not asks(place) then goto next end
+      if not asks(place) or not changes(place, stage) then goto next end
       local door = place.doors[1]
       Kit.go(place.id, door and door[1] or 30, door and door[2] + (place.grid and 1 or -1) or 10)
       M.Flags.setVar(M.Space.store, nil, VARS + story().vars.ELM, stage)

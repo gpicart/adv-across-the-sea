@@ -10,7 +10,9 @@
 --           or `like`, a kind of trainer of the region across the sea, in
 --           place of class and front; `title` is another name for the
 --           kind, `woman` the first woman of it, and `clever` who chooses
---           well (src/OwnTrainers.lua):
+--           well; `face` is whose picture of that region it is, by their
+--           name, and `league` a battle of the LEAGUE, that begins again
+--           from the first when it is lost (src/OwnTrainers.lua):
 --           the order is their number among the region's trainers, so new ones
 --           go last.  `party` is a row { species, level } for each POKéMON;
 --           `starter` is the one that beats the player's first, `grown` so
@@ -18,6 +20,7 @@
 local folder = (...):gsub("[^.]+$", "")
 local DragonFights = require(folder .. "DragonFights")
 local HillFights = require(folder .. "HillFights")
+local LeagueFights = require(folder .. "LeagueFights")
 local LeagueRoadFights = require(folder .. "LeagueRoadFights")
 local RadioFights = require(folder .. "RadioFights")
 local RocketFights = require(folder .. "RocketFights")
@@ -140,6 +143,16 @@ JohtoStory.flags = {
   -- Routes 27 and 26, and the TOHJO FALLS.
   ROUTE_27_RARE_CANDY = 0x141, ROUTE_27_TM = 0x142, SANDSTORM_GIVEN = 0x143, TOHJO_MOON_STONE = 0x144,
   ROUTE_26_MAX_ELIXIR = 0x145,
+  -- VICTORY ROAD.
+  SILVER_OFF_VICTORY_ROAD = 0x146, VICTORY_ROAD_TM = 0x147, VICTORY_ROAD_MAX_REVIVE = 0x148,
+  VICTORY_ROAD_FULL_RESTORE = 0x149, VICTORY_ROAD_FULL_HEAL = 0x14A, VICTORY_ROAD_HP_UP = 0x14B,
+  VICTORY_ROAD_HIDDEN_MAX_POTION = 0x14C, VICTORY_ROAD_HIDDEN_FULL_HEAL = 0x14D,
+  -- The LEAGUE: who lost and who still waits for the player, in this try
+  -- (src/OwnLeague.lua), and CHAMPION for good.
+  WILL_BEATEN = 0x14E, KOGA_BEATEN = 0x14F, BRUNO_BEATEN = 0x150, KAREN_BEATEN = 0x151, LANCE_BEATEN = 0x152,
+  WILL_WAITS = 0x153, KOGA_WAITS = 0x154, BRUNO_WAITS = 0x155, KAREN_WAITS = 0x156, LANCE_WAITS = 0x157,
+  OAK_OFF_LEAGUE = 0x158, MARY_OFF_LEAGUE = 0x159, CHAMPION = 0x15A,
+  LEAGUE_GATE_OPEN = 0x15B, LEAGUE_GUARD_ASIDE_OFF = 0x15C,
 }
 JohtoStory.start = { "SILVER_OFF_ROAD", "FRIEND_OUTSIDE", "GUIDE_OUTSIDE", "ROAD_BUSY", "OFFICER_GONE",
   "EARL_OUTSIDE", "AIDE_AWAY", "KURT_IN_WELL", "SLOWPOKE_AWAY", "SILVER_OFF_AZALEA",
@@ -150,7 +163,9 @@ JohtoStory.start = { "SILVER_OFF_ROAD", "FRIEND_OUTSIDE", "GUIDE_OUTSIDE", "ROAD
   "ARIANA_GONE", "LANCE_OFF_B2F",
   "RADIO_ROCKETS_OFF", "TOWER_GUARD_ASIDE_OFF", "PETREL_OFF_TOWER", "SILVER_OFF_UNDERGROUND", "DIRECTOR_OFF_TOWER",
   "DIRECTOR_OFF_OFFICE", "ICE_STONE_1", "ICE_STONE_2", "ICE_STONE_3", "ICE_STONE_4", "GYM_STEP_1", "GYM_STEP_2",
-  "GYM_STEP_3", "CLAIR_OFF_SHRINE", "CLAIR_OFF_DEN", "DEN_GUARD_ASIDE_OFF" }
+  "GYM_STEP_3", "CLAIR_OFF_SHRINE", "CLAIR_OFF_DEN", "DEN_GUARD_ASIDE_OFF",
+  "SILVER_OFF_VICTORY_ROAD", "LEAGUE_GUARD_ASIDE_OFF", "OAK_OFF_LEAGUE", "MARY_OFF_LEAGUE",
+  "WILL_WAITS", "KOGA_WAITS", "BRUNO_WAITS", "KAREN_WAITS", "LANCE_WAITS" }
 
 JohtoStory.vars = {
   -- 0 never met, 1 asked for help, 2 a POKéMON was chosen, 3 MR. POKéMON gave
@@ -192,6 +207,8 @@ JohtoStory.vars = {
   -- to give the badge, 3 she gave her TM, 4 the ELDER gave a DRATINI.
   DRAGONS = 0x85,
   LEAGUE_ROAD = 0x86, -- 1 the player came ashore on Route 27
+  VICTORY_ROAD = 0x87, -- 1 SILVER was fought there
+  LEAGUE_ROOM = 0x88, -- how many rooms the player went into, in this try; 6 LANCE lost
   RADIO = 0x82,
   HAIRCUT_1 = 0x83, HAIRCUT_2 = 0x84, -- the day of the last one of each brother
   -- The day each fruit tree was last picked.
@@ -641,7 +658,8 @@ JohtoStory.fights = {
   },
 }
 
-for _, list in ipairs({ SeaFights, RocketFights, RadioFights, DragonFights, HillFights, LeagueRoadFights }) do
+for _, list in ipairs({ SeaFights, RocketFights, RadioFights, DragonFights, HillFights, LeagueRoadFights,
+  LeagueFights }) do
   for _, fight in ipairs(list) do JohtoStory.fights[#JohtoStory.fights + 1] = fight end
 end
 
@@ -652,6 +670,8 @@ JohtoStory.fieldMoves = {
 }
 
 JohtoStory.marts = {
+  league = { "ITEM_ULTRA_BALL", "ITEM_MAX_REPEL", "ITEM_HYPER_POTION", "ITEM_MAX_POTION", "ITEM_FULL_RESTORE",
+    "ITEM_REVIVE", "ITEM_FULL_HEAL" },
   cherrygrove = { "ITEM_POTION", "ITEM_ANTIDOTE", "ITEM_PARALYZE_HEAL", "ITEM_AWAKENING" },
   cherrygroveBalls = { "ITEM_POKE_BALL", "ITEM_POTION", "ITEM_ANTIDOTE", "ITEM_PARALYZE_HEAL", "ITEM_AWAKENING" },
   violet = { "ITEM_POKE_BALL", "ITEM_POTION", "ITEM_ESCAPE_ROPE", "ITEM_ANTIDOTE", "ITEM_PARALYZE_HEAL",

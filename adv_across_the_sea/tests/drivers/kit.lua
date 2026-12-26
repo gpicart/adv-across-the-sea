@@ -133,6 +133,7 @@ function Kit.setFlag(id, on) M.Flags.setFlag(M.Space.store, nil, id, on ~= false
 -- A driver: a new game, then each part in its own right.
 function Kit.run(name, parts)
   Kit.name = name
+  io.stdout:setvbuf("line") -- a run that is cut short still tells how far it came
   return function(game)
     Kit.game = game
     local function guard(part)

@@ -142,7 +142,7 @@ local function steps()
   walk(GYM, { { "up", 2, 4 } })
   for number = 1, 3 do Kit.setFlag(J.flagId("GYM_STEP_" .. number), false) end
   Kit.go(GYM, 7, 6, "right")
-  walk(GYM, { { "right", 9, 6 }, { "up", 9, 3 } })
+  J.unseen(function() walk(GYM, { { "right", 9, 6 }, { "up", 9, 3 } }) end) -- MIKE would
   Kit.shot("gym-steps")
 end
 

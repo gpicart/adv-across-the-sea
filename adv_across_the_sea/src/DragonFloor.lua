@@ -16,6 +16,7 @@ local SLAB = { { 231, 239, 247 }, { 198, 214, 231 }, { 173, 189, 214 }, { 132, 1
 local WALL = { { 156, 173, 222 }, { 107, 123, 181 }, { 82, 90, 148 }, { 57, 58, 107 } }
 local BLOCK = { { 222, 222, 231 }, { 181, 181, 198 }, { 148, 148, 173 }, { 107, 107, 140 } }
 local LAVA = { { 198, 57, 41 }, { 230, 90, 41 }, { 247, 132, 49 }, { 255, 189, 74 }, { 255, 239, 156 } }
+DragonFloor.LAVA = LAVA
 local CRUST = { { 156, 74, 66 }, { 107, 41, 49 } }
 local GOLD = { { 255, 231, 132 }, { 230, 173, 57 }, { 156, 99, 49 } }
 local DARK = { { 24, 24, 49 }, { 49, 49, 82 }, { 82, 82, 115 } }
@@ -50,7 +51,7 @@ end
 
 -- How bright the lava is at a pixel, from 1 to 5: slow waves, one over the
 -- other, as wide as two pixels.
-local function heat(x, y)
+function DragonFloor.heat(x, y)
   x, y = math.floor(x / 2) * 2, math.floor(y / 2) * 2
   local wave = math.sin(x * 0.11 + math.sin(y * 0.13) * 2.1) + math.sin(y * 0.17 + math.sin(x * 0.07) * 2.6)
     + math.sin((x + y) * 0.23) * 0.5
@@ -62,7 +63,7 @@ local ISLET = { "..####..", ".#aaaa#.", "#aaabb#.", ".#bb###.", "..##...." }
 local function lava(c, x, y, at)
   local left, top = x * CELL, y * CELL
   for line = 0, 15 do
-    for column = 0, 15 do c:dot(LAVA[heat(left + column, top + line)], left + column, top + line) end
+    for column = 0, 15 do c:dot(LAVA[DragonFloor.heat(left + column, top + line)], left + column, top + line) end
   end
   if Pixels.chance(x, y, 5) < 0.28 and isLava(at(x, y - 1)) then
     c:stamp(ISLET, { ["#"] = CRUST[2], a = CRUST[1], b = CRUST[2] }, left + math.floor(Pixels.chance(y, x, 2) * 7),
@@ -206,7 +207,7 @@ local function step(count)
     return Picture.draw(CELL, CELL * count, function(c)
       for i = 0, count - 1 do
         for line = 0, 15 do
-          for column = 0, 15 do c:dot(LAVA[heat(column, line + i * 16)], column, line + i * CELL) end
+          for column = 0, 15 do c:dot(LAVA[DragonFloor.heat(column, line + i * 16)], column, line + i * CELL) end
         end
         c:stamp(STEP, { ["#"] = { 74, 49, 49 }, h = { 222, 189, 140 }, H = { 189, 148, 107 }, x = { 140, 99, 82 },
           O = LAVA[4], Y = LAVA[5] }, 0, i * CELL)

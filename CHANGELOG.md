@@ -22,6 +22,9 @@
 - The boat goes to Johto. The captain asks where to go, and from any of the three regions there is a way to the other two. The first trip lands on New Bark Town's shore, where PROF. ELM waits with a first POKéMON: the grass, fire or water one of a region the player has not chosen from yet. SILVER took the one that beats it. With three of Johto's badges the pier is Olivine City's, by the lighthouse.
 - Johto's badges count for LEVELS BY BADGES, and its trainers and wild POKéMON get stronger with the badges of the other two regions.
 - A second cartridge, "A Tale Across the Sea Complete", with Advance Dex, Advance Challenge, Advance Moves and Advance Day in it. Its label is the ship at night, and it has saves of its own.
+- Leaving a Poke Mart, a Pokemon Center or any place with its own song takes 1 second instead of almost 2: the screen no longer stays black until the old song has faded out. Going in is quicker too.
+- PROF. OAK's speech has its music: starting in Kanto was silent.
+- NEW GAME shows BRENDAN and MAY with their own pictures. After playing as RED or LEAF, theirs came out in the place of BRENDAN's or MAY's.
 
 ## 0.9.0-beta (2026-12-26)
 

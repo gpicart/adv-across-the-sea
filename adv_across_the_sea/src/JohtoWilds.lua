@@ -225,4 +225,9 @@ return {
     { { "ZUBAT", 22 }, { "RATICATE", 22 }, { "GOLBAT", 24 }, { "SLOWPOKE", 21 }, { "RATTATA", 20 },
       { "SLOWPOKE", 23 }, { "SLOWPOKE", 23 } }),
     { "GOLDEEN", 20, 24 }, { "SLOWPOKE", 20, 24 }, { "SEAKING", 20, 24 }),
+  JO_VICTORY_ROAD = cave(
+    { { "GRAVELER", 34 }, { "RHYHORN", 32 }, { "ONIX", 33 }, { "GOLBAT", 34 }, { "SANDSLASH", 35 },
+      { "RHYDON", 35 }, { "RHYDON", 35 } }, nil,
+    { { "GOLBAT", 34 }, { "GRAVELER", 34 }, { "ONIX", 32 }, { "GRAVELER", 36 }, { "GRAVELER", 38 },
+      { "GRAVELER", 40 }, { "GRAVELER", 40 } }),
 }

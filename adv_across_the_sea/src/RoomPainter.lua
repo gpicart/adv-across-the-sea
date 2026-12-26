@@ -147,7 +147,7 @@ end
 -- A piece one cell wide that has some floor in it: its foot is under the
 -- people and the rest over them.
 function RoomPainter:barePiece(piece, sheet, left, top)
-  local whole, floor = {}, {}
+  local whole, floor = {}, { [piece.rim or false] = true }
   for _, block in ipairs(piece.bare) do
     for _, color in pairs(sheet:layer(block, "bottom")) do floor[color] = true end
     for _, color in pairs(sheet:layer(block, "middle")) do floor[color] = true end

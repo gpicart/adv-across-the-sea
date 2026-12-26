@@ -71,12 +71,20 @@ return {
     id = "JO_LEAGUE_GATE",
     mapType = INSIDE,
     like = "FR_ROUTE_22_NORTH_ENTRANCE",
-    doors = { { 7, 10, "down", to = "JO_ROUTE_26", at = 1 } },
+    doors = { { 7, 10, "down", to = "JO_ROUTE_26", at = 1 }, { 7, 1, "up", to = "JO_VICTORY_ROAD", at = 1 } },
     people = {
-      { "OBJ_EVENT_GFX_POLICEMAN", 7, 2, "down", name = "guard", talk = ifBadges({
-        { "say", "Eight BADGES of JOHTO! You've earned\nthe right to go up to the LEAGUE.\\p"
-          .. "But stones fell in VICTORY ROAD, and\nnobody gets through for now.\\pTrain well until it opens!" },
+      { "OBJ_EVENT_GFX_POLICEMAN", 7, 2, "down", name = "guard", hidden = "LEAGUE_GATE_OPEN", talk = ifBadges({
+        { "say", "Let me count your BADGES…\nEight BADGES of JOHTO!\\p"
+          .. "You've earned the right to go through\nVICTORY ROAD, up to the LEAGUE.\\p"
+          .. "Go on! And come back CHAMPION!" },
+        { "walk", "guard", "right", "look down" },
+        { "set", "LEAGUE_GATE_OPEN" },
+        { "clear", "LEAGUE_GUARD_ASIDE_OFF" },
       }, { { "say", "Only TRAINERS with the eight BADGES of\nJOHTO go on from here." } }) },
+      { "OBJ_EVENT_GFX_POLICEMAN", 8, 2, "down", name = "aside", hidden = "LEAGUE_GUARD_ASIDE_OFF", talk = {
+        { "say", "VICTORY ROAD is right ahead, and then\nthe LEAGUE.\\p"
+          .. "Strong ones live in there. Take care!" },
+      } },
       { "OBJ_EVENT_GFX_POLICEMAN", 1, 5, "right", name = "west", talk = {
         { "say", "That way there's only a mountain, and\nit's dangerous. The way is closed." },
       } },

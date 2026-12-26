@@ -236,6 +236,23 @@ local function continue(game)
   known(game, "after continuing")
 end
 
+-- NEW GAME again, with this one's save there: everyone is themselves in it.
+local function everyone(game)
+  game:returnToTitle({ skipIntro = true })
+  must(waitFor(function() return game.phase == "boot" and game.boot end), "goes back to the title")
+  M.BootModules.startNewGame(M.Boot, game.boot)
+  U.wait(60)
+  U.tap(game, "a")
+  U.wait(80)
+  shot(game, "everyone")
+  local seen, rows = {}, game.boot.custom.newGame.asking.rows
+  for _, row in ipairs(rows) do
+    local picture = row.picture()
+    d.check(not seen[picture], row.name .. " has a picture of their own")
+    seen[picture] = true
+  end
+end
+
 return function(game)
   if not who then os.exit(0) end
   load()
@@ -251,6 +268,7 @@ return function(game)
     screens(game)
     cableCar(game)
     continue(game)
+    everyone(game)
   end, function(e) return type(e) == "string" and e:find("%(") and e or debug.traceback(e) end)
   if not ok then d.check(false, why) shot(game, "failed") end
   d.finish()

@@ -1,11 +1,12 @@
--- Johto's GYM LEADERS, Ethan and Lyra on the map: each drawing is whole, keeps
--- to the colours of a GBA sprite and comes out as a sheet of nine steps, in the
--- middle of it.  Ethan and Lyra are no bigger than Red or May.
+-- Johto's GYM LEADERS, its LEAGUE, Ethan and Lyra on the map: each drawing is
+-- whole, keeps to the colours of a GBA sprite and comes out as a sheet of nine
+-- steps, in the middle of it.  Ethan and Lyra are no bigger than Red or May.
 local Kit = dofile("adv_across_the_sea/tests/kit.lua")
 local t = Kit.new()
 local Johto, OwnPictures = Kit.module("Johto"), Kit.module("OwnPictures")
-local Leaders = Kit.module("JohtoLeaders")
+local Leaders, League = Kit.module("JohtoLeaders"), Kit.module("LeagueCast")
 local NAMES = { "falkner", "bugsy", "whitney", "morty", "chuck", "jasmine", "pryce", "clair" }
+local FIVE = { "will", "koga", "bruno", "karen", "lance" }
 local COMMON, WIDE, HEIGHT, FRAMES, COLORS = 16, 32, 32, 9, 15
 local HEROES_HEIGHT = 20
 
@@ -47,14 +48,7 @@ end
 
 t.equal(count(Leaders), #NAMES, "eight leaders")
 local pictures = OwnPictures.new(Johto.drawn, Johto.sprites)
-local drawings = {}
-for name, hero in pairs(Kit.module("JohtoHeroes")) do
-  drawings[name] = hero
-  t.check(not hero.wide, name .. " takes one cell")
-  for view = 1, 3 do t.equal(#hero.head[view] + #hero.stand[view], HEROES_HEIGHT, name .. " is as tall as May") end
-end
-for name, leader in pairs(Leaders) do drawings[name] = leader end
-for name, leader in pairs(drawings) do
+local function check(name, leader)
   checkDrawing(name, leader)
   t.check(Johto.drawn.cast[name] == leader, name .. " is one of Johto's people")
   local sheet = pictures:walk(name)
@@ -63,5 +57,13 @@ for name, leader in pairs(drawings) do
     t.equal(feetOf(sheet, frame, widthOf(leader)), HEIGHT - 2, name .. " stands on the last line but one")
   end
 end
+for _, name in ipairs(NAMES) do check(name, Leaders[name]) end
+for _, name in ipairs(FIVE) do check(name, League[name]) end
+for name, hero in pairs(Kit.module("JohtoHeroes")) do
+  check(name, hero)
+  t.check(not hero.wide, name .. " takes one cell")
+  for view = 1, 3 do t.equal(#hero.head[view] + #hero.stand[view], HEROES_HEIGHT, name .. " is as tall as May") end
+end
+t.check(League.lance.step, "LANCE walks")
 t.check(Leaders.jasmine.step, "JASMINE walks out of the lighthouse")
 t.finish()

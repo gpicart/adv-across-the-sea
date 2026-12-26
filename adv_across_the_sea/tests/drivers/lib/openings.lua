@@ -8,9 +8,17 @@ local S = require("tests.drivers.em_story_util")
 local Play, d, shots
 local M, LONG, fought
 
+-- The name of the song that is heard.
+local function nowPlaying()
+  local song = require("src.core.game3.audio").currentSong()
+  local constants = require("src.core.game3.constants").of("emerald")
+  return song and constants:name("songs", song.id, "MUS_")
+end
+
 -- NEW GAME, a region, and its professor until the player can walk.  `right`:
--- how many times to get to it; `watch(game)`, called while he speaks.
-local function newGame(game, right, names, watch)
+-- how many times to get to it; `song`: what plays while he speaks;
+-- `watch(game)`, called then.
+local function newGame(game, right, names, song, watch)
   Play.must(Play.waitFor(function() return game.phase == "boot" and game.boot end), "the game starts")
   M.BootModules.startNewGame(M.Boot, game.boot)
   U.wait(60)
@@ -18,17 +26,17 @@ local function newGame(game, right, names, watch)
   Play.must(Play.waitFor(function() return game.boot.custom.menu and not game.boot.custom.newGame end),
     "B goes back to the menu")
   M.BootModules.startNewGame(M.Boot, game.boot)
-  local song = require("src.core.game3.audio").currentSong()
-  d.check(song and song.id == require("src.core.game3.song_ids").MUS_ROUTE122, "the song plays from the first screen")
+  d.check(nowPlaying() == "MUS_ROUTE122", "the song plays from the first screen")
   U.wait(60)
   for _ = 1, right do U.tap(game, "right") U.wait(30) end
   d.shot(game, shots .. "choice")
   U.tap(game, "a")
   U.wait(80)
   U.tap(game, "a") -- the first of the region: Red or Brendan
-  local written = 0
+  local written, heard = 0, {}
   for i = 1, 12000 do
     if game.phase == "field" then break end
+    heard[nowPlaying() or "nothing"] = true
     if watch then watch(game) end
     if M.Naming.isOpen() and names[written + 1] then
       written = written + 1
@@ -36,6 +44,7 @@ local function newGame(game, right, names, watch)
     elseif i % 20 == 0 then U.tap(game, "a") else coroutine.yield() end
   end
   Play.must(game.phase == "field" and written == #names, "the professor's speech ends")
+  d.check(heard[song], "with its music: " .. song)
   U.wait(60)
 end
 
@@ -230,10 +239,12 @@ local function johtoRival(game)
 end
 
 local Openings = {
-  johto = { right = 1, names = { { 0, 3 } }, watch = watchElm, starter = johtoStarter, rival = johtoRival },
-  kanto = { right = 0, names = { { 0, 3 }, { 2, 2 } }, starter = kantoStarter, rival = kantoRival,
-    pokedex = kantoParcel },
-  hoenn = { right = 2, names = { { 0, 3 } }, houses = hoennHouses, starter = hoennStarter, rival = hoennRival },
+  johto = { right = 1, names = { { 0, 3 } }, song = "MUS_GSC_ROUTE38", watch = watchElm, starter = johtoStarter,
+    rival = johtoRival },
+  kanto = { right = 0, names = { { 0, 3 }, { 2, 2 } }, song = "MUS_RG_ROUTE24", starter = kantoStarter,
+    rival = kantoRival, pokedex = kantoParcel },
+  hoenn = { right = 2, names = { { 0, 3 } }, song = "MUS_ROUTE122", houses = hoennHouses, starter = hoennStarter,
+    rival = hoennRival },
 }
 
 function Openings.start(play, checks, prefix)
@@ -241,6 +252,6 @@ function Openings.start(play, checks, prefix)
   M, LONG, fought = Play.M, Play.LONG, Play.fought
 end
 
-function Openings.newGame(game, region) return newGame(game, region.right, region.names, region.watch) end
+function Openings.newGame(game, region) return newGame(game, region.right, region.names, region.song, region.watch) end
 
 return Openings
