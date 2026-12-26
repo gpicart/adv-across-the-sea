@@ -130,8 +130,10 @@ local function shop()
   own.step(ctx, 1)
 end
 
+-- And so is the PC's, in padpc.
 local function pc()
-  local menu = ui("pc_menu")
+  local menu, own, ctx = ui("pc_menu"), row("screens")
+  own.step(ctx, 1)
   menu.show({ session = Kit.session() })
   U.wait(60)
   shot("pc", 2)
@@ -142,6 +144,7 @@ local function pc()
   shot("pc-items", 2)
   Kit.press("b", function() return not menu.open end, 12)
   U.wait(40)
+  own.step(ctx, 1)
 end
 
 -- What Emerald's own scenes draw by themselves.

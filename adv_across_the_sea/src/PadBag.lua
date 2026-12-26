@@ -34,7 +34,7 @@ function PadBag:opened()
   local stack = self.engine.Stack
   local layer = stack.top()
   if layer and layer.id == LAYER then layer.fullscreen = nil end
-  if not self.engine.StartList.open then self.frame:open() end
+  self.frame:open(self.engine.StartList.open or self.engine.PcMenu.open)
 end
 
 function PadBag:shows(menu) return self.isOurs and PadBagKeys.knows(menu) end

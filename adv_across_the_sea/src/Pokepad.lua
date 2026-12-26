@@ -8,8 +8,8 @@
 -- (src/PadSummary.lua) are on it too, and OPTIONS (src/PadOptions.lua) with
 -- what it opens: CONTROLS (src/PadBindings.lua), MODS (src/PadMods.lua) and
 -- SHADER FX (src/PadShaders.lua), buying in a shop (src/PadShop.lua), the
--- keyboard for names (src/PadNames.lua) and remembering a move
--- (src/PadRelearn.lua).  Of Hoenn's POKéNAV it keeps two tiles
+-- PC (src/PadPc.lua), the keyboard for names (src/PadNames.lua) and
+-- remembering a move (src/PadRelearn.lua).  Of Hoenn's POKéNAV it keeps two tiles
 -- (src/PadNav.lua).
 local folder = (...):gsub("[^.]+$", "")
 local PadBag = require(folder .. "PadBag")
@@ -22,6 +22,7 @@ local PadNav = require(folder .. "PadNav")
 local PadOptions = require(folder .. "PadOptions")
 local PadPages = require(folder .. "PadPages")
 local PadParty = require(folder .. "PadParty")
+local PadPc = require(folder .. "PadPc")
 local PadPlaces = require(folder .. "PadPlaces")
 local PadRelearn = require(folder .. "PadRelearn")
 local PadSave = require(folder .. "PadSave")
@@ -40,7 +41,7 @@ local BACK = { up = true, left = true }
 local LESSON = { id = "pokenav", words = "L and R turn to the POKéNAV." }
 
 -- `own`: isOn(), whether the player wants it; hasScreens(), whether the bag, the
--- team, the summary, OPTIONS and shops go in it too; facts(), for the top bar; phone
+-- team, the summary, OPTIONS, shops and the PC go in it too; facts(), for the top bar; phone
 -- (src/Phone.lua); today (src/Today.lua); split(), Advance Split's exports; hooks, the mod's.
 function Pokepad.new(engine, own)
   -- What the window shows of the map past the game's own screen; the engine
@@ -60,6 +61,7 @@ function Pokepad.new(engine, own)
     names = PadNames.new(engine, darken, own.hasScreens),
     relearn = PadRelearn.new(engine, darken, own.hasScreens, own.split),
     shop = PadShop.new(engine, frame, own.hasScreens),
+    pc = PadPc.new(engine, frame, own.hasScreens),
     summary = PadSummary.new(engine, darken, own.hasScreens, own.split) }, Pokepad)
 end
 
@@ -196,6 +198,7 @@ function Pokepad:install()
   self.shaders:install()
   self.names:install()
   self.relearn:install()
+  self.pc:install()
   self.nav:install(self.own.hooks)
   local menu = self.engine.StartList
   local show, reset, plain = menu.show, menu.resetCursor, nil

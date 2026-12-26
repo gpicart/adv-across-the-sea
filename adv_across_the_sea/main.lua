@@ -50,8 +50,11 @@
 --     buying in a shop (src/PadShop.lua, src/PadShopView.lua,
 --     src/PadShopScreen.lua, src/DecorPicture.lua), the keyboard for names
 --     (src/PadNames.lua, src/PadNamesScreen.lua, src/NamePictures.lua),
---     remembering a move (src/PadRelearn.lua), the pieces they share
---     (src/PadPieces.lua, src/PadTypes.lua), what is left of the POKéNAV
+--     remembering a move (src/PadRelearn.lua), the PC
+--     (src/PadPc.lua, src/PadPcView.lua, src/PadPcScreen.lua,
+--     src/PcPainter.lua, src/PcPictures.lua, src/PadStoreView.lua,
+--     src/PadMailView.lua, src/PadMailScreen.lua, src/PadLetter.lua), the
+--     pieces they share (src/PadPieces.lua, src/PadTypes.lua), what is left of the POKéNAV
 --     (src/PadNav.lua), and the calls that come in (src/Calls.lua,
 --     src/CallList.lua, src/CallBox.lua, src/CallPainter.lua,
 --     src/CallWords.lua);
@@ -272,6 +275,8 @@ local ENGINE = {
   HallOfFame = "ui.game3.hall_of_fame", Credits = "ui.game3.credits", PlayerPc = "ui.game3.rse.player_pc",
   ShopMenu = "ui.game3.shop_menu", ShopSkin = "ui.game3.rse.shop_menu",
   Decorations = "core.game3.rse.decoration", DecorBox = "core.game3.rse.decoration_inventory",
+  PcMenu = "ui.game3.pc_menu", ItemStorage = "ui.game3.rse.item_storage", Mailbox = "ui.game3.rse.mailbox",
+  MailRead = "ui.game3.rse.mail", Mail = "core.game3.mail",
   Bag = "core.game3.bag", Catching = "core.game3.battle.catching",
   PokedexData = "core.game3.pokedex_data",
   Storage = "core.game3.storage", Capabilities = "core.game3.capabilities",

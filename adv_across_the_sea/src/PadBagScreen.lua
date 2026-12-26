@@ -199,11 +199,17 @@ function PadBagScreen:drawCard(view)
   self:drawAbout(view.card)
 end
 
--- `view`: what src/PadBagView.lua reads.
+-- The items kept in the PC have a name of their own and no pockets.
+function PadBagScreen:drawTop(view)
+  if view.title then return self.frame:drawTop(view.title) end
+  self.pieces:drawTitle("BAG")
+  self.pieces:drawTabs(view.tabs, view.open)
+end
+
+-- `view`: what src/PadBagView.lua reads, or src/PadStoreView.lua.
 function PadBagScreen:draw(view)
   self.frame:draw(function()
-    self.pieces:drawTitle("BAG")
-    self.pieces:drawTabs(view.tabs, view.open)
+    self:drawTop(view)
     self:drawList(view)
     drawBar(view)
     self:drawCard(view)

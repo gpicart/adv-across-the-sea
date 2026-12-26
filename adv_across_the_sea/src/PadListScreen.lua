@@ -12,7 +12,6 @@ PadListScreen.__index = PadListScreen
 
 local INK, C = PadFrame.INK, PadPainter.COLORS
 local ROW = { x = 16, y = 31, width = 89, height = 15, pitch = 14 }
-local CHIP = { width = 8, height = 9 }
 local CARD, PICTURE = PadPostcard.CARD, PadPostcard.PICTURE
 local FACT = 13 -- from one line under the picture to the next
 
@@ -27,18 +26,9 @@ local function paintHeld()
   return on:image()
 end
 
--- A tile's colour, small.
-local function paintChip(hex)
-  local on = PassPainter.new(CHIP.width, CHIP.height)
-  PadPainter.round(on, PadPainter.shaded(hex, 0.55), 0, 0, CHIP.width, CHIP.height, 2)
-  on:rect(hex, 1, 1, CHIP.width - 2, CHIP.height - 2)
-  on:rect(PadPainter.shaded(hex, 1.12, 12), 2, 1, CHIP.width - 4, 1)
-  return on:image()
-end
-
 function PadListScreen:drawRow(row, y, isChosen)
   self.held = self.held or paintHeld()
-  self.chips[row.color] = self.chips[row.color] or paintChip(row.color)
+  self.chips[row.color] = self.chips[row.color] or PadPainter.chip(row.color)
   if isChosen then
     love.graphics.draw(self.held, ROW.x, y)
     PadFrame.arrow(ROW.x + ROW.width - 9, y + 3)
