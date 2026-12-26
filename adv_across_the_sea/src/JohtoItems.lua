@@ -106,6 +106,36 @@ JohtoItems.LIST = {
       ".........oggGGo.........", "..........oooo..........", "........................", "........................",
     },
   },
+  {
+    id = "SILVER WING", number = 958,
+    description = "A strange feather that\nshines like silver and\nsmells of the sea.",
+    colors = { o = { 57, 66, 107 }, w = { 255, 255, 255 }, l = { 222, 231, 247 }, s = { 173, 189, 222 },
+      d = { 123, 140, 189 }, q = { 247, 247, 255 }, b = { 99, 132, 206 } },
+    picture = {
+      "........................", ".................oooo...", "..............ooolllo...", "............oolwwwlqo...",
+      "..........oolwwwllqso...", ".........olwwwwllqlso...", "........olwwwwllqllso...", ".......olwwwwllqllsdo...",
+      "......olwwwwllqllsdo....", "......olwwwllqllssdo....", ".....olwwwllqllssdo.....", ".....olwwllqllssddo.....",
+      "....oblwllqllssddo......", "....oblllqllssddo.......", "....obblqllssddo........", "....obbqllssddo.........",
+      "....obqbllsddo..........", ".....oqbbbddo...........", "....oqobbboo............", "...oqo.ooo..............",
+      "..oqo...................", "..oo....................", "........................", "........................",
+    },
+  },
+  {
+    id = "RAINBOW WING", number = 959,
+    description = "A strange feather that\nshines in seven colors.\nIt is warm.",
+    colors = { o = { 90, 41, 49 }, w = { 255, 222, 165 }, O = { 255, 181, 99 }, R = { 214, 57, 66 },
+      r = { 247, 115, 74 },
+      Y = { 255, 247, 148 }, y = { 247, 206, 66 }, G = { 189, 239, 132 }, g = { 90, 198, 115 }, b = { 74, 148, 222 },
+      s = { 231, 148, 66 }, d = { 181, 82, 57 }, q = { 255, 255, 247 } },
+    picture = {
+      "........................", ".................oooo...", "..............oooRRRo...", "............oorOOORqo...",
+      "..........oorwwwRRqso...", ".........orwwwwrrqRso...", "........oyYwwwrrqrRso...", ".......oyYYYwrrqrrsdo...",
+      "......oyYYYYyrqrrsdo....", "......ogYYYyyqrrssdo....", ".....ogGGYyyqyyssdo.....", ".....ogGGgyqyyssddo.....",
+      "....obgGggqyyssddo......", "....obgggqggssddo.......", "....obbgqggssddo........", "....obbqggssddo.........",
+      "....obqbggsddo..........", ".....oqbbbddo...........", "....oqobbboo............", "...oqo.ooo..............",
+      "..oqo...................", "..oo....................", "........................", "........................",
+    },
+  },
 }
 
 -- Their numbers by the name a step gives them.

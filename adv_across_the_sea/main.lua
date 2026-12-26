@@ -36,9 +36,11 @@
 --     src/PadPictures.lua) and saving (src/PadSave.lua,
 --     src/PadSaveScreen.lua), the bag (src/PadBag.lua, src/PadBagView.lua,
 --     src/PadBagTalk.lua, src/PadBagKeys.lua, src/PadBagScreen.lua), the
+--     team (src/PadParty.lua, src/PadPartyView.lua, src/PadPartyKeys.lua,
+--     src/PadPartyScreen.lua, src/PadSmallIcon.lua), the
 --     summary of a POKéMON (src/PadSummary.lua, src/SummaryFacts.lua,
 --     src/SummaryCard.lua, src/SummaryPages.lua, src/SummaryMoves.lua,
---     src/SummaryMovesPage.lua, src/PadRibbons.lua), the pieces both share
+--     src/SummaryMovesPage.lua, src/PadRibbons.lua), the pieces they share
 --     (src/PadPieces.lua, src/PadTypes.lua), what is left of the POKéNAV
 --     (src/PadNav.lua), and the calls that come in (src/Calls.lua,
 --     src/CallList.lua, src/CallBox.lua, src/CallPainter.lua,
@@ -90,7 +92,8 @@
 --     src/CityBlocks.lua, src/RoadThings.lua, src/ParkThings.lua,
 --     src/SeaThings.lua, src/LakeThings.lua, src/PineIsle.lua,
 --     src/Picture.lua, src/BlockFiles.lua), with the caves of ice
---     (src/FrostBlocks.lua) and the boulders that fall (src/Boulders.lua), its houses
+--     (src/FrostBlocks.lua), the boulders that fall (src/Boulders.lua) and
+--     the currents of the sea (src/Currents.lua), its houses
 --     inside put together with Kanto's furniture (src/RoomBlocks.lua,
 --     src/RoomPainter.lua, src/Furniture.lua, src/TheatreStage.lua,
 --     src/BurnedFloor.lua, src/GhostFloor.lua, src/TowerFloor.lua,
@@ -100,7 +103,8 @@
 --     src/PlanWalls.lua, src/HideoutPlans.lua, src/ThinWalls.lua,
 --     src/RadioPlans.lua, src/RadioPieces.lua, src/UndergroundPlans.lua,
 --     src/UndergroundPieces.lua, src/DragonFloor.lua, src/DragonHall.lua,
---     src/RoomGates.lua, src/LeagueRooms.lua), with
+--     src/RoomGates.lua, src/LeagueRooms.lua, src/TinPlans.lua,
+--     src/TinPieces.lua, src/TinRoof.lua), with
 --     their doors (src/Doorways.lua, src/OwnDoors.lua); its people, words
 --     and battles are in src/OwnStory.lua, src/JohtoStory.lua,
 --     src/SeaFights.lua, src/RocketFights.lua, src/RadioFights.lua,
@@ -110,7 +114,8 @@
 --     places' files (src/Place*.lua) and what some of them share
 --     (src/TollSteps.lua, src/HideoutTraps.lua, src/HideoutBoss.lua,
 --     src/OddWilds.lua, src/RadioNews.lua, src/RadioStory.lua,
---     src/UndergroundStory.lua, src/SwitchDoors.lua, src/Haircuts.lua); its LEAGUE
+--     src/UndergroundStory.lua, src/SwitchDoors.lua, src/Haircuts.lua,
+--     src/Whirlpool.lua); its LEAGUE
 --     is src/OwnLeague.lua, and how they all look is in
 --     src/OwnPictures.lua, src/JohtoCast.lua, src/JohtoLeaders.lua,
 --     src/JohtoPortraits.lua, src/LeagueCast.lua and
@@ -226,6 +231,7 @@ local ENGINE = {
   BattleUi = "core.game3.battle.ui", FieldModules = "core.game3.field_modules",
   VsSeeker = "core.game3.vs_seeker", VsSeekerData = "core.game3.vs_seeker_data",
   MovementTypes = "core.game3.movement_types", ItemUse = "core.game3.item_use", ItemsData = "core.game3.items_data",
+  PartyMenu = "ui.game3.party_menu", Oam = "core.game3.oam",
   BagChrome = "ui.game3.rse.bag_chrome", BagMenu = "ui.game3.bag_menu", BagSkin = "ui.game3.rse.bag_menu",
   Mapsec = "ui.game3.rse.mapsec",
   Rse = "core.game3.rse.init", Renewable = "core.game3.renewable_hidden_items",

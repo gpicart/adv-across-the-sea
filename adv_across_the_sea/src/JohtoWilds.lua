@@ -18,6 +18,17 @@ local function tower()
   return wild
 end
 
+-- The TIN TOWER's.
+local function tinTower()
+  local dark = { { "RATTATA", 22 }, { "RATTATA", 23 }, { "RATTATA", 24 }, { "RATTATA", 24 } }
+  local function of(first)
+    return { { first, 20 }, { first, 21 }, { first, 22 }, unpack(dark) }
+  end
+  local wild = grass(of("RATTATA"), nil, of("GASTLY"))
+  wild.inside, wild.rate = true, 5
+  return wild
+end
+
 -- In a cave they are on any cell, too.
 local function cave(...)
   local wild = grass(...)
@@ -34,6 +45,16 @@ local function iceCave(more, sixth, last, dark)
   end
   local night = dark and { sixth == "GOLBAT" and sixth or dark, dark } or { sixth, last }
   return cave(of("SWINUB", sixth, last), nil, of("DELIBIRD", night[1], night[2]))
+end
+
+-- The WHIRL ISLANDS', a bit higher on each floor: SEEL by day, GOLBAT by night.
+local function whirlCave(more)
+  local function of(...)
+    local out = { { "KRABBY", 22 + more }, { "ZUBAT", 23 + more } }
+    for i, name in ipairs({ ... }) do out[i + 2] = { name, (i == 1 and 22 or i == 3 and 25 or 24) + more } end
+    return out
+  end
+  return cave(of("SEEL", "KRABBY", "GOLBAT", "SEEL", "SEEL"), nil, of("KRABBY", "KRABBY", "GOLBAT", "GOLBAT", "GOLBAT"))
 end
 
 local SEA = { { "TENTACOOL", 15, 24 }, { "TENTACOOL", 10, 19 }, { "TENTACRUEL", 20, 24 } }
@@ -126,6 +147,9 @@ return {
     { { "SPINARAK", 13 }, { "STANTLER", 14 }, { "HOOTHOOT", 15 }, { "STANTLER", 16 }, { "NOCTOWL", 15 },
       { "ARIADOS", 15 }, { "ARIADOS", 15 } }),
   JO_ECRUTEAK_CITY = water({}, unpack(POND)),
+  JO_TIN_TOWER_2F = tinTower(), JO_TIN_TOWER_3F = tinTower(), JO_TIN_TOWER_4F = tinTower(),
+  JO_TIN_TOWER_5F = tinTower(), JO_TIN_TOWER_6F = tinTower(), JO_TIN_TOWER_7F = tinTower(),
+  JO_TIN_TOWER_8F = tinTower(), JO_TIN_TOWER_9F = tinTower(),
   JO_BURNED_TOWER_1F = cave(
     { { "RATTATA", 13 }, { "KOFFING", 14 }, { "RATTATA", 15 }, { "ZUBAT", 14 }, { "RATTATA", 15 },
       { "RATICATE", 15 }, { "RATICATE", 15 } }),
@@ -144,6 +168,11 @@ return {
       { "MEOWTH", 18 }, { "MEOWTH", 18 } }),
   JO_OLIVINE_CITY = water({}, unpack(SEA)),
   JO_ROUTE_40 = water({}, unpack(SEA)),
+  JO_WHIRL_ISLAND_NW = whirlCave(0), JO_WHIRL_ISLAND_NE = whirlCave(0), JO_WHIRL_ISLAND_SE = whirlCave(0),
+  JO_WHIRL_ISLAND_SW = water(whirlCave(0), { "TENTACOOL", 20, 24 }, { "HORSEA", 15, 19 }, { "TENTACRUEL", 20, 24 }),
+  JO_WHIRL_ISLAND_CAVE = whirlCave(0), JO_WHIRL_ISLAND_B1F = whirlCave(1),
+  JO_WHIRL_ISLAND_B2F = water(whirlCave(2), { "HORSEA", 15, 19 }, { "HORSEA", 20, 24 }, { "TENTACRUEL", 20, 24 }),
+  JO_WHIRL_ISLAND_CHAMBER = water(whirlCave(3), { "HORSEA", 20, 24 }, { "TENTACRUEL", 20, 24 }, { "SEADRA", 20, 24 }),
   JO_ROUTE_41 = water({}, { "TENTACOOL", 20, 24 }, { "TENTACRUEL", 20, 24 }, { "MANTINE", 20, 24 }),
   JO_CIANWOOD_CITY = water({}, unpack(SEA)),
   JO_ROUTE_42 = water(grass(

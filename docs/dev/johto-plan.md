@@ -165,10 +165,10 @@ trainers.
 
 PR 3 brought more than its row: the roads, cities, insides and stories from
 Route 29 to PRYCE's badge, which is most of 9 to 12. What is left of those:
-the Ruins of Alph and Kurt's Balls (9), the train (10), the roaming beasts and
-the Whirl Islands (11), and from Route 44 on (12), which came later: Route 44
-to CLAIR's badge, and Routes 45 and 46 with the DARK CAVE. Every map follows
-the plan of the Game Boy's Johto.
+the Ruins of Alph and Kurt's Balls (9), the train (10) and the
+roaming beasts (11). From Route 44 on (12) came later: Route 44 to CLAIR's
+badge, and Routes 45 and 46 with the DARK CAVE. Every map follows the plan of
+the Game Boy's Johto.
 
 The DARK CAVE's ledges lead from Route 45 to Route 31 and not back, as there:
 `tests/hills_test.lua` walks both halves.
@@ -186,6 +186,22 @@ down Johto's own flag of CHAMPION, never Emerald's, and the player wakes up in
 New Bark Town. The gate's way to Route 22 stays closed, and its guard does not
 ask yet which League is being challenged. `tests/victory_road_test.lua` and
 `tests/own_league_test.lua` check it.
+
+**The WHIRL ISLANDS** (13) are the four caves of Route 41 and what is under
+them. Currents close each island but where a whirlpool turns, which the SEA
+CHARM calms for good once PRYCE is beaten. LUGIA, at Lv 60, is in the water of
+the last hall only for who has the SILVER WING; the DIRECTOR of the RADIO
+TOWER gives it to Johto's CHAMPION. Whoever runs from LUGIA finds it there
+again. `tests/whirl_islands_test.lua` swims and walks it all.
+
+**The TIN TOWER** (13) has its nine floors on Crystal's plan. Its keeper in
+Ecruteak lets in whoever carries the CLEAR BELL. SUICUNE, at Lv 40, waits
+inside with RAIKOU and ENTEI, and stays if the player runs; then EUSINE comes.
+The way up is shut until the elder gives the RAINBOW WING to Johto's CHAMPION.
+From the third floor on there are gaps in the floor, which are hopped one way
+only, and higher up red plates that carry the player to one another. HO-OH, at
+Lv 60, is on the roof, and is there again for whoever runs from it.
+`tests/tin_tower_test.lua` walks it all.
 
 There is no radio to carry, so the news of the Radio Tower's takeover
 comes from the radio of whoever gives the seventh badge: PRYCE, JASMINE or

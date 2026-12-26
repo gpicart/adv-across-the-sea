@@ -3,7 +3,7 @@
 local Reach = {}
 
 local FREE = {}
-for letter in (",.gfcOo=~W"):gmatch(".") do FREE[letter] = true end
+for letter in (",.gfcOo=~Wy"):gmatch(".") do FREE[letter] = true end
 local DOWN, LEFT, RIGHT = { 0, 1 }, { -1, 0 }, { 1, 0 }
 local JUMPS = { v = DOWN, V = DOWN, K = DOWN, ["<"] = LEFT, ["{"] = LEFT, [">"] = RIGHT, ["}"] = RIGHT }
 local WAYS = { { 0, 1 }, { 0, -1 }, { 1, 0 }, { -1, 0 } }
