@@ -109,8 +109,8 @@
 --     src/RegionRules.lua, src/VoxelDiorama.lua, src/SuperVoxel.lua);
 --   * Johto, which no game has for this console (docs/dev/johto-plan.md): its
 --     maps are written with letters and painted when they are walked
---     (src/Johto.lua, src/OwnImport.lua, src/OwnMaps.lua, src/MapGrid.lua,
---     src/MapEdges.lua, src/MapBlocks.lua, src/GroundBlocks.lua, src/TreeTips.lua, src/HostTiles.lua,
+--     (src/Johto.lua, src/OwnImport.lua, src/OwnMaps.lua, src/OwnPlaces.lua,
+--     src/MapGrid.lua, src/MapEdges.lua, src/MapBlocks.lua, src/GroundBlocks.lua, src/TreeTips.lua, src/HostTiles.lua,
 --     src/HostSheet.lua, src/RockBlocks.lua, src/PlateauBlocks.lua, src/WoodBlocks.lua,
 --     src/HedgeBlocks.lua, src/BlockPainter.lua, src/MapThings.lua,
 --     src/JohtoHouses.lua, src/HouseParts.lua, src/OldParts.lua,

@@ -1,9 +1,9 @@
 -- Johto's places on the map: every map has one, with a square of its own.
 local Kit = dofile("adv_across_the_sea/tests/kit.lua")
 local t = Kit.new()
-local Johto, OwnPlaces, OwnTravel = Kit.module("Johto"), Kit.module("OwnPlaces"), Kit.module("OwnTravel")
+local Johto, PlaceChart, OwnTravel = Kit.module("Johto"), Kit.module("PlaceChart"), Kit.module("OwnTravel")
 local OwnMapPicture, OwnMapRow = Kit.module("OwnMapPicture"), Kit.module("OwnMapRow")
-local places = OwnPlaces.new(Johto)
+local places = PlaceChart.new(Johto)
 
 -- The numbers go in saves: they never change.
 t.equal(#places.list, 48, "how many places")

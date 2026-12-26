@@ -83,16 +83,19 @@ local function keys(seen)
   for index, key in ipairs(PadBoxKeys.of(seen)) do out[index] = key[2] end
   return table.concat(out, ", ")
 end
-t.equal(keys({ isMon = true }), "Choose, Move, Several", "on a POKéMON")
-t.equal(keys({ isMon = true, mode = "party_drawer" }), "Choose, Move, Back", "in the team")
+t.equal(keys({ isMon = true }), "Move, Several", "on a POKéMON")
+t.equal(keys({ isMon = true, mode = "party_drawer" }), "Choose, Move", "in the team")
 t.equal(keys({}), "Box, Back", "on an empty place")
-t.equal(keys({ isMon = true, isItems = true }), "Choose, Back", "with no item to move")
-t.equal(keys({ isMon = true, isItems = true, hasItem = true }), "Choose, Move item, Back", "with one")
+t.equal(keys({ isMon = true, isItems = true }), "Choose", "with no item to move")
+t.equal(keys({ isMon = true, isItems = true, hasItem = true }), "Move item", "with one")
 t.equal(keys({ isHolding = true, isMon = true }), "Change, Box", "over another one")
-t.equal(keys({ isMarking = true }), "Mark, Take them, Back", "marking")
-t.equal(keys({ isMarking = true, isCarrying = true }), "Put them, Box, Leave them", "carrying")
+t.equal(keys({ isHolding = true, mode = "party_drawer" }), "Put it, Box", "over a free place of the team")
+t.equal(keys({ lifted = true }), "Give it, Leave it", "with an item in the hand")
+t.equal(keys({ isMarking = true }), "Mark, Take", "marking")
+t.equal(keys({ isMarking = true, isCarrying = true }), "Put them, Box", "carrying")
 t.equal(keys({ mode = "pick_box", isDeposit = true }), "Store, Box, Back", "storing")
 t.equal(keys({ mode = "action_menu" }), "Choose, Back", "on a list")
+t.equal(keys({ mode = "message" }), "", "nothing while the game speaks")
 
 -- Whom the cursor is on.
 local menu = { mode = "browse", cursorSlot = 2, partyCursor = 1,

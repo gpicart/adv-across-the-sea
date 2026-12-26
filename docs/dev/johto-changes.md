@@ -2,6 +2,7 @@
 
 Johto is in the code but closed (`open` in `adv_across_the_sea/src/Johto.lua`): no way leads there and nothing of it is added to the game. When it opens, these go into [the changelog](../../CHANGELOG.md), and the README and the guide say so.
 
+- In Johto, the sign with the name of a place comes down on every road, town and cave, and in the towers, the lighthouse and the other places with a name of their own. It never did. SPROUT TOWER, TIN TOWER and BURNED TOWER have a pagoda on theirs. SCREENS on CLASSIC has it on the game's own wooden sign.
 - NEW GAME asks between three regions, KANTO, JOHTO and HOENN, on a new screen: a landscape of each one with its professor, the region pointed at wide open, and the music from the start. In Johto PROF. ELM speaks, with a MARILL, and the story begins in the player's bedroom in New Bark Town, where whoever loses before resting anywhere wakes up again.
 - The friend next door in New Bark Town is LYRA, or ETHAN for whoever plays as her, both drawn again after HeartGold and SoulSilver.
 - Johto's first POKéMON can be of any of the three generations: PROF. ELM asks which region's three to put on his table, and shows another three until one is taken. A generation taken in another region is not offered. SILVER always takes one of Johto's.
@@ -14,4 +15,4 @@ Johto is in the code but closed (`open` in `adv_across_the_sea/src/Johto.lua`): 
 - The PHONE has a page for Johto, with MOM, PROF. ELM, ATLAS and the trainers who gave their number.
 - There is one of each of RAIKOU, ENTEI, SUICUNE, LUGIA and HO-OH: once one is caught, the ones of the other regions are gone.
 - Johto is in 3D with SuperVoxel69 and with Voxel Diorama.
-- Johto has its page on the MAP, with its towns, roads and caves by their names: on the wall, in the TOWN MAP, for FLY, which lands in the ten towns and at the League once you have been there, and in the POKéDEX's AREA. The sign with the name of a place comes down in Johto too, and a save and the SUMMARY of a POKéMON say where it was.
+- Johto has its page on the MAP, with its towns, roads and caves by their names: on the wall, in the TOWN MAP, for FLY, which lands in the ten towns and at the League once you have been there, and in the POKéDEX's AREA. A save and the SUMMARY of a POKéMON say where it was.

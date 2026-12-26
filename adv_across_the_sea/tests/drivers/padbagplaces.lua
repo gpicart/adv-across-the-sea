@@ -209,9 +209,9 @@ local function classic()
   local ctx = { game = Kit.game, options = Kit.session().options }
   for _, row in ipairs(require("src.ui.game3.option_rows").build(ctx)) do rows[row.id] = row end
   local own = rows["adv_across_the_sea.screens"]
-  if not check(own, "OPTIONS has BAG & SUMMARY") then return end
+  if not check(own, "OPTIONS has SCREENS") then return end
   own.step(ctx, 1)
-  equal(own.value(ctx), "CLASSIC", "BAG & SUMMARY goes to")
+  equal(own.value(ctx), "CLASSIC", "SCREENS goes to")
   bag().show(Kit.session().bag, { session = Kit.session() })
   opens("on its own")
   drawn = false

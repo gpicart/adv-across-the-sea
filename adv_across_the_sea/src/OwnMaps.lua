@@ -1,9 +1,18 @@
 -- The maps of a region that is read from no game, added to Emerald's.
-local Doorways = require((...):gsub("[^.]+$", "") .. "Doorways")
+local folder = (...):gsub("[^.]+$", "")
+local Doorways = require(folder .. "Doorways")
+local OwnPlaces = require(folder .. "OwnPlaces")
 
 local OwnMaps = {}
 
 local INSIDE = 8 -- constants/map_types.h
+
+-- The sign with its name, which comes down when it is entered.
+local function named(def, place)
+  def.placeName = OwnPlaces.signOf(place)
+  def.showMapName = def.placeName and 1 or 0
+  return def
+end
 
 -- The map as Emerald keeps it.  Its blocks are worked out when it is walked,
 -- as the engine does with its own (dataset.lua, LazyDef).
@@ -13,11 +22,11 @@ function OwnMaps.define(region, place, blocks, engine, songs, section)
     width = blocks.grid.width, height = blocks.grid.height, warps = Doorways.warps(place),
     mapType = place.mapType, pair = region.tag .. place.id, connections = place.connections,
     allowRunning = inside and 0 or 1, bikingAllowed = inside and 0 or 1, allowEscaping = 0,
-    showMapName = inside and 0 or 1, regionMapSectionId = section,
     weather = place.weather, cave = place.dark and 1 or 0, music = songs[place.song],
+    regionMapSectionId = section,
   })
   def.region = region.id
-  return setmetatable(def, { __index = function(own, key)
+  return setmetatable(named(def, place), { __index = function(own, key)
     if key ~= "midLayout" then return nil end
     local layout = engine.LayoutNative.fromDecoded(blocks:layout(), place.id, own.pair)
     rawset(own, key, layout)
@@ -31,8 +40,8 @@ function OwnMaps.like(region, place, host, section)
   local def = { midLayout = host.midLayout }
   for key, value in pairs(host) do def[key] = value end
   def.id, def.name, def.region, def.regionMapSectionId = place.id, place.id, region.id, section
-  def.warps, def.connections, def.showMapName = Doorways.warps(place), {}, place.mapType == INSIDE and 0 or 1
-  return def
+  def.warps, def.connections = Doorways.warps(place), {}
+  return named(def, place)
 end
 
 -- What the blocks do, and how each one is drawn: none goes over the people in
@@ -47,7 +56,7 @@ end
 
 -- `import` is src/OwnImport.lua; `songs` are Emerald's by name and `maps` the
 -- game's.  `bundle` has the events of the region's maps already.
--- `sectionOf(id)` is the number of a map's place (src/OwnPlaces.lua).
+-- `sectionOf(id)` is the number of a map's place (src/PlaceChart.lua).
 function OwnMaps.install(region, import, engine, songs, maps, bundle, sectionOf)
   local added = {}
   for _, place in ipairs(region.places) do

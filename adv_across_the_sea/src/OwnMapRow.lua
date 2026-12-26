@@ -2,7 +2,7 @@
 -- and src/RegionTravel.lua ask it of a region with one.
 local folder = (...):gsub("[^.]+$", "")
 local OwnMapPicture = require(folder .. "OwnMapPicture")
-local OwnPlaces = require(folder .. "OwnPlaces")
+local PlaceChart = require(folder .. "PlaceChart")
 local OwnTravel = require(folder .. "OwnTravel")
 local RegionMapPages = require(folder .. "RegionMapPages")
 
@@ -14,7 +14,7 @@ local CAVE = 4 -- the kind of map where Emerald makes the player's face blink
 -- `region`: its `map` has the list of places and the land.  `own`: what is
 -- known of it: { owns(mapId), isSet(flag's name), won(), save, wilds() }.
 function OwnMapRow.new(region, engine, own)
-  local places = OwnPlaces.new(region)
+  local places = PlaceChart.new(region)
   return setmetatable({
     region = region, engine = engine, owns = own.owns, won = own.won,
     here = function() return own.owns(engine.Map.current) end, wildsOf = own.wilds, places = places,

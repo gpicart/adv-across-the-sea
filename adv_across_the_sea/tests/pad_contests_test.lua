@@ -115,6 +115,7 @@ local sign = PlaceSign.new({ Player = {} }, function() return true end)
 t.equal(sign:kind("ROUTE 1", 3), "route", "a route")
 t.equal(sign:kind("ILEX FOREST", 3), "forest", "a forest")
 t.equal(sign:kind("GRANITE CAVE", 4), "cave", "a cave")
+t.equal(sign:kind("TIN TOWER", 8), "pagoda", "a tower of Johto")
 t.equal(sign:kind("SOMEWHERE"), "route", "one that does not say")
 sign.engine.Player.surfing = true
 t.equal(sign:kind("ROUTE 105", 3), "sea", "a route on the water")
