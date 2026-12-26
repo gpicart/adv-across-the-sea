@@ -181,6 +181,8 @@ JohtoStory.flags = {
   RUINS_SCHOLAR_OFF = 0x1A7,
   SAW_GOLDENROD_STATION = 0x1A8, DOLL_GIVEN = 0x1A9, PASS_GIVEN = 0x1AA, -- for the MAGNET TRAIN
   ENTEI_OFF_TIN = 0x1AB,
+  -- Caught in any region (src/OneOfEach.lua).
+  SUICUNE_CAUGHT = 0x1AC, HO_OH_CAUGHT = 0x1AD, LUGIA_CAUGHT = 0x1AE,
 }
 JohtoStory.start = { "SILVER_OFF_ROAD", "FRIEND_OUTSIDE", "GUIDE_OUTSIDE", "ROAD_BUSY", "OFFICER_GONE",
   "EARL_OUTSIDE", "AIDE_AWAY", "KURT_IN_WELL", "SLOWPOKE_AWAY", "SILVER_OFF_AZALEA",
@@ -212,7 +214,9 @@ JohtoStory.vars = {
   -- 1 the three woke up, 2 EUSINE went after them, 3 he met SUICUNE by the
   -- sea, 4 it was seen on Route 42
   BEASTS = 0x2A,
-  GYM_FLOOR = 0x2B, -- always 0: a step on a hole falls, and one on a plate leads away
+  -- Always 0: a step on a hole falls, one on a plate leads away, and one before
+  -- the place of who is not there tells so.
+  GYM_FLOOR = 0x2B,
   CONTEST = 0x2C, -- 1 the player is in it, 2 the judges wait for them
   CONTEST_DAY = 0x2D, -- the last one they took part
   MILTANK = 0x2E, -- the BERRIES the sick one had, up to seven

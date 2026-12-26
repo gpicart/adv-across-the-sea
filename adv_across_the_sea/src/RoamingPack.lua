@@ -11,10 +11,11 @@ local KEPT = "roamingPack"
 
 -- `roamers`: src/RegionRoamers.lua; `region`: the id; `pack`: as
 -- src/JohtoRoamers.lua; `save`: the mod's own values, with get and set;
--- `flags`: isSet(name) and set(name), of that region.
-function RoamingPack.new(engine, roamers, region, pack, save, flags)
+-- `flags`: isSet(name) and set(name), of that region; `each`:
+-- src/OneOfEach.lua.
+function RoamingPack.new(engine, roamers, region, pack, save, flags, each)
   return setmetatable({ engine = engine, roamers = roamers, region = region, pack = pack, save = save,
-    flags = flags }, RoamingPack)
+    flags = flags, one = each }, RoamingPack)
 end
 
 function RoamingPack:isMine(roamer) return type(roamer) == "table" and roamer.region == self.region end
@@ -67,15 +68,21 @@ function RoamingPack:each(session, all, mapId, work)
   self:choose(session, all, mapId)
 end
 
--- A battle with one of them is over.
-function RoamingPack:met(session, one)
-  one.met = true
-  if not isLoose(one) then
-    for _, walker in ipairs(self.pack.walkers) do
-      if self:speciesOf(walker) == tonumber(one.species) then self.flags.set(walker.gone) end
-    end
+function RoamingPack:markGone(one)
+  for _, walker in ipairs(self.pack.walkers) do
+    if self:speciesOf(walker) == tonumber(one.species) then self.flags.set(walker.gone) end
   end
-  self:choose(session, self:all(session), self.engine.Map.current)
+end
+
+-- Who was caught, here or in another region, is gone.
+function RoamingPack:settle(session, mapId)
+  local all = self:all(session)
+  if #all == 0 then return end
+  for _, one in ipairs(all) do
+    self.one:stop(session, one)
+    if not isLoose(one) then self:markGone(one) end
+  end
+  self:choose(session, all, mapId)
 end
 
 function RoamingPack:speciesOf(walker)
@@ -86,8 +93,10 @@ end
 function RoamingPack:install()
   local roamer = self.engine.Roamer
   local move, continue, ended = roamer.move, roamer.onContinue, roamer.onBattleEnd
-  self.roamers:onEnter(function(session, id)
-    if id == self.region then self:release(session) end
+  self.roamers:onEnter(function(session, id, mapId)
+    if id ~= self.region then return end
+    self:release(session)
+    self:settle(session, mapId)
   end)
   function roamer.move(session, reason, mapId)
     if not self:isMine(session.roamer) then return move(session, reason, mapId) end
@@ -104,7 +113,9 @@ function RoamingPack:install()
   function roamer.onBattleEnd(session, ...)
     local one = session and session.roamer
     ended(session, ...)
-    if self:isMine(one) then self:met(session, one) end
+    if not self:isMine(one) then return end
+    one.met = true
+    self:settle(session, self.engine.Map.current)
   end
 end
 

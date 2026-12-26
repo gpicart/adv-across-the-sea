@@ -3,6 +3,7 @@
 local Kit = dofile("adv_across_the_sea/tests/kit.lua")
 local t = Kit.new()
 local RegionRoamers, RoamingPack = Kit.module("RegionRoamers"), Kit.module("RoamingPack")
+local OneOfEach = Kit.module("OneOfEach")
 local TodayBook, TodayBeasts = Kit.module("TodayBook"), Kit.module("TodayBeasts")
 local Beasts, Johto = Kit.module("JohtoRoamers"), Kit.module("Johto")
 
@@ -45,9 +46,21 @@ local row = { region = { id = "johto" }, owns = function(map) return map:sub(1, 
   routes = Beasts.routes, level = Beasts.level }
 local roamers = RegionRoamers.new(engine, { row }, "hoenn", save)
 roamers:install("adv_across_the_sea")
+-- One of each: whoever is caught in any region.
+local caught, numbers = {}, {}
+engine.Dex = { isCaught = function(_, species) return caught[species] == true end }
+engine.Space = { getStore = function() end }
+engine.Flags = { setFlag = function(_, _, id) numbers[id] = true end }
+local firered = Kit.constants()
+local each = OneOfEach.new(engine, {
+  hoenn = function(name) return emerald.flags.byName[name] and "hoenn " .. name end,
+  kanto = function(name) return firered.flags.byName[name] and "kanto " .. name end,
+  johto = function(name) return Johto.story.flags[name] and "johto " .. name end,
+})
+each:install(roamers)
 local pack = RoamingPack.new(engine, roamers, "johto", Beasts, save, {
   isSet = function(name) return set[name] == true end, set = function(name) set[name] = true end,
-})
+}, each)
 pack:install()
 local function go(map) engine.Map.current = map return engine.Map.load(nil, nil, map) end
 local function move(map) engine.Roamer.move(session, "connection", map) end
@@ -107,4 +120,26 @@ engine.Roamer.onBattleEnd(session, nil, "caught")
 t.equal(today(), "Done, RAIKOU Done, ENTEI Done", "and when it is over")
 go("JO_ROUTE_30")
 t.equal(#pack:all(), 2, "nobody comes back")
+t.check(next(numbers) == nil, "who was only met or beaten may still be in another region")
+
+-- RAIKOU caught in Kanto, with a new game's beasts still asleep.
+session, bucket, set = { roamer = { species = RAIKOU, active = true, map = "FR_ROUTE_1", region = "kanto" } }, {},
+  { BEASTS_GONE = true }
+caught[RAIKOU], caught[250] = true, true
+go("JO_ROUTE_29")
+t.check(session.roamer.species == ENTEI and session.roamer.active, "in Johto only ENTEI runs")
+t.check(set.RAIKOU_OFF_TIN and not set.ENTEI_OFF_TIN, "and RAIKOU does not come to the TIN TOWER")
+t.equal(today(), "1 loose, RAIKOU Done, ENTEI Not met yet", "as TODAY says")
+for _, name in ipairs({ "hoenn FLAG_CAUGHT_HO_OH", "kanto FLAG_FOUGHT_HO_OH", "johto HO_OH_CAUGHT" }) do
+  t.check(numbers[name], "HO-OH is nowhere else: " .. name)
+end
+t.check(not numbers["johto LUGIA_CAUGHT"], "and LUGIA still is")
+session.roamer = { species = ENTEI, active = true, map = "JO_ROUTE_30", region = "johto" }
+caught[ENTEI] = true
+go("JO_ROUTE_30")
+t.check(session.roamer.active == false, "one caught across the sea stops at the next map")
+session.roamer = { species = LATIAS, active = true, map = "EM_ROUTE110" }
+caught[LATIAS] = true
+go("EM_ROUTE101")
+t.check(session.roamer.active, "LATIAS is of Hoenn alone, whose own rules hold")
 t.finish()

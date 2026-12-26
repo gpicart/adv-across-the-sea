@@ -82,7 +82,7 @@ function RegionRoamers:wrapRules(profile)
   end
 end
 
--- `heard(session, id)`: each time the player comes to a map of a region.
+-- `heard(session, id, mapId)`: each time the player comes to a map of a region.
 function RegionRoamers:onEnter(heard) self.entered[#self.entered + 1] = heard end
 
 function RegionRoamers:swap(session, id)
@@ -99,7 +99,7 @@ function RegionRoamers:enter(session, mapId)
   local id = self:regionOf(mapId)
   self.current = id
   self:swap(session, id)
-  for _, heard in ipairs(self.entered) do heard(session, id) end
+  for _, heard in ipairs(self.entered) do heard(session, id, mapId) end
 end
 
 -- The save as it is written: Emerald alone finds its own one there.  `save`
