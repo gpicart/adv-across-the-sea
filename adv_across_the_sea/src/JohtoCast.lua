@@ -10,6 +10,7 @@
 --          one in a mirror; who never walks has none
 --   still  or only one picture, for what is always seen the same way; `wide`,
 --          when it takes two cells
+--   dull   it lies in the ice or the water, which doesn't mirror it
 local JohtoCast = {}
 
 JohtoCast.COLORS = {
@@ -24,7 +25,7 @@ JohtoCast.COLORS = {
   v = { 148, 90, 165 }, m = { 33, 90, 49 }, M = { 66, 148, 74 }, L = { 115, 197, 82 }, l = { 181, 239, 123 },
   x = { 107, 66, 41 }, T = { 74, 173, 198 }, i = { 255, 140, 189 }, I = { 231, 82, 140 }, j = { 189, 57, 107 },
   q = { 49, 123, 156 }, Q = { 24, 57, 90 }, c = { 140, 214, 222 }, z = { 165, 239, 198 },
-  Z = { 107, 197, 156 },
+  Z = { 107, 197, 156 }, S = { 206, 173, 99 }, U = { 132, 123, 66 }, s = { 66, 66, 33 },
 }
 
 JohtoCast.elm = {
@@ -876,6 +877,17 @@ JohtoCast.electrode = {
   },
 }
 
+-- A boulder that fell on the ice, and stays there.
+JohtoCast.iceStone = {
+  dull = true,
+  still = {
+    "................", ".....ssssss.....", "...ssUSSSUUss...", "..sUSSSSSUSUss..",
+    "..sUSSSSSSUUUs..", ".sUUSSSSSUSUUss.", ".sUSSSUSUUUUsUs.", ".sUUUSUUSUUsUss.",
+    ".#UUUUUUUUUUsUs#", "#sUUUsUUUsUUUss#", "c#sUUUsUsUUUss#c", "Wc#ssUUUUUssss#W",
+    "TWcc##ssssss##WT", ".TTWWcc####ccWT.", "...TTTWWWWWTTT..", "......TTTT......",
+  },
+}
+
 JohtoCast.murkrow = {
   still = {
     "......##........", "....##kN##......", "...#NkNkN#......", "..#nNkkkN##.....",
@@ -986,6 +998,131 @@ JohtoCast.proton = {
       "....#KKkkk#.....", ".....#KKk#......", ".....#WWw#......", "....#WWWw#......",
       "....#####.......",
     },
+  },
+}
+
+JohtoCast.clair = {
+  head = {
+    {
+      ".....##..#......", "...##cc##c#.#...", "..#cccccccc#T#..", ".#ccTcccTccT#TT#",
+      ".#cTcTccTcTTqTT#", ".#TcTFTcTFTTq#T#", "..#TqqFqqfTq##..", "..#TFNFFNfTq#...",
+      "..#q#NFF#fqY#...", "..##FFFFFdq#....", "...#fFrrfd##....", "....#dffd#......",
+    },
+    {
+      ".....##..#......", "...##cc##c##....", "..#cccccccc##...", ".#ccccTTccTT##..",
+      ".#cccTYYTTTTq#..", ".#ccTcTTcTTTq#..", ".#TcTcTTcTTqq#..", "..#TcTTTcTqq#...",
+      "..#qTcTTcTqq#...", "...#qTTTTqq#....", "....#qTTqq#.....", "....#dqqd#......",
+    },
+    {
+      "................", "....######......", "...#ccccccY#cT#.", "..#ccccccTTY#cT#",
+      "..#cTccTcTTq#TT#", ".#TTFTccTTTq#Tq#", ".#F##FTTTTqq##..", "..FN#FqTfTq#....",
+      "..F##FfqfTq#....", ".#FFFFfddq#.....", "..#rffdqYq#.....", "...#ffd###......",
+    },
+  },
+  stand = {
+    {
+      "...#Y#Ff#Y#.....", "..#kk#TTT#kk#...", ".#kkTcTTTTTkk#..", ".#kTTcTTTqTTk#..",
+      ".#e#TcTTTq#Te#..", ".#e#eTYYTe#ee#..", ".#eFFTTTTqFFe#..", ".#e##cTTTq##e#..",
+      ".#e1#TT#Tq#1e#..", ".#e1#Ff#Ff#1e#..", ".#e##cT#cT##e#..", "..##cTq##cTq##..",
+      "...####..####...",
+    },
+    {
+      "...#Y#ff#Y#.....", "..#kkkkkkkkk#...", ".#kkkkkkkkkee#..", ".#kkkekkkekee#..",
+      ".#kkkekkkekee#..", ".#kkkekkkekee#..", ".#kkekkkkekee#..", ".#kkekkkkekee#..",
+      ".#kkekkkkekee#..", ".#kkekkkkekee#..", ".##eekkkkeee##..", "..#1#e##e#11#...",
+      "...####..####...",
+    },
+    {
+      "....#YFf#k#.....", "....#TTTkkk#....", "....#TcTkkke#...", "....#TcTTkke#...",
+      "....#TTqTkke#...", "....#YYFFkke#...", "....#TTFfkkee#..", "....#TTTkkkee#..",
+      "....#cTTkkkee#..", ".....#Ffkkkke#..", ".....#cT#1kee#..", "....#ccT##1##...",
+      "....#####.##....",
+    },
+  },
+  step = {
+    {
+      "...#Y#Ff#Y#.....", "..#kk#TTT#kk#...", ".#kkTcTTTTTkk#..", ".#kTTcTTTqTTk#..",
+      ".#e#TcTTTq#Te#..", ".#e#eTYYTe#ee#..", ".#eFFTTTTqFFe#..", ".#e##cTTTq##e#..",
+      ".#e1#TT#Tq#1e#..", ".#e1#Ff#cT#1e#..", ".#e##cT####e#...", "..##cTq#.##.....",
+      "...####.........",
+    },
+    {
+      "...#Y#ff#Y#.....", "..#kkkkkkkkk#...", ".#kkkkkkkkkee#..", ".#kkkekkkekee#..",
+      ".#kkkekkkekee#..", ".#kkkekkkekee#..", ".#kkekkkkekee#..", ".#kkekkkkekee#..",
+      ".#kkekkkkekee#..", ".#kkekkkkekee#..", ".##ekekkkeee##..", "..#1##e##ee#....",
+      "....#######.....",
+    },
+    {
+      "....#YFf#k#.....", "....#TTTkkk#....", "....#TcTkkke#...", "....#TcTTkke#...",
+      "....#TTqTkke#...", "....#YYFFkke#...", "....#TTFfkkee#..", "....#TTTkkkee#..",
+      "....#cTTkkkee#..", "....#FfFfkkke#..", "...#cT##cTkee#..", "..#ccT##cT#1#...",
+      "..####.####.....",
+    },
+    {
+      "....#YFf#k#.....", "....#TTTkkk#....", "....#TcTkkke#...", "....#TcTTkke#...",
+      "....#TTqTkke#...", "....#YYFFkke#...", "....#TTFfkkee#..", "....#TTTkkkee#..",
+      "....#cTTkkkee#..", ".....#Fckkkke#..", ".....#FcT#kke#..", "....##ccT#11#...",
+      "....########....",
+    },
+  },
+}
+
+JohtoCast.dragonMaster = {
+  head = {
+    {
+      ".....######.....", "...##WWWWww#....", "..#WWFFFFwwg#...", "..#WFFFFFFfg#...",
+      ".#WWFFFFFFfwg#..", ".#WWgWFFWgfwg#..", ".#Ww##FF##dwg#..", "..#wFFFFFfdg#...",
+      "..#WWWffWWwg#...", "..#WWWWWWWwg#...", "...#WWrrWwg#....", "...#WWWWWwg#....",
+    },
+    {
+      ".....######.....", "...##WWWWww#....", "..#WWWWWWwwg#...", "..#WWWWWWwwg#...",
+      ".#WWWWWWWwwwg#..", ".#WWWWWWWwwwg#..", ".#WWWwWWwWwwg#..", "..#WwWWWwWwg#...",
+      "..#WwWWwwWwg#...", "..#wwWWwwwgg#...", "...#wwwwwgg#....", "....#gwwgg#.....",
+    },
+    {
+      "................", "....######......", "...#WFFWWw##....", "..#FFFFFWWww#...",
+      "..#FFFFFWWwwg#..", ".#WgFFfWWWwwg#..", ".#F##FfdWWwwg#..", ".FFFFFfdwWwg#...",
+      ".#WWWffwWWwg#...", ".#WWWWWWwwg#....", "..#rWWWwwg#.....", "..#WWWwg##......",
+    },
+  },
+  stand = {
+    {
+      "...#CWWWWwC#....", "..#PvWWWwvPp#...", ".#PvvWWwwvvPp#..", ".#PvPCWwCPvPp#..",
+      ".#PP#vCCvP#Pp#..", ".#PP#vvvvP#Pp#..", ".#pFf#vvP#Ffp#..", "..##PvvvPPp##...",
+      "...#PvvvPPp#....", "...#PvvPPPp#....", "...#CvvCPPC#....", "...#uu###uu#....",
+      "...####.####....",
+    },
+    {
+      "...#CPPPPPC#....", "..#PvvvvvPPp#...", ".#PvvvvvvPPPp#..", ".#PvvCCCCPPPp#..",
+      ".#PvvvvvvPPPp#..", ".#PPvvvvvPPPp#..", ".#pPvvvvPPPpp#..", "..#PvvvvPPPp#...",
+      "...#PvvvPPp#....", "...#PvvPPPp#....", "...#CCvCPCC#....", "...#uu###uu#....",
+      "...####.####....",
+    },
+    {
+      "....#CWWwC#.....", "....#vWwPPp#....", "....#vWwPPp#....", "....#vvPPPp#....",
+      "....#vvPPPp#....", "....#vPPPpp#....", "....#FfPPpp#....", "....#vvPPPp#....",
+      "....#vvPPPp#....", "....#vvPPPp#....", "....#CCPCCC#....", ".....#uuuu#.....",
+      ".....######.....",
+    },
+  },
+}
+
+JohtoCast.dratini = {
+  still = {
+    "................", "....##..........", "...#WW#.##......", "..#WWcW#cc#.....",
+    ".#ccccccW#......", ".#cN#ccTT#......", "#WWccccTT#......", "#WWWWcTT#..##...",
+    ".##WWcT#..#cT#..", "...#WcT#.#cTT#..", "...#WcTT#cTq#...", "...#wWcTTTTq#.T.",
+    "....#wWWccq#.#N#", "....#gwWWcTTTTq#", ".....##wwWccTq#.", ".......######...",
+  },
+}
+
+JohtoCast.whirlpool = {
+  dull = true,
+  still = {
+    "................", "....WWWWWWWW....", "..WWccccccccWW..", ".WccTTTTTTTTccW.",
+    ".WcTWWWWWWWTTcW.", "WcTWccccccTWTTcW", "WcTWcTqqqTcTWTcW", "WcTWcqWWqqTcWTcW",
+    "WcTWcqWqQqTcWTcW", "WcTTWcTqqTTcWTcW", "WccTWWcccccWWTcW", ".WcTTTWWWWWTTcW.",
+    ".WWccTTTTTTTccW.", "..WWWccccccWWW..", "....WWWWWWWW....", "................",
   },
 }
 

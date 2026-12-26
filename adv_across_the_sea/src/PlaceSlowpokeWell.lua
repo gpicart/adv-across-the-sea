@@ -51,7 +51,7 @@ return {
     ############################
     ############################
   ]],
-  things = { { "ladderUp", 21, 19 } },
+  things = { { "ladderUp", 21, 18 } },
   doors = { { 21, 19, "ladder", to = TOWN, at = 6 } },
   people = {
     { "kurt", 20, 18, "up", hidden = "KURT_IN_WELL", talk = {

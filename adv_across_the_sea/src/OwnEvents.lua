@@ -50,7 +50,8 @@ local function person(index, row, sprite, flags, key)
     graphics = graphics, region = region, flag = row.hidden and assert(flags[row.hidden], row.hidden) or 0,
     scriptKey = key, movementType = movement(row), movement = "STAY",
     range = row[4]:upper(), rangeX = row.wanders and 1 or 0, rangeY = row.wanders and 1 or 0, kind = 0,
-    trainerType = row.trainer and TRAINER or 0, trainerRange = row.sight or 0, sight = row.sight or 0,
+    trainerType = row.trainer and TRAINER or 0, trainerRange = row.sight or 0,
+    sight = row.sight or 0,
   }
 end
 

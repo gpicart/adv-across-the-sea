@@ -69,10 +69,23 @@ function OwnPictures:walk(name)
 end
 
 function OwnPictures:meta(number)
-  local sheet = assert(self.owExtract.decodeMeta(self.like()))
+  local sheet, who = assert(self.owExtract.decodeMeta(self.like())), self.cast[self.order[number]]
   sheet.graphicsId, sheet.width, sheet.height, sheet.frameCount =
-    self.first + number, self.cast[self.order[number]].wide and WIDE or WIDTH, HEIGHT, FRAMES
+    self.first + number, who.wide and WIDE or WIDTH, HEIGHT, FRAMES
   return self.owExtract.encodeMeta(sheet)
+end
+
+-- Ice and water mirror whoever stands there, but not what lies in them.
+function OwnPictures:keepDull(objects)
+  local forDraw = objects.forDraw
+  function objects.forDraw(...)
+    local list = forDraw(...)
+    for _, object in ipairs(list) do
+      local who = self.cast[self.order[(tonumber(object.graphicsId) or 0) - self.first]]
+      if who and who.dull then object.hideReflection = true end
+    end
+    return list
+  end
 end
 
 function OwnPictures:front(name)

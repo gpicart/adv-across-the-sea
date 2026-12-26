@@ -8,6 +8,7 @@
 --   <  >  ledges to jump from to a side, and L J where they turn below
 --   ^  a hill           =  a pier
 --   c  a cave's floor   #  its walls       *  a boulder       O  its water
+--   I  ice, where the player slides, and K a ledge in a cave to jump down from
 --   T  a wood's trees   d  its bare earth   m  its mushrooms
 --   s  a big city's paving, S where it is darker, and h its blue railing
 --   l  slabs of stone   H  a clipped hedge  a  A  trees in autumn, yellow and red
@@ -21,7 +22,8 @@
 --
 -- A place (src/Place*.lua) is { id, name, song, border, grid, things, doors,
 -- connections }.  A connection is the map that goes on past an edge:
--- { map, dir, offset }, how many cells down or right its first one is.
+-- { map, dir, offset }, how many cells down or right its first one is.  One
+-- with `cold = true` is a cave of ice (src/FrostBlocks.lua).
 -- One with a `painted` ground (src/PaintedGrid.lua) is seen as that says, and
 -- not as its letters do.
 -- `border` is the letter of what is seen past its edges, and a thing is
@@ -41,6 +43,7 @@ MapGrid.__index = MapGrid
 -- what is walked on (pokeemerald/include/constants/metatile_behaviors.h).
 local WALK, SOLID, SURF, TALL = 0x00, 0x07, 0x29, 0x18
 local JUMP, JUMP_LEFT, JUMP_RIGHT = 0xA3, 0xA1, 0xA0
+local ICE = 0x23
 local PLAIN, GRASS, POND, SEA, JUMP_SOUTH, JUMP_WEST, JUMP_EAST = 0, 2, 16, 21, 0x3B, 0x39, 0x38
 
 local KINDS = {
@@ -65,6 +68,7 @@ local KINDS = {
   c = { ground = "cave" },
   ["#"] = { ground = "wall", coll = SOLID },
   ["*"] = { ground = "boulder", coll = SOLID },
+  I = { ground = "ice", behavior = ICE }, K = { ground = "drop", behavior = JUMP_SOUTH, coll = JUMP, elev = 0 },
   O = { ground = "pool", behavior = POND, coll = SURF, elev = 1 },
   T = { ground = "wood", coll = SOLID },
   d = { ground = "soil" }, m = { ground = "grass" },
