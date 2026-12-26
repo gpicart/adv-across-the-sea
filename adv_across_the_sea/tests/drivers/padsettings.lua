@@ -187,15 +187,15 @@ local function tabs()
 end
 
 local function holding()
-  local manager, steps = mods(), 0
-  local move = manager.moveCursor
-  function manager.moveCursor(...)
+  local shown, steps = mods(), 0
+  local move = shown.moveCursor
+  function shown.moveCursor(...)
     steps = steps + 1
     return move(...)
   end
   U.hold(Kit.game, "down", 60)
   U.wait(4)
-  manager.moveCursor = nil
+  shown.moveCursor = nil
   check(steps > 3, "down goes on while it is held: " .. steps)
 end
 
