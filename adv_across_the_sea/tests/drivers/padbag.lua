@@ -18,18 +18,18 @@ local function count(item) return M.Bag.get(Kit.session().bag, item) end
 
 -- Every state the bag goes through has to be one of ours.
 local function watch()
-  local View, seen = nil, {}
+  local Keys, seen = nil, {}
   for path, module in pairs(package.loaded) do
-    if tostring(path):find("PadBagView$") then View = module end
+    if tostring(path):find("PadBagKeys$") then Keys = module end
   end
-  assert(View, "no PadBagView")
+  assert(Keys, "no PadBagKeys")
   local step = skin().handleInput
   skin().handleInput = function(...)
     step(...)
     local mode = bag().mode
     if bag().open and not seen[mode] then
       seen[mode] = true
-      check(View.knows(mode), "there is a drawing for " .. mode)
+      check(Keys.knows(bag()), "there is a drawing for " .. mode)
     end
   end
 end
@@ -139,7 +139,6 @@ local function move()
   equal(bag().mode, "list", "put down")
   equal(bag().list()[3].name, "POTION", "two places lower")
 end
-
 
 -- Registering, and a use that is not for here.
 local function keys()

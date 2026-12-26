@@ -4,7 +4,9 @@
 -- drawn whole by Emerald's.
 local folder = (...):gsub("[^.]+$", "")
 local HeldArrows = require(folder .. "HeldArrows")
+local PadBagKeys = require(folder .. "PadBagKeys")
 local PadBagScreen = require(folder .. "PadBagScreen")
+local PadBagTalk = require(folder .. "PadBagTalk")
 local PadBagView = require(folder .. "PadBagView")
 
 local PadBag = {}
@@ -16,14 +18,14 @@ local WALKS = { list = true, move = true }
 local LAST_STEP = 15 -- of the engine's way out, which darkens Emerald's screen
 
 function PadBag.new(engine, frame, isOn)
-  local function icon(id, x, y) engine.BagChrome.drawItemIcon(id, x, y) end
   return setmetatable({ engine = engine, frame = frame, isOn = isOn, view = PadBagView.new(engine),
-    arrows = HeldArrows.new(), screen = PadBagScreen.new(frame, icon) }, PadBag)
+    arrows = HeldArrows.new(), screen = PadBagScreen.new(frame, engine) }, PadBag)
 end
 
--- The bag of the map, for now: not in battle, nor where one item is asked for.
+-- Everywhere the engine opens its bag, but in a place it did not have when
+-- this was written.
 function PadBag:suits(options)
-  return self.isOn() and not options.battle and not options.location and not options.onChoose
+  return self.isOn() and PadBagKeys.hasPlace(options)
 end
 
 -- The map is seen round the cover, as round every page of the POKéPAD.
@@ -34,7 +36,7 @@ function PadBag:opened()
   if not self.engine.StartList.open then self.frame:open() end
 end
 
-function PadBag:shows(menu) return self.isOurs and PadBagView.knows(menu.mode) end
+function PadBag:shows(menu) return self.isOurs and PadBagKeys.knows(menu) end
 
 function PadBag:draw(menu)
   if not menu.open then return end
@@ -55,7 +57,7 @@ function PadBag:translated(menu, input)
   self.arrows:tick(FRAME)
   local by, isHeld = self.arrows:asked(input)
   if isHeld and WALKS[menu.mode] then return pressing(input, by > 0 and "down" or "up") end
-  local answer = PadBagView.answer(menu)
+  local answer = PadBagTalk.answer(menu)
   if answer == 1 and input:wasPressed("right") then return pressing(input, "down") end
   if answer == 2 and input:wasPressed("left") then return pressing(input, "up") end
   return input
@@ -65,6 +67,7 @@ end
 -- another; a page of the POKéPAD is just turned.
 function PadBag:step(menu, input, handle)
   self.frame:tick(FRAME)
+  if menu._pokedude then return handle(input, menu) end -- a lesson, which goes by the frame
   menu._open = nil
   handle(self:translated(menu, input), menu)
   if menu._exit then menu._exit.k = LAST_STEP end

@@ -16,7 +16,7 @@ The other region's trainers and wild POKéMON are stronger the more badges you b
 
 ## The POKéPAD
 
-START opens it, in every region. The arrows go from tile to tile, A opens one, and L and R turn to the second page, where MODS, EXIT and what other mods add are. Once you have HOENN's POKéNAV, CONTESTS is there too, with its CONDITION and its RIBBONS; its map is MAP and its calls are PHONE. If you want the game's own list back, OPTIONS has it on the page REGIONS: MENU, POKéPAD or CLASSIC. In the Safari Zone, the Battle Frontier and the link rooms it shows the short list of that place, with a postcard: the Safari Zone's has the BALLS and the steps that are left, and the Battle Pyramid's the floor you are on.
+START opens it, in every region. The arrows go from tile to tile, A opens one, and L and R turn to the second page, where MODS, EXIT and what other mods add are. Once you have HOENN's POKéNAV, CONTESTS is there too, with its CONDITION and its RIBBONS; its map is MAP and its calls are PHONE. If you want the game's own list back, OPTIONS has it on the page REGIONS: MENU, POKéPAD or CLASSIC. BAG & SUMMARY, under it, gives back only the game's own BAG and SUMMARY. In the Safari Zone, the Battle Frontier and the link rooms it shows the short list of that place, with a postcard: the Safari Zone's has the BALLS and the steps that are left, and the Battle Pyramid's the floor you are on.
 
 TODAY is what there is each day in the three regions: Johto's BUG-CATCHING CONTEST and its brothers and sisters of the week, Hoenn's lottery, tides, berries and outbreaks, and the trainers of Kanto who want a rematch. Left and right go to another day. Something is on the list once you have been to its place.
 
