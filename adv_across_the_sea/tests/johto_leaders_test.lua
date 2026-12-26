@@ -93,7 +93,8 @@ t.equal(lineOf(lance, 4, 31), CLEAR_LINE:sub(1, half) .. BODY_LINE:sub(1, half),
 t.equal(lineOf(lance, 5, 31), BODY_LINE:sub(1, half) .. CLEAR_LINE:sub(1, half), "and then the right one")
 t.equal(lineOf(lance, 4, 29):sub(1, 4), "\0\0\0\255", "which keeps its outline")
 t.equal(lineOf(lance, 8, 31), BODY_LINE, "from the side both are down")
-t.check(pictures:walk("jasmine"):sub(-WIDE * HEIGHT * 4) ~= pictures:walk("jasmine"):sub(WIDE * HEIGHT * 8 + 1, WIDE * HEIGHT * 12),
+local jasmine, frameSize = pictures:walk("jasmine"), WIDE * HEIGHT * 4
+t.check(jasmine:sub(-frameSize) ~= jasmine:sub(frameSize * 2 + 1, frameSize * 3),
   "JASMINE walks out of the lighthouse")
 
 -- Those of the story in battle: whole, and in the colours of a GBA picture.
