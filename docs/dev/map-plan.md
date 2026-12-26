@@ -31,8 +31,12 @@ These were drawn and sent with the pictures. Approving this plan picks them.
   R change the region. The Sevii Islands have three pages today: they stay
   three, under the one tab, and L and R go through them.
 - **The name of the place under the cursor** is always in sight.
-- **A opens the card of the place**: its drawing, its name, whether it has a
-  POKéMON CENTER, a MART and a GYM, and whether its badge is won.
+- **A opens the POKéMON of the place**, on routes and in caves as well: all
+  that live there on one page, those caught in colour with a ball, those only
+  seen without it, the rest as a grey shape, and how many are caught (5 of 9).
+  A place with none does nothing with A. DEXNAV says this only of the map one
+  stands on. It takes the place of a card with the city's POKéMON CENTER, MART
+  and GYM, which gpicart turned down: it said almost the same everywhere.
 - **FLY is the same screen** with the title FLY TO. Cities not visited are
   grey, and A flies.
 
@@ -74,7 +78,7 @@ One at a time, each playable by itself, in this order.
 | --- | --- | --- |
 | 1 | **Johto's places.** Numbers and names for every map of Johto, its grid, the player's square, and the flags of the towns visited. The names also reach DEXNAV, saving and where a Pokémon was met. | Suite: every map of Johto has a place, every place a name and a cell. `map.lua` passes on every map. |
 | 2 | **The new screen.** The land read from the import, Johto's own land, the cities' drawings, the tabs, the cursor and the name. For MAP, the TOWN MAP and the walls. CLASSIC. | Suite for colours and pages. Driver with a picture of each page, on POKéPAD and on CLASSIC. |
-| 3 | **The card of the place**, with A. | Suite: what each card says against the maps that exist. Driver. |
+| 3 | **The POKéMON of a place**, with A, from the tables of wild POKéMON of all its maps. | Suite: the lists of some places against the tables, and what an unseen one shows. Driver. |
 | 4 | **FLY.** Grey cities, and landings in Johto by its towns' POKéMON CENTERS. | `fly.lua`: every landing of every region is a free cell, and unvisited cities refuse. |
 | 5 | **Closing**: guide, changelog and `johto-changes.md`. | All the suites and the map's drivers. |
 
