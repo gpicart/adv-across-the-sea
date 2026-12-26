@@ -2,7 +2,7 @@
 -- a darker one, "x" floor under a thing and "#" a thin wall that stands on it
 -- (src/ThinWalls.lua); anything else is outside.  Each wall is drawn as in Kanto's hideouts, by
 -- what is around it: two rows of it above a floor, and its white edge at the
--- sides.  A floor's lowest row is only half a row.
+-- sides.  A floor's lowest row is only half a row in some styles.
 --
 -- `style`, in src/Furniture.lua:
 --
@@ -28,14 +28,15 @@ end
 -- Whether it is walked.
 function PlanWalls.isFloor(plan, x, y) return letter(plan, x, y):find(WALKED) ~= nil end
 
-local function isInside(plan, x, y) return letter(plan, x, y):find(INSIDE) ~= nil end
+-- Or has something on it.
+function PlanWalls.isInside(plan, x, y) return letter(plan, x, y):find(INSIDE) ~= nil end
 
 -- What a cell is: "floor", "last", "low", "high", or nil for the dark.
 function PlanWalls:kind(x, y)
   local plan = self.plan
-  if isInside(plan, x, y) then return isInside(plan, x, y + 1) and "floor" or "last" end
-  if isInside(plan, x, y + 1) then return "low" end
-  if isInside(plan, x, y + 2) then return "high" end
+  if PlanWalls.isInside(plan, x, y) then return PlanWalls.isInside(plan, x, y + 1) and "floor" or "last" end
+  if PlanWalls.isInside(plan, x, y + 1) then return "low" end
+  if PlanWalls.isInside(plan, x, y + 2) then return "high" end
 end
 
 function PlanWalls:floorBlock(x, y, kind)

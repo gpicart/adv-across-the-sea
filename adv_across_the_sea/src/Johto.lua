@@ -76,7 +76,7 @@ return {
     "ParkContest", "Route38", "Route39", "Farm", "Olivine", "OlivineInsides", "Lighthouse", "OlivineGym", "Route40",
     "Route41", "Cianwood", "CianwoodInsides", "CianwoodGym", "Route42", "Mahogany", "MahoganyInsides", "MahoganyGym",
     "Route43",
-    "LakeOfRage", "RocketHideout"),
+    "LakeOfRage", "RocketHideout", "RadioTower", "GoldenrodUnderground"),
   story = require(folder .. "JohtoStory"),
   wilds = require(folder .. "JohtoWilds"),
   drawn = {
@@ -85,6 +85,6 @@ return {
       "bugsy", "kurt", "farfetchd", "whitney", "sudowoodo",
       "morty", "eusine", "kimono", "chuck", "jasmine", "ampharos", "miltank", "pryce", "ariana",
       "petrel", "redGyarados", "hatchLeft", "hatchRight", "cabinetLeft", "cabinetRight", "electrode", "murkrow",
-      "dragonite" },
+      "dragonite", "archer", "proton" },
   },
 }

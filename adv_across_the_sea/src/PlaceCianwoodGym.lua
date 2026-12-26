@@ -1,6 +1,7 @@
 -- The GYM of Cianwood City: a dojo, the boulders to push with STRENGTH, and
 -- CHUCK under his waterfall.
 local folder = (...):gsub("[^.]+$", "")
+local RadioNews = require(folder .. "RadioNews")
 local RoomLetters = require(folder .. "RoomLetters")
 local TOP = 5 -- the first row below the waterfall
 local ROWS = {
@@ -39,6 +40,8 @@ local WON = {
   { "say", "CHUCK: With it, your POKéMON can use\nFLY when you're not in a battle." },
 }
 for _, step in ipairs(GIVES) do WON[#WON + 1] = step end
+WON[#WON + 1] = RadioNews.after("CHUCK: Grrr! The RADIO TOWER of\nGOLDENROD CITY, in such hands?\\p"
+  .. "Go, and knock them down one by one!")
 
 local function belt(name, x, y, facing, sight, says)
   return { "OBJ_EVENT_GFX_BLACK_BELT", x, y, facing, name = name, trainer = name, sight = sight,

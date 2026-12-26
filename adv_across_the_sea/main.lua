@@ -73,14 +73,18 @@
 --     src/TowerRails.lua, src/SteelFloor.lua, src/IceFloor.lua,
 --     src/GymPieces.lua, src/HeartPicture.lua, src/RoomLetters.lua,
 --     src/FarmPieces.lua, src/HideoutPieces.lua, src/RocketMachine.lua,
---     src/PlanWalls.lua, src/HideoutPlans.lua, src/ThinWalls.lua), with
+--     src/PlanWalls.lua, src/HideoutPlans.lua, src/ThinWalls.lua,
+--     src/RadioPlans.lua, src/RadioPieces.lua, src/UndergroundPlans.lua,
+--     src/UndergroundPieces.lua, src/RoomGates.lua), with
 --     their doors (src/Doorways.lua, src/OwnDoors.lua); its people, words
 --     and battles are in src/OwnStory.lua, src/JohtoStory.lua,
---     src/SeaFights.lua, src/RocketFights.lua, src/OwnEvents.lua,
+--     src/SeaFights.lua, src/RocketFights.lua, src/RadioFights.lua,
+--     src/OwnEvents.lua,
 --     src/OwnScripts.lua, src/OwnTrainers.lua, src/OwnBadges.lua, the
 --     places' files (src/Place*.lua) and what some of them share
 --     (src/TollSteps.lua, src/HideoutTraps.lua, src/HideoutBoss.lua,
---     src/OddWilds.lua), and how they look in
+--     src/OddWilds.lua, src/RadioNews.lua, src/RadioStory.lua,
+--     src/UndergroundStory.lua, src/SwitchDoors.lua, src/Haircuts.lua), and how they look in
 --     src/OwnPictures.lua, src/JohtoCast.lua and src/JohtoPortraits.lua; what
 --     lives in its grass is in src/JohtoWilds.lua and src/OwnWilds.lua, and
 --     what asks for the day in src/OwnCalendar.lua; its own KEY ITEMS are
@@ -124,7 +128,7 @@ local MODULES = {
   "Mapmaker", "MapmakerPictures", "MapmakerWeather", "MapmakerTeam", "MapmakerScenes", "MapmakerVoyage",
   "MapItem", "PerfectGift", "LegendSpots", "LegendHunt",
   "Johto", "JohtoItems", "OwnBadges", "OwnImport", "OwnMaps", "OwnPictures", "OwnStory", "OwnTrainers", "OwnWilds",
-  "MapThings", "HostTiles", "BugContest", "OddWilds",
+  "MapThings", "HostTiles", "BugContest", "OddWilds", "Haircuts",
 }
 
 -- The engine's modules the steps below use, by the name they are given.
@@ -589,7 +593,8 @@ local function installOwnRegion(m, engine, region, kanto, mod)
     function() return owns(engine.Map.current) end)
   local contest = m.BugContest.new(region, engine, mod.save)
   contest:install()
-  local story = newOwnStory(m, engine, region, pictures, kanto, { contest, m.OddWilds.new(engine) })
+  local story = newOwnStory(m, engine, region, pictures, kanto, { contest, m.OddWilds.new(engine),
+    m.Haircuts.new(region, engine) })
   story:install()
   lendToOwnRegion(m, engine, region, kanto, owns)
   local wilds = m.OwnWilds.new(region, engine, function() return hourOf(mod) end)

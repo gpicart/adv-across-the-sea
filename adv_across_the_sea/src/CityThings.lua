@@ -32,6 +32,7 @@ local CityThings = {
   flowerShop = { cells = { 4, 4 }, high = 5, draw = CityHomes.flowerShop },
   bikeShop = { cells = { 4, 4 }, high = 5, draw = CityHomes.bikeShop },
   cityHouse = { cells = { 4, 4 }, high = 5, draw = CityHomes.house },
+  undergroundHut = { cells = { 4, 4 }, high = 5, draw = CityHomes.underground },
   flats = { cells = { 5, 5 }, high = 6, draw = CityHomes.flats },
   lamp = { cells = { 1, 1 }, high = 2, draw = CityHomes.lamp },
   -- One walks between its two feet.

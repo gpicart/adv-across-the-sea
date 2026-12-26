@@ -85,10 +85,11 @@ end
 
 -- Whether a room cannot have another size: its floor is drawn whole.
 local function isWhole(self, room, fixed)
+  if room.plan then return true end
   for _, row in ipairs(fixed) do
     if sizeOf(self.pieces[row[1]]) >= room.width then return true end
   end
-  return room.plan ~= nil
+  return false
 end
 
 -- The things to move, and those that are painted with the floor.
@@ -138,7 +139,7 @@ function Rooms:map(place, events)
   local painter, cells, width = blocks:painter(self.tiles), {}, blocks.grid.width
   for at = 0, width * blocks.grid.height - 1 do
     local cell = blocks:cell(at % width, math.floor(at / width))
-    cells[at + 1] = { self:note(set, painter:paint(blocks.list[at + 1])), cell.coll, LAND, 0 }
+    cells[at + 1] = { self:note(set, painter:paint(blocks.list[blocks.numbers[at + 1]])), cell.coll, LAND, 0 }
   end
   local black = self:note(set, painter:paint(blocks.list[#blocks.list]))
   return { id = place.id, width = width, height = blocks.grid.height, mapType = place.mapType, tileset = set,

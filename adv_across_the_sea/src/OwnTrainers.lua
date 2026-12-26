@@ -36,11 +36,16 @@ function OwnTrainers:movesOf(row)
   return out
 end
 
+function OwnTrainers:speciesOf(row)
+  if row[1] ~= "starter" then return self.species["SPECIES_" .. row[1]] end
+  local kind, grown = BEATS[self:kind()], row.grown or 0
+  return self.firsts[kind] + (type(grown) == "table" and grown[kind] or grown)
+end
+
 function OwnTrainers:party(fight)
   local out = {}
   for i, row in ipairs(fight.party) do
-    local species = row[1] == "starter" and self.firsts[BEATS[self:kind()]] + (row.grown or 0)
-      or self.species["SPECIES_" .. row[1]]
+    local species = self:speciesOf(row)
     out[i] = { species = assert(species, row[1]), level = row[2], iv = fight.like and not fight.clever and 0 or SKILL,
       moves = self:movesOf(row) }
   end

@@ -14,9 +14,11 @@ local BLACK = 0
 local WALL = 3 -- rows of cells, the last one walked
 
 -- What becomes of the walls and the floor of a room that has a `tint`: how
--- much is left of each of their three tones, and what is added, of 31.
+-- much is left of each of their three tones, and what is added, of 31; `keep`: what is black stays so.
 local TINTS = {
   burnt = { 0.16, 0.24, 0.12, add = { 3, 2, 4 }, even = true },
+  tunnel = { 0.92, 0.9, 1.3, add = { 2, 2, 5 }, keep = true },
+  cellar = { 0.74, 0.84, 1.42, add = { 0, 2, 5 }, keep = true },
   night = { 0.42, 0.36, 0.62, add = { 1, 1, 4 } },
 }
 
@@ -32,7 +34,23 @@ function RoomPainter.new(blocks, tiles)
   self:furnish(blocks.place.things, true)
   if room.tint then self:tint(assert(TINTS[room.tint], room.tint)) end
   self:furnish(blocks.place.things, false)
+  if blocks.place.gates then self:shut(blocks.place.gates) end
   return self
+end
+
+local function copy(layer)
+  local out = {}
+  for at, color in pairs(layer) do out[at] = color end
+  return out
+end
+
+-- The room once more, with everything that can close its ways.
+function RoomPainter:shut(gates)
+  local open = { self.under, self.over }
+  self.under, self.over = copy(self.under), copy(self.over)
+  for _, row in ipairs(gates) do self:piece(Furniture.pieces[row[2]], row[3], row[4]) end
+  self.shutUnder, self.shutOver = self.under, self.over
+  self.under, self.over = open[1], open[2]
 end
 
 -- `worn`: those that are of the room's own tint, or the rest.
@@ -75,10 +93,11 @@ function RoomPainter:planned(style)
       end
     end
   end
-  for at, color in pairs(ThinWalls.draw(self.room.plan).pixels) do self.under[at] = color end
+  for at, color in pairs(ThinWalls.draw(self.room.plan, style.thin).pixels) do self.under[at] = color end
 end
 
 local function tinted(color, tint)
+  if tint.keep and color == BLACK then return color end
   local tones = { color % 32, math.floor(color / 32) % 32, math.floor(color / 1024) % 32 }
   local gray, out, step = tones[1] * tint[1] + tones[2] * tint[2] + tones[3] * tint[3], 0, 1
   for i, tone in ipairs(tones) do
@@ -195,13 +214,14 @@ end
 -- The two layers of a block, as src/BlockPainter.lua gives them.
 function RoomPainter:paint(block)
   local under, over = {}, {}
+  local below, above = block.shut and self.shutUnder or self.under, block.shut and self.shutOver or self.over
   if not block.cell then
     for at = 0, SIZE - 1 do under[at] = BLACK end
     return under, over
   end
   for at = 0, SIZE - 1 do
     local from = (block.cell.y * CELL + math.floor(at / CELL)) * self.width + block.cell.x * CELL + at % CELL
-    under[at], over[at] = self.under[from] or BLACK, self.over[from]
+    under[at], over[at] = below[from] or BLACK, above[from]
   end
   return under, over
 end

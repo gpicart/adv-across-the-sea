@@ -63,8 +63,50 @@ JohtoItems.LIST = {
       "......ooGoddddnoGoo.....", "........ooGGGGGoo.......", "..........ooooo.........", "........................",
     },
   },
+  {
+    id = "BASEMENT KEY", number = 955,
+    description = "It opens a door in\nthe UNDERGROUND of\nGOLDENROD CITY.",
+    colors = { o = { 66, 49, 24 }, g = { 239, 198, 74 }, l = { 255, 247, 189 }, d = { 189, 132, 41 }, r =
+      { 214, 74, 66 } },
+    picture = {
+      "........................", "..........oooo..........", "........ooggggoo........", ".......ogggggdddo.......",
+      ".......oggggddddo.......", "......oggggooddddo......", "......ogggo..odddo......", "......oggdo..odddo......",
+      "......ogdddooddddo......", ".......oddddddddo.......", ".......oddddddddo.......", "........oorrrdoo........",
+      ".........olgdo..........", ".........olgdo..........", ".........olgdooo........", ".........olgdgggo.......",
+      ".........olgddddo.......", ".........olgdooo........", ".........olgdoooo.......", ".........olgdggggo......",
+      ".........olgdddddo......", "..........ooooooo.......", "........................", "........................",
+    },
+  },
+  {
+    id = "CARD KEY", number = 956,
+    description = "It opens a shutter in\nthe RADIO TOWER.",
+    colors = { o = { 33, 41, 74 }, b = { 90, 140, 222 }, l = { 173, 214, 255 }, d = { 57, 90, 165 },
+      k = { 49, 49, 66 }, w = { 255, 255, 255 }, s = { 173, 181, 198 }, r = { 222, 66, 74 }, R = { 255, 148, 140 } },
+    picture = {
+      "........................", "........................", "........................", "........................",
+      "........................", "...oooooooooooooooooo...", "..ollllllllllllllllllo..", "..olbbbbbbbbbbbbbbbbdo..",
+      "..olbbbbbbbbbbbbbbbbdo..", "..olkkkkkkkkkkkkkkkkdo..", "..olkkkkkkkkkkkkkkkkdo..", "..olbbbbbbbbbbbbbbbbdo..",
+      "..olbbbbbbbbbbbbbbbbdo..", "..olbwwwwwwwwbbRRRrbdo..", "..olbwsssssswbbRrrrbdo..", "..olbwwwwwwwwbbRrrrbdo..",
+      "..olbssssssssbbrrrrbdo..", "..olbbbbbbbbbbbbbbbbdo..", "..oddddddddddddddddddo..", "...oooooooooooooooooo...",
+      "........................", "........................", "........................", "........................",
+    },
+  },
+  {
+    id = "CLEAR BELL", number = 957,
+    description = "A very old bell. Its\nsound is as clear as\nglass.",
+    colors = { o = { 41, 49, 90 }, b = { 156, 206, 239 }, l = { 231, 247, 255 }, d = { 99, 148, 206 }, w =
+      { 255, 255, 255 },
+      g = { 247, 206, 90 }, G = { 189, 140, 49 } },
+    picture = {
+      "........................", "..........oooo..........", ".........oggggo.........", ".........ogoogo.........",
+      ".........oggggo.........", ".........oblbbo.........", "........oblbbbdo........", ".......obllbbbbdo.......",
+      ".......obwlbbbbdo.......", "......obwlbbbbbbdo......", "......obblbbbbbbdo......", "......obblbbbbbbdo......",
+      "......oggggggggGGo......", ".....obbllbbbbbbddo.....", ".....obbwlbbbbbbddo.....", "....obblllbbbbbbbddo....",
+      "...obblllbbbbbbbbdddo...", "..oggggggggggggggGGGGo..", "...ooooooooGGoooooooo...", ".........oggggo.........",
+      ".........oggGGo.........", "..........oooo..........", "........................", "........................",
+    },
+  },
 }
-
 
 -- Their numbers by the name a step gives them.
 function JohtoItems.numbers()

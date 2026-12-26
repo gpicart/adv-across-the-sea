@@ -1,5 +1,7 @@
 -- The GYM of Mahogany Town: its floor is of ice (src/IceFloor.lua).  The
 -- trainers stop the player as the rocks do, so they never leave their cell.
+local RadioNews = require((...):gsub("[^.]+$", "") .. "RadioNews")
+
 local GIVES = {
   { "say", "PRYCE: And this is a present from me." },
   { "item", "ITEM_TM07" },
@@ -16,6 +18,8 @@ local WON = {
   { "say", "PRYCE: With it, whirlpools won't stop\nwho carries the SEA CHARM." },
 }
 for _, step in ipairs(GIVES) do WON[#WON + 1] = step end
+WON[#WON + 1] = RadioNews.after("PRYCE: What was that? The RADIO TOWER\nof GOLDENROD CITY?\\p"
+  .. "…You're thinking of going, aren't you?\nThen don't waste any time.")
 
 local function skater(who, name, x, y, facing, says)
   return { who, x, y, facing, name = name, trainer = name, sight = 1, talk = says }

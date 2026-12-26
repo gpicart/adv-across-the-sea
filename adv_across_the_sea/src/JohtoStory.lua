@@ -14,8 +14,9 @@
 --           the order is their number among the region's trainers, so new ones
 --           go last.  `party` is a row { species, level } for each POKéMON;
 --           `starter` is the one that beats the player's first, `grown` so
---           many times
+--           many times, or as many as `grown` says of its type
 local folder = (...):gsub("[^.]+$", "")
+local RadioFights = require(folder .. "RadioFights")
 local RocketFights = require(folder .. "RocketFights")
 local SeaFights = require(folder .. "SeaFights")
 
@@ -96,9 +97,22 @@ JohtoStory.flags = {
   ELECTRODE_1 = 194, ELECTRODE_2 = 195, ELECTRODE_3 = 196, ELECTRODE_4 = 197, ELECTRODE_5 = 198, ELECTRODE_6 = 199,
   PRYCE_TM = 200, SAGE_ASIDE = 201,
   GUARD_3_AWAY = 202, GUARD_4_AWAY = 203, GUARD_5_AWAY = 204, LANCE_OFF_STAIRS = 205,
+  -- The RADIO TOWER in the hands of TEAM ROCKET, and what is under the city.
+  RADIO_ROCKETS_OFF = 206, CITY_AWAY = 207, TOWER_GUARD_OFF = 208, TOWER_GUARD_ASIDE_OFF = 209,
+  FALSE_DIRECTOR_OFF = 210, PETREL_OFF_TOWER = 211, SHUTTER_OPEN = 212, CARD_KEY_GIVEN = 213, BASEMENT_OPEN = 214,
+  SILVER_OFF_UNDERGROUND = 215, DIRECTOR_OFF_TOWER = 216, DIRECTOR_OFF_OFFICE = 217, SUNNY_DAY_GIVEN = 218,
+  MARY_GAVE = 219, SCOUT_GONE = 220, BARGAIN_TAKEN = 221, TOWER_ULTRA_BALL = 222,
+  DOOR_1 = 223, DOOR_2 = 224, DOOR_3 = 225, DOOR_4 = 226, DOOR_5 = 227, DOOR_6 = 228, DOOR_7 = 229, DOOR_8 = 230,
+  DOOR_9 = 231, DOOR_10 = 232, DOOR_11 = 233, SWITCH_1 = 234, SWITCH_2 = 235, SWITCH_3 = 236, EMERGENCY = 237,
+  SWITCH_SMOKE_BALL = 238, SWITCH_FULL_HEAL = 239, SWITCH_HIDDEN_POTION = 240, SWITCH_HIDDEN_REVIVE = 241,
+  WAREHOUSE_ETHER = 242, WAREHOUSE_TAUNT = 243, WAREHOUSE_ULTRA_BALL = 244,
+  CELLAR_ETHER = 245, CELLAR_COIN = 246, CELLAR_HEAL = 247,
   -- The badges of Johto, in their order.
   ZEPHYR_BADGE = 0x100, HIVE_BADGE = 0x101, PLAIN_BADGE = 0x102, FOG_BADGE = 0x103,
   STORM_BADGE = 0x104, MINERAL_BADGE = 0x105, GLACIER_BADGE = 0x106, RISING_BADGE = 0x107,
+  -- After the badges.
+  CELLAR_ULTRA_BALL = 0x108, UNDERGROUND_COIN_CASE = 0x109, UNDERGROUND_HIDDEN_HEAL = 0x10a,
+  UNDERGROUND_HIDDEN_POTION = 0x10b, UNDERGROUND_HIDDEN_ANTIDOTE = 0x10c,
 }
 JohtoStory.start = { "SILVER_OFF_ROAD", "FRIEND_OUTSIDE", "GUIDE_OUTSIDE", "ROAD_BUSY", "OFFICER_GONE",
   "EARL_OUTSIDE", "AIDE_AWAY", "KURT_IN_WELL", "SLOWPOKE_AWAY", "SILVER_OFF_AZALEA",
@@ -106,7 +120,9 @@ JohtoStory.start = { "SILVER_OFF_ROAD", "FRIEND_OUTSIDE", "GUIDE_OUTSIDE", "ROAD
   "EUSINE_OFF_CELLAR", "MORTY_OFF_GYM", "JASMINE_OFF_GYM", "EUSINE_OFF_CIANWOOD", "SUICUNE_OFF_CIANWOOD",
   "SUICUNE_OFF_ROUTE_42", "TOLL_OFFICER_AWAY", "LANCE_OFF_LAKE", "LANCE_OFF_SHOP", "GRANNY_AWAY",
   "GUARD_1_AWAY", "GUARD_2_AWAY", "GUARD_3_AWAY", "GUARD_4_AWAY", "GUARD_5_AWAY", "SILVER_OFF_B3F",
-  "ARIANA_GONE", "LANCE_OFF_B2F" }
+  "ARIANA_GONE", "LANCE_OFF_B2F",
+  "RADIO_ROCKETS_OFF", "TOWER_GUARD_ASIDE_OFF", "PETREL_OFF_TOWER", "SILVER_OFF_UNDERGROUND", "DIRECTOR_OFF_TOWER",
+  "DIRECTOR_OFF_OFFICE" }
 
 JohtoStory.vars = {
   -- 0 never met, 1 asked for help, 2 a POKéMON was chosen, 3 MR. POKéMON gave
@@ -142,6 +158,10 @@ JohtoStory.vars = {
   ELECTRODES = 0x38, -- those of the player's side that fainted
   TOLL = 0x39, -- 1 nobody asks for money on Route 43 anymore
   ROAD_CLOSED = 0x3A, -- always 0 for now: that to the east of Mahogany Town
+  -- 1 TEAM ROCKET has the RADIO TOWER, 2 PETREL lost and gave the BASEMENT KEY,
+  -- 3 Silver was met below, 4 the DIRECTOR gave the CARD KEY, 5 it is over
+  RADIO = 0x82,
+  HAIRCUT_1 = 0x83, HAIRCUT_2 = 0x84, -- the day of the last one of each brother
   -- The day each fruit tree was last picked.
   TREE_ROUTE_29 = 0x40, TREE_ROUTE_30 = 0x41, TREE_MR_POKEMON = 0x42, TREE_ROUTE_31 = 0x43, TREE_VIOLET = 0x44,
   TREE_ROUTE_33 = 0x45, TREE_AZALEA = 0x46, TREE_ROUTE_35 = 0x47, TREE_ROUTE_36 = 0x48,
@@ -588,7 +608,7 @@ JohtoStory.fights = {
   },
 }
 
-for _, list in ipairs({ SeaFights, RocketFights }) do
+for _, list in ipairs({ SeaFights, RocketFights, RadioFights }) do
   for _, fight in ipairs(list) do JohtoStory.fights[#JohtoStory.fights + 1] = fight end
 end
 
@@ -613,6 +633,7 @@ JohtoStory.marts = {
   mahogany = { "ITEM_TINY_MUSHROOM", "ITEM_POKE_BALL", "ITEM_GREAT_BALL", "ITEM_SUPER_POTION", "ITEM_HYPER_POTION",
     "ITEM_ANTIDOTE", "ITEM_PARALYZE_HEAL", "ITEM_SUPER_REPEL" },
   cianwood = { "ITEM_POTION", "ITEM_SUPER_POTION", "ITEM_HYPER_POTION", "ITEM_FULL_HEAL", "ITEM_REVIVE" },
+  herbs = { "ITEM_ENERGY_POWDER", "ITEM_ENERGY_ROOT", "ITEM_HEAL_POWDER", "ITEM_REVIVAL_HERB" },
   storeHeals = { "ITEM_POTION", "ITEM_SUPER_POTION", "ITEM_ANTIDOTE", "ITEM_PARALYZE_HEAL", "ITEM_AWAKENING",
     "ITEM_BURN_HEAL", "ITEM_ICE_HEAL" },
   storeBalls = { "ITEM_POKE_BALL", "ITEM_GREAT_BALL", "ITEM_ESCAPE_ROPE", "ITEM_REPEL", "ITEM_REVIVE", "ITEM_FULL_HEAL",

@@ -41,10 +41,13 @@
 --   song      by the engine's name; without one, back to the map's
 --   sound     by the engine's name
 --   cry       that of a species
+--   gates     what closes the ways of the map is put as its flags say now
+--             (src/RoomGates.lua)
 --   stop      ends here
 --
 -- A flag that is not the region's is the engine's, by its name.
 local folder = (...):gsub("[^.]+$", "")
+local RoomGates = require(folder .. "RoomGates")
 local ScriptRows = require(folder .. "ScriptRows")
 
 local OwnScripts = {}
@@ -351,6 +354,17 @@ function STEPS:cry(step)
     { op = "waitmoncry" })
 end
 
+-- One of the map's blocks for another: { x, y, number, whether nobody walks it }.
+function STEPS:block(step)
+  self:add({ op = "setmetatile", [1] = step[2], [2] = step[3], [3] = step[4], [4] = step[5] and 1 or 0 })
+end
+
+function STEPS:gates()
+  local key = self.key:match("^[^:]+:[^:]+:") .. RoomGates.SCRIPT
+  self:add({ op = "call", target = key, [1] = key },
+    { op = "special", [1] = self.names.specials.DrawWholeMapView })
+end
+
 function STEPS:stop() self:add({ op = "releaseall" }, { op = "end" }) end
 
 function OwnScripts:steps(steps)
@@ -407,6 +421,18 @@ end
 
 function OwnScripts:scene(key, people, steps)
   return self:write(key, people, { { op = "lockall" } }, steps)
+end
+
+-- Puts the gates of a place: one script to be called, and `key` when its map
+-- is entered.
+function OwnScripts:gates(key, called, steps)
+  self.key, self.count = called, 0
+  self:begin(called)
+  self:steps(steps)
+  self:add({ op = "return" })
+  self:begin(key)
+  self:add({ op = "call", target = called, [1] = called }, { op = "end" })
+  return key
 end
 
 -- A sign: one text, or steps.

@@ -29,6 +29,7 @@ return {
     { 2, 14, "down", to = TOWN, at = 8 },
     { 10, 14, "down", to = TOWN, at = 9 },
     { 4, 2, "stairsLeft", to = id("2F"), at = 1 },
+    { 6, 1, "door", to = "JO_GOLDENROD_CELLAR", at = 2 },
   }, {
     { "OBJ_EVENT_GFX_CABLE_CLUB_RECEPTIONIST", 6, 10, "down", talk = {
       { "say", "Welcome to the DEPT. STORE of\nGOLDENROD CITY!" },

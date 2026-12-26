@@ -1,5 +1,7 @@
 -- The GYM of Olivine City, all of steel (src/SteelFloor.lua).  JASMINE is only
 -- in it once AMPHY is well.
+local RadioNews = require((...):gsub("[^.]+$", "") .. "RadioNews")
+
 local GIVES = {
   { "say", "JASMINE: …Um… Please take this,\ntoo…" },
   { "item", "ITEM_TM23" },
@@ -14,6 +16,8 @@ local WON = {
   { "say", "JASMINE: With it, everybody will know\nhow well your POKéMON resist." },
 }
 for _, step in ipairs(GIVES) do WON[#WON + 1] = step end
+WON[#WON + 1] = RadioNews.after("JASMINE: …The RADIO TOWER? That's in\nGOLDENROD CITY…\\p"
+  .. "…Please, be careful.")
 
 return {
   id = "JO_OLIVINE_GYM",
