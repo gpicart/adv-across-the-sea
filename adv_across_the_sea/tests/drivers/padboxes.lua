@@ -236,6 +236,36 @@ local function items()
   shut()
 end
 
+-- From the POKéPAD, away from any PC: one is stored, and comes back healed.
+local function fromPad()
+  Kit.press("b", function() return not M.Stack.top() end, 20)
+  local start, hurt = ui("start_menu"), party()[2]
+  hurt.hp = 1
+  local count = #party()
+  Kit.tap("start", 30)
+  start.cursor = 1
+  for index, entry in ipairs(start.ENTRIES) do
+    if entry.id == "box" then start.cursor = index end
+  end
+  Kit.shot("padboxes-pad-1-tile")
+  Kit.tap("a", 20)
+  check(boxes().open, "BOX opens them")
+  shot("pad-2-box")
+  Kit.tap("up", 5)
+  Kit.tap("up", 5)
+  Kit.tap("a", 6)
+  Kit.tap("down", 5)
+  shot("pad-3-team")
+  for _ = 1, 3 do Kit.tap("a", 8) end
+  equal(#party(), count - 1, "it is stored")
+  check(hurt.hp > 1, "and healed, as in a PC")
+  shut()
+  equal((M.Stack.top() or {}).id, "start", "B goes back to the POKéPAD")
+  Kit.shot("padboxes-pad-4-back")
+  Kit.tap("b", 20)
+  check(not M.Stack.top(), "and B closes it")
+end
+
 local function classic()
   local ctx = { game = Kit.game, options = Kit.session().options }
   local own
@@ -250,4 +280,4 @@ local function classic()
   own.step(ctx, 1)
 end
 
-return Kit.run("padboxes", { setup, takingOut, storing, moving, several, goodbye, theBox, items, classic })
+return Kit.run("padboxes", { setup, takingOut, storing, moving, several, goodbye, theBox, items, classic, fromPad })
