@@ -97,4 +97,50 @@ t.equal(facts:egg(egg).hatch, "gText_EggAboutToHatch end", "about to hatch, on o
 egg.eggCycles = 41
 t.equal(facts:egg(egg).hatch, "gText_EggWillTakeALongTime end", "or far from it")
 
+-- Its moves ---------------------------------------------------------------
+local SummaryMoves = Kit.module("SummaryMoves")
+local MOVES = {
+  [53] = { name = "FLAMETHROWER", type = 10, power = 95, accuracy = 100, pp = 15 },
+  [14] = { name = "SWORDS DANCE", type = 0, power = 0, accuracy = 0, pp = 30 },
+  [49] = { name = "SONICBOOM", type = 0, power = 1, accuracy = 90, pp = 20 },
+  [400] = { name = "A NEW ONE", type = 0, power = 60, accuracy = 100, pp = 10 },
+}
+engine.Pokemon.battleMove = function(id) return MOVES[id] end
+engine.Pokemon.moveName = function(id) return MOVES[id].name end
+engine.Pokemon.battleMoveId = function(name) return name == "FLAMETHROWER" and 53 or nil end
+engine.SummaryData.moveDescription = function(_, name) return name .. "\nhits." end
+engine.SummaryData.contestEffectDescription = function(effect) return effect.words end
+engine.Kit = { loadLua = function()
+  return { moves = { [53] = { effect = 1, category = 1 }, [14] = { effect = 2, category = 0 } },
+    effects = { { appeal = 40, jam = 0, words = "Very\nappealing." }, { appeal = 10, jam = 255, words = "Odd." } } }
+end }
+local said = SummaryMoves.new(engine, function(id) return id == 53 and "special" or nil end)
+local fighter = { moves = { { id = 53, pp = 3 }, 14, [4] = "FLAMETHROWER" }, pp = { 3, 7 }, maxPp = { 24, 30 } }
+local list = said:list(fighter)
+t.equal(list[1].name, "FLAMETHROWER", "a move by its number")
+t.equal(list[1].points .. "/" .. list[1].most, "3/24", "with the PP it has, and those a PP UP gave")
+t.equal(list[2].points, 7, "or the PP written apart")
+t.equal(list[3], nil, "an empty place")
+t.equal(list[4].id, 53, "a move by its name")
+t.equal(list[4].points, 15, "whole, with no PP written")
+t.equal(list[1].category, "special", "what Advance Split says of it")
+t.equal(list[2].category, nil, "or nothing")
+t.equal(list[1].words, "FLAMETHROWER hits.", "its words on one line")
+t.equal(list[1].power .. " " .. list[1].accuracy, "95 100", "its numbers")
+t.equal(list[2].power .. " " .. list[2].accuracy, "--- ---", "that not all have")
+t.equal(said:move(49).power, "---", "nor do those with a damage of their own")
+t.equal(said:list(fighter, 49)[SummaryMoves.NEW].name, "SONICBOOM", "the one it could learn is the fifth")
+t.equal(#said:list({}), 0, "and one with none has none")
+
+local shown = said:list(fighter, 400, true)
+t.equal(shown[1].badge, 19, "in a contest, its category is on the badge")
+t.equal(shown[1].appeal .. " " .. shown[1].jam, "4 0", "and its hearts")
+t.equal(shown[2].jam, 0, "none is none")
+t.equal(shown[SummaryMoves.NEW].badge, nil, "another mod's says nothing of contests")
+t.equal(shown[SummaryMoves.NEW].appeal, 0, "and has no hearts")
+
+t.equal(SummaryMoves.worry({ points = 0, most = 20 }), "none", "no PP left")
+t.equal(SummaryMoves.worry({ points = 5, most = 20 }), "few", "a quarter of them")
+t.equal(SummaryMoves.worry({ points = 6, most = 20 }), nil, "enough")
+
 t.finish()

@@ -37,9 +37,10 @@
 --     src/PadSaveScreen.lua), the bag (src/PadBag.lua, src/PadBagView.lua,
 --     src/PadBagTalk.lua, src/PadBagKeys.lua, src/PadBagScreen.lua), the
 --     summary of a POKéMON (src/PadSummary.lua, src/SummaryFacts.lua,
---     src/SummaryCard.lua, src/SummaryPages.lua), the pieces both share
---     (src/PadPieces.lua, src/PadTypes.lua), what is left of the POKéNAV
---     (src/PadNav.lua), and the calls that come in (src/Calls.lua,
+--     src/SummaryCard.lua, src/SummaryPages.lua, src/SummaryMoves.lua,
+--     src/SummaryMovesPage.lua), the pieces both share (src/PadPieces.lua,
+--     src/PadTypes.lua), what is left of the POKéNAV (src/PadNav.lua), and
+--     the calls that come in (src/Calls.lua,
 --     src/CallList.lua, src/CallBox.lua, src/CallPainter.lua,
 --     src/CallWords.lua);
 --   * its PHONE, to call somebody (src/Phone.lua, src/PhoneBook.lua,
@@ -508,9 +509,13 @@ local function installPokepad(m, engine, mod, options, own)
     out.region = own.here():upper()
     return out
   end
+  local function split()
+    local other = mod.find("adv_split")
+    return other and other.exports and other.exports.category and other.exports
+  end
   local function isOn() return options:get("menu") == "pokepad" end
-  m.Pokepad.new(engine, { facts = facts, phone = own.phone, today = own.today, hooks = mod.hooks, isOn = isOn,
-    hasScreens = function() return isOn() and options:get("screens") == "pokepad" end }):install()
+  m.Pokepad.new(engine, { facts = facts, split = split, phone = own.phone, today = own.today, hooks = mod.hooks,
+    isOn = isOn, hasScreens = function() return isOn() and options:get("screens") == "pokepad" end }):install()
 end
 
 -- A region's row by its id: of src/RegionRows.lua, or that of src/Johto.lua,

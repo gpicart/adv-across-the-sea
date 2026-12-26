@@ -101,6 +101,172 @@ local function words()
   print("[summary]", "places that do not fit whole", wide, "of", mapsec.count())
 end
 
+local function moveNames(mon)
+  local names = {}
+  for place, move in ipairs(mon.moves) do
+    names[place] = pokemon().moveName(type(move) == "table" and move.id or move)
+  end
+  return table.concat(names, " ")
+end
+
+local FLAMETHROWER, SURF, WRAP, SWORDS_DANCE, CUT = 53, 57, 35, 14, 15
+
+local function teach(mon, ids)
+  mon.moves, mon.pp, mon.maxPp = {}, {}, {}
+  for place, id in ipairs(ids) do
+    local most = pokemon().battleMove(id).pp
+    mon.moves[place], mon.pp[place], mon.maxPp[place] = { id = id, pp = most, maxPp = most }, most, most
+  end
+end
+
+-- The four at once, each with its words, the contest's, and moving one.
+local function moves()
+  local mon = Kit.session().party[1]
+  teach(mon, { FLAMETHROWER, SWORDS_DANCE, WRAP, CUT })
+  mon.moves[1].pp, mon.pp[1], mon.moves[3].pp, mon.pp[3] = 3, 3, 0, 0
+  open(1, { page = menu().PAGE_MOVES })
+  check(isOurs(), "MOVES is on the POKéPAD")
+  Kit.shot("moves-1-all")
+  Kit.tap("right", 40)
+  Kit.shot("moves-2-contest")
+  Kit.tap("a", 40)
+  Kit.shot("moves-3-contest-one")
+  Kit.tap("b", 40)
+  Kit.tap("left", 40)
+  Kit.tap("a", 40)
+  equal(menu()._page, menu().PAGE_MOVES_INFO, "A looks at them one by one")
+  check(isOurs(), "on the POKéPAD too")
+  Kit.shot("moves-4-one")
+  for _ = 1, 3 do Kit.tap("down", 10) end
+  equal(menu()._moveCursor, 4, "down goes to the last")
+  Kit.tap("down", 10)
+  equal(menu()._moveCursor, 1, "and from it to the first, with no row to leave")
+  Kit.tap("up", 10)
+  equal(menu()._moveCursor, 4, "up goes to the last")
+  local before = moveNames(mon)
+  Kit.tap("a", 10)
+  Kit.tap("up", 10)
+  Kit.shot("moves-5-moving")
+  Kit.tap("a", 10)
+  check(before ~= moveNames(mon), "A puts it in its new place: " .. moveNames(mon))
+  Kit.tap("b", 40)
+  Kit.tap("b", 20)
+  check(not menu().isOpen(), "B leaves")
+end
+
+-- Few moves: what is empty is not walked.
+local function twoMoves()
+  local mon = Kit.session().party[6]
+  teach(mon, { SURF, CUT })
+  open(6, { page = menu().PAGE_MOVES })
+  Kit.shot("moves-6-two")
+  Kit.tap("a", 40)
+  Kit.tap("up", 10)
+  equal(menu()._moveCursor, 2, "up goes to the second of two")
+  Kit.tap("down", 10)
+  equal(menu()._moveCursor, 1, "and down to the first")
+  Kit.tap("b", 40)
+  Kit.tap("b", 20)
+end
+
+local function learning()
+  local chosen
+  local options = { mode = "select_move", moveToLearn = SURF }
+  function options.onSelectMove(slot) chosen = slot or "none" end
+  open(1, options)
+  check(isOurs(), "learning a fifth is on the POKéPAD")
+  Kit.shot("moves-7-learn")
+  local place
+  for index, move in ipairs(Kit.session().party[1].moves) do if move.id == CUT then place = index end end
+  while menu()._moveCursor < place do Kit.tap("down", 10) end
+  Kit.tap("a", 10)
+  check(menu()._hmNotice and menu().isOpen(), "an HM's is not forgotten")
+  Kit.shot("moves-8-hm")
+  while menu()._moveCursor < 5 do Kit.tap("down", 10) end
+  Kit.shot("moves-9-new")
+  Kit.tap("right", 20)
+  Kit.shot("moves-9-new-contest")
+  Kit.tap("a", 20)
+  equal(chosen, "none", "A on the new one learns nothing")
+  options.moveToLearn, options.forgetMove, chosen = nil, true, nil
+  open(1, options)
+  while menu()._moveCursor < 5 do Kit.tap("down", 10) end
+  Kit.shot("moves-10-forget")
+  Kit.tap("up", 10)
+  Kit.shot("moves-11-forget-three-lines")
+  Kit.tap("a", 20)
+  equal(chosen, 3, "MOVE DELETER's: A forgets the last")
+end
+
+-- In a battle, from its POKéMON: SHIFT and then SUMMARY.
+local function inBattle()
+  M.Bridge.startWild(M.Runtime._mod, Kit.game, { species = 16, level = 2 }, {})
+  Kit.press("a", function() return M.Battle.isActive() and M.Battle._phase == "command" end, 400)
+  U.wait(60)
+  Kit.tap("down", 10)
+  Kit.tap("a", 90)
+  Kit.tap("a", 20)
+  Kit.tap("down", 10)
+  Kit.tap("a", 90)
+  check(menu().isOpen() and isOurs(), "SUMMARY in a battle is on the POKéPAD")
+  Kit.shot("moves-12-battle-info")
+  Kit.tap("right", 40)
+  Kit.tap("right", 40)
+  Kit.tap("a", 40)
+  equal(menu()._page, menu().PAGE_MOVES_INFO, "with its MOVES")
+  Kit.tap("a", 10)
+  equal(menu()._swapSlot, nil, "that are not moved")
+  Kit.shot("moves-13-battle-one")
+  Kit.tap("b", 40)
+  Kit.tap("b", 40)
+  Kit.shot("moves-14-battle-after")
+end
+
+-- A box has holes.
+local function atThePc()
+  local session = Kit.session()
+  open(1, { page = menu().PAGE_MOVES, party = { [1] = session.party[1], [7] = session.party[3] }, context = "box" })
+  Kit.shot("moves-15-box")
+  Kit.tap("b", 40)
+end
+
+-- METAPOD's CONFUSION: a move that comes with evolving, and no place for it.
+local METAPOD, BUTTERFREE = 11, 12
+
+local function evolving()
+  table.remove(Kit.session().party)
+  M.Party.giveMon(Kit.session(), METAPOD, 10)
+  local party, scene = Kit.session().party, require("src.ui.game3.evolution_scene")
+  local mon = party[#party]
+  teach(mon, { FLAMETHROWER, SWORDS_DANCE, WRAP, CUT })
+  scene.start(mon, BUTTERFREE, { session = Kit.session() })
+  Kit.press("a", function() return menu().isOpen() end, 400)
+  U.wait(60)
+  if check(menu().isOpen() and isOurs(), "learning while it evolves is on the POKéPAD") then
+    Kit.shot("moves-16-evolving")
+    Kit.tap("a", 60)
+    Kit.press("a", function() return not scene.open end, 200)
+    check(not scene.open, "and the evolution ends")
+    equal(moveNames(mon), "CONFUSION SWORDS DANCE WRAP CUT", "with its new move")
+  end
+end
+
+-- The words of every move there is, in the lines they have.
+local function moveWords()
+  local font, data = require("src.ui.game3.frlg_font"), require("src.core.game3.summary_data")
+  local long, count = {}, 0
+  for id = 1, 700 do
+    local name = pokemon().battleMove(id) and pokemon().moveName(id)
+    if name then
+      count = count + 1
+      local text = data.moveDescription(id, name):gsub("%s*\n%s*", " ")
+      local _, breaks = font.wrap(text, 127, { small = true }):gsub("\n", "")
+      if breaks > 2 then long[#long + 1] = name .. ": " .. text end
+    end
+  end
+  equal(table.concat(long, " | "), "", count .. " moves say theirs in three lines; the ones that do not")
+end
+
 -- From START's team, as a player gets there.
 local function fromTheTeam()
   local start, party = require("src.ui.game3.start_menu"), require("src.ui.game3.party_menu")
@@ -136,4 +302,5 @@ local function classic()
   rows["adv_across_the_sea.screens"].step(ctx, 1)
 end
 
-return Kit.run("summary", { team, pages, words, fromTheTeam, classic })
+return Kit.run("summary", { team, pages, words, moves, twoMoves, learning, moveWords, fromTheTeam, classic,
+  atThePc, evolving, inBattle })
