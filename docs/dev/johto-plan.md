@@ -5,7 +5,14 @@ and passport as Kanto and Hoenn. Kanto is read from the player's own ROM.
 Johto cannot be: no Game Boy Advance game has it. It is drawn and written
 here, and it asks for no ROM beyond the two the game already needs.
 
-Status: approved by gpicart on 2026-12-25. PRs 1 and 2 are written. The rules of [plan.md](plan.md) apply here too.
+Status: approved by gpicart on 2026-12-25. The rules of [plan.md](plan.md)
+apply here too.
+
+**It is made on the branch `johto`**, not on `main` (gpicart, 2026-12-26):
+every pull request of this plan goes there, PRs 1 and 2 are already in it, and
+the files named below are there. `main` is Kanto and Hoenn, ready to be
+released at any moment, and is merged into `johto` now and then. When Johto
+is finished, `johto` goes into `main` whole.
 
 ## What gpicart approved
 

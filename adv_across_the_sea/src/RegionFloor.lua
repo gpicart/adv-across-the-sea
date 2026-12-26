@@ -31,8 +31,7 @@ function RegionFloor.wrapSteps(ctx, here)
 end
 
 -- What walking on a tile does, asked when a script changes one: the stairs that
--- open under Celadon's Game Corner, and those of a house, are only stairs by
--- FireRed's table.
+-- open under Celadon's Game Corner are only stairs by FireRed's table.
 function RegionFloor.wrapCells(collision, here)
   local impl = collision.impl
   function collision.impl(family) return impl(family or here() and "frlg" or nil) end

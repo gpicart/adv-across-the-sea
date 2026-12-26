@@ -9,7 +9,7 @@ local Characters = require(folder .. "Characters")
 local CharacterWalk = {}
 CharacterWalk.__index = CharacterWalk
 
-local FIRST_PAINTED, AFTER_PAINTED = 19000, 20000 -- past Kanto's own; Advance Wild's begin where they end
+local FIRST_PAINTED = 19000 -- past the regions' own, and below 20000, where Advance Wild's begin
 local ROW = 10 -- painted sheets a character may have
 local HEIGHT = 32
 local ROOT = "data/generated/gba/ow/"
@@ -95,8 +95,6 @@ function CharacterWalk:sheets(entry)
   end
 end
 
-local function isPainted(number) return number ~= nil and number >= FIRST_PAINTED and number < AFTER_PAINTED end
-
 function CharacterWalk:painted(number)
   local at = number - FIRST_PAINTED
   local character = self.characters.list[math.floor(at / ROW)]
@@ -122,7 +120,7 @@ function CharacterWalk:wrapCache(cache)
   local function numberIn(rel)
     local number, extension = rel:match("/ow/(%d+)%.(%a+)$")
     number = tonumber(number)
-    if isPainted(number) then return number, extension end
+    if number and number >= FIRST_PAINTED then return number, extension end
   end
   function cache.read(own, rel)
     local number, extension = numberIn(rel)
@@ -136,7 +134,7 @@ function CharacterWalk:wrapCache(cache)
   end
   -- Painted on the main thread: the engine's worker only knows files.
   function cache.assetWorkerSpec(own, root, kind, key)
-    if kind == "sprite" and isPainted(tonumber(key)) then return nil end
+    if kind == "sprite" and (tonumber(key) or 0) >= FIRST_PAINTED then return nil end
     return spec(own, root, kind, key)
   end
 end

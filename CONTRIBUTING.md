@@ -1,6 +1,6 @@
 # Working on this repository
 
-A Tale Across the Sea is developed here: every change is a pull request to `main`. These are the rules a pull request follows.
+A Tale Across the Sea is developed here: every change is a pull request to `main`, except those of Johto, which go to the branch `johto` until it is finished ([its plan](docs/dev/johto-plan.md)). These are the rules a pull request follows.
 
 ## The rules
 
@@ -18,7 +18,6 @@ A Tale Across the Sea is developed here: every change is a pull request to `main
 
 - `adv_across_the_sea/`: the mod (`manifest.json`, `main.lua`, `src/`, `tests/`). Its tests are `adv_across_the_sea/tests/*_test.lua`; they run on LuaJIT from the repository's root, with gen1recomp's modules taken from `.upstream/`.
 - `tools/`: the engine pin (`upstream.sh`), the game driver (`driver.sh`), the long run through both regions (`journey/`), the Release's zip and cartridge (`release.sh`), the public and identity checks. `upstream.sh` is shared as it is with gpicart/adv-day and the other Advance mods: a change to one goes to all.
-- `tools/porymap/`: Johto's outside maps to and from Porymap, a map editor ([porymap.md](docs/dev/porymap.md)).
 - `carts/`: the cartridge ([carts/README.md](carts/README.md)).
 - `docs/dev/`: plans, how to release ([releasing.md](docs/dev/releasing.md)), the mod index entry.
 
@@ -58,8 +57,6 @@ A driver plays the real game headless with the mod installed. It needs the playe
     DRIVER_SPEED=20 DRIVER_SHARDS=2 tools/driver.sh adv_across_the_sea/tests/drivers/lessons.lua # Teachy TV, Fame Checker
     tools/driver.sh adv_across_the_sea/tests/drivers/dex.lua    # Emerald's Pokedex with both regions
     tools/driver.sh adv_across_the_sea/tests/drivers/advdex.lua ../adv-dex/adv_pokedex # Advance Pokedex with both
-    tools/driver.sh adv_across_the_sea/tests/drivers/johto.lua  # Johto's maps: every cell and every door
-    tools/driver.sh adv_across_the_sea/tests/drivers/newbark.lua # New Bark Town's story, up to the first battle with Silver
     tools/driver.sh adv_across_the_sea/tests/drivers/regions.lua # what other mods ask of each region
     tools/driver.sh adv_across_the_sea/tests/drivers/memory.lua # memory over a long run
     tools/maps.sh                                               # every map of Kanto against FireRed

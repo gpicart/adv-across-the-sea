@@ -6,7 +6,7 @@ one trainer card. Johto comes later as one big update, the same way. Written
 from scratch: no code from Two Shores or Hoennto.
 
 Status: approved by gpicart on 2026-12-25. All its PRs are in: version 1 is
-done. Next is Johto, in [its own plan](johto-plan.md).
+done. Next is Johto, in [its own plan](johto-plan.md) and on its own branch.
 
 | Name | Where |
 | --- | --- |
