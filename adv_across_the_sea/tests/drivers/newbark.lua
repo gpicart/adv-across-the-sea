@@ -96,7 +96,7 @@ end
 -- EUSINE in the cellar walks first (ecruteak.lua), as does Silver in Olivine
 -- (olivine.lua); the ELECTRODE of the hideout fight (mahogany.lua).
 local OTHERS = { "LAB:person[456]", "MART:person1", "BURNED_TOWER_B1F:person4", "OLIVINE_CITY:person1$",
-  "HIDEOUT_B2F:person[678]" }
+  "HIDEOUT_B2F:person[89]", "HIDEOUT_B2F:person10" }
 local LEFT_OUT = { trainerbattle = true, setorcopyvar = true, pokemart = true }
 local function isLeftOut(row)
   for _, who in ipairs(OTHERS) do

@@ -17,6 +17,7 @@
 --             a way, "look <way>", "!" or "wait"
 --   follow    who, the way to where they stand, and then their own ways: the
 --             player goes behind them, a step later
+--   together  two people of the map, and the ways that both walk at a time
 --   appear    a person who was hidden by a flag of theirs, and back: leave
 --   go        to a map of the region: its name and the cell; the last step,
 --             since what happens there is a scene of its own
@@ -199,6 +200,14 @@ function STEPS:follow(step)
   self:move(id, movements(step, 4))
   self:move(PLAYER, behind)
   self:add({ op = "waitmovement", [1] = id }, { op = "waitmovement", [1] = PLAYER })
+end
+
+function STEPS:together(step)
+  local first, second = self:who(step[2]), self:who(step[3])
+  self:add({ op = "closemessage" })
+  self:move(first, movements(step, 4))
+  self:move(second, movements(step, 4))
+  self:add({ op = "waitmovement", [1] = first }, { op = "waitmovement", [1] = second })
 end
 
 function STEPS:appear(step) self:add({ op = "addobject", [1] = self:who(step[2]) }) end

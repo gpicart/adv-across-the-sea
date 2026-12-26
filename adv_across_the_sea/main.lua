@@ -67,7 +67,8 @@
 --     src/BurnedFloor.lua, src/GhostFloor.lua, src/TowerFloor.lua,
 --     src/TowerRails.lua, src/SteelFloor.lua, src/IceFloor.lua,
 --     src/GymPieces.lua, src/HeartPicture.lua, src/RoomLetters.lua,
---     src/FarmPieces.lua, src/HideoutPieces.lua, src/RocketMachine.lua, src/PlanWalls.lua), with
+--     src/FarmPieces.lua, src/HideoutPieces.lua, src/RocketMachine.lua,
+--     src/PlanWalls.lua, src/HideoutPlans.lua, src/ThinWalls.lua), with
 --     their doors (src/Doorways.lua, src/OwnDoors.lua); its people, words
 --     and battles are in src/OwnStory.lua, src/JohtoStory.lua,
 --     src/SeaFights.lua, src/RocketFights.lua, src/OwnEvents.lua,

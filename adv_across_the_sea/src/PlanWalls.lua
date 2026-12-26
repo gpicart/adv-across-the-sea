@@ -1,5 +1,6 @@
--- An inside with more than one room, written with letters: "." is floor, and
--- anything else is not walked.  Each wall is drawn as in Kanto's hideouts, by
+-- An inside with more than one room, written with letters: "." is floor, ":"
+-- a darker one, "x" floor under a thing and "#" a thin wall that stands on it
+-- (src/ThinWalls.lua); anything else is outside.  Each wall is drawn as in Kanto's hideouts, by
 -- what is around it: two rows of it above a floor, and its white edge at the
 -- sides.  A floor's lowest row is only half a row.
 --
@@ -17,22 +18,30 @@ PlanWalls.__index = PlanWalls
 
 function PlanWalls.new(plan, style) return setmetatable({ plan = plan, style = style }, PlanWalls) end
 
-function PlanWalls.isFloor(plan, x, y)
+local WALKED, INSIDE = "[.:]", "[.:x#]"
+
+local function letter(plan, x, y)
   local row = plan[y + 1]
-  return x >= 0 and row ~= nil and row:sub(x + 1, x + 1) == "."
+  return x >= 0 and row and row:sub(x + 1, x + 1) or ""
 end
+
+-- Whether it is walked.
+function PlanWalls.isFloor(plan, x, y) return letter(plan, x, y):find(WALKED) ~= nil end
+
+local function isInside(plan, x, y) return letter(plan, x, y):find(INSIDE) ~= nil end
 
 -- What a cell is: "floor", "last", "low", "high", or nil for the dark.
 function PlanWalls:kind(x, y)
   local plan = self.plan
-  if PlanWalls.isFloor(plan, x, y) then return PlanWalls.isFloor(plan, x, y + 1) and "floor" or "last" end
-  if PlanWalls.isFloor(plan, x, y + 1) then return "low" end
-  if PlanWalls.isFloor(plan, x, y + 2) then return "high" end
+  if isInside(plan, x, y) then return isInside(plan, x, y + 1) and "floor" or "last" end
+  if isInside(plan, x, y + 1) then return "low" end
+  if isInside(plan, x, y + 2) then return "high" end
 end
 
 function PlanWalls:floorBlock(x, y, kind)
   local style, left, above = self.style, self:kind(x - 1, y), self:kind(x, y - 1)
-  local walled = left ~= "floor" and left ~= "last"
+  local walled = left ~= "floor" and left ~= "last" or letter(self.plan, x - 1, y) == "#"
+    or letter(self.plan, x, y - 1) == "#" or letter(self.plan, x, y) == ":"
   if kind == "last" then return walled and style.lastShade or style.last end
   return (walled or above == "low") and style.shade or style.floor
 end

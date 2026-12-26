@@ -4,6 +4,7 @@
 local folder = (...):gsub("[^.]+$", "")
 local Furniture = require(folder .. "Furniture")
 local PlanWalls = require(folder .. "PlanWalls")
+local ThinWalls = require(folder .. "ThinWalls")
 
 local RoomPainter = {}
 RoomPainter.__index = RoomPainter
@@ -74,6 +75,7 @@ function RoomPainter:planned(style)
       end
     end
   end
+  for at, color in pairs(ThinWalls.draw(self.room.plan).pixels) do self.under[at] = color end
 end
 
 local function tinted(color, tint)

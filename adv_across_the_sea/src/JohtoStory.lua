@@ -95,6 +95,7 @@ JohtoStory.flags = {
   PETREL_GONE = 190, MACHINE_OPEN = 191, ARIANA_GONE = 192, LANCE_OFF_B2F = 193,
   ELECTRODE_1 = 194, ELECTRODE_2 = 195, ELECTRODE_3 = 196, ELECTRODE_4 = 197, ELECTRODE_5 = 198, ELECTRODE_6 = 199,
   PRYCE_TM = 200, SAGE_ASIDE = 201,
+  GUARD_3_AWAY = 202, GUARD_4_AWAY = 203, GUARD_5_AWAY = 204, LANCE_OFF_STAIRS = 205,
   -- The badges of Johto, in their order.
   ZEPHYR_BADGE = 0x100, HIVE_BADGE = 0x101, PLAIN_BADGE = 0x102, FOG_BADGE = 0x103,
   STORM_BADGE = 0x104, MINERAL_BADGE = 0x105, GLACIER_BADGE = 0x106, RISING_BADGE = 0x107,
@@ -104,7 +105,8 @@ JohtoStory.start = { "SILVER_OFF_ROAD", "FRIEND_OUTSIDE", "GUIDE_OUTSIDE", "ROAD
   "DUCK_1_GONE", "DUCK_2_GONE", "DUCK_3_GONE", "DUCK_HOME_GONE", "COLLIER_AWAY", "FLORIA_OFF_SHOP",
   "EUSINE_OFF_CELLAR", "MORTY_OFF_GYM", "JASMINE_OFF_GYM", "EUSINE_OFF_CIANWOOD", "SUICUNE_OFF_CIANWOOD",
   "SUICUNE_OFF_ROUTE_42", "TOLL_OFFICER_AWAY", "LANCE_OFF_LAKE", "LANCE_OFF_SHOP", "GRANNY_AWAY",
-  "GUARD_1_AWAY", "GUARD_2_AWAY", "SILVER_OFF_B3F", "LANCE_OFF_B2F" }
+  "GUARD_1_AWAY", "GUARD_2_AWAY", "GUARD_3_AWAY", "GUARD_4_AWAY", "GUARD_5_AWAY", "SILVER_OFF_B3F",
+  "ARIANA_GONE", "LANCE_OFF_B2F" }
 
 JohtoStory.vars = {
   -- 0 never met, 1 asked for help, 2 a POKéMON was chosen, 3 MR. POKéMON gave
@@ -122,7 +124,7 @@ JohtoStory.vars = {
   -- 1 the three woke up, 2 EUSINE went after them, 3 he met SUICUNE by the
   -- sea, 4 it was seen on Route 42
   BEASTS = 0x2A,
-  GYM_FLOOR = 0x2B, -- always 0: whoever steps out of Ecruteak's way falls
+  GYM_FLOOR = 0x2B, -- always 0: a step on a hole falls, and one on a plate leads away
   CONTEST = 0x2C, -- 1 the player is in it, 2 the judges wait for them
   CONTEST_DAY = 0x2D, -- the last one they took part
   MILTANK = 0x2E, -- the BERRIES the sick one had, up to seven
@@ -132,8 +134,11 @@ JohtoStory.vars = {
   -- open, 4 LANCE was met below, 5 Silver was, 6 PETREL lost and the bird told
   -- the password, 7 ARIANA lost, 8 the machine stopped
   ROCKETS = 0x31,
-  CAMERAS = 0x32, -- the guards that came, or 9 when their switch is off
-  TRAP_1 = 0x33, TRAP_2 = 0x34, TRAP_3 = 0x35, TRAP_4 = 0x36, TRAP_5 = 0x37, -- 1 when it went off
+  -- 1 when a guard came, or 9 when their switch is off
+  CAMERA_1 = 0x32, CAMERA_2 = 0x3B, CAMERA_3 = 0x3C, CAMERA_4 = 0x3D, CAMERA_5 = 0x3E,
+  -- 1 when it went off
+  TRAP_1 = 0x33, TRAP_2 = 0x34, TRAP_3 = 0x35, TRAP_4 = 0x36, TRAP_5 = 0x37, TRAP_6 = 0x3F, TRAP_7 = 0x80,
+  STAIRS_REST = 0x81, -- 1 when LANCE healed the POKéMON of the player there
   ELECTRODES = 0x38, -- those of the player's side that fainted
   TOLL = 0x39, -- 1 nobody asks for money on Route 43 anymore
   ROAD_CLOSED = 0x3A, -- always 0 for now: that to the east of Mahogany Town

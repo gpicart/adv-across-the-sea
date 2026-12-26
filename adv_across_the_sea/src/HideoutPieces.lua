@@ -5,12 +5,6 @@ local HideoutPieces = {}
 local PAIR = "building__silph_co"
 
 local PIECES = {
-  -- Stairs, against a wall: down to the right, from its lowest cell on the
-  -- left, and up to the left, from the one on the right.
-  hideoutDown = { rows = { { 0x255, 0x256, 0x257 }, { 0x25D, 0x25E, 0x25F }, { 0x265, 0x266, 0x267 } },
-    solid = { "###", "###", ".##" } },
-  hideoutUp = { rows = { { 0x252, 0x253, 0x254 }, { 0x25A, 0x25B, 0x25C }, { 0x262, 0x263, 0x264 } },
-    solid = { "###", "###", "##." } },
   vent = { rows = { { 0x28A }, { 0x292 } } },
   wallPhone = { rows = { { 0x28B }, { 0x293 } } },
   -- Machines whose foot is on the first row of the floor.
@@ -21,6 +15,7 @@ local PIECES = {
     solid = { "###", "###", "###" } },
   crates = { rows = { { 0x099 }, { 0x099 } }, solid = { "#", "#" } },
   orangeShelf = { rows = { { 0x310, 0x311 }, { 0x310, 0x311 }, { 0x318, 0x319 } }, solid = { "##", "##", "##" } },
+  lowShelf = { rows = { { 0x310, 0x311 }, { 0x318, 0x319 } }, solid = { "##", "##" } },
   officeDesk = { rows = { { 0x2B0, 0x2B1, 0x2B2 }, { 0x2BB, 0x2B9, 0x2C4 }, { 0x2C3, 0x2B9, 0x2BA },
     { 0x2C0, 0x2C1, 0x2C2 } }, solid = { "...", "###", "###", "..." } },
   steelTable = { rows = { { 0x313, 0x314, 0x315 }, { 0x31E, 0x31F, 0x325 }, { 0x32B, 0x32C, 0x32D } },

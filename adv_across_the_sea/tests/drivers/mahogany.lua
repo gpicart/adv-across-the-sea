@@ -48,6 +48,14 @@ local function into(place, x, y, way, name)
   Kit.shot(name)
 end
 
+-- Onto the steps of a floor, from the cell before them.
+local function climb(place, x, y, way, to, name)
+  Kit.go(place, x, y, way)
+  Kit.step(way)
+  Kit.waitFor(function() return M.Map.current == to and not M.Warp._busy end, 300)
+  Kit.equal(M.Map.current, to, name)
+end
+
 local function through(place, x, y, way, to, name)
   Kit.go(place, x, y, way)
   for _ = 1, 3 do
@@ -146,72 +154,101 @@ local function shop()
   Kit.finish("a")
   Kit.equal(var("ROCKETS"), 3, "the stairs are open")
   through(SHOP, 6, 3, "up", FIRST, "down to the hideout")
-  Kit.equal(Kit.where(), FIRST .. " 4,3", "beside its stairs")
-  through(FIRST, 5, 3, "left", SHOP, "and up again")
+  Kit.equal(Kit.where(), FIRST .. " 27,3", "beside its stairs")
+  climb(FIRST, 27, 4, "up", SHOP, "and up again")
+end
+
+-- A camera, seen by a step onto a cell it looks at, and its guard.
+local function alarm(number, x, y, way)
+  into(FIRST, x, y, way, "alarm-" .. number)
+  J.win("camera" .. number)
+  Kit.equal(var("CAMERA_" .. number), 1, "its guard goes away")
 end
 
 local function first()
-  look(FIRST, { { 7, 4 }, { 20, 5 }, { 18, 11 }, { 29, 9 }, { 16, 20 } }, "b1f")
-  into(FIRST, 11, 4, "right", "alarm")
-  J.win("guard1")
-  Kit.equal(var("CAMERAS"), 1, "one guard less")
-  into(FIRST, 23, 4, "right", "alarm-2")
-  J.win("guard2")
-  talkTo(FIRST, 13, 19, "up", "switch")
-  Kit.equal(var("CAMERAS"), 9, "the cameras are off")
+  look(FIRST, { { 20, 4 }, { 10, 9 }, { 10, 13 }, { 3, 13 }, { 14, 17 } }, "b1f")
+  alarm(1, 25, 3, "left")
+  alarm(2, 7, 4, "left")
+  alarm(3, 23, 7, "right")
+  alarm(4, 23, 17, "left")
+  talkTo(FIRST, 19, 13, "up", "switch")
+  Kit.equal(var("CAMERA_5"), 9, "the cameras are off")
   beat(FIRST, "jed")
-  into(FIRST, 29, 9, "down", "trap")
+end
+
+-- What a row of traps lets out, and the plate and the stairs of each floor.
+local function ways()
+  into(FIRST, 4, 9, "down", "trap")
   J.win("trap")
   Kit.equal(var("TRAP_3"), 1, "it goes off once")
-  through(FIRST, 28, 17, "right", SECOND, "down to the second floor")
-  through(SECOND, 28, 17, "right", THIRD, "and to the third")
-  through(THIRD, 5, 3, "left", SECOND, "and back")
-  through(SECOND, 5, 17, "left", FIRST, "up")
+  Kit.go(FIRST, 5, 17, "up")
+  Kit.step("up")
+  Kit.waitFor(function() return Kit.where() == FIRST .. " 25,3" and not M.Warp._busy end, 300)
+  Kit.equal(Kit.where(), FIRST .. " 25,3", "the plate leads to the stairs")
+  climb(FIRST, 3, 16, "up", SECOND, "down to the second floor")
+  climb(SECOND, 27, 16, "up", THIRD, "and to the third")
+  climb(THIRD, 27, 4, "up", SECOND, "up by the other side")
+  climb(SECOND, 3, 4, "up", THIRD, "and to the boss's door")
+  climb(THIRD, 3, 8, "up", SECOND, "a room with a ball")
+  climb(SECOND, 3, 16, "up", FIRST, "and up")
+end
+
+local function rest()
+  M.Session.party[1].hp = 1
+  into(SECOND, 4, 15, "right", "lance-heals")
+  Kit.finish("a")
+  Kit.check(M.Session.party[1].hp > 1, "LANCE looks after the POKéMON")
+  Kit.check(var("STAIRS_REST") == 1 and flag("LANCE_OFF_STAIRS"), "and goes ahead")
 end
 
 local function third()
   J.setVar("ROCKETS", 3)
-  look(THIRD, { { 6, 14 }, { 16, 19 }, { 28, 16 }, { 20, 6 } }, "b3f")
-  into(THIRD, 4, 4, "down", "lance-advice")
+  look(THIRD, { { 11, 9 }, { 22, 9 }, { 7, 16 }, { 20, 3 } }, "b3f")
+  into(THIRD, 27, 15, "left", "lance-advice")
   Kit.finish("a")
   Kit.equal(var("ROCKETS"), 4, "LANCE goes")
-  into(THIRD, 5, 10, "down", "silver")
+  into(THIRD, 7, 11, "right", "silver")
   Kit.finish("a")
   Kit.equal(var("ROCKETS"), 5, "and Silver")
-  talkTo(THIRD, 17, 9, "up", "office-door")
+  talkTo(THIRD, 10, 11, "up", "office-door")
   Kit.check(not flag("OFFICE_OPEN"), "shut without the passwords")
   beat(THIRD, "keeper1")
   beat(THIRD, "keeper2")
-  talkTo(THIRD, 17, 9, "up")
+  talkTo(THIRD, 10, 11, "up")
   Kit.check(flag("OFFICE_OPEN"), "and open with them")
-  into(THIRD, 18, 7, "up", "petrel")
+  into(THIRD, 11, 10, "up", "petrel")
   J.win("petrel")
   Kit.equal(var("ROCKETS"), 6, "MURKROW says the password")
   Kit.shot("murkrow")
 end
 
-local function second()
-  look(SECOND, { { 8, 20 }, { 17, 11 }, { 25, 19 } }, "b2f")
-  J.setVar("ROCKETS", 5)
-  talkTo(SECOND, 16, 15, "up", "machine-door")
-  J.setVar("ROCKETS", 6)
-  talkTo(SECOND, 16, 15, "up")
-  Kit.check(flag("MACHINE_OPEN"), "HAIL GIOVANNI")
-  into(SECOND, 16, 12, "up", "ariana-stops")
+local function ambush()
+  into(SECOND, 15, 13, "up", "ariana-stops")
   Kit.press("a", function() return Kit.wasSaid("Share the") end, 100)
   Kit.shot("lance-helps")
   J.win("ariana")
   Kit.equal(var("ROCKETS"), 7, "ARIANA goes")
   Kit.shot("electrodes")
-  for i, x in ipairs({ 12, 13, 14 }) do
-    Kit.go(SECOND, x, 10, "up")
+end
+
+local function second()
+  Kit.setFlag(J.flagId("LANCE_OFF_STAIRS"))
+  look(SECOND, { { 14, 12 }, { 8, 8 }, { 19, 14 }, { 26, 10 } }, "b2f")
+  J.setVar("ROCKETS", 5)
+  talkTo(SECOND, 14, 14, "up", "machine-door")
+  J.setVar("ROCKETS", 6)
+  talkTo(SECOND, 14, 14, "up")
+  Kit.check(flag("MACHINE_OPEN"), "HAIL GIOVANNI")
+  ambush()
+  for i, y in ipairs({ 6, 8, 10 }) do
+    Kit.go(SECOND, 8, y, "left")
     Kit.tap("a", 20)
     J.win("electrode" .. i)
   end
   Kit.shot("machine-off")
   Kit.equal(has("ITEM_SEA_CHARM"), 1, "a SEA CHARM")
   Kit.check(var("ROCKETS") == 8 and flag("HIDEOUT_GONE"), "nobody is left")
-  Kit.go(SECOND, 17, 18, "up")
+  Kit.go(SECOND, 14, 12, "up")
   U.wait(STILL)
   Kit.shot("empty")
 end
@@ -255,7 +292,8 @@ local function gym()
 end
 
 local PARTS = { roads = roads, trainers = trainers, suicune = suicune, town = town, toll = toll, lake = lake,
-  shop = shop, first = first, third = third, second = second, peace = peace, gym = gym }
+  shop = shop, first = first, ways = ways, rest = rest, third = third, second = second, peace = peace, gym = gym }
 local only = PARTS[os.getenv("PART") or ""]
 return Kit.run("mahogany", only and { setUp, only }
-  or { setUp, roads, trainers, suicune, town, toll, lake, shop, first, third, second, peace, gym })
+  or { setUp, roads, trainers, suicune, town, toll, lake, shop, first, ways, rest, third, second, peace,
+    gym })

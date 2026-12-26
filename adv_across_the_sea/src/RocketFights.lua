@@ -83,6 +83,8 @@ return {
     "Doesn't the door open? Of course not!", "What? I lost?"),
   grunt("recruit", { { "ZUBAT", 16 }, { "GRIMER", 17 }, { "RATTATA", 18 } },
     "Oh, it's a kid. I don't like it, but\nyou've got to go.", "I knew I'd lose…", true),
+  grunt("patrol", { { "GRIMER", 17 }, { "KOFFING", 18 } },
+    "Halt! Who are you? Have you seen the\nstairs to the boss's room?", "Now I'll never\nget there…"),
   grunt("keeper1", { { "RATICATE", 19 } },
     "Do I know a password? Maybe I do. But\nI won't tell a weakling!", "All right! All right!"),
   grunt("keeper2", { { "EKANS", 18 }, { "GLOOM", 18 } },
