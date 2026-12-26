@@ -1,5 +1,6 @@
 -- The insides of Olivine City, but the GYM and the lighthouse.
 local TownInsides = require((...):gsub("[^.]+$", "") .. "TownInsides")
+local JohtoTrades = require((...):gsub("[^.]+$", "") .. "JohtoTrades")
 local TOWN = "JO_OLIVINE_CITY"
 local INSIDE = 8
 
@@ -69,7 +70,7 @@ return {
         .. "Everything they make gives me more\nstrength. I can't stop eating!" },
     } },
   }, {}),
-  home("JO_OLIVINE_HEALED_HOUSE", 5, {
+  home("JO_OLIVINE_HEALED_HOUSE", 6, {
     { "bookcase", 0, 0 }, { "window", 3, 0 }, { "television", 6, 0 }, { "drawers", 9, 0 },
     { "greenTable", 1, 3 }, { "plant", 0, 6 }, { "mat", 3, 7 },
   }, {
@@ -81,8 +82,15 @@ return {
       { "cry", "PIKACHU" },
       { "say", "PIKACHU: Pika pi!" },
     } },
+    { "OBJ_EVENT_GFX_SAILOR", 4, 3, "down", name = "tim", talk = JohtoTrades.steps("VOLTY", {
+      offer = "TIM: Hi, I'm looking for a KRABBY.\\pIf you have one, would you trade it\nfor my VOLTORB?",
+      no = "TIM: You don't have one either?\nThat's really disappointing…",
+      wrong = "TIM: That's not a KRABBY. That's\nreally disappointing…",
+      done = "TIM: Great! Thank you! I finally got\na KRABBY!",
+      after = "TIM: Hi! The KRABBY you gave me is\ndoing great. And VOLTY?",
+    }) },
   }, { { 0, 1, "Books about ships and knots." }, { 1, 1, "Books about ships and knots." } }),
-  home("JO_OLIVINE_FAMILY_HOUSE", 6, {
+  home("JO_OLIVINE_FAMILY_HOUSE", 5, {
     { "sink", 0, 0 }, { "fridge", 2, 0 }, { "window", 4, 0 }, { "cupboard", 7, 0 },
     { "diningTable", 2, 3 }, { "plant", 9, 6 }, { "mat", 3, 7 },
   }, {

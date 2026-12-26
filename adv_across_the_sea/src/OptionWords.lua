@@ -15,7 +15,7 @@ OptionWords.HELP = {
   audioMode = "The game's music, a mod's, or both.",
 
   ["adv_across_the_sea.menu"] = "What START opens.",
-  ["adv_across_the_sea.screens"] = "The BAG, the team and OPTIONS.",
+  ["adv_across_the_sea.screens"] = "The BAG, team, OPTIONS and shops.",
   ["adv_across_the_sea.boxes"] = "The boxes people talk in.",
   frameType = "The edge of the game's own boxes.",
   zoom = "How much of the map is in sight.",

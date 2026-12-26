@@ -132,20 +132,10 @@ local function leaving()
   close()
 end
 
--- The menu of CONTESTS, on RIBBONS.
-local function onRibbons()
-  goTo("contests")
-  Kit.tap("a", OPENING)
-  Kit.tap("down", 40)
-  Kit.tap("down", 40)
-end
-
 local function leave()
   Kit.press("b", function() return layer() == "start" end, 80)
   U.wait(60)
 end
-
-local function navMenu() return require("src.ui.game3.rse.pokenav.init").active().menuId end
 
 -- With the POKéNAV: CONTESTS, with the condition and the ribbons.
 local function hoenn()
@@ -155,26 +145,13 @@ local function hoenn()
   open()
   check(has("contests") and not has("pokenav"), "CONTESTS is there and the POKéNAV is not")
   visit("contests", "hoenn")
-  onRibbons()
-  Kit.tap("a", 60)
-  Kit.shot("pokepad-7-no-ribbons")
-  equal(navMenu(), "condition_menu", "with no ribbon it stays in")
-  leave()
   local mon = Kit.session().party[1]
   mon.ribbons = CHAMPION
   mon.contest = { cool = 180, beauty = 90, cute = 120, smart = 60, tough = 210, sheen = 160 }
-  onRibbons()
-  Kit.tap("a", OPENING)
-  Kit.shot("pokepad-7-ribbons")
-  equal(navMenu(), "ribbons_mon_list", "RIBBONS opens")
-  Kit.tap("b", OPENING)
-  equal(navMenu(), "condition_menu", "and B goes back to")
-  Kit.shot("pokepad-7-menu")
-  Kit.tap("up", 40)
-  Kit.tap("up", 40)
-  Kit.tap("a", 2 * OPENING)
-  Kit.shot("pokepad-7-graph")
-  equal(navMenu(), "condition_graph_party", "PARTY opens")
+  goTo("contests")
+  Kit.tap("a", 40)
+  equal(layer(), "adv_contests", "CONTESTS opens")
+  Kit.shot("pokepad-7-contests")
   leave()
   equal(under(), "contests", "the POKéPAD is where it was")
   Kit.shot("pokepad-7-hoenn")

@@ -132,6 +132,9 @@ local function rolls(count)
 end
 
 local function unown()
+  for _, chamber in ipairs({ "KABUTO", "OMANYTE", "AERODACTYL", "HO_OH" }) do
+    M.Flags.setFlag(M.Space.store, nil, J.flagId("RUINS_SOLVED_" .. chamber), false)
+  end
   Kit.go(HALL, 9, 21, "down")
   require("src.core.game3.field_semantics").setVar(M.Session, "repelSteps", 0)
   Kit.equal(#rolls(400), 0, "nobody in the hall before a picture is whole")

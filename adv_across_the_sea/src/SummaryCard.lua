@@ -76,12 +76,7 @@ end
 -- Nothing of it out of the window, however high it jumps.
 function SummaryCard:drawWindow(menu, card)
   love.graphics.draw(self.art.window, WINDOW.x - 1, WINDOW.y - 1)
-  local left, top = love.graphics.transformPoint(WINDOW.x, WINDOW.y)
-  local right, bottom = love.graphics.transformPoint(WINDOW.x + WINDOW.width, WINDOW.y + WINDOW.height)
-  love.graphics.push("all")
-  love.graphics.intersectScissor(left, top, right - left, bottom - top)
-  self:drawPicture(menu, card)
-  love.graphics.pop()
+  self.pieces.within(WINDOW.x, WINDOW.y, WINDOW.width, WINDOW.height, function() self:drawPicture(menu, card) end)
 end
 
 function SummaryCard:drawFrameOf(sheet, frame, x, y)
@@ -122,6 +117,17 @@ function SummaryCard:drawLevel(card)
   x = x + BALL + 2
   font.draw(level, x, LEVEL_Y, INK.level)
   if sign then love.graphics.draw(sign, x + font.measure(level, INK.level) + 4, LEVEL_Y + 2) end
+end
+
+-- With no POKéMON: a picture in its place, a name and what goes under it.
+function SummaryCard:drawPlace(picture, name, note)
+  self.art = self.art or paint()
+  self.pieces:drawCard(CARD.x, CARD.y, CARD.width, CARD.height)
+  love.graphics.draw(self.art.window, WINDOW.x - 1, WINDOW.y - 1)
+  love.graphics.draw(picture, WINDOW.x + math.floor((WINDOW.width - picture:getWidth()) / 2),
+    WINDOW.y + math.floor((WINDOW.height - picture:getHeight()) / 2) + 2)
+  self.frame:middle(self.frame:fitted(name, CARD.width - 4, INK.name), CARD.x, NAME_Y, CARD.width, INK.name)
+  self.frame:middle(note, CARD.x, LEVEL_Y, CARD.width, INK.level)
 end
 
 function SummaryCard:draw(menu, card)

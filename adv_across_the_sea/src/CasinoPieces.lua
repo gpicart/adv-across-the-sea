@@ -10,6 +10,10 @@ CasinoPieces.wall = { pair = CasinoPieces.PAIR, rows = { 0x281, 0x289, 0x292 }, 
 
 local FLOOR = 0x291
 local LEFT_SEATS, RIGHT_SEATS = { 0x2B2, 0x2BA }, { 0x2B3, 0x2BB }
+-- The machines of VOLTORB FLIP are green, and their screens red.
+local FLIP = { [{ 165, 74, 33 }] = { 33, 107, 74 }, [{ 214, 115, 58 }] = { 49, 156, 99 },
+  [{ 239, 148, 99 }] = { 90, 198, 132 }, [{ 255, 189, 99 }] = { 132, 222, 156 },
+  [{ 165, 255, 181 }] = { 239, 99, 82 } }
 local SEATS = 6 -- to a side
 
 local function piece(rows, solid) return { pair = CasinoPieces.PAIR, whole = true, rows = rows, solid = solid } end
@@ -28,6 +32,12 @@ local function machines(atWall)
     for i, row in ipairs(rows) do row[4], solid[i] = nil, solid[i]:sub(1, 3) end
   end
   return piece(rows, solid)
+end
+
+local function dyes()
+  local out = {}
+  for from, to in pairs(FLIP) do out[Picture.color(from)] = Picture.color(to) end
+  return out
 end
 
 -- Where coins are sold: shelves on both sides of who sells them.
@@ -90,6 +100,7 @@ end
 function CasinoPieces.add(pieces)
   pieces.coinDesk, pieces.prizeDesk, pieces.prizeShelves = coinDesk(), prizeDesk(), shelves()
   pieces.machineRow, pieces.machinesAtWall = machines(false), machines(true)
+  pieces.machinesAtWall.dyes = dyes()
   pieces.casinoPlant = piece({ { 0x2D5 }, { 0x2D6 } }, { ".", "#" })
   pieces.casinoMat = piece({ { 0x2D0, 0x2D1, 0x2D2 }, { 0x01A, 0x01B, 0x01C } })
   pieces.casinoSeatLeft = { pair = CasinoPieces.PAIR, rows = { { 0x2B2 } } }

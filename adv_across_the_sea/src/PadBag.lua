@@ -14,6 +14,7 @@ PadBag.__index = PadBag
 
 local LAYER = "bag"
 local FRAME = 1 / 60
+local pressing = HeldArrows.pressing
 local WALKS = { list = true, move = true }
 local LAST_STEP = 15 -- of the engine's way out, which darkens Emerald's screen
 
@@ -33,7 +34,7 @@ function PadBag:opened()
   local stack = self.engine.Stack
   local layer = stack.top()
   if layer and layer.id == LAYER then layer.fullscreen = nil end
-  if not self.engine.StartList.open then self.frame:open() end
+  self.frame:open(self.engine.StartList.open or self.engine.PcMenu.open)
 end
 
 function PadBag:shows(menu) return self.isOurs and PadBagKeys.knows(menu) end
@@ -43,12 +44,6 @@ function PadBag:draw(menu)
   local view = self.view:of(menu)
   self.engine.BagSkin._st.scroll[menu.pocketIdx] = view.above
   self.screen:draw(view)
-end
-
--- `input`, as if `button` alone had been pressed.
-local function pressing(input, button)
-  return { wasPressed = function(_, key) return key == button end,
-    isDown = function(_, key) return input:isDown(key) end }
 end
 
 -- The list goes on while up or down is held, as if it were pressed again.

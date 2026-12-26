@@ -2,14 +2,17 @@
 -- to play them at, and what is given for them (src/CornerPrizes.lua).
 local folder = (...):gsub("[^.]+$", "")
 local CornerPrizes = require(folder .. "CornerPrizes")
+local CornerFlip = require(folder .. "CornerFlip")
 local INSIDE = 8
 
 local FIRST_SEAT, SEATS = 6, 6
--- The machines, by their column; how lucky each one is, from the top.
+-- The machines, by their column; how lucky each one is, from the top.  Those
+-- at the wall have VOLTORB FLIP.
 local SIDES = { { 6, "right", "120314" }, { 7, "left", "203120" }, { 12, "right", "012203" },
-  { 13, "left", "310212" }, { 18, "right", "201325" } }
+  { 13, "left", "310212" }, { 18, "right" } }
 
 local function machine(luck)
+  if not luck then return CornerFlip.STEPS end
   return { { "ifItem", "ITEM_COIN_CASE", yes = {
     { "ifCoins", 1, yes = { { "slots", luck } },
       no = { { "say", "You have no coins left to play with." } } },
@@ -21,7 +24,8 @@ local function signs()
     { 12, 2, "Somebody left a drink here.\nIt smells sweet." } }
   for _, side in ipairs(SIDES) do
     for seat = 1, SEATS do
-      out[#out + 1] = { side[1], FIRST_SEAT + seat - 1, machine(tonumber(side[3]:sub(seat, seat))), facing = side[2] }
+      local luck = side[3] and tonumber(side[3]:sub(seat, seat))
+      out[#out + 1] = { side[1], FIRST_SEAT + seat - 1, machine(luck), facing = side[2] }
     end
   end
   return out

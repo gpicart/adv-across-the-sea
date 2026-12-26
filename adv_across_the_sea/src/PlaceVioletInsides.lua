@@ -1,5 +1,6 @@
 -- The insides of Violet City, but the tower.
 local folder = (...):gsub("[^.]+$", "")
+local JohtoTrades = require(folder .. "JohtoTrades")
 local RoomLetters = require(folder .. "RoomLetters")
 local TownInsides = require(folder .. "TownInsides")
 local TOWN = "JO_VIOLET_CITY"
@@ -152,10 +153,14 @@ return {
         { "say", "A POKéMON from a trade grows quickly.\\p"
           .. "But without the BADGE for it, it may\nlook the other way when you talk." },
       } },
-      { "OBJ_EVENT_GFX_YOUNGSTER", 8, 5, "left", name = "kyle", talk = {
-        { "say", "KYLE: I'm looking for a BELLSPROUT.\nHere everybody loves them.\\p"
-          .. "I'd give anything for one…\nWell, nearly anything!" },
-      } },
+      { "OBJ_EVENT_GFX_YOUNGSTER", 8, 5, "left", name = "kyle", talk = JohtoTrades.steps("ROCKY", {
+        offer = "KYLE: I'm looking for a BELLSPROUT.\nHere everybody loves them.\\p"
+          .. "I'd give my ONIX for one!\nShall we trade?",
+        no = "KYLE: You don't want to trade? Aww…",
+        wrong = "KYLE: Huh? That's no BELLSPROUT.\nWhat a pity…",
+        done = "KYLE: Yay! A BELLSPROUT of my own!\nThanks! Be good to ROCKY.",
+        after = "KYLE: Hi! How's my old ROCKY?\\pMy BELLSPROUT dances all day long.",
+      }) },
     },
     signs = {
       { 0, 1, "“Trades and tears”.\nIt has been read many times." },

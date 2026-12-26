@@ -222,20 +222,19 @@ local function inBattle()
   Kit.shot("moves-14-battle-after")
 end
 
--- From INFO to Emerald's screen of its ribbons, and back to the same one.
+-- From INFO to its ribbons, and back to the same one.
 local function ribbons()
-  local nav = require("src.ui.game3.rse.pokenav.init")
+  local function top() return require("src.ui.game3.stack").top().id end
   open(6)
   Kit.shot("ribbons-1-info")
   Kit.tap("a", 150)
-  check(nav.isOpen() and nav.active().menuId == nav.MENU.RIBBONS_SUMMARY_SCREEN, "A opens its RIBBONS")
+  equal(top(), "adv_contests", "A opens its RIBBONS")
   Kit.shot("ribbons-2-screen")
-  Kit.tap("a", 40)
+  Kit.tap("right", 40)
   Kit.shot("ribbons-3-one")
-  Kit.tap("b", 40)
   check(menu().isOpen() and menu()._cursor == 6, "with the summary under it, as it was")
-  Kit.tap("b", 150)
-  check(not nav.isOpen() and menu().isOpen(), "B goes back to the summary")
+  Kit.tap("b", 40)
+  equal(top(), "summary", "B goes back to the summary")
   check(isOurs(), "on the POKéPAD")
   Kit.shot("ribbons-4-back")
   Kit.tap("b", 30)
@@ -245,13 +244,13 @@ local function ribbons()
   mons[5] = session.party[6]
   open(5, { party = mons, context = "box" })
   Kit.tap("a", 150)
-  check(nav.isOpen(), "from a box too")
-  Kit.tap("b", 150)
+  equal(top(), "adv_contests", "from a box too")
+  Kit.tap("b", 40)
   Kit.tap("b", 30)
   mons[5] = nil
   open(1)
   Kit.tap("a", 40)
-  check(not nav.isOpen() and not menu().isOpen(), "with none, A leaves as in Emerald")
+  check(not menu().isOpen(), "with none, A leaves as in Emerald")
 end
 
 -- A box has holes.

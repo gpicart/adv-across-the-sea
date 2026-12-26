@@ -174,10 +174,13 @@ local engine = {
   StartList = menu, Font = {}, Renderer = {}, Kit = { playSe = function() end },
   SaveMenu = { show = function() end }, BagMenu = {}, BagSkin = {}, BagChrome = {},
   SummaryMenu = {}, SummarySkin = {}, Battle = {}, PartyMenu = {}, OptionMenu = {},
-  ControlsMenu = {}, ModManager = {}, ShaderMenu = {},
+  ControlsMenu = {}, ShopMenu = {}, ShopSkin = {}, ModManager = {}, ShaderMenu = {}, Naming = {}, Relearner = {},
+  BlockCase = {}, BlockUse = {}, PlaceName = { Rse = {} },
+  BoxStorage = {}, PcMenu = {}, ItemStorage = {}, Mailbox = {}, MailRead = {},
   TownMap = { show = function(options) chosen = "map of " .. options.session end },
 }
 Pokepad.new(engine, { isOn = function() return isOn end, facts = function() end,
+  hasScreens = function() return false end,
   hooks = { wrap = function(_, _, wrapper) hook = wrapper end } }):install()
 local function press(button) menu.handleInput({ wasPressed = function(_, name) return name == button end }) end
 

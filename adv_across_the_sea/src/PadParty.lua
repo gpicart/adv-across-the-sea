@@ -89,7 +89,7 @@ function PadParty:install()
   local menu = self.engine.PartyMenu
   local show, draw, handle, update = menu.show, menu.draw, menu.handleInput, menu.update
   function menu.show(...)
-    local isOver = self.engine.StartList.open or self.engine.BagMenu.open
+    local isOver = self.engine.StartList.open or self.engine.BagMenu.open or self.engine.PcMenu.open
     show(...)
     self.isOurs = self.isOn() and menu.mode ~= "oak"
     if self.isOurs then self:opened(menu, isOver) end
