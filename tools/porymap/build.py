@@ -20,7 +20,7 @@ import pictures
 import rooms
 from blocks import write_notes
 
-GAMES = {"firered": ("native", "ow"), "emerald": ("berry_trees",)}
+GAMES = {"firered": ("native", "ow"), "emerald": ("berry_trees", "ow")}
 PICTURES = "data/generated/gba"
 CONFIG = {
     "porymap.project.cfg": "base_game_version=pokefirered\ndefault_primary_tileset=gTileset_General\n"

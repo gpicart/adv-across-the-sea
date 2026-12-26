@@ -126,8 +126,9 @@
 --     (src/SaffronStation.lua, src/AddedBlocks.lua) and who gives its PASS
 --     (src/TrainVisits.lua, src/OwnVisits.lua); its LEAGUE
 --     is src/OwnLeague.lua, and how they all look is in
---     src/OwnPictures.lua, src/JohtoCast.lua, src/JohtoLeaders.lua,
---     src/JohtoPortraits.lua, src/LeagueCast.lua and
+--     src/OwnPictures.lua, src/LentPeople.lua, src/JohtoCast.lua,
+--     src/JohtoLeaders.lua,
+--     src/JohtoPortraits.lua, src/StoryPortraits.lua, src/LeagueCast.lua and
 --     src/LeaguePortraits.lua; who lives next door is in
 --     src/NewBarkFriend.lua; what
 --     lives in its grass is in src/JohtoWilds.lua and src/OwnWilds.lua, and
@@ -724,6 +725,7 @@ end
 
 local HOME = { map = "JO_NEW_BARK_TOWN", x = 30, y = 12 } -- where the CHAMPION of Johto goes back to
 local COMMON_MAN = "data/generated/gba/ow/7.meta" -- Emerald's
+local MAP_SHEET = "data/generated/gba/ow/%d.rgba"
 local PLAYER_BACK = "data/generated/gba/trainers/back_%d.rgba"
 
 -- The three a region gives first, by type.
@@ -773,6 +775,16 @@ local function dressHeroes(engine, pictures, walk)
     function(number) return cache:read(PLAYER_BACK:format(number)) end)
 end
 
+-- Who is seen in Johto as in FireRed, `kanto`'s game, or in Emerald.
+local function borrowPeople(engine, pictures, kanto)
+  local cache, host = engine.Dataset.cache(), engine.Constants.of(engine.GameVersion.get())
+  pictures:borrow(function(who)
+    local isKantos = who.from == "kanto"
+    local game, files = isKantos and kanto.numbers.from or host, isKantos and kanto.import or cache
+    return files:read(MAP_SHEET:format(game.event_objects.byName[who.lent]))
+  end)
+end
+
 -- Johto, which is read from no game (src/Johto.lua): how its maps and people
 -- are found.  Its ground is read from `kanto`'s import.
 local function installOwnRegion(m, engine, region, kanto, mod, scenes)
@@ -780,6 +792,7 @@ local function installOwnRegion(m, engine, region, kanto, mod, scenes)
   local pictures = m.OwnPictures.new(region.drawn, region.sprites, engine.OwExtract,
     function() return cache:read(COMMON_MAN) end)
   pictures:keepDull(engine.Objects)
+  borrowPeople(engine, pictures, kanto)
   local import = m.OwnImport.new(region, m.MapThings,
     m.HostTiles.new(kanto.import, engine.NativePack.decodePalettes), pictures)
   m.RegionCache.install(cache, region, import)

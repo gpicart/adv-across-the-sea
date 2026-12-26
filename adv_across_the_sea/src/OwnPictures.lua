@@ -2,6 +2,7 @@
 -- engine reads them from: the sheet of their steps, and their picture in
 -- battle.
 local folder = (...):gsub("[^.]+$", "")
+local LentPeople = require(folder .. "LentPeople")
 local Pixels = require(folder .. "Pixels")
 
 local OwnPictures = {}
@@ -66,6 +67,7 @@ end
 function OwnPictures:walk(name)
   local who = self.cast[name]
   if who.dressed then return self.dressed(name) end
+  if who.lent then return LentPeople.walk(who, self.sheetOf(who)) end
   if who.still then return still(who.still, who.colors or self.cast.COLORS) end
   local width, colors = widthOf(who), who.colors or self.cast.COLORS
   return paint(width, HEIGHT * FRAMES, function(pixels)
@@ -81,6 +83,9 @@ end
 -- `dressed(name)` gives the steps of those who are drawn over the player's
 -- body, and `backOf(number)` the back of one of the player's own game.
 function OwnPictures:lend(dressed, backOf) self.dressed, self.backOf = dressed, backOf end
+
+-- `sheetOf(who)` gives the sheet of who is `lent` by one of the player's games.
+function OwnPictures:borrow(sheetOf) self.sheetOf = sheetOf end
 
 function OwnPictures:meta(number)
   local sheet, who = assert(self.owExtract.decodeMeta(self.like())), self.cast[self.order[number]]

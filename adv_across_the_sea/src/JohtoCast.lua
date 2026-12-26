@@ -12,6 +12,8 @@
 --   dull   it lies in the ice or the water, which doesn't mirror it
 --   wide   the sheet is two cells wide, with the drawing in the middle
 --   dressed  walks as the player does when it is them (src/CharacterWalk.lua)
+--   lent   who is seen as in a game of the player's own, Kanto's when `from` says
+--          so and Emerald if not (src/LentPeople.lua); `strides`, they walk
 --   colors the letters of this drawing alone, instead of COLORS
 --
 -- The GYM LEADERS are in src/JohtoLeaders.lua, the ELITE FOUR in
@@ -245,14 +247,7 @@ JohtoCast.farfetchd = {
 }
 
 -- The tree of Route 36 that is not one.
-JohtoCast.sudowoodo = {
-  still = {
-    "................", "...##......##...", "..#hH#....#hH#..", "..#hH#.##.#HH#..", "..#hHH#hH#HHx#..",
-    "..#hhHHhHHHHx#..", "...#hHHHHHHx#...", "...#hHHHHHHx#...", "...#W#HHHW#x#...", "...#h#HHHH#x#...",
-    ".##.#hHHHHx#.##.", "#lL##hxuuxx##LM#", "#LLM##hHHx##LLM#", "#LMMHxhYYHxHLMm#", ".#mmHHhYYHxHMm#.",
-    "..##xxhHHHxxx#..", "....#hHHYHx#....", "....#hHHHHx#....", "...#hHH##HHx#...", "...####..####...",
-  },
-}
+JohtoCast.sudowoodo = { lent = "OBJ_EVENT_GFX_SUDOWOODO" }
 
 -- MORTY, of Ecruteak.
 -- EUSINE, who looks for SUICUNE.
