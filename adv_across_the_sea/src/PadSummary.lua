@@ -16,6 +16,9 @@ PadSummary.__index = PadSummary
 
 local LAYER = "summary"
 local INFO, STATS, MOVES, CONTEST = { name = "INFO" }, { name = "STATS" }, { name = "MOVES" }, { name = "CONTEST" }
+-- The contest's is behind MOVES, and an arrow says so.
+local MOVES_AND_MORE = { name = "MOVES", after = ">" }
+local CONTEST_BEHIND = { name = "CONTEST", before = "<" }
 local NO_HM = "gText_HMMovesCantBeForgotten2"
 local CANCEL = 4 -- the engine's row under the moves, counted from 0
 
@@ -55,7 +58,8 @@ function PadSummary:tabs(menu, page)
   if page == "egg" then return { INFO }, 1 end
   local isContest = self:isContest(menu)
   if page == "learn" then return { MOVES, CONTEST }, isContest and 2 or 1 end
-  return { INFO, STATS, isContest and CONTEST or MOVES }, page == "info" and 1 or page == "stats" and 2 or 3
+  if isContest then return { INFO, STATS, CONTEST_BEHIND }, 3 end
+  return { INFO, STATS, MOVES_AND_MORE }, page == "info" and 1 or page == "stats" and 2 or 3
 end
 
 -- Right of MOVES the engine has a contest's, on a page of its own.
