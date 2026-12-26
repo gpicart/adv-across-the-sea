@@ -75,7 +75,7 @@ end
 -- pixels.
 function PadFrame.arrow(x, y)
   love.graphics.setColor(PassPainter.color(RED))
-  for column = 0, 3 do love.graphics.rectangle("fill", x + column, y + column, 1, 7 - column * 2) end
+  for column = 0, 3 do love.graphics.rectangle("fill", x + column, y + 1 + column, 1, 7 - column * 2) end
   love.graphics.setColor(1, 1, 1, 1)
 end
 
