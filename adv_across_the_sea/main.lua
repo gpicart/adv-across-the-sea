@@ -29,6 +29,9 @@
 --     and the passport, which is the trainer card (src/Passport.lua,
 --     src/PassPages.lua, src/PassPostcard.lua, src/PassPainter.lua,
 --     src/PassLog.lua);
+--   * the POKéPAD, which is the START menu (src/Pokepad.lua, src/PadTiles.lua,
+--     src/PadPages.lua, src/PadScreen.lua, src/PadPainter.lua,
+--     src/PadIcons.lua);
 --   * what other mods ask of each region (src/RegionRows.lua);
 --   * the boat between the regions, and the professor who waits on the other
 --     side (src/Shores.lua, src/Voyage.lua, src/VoyageScenes.lua,
@@ -111,7 +114,7 @@ local MODULES = {
   "RegionSafari", "RegionVsSeeker", "RegionFinds", "RegionLeague", "RegionTower", "RegionPlaces",
   "RegionTravel", "RegionMapScreen", "RegionMapNav", "RegionTownMap",
   "RegionBadges", "RegionRows", "RegionItems", "RegionLessons", "RegionTutors", "RegionDex", "RegionDexArea",
-  "PassLog", "PassPages", "Passport",
+  "PassLog", "PassPages", "Passport", "Pokepad",
   "RegionRival", "RegionOpening", "RegionChoice", "NewGame",
   "Characters", "CharacterWalk", "CharacterPictures", "CharacterOpening", "CharacterChoice",
   "Starters", "StarterScenes",
@@ -154,6 +157,7 @@ local ENGINE = {
   TileAnimation = "core.game3.tileset_anim", Trade = "core.game3.scripting.natives_trade",
   TextIR = "core.game3.scripting.text_ir",
   Safari = "core.game3.safari", SaveRules = "core.game3.profiles.emerald_rules",
+  StartList = "ui.game3.start_menu", Strings = "core.Strings", Renderer = "render.Renderer",
   StartMenu = "ui.game3.rse.start_menu_data", StartMenuFrlg = "ui.game3.start_menu_frlg",
   BattleUi = "core.game3.battle.ui", FieldModules = "core.game3.field_modules",
   VsSeeker = "core.game3.vs_seeker", VsSeekerData = "core.game3.vs_seeker_data",
@@ -405,8 +409,22 @@ end
 -- How strong a region is for who comes from another one.
 local function installLevels(m, engine, list, mod)
   local levels = m.RegionLevels.new(engine, list, mod.find)
-  levels:install(m.RegionOptions.new(mod.save, function() return levels:isOurs() end), engine.OptionPages, mod.hooks)
-  return levels
+  local options = m.RegionOptions.new(mod.save, { levels = function() return levels:isOurs() end })
+  levels:install(options, engine.OptionPages, mod.hooks)
+  return levels, options
+end
+
+-- START's menu.  Its hour is the sky's, when the day and night mod is there.
+local function installPokepad(m, engine, mod, options, regionOf)
+  local function facts()
+    local now, clock = os.date("*t"), mod.find("adv_day")
+    local read = clock and clock.exports or {}
+    return {
+      region = (regionOf(engine.Map.current) or m.Starters.HOST.id):upper(), weekday = now.wday,
+      hour = read.hour and read.hour() or now.hour, minute = read.minute and read.minute() or now.min,
+    }
+  end
+  m.Pokepad.new(engine, { facts = facts, isOn = function() return options:get("menu") == "pokepad" end }):install()
 end
 
 -- The boat between the regions.
@@ -630,7 +648,9 @@ return function(mod)
   local dex = installMaps(m, engine, regions, mod, roamers)
   local list = m.RegionRows.new(engine, regions, { id = m.Starters.HOST.id, name = "HOENN",
     owns = function(mapId) return regionOf(mapId) == nil end })
-  local voyage = installVoyage(m, engine, regions, mod.find, installLevels(m, engine, list, mod))
+  local levels, options = installLevels(m, engine, list, mod)
+  installPokepad(m, engine, mod, options, regionOf)
+  local voyage = installVoyage(m, engine, regions, mod.find, levels)
   local scenes = installStarters(m, engine, regions, mod)
   local mapmaker, later = installMapmaker(m, engine, voyage, scenes.starters, mod,
     newHunt(m, engine, regions, mod, { roamers = roamers, screen = dex.screen }))
