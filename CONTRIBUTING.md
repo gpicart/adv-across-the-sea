@@ -51,6 +51,7 @@ A driver plays the real game headless with the mod installed. It needs the playe
                                                                 # corner.lua, seeker.lua, tower.lua, league.lua
     tools/driver.sh adv_across_the_sea/tests/drivers/passport.lua # the trainer card, both sides
     tools/driver.sh adv_across_the_sea/tests/drivers/bag.lua    # both games' key items, and room for all
+    tools/driver.sh adv_across_the_sea/tests/drivers/padbag.lua # the bag on the POKéPAD, everything it does on the map
     tools/driver.sh adv_across_the_sea/tests/drivers/calls.lua  # the calls that come in, ours and Emerald's
     tools/driver.sh adv_across_the_sea/tests/drivers/phone.lua  # the POKéPAD's PHONE: contacts of the three regions, calling them
     tools/driver.sh adv_across_the_sea/tests/drivers/rematches.lua # Kanto's trainers in the PHONE: numbers, calls, rematches

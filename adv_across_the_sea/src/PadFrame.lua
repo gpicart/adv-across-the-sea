@@ -71,10 +71,11 @@ function PadFrame:drawTop(title)
   love.graphics.draw(self.skies[PadFrame.sky(facts.hour)], x - 17, S.y + 3)
 end
 
--- A small arrow to the right.
+-- A small arrow to the right, a column at a time: a polygon this small loses
+-- pixels.
 function PadFrame.arrow(x, y)
   love.graphics.setColor(PassPainter.color(RED))
-  love.graphics.polygon("fill", x, y, x, y + 8, x + 4, y + 4)
+  for column = 0, 3 do love.graphics.rectangle("fill", x + column, y + column, 1, 7 - column * 2) end
   love.graphics.setColor(1, 1, 1, 1)
 end
 
