@@ -20,9 +20,10 @@ PadPieces.INK = {
 }
 local INK = PadPieces.INK
 
--- `itemIcon(id)`: the engine's picture of an item, 24 by 24.
-function PadPieces.new(font, itemIcon)
-  return setmetatable({ font = font, itemIcon = itemIcon, painted = {} }, PadPieces)
+-- `drawIcon(id, x, y)`: the engine's drawing of an item, 24 by 24, asked for
+-- each time because other mods change it.
+function PadPieces.new(font, drawIcon)
+  return setmetatable({ font = font, drawIcon = drawIcon, painted = {} }, PadPieces)
 end
 
 -- A box with an edge, painted once for each look.
@@ -78,11 +79,12 @@ function PadPieces:drawTabs(tabs, open)
   end
 end
 
--- Whether the item has a picture.
 function PadPieces:drawItem(id, x, y, scale)
-  local icon = self.itemIcon(id)
-  if icon then love.graphics.draw(icon, x, y, 0, scale or 1, scale or 1) end
-  return icon ~= nil
+  love.graphics.push()
+  love.graphics.translate(x, y)
+  love.graphics.scale(scale or 1)
+  self.drawIcon(id, 0, 0)
+  love.graphics.pop()
 end
 
 -- The arrows of the pad, side by side: "<>" or "^v".
