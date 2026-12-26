@@ -39,6 +39,11 @@ local function set(name, on) store.flags[Johto.flags + Johto.story.flags[name]] 
 local room = Johto.vars + Johto.story.vars.LEAGUE_ROOM
 local progress = PhoneProgress.ofJohto(engine, Johto, function() return true end)
 
+-- The badges, in the order of the story.
+set("HIVE_BADGE", true)
+t.check(progress.hasBadge(2) and not progress.hasBadge(1) and progress.badges() == 1, "the second badge alone")
+set("HIVE_BADGE", false)
+
 -- Losing.
 set("WILL_BEATEN", true)
 store.vars[room] = 2
