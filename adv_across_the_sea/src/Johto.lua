@@ -66,7 +66,7 @@ end
 return {
   id = "johto",
   name = "Johto",
-  open = false,
+  open = true,
   mapPrefixes = { "JO_" },
   tag = "johto.",
   flags = 0x3000,
