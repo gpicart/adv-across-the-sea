@@ -22,7 +22,7 @@ local BACK = { up = true, left = true }
 local LESSON = { id = "pokenav", words = "L and R turn to the POKéNAV." }
 
 -- `own`: isOn(), whether the player wants it; facts(), for the top bar; phone
--- (src/Phone.lua).
+-- (src/Phone.lua); today (src/Today.lua).
 function Pokepad.new(engine, own)
   -- What the window shows of the map past the game's own screen; the engine
   -- forgets it at every frame.
@@ -43,6 +43,10 @@ function Pokepad:addRows(menu)
   local phone = self.own.phone
   if phone and phone:hasContacts() then
     entries[#entries + 1] = { id = "phone", label = "PHONE", onSelect = function() phone:open(session) end }
+  end
+  local today = self.own.today
+  if today then
+    entries[#entries + 1] = { id = "today", label = "TODAY", onSelect = function() today:open() end }
   end
 end
 

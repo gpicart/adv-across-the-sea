@@ -40,9 +40,14 @@
 --   * its PHONE, to call somebody (src/Phone.lua, src/PhoneBook.lua,
 --     src/PhoneContacts.lua, src/PhoneHoenn.lua, src/PhoneWords.lua,
 --     src/PhoneProgress.lua, src/PhoneScreen.lua, src/PhonePainter.lua,
---     src/PhonePictures.lua, src/PhoneScene.lua), and the trainers in it, who
+--     src/PhonePictures.lua, src/PhoneScene.lua, src/ListCursor.lua,
+--     src/HeldArrows.lua), and the trainers in it, who
 --     fight again (src/Rematches.lua, src/PhoneTrainers.lua,
 --     src/PhoneVoices.lua);
+--   * its TODAY, what there is on each day of the week (src/Today.lua,
+--     src/TodayBook.lua, src/TodayWeek.lua, src/TodayJohto.lua,
+--     src/TodayHoenn.lua, src/TodayPlaces.lua, src/TodayScreen.lua,
+--     src/TodayPainter.lua, src/TodayIcons.lua);
 --   * what other mods ask of each region (src/RegionRows.lua);
 --   * the boat between the regions, and the professor who waits on the other
 --     side (src/Shores.lua, src/Voyage.lua, src/VoyageScenes.lua,
@@ -119,7 +124,9 @@
 -- `exports.pokedexBooks(all)` are the regional Pokedexes to show, or all of
 -- them (RegionDex:exported).  `exports.regions()` says of each region what
 -- its game is, its numbers in the save, and the badges won there
--- (src/RegionRows.lua).
+-- (src/RegionRows.lua).  `exports.today.add(event)` puts something of another
+-- mod on TODAY's list, from "game.ready" on; src/TodayBook.lua says what an
+-- event is.
 
 local MODULES = {
   "Regions", "RegionImport", "AsGame", "RegionCache", "RegionNumbers", "RegionMaps", "RegionPeople", "RegionDoors",
@@ -130,6 +137,7 @@ local MODULES = {
   "RegionTravel", "RegionMapScreen", "RegionMapNav", "RegionTownMap",
   "RegionBadges", "RegionRows", "RegionItems", "RegionLessons", "RegionTutors", "RegionDex", "RegionDexArea",
   "PassLog", "PassPages", "Passport", "Pokepad", "CallBox", "CallList", "Calls",
+  "Today", "TodayBook", "TodayHoenn", "TodayJohto", "TodayPlaces",
   "Phone", "PhoneContacts", "PhoneHoenn", "PhonePictures", "PhoneProgress", "PhoneTrainers", "Rematches",
   "RegionRival", "RegionOpening", "RegionChoice", "NewGame",
   "Characters", "CharacterWalk", "CharacterPictures", "CharacterOpening", "CharacterChoice",
@@ -163,6 +171,7 @@ local ENGINE = {
   Objects = "core.game3.objects", Opcodes = "core.game3.scripting.opcodes", OwSprites = "core.game3.ow_sprites",
   SaveData = "core.SaveData", TrainerPic = "core.game3.trainer_pic", OwExtract = "import.gba.ow_extract",
   FieldEffects = "core.game3.field_effects_rse", Contest = "core.game3.rse.contest_util",
+  FieldNatives = "core.game3.scripting.natives_field_rse", Rtc = "core.game3.rtc", Tv = "core.game3.rse.tv",
   CableCar = "ui.game3.rse.cable_car", StarterChoose = "ui.game3.rse.starter_choose",
   PicCoords = "core.game3.battle.pic_coords",
   CallWindow = "ui.game3.rse.pokenav.call_window", MatchCall = "core.game3.rse.match_call",
@@ -443,14 +452,29 @@ local function clockOf(mod)
     minute = read.minute and read.minute() or now.min }
 end
 
--- START's menu.
-local function installPokepad(m, engine, mod, options, regionOf, phone)
+-- The POKéPAD's TODAY.  `johto`: main.lua's row; `here()`: the id of the
+-- region the player is in.
+local function newToday(m, engine, mod, johto, here)
+  local function clock() return clockOf(mod) end
+  local book = m.TodayBook.new({ weekday = function() return clock().weekday end, region = here })
+  local places = m.TodayPlaces.new(mod.save)
+  m.TodayJohto.addTo(book, engine, johto.region, johto.daily, places, os.time)
+  m.TodayHoenn.addTo(book, engine)
+  for _, event in ipairs({ "map.entered", "map.reloaded" }) do
+    mod.events:on(event, function() places:entered(engine.Map.current) end)
+  end
+  mod.exports.today = { add = function(event) book:add(event) end }
+  return m.Today.new(engine, book, clock)
+end
+
+-- START's menu.  `own`: here(), as above, phone and today.
+local function installPokepad(m, engine, mod, options, own)
   local function facts()
     local out = clockOf(mod)
-    out.region = (regionOf(engine.Map.current) or m.Starters.HOST.id):upper()
+    out.region = own.here():upper()
     return out
   end
-  m.Pokepad.new(engine, { facts = facts, phone = phone,
+  m.Pokepad.new(engine, { facts = facts, phone = own.phone, today = own.today,
     isOn = function() return options:get("menu") == "pokepad" end }):install()
 end
 
@@ -654,13 +678,14 @@ local function installOwnRegion(m, engine, region, kanto, mod)
     function() return owns(engine.Map.current) end)
   local contest = m.BugContest.new(region, engine, mod.save)
   contest:install()
-  local story = newOwnStory(m, engine, region, pictures, kanto, { contest, m.OddWilds.new(engine),
-    m.Haircuts.new(region, engine) })
+  local haircuts = m.Haircuts.new(region, engine)
+  local story = newOwnStory(m, engine, region, pictures, kanto, { contest, m.OddWilds.new(engine), haircuts })
   story:install()
   lendToOwnRegion(m, engine, region, kanto, owns)
   local wilds = m.OwnWilds.new(region, engine, function() return hourOf(mod) end)
   for _, event in ipairs({ "map.entered", "map.reloaded" }) do mod.events:on(event, function() wilds:refresh() end) end
-  return { region = region, import = import, owns = owns, story = story, wilds = wilds }
+  return { region = region, import = import, owns = owns, story = story, wilds = wilds,
+    daily = { contest = contest, haircuts = haircuts } }
 end
 
 local function addOwnRegion(m, engine, row, game)
@@ -706,6 +731,7 @@ local function addExports(mod, regionOf, dex, characters, starters)
 end
 
 return function(mod)
+  mod.exports = mod.exports or {}
   local m = loadModules(mod.path:gsub("[/\\]", ".") .. ".src.")
   local engine = loadEngine()
   local regions = {}
@@ -748,10 +774,10 @@ return function(mod)
   local contacts = newContacts(m, engine, mod, regions[1], list, m.Johto,
     { trainers = trainers, mapmaker = function() return later:news() end })
   local calls = installCalls(m, engine, mod, list, { contacts = contacts, trainers = trainers })
-  installPokepad(m, engine, mod, options, regionOf, newPhone(m, engine, regions[1], {
-    contacts = contacts, call = function(call) calls.box:start(call) end,
-    here = function() return regionOf(engine.Map.current) or m.Starters.HOST.id end,
-  }))
+  local function here() return regionOf(engine.Map.current) or m.Starters.HOST.id end
+  installPokepad(m, engine, mod, options, { here = here, today = newToday(m, engine, mod, johto, here),
+    phone = newPhone(m, engine, regions[1], { contacts = contacts, here = here,
+      call = function(call) calls.box:start(call) end }) })
   installPassport(m, engine, regions, { save = mod.save, voyage = voyage, dex = dex })
   m.RegionSaves.install(mod.id, engine.SaveData, regionOf, engine.HealLocations)
   mod.events:on("game.ready", function(event)
@@ -764,7 +790,6 @@ return function(mod)
     later:addAll(specials, event.game.data.maps)
     useSharedCache(engine)
   end)
-  mod.exports = mod.exports or {}
   addExports(mod, regionOf, dex, cast.characters, scenes.starters)
   addRegionExports(mod, m, list, voyage, calls)
 end

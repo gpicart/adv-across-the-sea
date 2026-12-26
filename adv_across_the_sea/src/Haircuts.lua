@@ -34,6 +34,18 @@ local function chosen(rows, share)
   return rows[#rows]
 end
 
+-- Whether one of the brothers can do it today.
+function Haircuts:isReady(ctx, number) return self:get(ctx, self:dayOf(number)) ~= OwnCalendar.today(self.now) end
+
+-- How many of them can.
+function Haircuts:left()
+  local count = 0
+  for number in ipairs(BROTHERS) do
+    if self:isReady(nil, number) then count = count + 1 end
+  end
+  return count
+end
+
 function Haircuts:cut(ctx)
   local number = self:get(ctx, ARGUMENT)
   local row, first = chosen(BROTHERS[number], self.roll()), self.engine.Runtime.getSession().party[1]
@@ -46,8 +58,7 @@ end
 function Haircuts:handlers()
   return {
     haircutReady = function(ctx)
-      local last = self:get(ctx, self:dayOf(self:get(ctx, ARGUMENT)))
-      self:set(ctx, OwnCalendar.RESULT, last ~= OwnCalendar.today(self.now) and 1 or 0)
+      self:set(ctx, OwnCalendar.RESULT, self:isReady(ctx, self:get(ctx, ARGUMENT)) and 1 or 0)
       return false
     end,
     haircut = function(ctx)

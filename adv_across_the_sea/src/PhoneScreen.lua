@@ -8,18 +8,12 @@ local PhonePainter = require(folder .. "PhonePainter")
 local PhoneScreen = {}
 PhoneScreen.__index = PhoneScreen
 
-local S, C = PadPainter.SCREEN, PadPainter.COLORS
+local S, C, ink = PadPainter.SCREEN, PadPainter.COLORS, PadPainter.ink
 local ROW, CARD, WINDOW = PhonePainter.ROW, PhonePainter.CARD, PhonePainter.WINDOW
 local FOOT = S.y + S.height - S.bottom + 2
 local RED = "be2c2c"
 
 PhoneScreen.ROWS = 6 -- how many fit
-
-local function ink(hex, shadow, small)
-  local clear = { 0, 0, 0, 0 }
-  return { small = small, colors = { fg = PassPainter.color(hex), bg = clear,
-    shadow = shadow and PassPainter.color(shadow) or clear } }
-end
 
 local INK = {
   title = ink("f8dc82", "3c2c14"), region = ink("ffffff", "283460"), row = ink("383c54", "ece2c4"),

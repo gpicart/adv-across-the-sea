@@ -4,7 +4,7 @@ The POKéPAD is a travel organizer: one device for Kanto, Hoenn and Johto. It op
 list of rows, and it holds everything START holds today plus a phone and a
 page of what is on today.
 
-Status: approved by gpicart on 2026-12-26. PRs 1 to 5 are coded. It is built on
+Status: approved by gpicart on 2026-12-26. PRs 1 to 6 are coded. It is built on
 the `johto` branch, as Johto is, and reaches `main` with it. The rules of
 [plan.md](plan.md) apply here too.
 
@@ -198,6 +198,26 @@ what the tile under the cursor is for, or the news of the phone.
 - For PR 8: a list `johto` in `src/PhoneTrainers.lua`, and its rows in
   `src/CallList.lua`. `Rematches` takes the region's list; the teams come from
   the engine's VS. SEEKER table, where Johto's have to be added.
+
+## What PR 6 settled
+
+- **The list is `src/TodayBook.lua`**, which says at its top what an event is.
+  In place of hours an event has `state()`, asked when the list is opened: a
+  word or two on how it goes, and whether it is done for today.
+- **A tab for each day of the week.** Another day shows what is always there
+  on it, with no word on how it goes; news (an outbreak, a sale, Mirage
+  Island) are on today's only.
+- **Only what the player has met**: Hoenn's after visiting the town beside it,
+  Johto's after being on its map (`src/TodayPlaces.lua`, in the mod's part of
+  the save). A new game has an empty list.
+- **Kanto has no event of its own**: FireRed has no clock, and who wants a
+  battle today is in the PHONE. Its rows come from Advance Challenge, whose GYM
+  LEADERS fight again once a day.
+- **Other mods** call `mod.find("adv_across_the_sea").exports.today.add(event)`
+  from `game.ready` on.
+- **Johto's days are in `src/TodayJohto.lua`**, taken from the maps that are
+  done: whoever writes a new place adds its row, and `tests/today_test.lua`
+  fails when a person who waits for a day is not there.
 
 ## The PRs
 

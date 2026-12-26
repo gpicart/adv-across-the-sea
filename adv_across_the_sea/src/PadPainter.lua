@@ -127,9 +127,15 @@ local function stamp(on, icon, x, y)
   end
 end
 
--- A small drawing alone.
-function PadPainter.icon(name)
-  local icon = PadIcons[name]
+-- How a font writes: its colour, its shadow's and whether it is the small one.
+function PadPainter.ink(hex, shadow, small)
+  local clear = { 0, 0, 0, 0 }
+  return { small = small, colors = { fg = PassPainter.color(hex), bg = clear,
+    shadow = shadow and PassPainter.color(shadow) or clear } }
+end
+
+-- A small drawing alone: { colors, rows }, as those of src/PadIcons.lua.
+function PadPainter.picture(icon)
   local on = PassPainter.new(#icon.rows[1], #icon.rows)
   stamp(on, icon, 0, 0)
   return on:image()
@@ -177,7 +183,9 @@ end
 
 -- The sky of the top bar, by its name.
 function PadPainter.skies()
-  return { sun = PadPainter.icon("sun"), dusk = PadPainter.icon("dusk"), moon = PadPainter.icon("moon") }
+  local out = {}
+  for _, name in ipairs({ "sun", "dusk", "moon" }) do out[name] = PadPainter.picture(PadIcons[name]) end
+  return out
 end
 
 -- Everything PadScreen draws, by name.
