@@ -16,7 +16,7 @@ local RED, NAVY, SHADE = "be2c2c", "383c54", "ece2c4"
 local ROW = { x = 17, y = 33, width = 101, height = 17, pitch = 16, name = 11, note = 97 }
 local BAR = { x = 120, y = 36, height = 90 }
 local CARD = { x = 125, y = 33, width = 98, height = 96, margin = 5 }
-local SLOT = { size = 30, icon = 3, floor = 17 }
+local ICON = 3 -- from the corner of its slot
 local NAME = { x = 162, y = 36, width = 60, pitch = 12, right = 219 }
 local TEXT = { x = 130, y = 74, width = 89, pitch = 11, lines = 4 }
 local MONEY = PadPainter.SCREEN.x + PadPainter.SCREEN.width - 6 -- its right end
@@ -24,7 +24,7 @@ local LAST = 115 -- the line of answers and quantities, on the card
 local CHOICE = { x = 138, y = 76, wide = 41, pitch = 16, height = 56 }
 -- A machine's: its type beside its name, the move under them, and its numbers
 -- over what the move does.
-local MACHINE = { badge = 188, text = 85, pitch = 10, own = 18, plate = "e77bad" }
+local MACHINE = { badge = 188, text = 85, pitch = 10 }
 
 local INK = {
   word = ink(NAVY, nil, true), chosen = ink(RED, nil, true), note = ink("7c7c84", nil, true),
@@ -109,24 +109,15 @@ function PadBagScreen:nameOf(name)
   return lines, look
 end
 
--- A type the game did not have is not on its sheet: it goes on a plate.
-function PadBagScreen:drawType(number, x, y)
-  if number < MACHINE.own then return PadTypes.draw(self.engine, number, x, y) end
-  love.graphics.draw(self.pieces:box(32, 14, MACHINE.plate, PadPainter.shaded(MACHINE.plate, 0.7), 3), x, y + 1)
-  self.frame:middle(self.engine.Types.name(number), x, y + 2, 32, INK.mark)
-end
-
 function PadBagScreen:drawMachine(move)
-  self:drawType(move.type, MACHINE.badge, NAME.y - 1)
+  PadTypes.drawBadge(self.engine, self.frame, self.pieces, move.type, MACHINE.badge, NAME.y - 1)
   self.font.draw(self.frame:fitted(move.name, NAME.width, INK.word), NAME.x, NAME.y + NAME.pitch + 1, INK.word)
 end
 
 function PadBagScreen:drawHead(card)
   local x, y = CARD.x + CARD.margin, CARD.y + CARD.margin
-  love.graphics.draw(self.pieces:box(SLOT.size, SLOT.size, "ffffff", C.rule, 4), x, y)
-  love.graphics.draw(self.pieces:box(SLOT.size - 2, SLOT.size - SLOT.floor - 1, "f0ead4", "f0ead4", 3),
-    x + 1, y + SLOT.floor)
-  self.pieces:drawItem(card.icon, x + SLOT.icon, y + SLOT.icon)
+  self.pieces:drawSlot(x, y)
+  self.pieces:drawItem(card.icon, x + ICON, y + ICON)
   local lines, look = self:nameOf(card.name)
   for index, line in ipairs(lines) do self.font.draw(line, NAME.x, NAME.y + (index - 1) * NAME.pitch, look) end
   if card.move then
