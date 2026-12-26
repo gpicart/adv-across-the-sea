@@ -87,7 +87,7 @@
 --     maps are written with letters and painted when they are walked
 --     (src/Johto.lua, src/OwnImport.lua, src/OwnMaps.lua, src/MapGrid.lua,
 --     src/MapEdges.lua, src/MapBlocks.lua, src/GroundBlocks.lua, src/TreeTips.lua, src/HostTiles.lua,
---     src/HostSheet.lua, src/RockBlocks.lua, src/WoodBlocks.lua,
+--     src/HostSheet.lua, src/RockBlocks.lua, src/PlateauBlocks.lua, src/WoodBlocks.lua,
 --     src/HedgeBlocks.lua, src/BlockPainter.lua, src/MapThings.lua,
 --     src/JohtoHouses.lua, src/HouseParts.lua, src/OldParts.lua,
 --     src/OldHouses.lua, src/ThatchHouses.lua, src/EcruteakHouses.lua,

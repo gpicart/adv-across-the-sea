@@ -9,6 +9,7 @@ local J = dofile(debug.getinfo(1, "S").source:match("^@(.*/)") .. "johto_kit.lua
 local Kit, beat, cross, flag, var, has = J.Kit, J.beat, J.cross, J.flag, J.var, J.has
 local U, M = Kit.U, Kit.M
 local ROAD, CAVE, TOWN, WELL = "JO_ROUTE_32", "JO_UNION_CAVE_1F", "JO_AZALEA_TOWN", "JO_SLOWPOKE_WELL_B1F"
+local DEEP = "JO_SLOWPOKE_WELL_B2F"
 local KURTS, GYM = "JO_KURTS_HOUSE", "JO_AZALEA_GYM"
 local STILL = 30 -- frames for a picture to settle
 
@@ -96,6 +97,55 @@ local function well()
   Kit.check(not flag("SLOWPOKE_AWAY"), "and the SLOWPOKE are back")
 end
 
+-- Up to a row, or down to one.
+local function climbTo(row)
+  local way = row < M.Player.cellY and "up" or "down"
+  local function there() return way == "up" and M.Player.cellY <= row or way == "down" and M.Player.cellY >= row end
+  for _ = 1, 6 do
+    if not there() then Kit.step(way) end
+  end
+  return there()
+end
+
+-- Up the stairs of a high floor, down again and back.
+local function climb(place, x, y, top, name)
+  Kit.go(place, x, y, "up")
+  Kit.check(climbTo(top), name .. ": up the stairs")
+  Kit.check(climbTo(y), name .. ": and down")
+  climbTo(top)
+  Kit.shot(name)
+end
+
+-- Under it, over the water, once nobody of TEAM ROCKET is there.
+local function deep()
+  Kit.setFlag(J.flagId("ROCKETS_GONE"))
+  climb(WELL, 15, 10, 7, "well-up")
+  climb(WELL, 11, 18, 17, "well-room")
+  J.through(WELL, 10, 15, "right", DEEP, "down to the lake")
+  Kit.shot("well-deep")
+  J.meet(DEEP, "waiter")
+  Kit.tap("a", 60)
+  Kit.shot("waiter")
+  Kit.finish("a")
+  Kit.equal(has("ITEM_KINGS_ROCK"), 1, "a KING'S ROCK")
+  J.meet(DEEP, "waiter")
+  Kit.tap("a", 60)
+  Kit.check(Kit.wasSaid("yawned"), "and only one")
+  Kit.finish("a")
+  Kit.go(DEEP, 14, 5, "right")
+  Kit.shot("well-ball")
+  Kit.tap("a", 60)
+  Kit.finish("a")
+  Kit.equal(has("ITEM_TM18"), 1, "RAIN DANCE")
+  climb(DEEP, 5, 8, 5, "well-high")
+  climb(DEEP, 11, 8, 4, "well-pond")
+  Kit.check(not Kit.step("up"), "nobody surfs down from there")
+  Kit.tap("a", 60)
+  Kit.check(not M.Player.surfing and not Kit.busy(), "nor is asked to")
+  climb(DEEP, 9, 14, 12, "well-ladder")
+  J.through(DEEP, 7, 12, "right", WELL, "and up again")
+end
+
 local function silver()
   J.setVar("AZALEA", 1)
   Kit.go(TOWN, 12, 12, "left")
@@ -130,6 +180,8 @@ local function town()
   Kit.shot("pier")
 end
 
-local PARTS = { guard = guard, road = road, cave = cave, well = well, silver = silver, gym = gym, town = town }
+local PARTS = { guard = guard, road = road, cave = cave, well = well, deep = deep, silver = silver,
+  gym = gym, town = town }
 local only = PARTS[os.getenv("PART") or ""]
-return Kit.run("azalea", only and { setUp, only } or { setUp, guard, road, cave, well, silver, gym, town })
+return Kit.run("azalea", only and { setUp, only }
+  or { setUp, guard, road, cave, well, deep, silver, gym, town })

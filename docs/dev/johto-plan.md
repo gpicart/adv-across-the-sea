@@ -183,6 +183,7 @@ MT. MORTAR came after the League: its three mouths on Route 42 lead to a hall
 with a waterfall, and that to a maze on three floors, all on Crystal's plan.
 It is not dark, as there. KIYO waits at the bottom with his TYROGUE.
 `tests/mt_mortar_test.lua` gets from the road to every person, item and way.
+So did the floor under the SLOWPOKE WELL (`src/PlaceWellDeep.lua`).
 
 **The way to the League** (13) comes in two PRs. The first opens New Bark
 Town's sea to the east: a whirlpool closes it until CLAIR's badge. Routes 27
