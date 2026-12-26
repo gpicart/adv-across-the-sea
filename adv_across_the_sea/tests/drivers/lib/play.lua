@@ -90,6 +90,8 @@ function Play.chooseTrio(game, trio, slot, shot)
   local function asking() return M.Stack.has("across_the_sea_trio") end
   Play.must(S.settle(game, { limit = 6000, until_ = asking }), "asks for the region of the first POKéMON")
   U.wait(60)
+  for _ = 1, 3 do U.tap(game, "b") U.wait(30) end
+  Play.must(asking(), "and B does not close it")
   for _, steps in ipairs({ trio, slot }) do
     for _ = 1, steps do U.tap(game, "right") U.wait(30) end
     if shot then d.shot(game, shot) end

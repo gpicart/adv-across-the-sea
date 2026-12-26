@@ -103,6 +103,13 @@ local manifest = { pics = { male = 71, female = 72 }, x = 5 }
 local card = pictures:card(manifest)
 t.check(card.pics.female == 90 and card.pics.male == 71 and card.x == 5, "Leaf's card")
 t.check(manifest.pics.female == 72 and pictures:card(manifest) == card, "made once, and Emerald's is as it was")
+local kit = { image = same, rgbaImage = same, manifest = same }
+pictures = CharacterPictures.new(characters, {},
+  { Constants = engine.Constants, GameVersion = engine.GameVersion, Kit = kit })
+pictures:wrapKit(kit)
+t.check(kit.rgbaImage("x/trainers/front/72.rgba"):find("/90.rgba", 1, true), "what Emerald asks for is Leaf's")
+t.check(pictures:picture(characters.byId.may.character):find("/72.rgba", 1, true),
+  "but in NEW GAME May is herself, whoever the last game was played with")
 play("may")
 t.equal(trainerPic.back(1), 1, "May's back")
 t.equal(pictures:card(manifest), manifest, "May's card")

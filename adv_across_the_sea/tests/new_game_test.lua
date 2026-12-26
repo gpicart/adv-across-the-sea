@@ -75,4 +75,15 @@ local naming = { templateFromManifest = function(_, name) return name end }
 RegionOpening.wrapNaming(naming)
 t.equal(naming.templateFromManifest({}, "RIVAL"), "PLAYER", "the rival's name is written like the player's")
 t.equal(naming.templateFromManifest({}, "BOX"), "BOX", "the others as always")
+
+-- Oak's speech asks for FireRed's songs, which Emerald has by other names.
+local firered, emerald = Kit.constants()
+local numbers = Kit.module("RegionNumbers").new(Kit.module("Regions")[1], firered, emerald)
+local songIds, songs = { MUS_ROUTE122 = 374 }, emerald.songs.byName
+local takeBack = RegionOpening.lendSongs(songIds, numbers)
+t.equal(songIds.MUS_ROUTE24, songs.MUS_RG_ROUTE24, "Oak's song")
+t.equal(songIds.MUS_NEW_GAME_INTRO, songs.MUS_RG_NEW_GAME_INTRO, "the one before him")
+t.equal(songIds.MUS_NEW_GAME_EXIT, songs.MUS_RG_NEW_GAME_EXIT, "and the one between them")
+takeBack()
+t.check(songIds.MUS_ROUTE24 == nil and songIds.MUS_ROUTE122 == 374, "only while the speech lasts")
 t.finish()
