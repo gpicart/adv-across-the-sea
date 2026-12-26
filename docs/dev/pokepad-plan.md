@@ -4,7 +4,7 @@ The POKéPAD is a travel organizer: one device for Kanto, Hoenn and Johto. It op
 list of rows, and it holds everything START holds today plus a phone and a
 page of what is on today.
 
-Status: approved by gpicart on 2026-12-26. PR 1 is coded. It is built on
+Status: approved by gpicart on 2026-12-26. PRs 1 and 4 are coded. It is built on
 the `johto` branch, as Johto is, and reaches `main` with it. The rules of
 [plan.md](plan.md) apply here too.
 
@@ -114,6 +114,27 @@ what the tile under the cursor is for, or the news of the phone.
 - **The time** is the one the rest of the mod goes by: Advance Day's hour when
   it is there, or the real one, with the real weekday, as Johto's events do.
 - **MENU** is on the page REGIONS of OPTIONS.
+
+## What PR 4 settled
+
+- **The engine's window stays** (`rse/pokenav/call_window`): it is on the
+  screens' pile and tells who waits when it closes. `src/CallBox.lua` changes
+  what it does in a frame and how it looks, so every call of Emerald goes
+  through our box with no list of them.
+- **Emerald's texts lose their first and last page** ("Beep!" and "Click!")
+  **and the caller's name before the words**, which goes to the tab. Its
+  trainers' names come from the engine.
+- **Two rings**, a little over two seconds; A or B goes on to the words.
+- **When**: at the end of a step, where Emerald lets its own ring (towns,
+  cities, routes and the sea), and after 300 steps with no call. A save that
+  was just opened starts that count again. Ours are asked first, then
+  Emerald's trainers by their own rule. The calls of Hoenn's story do not
+  wait: they are part of its scripts.
+- **The table is `src/CallList.lua`**, and it says at its top what a row can
+  ask for: flags, badges, the League, days, hours, once or once a day. It is
+  empty until PR 5. What has rung is kept in the mod's own part of the save.
+- **PHONE calls through the same box**: `CallBox:start({ session, name, text,
+  onDone })`.
 
 ## The PRs
 

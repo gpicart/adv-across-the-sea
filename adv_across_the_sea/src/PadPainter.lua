@@ -27,13 +27,16 @@ local function cut(r, line)
   return math.max(0, math.floor(r - math.sqrt(r * r - down * down) + 0.5))
 end
 
-local function round(on, hex, x, y, width, height, r)
+-- A box with round corners, on a PassPainter.
+function PadPainter.round(on, hex, x, y, width, height, r)
   for line = 0, height - 1 do
     local fromEdge = math.min(line, height - 1 - line)
     local inset = fromEdge < r and cut(r, fromEdge) or 0
     on:rect(hex, x + inset, y + line, width - inset * 2, 1)
   end
 end
+
+local round = PadPainter.round
 
 -- A brass corner; `sx` and `sy` are 1 or -1, towards the inside.
 local function corner(on, x, y, sx, sy)

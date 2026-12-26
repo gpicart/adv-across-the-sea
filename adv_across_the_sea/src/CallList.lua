@@ -1,0 +1,19 @@
+-- Who calls the player, when, and what they say.  The first row that may
+-- ring is the one that does (src/Calls.lua).  Empty until the callers are
+-- picked: Kanto's and Johto's calls are later pull requests of
+-- docs/dev/pokepad-plan.md.  Emerald's calls are not here: it picks its own.
+--
+--   id        its name in the save, never changed once it is out
+--   name      who calls, as the tab of the box says it
+--   region    where the player has to be: "kanto", "hoenn" or "johto"
+--   anywhere  it rings in the other regions too
+--   flags     flags that have to be set, by the names of the region's game
+--   without   flags that must not be
+--   badges    how many of the region's, at least
+--   league    its League was won
+--   days      of the week, as { "tuesday" }
+--   hours     from one to the one before the other, as { 6, 18 }; { 20, 4 }
+--             goes past midnight
+--   daily     it may ring again on another day; without it, once in a save
+--   words     the lines, two a page, with \n, \\p and \\l as every text here
+return {}

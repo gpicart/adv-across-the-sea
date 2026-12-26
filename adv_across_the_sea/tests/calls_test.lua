@@ -1,0 +1,159 @@
+-- The calls without the game: what is taken out of Emerald's texts, how a
+-- call goes from the first ring to the end, and when one may ring.
+local Kit = dofile("adv_across_the_sea/tests/kit.lua")
+local t = Kit.new()
+local CallWords, CallBox, Calls = Kit.module("CallWords"), Kit.module("CallBox"), Kit.module("Calls")
+Kit.constants() -- the engine's folder
+local TextIR = require("src.core.game3.scripting.text_ir")
+
+-- The words.
+local DOTS = "… … … … … …\n… … … … … "
+local function read(source)
+  local words, name = CallWords.read(TextIR.fromAscii(source))
+  return TextIR.toAscii(words, { playerName = "MAY" }), name
+end
+local function same(source, words, name, what)
+  local got, who = read(source)
+  t.equal(got, TextIR.toAscii(TextIR.fromAscii(words), { playerName = "MAY" }), what)
+  t.equal(who, name, what .. ", the name")
+end
+same(DOTS .. "Beep!\\pWALLY: Hello, {PLAYER}!\\pBye!\\p" .. DOTS .. "Click!", "Hello, {PLAYER}!\\pBye!", "WALLY",
+  "a call of a script")
+same(DOTS .. "Beep!\\pMR. BO: {PLAYER}?\\p… … …\nWhere are you?\\lBye.\\p" .. DOTS .. "Click!",
+  "{PLAYER}?\\p… … …\nWhere are you?\\lBye.", "MR. BO", "dots that are said")
+same("Hey, {PLAYER}!\nROSE here.\\pListen: bye.", "Hey, {PLAYER}!\nROSE here.\\pListen: bye.", nil, "a trainer's")
+same("Hi!", "Hi!", nil, "one page")
+local source = TextIR.fromAscii("DAD: Hi!")
+CallWords.read(source)
+t.equal(source[1].s, "DAD: Hi!", "the game's own text is not changed")
+
+-- The box.
+local played, closed, shown = {}, 0, nil
+local printer = {
+  isActive = function(self) return self.left > 0 end,
+  run = function(self) self.left = self.left - 1 end,
+}
+local window = {}
+function window.start(opts)
+  shown = { session = opts.session, text = opts.text, message = opts.message }
+  return shown
+end
+function window.frame(call) if call.state == 8 then closed = closed + 1 end end
+local engine = {
+  Font = {}, CallWindow = window, Options = { textSpeed = function() return 1 end },
+  Kit = { playSe = function(id) played[#played + 1] = id end, textSpeedDelay = function() return 1 end,
+    printer = function(words) printer.words, printer.left = words, 5 return printer end },
+  RomText = { ir = function(key) return TextIR.fromAscii(key) end, translate = function(ir) return ir end },
+  MatchCall = { lastCall = { trainerId = 7 }, matchCallId = function(id) return id + 1 end,
+    trainerName = function(_, id) return "TRAINER " .. id end },
+}
+local started = 0
+local box = CallBox.new(engine)
+box:install(function() started = started + 1 end)
+local NONE, A = { new = {} }, { new = { a = true } }
+local function frames(count, input) for _ = 1, count do window.frame(shown, input or NONE) end end
+local function untilPhase(phase, input)
+  for count = 1, 500 do
+    if shown.phase == phase then return count end
+    window.frame(shown, input or NONE)
+  end
+end
+
+box:start({ session = {}, text = { ir = TextIR.fromAscii("MOM: Hi!"), ctx = {} } })
+t.equal(shown.name .. started, "MOM1", "the name in the text, and the start is told")
+t.check(shown.drop > 0, "it starts out of sight")
+untilPhase("ring")
+t.equal(shown.drop, 0, "and comes up")
+local waited = untilPhase("talk")
+t.check(waited > 120 and waited < 180, "it rings for two or three seconds: " .. waited)
+t.equal(table.concat(played, " "), "SE_POKENAV_CALL", "the second ring; the first is the engine's")
+frames(10)
+t.equal(shown.phase, "talk", "the words wait for a button")
+frames(1, A)
+t.equal(shown.phase .. " " .. played[2], "fall SE_POKENAV_HANG_UP", "A hangs up")
+untilPhase("over")
+t.equal(closed, 1, "and the engine closes its window")
+box:start({ session = {}, name = "ELM", text = { ir = TextIR.fromAscii("Hi!"), ctx = {} } })
+t.equal(shown.name, "ELM", "a name that is given")
+untilPhase("ring")
+frames(2)
+frames(1, A)
+t.equal(shown.phase, "talk", "A cuts the ring short")
+window.start({ session = {}, message = function() return { key = "Hi!", ctx = {} } end })
+t.equal(shown.name, "TRAINER 8", "one of Emerald's trainers")
+
+-- When.
+local bucket, clock, flags, asked, queued = {}, { weekday = 3, hour = 12 }, {}, 0, {}
+local outside = true
+engine.Map = { current = "FR_PALLET_TOWN" }
+engine.Flags = { getFlag = function(_, _, id) return flags[id] end }
+engine.Space = { getStore = function() end }
+engine.TextIR = TextIR
+engine.StepEvents = { queueEvent = function(event) queued[#queued + 1] = event end }
+engine.MatchCall.textCtx = function() return {} end
+engine.MatchCall.mapAllowsMatchCall = function() return outside end
+engine.MatchCall.tryStartMatchCall = function() asked = asked + 1 return false end
+local won = { badges = 0, league = false }
+local kanto = {
+  owns = function(map) return map:sub(1, 3) == "FR_" end, flag = function(name) return "k" .. name end,
+  badges = function() return won.badges end, league = function() return won.league end,
+}
+local list = {}
+local calls = Calls.new(engine, {
+  box = { install = function() end, start = function(_, opts) queued.started = opts end }, list = list,
+  save = { get = function(_, key) return bucket[key] end, set = function(_, key, value) bucket[key] = value end },
+  clock = function() return clock end, region = function(id) return id == "kanto" and kanto or nil end,
+})
+calls:install()
+local function walk(steps)
+  local before = #queued
+  for _ = 1, steps do engine.MatchCall.tryStartMatchCall({}, {}) end
+  return #queued - before
+end
+local function only(row)
+  row.id, row.region, row.words, row.name = row.id or "one", row.region or "kanto", "Hi!", "MOM"
+  list[1], bucket.calls = row, nil
+  calls:restart()
+  return walk(Calls.GAP)
+end
+
+t.equal(walk(Calls.GAP - 1) + asked, 0, "nobody calls in the gap, not even Emerald's")
+walk(1)
+t.equal(asked, 1, "after it Emerald is asked")
+t.equal(only({}), 1, "a call with nothing to wait for")
+queued[#queued].run("done")
+t.equal(queued.started.name .. queued.started.onDone, "MOMdone", "goes to the box with its name")
+t.equal(walk(Calls.GAP * 3), 0, "once in a save")
+outside = false
+t.equal(only({}), 0, "never inside")
+outside = true
+t.equal(only({ region = "johto" }), 0, "a region that is not there")
+engine.Map.current = "EM_LITTLEROOT_TOWN"
+t.equal(only({}) .. only({ anywhere = true }), "01", "in its region, unless it is told to ring anywhere")
+engine.Map.current = "FR_PALLET_TOWN"
+t.equal(only({ flags = { "MET" } }), 0, "waits for a flag")
+flags.kMET = true
+t.equal(only({ flags = { "MET" } }) .. only({ without = { "MET" } }), "10", "of its region")
+t.equal(only({ badges = 2 }) .. only({ league = true }), "00", "and for badges and the League")
+won.badges, won.league = 2, true
+t.equal(only({ badges = 2 }) .. only({ league = true }), "11", "when they are won")
+t.equal(only({ days = { "monday" } }) .. only({ days = { "monday", "tuesday" } }), "01", "its days")
+t.equal(only({ hours = { 6, 12 } }) .. only({ hours = { 12, 13 } }), "01", "its hours")
+clock.hour = 2
+t.equal(only({ hours = { 20, 4 } }) .. only({ hours = { 4, 20 } }), "10", "past midnight")
+t.equal(only({ daily = true }) + walk(Calls.GAP * 2), 1, "a daily one, once a day")
+bucket.calls = { one = 1 }
+t.equal(walk(Calls.GAP), 1, "and again on another")
+only({ id = "one" })
+list[2] = { id = "two", region = "kanto", words = "Hi!", name = "OAK" }
+t.equal(walk(Calls.GAP - 1) .. walk(1), "01", "the next one waits for the gap")
+t.check(bucket.calls.one and bucket.calls.two, "both are remembered")
+
+-- The list that is played.
+local ids = {}
+for _, row in ipairs(Kit.module("CallList")) do
+  t.check(not ids[row.id], row.id .. " is there once")
+  ids[row.id] = true
+end
+
+t.finish()

@@ -31,7 +31,9 @@
 --     src/PassLog.lua);
 --   * the POKéPAD, which is the START menu (src/Pokepad.lua, src/PadTiles.lua,
 --     src/PadPages.lua, src/PadScreen.lua, src/PadPainter.lua,
---     src/PadIcons.lua);
+--     src/PadIcons.lua), and the calls that come in (src/Calls.lua,
+--     src/CallList.lua, src/CallBox.lua, src/CallPainter.lua,
+--     src/CallWords.lua);
 --   * what other mods ask of each region (src/RegionRows.lua);
 --   * the boat between the regions, and the professor who waits on the other
 --     side (src/Shores.lua, src/Voyage.lua, src/VoyageScenes.lua,
@@ -114,7 +116,7 @@ local MODULES = {
   "RegionSafari", "RegionVsSeeker", "RegionFinds", "RegionLeague", "RegionTower", "RegionPlaces",
   "RegionTravel", "RegionMapScreen", "RegionMapNav", "RegionTownMap",
   "RegionBadges", "RegionRows", "RegionItems", "RegionLessons", "RegionTutors", "RegionDex", "RegionDexArea",
-  "PassLog", "PassPages", "Passport", "Pokepad",
+  "PassLog", "PassPages", "Passport", "Pokepad", "CallBox", "CallList", "Calls",
   "RegionRival", "RegionOpening", "RegionChoice", "NewGame",
   "Characters", "CharacterWalk", "CharacterPictures", "CharacterOpening", "CharacterChoice",
   "Starters", "StarterScenes",
@@ -149,6 +151,8 @@ local ENGINE = {
   FieldEffects = "core.game3.field_effects_rse", Contest = "core.game3.rse.contest_util",
   CableCar = "ui.game3.rse.cable_car", StarterChoose = "ui.game3.rse.starter_choose",
   PicCoords = "core.game3.battle.pic_coords",
+  CallWindow = "ui.game3.rse.pokenav.call_window", MatchCall = "core.game3.rse.match_call",
+  Options = "core.game3.options", StepEvents = "core.game3.step_events",
   Fade = "ui.game3.fade", Stack = "ui.game3.stack", Party = "core.game3.party",
   PalFade = "core.game3.pal_fade", Kit = "ui.game3.rse.scene_kit", Runtime = "core.game3.runtime",
   Prize = "core.game3.battle.prize", PrizeCorner = "ui.game3.prize_corner", Profile = "core.game3.profile",
@@ -414,17 +418,37 @@ local function installLevels(m, engine, list, mod)
   return levels, options
 end
 
--- START's menu.  Its hour is the sky's, when the day and night mod is there.
+-- The day of the week and the time.  The hour is the sky's, when the day and
+-- night mod is there.
+local function clockOf(mod)
+  local now, clock = os.date("*t"), mod.find("adv_day")
+  local read = clock and clock.exports or {}
+  return { weekday = now.wday, hour = read.hour and read.hour() or now.hour,
+    minute = read.minute and read.minute() or now.min }
+end
+
+-- START's menu.
 local function installPokepad(m, engine, mod, options, regionOf)
   local function facts()
-    local now, clock = os.date("*t"), mod.find("adv_day")
-    local read = clock and clock.exports or {}
-    return {
-      region = (regionOf(engine.Map.current) or m.Starters.HOST.id):upper(), weekday = now.wday,
-      hour = read.hour and read.hour() or now.hour, minute = read.minute and read.minute() or now.min,
-    }
+    local out = clockOf(mod)
+    out.region = (regionOf(engine.Map.current) or m.Starters.HOST.id):upper()
+    return out
   end
   m.Pokepad.new(engine, { facts = facts, isOn = function() return options:get("menu") == "pokepad" end }):install()
+end
+
+-- The calls that come in.  `list`: src/RegionRows.lua's.
+local function installCalls(m, engine, mod, list)
+  local function region(id)
+    for _, row in ipairs(list:list()) do
+      if row.id == id then return row end
+    end
+  end
+  local calls = m.Calls.new(engine, { box = m.CallBox.new(engine), list = m.CallList, save = mod.save, region = region,
+    clock = function() return clockOf(mod) end })
+  calls:install()
+  mod.events:on("save.loading", function() calls:restart() end)
+  return calls
 end
 
 -- The boat between the regions.
@@ -589,10 +613,11 @@ local function useSharedCache(engine)
 end
 
 -- What other mods can ask of a region (src/RegionRows.lua), and what a test
--- can: `land` takes the player to a region as the boat does.
-local function addRegionExports(mod, m, list, voyage)
+-- can: `land` takes the player to a region as the boat does, `calls` is what
+-- makes the POKéPAD ring.
+local function addRegionExports(mod, m, list, voyage, calls)
   function mod.exports.regions() return list:list() end
-  mod.exports.tests = {}
+  mod.exports.tests = { calls = calls }
   function mod.exports.tests.land(regionId)
     for _, shore in ipairs(m.Shores) do
       if (shore.region or m.Starters.HOST.id) == regionId then return voyage:land(shore) end
@@ -650,6 +675,7 @@ return function(mod)
     owns = function(mapId) return regionOf(mapId) == nil end })
   local levels, options = installLevels(m, engine, list, mod)
   installPokepad(m, engine, mod, options, regionOf)
+  local calls = installCalls(m, engine, mod, list)
   local voyage = installVoyage(m, engine, regions, mod.find, levels)
   local scenes = installStarters(m, engine, regions, mod)
   local mapmaker, later = installMapmaker(m, engine, voyage, scenes.starters, mod,
@@ -668,5 +694,5 @@ return function(mod)
   end)
   mod.exports = mod.exports or {}
   addExports(mod, regionOf, dex, cast.characters, scenes.starters)
-  addRegionExports(mod, m, list, voyage)
+  addRegionExports(mod, m, list, voyage, calls)
 end
