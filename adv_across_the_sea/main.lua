@@ -117,6 +117,7 @@
 --     src/CityHouses.lua, src/CityHomes.lua, src/CityThings.lua,
 --     src/CityBlocks.lua, src/RoadThings.lua, src/ParkThings.lua,
 --     src/SeaThings.lua, src/LakeThings.lua, src/PineIsle.lua,
+--     src/CaveMouth.lua,
 --     src/Picture.lua, src/BlockFiles.lua), with the caves of ice
 --     (src/FrostBlocks.lua), the boulders that fall (src/Boulders.lua) and
 --     the currents of the sea (src/Currents.lua), its houses

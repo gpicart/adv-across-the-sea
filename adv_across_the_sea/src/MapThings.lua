@@ -10,6 +10,7 @@
 --   steps   its cells that are walked: { column, rows above the lowest, what
 --           the cell does }, as stairs with a rail
 local folder = (...):gsub("[^.]+$", "")
+local CaveMouth = require(folder .. "CaveMouth")
 local CityThings = require(folder .. "CityThings")
 local JohtoHouses = require(folder .. "JohtoHouses")
 local OldHouses = require(folder .. "OldHouses")
@@ -55,7 +56,7 @@ return DragonHall.add(RoadThings.add(LakeThings.add(SeaThings.add(ParkThings.add
   mouth = { cells = { 1, 1 }, blocks = { { 0x0A9 } } }, -- of a cave, in the face of a hill
   -- In a cave: the light of day in the wall below, and the ways up and down.
   caveExit = { cells = { 3, 1 }, blocks = { { CAVE + 0x2C8, CAVE + 0x2C9, CAVE + 0x2CA } } },
-  caveWay = { cells = { 1, 1 }, blocks = { { CAVE + 0x294 } } }, -- into another one
+  caveWay = { cells = { 1, 1 }, high = 1, draw = CaveMouth.draw }, -- into another part of it
   ladderUp = { cells = { 1, 2 }, blocks = { { CAVE + 0x28E }, { CAVE + 0x296 } } },
   ladderDown = { cells = { 1, 1 }, blocks = { { CAVE + 0x285 } } },
   -- The same in a cave of ice, and a hole.
