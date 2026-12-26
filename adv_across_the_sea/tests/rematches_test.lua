@@ -79,7 +79,8 @@ engine.Audio = { playFanfare = function() said[#said + 1] = "fanfare" end }
 engine.Message = { show = function(words, options) said[#said + 1] = words options.done() end }
 queued[1].run(function() said[#said + 1] = "done" end)
 t.equal(said[1], PhoneVoices.kid.gives, "first he says a word of his own")
-t.equal(said[2] .. " " .. said[3]:gsub("\n", " "), "fanfare BEN's number is now in the PHONE of the POKéPAD!", "then the number")
+t.equal(said[2] .. " " .. said[3]:gsub("\n", " "),
+  "fanfare BEN's number is now in the PHONE of the POKéPAD!", "then the number")
 t.equal(said[4] .. locked, "done0", "and the player walks again")
 engine.Rematch.onTrainerBattleWon({}, 8200)
 t.equal(#queued, 1, "somebody else's does not")
