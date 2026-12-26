@@ -20,6 +20,7 @@ local Apricorns = mod("Apricorns")
 local FruitTrees, HeroClothes, JohtoHeroes = mod("FruitTrees"), mod("HeroClothes"), mod("JohtoHeroes")
 local OwExtract = require("src.import.gba.ow_extract")
 local PEOPLE = require("src.core.game3.constants.firered.event_objects").byName
+local HOENNS_PEOPLE = require("src.core.game3.constants.emerald.event_objects").byName
 
 local CELL, SIZE = 16, 256
 local GENERAL = 0x280 -- blocks before it are in every set of FireRed's towns
@@ -185,11 +186,19 @@ local function heroSteps(name)
   return HeroClothes.dress(JohtoHeroes[name], "NORMAL", red).pixels
 end
 
+-- Who is seen as in FireRed or in Emerald.
+local function lentSheet(who)
+  local isKantos = who.from == "kanto"
+  local names = isKantos and PEOPLE or HOENNS_PEOPLE
+  return readFile((isKantos and from or hoenn) .. "/data/generated/gba/ow/" .. names[who.lent] .. ".rgba")
+end
+
 -- The people drawn for the mod, each standing and seen from the front.
 local function writePeople()
   local drawn, out = Johto.drawn, {}
   local pictures = OwnPictures.new(drawn, 0)
   pictures:lend(heroSteps)
+  pictures:borrow(lentSheet)
   for _, name in ipairs(drawn.order) do
     if drawn.cast[name] then
       local sheet, width = pictures:walk(name), drawn.cast[name].wide and 32 or 16

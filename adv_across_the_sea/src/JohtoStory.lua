@@ -318,7 +318,7 @@ JohtoStory.fights = {
       defeat = "It's my head that shines!" },
   },
   {
-    id = "li", name = "LI", like = "BLACK BELT", title = "ELDER", front = "sage", clever = true,
+    id = "li", name = "LI", like = "BLACK BELT", title = "ELDER", front = "elder", clever = true,
     party = { { "BELLSPROUT", 7 }, { "BELLSPROUT", 7 }, { "HOOTHOOT", 10 } },
     texts = { intro = "ELDER: Welcome! In this tower people\nand POKéMON test what joins them.\\p"
       .. "I'm the last test. Let me see how\nfar you trust each other!", defeat = "Ah, excellent!" },
