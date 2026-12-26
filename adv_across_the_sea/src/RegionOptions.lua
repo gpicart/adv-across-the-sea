@@ -8,6 +8,7 @@ local AFTER, PREFIX = "group.battle", "adv_across_the_sea."
 -- A row: its key, its name, and the values it goes round, the default first.
 RegionOptions.ROWS = {
   { key = "menu", label = "MENU", values = { { "pokepad", "POKéPAD" }, { "classic", "CLASSIC" } } },
+  { key = "screens", label = "BAG & SUMMARY", values = { { "pokepad", "POKéPAD" }, { "classic", "CLASSIC" } } },
   { key = "levels", label = "LEVELS", values = { { "badges", "BY BADGES" }, { "original", "ORIGINAL" } } },
 }
 
