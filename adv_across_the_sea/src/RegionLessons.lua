@@ -7,6 +7,8 @@ local RegionLessons = {}
 
 local LESSONS = { fame_checker = true, teachy_tv = true } -- the engine's names
 local POKE_DUDE, OLD_MAN = 4, 5
+local OLD_MAN_KIND = "oldman" -- FireRed's name for his battle
+local TO_BALLS = { "oldman", "catching" } -- the lessons that go to the BALLS
 
 local function allow(capabilities)
   local own = capabilities.gate
@@ -57,10 +59,33 @@ local function moveBacks(region, trainerPic, battle, anims)
   end
 end
 
+-- Emerald has one lesson with a battle, WALLY's, and plays the old man's as
+-- if it were that one: the player's POKéMON fights, and WALLY comes out.
+local function keepFromWally(kinds)
+  local fromOpts = kinds.fromOpts
+  function kinds.fromOpts(options, state, ...)
+    local out = fromOpts(options, state, ...)
+    if state and state.oldManTutorial then out.tutorial = OLD_MAN_KIND end
+    return out
+  end
+end
+
+-- The bag's pages turn by themselves in a lesson.  FireRed's BALLS are two
+-- pockets away and Emerald's are one: the first turn goes, with its wait.
+local function shortenWay(plans)
+  for _, name in ipairs(TO_BALLS) do
+    local plan = plans[name]
+    local first = table.remove(plan, 1)
+    for _, step in ipairs(plan) do step.at = step.at - first.at end
+  end
+end
+
 function RegionLessons.install(row, engine)
   local region, numbers = row.region, row.numbers
   allow(engine.Capabilities)
   moveBacks(region, engine.TrainerPic, engine.Battle, row.import:table("trainers/back_anims.lua"))
+  keepFromWally(engine.BattleKinds)
+  shortenWay(engine.BagMenu.POKEDUDE_PLANS)
   moveNames(numbers, engine.FameChecker)
   movePictures(region, engine.FameScreen)
   engine.TeachyTv.HOST_GFX = engine.TeachyTv.HOST_GFX + region.sprites
