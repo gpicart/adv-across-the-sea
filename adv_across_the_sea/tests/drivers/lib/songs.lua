@@ -2,8 +2,9 @@
 -- also on a machine with no audio device.
 local Audio = require("src.core.game3.audio")
 
-local Songs = { MEETING = 0x7F01, BATTLE = 0x7F02 }
+local Songs = { MEETING = 0x7F01, BATTLE = 0x7F02, FINAL = 0x7F03 }
 local QUEUE, AHEAD = 32, 0.5 -- places for pieces, and seconds that it keeps
+local PATIENCE = 120 -- frames
 local STEP = 97 -- samples looked at, one in so many
 
 local loud = {} -- by song: pieces of it that were not silence
@@ -28,7 +29,8 @@ local function speaker()
     return true
   end
   function self.play() on = true return true end
-  function self.stop() on = false end
+  -- What it kept is thrown away, as the engine asks before another song.
+  function self.stop() on, doneAt = false, 0 end
   function self.isPlaying() return on end
   function self.tell() return 0 end
   function self.setVolume() end
@@ -42,7 +44,16 @@ function Songs.listen()
 end
 
 function Songs.current() return Audio._currentSong and Audio._currentSong.id end
-function Songs.isHeard(song) return Songs.current() == song and (loud[song] or 0) > 0 end
+-- Waits a little: the game runs faster than its music here.
+function Songs.isHeard(song)
+  for _ = 1, PATIENCE do
+    if Songs.current() ~= song then break end
+    if (loud[song] or 0) > 0 then return true end
+    coroutine.yield()
+  end
+  print(("song %s is on and %s was loud %d times"):format(tostring(Songs.current()), song, loud[song] or 0))
+  return false
+end
 function Songs.isTheMaps() return Audio._mapSong ~= nil and Songs.current() == Audio._mapSong end
 
 return Songs

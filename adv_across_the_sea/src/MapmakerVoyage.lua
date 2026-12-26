@@ -3,6 +3,7 @@
 local folder = (...):gsub("[^.]+$", "")
 local MapmakerPeople = require(folder .. "MapmakerPeople")
 local MapmakerEnding = require(folder .. "MapmakerEnding")
+local MapmakerSongs = require(folder .. "MapmakerSongs")
 local StarterGift = require(folder .. "StarterGift")
 local SeaDeck = require(folder .. "SeaDeck")
 local MapSheet = require(folder .. "MapSheet")
@@ -187,7 +188,7 @@ end
 -- The battle of the pier they left.
 function MapmakerVoyage:fightOnDeck(ctx, adapters)
   local pier = self:value("from")
-  return self.scenes:fight(self:battleOf(pier), self.finale.piers[pier], ctx, adapters)
+  return self.scenes:fight(self:battleOf(pier), self.finale.piers[pier], ctx, adapters, MapmakerSongs.FINAL)
 end
 
 -- After MapmakerScenes:addAll.  `names`: Emerald's specials by name.
