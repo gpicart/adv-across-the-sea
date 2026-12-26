@@ -49,7 +49,7 @@ local function insides()
   talks("JO_GOLDENROD_STATION", 7, 4, "up", "station")
   talks("JO_RADIO_TOWER_1F", 13, 5, "down", "radio-tower")
   talks("JO_GOLDENROD_FLOWER_SHOP", 3, 5, "up", "flower-shop")
-  talks("JO_GOLDENROD_GAME_CORNER", 4, 4, "up", "game-corner")
+  talks("JO_GOLDENROD_GAME_CORNER", 3, 4, "up", "game-corner")
 end
 
 -- A clerk opens the shop's own window, and the buttons close it.

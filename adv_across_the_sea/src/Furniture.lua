@@ -24,6 +24,7 @@
 -- tiles of those that are not.
 local folder = (...):gsub("[^.]+$", "")
 local BurnedFloor = require(folder .. "BurnedFloor")
+local CasinoPieces = require(folder .. "CasinoPieces")
 local DragonHall = require(folder .. "DragonHall")
 local DragonFloor = require(folder .. "DragonFloor")
 local FarmPieces = require(folder .. "FarmPieces")
@@ -56,6 +57,7 @@ Furniture.walls = {
   laboratory = { rows = { 0x069, 0x071, 0x079 }, floor = 0x081, shade = 0x082 },
   dojo = { pair = DOJO, rows = { 0x2C1, 0x2C9, 0x2DB }, floor = 0x2C0, shade = 0x2C8 },
   pink = { pair = STORE, rows = { 0x283, 0x28B, 0x282 }, floor = 0x281, shade = 0x281 },
+  casino = CasinoPieces.wall,
   ruins = { pair = RuinPieces.PAIR, rows = { 0x284, 0x287, 0x2DC }, floor = 0x288, shade = 0x290 },
 }
 
@@ -192,7 +194,7 @@ Furniture.pieces = {
     rows = { { 0x015, 0x028, 0x028 }, { 0x005, 0x006, 0x007 }, { 0x00D, 0x00E, 0x00F } } },
 }
 for _, more in ipairs({ FarmPieces, HideoutPieces, SteelFloor, TowerFloor, IceFloor, RocketMachine, GymPieces,
-  TowerRails, RadioPieces, UndergroundPieces, DragonFloor,
+  TowerRails, RadioPieces, UndergroundPieces, DragonFloor, CasinoPieces,
   LeagueRooms, TinPieces, TinRoof, RuinPieces }) do more.add(Furniture.pieces) end
 
 return Furniture

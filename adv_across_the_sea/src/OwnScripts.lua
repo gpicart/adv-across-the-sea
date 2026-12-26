@@ -26,7 +26,8 @@
 --   trio      the screen that asks for the region of the three on the table;
 --             then the steps of each one, by its name: `kanto`, `johto`...
 --   starter   "grass", "fire" or "water": the player gets the one of that ball
---   item      one, by the engine's name, and how many
+--   item      one, by the engine's name, and how many; then `yes`, or `no`
+--             without room
 --   gift      what a special said, as many as it said; then `yes`, or `no`
 --             without room
 --   menu      the special that writes the list to choose from: the answer is
@@ -40,6 +41,10 @@
 --   ifAnswer  a number; then `yes` or `no`
 --   ifMoney   at least so much; then `yes` or `no`
 --   pay       so much, or all there is
+--   ifCoins   at least so many of the GAME CORNER's; then `yes` or `no`
+--   coins     so many more, or fewer with a minus
+--   purse     the steps after it, with how many there are in sight
+--   slots     a machine to play at, by how lucky it is, from 0 to 5
 --   got       a text, with the song of something that matters, or another
 --   egg       an EGG, by the species in it; then `yes`, or `no` without room
 --   fruit     the variable of a tree and what grows on it: one a day
@@ -87,6 +92,7 @@ local LOST, NO_ROOM = 1, 2
 local NO_WARP = 0xFF
 local ALL_MONEY = 999999
 local GOES_ON = 1 -- the kind of battle that a script follows
+local PURSE_X, PURSE_Y = 20, 1 -- where the coins are seen, in tiles
 local AGAIN = 5 -- and that of somebody who was beaten and wants another
 
 -- `names`: flags, vars, fights (specials by name), trainers, items, songs,
@@ -256,6 +262,9 @@ end
 function STEPS:item(step)
   self:add({ op = "setorcopyvar", [1] = ITEM, [2] = named(self.names.items, step[2]) },
     { op = "setorcopyvar", [1] = COUNT, [2] = step[3] or 1 }, { op = "callstd", std = OBTAIN, [1] = OBTAIN })
+  if not (step.yes or step.no) then return end
+  self:compare(ScriptRows.RESULT, YES)
+  self:branch(step)
 end
 
 function STEPS:gift(step)
@@ -320,6 +329,26 @@ function STEPS:pay(step)
   self:add({ op = "playse", [1] = named(self.names.songs, "SE_SHOP") },
     { op = "removemoney", [1] = step[2] or ALL_MONEY, [2] = 0 })
 end
+
+function STEPS:ifCoins(step)
+  self:add({ op = "checkcoins", [1] = ScriptRows.RESULT })
+  self:compare(ScriptRows.RESULT, step[2])
+  self:branch(step, AT_LEAST)
+end
+
+function STEPS:coins(step)
+  self:add({ op = "playse", [1] = named(self.names.songs, "SE_SHOP") },
+    { op = step[2] > 0 and "addcoins" or "removecoins", [1] = math.abs(step[2]) },
+    { op = "updatecoinsbox", [1] = PURSE_X, [2] = PURSE_Y })
+end
+
+function STEPS:purse(step)
+  self:add({ op = "showcoinsbox", [1] = PURSE_X, [2] = PURSE_Y })
+  self:steps(step, 2)
+  self:add({ op = "hidecoinsbox", [1] = PURSE_X, [2] = PURSE_Y })
+end
+
+function STEPS:slots(step) self:add({ op = "closemessage" }, { op = "playslotmachine", [1] = step[2] }) end
 
 -- Asks one of the region's specials about a tree.
 function OwnScripts:askTree(special, tree)
@@ -428,8 +457,10 @@ end
 
 function STEPS:stop() self:add({ op = "releaseall" }, { op = "end" }) end
 
-function OwnScripts:steps(steps)
-  for _, step in ipairs(steps) do named(STEPS, step[1])(self, step) end
+function OwnScripts:steps(steps, from)
+  for i = from or 1, #steps do
+    named(STEPS, steps[i][1])(self, steps[i])
+  end
 end
 
 -- What happens as soon as a trainer is beaten.

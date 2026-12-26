@@ -13,7 +13,8 @@
 --           `same` = { map, number } does what that person of the region across
 --           the sea does
 --   buried  { x, y, item, hidden = <flag> }: what only an ITEMFINDER tells
---   signs   { x, y, <text or steps> }, or `same` = { map, number }, as a person
+--   signs   { x, y, <text or steps> }, only for who looks to its `facing`, "left"
+--           or "right", if it has one; or `same` = { map, number }, as a person
 --   scenes  { cells = { { x, y }, ... }, var, is, steps }: what happens when a
 --           cell is stepped on while a variable has a value; without cells,
 --           when the map is entered
@@ -102,6 +103,8 @@ local function gates(place, writer, start)
   return writer:gates(start .. "load", start .. RoomGates.SCRIPT, RoomGates.steps(RoomBlocks.new(place)))
 end
 
+local SEEN_FROM = { right = 3, left = 4 } -- BG_EVENT_PLAYER_FACING_
+
 -- `writer`: src/OwnScripts.lua; `before`: the people who are there already.
 function OwnEvents.of(region, place, writer, sprite, before)
   before = before or {}
@@ -116,7 +119,8 @@ function OwnEvents.of(region, place, writer, sprite, before)
     out.objects[index] = row[1] == FruitTrees.WHO and FruitTrees.plant(who, row, names.vars) or who
   end
   for i, sign in ipairs(place.signs or {}) do
-    out.bgEvents[i] = { x = sign[1], y = sign[2], elevation = 0, kind = 0, type = "sign",
+    out.bgEvents[i] = { x = sign[1], y = sign[2], elevation = 0, kind = SEEN_FROM[sign.facing] or 0,
+      type = "sign",
       scriptKey = signOf(writer, start .. "sign" .. i, ids, sign) }
   end
   for _, row in ipairs(place.buried or {}) do table.insert(out.bgEvents, buried(place, row, names)) end

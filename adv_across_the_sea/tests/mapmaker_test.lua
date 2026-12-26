@@ -23,10 +23,10 @@ local function known(rows, width)
 end
 known(Art.FRONT.rows, 64 - Art.FRONT.x)
 t.check(#Art.FRONT.rows + Art.FRONT.y <= 64, "and rows that fit")
-for i, frame in ipairs(Art.WALK) do
-  known(frame.head, 16)
-  known(frame.body, 16)
-  t.check(frame.y + #frame.head + #frame.body <= 32, "frame " .. i .. " fits")
+t.equal(#Art.VIEWS, 3, "three views on the map")
+for i, rows in ipairs(Art.VIEWS) do
+  known(rows, 16)
+  t.check(#rows < 32, "view " .. i .. " fits")
 end
 local cache = {
   read = function(_, rel) return "file " .. rel end, exists = function() return false end,
