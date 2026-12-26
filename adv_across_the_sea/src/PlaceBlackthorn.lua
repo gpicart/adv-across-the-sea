@@ -1,6 +1,6 @@
 -- Blackthorn City, where the clan of the dragons lives, between the mountains:
 -- CLAIR's GYM, and behind it the DRAGON'S DEN, where nobody goes in until she
--- has lost.  The road to the south is closed for now.
+-- has lost.
 local function plate(x, y, words) return { x, y, words } end
 
 local SANTOS = {
@@ -17,13 +17,6 @@ local SANTOS = {
   }, no = {
     { "say", "SANTOS: It isn't Saturday today…" },
   } },
-}
-
-local CLOSED = {
-  { "walk", "hiker", "!", "wait" },
-  { "say", "Hold it! ROUTE 45 goes down from here,\nand half the mountain came down with\\lit.\\p"
-    .. "We're clearing it stone by stone.\nCome back another day!" },
-  { "walk", "player", "up" },
 }
 
 local function guard(x, y, name, hidden, says)
@@ -74,6 +67,7 @@ return {
     ^^^^^^^^......^^^^^^^^^^^^^^^^^^^^^^^^^^
     ^^^^^^^^......^^^^^^^^^^^^^^^^^^^^^^^^^^
   ]],
+  connections = { { map = "JO_ROUTE_45", dir = "south", offset = 0 } },
   things = {
     { "gym", 15, 11 }, { "mountainHome", 12, 22 }, { "mountainHome", 28, 24 }, { "mountainHome", 8, 32 },
     { "mart", 14, 30 }, { "center", 20, 30 }, { "mouth", 36, 9 }, { "mouth", 20, 1 },
@@ -119,7 +113,8 @@ return {
       { "say", "Wow! You came through the ICE PATH?\nThen you must be really good!" },
     } },
     { "OBJ_EVENT_GFX_HIKER", 11, 35, "up", name = "hiker", talk = {
-      { "say", "There's no way through to ROUTE 45\nyet. Too many stones!" },
+      { "say", "ROUTE 45 goes down from here. There\nare many ways, and all go down.\\p"
+        .. "Coming back up is another story. Ask\nmy knees!" },
     } },
   },
   signs = {
@@ -129,8 +124,5 @@ return {
     plate(34, 25, "BLACKTHORN CITY\nA quiet place in the mountains"),
     plate(7, 32, "MOVE DELETER'S HOUSE"),
   },
-  scenes = {
-    { cells = { { 8, 34 }, { 9, 34 }, { 10, 34 }, { 11, 34 }, { 12, 34 }, { 13, 34 } }, var = "GYM_FLOOR", is = 0,
-      steps = CLOSED },
-  },
+  scenes = {},
 }

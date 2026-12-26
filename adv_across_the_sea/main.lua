@@ -96,7 +96,8 @@
 --     their doors (src/Doorways.lua, src/OwnDoors.lua); its people, words
 --     and battles are in src/OwnStory.lua, src/JohtoStory.lua,
 --     src/SeaFights.lua, src/RocketFights.lua, src/RadioFights.lua,
---     src/DragonFights.lua, src/OwnEvents.lua,
+--     src/DragonFights.lua, src/HillFights.lua,
+--     src/OwnEvents.lua,
 --     src/OwnScripts.lua, src/OwnTrainers.lua, src/OwnBadges.lua, the
 --     places' files (src/Place*.lua) and what some of them share
 --     (src/TollSteps.lua, src/HideoutTraps.lua, src/HideoutBoss.lua,

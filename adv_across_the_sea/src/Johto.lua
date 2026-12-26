@@ -77,7 +77,8 @@ return {
     "Route41", "Cianwood", "CianwoodInsides", "CianwoodGym", "Route42", "Mahogany", "MahoganyInsides", "MahoganyGym",
     "Route43",
     "LakeOfRage", "RocketHideout", "RadioTower", "GoldenrodUnderground", "Route44", "IcePath", "Blackthorn",
-    "BlackthornInsides", "BlackthornGym", "DragonsDen"),
+    "BlackthornInsides", "BlackthornGym", "DragonsDen",
+    "Route45", "Route46", "DarkCave"),
   story = require(folder .. "JohtoStory"),
   wilds = require(folder .. "JohtoWilds"),
   drawn = {

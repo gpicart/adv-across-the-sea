@@ -17,6 +17,7 @@
 --           many times, or as many as `grown` says of its type
 local folder = (...):gsub("[^.]+$", "")
 local DragonFights = require(folder .. "DragonFights")
+local HillFights = require(folder .. "HillFights")
 local RadioFights = require(folder .. "RadioFights")
 local RocketFights = require(folder .. "RocketFights")
 local SeaFights = require(folder .. "SeaFights")
@@ -130,6 +131,11 @@ JohtoStory.flags = {
   CLAIR_OFF_GYM = 0x125, CLAIR_OFF_SHRINE = 0x126, CLAIR_OFF_DEN = 0x127, DEN_OPEN = 0x128, DEN_GUARD_ASIDE_OFF = 0x129,
   SANTOS_GAVE = 0x12a, DEN_FANG = 0x12b, DEN_CALCIUM = 0x12c, DEN_ELIXIR = 0x12d, DEN_HIDDEN_REVIVE = 0x12e,
   DEN_HIDDEN_POTION = 0x12f, DEN_HIDDEN_ELIXIR = 0x130, DEN_WHIRLPOOL_CALM = 0x131, MASTER_BALL_GIVEN = 0x132,
+  -- Routes 45 and 46, and the DARK CAVE.
+  ROUTE_45_NUGGET = 0x133, ROUTE_45_REVIVE = 0x134, ROUTE_45_ELIXIR = 0x135, ROUTE_45_MAX_POTION = 0x136,
+  ROUTE_45_HIDDEN_PP_UP = 0x137, ROUTE_46_X_SPEED = 0x138,
+  DARK_CAVE_POTION = 0x139, DARK_CAVE_FULL_HEAL = 0x13a, DARK_CAVE_HYPER_POTION = 0x13b, DARK_CAVE_DIRE_HIT = 0x13c,
+  DARK_CAVE_HIDDEN_ELIXIR = 0x13d, BLACK_GLASSES_GIVEN = 0x13e, DARK_CAVE_REVIVE = 0x13f, DARK_CAVE_TM = 0x140,
 }
 JohtoStory.start = { "SILVER_OFF_ROAD", "FRIEND_OUTSIDE", "GUIDE_OUTSIDE", "ROAD_BUSY", "OFFICER_GONE",
   "EARL_OUTSIDE", "AIDE_AWAY", "KURT_IN_WELL", "SLOWPOKE_AWAY", "SILVER_OFF_AZALEA",
@@ -189,6 +195,7 @@ JohtoStory.vars = {
   TREE_ROUTE_37_A = 0x49, TREE_ROUTE_37_B = 0x4A, TREE_ROUTE_37_C = 0x4B,
   TREE_ROUTE_38 = 0x4C, TREE_ROUTE_39 = 0x4D,
   TREE_ROUTE_42_A = 0x4E, TREE_ROUTE_42_B = 0x4F, TREE_ROUTE_42_C = 0x50, TREE_ROUTE_43 = 0x51, TREE_ROUTE_44 = 0x52,
+  TREE_ROUTE_45 = 0x53, TREE_ROUTE_46_A = 0x54, TREE_ROUTE_46_B = 0x55,
 }
 JohtoStory.TYPES = { [0] = "grass", "fire", "water" }
 
@@ -629,7 +636,7 @@ JohtoStory.fights = {
   },
 }
 
-for _, list in ipairs({ SeaFights, RocketFights, RadioFights, DragonFights }) do
+for _, list in ipairs({ SeaFights, RocketFights, RadioFights, DragonFights, HillFights }) do
   for _, fight in ipairs(list) do JohtoStory.fights[#JohtoStory.fights + 1] = fight end
 end
 

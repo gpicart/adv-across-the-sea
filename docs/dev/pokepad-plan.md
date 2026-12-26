@@ -233,8 +233,8 @@ what the tile under the cursor is for, or the news of the phone.
 
 ## What PR 8 settled
 
-- **Who**: the 89 trainers met outside, in caves and in the LIGHTHOUSE, from
-  JOEY to CYBIL. LEADERS, sages, dancers and TEAM ROCKET are left out. The
+- **Who**: the 99 trainers met outside, in caves and in the LIGHTHOUSE, from
+  JOEY to BAILEY. LEADERS, sages, dancers and TEAM ROCKET are left out. The
   table is `src/PhoneJohto.lua`, by the name of each one's battle in
   `src/JohtoStory.lua`; whoever writes a new road adds its people there.
 - **Their later teams are made, not written** (`src/OwnRematches.lua`): the

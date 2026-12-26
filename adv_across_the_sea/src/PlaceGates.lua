@@ -72,6 +72,16 @@ return {
         .. "And how many are there now?" },
     } },
   }),
+  cityGate("JO_ROUTE_46_GATE", { "JO_ROUTE_29", 1 }, { "JO_ROUTE_46", 1 }, {
+    { "OBJ_EVENT_GFX_POLICEMAN", 1, 5, "right", name = "officer", talk = {
+      { "say", "Nobody climbs up a ledge.\\p"
+        .. "But jump down from one, and you'll\nsave yourself a walk." },
+    } },
+    { "OBJ_EVENT_GFX_YOUNGSTER", 5, 5, "left", talk = {
+      { "say", "The POKéMON past this house aren't the\nsame as here.\\p"
+        .. "If you want them all, you have to look\neverywhere!" },
+    } },
+  }),
   cityGate("JO_NATIONAL_PARK_GATE", { "JO_ROUTE_35", 2 }, { "JO_NATIONAL_PARK", 1 }, {
     { "OBJ_EVENT_GFX_POLICEMAN", 1, 5, "right", name = "officer", talk = ContestSteps.offer(11, 48) },
     { "OBJ_EVENT_GFX_YOUNGSTER", 5, 6, "left", talk = {

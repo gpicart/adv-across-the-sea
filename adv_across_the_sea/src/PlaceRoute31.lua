@@ -32,6 +32,7 @@ return {
   },
   doors = {
     { 8, 6, "left", to = "JO_ROUTE_31_GATE", at = 2 },
+    { 38, 5, "opening", to = "JO_DARK_CAVE_WEST", at = 1 },
   },
   connections = {
     { map = "JO_ROUTE_30", dir = "south", offset = 22 },

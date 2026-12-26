@@ -35,7 +35,10 @@ return {
   things = {
     { "gate", 25, 5 }, { "gateLight", 26, 6 },
   },
-  doors = {},
+  doors = {
+    { 27, 5, "opening", to = "JO_ROUTE_46_GATE", at = 1 },
+    { 28, 5, "opening", to = "JO_ROUTE_46_GATE", at = 1, aside = true },
+  },
   connections = {
     { map = "JO_NEW_BARK_TOWN", dir = "east", offset = -2 },
     { map = "JO_CHERRYGROVE_CITY", dir = "west", offset = 0 },
@@ -79,10 +82,6 @@ return {
       }, no = {
         { "say", "TUSCANY: It isn't Tuesday today.\nHow unfortunate…" },
       } },
-    } },
-    { "OBJ_EVENT_GFX_HIKER", 27, 6, "down", talk = {
-      { "say", "ROUTE 46 starts behind this house.\\p"
-        .. "It is full of rocks. Nobody goes\nthrough until I clear the way!" },
     } },
     { "fruitTree", 12, 6, "down", talk = { { "fruit", "TREE_ROUTE_29", "ITEM_ORAN_BERRY" } } },
     { "OBJ_EVENT_GFX_ITEM_BALL", 48, 6, "down", hidden = "ROUTE_29_POTION", found = "ITEM_POTION" },

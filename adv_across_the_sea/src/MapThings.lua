@@ -55,6 +55,7 @@ return DragonHall.add(RoadThings.add(LakeThings.add(SeaThings.add(ParkThings.add
   mouth = { cells = { 1, 1 }, blocks = { { 0x0A9 } } }, -- of a cave, in the face of a hill
   -- In a cave: the light of day in the wall below, and the ways up and down.
   caveExit = { cells = { 3, 1 }, blocks = { { CAVE + 0x2C8, CAVE + 0x2C9, CAVE + 0x2CA } } },
+  caveWay = { cells = { 1, 1 }, blocks = { { CAVE + 0x294 } } }, -- into another one
   ladderUp = { cells = { 1, 2 }, blocks = { { CAVE + 0x28E }, { CAVE + 0x296 } } },
   ladderDown = { cells = { 1, 1 }, blocks = { { CAVE + 0x285 } } },
   -- The same in a cave of ice, and a hole.

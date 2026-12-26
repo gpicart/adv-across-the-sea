@@ -7,7 +7,7 @@
 -- SHOT_DIR gets a picture of each scene.  PART=<name> runs one part alone.
 local J = dofile(debug.getinfo(1, "S").source:match("^@(.*/)") .. "johto_kit.lua")
 local Kit, beat, flag, var, has = J.Kit, J.beat, J.flag, J.var, J.has
-local look, meets, talkTo, into, climb, through = J.look, J.meets, J.talkTo, J.into, J.climb, J.through
+local look, meets, talkTo, climb, through = J.look, J.meets, J.talkTo, J.climb, J.through
 local U, M = Kit.U, Kit.M
 local Story = require("tests.drivers.em_story_util")
 local TOWN, ROAD, CITY = "JO_MAHOGANY_TOWN", "JO_ROUTE_44", "JO_BLACKTHORN_CITY"
@@ -99,9 +99,7 @@ end
 local function city()
   look(CITY, { { 18, 12 }, { 13, 23 }, { 22, 31 }, { 34, 20 }, { 6, 28 }, { 22, 26 }, { 20, 3 } }, "blackthorn")
   meets(CITY, "guard", "den-closed")
-  into(CITY, 10, 33, "down", "road-45-closed")
-  Kit.finish("a")
-  Kit.equal(Kit.where(), CITY .. " 10,33", "back from the road to the south")
+  meets(CITY, "hiker", "hiker")
   meets(CITY, "santos", "santos")
   meets(CITY, "fan", "fan")
   J.cross(CITY, "JO_ICE_PATH_1F")
