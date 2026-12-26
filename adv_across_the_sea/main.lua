@@ -242,6 +242,7 @@ local ENGINE = {
   Bag = "core.game3.bag", Catching = "core.game3.battle.catching",
   Storage = "core.game3.storage", Capabilities = "core.game3.capabilities",
   FameChecker = "core.game3.fame_checker", FameScreen = "ui.game3.fame_checker", TeachyTv = "core.game3.teachy_tv",
+  BattleKinds = "core.game3.battle.kinds",
   Battle = "core.game3.battle", FieldMoves = "core.game3.field_moves", BattleEngine = "core.game3.battle.engine",
   OptionPages = "ui.game3.option_rows", BattleState = "core.game3.battle.state",
   BattleRules = "core.game3.battle.rules", Types = "core.game3.battle.types",
