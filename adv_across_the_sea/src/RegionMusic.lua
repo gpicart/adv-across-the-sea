@@ -56,6 +56,13 @@ local function wrapRides(numbers, audio, policy, here)
   end
 end
 
+-- A warp waits, on a black screen, for the old map's song to fade out, which
+-- takes longer than the screen's own fade: here both take the same.
+local SCREEN_FADE = 1 -- frames a step, as the screen's (Warp)
+local function shortenFade(policy)
+  function policy.mapMusicFadeoutSpeed() return SCREEN_FADE end
+end
+
 -- `here()`: is the map being walked the region's?
 function RegionMusic.install(region, numbers, engine, here)
   local songs = numbers.to.songs.byName
@@ -63,6 +70,7 @@ function RegionMusic.install(region, numbers, engine, here)
   wrapLegends(region, songs, engine.BattleBridge, here)
   wrapEncounter(region, songs, engine.TrainerSight, engine.Trainers)
   wrapRides(numbers, engine.Audio, engine.AudioPolicy, here)
+  shortenFade(engine.AudioPolicy)
 end
 
 return RegionMusic

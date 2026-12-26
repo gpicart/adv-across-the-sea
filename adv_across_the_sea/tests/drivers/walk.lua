@@ -57,6 +57,30 @@ local function throughDoor(game, from, x, y)
   return M.Map.current, opened
 end
 
+-- Frames from the mat of `inside` to walking about in `town`.
+local function leave(game, inside, town)
+  local warps = {}
+  for _, warp in ipairs(game.data.maps[inside].warps) do
+    if warp.destMap == town then warps[#warps + 1] = warp end
+  end
+  local mat = warps[math.ceil(#warps / 2)]
+  go(game, inside, mat.x, mat.y)
+  for _ = 1, 200 do
+    if M.Warp._busy then break end
+    U.hold(game, "down", 1)
+  end
+  local frames = 0
+  waitFor(function() frames = frames + 1 return not M.Warp._busy end)
+  return M.Map.current == town and frames or nil
+end
+
+local function exits(game)
+  for town, inside in pairs({ EM_OLDALE_TOWN = "EM_OLDALE_TOWN_MART", FR_PEWTER_CITY = "FR_PEWTER_CITY_MART" }) do
+    local frames = leave(game, inside, town)
+    check(frames and frames < 70, inside .. " is left without waiting for the music: " .. tostring(frames))
+  end
+end
+
 local function countChanges(frames)
   local ts = M.Tiles.get(M.Map._def.pair)
   local changes, before = 0, nil
@@ -106,6 +130,7 @@ return function(game)
     check(regionOf("FR_PALLET_TOWN") == "kanto" and regionOf("EM_ROUTE101") == nil, "regionOf")
     for _ = 1, 2 do
       doors(game)
+      exits(game)
       water(game)
       edge(game)
     end
