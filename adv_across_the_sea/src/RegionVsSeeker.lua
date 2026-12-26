@@ -57,7 +57,7 @@ local function wrapItem(items, data, seeker, here)
 end
 
 -- `rematch` is Emerald's list of who wants to fight again.
-local function wrapRematches(region, engine, rematch)
+function RegionVsSeeker.wrapRematches(region, engine, rematch)
   local seeker, flags = engine.VsSeeker, engine.Flags
   local function regional(id) return RegionRanges.owns(region, "trainers", id) end
   local function talkedTo()
@@ -85,7 +85,7 @@ function RegionVsSeeker.install(region, numbers, engine, here, forbidden)
   moveNumbers(region, numbers, engine.VsSeeker, forbidden)
   keepMovements(engine.VsSeeker, engine.MovementTypes)
   wrapItem(engine.ItemUse, engine.ItemsData, engine.VsSeeker, here)
-  wrapRematches(region, engine, engine.Rse.system("rematch"))
+  RegionVsSeeker.wrapRematches(region, engine, engine.Rse.system("rematch"))
   -- Emerald's save throws its charge away.
   function engine.SaveRules.restoreVsSeeker(saved) return type(saved) == "table" and saved or nil end
 end

@@ -20,8 +20,9 @@ function PhoneProgress.ofGame(engine, row, region, begun)
   }
 end
 
--- Johto, whose LEAGUE is not there yet.
-function PhoneProgress.ofJohto(engine, region)
+-- Johto, whose LEAGUE is not there yet.  It has what src/Calls.lua asks of a
+-- region too, `owns(mapId)` among it.
+function PhoneProgress.ofJohto(engine, region, owns)
   local story = region.story
   local function badges()
     local store, count = engine.Space.getStore(), 0
@@ -31,8 +32,10 @@ function PhoneProgress.ofJohto(engine, region)
     end
     return count
   end
+  local function never() return false end
   return {
-    name = region.name:upper(), dex = 251, badges = badges, isChampion = function() return false end,
+    name = region.name:upper(), dex = 251, badges = badges, isChampion = never, league = never, owns = owns,
+    flag = function(name) return region.flags + assert(story.flags[name], name) end,
     begun = function() return varOf(engine, region.vars + story.vars.ELM) >= CHOSEN end,
   }
 end

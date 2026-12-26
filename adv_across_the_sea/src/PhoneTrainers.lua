@@ -1,5 +1,5 @@
 -- The trainers whose numbers the player gets by beating them, by region, in
--- the order of the road.  Kanto's are those who come back stronger in its
+-- the order of the road.  Johto's are in src/PhoneJohto.lua.  Kanto's are those who come back stronger in its
 -- game (the VS. SEEKER's list).  All that they say is written for this mod.
 --
 --   trainer  their number in the region's game
@@ -7,7 +7,7 @@
 --   voice    how they talk (src/PhoneVoices.lua)
 --   says     what only they would say, when they want nothing.  {MON} is one
 --            of the POKéMON of their last team
-local PhoneTrainers = {}
+local PhoneTrainers = { johto = require((...):gsub("[^.]+$", "") .. "PhoneJohto") }
 
 PhoneTrainers.kanto = {
   { trainer = 116, map = "FR_ROUTE_3", voice = "lass",

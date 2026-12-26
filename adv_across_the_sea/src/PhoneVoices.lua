@@ -127,6 +127,24 @@ PhoneVoices.psychic = {
     "Think of a number, {PLAYER}!\\p…Seven? No? My {MON}\nsaid seven." },
 }
 
+PhoneVoices.sailor = {
+  asks = { "AHOY! My {MON} and I have\nour sea legs back!\\pDrop anchor at {PLACE},\nand let's battle!",
+    "There's a storm coming, {PLAYER}!\nIt's me! I'm the storm!\\pMeet me at {PLACE}!" },
+  waits = "I'm still on watch at\n{PLACE}!\\pNo sign of you on the horizon.",
+  sees = "Land ahoy! I mean, {PLAYER} ahoy!\\pCome aboard and battle me!",
+  talks = { "My {MON} ties better\nknots than I do.\\pIt tied my boots together, too.",
+    "I sang on deck all night.\\pThe captain asked me to sing under\nit. In the engine room." },
+}
+
+PhoneVoices.rich = {
+  asks = { "My dear {PLAYER}! My\n{MON} has a new coach.\\pDo come to {PLACE}.\nWe insist on a battle!",
+    "I've put on my best for a rematch!\\pI'm at {PLACE}.\nDo wipe your shoes." },
+  waits = "One does not keep people waiting at\n{PLACE}, my dear!\\pI've had three cups of tea.",
+  sees = "Oh! Is that you, {PLAYER}?\\pStand up straight, come over here,\nand battle me!",
+  talks = { "My {MON} eats from a\nsilver plate.\\pIt ate a corner of the plate.",
+    "Shall we have tea one day? You can\nbring the cake.\\pAnd the tea. And the cups." },
+}
+
 PhoneVoices.ace = {
   asks = { "I've studied how you battle,\n{PLAYER}.\\pMy {MON} is ready at\n{PLACE}. Are you?",
     "A good TRAINER learns from a loss. I\nlearned plenty!\\pI'm waiting at {PLACE}." },

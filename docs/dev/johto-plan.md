@@ -25,7 +25,7 @@ is finished, `johto` goes into `main` whole.
 5. **Music**: the three songs of Johto that Emerald has, others of Emerald's
    and FireRed's that fit, and some written by us.
 6. **In**: the Bug-Catching Contest, the Ruins of Alph, Kurt's Balls.
-   **Out for now**: phone, radio, Battle Tower.
+   **Out for now**: a radio to carry, Battle Tower.
 
 It is built in stretches that can be played one by one, and published whole.
 
@@ -163,9 +163,9 @@ the Ruins of Alph and Kurt's Balls (9), the train (10), the roaming beasts and
 the Whirl Islands (11), and from Route 44 on (12). Every map follows
 the plan of the Game Boy's Johto.
 
-There is no phone or radio to carry, so the news of the Radio Tower's takeover
+There is no radio to carry, so the news of the Radio Tower's takeover
 comes from the radio of whoever gives the seventh badge: PRYCE, JASMINE or
-CHUCK.
+CHUCK. PROF. ELM calls about it too, on the PHONE of the POKéPAD.
 
 A stretch may be split in two (places, then story) if it gets too big to
 review. PRs 1 to 3 go in order. After 3, PRs 4 to 8 can be written at the same
