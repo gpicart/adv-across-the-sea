@@ -13,6 +13,8 @@
 --
 -- The files of `region.files` have the same path in both: the region's is
 -- read when Emerald has none.
+local RegionRanges = require((...):gsub("[^.]+$", "") .. "RegionRanges")
+
 local RegionCache = {}
 
 local function startsWith(text, start)
@@ -37,8 +39,7 @@ local function sprite(region, rel)
   local folder, id, extension = rel:match("^(.*/ow/)(%d+)(%.%a+)$")
   if not folder then folder, id, extension = rel:match("^(.*/trainers/front/)(%d+)(%.%a+)$") end
   if not folder then folder, id, extension = rel:match("^(.*/trainers/back_)(%d+)(%.%a+)$") end
-  id = tonumber(id)
-  if id and id >= region.sprites then return folder .. (id - region.sprites) .. extension end
+  if RegionRanges.owns(region, "sprites", id) then return folder .. (id - region.sprites) .. extension end
 end
 
 local function layout(region, rel)
@@ -79,7 +80,7 @@ end
 -- region's?
 function RegionCache.ownsKey(region, key)
   if type(key) == "string" and startsWith(key, region.tag) then return true end
-  return (tonumber(key) or 0) >= region.sprites
+  return RegionRanges.owns(region, "sprites", key)
 end
 
 -- Changes `cache`, the one the engine shares, in place: whoever holds it

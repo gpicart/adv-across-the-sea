@@ -50,6 +50,19 @@
 --     the map he finishes (src/MapSheet.lua, src/SeaChart.lua), a KEY ITEM
 --     that marks the legendary POKéMON (src/MapItem.lua, src/LegendSpots.lua,
 --     src/LegendHunt.lua, src/LegendMarks.lua);
+--   * Johto, which no game has for this console (docs/dev/johto-plan.md): its
+--     maps are written with letters and painted when they are walked
+--     (src/Johto.lua, src/OwnImport.lua, src/OwnMaps.lua, src/MapGrid.lua,
+--     src/MapBlocks.lua, src/GroundBlocks.lua, src/HostTiles.lua,
+--     src/HostSheet.lua, src/BlockPainter.lua, src/MapThings.lua,
+--     src/JohtoHouses.lua, src/HouseParts.lua, src/Picture.lua,
+--     src/BlockFiles.lua), its houses inside put together with Kanto's
+--     furniture (src/RoomBlocks.lua, src/RoomPainter.lua, src/Furniture.lua),
+--     with their doors (src/Doorways.lua, src/OwnDoors.lua); its people, words
+--     and battles are in src/OwnStory.lua, src/JohtoStory.lua,
+--     src/OwnEvents.lua, src/OwnScripts.lua, src/OwnTrainers.lua and the
+--     places' files (src/Place*.lua), and how they look in
+--     src/OwnPictures.lua, src/JohtoCast.lua and src/JohtoPortraits.lua;
 --   * who the player can be (src/Characters.lua): on the map
 --     (src/CharacterWalk.lua, src/CharacterSheets.lua) and in pictures
 --     (src/CharacterPictures.lua).
@@ -59,10 +72,11 @@
 -- (src/RegionOpening.lua, src/CharacterOpening.lua).
 --
 -- A region's names and numbers are moved so that they are never Emerald's:
--- src/RegionKeys.lua and src/RegionNumbers.lua say where.
+-- src/RegionKeys.lua, src/RegionNumbers.lua and src/RegionRanges.lua say
+-- where.
 --
 -- Other mods: `mod.find("adv_across_the_sea").exports.regionOf(mapId)` is
--- "kanto", or nil on Emerald's own maps, and `exports.character()` is who is
+-- "kanto" or "johto", or nil on Emerald's own maps, and `exports.character()` is who is
 -- being played: "red", "leaf", "brendan", "may", or nil in a save made before
 -- there was a choice.  `exports.trio("kanto")`, or "hoenn", is the generation
 -- of the first POKéMON chosen there: "kanto", "johto", "hoenn", or nil.
@@ -86,6 +100,7 @@ local MODULES = {
   "Shores", "Voyage", "VoyageScenes",
   "Mapmaker", "MapmakerPictures", "MapmakerWeather", "MapmakerTeam", "MapmakerScenes", "MapmakerVoyage",
   "MapItem", "PerfectGift", "LegendSpots", "LegendHunt",
+  "Johto", "OwnImport", "OwnMaps", "OwnPictures", "OwnStory", "OwnTrainers", "MapThings", "HostTiles",
 }
 
 -- The engine's modules the steps below use, by the name they are given.
@@ -135,7 +150,7 @@ local ENGINE = {
   Battle = "core.game3.battle", FieldMoves = "core.game3.field_moves", BattleEngine = "core.game3.battle.engine",
   OptionPages = "ui.game3.option_rows", BattleState = "core.game3.battle.state",
   BattleRules = "core.game3.battle.rules",
-  LayoutNative = "core.game3.layout_native", Damage = "core.game3.battle.damage",
+  LayoutNative = "core.game3.layout_native", NativePack = "import.gba.native_pack", Damage = "core.game3.battle.damage",
   MainMenu = "ui.game3.rse.main_menu_rse", Dex = "core.game3.dex", Pokedex = "ui.game3.rse.pokedex",
   Pokemon = "core.game3.pokemon", TrainerCard = "ui.game3.trainer_card",
   DexGfx = "ui.game3.rse.pokedex_gfx",
@@ -455,6 +470,51 @@ local function addRegion(m, engine, row, game)
   m.RegionWilds.install(region, import:table("encounters.lua"), pack.encounterTypes, engine.Encounters, row.owns)
 end
 
+local COMMON_MAN = "data/generated/gba/ow/7.meta" -- Emerald's
+
+-- The three a region gives first, by type.
+local function firstsOf(m, regionId)
+  for _, trio in ipairs(m.Starters.TRIOS) do
+    if trio.id == regionId then return trio.species end
+  end
+end
+
+-- The story of a region that is read from no game.  `kanto`: the row of the
+-- region whose people walk there too.
+local function newOwnStory(m, engine, region, pictures, kanto)
+  local firsts = firstsOf(m, region.id)
+  local trainers = m.OwnTrainers.new(region, engine, firsts, function(name)
+    return region.sprites + pictures.numbers[name]
+  end)
+  return m.OwnStory.new(region, engine, trainers, pictures,
+    { region = kanto.region, event_objects = kanto.numbers.from.event_objects }, firsts)
+end
+
+-- Johto, which is read from no game (src/Johto.lua): how its maps and people
+-- are found.  Its ground is read from `kanto`'s import.
+local function installOwnRegion(m, engine, region, kanto)
+  local cache, owns = engine.Dataset.cache(), ownsMap(m, region)
+  local pictures = m.OwnPictures.new(region.drawn, region.sprites, engine.OwExtract,
+    function() return cache:read(COMMON_MAN) end)
+  local import = m.OwnImport.new(region, m.MapThings,
+    m.HostTiles.new(kanto.import, engine.NativePack.decodePalettes), pictures)
+  m.RegionCache.install(cache, region, import)
+  m.RegionMaps.addPrefixes(region, engine.Profile.active().map.prefixes)
+  m.RegionDoors.install(engine.Doors, function(mapId) return import.doors:list(mapId) end, owns,
+    function() return engine.Map.current end)
+  m.RegionStory.wrapTrainers(region, engine.Flags)
+  m.RegionFloor.wrapCells(engine.ScriptCollision, function() return owns(engine.Map.current) end)
+  local story = newOwnStory(m, engine, region, pictures, kanto)
+  story:install()
+  return { region = region, import = import, owns = owns, story = story }
+end
+
+local function addOwnRegion(m, engine, row, game)
+  local songs, bundle = engine.Constants.of(engine.GameVersion.get()).songs.byName, engine.Space.ensureBundle(nil)
+  row.story:addAll(bundle)
+  m.OwnMaps.install(row.region, row.import, engine, songs, game.data.maps, bundle)
+end
+
 -- The engine gives its tiles and sprites a cache of their own when it loads;
 -- they are given the one that has the regions.
 local function useSharedCache(engine)
@@ -511,24 +571,27 @@ return function(mod)
     installPlaces(m, engine, row)
     installRival(m, engine, row)
   end
+  local johto = installOwnRegion(m, engine, m.Johto, regions[1])
+  local function regionOf(mapId)
+    for _, row in ipairs({ johto, unpack(regions) }) do
+      if row.owns(mapId) then return row.region.id end
+    end
+  end
   local cast = installCharacters(m, engine, regions, mod)
   installNewGame(m, engine, regions, cast)
   local roamers = installRoamers(m, engine, regions, mod)
   local dex = installMaps(m, engine, regions, mod, roamers)
-  local list = m.RegionRows.new(engine, regions, { id = m.Starters.HOST.id, name = "HOENN" })
+  local list = m.RegionRows.new(engine, regions, { id = m.Starters.HOST.id, name = "HOENN",
+    owns = function(mapId) return regionOf(mapId) == nil end })
   local voyage = installVoyage(m, engine, regions, mod.find, installLevels(m, engine, list, mod))
   local scenes = installStarters(m, engine, regions, mod)
   local mapmaker, later = installMapmaker(m, engine, voyage, scenes.starters, mod,
     newHunt(m, engine, regions, mod, { roamers = roamers, screen = dex.screen }))
   installPassport(m, engine, regions, { save = mod.save, voyage = voyage, dex = dex })
-  local function regionOf(mapId)
-    for _, row in ipairs(regions) do
-      if row.owns(mapId) then return row.region.id end
-    end
-  end
   m.RegionSaves.install(mod.id, engine.SaveData, regionOf, engine.HealLocations)
   mod.events:on("game.ready", function(event)
     for _, row in ipairs(regions) do addRegion(m, engine, row, event.game) end
+    addOwnRegion(m, engine, johto, event.game)
     addStarters(scenes, engine, regions)
     addVoyage(m, engine, voyage, scenes, event.game.data.maps)
     local specials = regions[1].numbers.to.specials.byName
