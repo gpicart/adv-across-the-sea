@@ -236,6 +236,13 @@ local function lapras()
   Kit.go("JO_UNION_CAVE_B2F", 16, 4, "down")
   Kit.check(flag("LAPRAS_AWAY"), "and once each of them")
   rawset(os, "date", date)
+  if os.date("*t").wday ~= FRIDAY then
+    J.setVar("LAPRAS_DAY", 0)
+    M.Flags.setFlag(M.Space.store, nil, J.flagId("LAPRAS_AWAY"), false)
+    Kit.go("JO_UNION_CAVE_B1F", 17, 30, "down")
+    Kit.go("JO_UNION_CAVE_B2F", 16, 4, "down")
+    Kit.check(flag("LAPRAS_AWAY"), "and on no other day")
+  end
 end
 
 -- Emerald asks what is walked on: somebody has to come out in each cave and

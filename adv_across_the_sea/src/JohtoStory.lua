@@ -179,6 +179,7 @@ JohtoStory.flags = {
   RUINS_AERODACTYL_3 = 0x19F, RUINS_AERODACTYL_4 = 0x1A0, RUINS_HO_OH_1 = 0x1A1, RUINS_HO_OH_2 = 0x1A2,
   RUINS_HO_OH_3 = 0x1A3, RUINS_HO_OH_4 = 0x1A4, RUINS_PRIZE = 0x1A5, RUINS_VISITORS_OFF = 0x1A6,
   RUINS_SCHOLAR_OFF = 0x1A7,
+  SAW_GOLDENROD_STATION = 0x1A8, DOLL_GIVEN = 0x1A9, PASS_GIVEN = 0x1AA, -- for the MAGNET TRAIN
 }
 JohtoStory.start = { "SILVER_OFF_ROAD", "FRIEND_OUTSIDE", "GUIDE_OUTSIDE", "ROAD_BUSY", "OFFICER_GONE",
   "EARL_OUTSIDE", "AIDE_AWAY", "KURT_IN_WELL", "SLOWPOKE_AWAY", "SILVER_OFF_AZALEA",
@@ -241,6 +242,7 @@ JohtoStory.vars = {
   RUINS = 0x8B, -- 1 a scholar saw an UNOWN, 2 the player was in their center
   RADIO = 0x82,
   KURT_JOB = 0x8C, KURT_DAY = 0x8D, -- what he is making, and since when (src/KurtsWork.lua)
+  TRAIN = 0x8E, -- 1 the player is on it (src/TrainStation.lua)
   HAIRCUT_1 = 0x83, HAIRCUT_2 = 0x84, -- the day of the last one of each brother
   -- The day each fruit tree was last picked.
   TREE_ROUTE_29 = 0x40, TREE_ROUTE_30 = 0x41, TREE_MR_POKEMON = 0x42, TREE_ROUTE_31 = 0x43, TREE_VIOLET = 0x44,

@@ -6,6 +6,7 @@ local JohtoItems = require(folder .. "JohtoItems")
 local OwnCalendar = require(folder .. "OwnCalendar")
 local OwnEvents = require(folder .. "OwnEvents")
 local OwnScripts = require(folder .. "OwnScripts")
+local OwnVisits = require(folder .. "OwnVisits")
 local PhoneTrainers = require(folder .. "PhoneTrainers")
 local RegionWarps = require(folder .. "RegionWarps")
 local StarterGift = require(folder .. "StarterGift")
@@ -158,7 +159,7 @@ function OwnStory:eventsOf(place, bundle, writer)
   end
   local out = OwnEvents.of(self.region, place, writer, function(who) return self:sprite(who) end, before)
   if like then out.mapScripts.onResume = like.mapScripts.onResume end
-  out.mapScripts.onTransition = self:arrival(place, writer)
+  out.mapScripts.onTransition = self:arrival(place, writer) or out.mapScripts.onTransition
   return out
 end
 
@@ -168,6 +169,7 @@ function OwnStory:addAll(bundle)
   for _, place in ipairs(self.region.places) do
     bundle.events[place.id] = self:eventsOf(place, bundle, writer)
   end
+  OwnVisits.add(self.region, bundle.events, writer, function(who) return self:sprite(who) end)
   self.trainers:install()
   for name, rows in pairs(StarterGift.giving(key,
     { name = specials.ChangePokemonNickname, nameInPc = specials.ChangeBoxPokemonNickname })) do

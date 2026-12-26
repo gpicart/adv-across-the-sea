@@ -141,6 +141,36 @@ JohtoItems.LIST = {
       "..oqo...................", "..oo....................", "........................", "........................",
     },
   },
+  {
+    id = "LOST ITEM", number = 974,
+    description = "A CLEFAIRY doll that\nsomebody left behind in\nVERMILION CITY.",
+    colors = { o = { 107, 41, 66 }, p = { 255, 181, 189 }, P = { 255, 222, 222 }, d = { 231, 132, 156 },
+      b = { 123, 74, 66 }, k = { 41, 33, 49 }, w = { 255, 255, 255 }, r = { 222, 74, 107 }, t = { 206, 148, 99 },
+      s = { 189, 99, 132 } },
+    picture = {
+      "........................", "....oo............oo....", "...obbo..........obbo...", "...obbpo...oo...opbbo...",
+      "...opPppooooPoooppPpo...", "....oPPPPPPddPPPPPPo....", "....oPPPPPdPpPdPPPpo....", "...oPPPPPPPddPPPPPppo...",
+      "...oPPkwPPPPPPPkwPppo...", "...oPPkkPPPPPPPkkPppo...", "...oPrPPPkkkkkPPPrpdo...", "...opPPPPPkrkPPPPppdo...",
+      "....oppPPPPkPPPPpppo....", "..oooopppppppppppdoooo..", ".oPPpoodddddddddoopPPpo.", ".oppdpoPPPPPPPpdoopdppo.",
+      "..oooooPPPPPPPpppdoooo..", ".....oPPPPPPPPPppdo.....", ".....oPPPPPPPPPppdo.....", ".....oppPPPPPPpppdo.....",
+      "....oppppdooooopppdo....", "....obpppdo...opppbo....", ".....ooooo.....oooo.....", "........................",
+    },
+  },
+  {
+    id = "PASS", number = 975,
+    description = "A ticket for the\nMAGNET TRAIN, as often\nas you like.",
+    colors = { o = { 33, 49, 90 }, w = { 255, 255, 255 }, l = { 222, 231, 247 }, s = { 173, 189, 222 },
+      b = { 49, 107, 206 }, B = { 90, 156, 239 }, r = { 222, 74, 66 }, g = { 181, 226, 247 }, y = { 247, 206, 74 },
+      Y = { 206, 148, 41 } },
+    picture = {
+      "........................", "........................", "........................", "........................",
+      "..oooooooooooooooooooo..", ".oBBBBBBBBBBBBBBBBBBBBo.", ".oBbbbbbbbbbbbbbbbbbbbo.", ".obbbbbbbbbbbbbbbbyybbo.",
+      ".owwwwwwwwwwwwwwwyYYywo.", ".owwwwwwwwwwwwwwwwyywlo.", "..owoooooooowwwwwwwwlo..", "..owobbbbbbbooowwwwllo..",
+      "..owowwgowgowgoowwwllo..", ".owwowwwwwwwwwgoowwwlso.", ".owworrrrrrrrrrrrowllso.", ".owwobbbbbbbbbbbbowllso.",
+      ".owwwoooooooooooowwllso.", ".olwssssssssssssssslsso.", ".olllllllllllllllllssso.", "..oooooooooooooooooooo..",
+      "........................", "........................", "........................", "........................",
+    },
+  },
 }
 
 -- Their numbers by the name a step gives them.
