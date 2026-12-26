@@ -80,9 +80,9 @@
 --     src/OldHouses.lua, src/ThatchHouses.lua, src/EcruteakHouses.lua,
 --     src/CityHouses.lua, src/CityHomes.lua, src/CityThings.lua,
 --     src/CityBlocks.lua, src/RoadThings.lua, src/ParkThings.lua,
---     src/SeaThings.lua, src/LakeThings.lua, src/Picture.lua,
---     src/BlockFiles.lua), with the caves of ice (src/FrostBlocks.lua) and the
---     boulders that fall (src/Boulders.lua), its houses
+--     src/SeaThings.lua, src/LakeThings.lua, src/PineIsle.lua,
+--     src/Picture.lua, src/BlockFiles.lua), with the caves of ice
+--     (src/FrostBlocks.lua) and the boulders that fall (src/Boulders.lua), its houses
 --     inside put together with Kanto's furniture (src/RoomBlocks.lua,
 --     src/RoomPainter.lua, src/Furniture.lua, src/TheatreStage.lua,
 --     src/BurnedFloor.lua, src/GhostFloor.lua, src/TowerFloor.lua,

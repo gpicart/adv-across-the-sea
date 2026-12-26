@@ -33,7 +33,7 @@ function OwnImport.new(region, things, tiles, people)
 end
 
 function OwnImport:picture(name)
-  self.drawn[name] = self.drawn[name] or self.things[name].draw()
+  self.drawn[name] = self.drawn[name] or self.things[name].draw(self.tiles)
   return self.drawn[name]
 end
 
