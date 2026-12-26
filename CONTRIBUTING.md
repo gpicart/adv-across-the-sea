@@ -1,6 +1,6 @@
 # Working on this repository
 
-A Tale Across the Sea is developed here: every change is a pull request to `main`. These are the rules a pull request follows.
+A Tale Across the Sea is developed here: every change is a pull request to `main`, except those of Johto, which go to the branch `johto` until it is finished ([its plan](docs/dev/johto-plan.md)). These are the rules a pull request follows.
 
 ## The rules
 
