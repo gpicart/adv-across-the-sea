@@ -199,4 +199,21 @@ for _, shown in ipairs({ johto, hoenn }) do
   for _, event in ipairs(shown.events) do t.check(TodayIcons[event.icon], event.name .. " has a drawing") end
 end
 
+-- The trainers who want to fight again.
+local wanted, can = { waiting = {}, asking = {}, fought = false }, false
+local kanto = TodayBook.new(clock)
+Kit.module("TodayRematches").addTo(kanto, "kanto", { canAny = function() return can end,
+  ofToday = function() return wanted end, nameOf = function(_, person) return person.name end })
+local function rematches() return rowOf(kanto:list(weekday), "REMATCHES") end
+t.check(not rematches(), "nobody with a stronger team yet")
+can = true
+t.equal(rematches().status .. rematches().hint, "NobodySome trainers want one each day.", "nobody today")
+wanted.asking[1] = { name = "BEN", place = "ROUTE 3" }
+t.equal(rematches().hint, "Call BEN on the PHONE.", "one who will ask for it")
+wanted.waiting[1] = { name = "MEGAN", place = "ROUTE 8" }
+t.equal(rematches().status .. rematches().hint, "2 to fightMEGAN waits: ROUTE 8.", "and one who waits")
+wanted = { waiting = {}, asking = {}, fought = true }
+t.check(rematches().done, "all of them were beaten")
+t.check(TodayIcons[rematches().icon], "they have a drawing")
+
 t.finish()

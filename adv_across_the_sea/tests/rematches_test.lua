@@ -83,6 +83,7 @@ for number = 1, days do
   asked = asked + (rematches:wantsBattle(ben) and 1 or 0)
   t.check(not rematches:wantsBattle(meg), "nobody asks with the same team")
 end
+t.check(rematches:canAny(), "one of them can fight again")
 t.check(asked > days / Rematches.ONE_IN * 0.7 and asked < days / Rematches.ONE_IN * 1.3, "one day in five: " .. asked)
 local function dayWhen(wants)
   repeat day = day + 1 until rematches:wantsBattle(ben) == wants
@@ -95,9 +96,11 @@ t.equal(rematches:speak(ben), PhoneVoices.kid.talks[2], "or those of his kind")
 answer = 1
 t.check(not rematches:isReady(ben) and not engine.VsSeeker.isTrainerReadyForRematch(BEN_AGAIN), "he only talks")
 dayWhen(true)
+t.equal(#rematches:ofToday().asking, 1, "TODAY has who will ask for a battle")
 local call = rematches:caller(function(row) return row.id == "kanto.trainer89" end)
 t.equal(call.name .. call.id, "BENkanto.trainer89", "he calls")
 t.check(call.words:find("at ROUTE 3", 1, true) and rematches:isReady(ben), "wants a battle, and waits")
+t.equal(rematches:ofToday().waiting[1], ben, "TODAY has him as waiting")
 t.equal(#raised, 0, "far from there no hand is seen")
 t.equal(rematches:contacts()[1].battle, "ROUTE 3", "the PHONE says so")
 t.check(rematches:speak(ben):find("standing at", 1, true), "he still waits")
@@ -110,6 +113,8 @@ t.check(engine.VsSeeker.isTrainerReadyForRematch(BEN_AGAIN) and engine.VsSeeker.
 flags[BEN_AGAIN] = true
 engine.Rematch.onRematchBattleWon({}, BEN_AGAIN)
 t.check(not rematches:isReady(ben) and not rematches:wantsBattle(ben), "beaten, he rests for the day")
+local beaten = rematches:ofToday()
+t.check(beaten.fought and #beaten.waiting + #beaten.asking == 0, "and TODAY says it is done")
 t.equal(#queued, 1, "his number is not given again")
 t.equal(rematches:caller(always), nil, "those on the same road do not call to chat")
 answer = 1

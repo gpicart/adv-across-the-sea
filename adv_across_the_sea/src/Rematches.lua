@@ -77,6 +77,29 @@ function Rematches:wantsBattle(person)
     and self:hasStrongerTeam(person)
 end
 
+-- Whether anybody with a number could fight again, today or another day.
+function Rematches:canAny()
+  for _, person in ipairs(self.people) do
+    if self:hasNumber(person) and (self:isReady(person) or self:hasStrongerTeam(person)) then return true end
+  end
+  return false
+end
+
+-- Today's: those who wait on the map, those who will ask for a battle when
+-- they are called, and whether somebody was beaten again today.
+function Rematches:ofToday()
+  local out, day = { waiting = {}, asking = {}, fought = false }, self.own.today()
+  for _, person in ipairs(self.people) do
+    if self:isReady(person) then
+      out.waiting[#out.waiting + 1] = person
+    elseif self:hasNumber(person) then
+      if self:wantsBattle(person) then out.asking[#out.asking + 1] = person end
+      out.fought = out.fought or self:kept("fought", person) == day
+    end
+  end
+  return out
+end
+
 function Rematches:isOnThisMap(person) return self.engine.Map.current == person.map end
 
 -- Their last team that was beaten.

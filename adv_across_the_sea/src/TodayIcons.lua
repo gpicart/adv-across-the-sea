@@ -2,6 +2,16 @@
 -- POKéPAD's.  Drawn for this mod.
 local TodayIcons = {}
 
+TodayIcons.ball = {
+  colors = { A = "e24038", B = "ffac9c", C = "a82434", D = "ffffff", E = "f8f8ff", F = "b8c0d8", K = "24223a" },
+  rows = {
+    "................", ".....KKKKKK.....", "...KKKAAAAKKK...", "..KKAAAAAAAAKK..",
+    "..KABBAAAAAACKK.", ".KKABBAAAAAAACK.", ".KAAAAKKKKAAACK.", ".KKKKKKDDKKKKKK.",
+    ".KKKKKKDDKKKKKK.", ".KEEEEKKKKEEEEK.", ".KKEEEEEEEEEFKK.", "..KEEEEEEEEEFK..",
+    "..KKEEEEEEFFKK..", "...KKKFFFFKKK...", ".....KKKKKK.....", "................",
+  },
+}
+
 TodayIcons.ladybug = {
   colors = { A = "342c40", B = "f8f8ff", C = "ffa494", D = "e24038", E = "a82434", K = "24223a" },
   rows = {
