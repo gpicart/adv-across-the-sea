@@ -53,7 +53,10 @@
 --     remembering a move (src/PadRelearn.lua), the PC
 --     (src/PadPc.lua, src/PadPcView.lua, src/PadPcScreen.lua,
 --     src/PcPainter.lua, src/PcPictures.lua, src/PadStoreView.lua,
---     src/PadMailView.lua, src/PadMailScreen.lua, src/PadLetter.lua), the
+--     src/PadMailView.lua, src/PadMailScreen.lua, src/PadLetter.lua) with its
+--     BOXES (src/PadBoxes.lua, src/PadBoxView.lua, src/PadBoxKeys.lua,
+--     src/PadBoxScreen.lua, src/PadBoxTeam.lua, src/PadBoxPicker.lua,
+--     src/BoxGroup.lua, src/BoxItems.lua), the
 --     pieces they share (src/PadPieces.lua, src/PadTypes.lua), what is left of the POKéNAV
 --     (src/PadNav.lua), and the calls that come in (src/Calls.lua,
 --     src/CallList.lua, src/CallBox.lua, src/CallPainter.lua,
@@ -278,6 +281,7 @@ local ENGINE = {
   ShopMenu = "ui.game3.shop_menu", ShopSkin = "ui.game3.rse.shop_menu",
   Decorations = "core.game3.rse.decoration", DecorBox = "core.game3.rse.decoration_inventory",
   PcMenu = "ui.game3.pc_menu", ItemStorage = "ui.game3.rse.item_storage", Mailbox = "ui.game3.rse.mailbox",
+  BoxStorage = "ui.game3.box_storage_ui", PcChrome = "ui.game3.pc_chrome", ReleaseSeq = "ui.game3.release_seq",
   MailRead = "ui.game3.rse.mail", Mail = "core.game3.mail",
   Bag = "core.game3.bag", Catching = "core.game3.battle.catching",
   PokedexData = "core.game3.pokedex_data",
