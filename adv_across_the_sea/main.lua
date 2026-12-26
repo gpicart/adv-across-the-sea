@@ -142,7 +142,8 @@
 --     src/FruitTrees.lua; its own KEY ITEMS are
 --     in src/JohtoItems.lua, KURT's BALLS in src/KurtBalls.lua and
 --     src/KurtBallPainter.lua (drawn in src/KurtBallArt.lua), with their
---     APRICORNS in src/Apricorns.lua and his days in src/KurtsWork.lua, and
+--     APRICORNS in src/Apricorns.lua and his days in src/KurtsWork.lua,
+--     what the GAME CORNER gives for coins in src/CornerPrizes.lua, and
 --     the BUG-CATCHING CONTEST in src/BugContest.lua, src/ContestScore.lua
 --     and src/ContestSteps.lua;
 --   * who the player can be (src/Characters.lua): on the map
@@ -198,7 +199,7 @@ local MODULES = {
   "Johto", "JohtoItems", "OwnBadges", "OwnImport", "OwnMaps", "OwnPictures", "OwnStory", "OwnTrainers", "OwnWilds",
   "MapThings", "HostTiles", "BugContest", "OddWilds", "RuinSecrets", "LaprasSong", "Haircuts", "OwnLeague",
   "SaffronStation", "TrainRide",
-  "Apricorns", "KurtBalls", "KurtBallPainter", "KurtsWork",
+  "Apricorns", "KurtBalls", "KurtBallPainter", "KurtsWork", "CornerPrizes",
   "FruitTrees", "OwnCalendar", "Boulders", "OwnRematches", "NewBarkFriend", "TitleScreen", "TitlePainter",
 }
 
@@ -851,7 +852,8 @@ local function installOwnRegion(m, engine, region, kanto, mod, scenes)
   league:install(mod.events)
   local story = newOwnStory(m, engine, region, pictures, kanto,
     { contest, league, m.OddWilds.new(engine), haircuts, trees, m.ElmsTable.new(region, scenes), friend,
-      ruins, m.LaprasSong.new(region, engine), m.KurtsWork.new(region, engine), newTrain(m, engine, mod) })
+      ruins, m.LaprasSong.new(region, engine), m.KurtsWork.new(region, engine), m.CornerPrizes.new(region, engine),
+      newTrain(m, engine, mod) })
   story:install(function() return friend:name() end)
   m.Boulders.install(region, engine.Field, story.flags, function() return engine.Map.current end)
   lendToOwnRegion(m, engine, region, kanto, owns)
