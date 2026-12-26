@@ -295,6 +295,11 @@ local function classic()
   Kit.shot("summary-9-classic")
   Kit.tap("b", 20)
   rows["adv_across_the_sea.menu"].step(ctx, 1)
+  rows["adv_across_the_sea.screens"].step(ctx, 1)
+  open(1)
+  check(not isOurs(), "and with BAG & SUMMARY on CLASSIC")
+  Kit.tap("b", 20)
+  rows["adv_across_the_sea.screens"].step(ctx, 1)
 end
 
 return Kit.run("summary", { team, pages, words, moves, twoMoves, learning, moveWords, fromTheTeam, classic,

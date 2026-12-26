@@ -44,7 +44,7 @@ them down.
 | Contest moves had their own page | It stays, so nothing is lost: right of MOVES the tab reads CONTEST and the same four show their contest category and hearts. |
 | Ribbons | One row on INFO, only when the Pokémon has any. A opens Emerald's own ribbon screen. |
 | The list of the team | Not in this plan. It keeps Emerald's blue cards until it is asked for. |
-| Somebody who wants Emerald's screens back | The option that turns the POKéPAD off gives back Emerald's bag and summary too. |
+| Somebody who wants Emerald's screens back | A row of its own, BAG & SUMMARY (picked 2026-12-26): POKéPAD or CLASSIC. MENU on CLASSIC gives them back too. |
 
 ## What the engine has (gen1recomp v0.4.20)
 

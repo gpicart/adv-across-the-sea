@@ -5,6 +5,7 @@ local folder = (...):gsub("[^.]+$", "")
 local PadFrame = require(folder .. "PadFrame")
 local PadPainter = require(folder .. "PadPainter")
 local PadPieces = require(folder .. "PadPieces")
+local PadTypes = require(folder .. "PadTypes")
 local PassPainter = require(folder .. "PassPainter")
 
 local PadBagScreen = {}
@@ -18,8 +19,12 @@ local CARD = { x = 125, y = 33, width = 98, height = 96, margin = 5 }
 local SLOT = { size = 30, icon = 3, floor = 17 }
 local NAME = { x = 162, y = 36, width = 60, pitch = 12, right = 219 }
 local TEXT = { x = 130, y = 74, width = 89, pitch = 11, lines = 4 }
+local MONEY = PadPainter.SCREEN.x + PadPainter.SCREEN.width - 6 -- its right end
 local LAST = 115 -- the line of answers and quantities, on the card
-local CHOICE = { x = 138, y = 76, wide = 41, pitch = 16 }
+local CHOICE = { x = 138, y = 76, wide = 41, pitch = 16, height = 56 }
+-- A machine's: its type beside its name, the move under them, and its numbers
+-- over what the move does.
+local MACHINE = { badge = 188, text = 85, pitch = 10, own = 18, plate = "e77bad" }
 local BOX = { x = 15, y = 97, width = 210, height = 49, margin = 8, pitch = 15, lines = 3 }
 
 local INK = {
@@ -30,9 +35,11 @@ local INK = {
 -- A long name goes in smaller letters.
 local NAME_LOOKS = { INK.title, { font = "narrow", colors = INK.title.colors }, INK.chosen }
 
--- `icon(id, x, y)` draws an item, 24 by 24.
-function PadBagScreen.new(frame, icon)
-  return setmetatable({ frame = frame, font = frame.font, pieces = PadPieces.new(frame.font, icon) }, PadBagScreen)
+-- `engine`: BagChrome, for the pictures of the items, Kit and Types.
+function PadBagScreen.new(frame, engine)
+  local function icon(id, x, y) engine.BagChrome.drawItemIcon(id, x, y) end
+  return setmetatable({ frame = frame, font = frame.font, engine = engine,
+    pieces = PadPieces.new(frame.font, icon) }, PadBagScreen)
 end
 
 local function box(hex, x, y, width, height)
@@ -109,6 +116,18 @@ function PadBagScreen:nameOf(name)
   return lines, look
 end
 
+-- A type the game did not have is not on its sheet: it goes on a plate.
+function PadBagScreen:drawType(number, x, y)
+  if number < MACHINE.own then return PadTypes.draw(self.engine, number, x, y) end
+  love.graphics.draw(self.pieces:box(32, 14, MACHINE.plate, PadPainter.shaded(MACHINE.plate, 0.7), 3), x, y + 1)
+  self.frame:middle(self.engine.Types.name(number), x, y + 2, 32, INK.mark)
+end
+
+function PadBagScreen:drawMachine(move)
+  self:drawType(move.type, MACHINE.badge, NAME.y - 1)
+  self.font.draw(self.frame:fitted(move.name, NAME.width, INK.word), NAME.x, NAME.y + NAME.pitch + 1, INK.word)
+end
+
 function PadBagScreen:drawHead(card)
   local x, y = CARD.x + CARD.margin, CARD.y + CARD.margin
   love.graphics.draw(self.pieces:box(SLOT.size, SLOT.size, "ffffff", C.rule, 4), x, y)
@@ -118,7 +137,7 @@ function PadBagScreen:drawHead(card)
   local lines, look = self:nameOf(card.name)
   for index, line in ipairs(lines) do self.font.draw(line, NAME.x, NAME.y + (index - 1) * NAME.pitch, look) end
   if card.move then
-    self.font.draw(self.frame:fitted(card.move, NAME.width, INK.word), NAME.x, NAME.y + NAME.pitch + 1, INK.word)
+    self:drawMachine(card.move)
   end
   if card.note then
     self:right(card.note, NAME.right, NAME.y + 23, INK.word)
@@ -128,20 +147,34 @@ function PadBagScreen:drawHead(card)
   box(C.rule, x, TEXT.y - 2, CARD.width - CARD.margin * 2, 1)
 end
 
-function PadBagScreen:drawText(text)
+function PadBagScreen:drawText(text, y, pitch)
   for index, line in ipairs(self:lines(text, TEXT.width, INK.word)) do
     if index > TEXT.lines then return end
-    self.font.draw(line, TEXT.x, TEXT.y + (index - 1) * TEXT.pitch, INK.word)
+    self.font.draw(line, TEXT.x, (y or TEXT.y) + (index - 1) * (pitch or TEXT.pitch), INK.word)
   end
 end
 
+function PadBagScreen:drawAbout(card)
+  if not card.move then return self:drawText(card.text) end
+  local x = TEXT.x
+  for _, fact in ipairs({ { "PWR", card.move.power }, { "ACC", card.move.accuracy } }) do
+    self.font.draw(fact[1], x, TEXT.y, INK.note)
+    self.font.draw(fact[2], x + self.font.measure(fact[1], INK.note) + 4, TEXT.y, INK.word)
+    x = x + 46
+  end
+  self:drawText(card.text, MACHINE.text, MACHINE.pitch)
+end
+
 function PadBagScreen:drawChoices(choices)
+  local pitch = math.min(CHOICE.pitch, math.floor(CHOICE.height / math.ceil(#choices.words / choices.columns)))
   for place, word in ipairs(choices.words) do
     local column, line = (place - 1) % choices.columns, math.floor((place - 1) / choices.columns)
-    local x, y = CHOICE.x + column * CHOICE.wide, CHOICE.y + line * CHOICE.pitch
+    local x, y = CHOICE.x + column * CHOICE.wide, CHOICE.y - 16 + pitch + line * pitch
     local isChosen = place == choices.chosen
     if isChosen then
-      self.pieces:drawHeld(x - 10, y - 2, (word and self.font.measure(word, INK.chosen) or 0) + 14, 15)
+      local width = word and self.font.measure(word, INK.chosen) or 0
+      local isTight = pitch < 13
+      self.pieces:drawHeld(x - 10, isTight and y + 1 or y - 1, width + 14, isTight and 12 or 15)
       PadFrame.arrow(x - 7, y + 2)
     end
     if word then self.font.draw(word, x, y, isChosen and INK.chosen or INK.word) end
@@ -154,12 +187,12 @@ local function drawTip(x, y, by)
 end
 
 -- "^ 05 v  of 12"
-function PadBagScreen:drawQuantity(quantity, most)
+function PadBagScreen:drawQuantity(quantity, note)
   self.pieces:drawHeld(TEXT.x, LAST - 6, 42, 17)
   drawTip(TEXT.x + 6, LAST + 1, -1)
   drawTip(TEXT.x + 6, LAST + 4, 1)
   self:right(("x%02d"):format(quantity), TEXT.x + 38, LAST - 5, INK.number)
-  self.font.draw("of " .. most, TEXT.x + 48, LAST - 3, INK.note)
+  self:right(note, NAME.right, LAST - 3, INK.word)
 end
 
 function PadBagScreen:drawAnswers(answers, cursor)
@@ -175,7 +208,7 @@ end
 
 function PadBagScreen:drawQuestion(question)
   self:drawText(question.text)
-  if question.quantity then self:drawQuantity(question.quantity, question.most) end
+  if question.quantity then self:drawQuantity(question.quantity, question.note) end
   if question.answers then self:drawAnswers(question.answers, question.cursor) end
 end
 
@@ -184,7 +217,7 @@ function PadBagScreen:drawCard(view)
   self:drawHead(view.card)
   if view.question then return self:drawQuestion(view.question) end
   if view.choices then return self:drawChoices(view.choices) end
-  self:drawText(view.card.text)
+  self:drawAbout(view.card)
 end
 
 -- What the bag says, over the bottom of the page.
@@ -207,6 +240,7 @@ function PadBagScreen:draw(view)
     drawBar(view)
     self:drawCard(view)
     self.pieces:drawKeys(view.keys)
+    if view.money then self:right(view.money, MONEY, PadFrame.FOOT, INK.number) end
     if view.message then self:drawMessage(view.message) end
   end)
 end

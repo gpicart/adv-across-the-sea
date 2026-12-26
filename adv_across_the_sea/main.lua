@@ -35,12 +35,12 @@
 --     places (src/PadPlaces.lua, src/PadListScreen.lua, src/PadPostcard.lua,
 --     src/PadPictures.lua) and saving (src/PadSave.lua,
 --     src/PadSaveScreen.lua), the bag (src/PadBag.lua, src/PadBagView.lua,
---     src/PadBagScreen.lua), the summary of a POKéMON (src/PadSummary.lua,
---     src/SummaryFacts.lua, src/SummaryCard.lua, src/SummaryPages.lua,
---     src/SummaryMoves.lua, src/SummaryMovesPage.lua, src/PadTypes.lua), the
---     pieces both share (src/PadPieces.lua), what is left of the POKéNAV
---     (src/PadNav.lua),
---     and the calls that come in (src/Calls.lua,
+--     src/PadBagTalk.lua, src/PadBagKeys.lua, src/PadBagScreen.lua), the
+--     summary of a POKéMON (src/PadSummary.lua, src/SummaryFacts.lua,
+--     src/SummaryCard.lua, src/SummaryPages.lua, src/SummaryMoves.lua,
+--     src/SummaryMovesPage.lua), the pieces both share (src/PadPieces.lua,
+--     src/PadTypes.lua), what is left of the POKéNAV (src/PadNav.lua), and
+--     the calls that come in (src/Calls.lua,
 --     src/CallList.lua, src/CallBox.lua, src/CallPainter.lua,
 --     src/CallWords.lua);
 --   * its PHONE, to call somebody (src/Phone.lua, src/PhoneBook.lua,
@@ -225,7 +225,7 @@ local ENGINE = {
   FameChecker = "core.game3.fame_checker", FameScreen = "ui.game3.fame_checker", TeachyTv = "core.game3.teachy_tv",
   Battle = "core.game3.battle", FieldMoves = "core.game3.field_moves", BattleEngine = "core.game3.battle.engine",
   OptionPages = "ui.game3.option_rows", BattleState = "core.game3.battle.state",
-  BattleRules = "core.game3.battle.rules",
+  BattleRules = "core.game3.battle.rules", Types = "core.game3.battle.types",
   LayoutNative = "core.game3.layout_native", NativePack = "import.gba.native_pack", Damage = "core.game3.battle.damage",
   MainMenu = "ui.game3.rse.main_menu_rse", Dex = "core.game3.dex", Pokedex = "ui.game3.rse.pokedex",
   Pokemon = "core.game3.pokemon", TrainerCard = "ui.game3.trainer_card",
@@ -513,8 +513,9 @@ local function installPokepad(m, engine, mod, options, own)
     local other = mod.find("adv_split")
     return other and other.exports and other.exports.category and other.exports
   end
+  local function isOn() return options:get("menu") == "pokepad" end
   m.Pokepad.new(engine, { facts = facts, split = split, phone = own.phone, today = own.today, hooks = mod.hooks,
-    isOn = function() return options:get("menu") == "pokepad" end }):install()
+    isOn = isOn, hasScreens = function() return isOn() and options:get("screens") == "pokepad" end }):install()
 end
 
 -- A region's row by its id: of src/RegionRows.lua, or that of src/Johto.lua,

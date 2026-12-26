@@ -27,9 +27,9 @@ local BACK = { up = true, left = true }
 -- Devon's lesson asks for the POKéNAV, which is not on the first page.
 local LESSON = { id = "pokenav", words = "L and R turn to the POKéNAV." }
 
--- `own`: isOn(), whether the player wants it; facts(), for the top bar; phone
--- (src/Phone.lua); today (src/Today.lua); split(), Advance Split's exports;
--- hooks, the mod's.
+-- `own`: isOn(), whether the player wants it; hasScreens(), whether the bag and
+-- the summary go in it too; facts(), for the top bar; phone (src/Phone.lua);
+-- today (src/Today.lua); split(), Advance Split's exports; hooks, the mod's.
 function Pokepad.new(engine, own)
   -- What the window shows of the map past the game's own screen; the engine
   -- forgets it at every frame.
@@ -39,8 +39,8 @@ function Pokepad.new(engine, own)
   return setmetatable({ engine = engine, own = own, frame = frame, screen = PadScreen.new(frame),
     nav = PadNav.new(engine, isPad),
     list = PadListScreen.new(frame), save = PadSave.new(engine, frame, own.isOn),
-    bag = PadBag.new(engine, frame, own.isOn),
-    summary = PadSummary.new(engine, darken, own.isOn, own.split) }, Pokepad)
+    bag = PadBag.new(engine, frame, own.hasScreens),
+    summary = PadSummary.new(engine, darken, own.hasScreens, own.split) }, Pokepad)
 end
 
 -- The rows this mod adds.  Wrapped by what is done with the list, not by the
