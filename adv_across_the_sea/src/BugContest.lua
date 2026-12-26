@@ -19,7 +19,7 @@ local BALL, BALLS, MINUTES = 5, 20, 20 -- the Safari Zone's, under another name
 local BALL_NAME, POCKET = "PARK BALL", "POKE_BALLS"
 local BALL_WORDS = "A special BALL that\nis used only in the\nBUG CONTEST."
 local PARTY = 6
-local DAYS = { [3] = true, [5] = true, [7] = true } -- Tuesday, Thursday and Saturday
+BugContest.DAYS = { [3] = true, [5] = true, [7] = true } -- Tuesday, Thursday and Saturday
 local RUNNING, OVER = 1, 2 -- the variable CONTEST, which the gates look at
 local ARGUMENT = 0x8004
 local OPEN, DONE_TODAY = 1, 2
@@ -167,13 +167,16 @@ function BugContest:install()
   self:wrapCatching()
 end
 
+-- Whether the player has already taken part today.
+function BugContest:isOver() return self:var("CONTEST_DAY") == OwnCalendar.today(os.time) end
+
 -- What the scripts ask for (src/OwnScripts.lua, `call`): each gives a number,
 -- and may write the texts that {STR_VAR_1} and the others stand for.
 local SPECIALS = {}
 
 function SPECIALS:contestOpen()
-  if not DAYS[os.date("*t").wday] then return 0 end
-  return self:var("CONTEST_DAY") == OwnCalendar.today(os.time) and DONE_TODAY or OPEN
+  if not BugContest.DAYS[os.date("*t").wday] then return 0 end
+  return self:isOver() and DONE_TODAY or OPEN
 end
 
 function SPECIALS:contestReady(words)

@@ -1,0 +1,86 @@
+-- Johto's days, for TODAY (src/TodayBook.lua): the BUG-CATCHING CONTEST, the
+-- brothers and sisters who wait on one day of the week, and the fruit trees.
+local folder = (...):gsub("[^.]+$", "")
+local BugContest = require(folder .. "BugContest")
+local OwnCalendar = require(folder .. "OwnCalendar")
+
+local TodayJohto = {}
+
+-- Who gives a present on one day of the week: the flag says it was given.
+TodayJohto.WEEK = {
+  { day = 1, name = "SUNNY", map = "JO_ROUTE_37", flag = "SUNNY_GAVE", where = "Route 37",
+    hint = "SUNNY of Sunday is on Route 37." },
+  { day = 2, name = "MONICA", map = "JO_ROUTE_40", flag = "MONICA_GAVE", where = "Route 40",
+    hint = "MONICA of Monday is on Route 40." },
+  { day = 3, name = "TUSCANY", map = "JO_ROUTE_29", flag = "TUSCANY_GAVE", where = "Route 29",
+    hint = "TUSCANY of Tuesday is on Route 29." },
+  { day = 4, name = "WESLEY", map = "JO_LAKE_OF_RAGE", flag = "WESLEY_GAVE", where = "The lake",
+    hint = "WESLEY is by the LAKE OF RAGE." },
+  { day = 5, name = "ARTHUR", map = "JO_ROUTE_36", flag = "ARTHUR_GAVE", where = "Route 36",
+    hint = "ARTHUR of Thursday is on Route 36." },
+}
+
+-- Every fruit tree of the region's places: { map, name of its variable }.
+function TodayJohto.trees(places)
+  local out = {}
+  for _, place in ipairs(places) do
+    for _, person in ipairs(place.people or {}) do
+      local step = person.talk and person.talk[1]
+      if step and step[1] == "fruit" then out[#out + 1] = { map = place.id, var = step[2] } end
+    end
+  end
+  return out
+end
+
+local function contestEvent(contest, seen)
+  return { region = "johto", name = "BUG CONTEST", icon = "ladybug", days = BugContest.DAYS,
+    hint = "In the NATIONAL PARK, by Route 35.", known = seen,
+    state = function()
+      if contest:state() then return { status = "On now" } end
+      return contest:isOver() and { status = "Done", done = true } or { status = "Open" }
+    end }
+end
+
+local function presentEvent(row, seen, given)
+  return { region = "johto", name = row.name, icon = "gift", days = { [row.day] = true }, hint = row.hint,
+    known = function() return seen() and not given() end,
+    state = function() return { status = row.where } end }
+end
+
+local function treesEvent(trees, ripe)
+  local function known()
+    for _, tree in ipairs(trees) do
+      if tree.seen() then return true end
+    end
+    return false
+  end
+  local function state()
+    local count = 0
+    for _, tree in ipairs(trees) do
+      if tree.seen() and ripe(tree) then count = count + 1 end
+    end
+    return count > 0 and { status = count .. " ripe" } or { status = "Done", done = true }
+  end
+  return { region = "johto", name = "FRUIT TREES", icon = "fruit", hint = "They have fruit again every day.",
+    known = known, state = state }
+end
+
+-- `places`: src/TodayPlaces.lua's; `now()`: the time, as os.time gives it.
+function TodayJohto.addTo(book, engine, region, contest, places, now)
+  local flags, store = engine.Flags, engine.Space
+  local function isSet(name)
+    return flags.getFlag(store.getStore(), nil, region.flags + region.story.flags[name]) == true
+  end
+  local function ripe(tree)
+    return flags.getVar(store.getStore(), nil, region.vars + region.story.vars[tree.var]) ~= OwnCalendar.today(now)
+  end
+  book:add(contestEvent(contest, places:watch("JO_NATIONAL_PARK")))
+  for _, row in ipairs(TodayJohto.WEEK) do
+    book:add(presentEvent(row, places:watch(row.map), function() return isSet(row.flag) end))
+  end
+  local trees = TodayJohto.trees(region.places)
+  for _, tree in ipairs(trees) do tree.seen = places:watch(tree.map) end
+  book:add(treesEvent(trees, ripe))
+end
+
+return TodayJohto
