@@ -4,6 +4,8 @@ A mod for gen1recomp. Based on the Pokemon Gen 1 Recompilation Project by BOIS C
 
 Play Kanto and Hoenn in the same save. Pick the region you want to start in, and once you have three badges you can take a boat to the other one. After that you can go back and forth whenever you want.
 
+This is a beta. Both regions can be played from start to end, but there may be bugs. If you find one, open an [issue](https://github.com/gpicart/adv-across-the-sea/issues).
+
 Johto is on the way. You cannot go there yet.
 
 [Pictures](https://github.com/gpicart/adv-across-the-sea/releases/latest/download/across-the-sea-pictures.png)
