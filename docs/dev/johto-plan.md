@@ -107,7 +107,12 @@ trainers.
 
 - **Arriving.** NEW GAME in New Bark Town, or by boat. As in the other
   regions, the first trip lands near the start of the story, on New Bark's
-  shore, where Elm waits (gpicart, 2026-12-25). After three badges the pier is Olivine City's.
+  shore, where Elm waits (gpicart, 2026-12-25). After three badges the pier is
+  Olivine City's, by the lighthouse (gpicart, 2026-12-26).
+- **Sailing.** The captain asks where to go. A pier asks for three badges of
+  its own region; from a landing he sails to either of the other two. Whoever
+  comes by boat finds the opening done: the errand to Mr. Pokemon's house is
+  over, and Silver has the POKéMON that beats the player's.
 - **On foot.** Route 27, Tohjo Falls and Route 26 end at the gate between
   Kanto's Routes 22 and 23. It opens to whoever has eight badges of either
   region. Until then rocks close the water east of New Bark Town (gpicart,

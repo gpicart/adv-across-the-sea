@@ -237,6 +237,16 @@ store.vars[OWN.stage] = 5
 scenes:cross(store)
 t.check(store.vars[OWN.landing] == 1 and store.vars[OWN.stage] == 5, "or a friend, and the story does not go back")
 
+local begun
+local boat = { begin = function(_, shore) begun = shore end }
+scenes:install(boat)
+engine.Space.store = Flags.newStore()
+boat:begin({ region = "johto" })
+t.check(begun.region == "johto" and engine.Space.store.vars[OWN.stage] == nil, "in Johto he is not by the boat")
+boat:begin({ name = "HOENN" })
+t.equal(engine.Space.store.vars[OWN.landing], 2, "and in Hoenn he is still a stranger")
+store = engine.Space.store
+
 -- When he waits: by the region's BADGES until its LEAGUE is won, and at the
 -- end when both are.
 local badges, won = { kanto = 0, hoenn = 0 }, {}

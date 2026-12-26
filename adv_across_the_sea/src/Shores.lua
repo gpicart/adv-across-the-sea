@@ -1,11 +1,13 @@
--- Where the boat sails between: one row a region, Emerald's own the last.
+-- Where the boat sails between: one row a region.
 --
---   region      its row in Regions.lua; none for Emerald's own
---   sails       which way the boat goes to get there, on the crossing's
---               picture
+--   region      its row in Regions.lua, or Johto.lua's; none for Emerald's own
+--   east        how far to the east it is among them: the crossing's picture
+--               goes that way or the other
 --   own         the numbers this mod keeps for it among the save's flags
 --               and variables: no game uses them
 --   badges      its first badge's flag; the other seven follow it
+--   starter     the variable that says which of the three was the first
+--               POKéMON there
 --   begun       the variable that says its opening is over, and from when
 --   harbour     the pier the boat sails from after three of its badges
 --   landing     where it lands before them, near the start of its story: the
@@ -15,20 +17,25 @@
 --               that the player answers with the rival's name;
 --               `levels` is said when SecondRegion.lua turned something on,
 --               `badges` when the badges made the region stronger
---   rest        the heal place until the player rests somewhere
+--   rest        the heal place until the player rests somewhere: in a region
+--               that is read from no game, a place of its own
+--   taken       the balls that are not on its professor's table any more, by
+--               the kind of the first POKéMON: the rival took one
 --   after       what its opening leaves behind, by the names of its game.
 --               Read from a game played with tests/drivers/opening.lua: what
 --               was different between NEW GAME and the POKéDEX with the
---               first rival beaten.  `girl` is what changes for her.
+--               first rival beaten.  `girl` is what changes for her.  In
+--               Johto, what its scenes write until Elm has the EGG.
 --
 -- A place has the player's cell (`lands`), the captain's and the boat's.
 return {
   {
     region = "kanto",
     name = "KANTO",
-    sails = "east",
+    east = 3,
     own = { seeded = 0x2F00, noBoat = 0x2F01, noProfessor = 0x2F02, welcome = 0x2FF00 },
     badges = "FLAG_BADGE01_GET",
+    starter = "VAR_STARTER_MON",
     begun = { var = "VAR_MAP_SCENE_PALLET_TOWN_PROFESSOR_OAKS_LAB", from = 6 },
     harbour = {
       map = "FR_VERMILION_CITY",
@@ -79,9 +86,10 @@ return {
   },
   {
     name = "HOENN",
-    sails = "west",
+    east = 1,
     own = { seeded = 0x2F10, noBoat = 0x2F11, noProfessor = 0x2F12, welcome = 0x2FF10 },
     badges = "FLAG_BADGE01_GET",
+    starter = "VAR_STARTER_MON",
     begun = { var = "VAR_BIRCH_LAB_STATE", from = 5 },
     harbour = {
       map = "EM_SLATEPORT_CITY",
@@ -136,6 +144,54 @@ return {
         VAR_OLDALE_RIVAL_STATE = 2,
       },
       girl = { BRENDAN = "MAY", MAY = "BRENDAN" },
+    },
+  },
+  {
+    region = "johto",
+    name = "JOHTO",
+    east = 2,
+    own = { seeded = 0x2F30, noBoat = 0x2F31, noProfessor = 0x2F32, welcome = 0x2FF30 },
+    badges = "ZEPHYR_BADGE",
+    starter = "STARTER",
+    begun = { var = "ELM", from = 2 },
+    harbour = {
+      map = "JO_OLIVINE_CITY",
+      lands = { x = 24, y = 24, facing = "right" },
+      captain = { x = 25, y = 24, facing = "left" },
+      boat = { x = 27, y = 22 },
+    },
+    landing = {
+      map = "JO_NEW_BARK_TOWN",
+      lands = { x = 32, y = 17, facing = "up" },
+      captain = { x = 33, y = 17, facing = "left" },
+      boat = { x = 35, y = 17 },
+      professor = { x = 32, y = 16, facing = "down", sprite = "elm" },
+    },
+    welcome = {
+      hello = "PROF. ELM: You're {PLAYER}! At last!\nWelcome to JOHTO!\\p"
+        .. "The other professors wrote to me\nabout you. Your POKéDEX works here.",
+      first = "PROF. ELM: I study what POKéMON and\npeople learn from each other.\\p"
+        .. "So I can't let you go without a new\nfriend. Which one will it be?",
+      gift = "PROF. ELM: What a pair you make!\\p"
+        .. "But be careful. A boy with red hair\ntook a POKéMON from my laboratory.\\p"
+        .. "He's called SILVER, and he fights\nwhoever he meets.\\pTake these with you!",
+      levels = "PROF. ELM: Your team is far ahead of\nthe TRAINERS here!\\p"
+        .. "From now on, TRAINERS and wild\nPOKéMON keep up with your levels.\\p"
+        .. "You can change that in OPTIONS, on\nthe CHALLENGE page.",
+      badges = "PROF. ELM: The TRAINERS here heard\nabout all your BADGES!\\p"
+        .. "The more you have, the stronger\nJOHTO is.\\p"
+        .. "You can change that in OPTIONS, on\nthe REGIONS page.",
+      bye = "PROF. ELM: The first GYM is in VIOLET\nCITY. ROUTE 29 starts to the west.\\p"
+        .. "I'm going back to my laboratory. A\nfriend found an EGG, and I have it!\\p"
+        .. "Come and see me any time!",
+    },
+    rest = "JO_CHERRYGROVE_CENTER",
+    taken = { grass = "FIRE_TAKEN", fire = "WATER_TAKEN", water = "GRASS_TAKEN" },
+    after = {
+      set = { "SILVER_GONE", "SILVER_OFF_ROAD", "FRIEND_INSIDE", "OFFICER_GONE", "BALLS_GIVEN", "ROAD_QUIET",
+        "OAK_LEFT" },
+      clear = { "FRIEND_OUTSIDE", "ROAD_BUSY" },
+      vars = { ELM = 5 },
     },
   },
 }
