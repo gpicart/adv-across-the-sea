@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- When ATLAS heals your POKéMON, the music of the POKéMON CENTER plays.
 - The POKéPAD has a BOX, where MAP was: your stored POKéMON, anywhere and without a PC. It stores, takes out and moves, and heals what is stored as a PC does. It is not there during a challenge of the Battle Frontier, where the team is lent. MAP is now beside TODAY, and OPTIONS is on the second page, with MODS and EXIT.
 - A trainer of Kanto says a word of their own after losing, before their number goes into the PHONE.
 - The PHONE tile of the POKéPAD has a new drawing: a red receiver that rings.

@@ -135,6 +135,7 @@ local function meet(game, at, index)
   checkTeam(at.teams[FIRST][level])
   local mon = S.session().party[1]
   d.check(S.mapNow() == at.map and mon.hp == mon.maxHp, "on the same map and in health")
+  d.check(Songs.hasHealed(), "with the music of a CENTER, and the one before it goes on")
   d.check(Play.wasSaid(IS_LOSING and (index == 1 and "upside down" or "finger away")
     or (index == 1 and "off the scale" or "capital")), "he says who won")
   d.check(not isHere(RIVAL), "and goes")
