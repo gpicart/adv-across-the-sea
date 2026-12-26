@@ -11,14 +11,7 @@ OwnPictures.__index = OwnPictures
 local FRONT, WIDTH, HEIGHT, FRAMES = 64, 16, 32, 9
 local WIDE = 32 -- who is `wide` in src/JohtoCast.lua
 local EMPTY = "\0\0\0\0"
-local FRONT_VIEW, BACK_VIEW, SIDE_VIEW = 1, 2, 3
--- The order of the engine's frames: which head, which body, and whether the
--- body is this one or its mirror.
-local WALK = {
-  { FRONT_VIEW, "stand", 1 }, { BACK_VIEW, "stand", 2 }, { SIDE_VIEW, "stand", 3 },
-  { FRONT_VIEW, "step", 1 }, { FRONT_VIEW, "step", 1, true }, { BACK_VIEW, "step", 2 },
-  { BACK_VIEW, "step", 2, true }, { SIDE_VIEW, "step", 3 }, { SIDE_VIEW, "step", 4 },
-}
+local FRONT_VIEW, SIDE_VIEW = 1, 3
 
 local function paint(width, height, draw)
   local canvas, out = {}, {}
@@ -27,12 +20,6 @@ local function paint(width, height, draw)
   end))
   for at = 0, width * height - 1 do out[at + 1] = canvas[at] or EMPTY end
   return table.concat(out)
-end
-
-local function mirrored(rows)
-  local out = {}
-  for i, row in ipairs(rows) do out[i] = row:reverse() end
-  return out
 end
 
 -- `drawn`: `cast` and `portraits` are drawings by name (src/JohtoCast.lua,
@@ -57,12 +44,6 @@ end
 -- How wide the sheet of a drawing is.
 local function widthOf(who) return who.wide and WIDE or WIDTH end
 
--- A head and a body, in the middle of the sheet, down to the line `foot`.
-local function stand(pixels, colors, width, foot, head, body)
-  pixels:stamp(head, colors, math.floor((width - #head[1]) / 2), foot - #body - #head)
-  pixels:stamp(body, colors, math.floor((width - #body[1]) / 2), foot - #body)
-end
-
 -- Who is drawn from head to feet, in three views.
 local function whole(who)
   local width = widthOf(who)
@@ -80,22 +61,14 @@ local function lent(who, sheet)
   return sheet:sub(1, WIDTH * HEIGHT * FRAMES * #EMPTY)
 end
 
--- Standing, the feet are on the last line but one; walking, on the last.
+-- The nine frames of a sheet.  Standing, the feet are on the last line but one;
+-- walking, on the last.
 function OwnPictures:walk(name)
   local who = self.cast[name]
   if who.dressed then return self.dressed(name) end
   if who.lent then return lent(who, self.sheetOf(who)) end
-  if who.views then return whole(who) end
   if who.still then return still(who.still, who.colors or self.cast.COLORS) end
-  local width, colors = widthOf(who), who.colors or self.cast.COLORS
-  return paint(width, HEIGHT * FRAMES, function(pixels)
-    for i, frame in ipairs(WALK) do
-      local bodies = who[frame[2]]
-      local body = bodies and bodies[frame[3]] or who.stand[frame[1]]
-      local foot = i * HEIGHT - (frame[2] == "step" and 0 or 1)
-      stand(pixels, colors, width, foot, who.head[frame[1]], frame[4] and mirrored(body) or body)
-    end
-  end)
+  return whole(who)
 end
 
 -- `dressed(name)` gives the steps of those who are drawn over the player's
