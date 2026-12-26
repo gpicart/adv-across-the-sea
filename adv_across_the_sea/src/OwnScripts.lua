@@ -35,6 +35,8 @@
 --   ifItem    one, by the engine's name, in the bag; then `yes` or `no`
 --   take      one of them leaves the bag
 --   mon       a species and a level: a POKéMON; then `yes`, or `no` without room
+--   party     one of the player's POKéMON is chosen
+--   swap      it leaves, and another one comes (src/JohtoTrades.lua)
 --   wild      a species and a level: a battle with it, and what comes after
 --             when the player did not lose; `shiny`, of the other colour
 --   outcome   how that battle ended, as the engine counts it; then an
@@ -380,6 +382,18 @@ function STEPS:screen(step)
     { op = "setvar", [1] = ARGUMENT, [2] = step[3] }, { op = "special", [1] = named(self.names.own, step[2]) },
     { op = "waitstate" })
   self:steps(choose(step.cases or {}, step.no, 1))
+end
+
+-- The player's POKéMON are shown, for one to be chosen: a special says which.
+function STEPS:party()
+  self:add({ op = "closemessage" }, { op = "special", [1] = self.names.specials.ChoosePartyMon }, { op = "waitstate" })
+end
+
+-- It is traded for the one that was agreed (src/JohtoTrades.lua).
+function STEPS:swap()
+  local specials = self.names.specials
+  self:add({ op = "closemessage" }, { op = "special", [1] = specials.CreateInGameTradePokemon },
+    { op = "special", [1] = specials.DoInGameTradeScene }, { op = "waitstate" })
 end
 
 function STEPS:trio(step)

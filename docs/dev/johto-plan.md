@@ -191,6 +191,11 @@ coins, thirty machines (Emerald's) and Crystal's prizes at Crystal's prices
 (`src/CornerPrizes.lua`). There is no card flip. The man who teaches three
 moves on two days of the week sells their TMs.
 
+**Trades with people** (`src/JohtoTrades.lua`): MIKE in Goldenrod's store,
+KYLE in Violet, TIM in Olivine and EMY in Blackthorn give Crystal's POKéMON
+for Crystal's. The engine does the trade, as with its own people. Crystal's
+other three live in Kanto.
+
 **High floors in the caves.** Crystal's caves have floors one climbs to by a
 stair. `src/PlateauBlocks.lua` draws them: `u` is the floor (`U` one more up),
 `E` the rock around it and `n` the stairs. The ICE PATH takes the Seafoam
