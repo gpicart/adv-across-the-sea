@@ -447,16 +447,6 @@ JohtoCast.whitney = {
   },
 }
 
-JohtoCast.fruitTree = {
-  still = {
-    "................", ".....######.....", "...##llLLll##...", "..#llLLllLLLL#..",
-    ".#lLLllLLLMLLm#.", ".#LrRLLLLMMLMm#.", "#lLROLLLLLMMMMm#", "#LLLLLMrRMLLMMm#",
-    "#LMLLMMROMMLMmm#", "#MLLLLMMMMrRMMm#", "#mMMLMMLMMROMmm#", ".#mMMMMMMMMMmm#.",
-    ".#mmMrRMMmMmmm#.", "..#mmROmmmmmm#..", "...##mmmmmm##...", ".....#xHHx#.....",
-    ".....#xHhx#.....", ".....#xHHx#.....", "....#xxHxxx#....", ".....######.....",
-  },
-}
-
 JohtoCast.rattata = {
   still = {
     "................", "..........##....", "..##.....#Vv##..", ".#v.#...#VFdVV#.",

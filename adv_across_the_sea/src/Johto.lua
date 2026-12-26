@@ -82,7 +82,7 @@ return {
   wilds = require(folder .. "JohtoWilds"),
   drawn = {
     cast = require(folder .. "JohtoCast"), portraits = require(folder .. "JohtoPortraits"),
-    order = { "elm", "silver", "gold", "kris", "friend", "fruitTree", "rattata", "falkner", "sage",
+    order = { "elm", "silver", "gold", "kris", "friend", "rattata", "falkner", "sage",
       "bugsy", "kurt", "farfetchd", "whitney", "sudowoodo",
       "morty", "eusine", "kimono", "chuck", "jasmine", "ampharos", "miltank", "pryce", "ariana",
       "petrel", "redGyarados", "hatchLeft", "hatchRight", "cabinetLeft", "cabinetRight", "electrode", "murkrow",
