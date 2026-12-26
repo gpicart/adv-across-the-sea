@@ -38,13 +38,21 @@ local function otherTile(entry)
   return known or { name = entry.label, icon = plain.icon, color = plain.color, hint = plain.hint }
 end
 
--- The numbers of the entries that are not among the ten, EXIT the last.
+-- What closes the last page, in this order.
+local LAST = { "mods", "exit" }
+
+-- The numbers of the entries that are not among the ten, MODS and EXIT the
+-- last.
 local function others(entries, placed)
-  local out, exit = {}, nil
+  local out, last = {}, {}
   for index, entry in ipairs(entries) do
-    if entry.id == "exit" then exit = index elseif not placed[index] then out[#out + 1] = index end
+    if entry.id == LAST[1] or entry.id == LAST[2] then
+      last[entry.id] = index
+    elseif not placed[index] then
+      out[#out + 1] = index
+    end
   end
-  out[#out + 1] = exit
+  for _, id in ipairs(LAST) do out[#out + 1] = last[id] end
   return out
 end
 

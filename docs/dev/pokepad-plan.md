@@ -103,7 +103,7 @@ what the tile under the cursor is for, or the news of the phone.
   `draw`, `update` and `handleInput` when it opens and puts them back before
   the next time.
 - **A second page** holds the rows that are not among the ten: MODS, other
-  mods' and EXIT, always the last. L and R turn it, and so does going past the
+  mods' and EXIT, always the last (MODS just before it since PR 7). L and R turn it, and so does going past the
   last column.
 - **EXIT's question** is asked on the bottom line.
 - **The POKéNAV had the PHONE's place** until PR 3; now it is on the second
@@ -183,7 +183,8 @@ what the tile under the cursor is for, or the news of the phone.
   START's list before the other mods see it, so adv_dexnav, which gives its row
   up to a POKéNAV, keeps DEXNAV with no change of its own.
 - **One tile for CONDITION and RIBBONS**, gpicart's idea, on the second page
-  after MODS, so that nothing moves the day the POKéNAV is given. It opens the
+  before MODS, which is always the last with EXIT, after other mods' tiles
+  too. It opens the
   engine's menu of CONDITION with RIBBONS as one more line; leaving it comes
   back to the POKéPAD. Rows in a POKéMON's menu were turned down: with four HMs
   they do not fit, since the engine draws nine at most.
