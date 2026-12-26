@@ -13,7 +13,7 @@ function OwnMaps.define(region, place, blocks, engine, songs)
     width = blocks.grid.width, height = blocks.grid.height, warps = Doorways.warps(place),
     mapType = place.mapType, pair = region.tag .. place.id, connections = place.connections,
     allowRunning = inside and 0 or 1, bikingAllowed = inside and 0 or 1, allowEscaping = 0, showMapName = 0,
-    music = songs[place.song],
+    weather = place.weather, music = songs[place.song],
   })
   def.region = region.id
   return setmetatable(def, { __index = function(own, key)
@@ -24,15 +24,29 @@ function OwnMaps.define(region, place, blocks, engine, songs)
   end })
 end
 
+-- An inside that is one of another region's, with its tiles: a POKéMON CENTER
+-- is the same everywhere.
+function OwnMaps.like(region, place, host)
+  local def = { midLayout = host.midLayout }
+  for key, value in pairs(host) do def[key] = value end
+  def.id, def.name, def.region, def.regionMapSectionId = place.id, place.id, region.id, nil
+  def.warps, def.connections = Doorways.warps(place), {}
+  return def
+end
+
 -- `import` is src/OwnImport.lua; `songs` are Emerald's by name and `maps` the
 -- game's.  `bundle` has the events of the region's maps already.
 function OwnMaps.install(region, import, engine, songs, maps, bundle)
   local added = {}
   for _, place in ipairs(region.places) do
     local blocks = import.blocks[place.id]
-    added[place.id] = OwnMaps.define(region, place, blocks, engine, songs)
+    if place.like then
+      added[place.id] = OwnMaps.like(region, place, assert(maps[place.like], place.like))
+    else
+      added[place.id] = OwnMaps.define(region, place, blocks, engine, songs)
+      engine.Interactions.behaviors[region.tag .. place.id] = blocks:behaviors()
+    end
     maps[place.id] = added[place.id]
-    engine.Interactions.behaviors[region.tag .. place.id] = blocks:behaviors()
   end
   engine.Space.attachEventsToMaps(added, bundle)
 end

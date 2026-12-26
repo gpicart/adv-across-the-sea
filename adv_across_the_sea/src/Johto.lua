@@ -4,7 +4,8 @@
 --
 --   places     its maps, in files of one or more (src/MapGrid.lua says how an
 --              outside is written, and src/RoomBlocks.lua an inside)
---   story      what it keeps in the save, and its battles
+--   story      what it keeps in the save, its battles and its shops
+--   wilds      the POKéMON of its grass and water
 --   drawn      the people drawn for it, on the map and in battle.  `order` is
 --              their number: new ones go last.  "friend" is Gold or Kris, the
 --              one that is not being played
@@ -56,10 +57,24 @@ return {
   classes = 2000,
   sprites = 30000,
   files = {},
-  places = places("NewBark", "ElmsLab", "PlayersHouse", "NewBarkHouses"),
+  places = places("NewBark", "ElmsLab", "PlayersHouse", "NewBarkHouses", "Route29", "Cherrygrove",
+    "CherrygroveInsides", "Route30", "Route30Houses", "Route31", "Violet",
+    "VioletInsides", "SproutTower", "Route32", "UnionCave", "Route33", "Azalea", "AzaleaInsides", "AzaleaGym",
+    "SlowpokeWell", "Gates", "IlexForest", "Route34", "Goldenrod",
+    "GoldenrodInsides", "GoldenrodStore", "GoldenrodGym", "Route35", "NationalPark",
+    "Route36", "Route37", "Ecruteak", "EcruteakInsides", "DanceTheater", "BurnedTower", "EcruteakGym",
+    "ParkContest", "Route38", "Route39", "Farm", "Olivine", "OlivineInsides", "Lighthouse", "OlivineGym", "Route40",
+    "Route41", "Cianwood", "CianwoodInsides", "CianwoodGym", "Route42", "Mahogany", "MahoganyInsides", "MahoganyGym",
+    "Route43",
+    "LakeOfRage", "RocketHideout"),
   story = require(folder .. "JohtoStory"),
+  wilds = require(folder .. "JohtoWilds"),
   drawn = {
     cast = require(folder .. "JohtoCast"), portraits = require(folder .. "JohtoPortraits"),
-    order = { "elm", "silver", "gold", "kris", "friend" },
+    order = { "elm", "silver", "gold", "kris", "friend", "fruitTree", "rattata", "falkner", "sage",
+      "bugsy", "kurt", "farfetchd", "whitney", "sudowoodo",
+      "morty", "eusine", "kimono", "chuck", "jasmine", "ampharos", "miltank", "pryce", "ariana",
+      "petrel", "redGyarados", "hatchLeft", "hatchRight", "cabinetLeft", "cabinetRight", "electrode", "murkrow",
+      "dragonite" },
   },
 }

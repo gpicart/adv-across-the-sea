@@ -36,9 +36,9 @@ local place = {
   ]],
 }
 
-local grid = MapGrid.new(place)
+local grid = MapGrid.new(place, {})
 t.equal(grid.width .. "x" .. grid.height, "10x8", "the size is the letters'")
-t.equal(grid:letter(-3, 9), ",", "past an edge, the nearest cell")
+t.equal(MapGrid.new(place):letter(-3, 9), ",", "past an edge, the nearest cell where nothing else is known")
 local ok, why = pcall(MapGrid.new, { id = "X", grid = ",,,\n,," })
 t.check(not ok and why:find("row 1 is 2 letters long", 1, true), "an uneven row is told")
 ok, why = pcall(MapGrid.new, { id = "X", grid = ",Q," })
@@ -66,7 +66,7 @@ local function line(y, from, to)
   return table.concat(out, " ")
 end
 t.equal(line(0, 0, 1) .. " " .. line(1, 0, 1), "01C 01F 024 027", "a tree with nothing to its right or below")
-t.equal(line(0, 6, 9), "12A 12B 110 111", "the sea has rocks at its left, and in it")
+t.equal(line(0, 6, 9), "122 123 108 109", "the sea begins under the trees of the border, with rocks")
 t.equal(line(1, 6, 9), "12A 12B 118 119", "a rock's lower half")
 local pond = MapGrid.new({ id = "X", grid = ",,,,\n,,,,\n,~rr\n,~rr\ntttt\ntttt" })
 t.equal(("%X %X %X"):format(GroundBlocks.at(pond, 1, 2), GroundBlocks.at(pond, 2, 2), GroundBlocks.at(pond, 1, 3)),
@@ -76,6 +76,15 @@ t.equal(line(2, 2, 3) .. " " .. line(3, 2, 3), "008 009 010 011", "the grass rep
 t.equal(line(5, 2, 6), "0D3 0D4 0D4 0D4 0D5", "a path's upper side")
 t.equal(line(6, 2, 7), "0E3 0E4 104 0DC 103 0D5", "its lower one, with a bite in each corner")
 t.equal(line(6, 8, 8) .. " " .. line(5, 7, 7), "003 004", "a sign and flowers")
+
+-- A big city: paving, its darker stones, and a railing around them.
+local city = MapGrid.new({ id = "X", grid = ",,,,,,,\n,hhhhh,\n,hSSsh,\n,hSSs,,\n,hhhh,,\n,,,,,,," })
+local function stone(x, y) return ("%05X"):format(GroundBlocks.at(city, x + 1, y + 1)) end
+t.equal(stone(0, 0) .. " " .. stone(1, 0) .. " " .. stone(4, 0), "30318 30329 3031A", "a railing turns at its corners")
+t.equal(stone(0, 1) .. " " .. stone(4, 1), "30320 30322", "and goes down with the city on its inner side")
+t.equal(stone(3, 3), "3031C", "where it ends it has a post")
+t.equal(stone(1, 1) .. " " .. stone(2, 2), "302E3 302F5", "the darker stones have corners, too")
+t.equal(stone(3, 1) .. " " .. stone(3, 2), "302E9 302EA", "and the paving ends where the grass begins")
 
 local blocks = MapBlocks.new(grid, things)
 local layout = blocks:layout()
@@ -118,6 +127,12 @@ t.equal(tiles:motion(3), nil, "a sign does not")
 t.equal(tiles:frame("water", 299, 1)[0], Picture.color({ 32, 32, 32 }), "its second frame")
 ok, why = pcall(function() HostTiles.new({ ROOT = "", read = function() end }):block(1, "under") end)
 t.check(not ok and why:find("import it again", 1, true), "an old import is told")
+
+-- What is past the edges: the next map where there is one, and the border.
+local yard = { id = "Y", border = "^", grid = ",,\n,,", connections = { { map = "Z", dir = "south", offset = 1 } } }
+local edged = MapGrid.new(yard, { Z = { grid = "tf\ntt" } })
+t.equal(edged:letter(1, 2) .. edged:letter(2, 2) .. edged:letter(2, 3), "tft", "the map next to it is seen")
+t.equal(edged:letter(0, 2) .. edged:letter(1, 4) .. edged:letter(0, -1), "^^^", "and its border where there is none")
 
 local region = { id = "johto", tag = "johto.", files = {}, mapPrefixes = { "JO_" }, sprites = 30000, layouts = 12000,
   places = { place } }

@@ -1,0 +1,155 @@
+-- The POKéMON of Johto's grass and water, as in its own games: { species,
+-- level }, seven for each part of the day and three for the water.  The first
+-- of a list are the ones seen most (src/OwnWilds.lua).
+local function grass(morning, day, night) return { morning = morning, day = day or morning, night = night } end
+local function water(wild, ...)
+  wild.water = { ... }
+  return wild
+end
+
+-- Where they come out on any cell, but few times.
+local function tower()
+  local wild = grass(
+    { { "RATTATA", 3 }, { "RATTATA", 4 }, { "RATTATA", 5 }, { "RATTATA", 3 }, { "RATTATA", 6 }, { "RATTATA", 5 },
+      { "RATTATA", 5 } }, nil,
+    { { "GASTLY", 3 }, { "GASTLY", 4 }, { "GASTLY", 5 }, { "RATTATA", 3 }, { "GASTLY", 6 }, { "RATTATA", 5 },
+      { "RATTATA", 5 } })
+  wild.inside, wild.rate = true, 5
+  return wild
+end
+
+-- In a cave they are on any cell, too.
+local function cave(...)
+  local wild = grass(...)
+  wild.inside, wild.rate = true, 7
+  return wild
+end
+
+local SEA = { { "TENTACOOL", 15, 24 }, { "TENTACOOL", 10, 19 }, { "TENTACRUEL", 20, 24 } }
+local CONTEST = { { "CATERPIE", 7, 18 }, { "WEEDLE", 7, 18 }, { "METAPOD", 9, 18 }, { "KAKUNA", 9, 18 },
+  { "BUTTERFREE", 12, 15 }, { "BEEDRILL", 12, 15 }, { "VENONAT", 10, 16 }, { "PARAS", 10, 17 },
+  { "SCYTHER", 13, 14 }, { "PINSIR", 13, 14 }, { "SCYTHER", 13, 14 }, { "PINSIR", 13, 14 } }
+local POND = { { "POLIWAG", 15, 24 }, { "POLIWAG", 10, 19 }, { "POLIWHIRL", 20, 24 } }
+local CAVE_POND = { { "WOOPER", 15, 24 }, { "QUAGSIRE", 20, 24 }, { "QUAGSIRE", 15, 19 } }
+
+return {
+  JO_NEW_BARK_TOWN = water({}, unpack(SEA)),
+  JO_CHERRYGROVE_CITY = water({}, unpack(SEA)),
+  JO_ROUTE_29 = grass(
+    { { "PIDGEY", 2 }, { "SENTRET", 2 }, { "PIDGEY", 3 }, { "SENTRET", 3 }, { "RATTATA", 2 }, { "HOPPIP", 3 },
+      { "HOPPIP", 3 } }, nil,
+    { { "HOOTHOOT", 2 }, { "RATTATA", 2 }, { "HOOTHOOT", 3 }, { "RATTATA", 3 }, { "RATTATA", 2 }, { "HOOTHOOT", 3 },
+      { "HOOTHOOT", 3 } }),
+  JO_ROUTE_30 = water(grass(
+    { { "LEDYBA", 3 }, { "CATERPIE", 3 }, { "CATERPIE", 4 }, { "PIDGEY", 4 }, { "WEEDLE", 3 }, { "HOPPIP", 4 },
+      { "HOPPIP", 4 } },
+    { { "PIDGEY", 3 }, { "CATERPIE", 3 }, { "CATERPIE", 4 }, { "PIDGEY", 4 }, { "WEEDLE", 3 }, { "HOPPIP", 4 },
+      { "HOPPIP", 4 } },
+    { { "SPINARAK", 3 }, { "HOOTHOOT", 3 }, { "POLIWAG", 4 }, { "HOOTHOOT", 4 }, { "ZUBAT", 3 }, { "HOOTHOOT", 4 },
+      { "HOOTHOOT", 4 } }), unpack(POND)),
+  JO_ROUTE_31 = water(grass(
+    { { "LEDYBA", 4 }, { "CATERPIE", 4 }, { "BELLSPROUT", 5 }, { "PIDGEY", 5 }, { "WEEDLE", 4 }, { "HOPPIP", 5 },
+      { "HOPPIP", 5 } },
+    { { "PIDGEY", 4 }, { "CATERPIE", 4 }, { "BELLSPROUT", 5 }, { "PIDGEY", 5 }, { "WEEDLE", 4 }, { "HOPPIP", 5 },
+      { "HOPPIP", 5 } },
+    { { "SPINARAK", 4 }, { "POLIWAG", 4 }, { "BELLSPROUT", 5 }, { "HOOTHOOT", 5 }, { "ZUBAT", 4 }, { "GASTLY", 5 },
+      { "GASTLY", 5 } }), unpack(POND)),
+  JO_VIOLET_CITY = water({}, unpack(POND)),
+  JO_SPROUT_TOWER_2F = tower(),
+  JO_SPROUT_TOWER_3F = tower(),
+  JO_ROUTE_32 = water(grass(
+    { { "EKANS", 4 }, { "RATTATA", 5 }, { "BELLSPROUT", 7 }, { "HOPPIP", 6 }, { "PIDGEY", 7 },
+      { "HOPPIP", 7 }, { "HOPPIP", 7 } }, nil,
+    { { "WOOPER", 4 }, { "RATTATA", 5 }, { "BELLSPROUT", 7 }, { "ZUBAT", 6 }, { "HOOTHOOT", 7 },
+      { "GASTLY", 7 }, { "GASTLY", 7 } }), { "TENTACOOL", 15, 24 }, { "QUAGSIRE", 20, 24 },
+    { "TENTACRUEL", 20, 24 }),
+  JO_UNION_CAVE_1F = water(cave(
+    { { "GEODUDE", 6 }, { "SANDSHREW", 6 }, { "ZUBAT", 5 }, { "RATTATA", 4 }, { "ZUBAT", 7 },
+      { "ONIX", 6 }, { "ONIX", 6 } }, nil,
+    { { "GEODUDE", 6 }, { "RATTATA", 6 }, { "WOOPER", 5 }, { "RATTATA", 4 }, { "ZUBAT", 7 },
+      { "ONIX", 6 }, { "ONIX", 6 } }), unpack(CAVE_POND)),
+  JO_ROUTE_33 = grass(
+    { { "RATTATA", 6 }, { "SPEAROW", 6 }, { "GEODUDE", 6 }, { "HOPPIP", 6 }, { "EKANS", 7 },
+      { "HOPPIP", 7 }, { "HOPPIP", 7 } }, nil,
+    { { "RATTATA", 6 }, { "ZUBAT", 6 }, { "GEODUDE", 6 }, { "ZUBAT", 6 }, { "RATTATA", 7 },
+      { "RATTATA", 7 }, { "RATTATA", 7 } }),
+  JO_ILEX_FOREST = water(grass(
+    { { "CATERPIE", 5 }, { "WEEDLE", 5 }, { "METAPOD", 7 }, { "KAKUNA", 7 }, { "PIDGEY", 7 },
+      { "PARAS", 6 }, { "PARAS", 6 } }, nil,
+    { { "ODDISH", 5 }, { "VENONAT", 5 }, { "ODDISH", 7 }, { "PSYDUCK", 7 }, { "HOOTHOOT", 7 },
+      { "PARAS", 6 }, { "PARAS", 6 } }), { "PSYDUCK", 15, 19 }, { "PSYDUCK", 10, 14 }, { "GOLDUCK", 15, 19 }),
+  JO_ROUTE_34 = water(grass(
+    { { "SNUBBULL", 10 }, { "RATTATA", 11 }, { "PIDGEY", 12 }, { "ABRA", 10 }, { "JIGGLYPUFF", 12 },
+      { "DITTO", 10 }, { "DITTO", 10 } }, nil,
+    { { "DROWZEE", 12 }, { "RATTATA", 11 }, { "HOOTHOOT", 12 }, { "ABRA", 10 }, { "JIGGLYPUFF", 12 },
+      { "DITTO", 10 }, { "DITTO", 10 } }), { "TENTACOOL", 20, 24 }, { "TENTACOOL", 15, 19 }, { "TENTACRUEL", 20, 24 }),
+  JO_GOLDENROD_CITY = water({}, { "TENTACOOL", 20, 24 }, { "TENTACOOL", 15, 19 }, { "TENTACRUEL", 20, 24 }),
+  JO_SLOWPOKE_WELL_B1F = water(cave({ { "ZUBAT", 5 }, { "ZUBAT", 6 }, { "ZUBAT", 7 }, { "SLOWPOKE", 6 }, { "ZUBAT", 8 },
+      { "SLOWPOKE", 8 }, { "SLOWPOKE", 8 } }), { "SLOWPOKE", 15, 24 }, { "SLOWPOKE", 20, 24 }, { "SLOWPOKE", 10, 19 }),
+  JO_ROUTE_35 = water(grass(
+    { { "SNUBBULL", 12 }, { "PIDGEY", 14 }, { "GROWLITHE", 13 }, { "ABRA", 10 }, { "JIGGLYPUFF", 12 },
+      { "DITTO", 10 }, { "YANMA", 12 } }, nil,
+    { { "DROWZEE", 12 }, { "HOOTHOOT", 14 }, { "PSYDUCK", 13 }, { "ABRA", 10 }, { "JIGGLYPUFF", 12 },
+      { "DITTO", 10 }, { "YANMA", 12 } }), { "PSYDUCK", 15, 24 }, { "PSYDUCK", 10, 19 }, { "GOLDUCK", 20, 24 }),
+  JO_NATIONAL_PARK = grass(
+    { { "NIDORAN_M", 12 }, { "NIDORAN_F", 12 }, { "LEDYBA", 14 }, { "PIDGEY", 13 }, { "CATERPIE", 10 },
+      { "WEEDLE", 10 }, { "WEEDLE", 10 } },
+    { { "NIDORAN_F", 12 }, { "NIDORAN_M", 12 }, { "SUNKERN", 14 }, { "PIDGEY", 13 }, { "CATERPIE", 10 },
+      { "WEEDLE", 10 }, { "WEEDLE", 10 } },
+    { { "PSYDUCK", 12 }, { "HOOTHOOT", 13 }, { "SPINARAK", 14 }, { "HOOTHOOT", 15 }, { "VENONAT", 10 },
+      { "VENONAT", 12 }, { "VENONAT", 12 } }),
+  -- Twelve rows: how many times in a hundred is in src/OwnWilds.lua.
+  JO_NATIONAL_PARK_CONTEST = grass(CONTEST, nil, CONTEST),
+  JO_ROUTE_36 = grass(
+    { { "LEDYBA", 4 }, { "PIDGEY", 4 }, { "BELLSPROUT", 5 }, { "GROWLITHE", 5 }, { "PIDGEY", 5 }, { "PIDGEY", 6 },
+      { "PIDGEY", 6 } },
+    { { "PIDGEY", 4 }, { "PIDGEY", 4 }, { "BELLSPROUT", 5 }, { "GROWLITHE", 5 }, { "PIDGEY", 5 }, { "PIDGEY", 6 },
+      { "PIDGEY", 6 } },
+    { { "SPINARAK", 4 }, { "HOOTHOOT", 4 }, { "BELLSPROUT", 5 }, { "HOOTHOOT", 5 }, { "HOOTHOOT", 5 },
+      { "GASTLY", 5 }, { "GASTLY", 5 } }),
+  JO_ROUTE_37 = grass(
+    { { "LEDYBA", 13 }, { "GROWLITHE", 14 }, { "PIDGEY", 15 }, { "GROWLITHE", 16 }, { "PIDGEOTTO", 15 },
+      { "LEDIAN", 15 }, { "LEDIAN", 15 } },
+    { { "PIDGEY", 13 }, { "GROWLITHE", 14 }, { "PIDGEY", 15 }, { "GROWLITHE", 16 }, { "PIDGEOTTO", 15 },
+      { "PIDGEY", 15 }, { "PIDGEY", 15 } },
+    { { "SPINARAK", 13 }, { "STANTLER", 14 }, { "HOOTHOOT", 15 }, { "STANTLER", 16 }, { "NOCTOWL", 15 },
+      { "ARIADOS", 15 }, { "ARIADOS", 15 } }),
+  JO_ECRUTEAK_CITY = water({}, unpack(POND)),
+  JO_BURNED_TOWER_1F = cave(
+    { { "RATTATA", 13 }, { "KOFFING", 14 }, { "RATTATA", 15 }, { "ZUBAT", 14 }, { "RATTATA", 15 },
+      { "RATICATE", 15 }, { "RATICATE", 15 } }),
+  JO_BURNED_TOWER_B1F = cave(
+    { { "RATTATA", 14 }, { "KOFFING", 14 }, { "KOFFING", 16 }, { "ZUBAT", 15 }, { "KOFFING", 12 },
+      { "KOFFING", 16 }, { "WEEZING", 16 } }),
+  JO_ROUTE_38 = grass(
+    { { "RATTATA", 16 }, { "RATICATE", 16 }, { "MAGNEMITE", 16 }, { "PIDGEOTTO", 16 }, { "TAUROS", 13 },
+      { "MILTANK", 13 }, { "MILTANK", 13 } }, nil,
+    { { "MEOWTH", 16 }, { "RATICATE", 16 }, { "MAGNEMITE", 16 }, { "NOCTOWL", 16 }, { "MEOWTH", 16 },
+      { "MEOWTH", 16 }, { "MEOWTH", 16 } }),
+  JO_ROUTE_39 = grass(
+    { { "RATTATA", 16 }, { "RATICATE", 16 }, { "MAGNEMITE", 16 }, { "PIDGEOTTO", 16 }, { "MILTANK", 15 },
+      { "TAUROS", 15 }, { "TAUROS", 15 } }, nil,
+    { { "MEOWTH", 16 }, { "RATICATE", 16 }, { "MAGNEMITE", 16 }, { "NOCTOWL", 16 }, { "MEOWTH", 18 },
+      { "MEOWTH", 18 }, { "MEOWTH", 18 } }),
+  JO_OLIVINE_CITY = water({}, unpack(SEA)),
+  JO_ROUTE_40 = water({}, unpack(SEA)),
+  JO_ROUTE_41 = water({}, { "TENTACOOL", 20, 24 }, { "TENTACRUEL", 20, 24 }, { "MANTINE", 20, 24 }),
+  JO_CIANWOOD_CITY = water({}, unpack(SEA)),
+  JO_ROUTE_42 = water(grass(
+    { { "EKANS", 13 }, { "SPEAROW", 14 }, { "RATTATA", 15 }, { "RATICATE", 16 }, { "ARBOK", 15 }, { "FEAROW", 16 },
+      { "FEAROW", 16 } }, nil,
+    { { "RATTATA", 13 }, { "ZUBAT", 14 }, { "RATICATE", 15 }, { "GOLBAT", 16 }, { "MARILL", 15 }, { "GOLBAT", 16 },
+      { "GOLBAT", 16 } }), { "GOLDEEN", 20, 24 }, { "GOLDEEN", 15, 19 }, { "SEAKING", 20, 24 }),
+  JO_ROUTE_43 = water(grass(
+    { { "SENTRET", 15 }, { "PIDGEOTTO", 16 }, { "FARFETCHD", 16 }, { "FURRET", 15 }, { "RATICATE", 17 },
+      { "FURRET", 17 }, { "FURRET", 17 } }, nil,
+    { { "VENONAT", 15 }, { "NOCTOWL", 16 }, { "RATICATE", 16 }, { "VENONAT", 17 }, { "RATICATE", 17 },
+      { "VENOMOTH", 17 }, { "VENOMOTH", 17 } }), { "MAGIKARP", 20, 24 }, { "MAGIKARP", 15, 19 }, { "MAGIKARP", 10,
+      14 }),
+  JO_LAKE_OF_RAGE = water(grass(
+    { { "SENTRET", 15 }, { "PIDGEOTTO", 16 }, { "FURRET", 15 }, { "FARFETCHD", 16 }, { "RATICATE", 17 },
+      { "FURRET", 17 }, { "FURRET", 17 } }, nil,
+    { { "VENONAT", 15 }, { "NOCTOWL", 16 }, { "RATICATE", 16 }, { "VENONAT", 17 }, { "NOCTOWL", 17 },
+      { "VENOMOTH", 17 }, { "VENOMOTH", 17 } }), { "MAGIKARP", 15, 19 }, { "MAGIKARP", 10, 14 }, { "GYARADOS", 15,
+      19 }),
+}

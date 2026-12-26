@@ -5,37 +5,70 @@
 --   ask       a text; then the steps of `yes` or of `no`
 --   ifSet     a flag; then `yes` or `no`
 --   ifIs      a variable and a value; then `yes` or `no`
+--   ifFacing  a way, that of the player when the talk began; then `yes` or `no`
 --   ifGirl    who is being played; then `yes` or `no`
+--   ifDay     a day of the week, as "tuesday"; then `yes` or `no`
+--   ifFond    how fond the first POKéMON is at least; then `yes` or `no`
+--   call      one of the region's own specials by its name, and a number for
+--             it; then `cases`, the steps of each answer from 1 on, or `no`
 --   set       a flag           clear    a flag           var  one, its value
+--   more      a variable: one more than it was
 --   walk      who ("player", or a person of the map), and then, one by one:
 --             a way, "look <way>", "!" or "wait"
+--   follow    who, the way to where they stand, and then their own ways: the
+--             player goes behind them, a step later
 --   appear    a person who was hidden by a flag of theirs, and back: leave
+--   go        to a map of the region: its name and the cell; the last step,
+--             since what happens there is a scene of its own
 --   fight     a battle of the region; then the steps of `won` or of `lost`
 --   starter   "grass", "fire" or "water": the player gets it
---   item      one, by the engine's name
+--   item      one, by the engine's name, and how many
+--   ifItem    one, by the engine's name, in the bag; then `yes` or `no`
+--   take      one of them leaves the bag
+--   mon       a species and a level: a POKéMON; then `yes`, or `no` without room
+--   wild      a species and a level: a battle with it, and what comes after
+--             when the player did not lose; `shiny`, of the other colour
+--   ifMoney   at least so much; then `yes` or `no`
+--   pay       so much, or all there is
+--   got       a text, with the song of something that matters, or another
+--   egg       an EGG, by the species in it; then `yes`, or `no` without room
+--   fruit     the variable of a tree and what grows on it: one a day
+--   shop      a list of the region's (its story's `marts`)
+--   pokedex   the player has one from now on
 --   rest      the POKéMON are healed in the dark
 --   heal      they are, with the machine's song
 --   song      by the engine's name; without one, back to the map's
 --   sound     by the engine's name
+--   cry       that of a species
 --   stop      ends here
+--
+-- A flag that is not the region's is the engine's, by its name.
 local folder = (...):gsub("[^.]+$", "")
 local ScriptRows = require(folder .. "ScriptRows")
 
 local OwnScripts = {}
 OwnScripts.__index = OwnScripts
 
-local MESSAGE, SIGN, YES_NO, OBTAIN = ScriptRows.MESSAGE, 3, ScriptRows.YES_NO, 0
+local MESSAGE, SIGN, YES_NO, OBTAIN, FIND = ScriptRows.MESSAGE, 3, ScriptRows.YES_NO, 0, 1
 local ITEM, COUNT = 0x8000, 0x8001 -- what the standard script of a found item reads
+local AT_LEAST = 4
 local EQUAL, YES, GIRL = 1, 1, 1
 local PLAYER, STOP = 0xFF, 0xFE
 local TO_BLACK, FROM_BLACK, REST, HEALED = 1, 0, 40, 368 -- MUS_HEAL
+local ARGUMENT = 0x8004 -- what a special is asked about: which tree, or which place
+local DAYS = { sunday = 1, monday = 2, tuesday = 3, wednesday = 4, thursday = 5, friday = 6, saturday = 7 }
+local FACING, FACES = 0x800C, { down = 1, up = 2, left = 3, right = 4 } -- VAR_FACING, DIR_
 local LOOK = { down = 0, up = 1, left = 2, right = 3 }
 local STEP, SURPRISE, WAIT = 0x10, 0x62, 0x1C
-local LOST = 1
+local LOST, NO_ROOM = 1, 2
+local NO_WARP = 0xFF
+local ALL_MONEY = 999999
+local GOES_ON = 1 -- the kind of battle that a script follows
 
--- `names`: flags, vars, fights (specials by name), items, songs and specials,
--- by name; `gives(kind)`: the rows that give the first POKéMON.  `out`: where
--- `scripts` and `texts` are written.
+-- `names`: flags, vars, fights (specials by name), trainers, items, songs,
+-- marts, the engine's specials, and `own` ones (src/OwnCalendar.lua), by name;
+-- `gives(kind)`: the rows that give the first POKéMON.  `out`: where `scripts`
+-- and `texts` are written.
 function OwnScripts.new(names, out)
   return setmetatable({ names = names, out = out }, OwnScripts)
 end
@@ -59,11 +92,12 @@ function OwnScripts:begin(key)
   self.out.scripts[key] = self.rows
 end
 
--- `yes` when the last comparison is `equal`, and `no` when it is not.
-function OwnScripts:branch(step)
+-- `yes` when the last comparison is `equal`, or what `cond` says, and `no`
+-- when it is not.
+function OwnScripts:branch(step, cond)
   self.count = self.count + 1
   local key = self.key .. ":" .. self.count
-  self:add({ op = "goto_if", cond = EQUAL, target = key .. "yes", [1] = EQUAL, [2] = key .. "yes" })
+  self:add({ op = "goto_if", cond = cond or EQUAL, target = key .. "yes", [1] = cond or EQUAL, [2] = key .. "yes" })
   self:steps(step.no or {})
   self:add(ScriptRows.jump(key .. "after"))
   self:begin(key .. "yes")
@@ -96,10 +130,27 @@ function STEPS:ifIs(step)
   self:branch(step)
 end
 
+function STEPS:ifFacing(step)
+  self:compare(FACING, named(FACES, step[2]))
+  self:branch(step)
+end
+
 function STEPS:ifGirl(step)
   self:add({ op = "checkplayergender" })
   self:compare(ScriptRows.RESULT, GIRL)
   self:branch(step)
+end
+
+function STEPS:ifDay(step)
+  self:add({ op = "special", [1] = self.names.own.weekday })
+  self:compare(ScriptRows.RESULT, named(DAYS, step[2]))
+  self:branch(step)
+end
+
+function STEPS:ifFond(step)
+  self:add({ op = "special", [1] = self.names.own.fondness })
+  self:compare(ScriptRows.RESULT, step[2])
+  self:branch(step, AT_LEAST)
 end
 
 function STEPS:set(step) self:add({ op = "setflag", [1] = named(self.names.flags, step[2]) }) end
@@ -107,6 +158,10 @@ function STEPS:clear(step) self:add({ op = "clearflag", [1] = named(self.names.f
 
 function STEPS:var(step)
   self:add({ op = "setvar", [1] = named(self.names.vars, step[2]), [2] = step[3] })
+end
+
+function STEPS:more(step)
+  self:add({ op = "addvar", [1] = named(self.names.vars, step[2]), [2] = 1 })
 end
 
 function OwnScripts:who(name)
@@ -119,16 +174,41 @@ local function movement(word)
   return word == "!" and SURPRISE or word == "wait" and WAIT or STEP + assert(LOOK[word], word)
 end
 
-function STEPS:walk(step)
-  local id, bytes = self:who(step[2]), {}
-  for i = 3, #step do bytes[#bytes + 1] = movement(step[i]) end
+local function movements(step, first)
+  local bytes = {}
+  for i = first, #step do bytes[#bytes + 1] = movement(step[i]) end
   bytes[#bytes + 1] = STOP
-  self:add({ op = "closemessage" }, { op = "applymovement", localId = id, movement = bytes, [1] = id, [2] = bytes },
-    { op = "waitmovement", [1] = id })
+  return bytes
+end
+
+function OwnScripts:move(id, bytes)
+  self:add({ op = "applymovement", localId = id, movement = bytes, [1] = id, [2] = bytes })
+end
+
+function STEPS:walk(step)
+  local id = self:who(step[2])
+  self:add({ op = "closemessage" })
+  self:move(id, movements(step, 3))
+  self:add({ op = "waitmovement", [1] = id })
+end
+
+function STEPS:follow(step)
+  local id, behind = self:who(step[2]), movements(step, 3)
+  table.remove(behind, #behind - 1)
+  self:add({ op = "closemessage" })
+  self:move(id, movements(step, 4))
+  self:move(PLAYER, behind)
+  self:add({ op = "waitmovement", [1] = id }, { op = "waitmovement", [1] = PLAYER })
 end
 
 function STEPS:appear(step) self:add({ op = "addobject", [1] = self:who(step[2]) }) end
 function STEPS:leave(step) self:add({ op = "removeobject", [1] = self:who(step[2]) }) end
+
+function STEPS:go(step)
+  local group, number = self.names.mapNumber(step[2])
+  self:add({ op = "closemessage" },
+    { op = "warp", [1] = group, [2] = number, [3] = NO_WARP, [4] = step[3], [5] = step[4] }, { op = "waitstate" })
+end
 
 function STEPS:fight(step)
   self:add({ op = "closemessage" }, { op = "special", [1] = named(self.names.fights, step[2]) }, { op = "waitstate" })
@@ -143,6 +223,100 @@ end
 function STEPS:item(step)
   self:add({ op = "setorcopyvar", [1] = ITEM, [2] = named(self.names.items, step[2]) },
     { op = "setorcopyvar", [1] = COUNT, [2] = step[3] or 1 }, { op = "callstd", std = OBTAIN, [1] = OBTAIN })
+end
+
+local function message(key) return { op = "message", ptr = key, [1] = key }, { op = "waitmessage" } end
+
+function STEPS:got(step)
+  self:add({ op = "playfanfare", [1] = named(self.names.songs, step[3] or "MUS_RG_OBTAIN_KEY_ITEM") })
+  self:add(message(self:text(step[2])))
+  self:add({ op = "waitfanfare" }, { op = "waitbuttonpress" }, { op = "closemessage" })
+end
+
+function STEPS:egg(step)
+  self:add({ op = "giveegg", [1] = named(self.names.species, "SPECIES_" .. step[2]) })
+  self:compare(ScriptRows.RESULT, NO_ROOM)
+  self:branch({ yes = step.no, no = step.yes })
+end
+
+function STEPS:ifItem(step)
+  self:add({ op = "checkitem", [1] = named(self.names.items, step[2]), [2] = 1 })
+  self:compare(ScriptRows.RESULT, YES)
+  self:branch(step)
+end
+
+function STEPS:take(step)
+  self:add({ op = "removeitem", [1] = named(self.names.items, step[2]), [2] = 1 })
+end
+
+function STEPS:mon(step)
+  self:add({ op = "givemon", [1] = named(self.names.species, "SPECIES_" .. step[2]), [2] = step[3], [3] = 0 })
+  self:compare(ScriptRows.RESULT, NO_ROOM)
+  self:branch({ yes = step.no, no = step.yes })
+end
+
+function STEPS:wild(step)
+  self:add({ op = "closemessage" },
+    { op = "setwildbattle", [1] = named(self.names.species, "SPECIES_" .. step[2]), [2] = step[3], [3] = 0 })
+  if step.shiny then self:add({ op = "special", [1] = self.names.own.shinyWild }) end
+  self:add({ op = "dowildbattle" })
+end
+
+function STEPS:ifMoney(step)
+  self:add({ op = "checkmoney", [1] = step[2], [2] = 0 })
+  self:compare(ScriptRows.RESULT, YES)
+  self:branch(step)
+end
+
+function STEPS:pay(step)
+  self:add({ op = "playse", [1] = named(self.names.songs, "SE_SHOP") },
+    { op = "removemoney", [1] = step[2] or ALL_MONEY, [2] = 0 })
+end
+
+-- Asks one of the region's specials about a tree.
+function OwnScripts:askTree(special, tree)
+  self:add({ op = "setvar", [1] = ARGUMENT, [2] = named(self.names.vars, tree) - self.names.firstVar },
+    { op = "special", [1] = named(self.names.own, special) })
+end
+
+-- The answer is looked at once for each case.
+local function choose(cases, no, from)
+  if not cases[from] then return no or {} end
+  return { { "ifAnswer", from, yes = cases[from], no = choose(cases, no, from + 1) } }
+end
+
+function STEPS:ifAnswer(step)
+  self:compare(ScriptRows.RESULT, step[2])
+  self:branch(step)
+end
+
+function STEPS:call(step)
+  if step[3] then self:add({ op = "setvar", [1] = ARGUMENT, [2] = step[3] }) end
+  self:add({ op = "special", [1] = named(self.names.own, step[2]) })
+  self:steps(choose(step.cases or {}, step.no, 1))
+end
+
+function STEPS:picked(step) self:askTree("treePicked", step[2]) end
+
+function STEPS:fruit(step)
+  self:askTree("treeRipe", step[2])
+  self:compare(ScriptRows.RESULT, 1)
+  self:branch({
+    no = { { "say", "It's a fruit tree. There's nothing\non it today." } },
+    yes = { { "say", "It's a fruit tree. Something ripe\nis hanging from it!" }, { "item", step[3] },
+      { "picked", step[2] } },
+  })
+end
+
+function STEPS:shop(step)
+  local list = named(self.names.marts, step[2])
+  self:add(message(self:text("Welcome! What can I get for you?")))
+  self:add({ op = "pokemart", items = list, [1] = list })
+  STEPS.say(self, { "say", "Come again any time!" })
+end
+
+function STEPS:pokedex()
+  self:add({ op = "setflag", [1] = named(self.names.flags, "FLAG_SYS_POKEDEX_GET") })
 end
 
 function STEPS:rest()
@@ -163,10 +337,47 @@ end
 
 function STEPS:sound(step) self:add({ op = "playse", [1] = named(self.names.songs, step[2]) }) end
 
+function STEPS:cry(step)
+  self:add({ op = "playmoncry", [1] = named(self.names.species, "SPECIES_" .. step[2]), [2] = 0 },
+    { op = "waitmoncry" })
+end
+
 function STEPS:stop() self:add({ op = "releaseall" }, { op = "end" }) end
 
 function OwnScripts:steps(steps)
   for _, step in ipairs(steps) do named(STEPS, step[1])(self, step) end
+end
+
+-- What happens as soon as a trainer is beaten.
+function OwnScripts:beaten(key, steps)
+  self:begin(key)
+  self:steps(steps)
+  self:add({ op = "closemessage" }, { op = "releaseall" }, { op = "end" })
+  return key
+end
+
+-- A trainer who is met by their eyes, and what they say from then on; `won`:
+-- the steps right after losing to the player.
+function OwnScripts:trainer(key, people, fight, steps, won)
+  self.key, self.people, self.count = key, people, 0
+  local after = won and self:beaten(key .. ":won", won)
+  self:begin(key)
+  local number, intro, defeat = named(self.names.trainers, fight.id), self:text(fight.texts.intro),
+    self:text(fight.texts.defeat)
+  self:add({ op = "trainerbattle", type = after and GOES_ON or 0, trainer = number, localId = 0, introText = intro,
+    defeatText = defeat, eventScript = after, [1] = number, [2] = 0 })
+  self:add({ op = "lockall" }, { op = "faceplayer" })
+  self:steps(steps)
+  self:add({ op = "closemessage" }, { op = "releaseall" }, { op = "end" })
+  return key
+end
+
+-- A ball on the ground: the standard script takes it away.
+function OwnScripts:ball(key, item)
+  self:begin(key)
+  self:add({ op = "setorcopyvar", [1] = ITEM, [2] = named(self.names.items, item) },
+    { op = "setorcopyvar", [1] = COUNT, [2] = 1 }, { op = "callstd", std = FIND, [1] = FIND }, { op = "end" })
+  return key
 end
 
 -- Writes a script and gives its key.  `people`: numbers by name of those of

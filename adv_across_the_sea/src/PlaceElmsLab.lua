@@ -24,6 +24,42 @@ local function ball(x, kind, name, what)
   } }
 end
 
+-- With the EGG: an officer asks about the boy with red hair, and Elm finds out
+-- what MR. POKéMON had.
+local comingBack = {
+  { "walk", "officer", "look down", "!" },
+  { "walk", "player", "up", "up", "up", "up", "up", "look right" },
+  { "walk", "officer", "look left" },
+  { "say", "OFFICER: Somebody broke a window and\ntook a POKéMON from this laboratory.\\p"
+    .. "I'm looking for whoever saw him…\nYou did? Red hair? And you fought him?\\p"
+    .. "Did he say what he's called?" },
+  { "say", "{PLAYER} told him about the\nTRAINER CARD." },
+  { "say", "OFFICER: SILVER, you say. Good work!\nI'll be on my way, then." },
+  { "walk", "officer", "down", "down", "down", "down", "left", "down" },
+  { "sound", "SE_DOOR" },
+  { "leave", "officer" },
+  { "set", "OFFICER_GONE" },
+  { "walk", "player", "up", "up", "right" },
+  { "walk", "elm", "look left" },
+  { "say", "PROF. ELM: {PLAYER}! What a day…\nAt least you're all right.\\p"
+    .. "What was it that MR. POKéMON found?" },
+  { "got", "{PLAYER} gave the MYSTERY EGG\nto PROF. ELM." },
+  { "walk", "elm", "!", "wait" },
+  { "say", "PROF. ELM: This? But… Is it an EGG?\nOf a POKéMON?\\p"
+    .. "And nobody knows what's inside!\nI have to study it right now.\\p"
+    .. "Wait. PROF. OAK gave you a POKéDEX?\nHe doesn't do that every day!\\p"
+    .. "{PLAYER}, why don't you go to the\nGYMS? There are eight in JOHTO.\\p"
+    .. "The nearest is in VIOLET CITY, past\nROUTE 30 and ROUTE 31.\\p"
+    .. "And take these. You'll need them to\nfill in those pages!" },
+  { "item", "ITEM_POKE_BALL", 5 },
+  { "set", "BALLS_GIVEN" },
+  { "set", "ROAD_QUIET" },
+  { "clear", "ROAD_BUSY" },
+  { "var", "ELM", 5 },
+  { "say", "PROF. ELM: Make a wild one tired, and\nthen throw it a BALL.\\p"
+    .. "And tell your mom, {PLAYER}!\nIt's a long way." },
+}
+
 return {
   id = "JO_ELMS_LAB",
   mapType = 8, -- an inside
@@ -57,9 +93,12 @@ return {
           .. "The road starts to the west\nof town." },
       } },
       { "ifIs", "ELM", 3, yes = {
-        { "say", "PROF. ELM: {PLAYER}! There were two\nPOKé BALLS here, and now…\\p"
-          .. "A boy with red hair? And he had\none of my POKéMON?\\p"
-          .. "Oh, dear… Keep your eyes open,\nand take care of yours." },
+        { "say", "PROF. ELM: {PLAYER}! Something awful\nhas happened here…" },
+      } },
+      { "ifIs", "ELM", 5, yes = {
+        { "say", "PROF. ELM: I've listened to the EGG,\nand I've turned it round…\\p"
+          .. "It doesn't hatch! It may want to be\ncarried. I'll tell you if it does.\\p"
+          .. "The GYM of VIOLET CITY is past\nROUTE 30 and ROUTE 31." },
       } },
     } },
     { "OBJ_EVENT_GFX_SCIENTIST", 2, 9, "down", restless = true, talk = {
@@ -79,6 +118,7 @@ return {
     { "OBJ_EVENT_GFX_SCIENTIST", 1, 5, "right", name = "typist", talk = {
       { "say", "I type what the professor writes.\nWell, what I think he writes…" },
     } },
+    { "OBJ_EVENT_GFX_POLICEMAN", 7, 6, "right", name = "officer", hidden = "OFFICER_GONE" },
     ball(9, "grass", "CHIKORITA", "leaf"),
     ball(10, "fire", "CYNDAQUIL", "fire mouse"),
     ball(11, "water", "TOTODILE", "big jaw"),
@@ -96,6 +136,7 @@ return {
     { 3, 5, "The page says: “…or maybe it's\nthe other way around?”" },
   },
   scenes = {
+    { var = "ELM", is = 4, steps = comingBack },
     { var = "ELM", is = 0, steps = {
       { "walk", "elm", "!", "wait" },
       { "walk", "player", "up", "up", "up", "up", "up", "up", "up", "right" },

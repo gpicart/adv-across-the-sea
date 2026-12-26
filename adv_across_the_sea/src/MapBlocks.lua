@@ -1,9 +1,12 @@
 -- The blocks of a map of ours, by number: one for each block of Kanto's
--- towns it uses, and one for each cell that a picture is seen on.  What a map
--- is and does is known from this before anything of it is painted.
+-- towns it uses and what it does there, and one for each cell that a picture is
+-- seen on.  What a map is and does is known from this before anything of it is
+-- painted.
 --
---   list  by number: { ground = <Kanto's block>, behavior, cell }.  `cell` is
---         { x, y, things } where there are pictures: a thing is
+--   list  by number: { ground = <Kanto's block>, behavior, cell, side }.  `side`
+--         is a block of which only the building goes on the ground, and `cell` is
+--         { x, y, things, tip } where there are pictures: `tip` is the block
+--         whose tree is before them, and a thing is
 --         { name, x, y, kind = <its row in src/MapThings.lua> }
 --
 -- Block 0 is left empty.
@@ -11,6 +14,7 @@ local folder = (...):gsub("[^.]+$", "")
 local BlockPainter = require(folder .. "BlockPainter")
 local GroundBlocks = require(folder .. "GroundBlocks")
 local MapGrid = require(folder .. "MapGrid")
+local TreeTips = require(folder .. "TreeTips")
 
 local MapBlocks = {}
 MapBlocks.__index = MapBlocks
@@ -19,7 +23,8 @@ local BORDER = 2 -- cells of what is seen past the edges, each way
 
 function MapBlocks.new(grid, things)
   local self = setmetatable({
-    grid = grid, solids = grid:solids(things), list = {}, plain = {}, numbers = {}, tiles = {}, pictured = {},
+    grid = grid, solids = grid:solids(things), list = {}, plain = {}, numbers = {}, tiles = {}, feet = {},
+    tops = {}, sides = {}, pictured = {},
   }, MapBlocks)
   for _, row in ipairs(grid.place.things or {}) do self:place(row, things[row[1]]) end
   for y = 0, grid.height - 1 do
@@ -39,7 +44,11 @@ function MapBlocks:place(row, kind)
   for line = 1, high do
     for column = 1, kind.cells[1] do
       local key = self:key(left + column - 1, foot - high + line)
-      if kind.blocks then
+      self.feet[key] = self.feet[key] or line == high and kind.cells[2] > 0
+      self.tops[key] = line <= high - kind.cells[2]
+      if kind.blocks and kind.onGround and kind.onGround[column] then
+        self.sides[key] = kind.blocks[line][column] or nil
+      elseif kind.blocks then
         self.tiles[key] = kind.blocks[line][column]
       else
         self.pictured[key] = self.pictured[key] or {}
@@ -57,18 +66,30 @@ function MapBlocks:add(block)
   return #self.list
 end
 
--- The number of a block that is only ground.
-function MapBlocks:plainNumber(ground, behavior)
-  self.plain[ground] = self.plain[ground] or self:add({ ground = ground, behavior = behavior })
-  return self.plain[ground]
+-- The number of a block that is only ground: one for each thing it does, as the
+-- floor of a cave does nothing but at its way out.
+function MapBlocks:plainNumber(ground, behavior, side)
+  local key = ground .. ":" .. behavior .. ":" .. (side or "")
+  self.plain[key] = self.plain[key] or self:add({ ground = ground, behavior = behavior, side = side })
+  return self.plain[key]
 end
 
 function MapBlocks:number(x, y)
   local key = self:key(x, y)
-  local ground = self.tiles[key] or GroundBlocks.at(self.grid, x, y)
+  local ground = self:groundAt(x, y, key)
   local behavior, things = self:cell(x, y).behavior, self.pictured[key]
-  if not things then return self:plainNumber(ground, behavior) end
-  return self:add({ ground = ground, behavior = behavior, cell = { x = x, y = y, things = things } })
+  if not things then return self:plainNumber(ground, behavior, self.sides[key]) end
+  local _, tip = TreeTips.split(GroundBlocks.withTip(self.grid, x, y, 0))
+  return self:add({ ground = ground, behavior = behavior,
+    cell = { x = x, y = y, things = things, tip = self.feet[key] and tip or nil } })
+end
+
+-- A thing hides the ground, but not the tips of the trees before it, nor what
+-- is behind the top of its roof.
+function MapBlocks:groundAt(x, y, key)
+  local tile = self.tiles[key]
+  if not tile or self.tops[key] then return TreeTips.roof(GroundBlocks.at(self.grid, x, y), tile) end
+  return self.feet[key] and GroundBlocks.withTip(self.grid, x, y, tile) or tile
 end
 
 -- What is seen past the edges, out of a map of nothing but the place's border.

@@ -8,6 +8,7 @@ local OwnPictures = {}
 OwnPictures.__index = OwnPictures
 
 local FRONT, WIDTH, HEIGHT, FRAMES = 64, 16, 32, 9
+local WIDE = 32 -- who is `wide` in src/JohtoCast.lua
 local EMPTY = "\0\0\0\0"
 local FRONT_VIEW, BACK_VIEW, SIDE_VIEW = 1, 2, 3
 -- The order of the engine's frames: which head, which body, and whether the
@@ -45,12 +46,21 @@ function OwnPictures.new(drawn, first, owExtract, like)
   return self
 end
 
+-- The same picture in all of them.
+function OwnPictures:still(rows)
+  return paint(#rows[1], HEIGHT * FRAMES, function(pixels)
+    for frame = 1, FRAMES do pixels:stamp(rows, self.cast.COLORS, 0, frame * HEIGHT - #rows) end
+  end)
+end
+
 -- Standing, the feet are on the last line but one; walking, on the last.
 function OwnPictures:walk(name)
   local who, colors = self.cast[name], self.cast.COLORS
+  if who.still then return self:still(who.still) end
   return paint(WIDTH, HEIGHT * FRAMES, function(pixels)
     for i, frame in ipairs(WALK) do
-      local head, body = who.head[frame[1]], who[frame[2]][frame[3]]
+      local bodies = who[frame[2]]
+      local head, body = who.head[frame[1]], bodies and bodies[frame[3]] or who.stand[frame[1]]
       local foot = i * HEIGHT - (frame[2] == "step" and 0 or 1)
       pixels:stamp(head, colors, 0, foot - #body - #head)
       pixels:stamp(frame[4] and mirrored(body) or body, colors, 0, foot - #body)
@@ -61,7 +71,7 @@ end
 function OwnPictures:meta(number)
   local sheet = assert(self.owExtract.decodeMeta(self.like()))
   sheet.graphicsId, sheet.width, sheet.height, sheet.frameCount =
-    self.first + number, WIDTH, HEIGHT, FRAMES
+    self.first + number, self.cast[self.order[number]].wide and WIDE or WIDTH, HEIGHT, FRAMES
   return self.owExtract.encodeMeta(sheet)
 end
 

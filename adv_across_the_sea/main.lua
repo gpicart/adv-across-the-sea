@@ -53,16 +53,33 @@
 --   * Johto, which no game has for this console (docs/dev/johto-plan.md): its
 --     maps are written with letters and painted when they are walked
 --     (src/Johto.lua, src/OwnImport.lua, src/OwnMaps.lua, src/MapGrid.lua,
---     src/MapBlocks.lua, src/GroundBlocks.lua, src/HostTiles.lua,
---     src/HostSheet.lua, src/BlockPainter.lua, src/MapThings.lua,
---     src/JohtoHouses.lua, src/HouseParts.lua, src/Picture.lua,
---     src/BlockFiles.lua), its houses inside put together with Kanto's
---     furniture (src/RoomBlocks.lua, src/RoomPainter.lua, src/Furniture.lua),
---     with their doors (src/Doorways.lua, src/OwnDoors.lua); its people, words
+--     src/MapEdges.lua, src/MapBlocks.lua, src/GroundBlocks.lua, src/TreeTips.lua, src/HostTiles.lua,
+--     src/HostSheet.lua, src/RockBlocks.lua, src/WoodBlocks.lua,
+--     src/HedgeBlocks.lua, src/BlockPainter.lua, src/MapThings.lua,
+--     src/JohtoHouses.lua, src/HouseParts.lua, src/OldParts.lua,
+--     src/OldHouses.lua, src/ThatchHouses.lua, src/EcruteakHouses.lua,
+--     src/CityHouses.lua, src/CityHomes.lua, src/CityThings.lua,
+--     src/CityBlocks.lua, src/RoadThings.lua, src/ParkThings.lua,
+--     src/SeaThings.lua, src/LakeThings.lua, src/Picture.lua,
+--     src/BlockFiles.lua), its houses
+--     inside put together with Kanto's furniture (src/RoomBlocks.lua,
+--     src/RoomPainter.lua, src/Furniture.lua, src/TheatreStage.lua,
+--     src/BurnedFloor.lua, src/GhostFloor.lua, src/TowerFloor.lua,
+--     src/TowerRails.lua, src/SteelFloor.lua, src/IceFloor.lua,
+--     src/GymPieces.lua, src/HeartPicture.lua, src/RoomLetters.lua,
+--     src/FarmPieces.lua, src/HideoutPieces.lua, src/RocketMachine.lua, src/PlanWalls.lua), with
+--     their doors (src/Doorways.lua, src/OwnDoors.lua); its people, words
 --     and battles are in src/OwnStory.lua, src/JohtoStory.lua,
---     src/OwnEvents.lua, src/OwnScripts.lua, src/OwnTrainers.lua and the
---     places' files (src/Place*.lua), and how they look in
---     src/OwnPictures.lua, src/JohtoCast.lua and src/JohtoPortraits.lua;
+--     src/SeaFights.lua, src/RocketFights.lua, src/OwnEvents.lua,
+--     src/OwnScripts.lua, src/OwnTrainers.lua, src/OwnBadges.lua, the
+--     places' files (src/Place*.lua) and what some of them share
+--     (src/TollSteps.lua, src/HideoutTraps.lua, src/HideoutBoss.lua,
+--     src/OddWilds.lua), and how they look in
+--     src/OwnPictures.lua, src/JohtoCast.lua and src/JohtoPortraits.lua; what
+--     lives in its grass is in src/JohtoWilds.lua and src/OwnWilds.lua, and
+--     what asks for the day in src/OwnCalendar.lua; its own KEY ITEMS are
+--     in src/JohtoItems.lua, and the BUG-CATCHING CONTEST in
+--     src/BugContest.lua, src/ContestScore.lua and src/ContestSteps.lua;
 --   * who the player can be (src/Characters.lua): on the map
 --     (src/CharacterWalk.lua, src/CharacterSheets.lua) and in pictures
 --     (src/CharacterPictures.lua).
@@ -100,7 +117,8 @@ local MODULES = {
   "Shores", "Voyage", "VoyageScenes",
   "Mapmaker", "MapmakerPictures", "MapmakerWeather", "MapmakerTeam", "MapmakerScenes", "MapmakerVoyage",
   "MapItem", "PerfectGift", "LegendSpots", "LegendHunt",
-  "Johto", "OwnImport", "OwnMaps", "OwnPictures", "OwnStory", "OwnTrainers", "MapThings", "HostTiles",
+  "Johto", "JohtoItems", "OwnBadges", "OwnImport", "OwnMaps", "OwnPictures", "OwnStory", "OwnTrainers", "OwnWilds",
+  "MapThings", "HostTiles", "BugContest", "OddWilds",
 }
 
 -- The engine's modules the steps below use, by the name they are given.
@@ -145,7 +163,8 @@ local ENGINE = {
   Task = "core.game3.task", Tower = "core.game3.trainer_tower",
   MoveLearn = "core.game3.move_learn",
   HallOfFame = "ui.game3.hall_of_fame", Credits = "ui.game3.credits", PlayerPc = "ui.game3.rse.player_pc",
-  Bag = "core.game3.bag", Capabilities = "core.game3.capabilities",
+  Bag = "core.game3.bag", Catching = "core.game3.battle.catching",
+  Storage = "core.game3.storage", Capabilities = "core.game3.capabilities",
   FameChecker = "core.game3.fame_checker", FameScreen = "ui.game3.fame_checker", TeachyTv = "core.game3.teachy_tv",
   Battle = "core.game3.battle", FieldMoves = "core.game3.field_moves", BattleEngine = "core.game3.battle.engine",
   OptionPages = "ui.game3.option_rows", BattleState = "core.game3.battle.state",
@@ -202,6 +221,7 @@ local function installWarps(m, engine, row)
   end)
   m.RegionWarps.install(row.region, maps, engine.MapCatalog)
   heals = m.RegionWarps.heals(numbers, heals)
+  row.heals = heals
   m.RegionWarps.installHeals(heals, engine.HealLocations)
   m.RegionWhiteout.install(row.region, numbers, heals, engine)
   m.RegionWarps.installFly(places, engine.Field)
@@ -447,8 +467,9 @@ local function installMapmaker(m, engine, voyage, starters, mod, hunt)
   scenes:install(voyage)
   local later = m.MapmakerVoyage.new(scenes, voyage, function() return ownMaps(engine, voyage.rows[1]) end,
     m.PerfectGift.new(engine), hunt)
-  local refused = m.MapItem.register(mod.content)
-  if refused then error("the mapmaker's map is not an item: " .. refused, 0) end
+  local refused = m.MapItem.register(mod.content) or m.JohtoItems.register(mod.content)
+  if refused then error("the map or an item of Johto is not one: " .. refused, 0) end
+  m.JohtoItems.install(engine)
   later:install()
   return scenes, later
 end
@@ -481,18 +502,33 @@ end
 
 -- The story of a region that is read from no game.  `kanto`: the row of the
 -- region whose people walk there too.
-local function newOwnStory(m, engine, region, pictures, kanto)
+local function newOwnStory(m, engine, region, pictures, kanto, others)
   local firsts = firstsOf(m, region.id)
   local trainers = m.OwnTrainers.new(region, engine, firsts, function(name)
     return region.sprites + pictures.numbers[name]
-  end)
+  end, kanto.region)
   return m.OwnStory.new(region, engine, trainers, pictures,
-    { region = kanto.region, event_objects = kanto.numbers.from.event_objects }, firsts)
+    { region = kanto.region, event_objects = kanto.numbers.from.event_objects }, firsts, others)
+end
+
+-- What the hour is for what lives in the grass: that of the day and night mod
+-- when it is there.
+local function hourOf(mod)
+  local clock = mod.find("adv_day")
+  local hour = clock and clock.exports and clock.exports.hour
+  return hour and hour() or os.date("*t").hour
+end
+
+-- What Johto shares with `kanto`: its songs of battle, and the way of waking
+-- up in front of a nurse.
+local function lendToOwnRegion(m, engine, region, kanto, owns)
+  m.RegionMusic.lend(region, kanto.region, kanto.numbers, engine, function() return owns(engine.Map.current) end)
+  for id, place in pairs(m.OwnStory.heals(region)) do kanto.heals[id] = place end
 end
 
 -- Johto, which is read from no game (src/Johto.lua): how its maps and people
 -- are found.  Its ground is read from `kanto`'s import.
-local function installOwnRegion(m, engine, region, kanto)
+local function installOwnRegion(m, engine, region, kanto, mod)
   local cache, owns = engine.Dataset.cache(), ownsMap(m, region)
   local pictures = m.OwnPictures.new(region.drawn, region.sprites, engine.OwExtract,
     function() return cache:read(COMMON_MAN) end)
@@ -503,16 +539,26 @@ local function installOwnRegion(m, engine, region, kanto)
   m.RegionDoors.install(engine.Doors, function(mapId) return import.doors:list(mapId) end, owns,
     function() return engine.Map.current end)
   m.RegionStory.wrapTrainers(region, engine.Flags)
+  m.RegionWarps.install(region, m.RegionWarps.written(region), engine.MapCatalog)
   m.RegionFloor.wrapCells(engine.ScriptCollision, function() return owns(engine.Map.current) end)
-  local story = newOwnStory(m, engine, region, pictures, kanto)
+  m.OwnBadges.install(region, engine.FieldMoves, function() return owns(engine.Map.current) end)
+  m.RegionFloor.wrapObstacles(kanto.region, kanto.numbers.from.event_objects, engine.FieldMoves,
+    function() return owns(engine.Map.current) end)
+  local contest = m.BugContest.new(region, engine, mod.save)
+  contest:install()
+  local story = newOwnStory(m, engine, region, pictures, kanto, { contest, m.OddWilds.new(engine) })
   story:install()
-  return { region = region, import = import, owns = owns, story = story }
+  lendToOwnRegion(m, engine, region, kanto, owns)
+  local wilds = m.OwnWilds.new(region, engine, function() return hourOf(mod) end)
+  for _, event in ipairs({ "map.entered", "map.reloaded" }) do mod.events:on(event, function() wilds:refresh() end) end
+  return { region = region, import = import, owns = owns, story = story, wilds = wilds }
 end
 
 local function addOwnRegion(m, engine, row, game)
   local songs, bundle = engine.Constants.of(engine.GameVersion.get()).songs.byName, engine.Space.ensureBundle(nil)
   row.story:addAll(bundle)
   m.OwnMaps.install(row.region, row.import, engine, songs, game.data.maps, bundle)
+  row.wilds:install(row.import.blocks)
 end
 
 -- The engine gives its tiles and sprites a cache of their own when it loads;
@@ -571,7 +617,7 @@ return function(mod)
     installPlaces(m, engine, row)
     installRival(m, engine, row)
   end
-  local johto = installOwnRegion(m, engine, m.Johto, regions[1])
+  local johto = installOwnRegion(m, engine, m.Johto, regions[1], mod)
   local function regionOf(mapId)
     for _, row in ipairs({ johto, unpack(regions) }) do
       if row.owns(mapId) then return row.region.id end

@@ -21,8 +21,12 @@ function OwnImport.new(region, things, tiles, people)
     region = region, game = region.id, things = things, tiles = tiles, people = people,
     blocks = {}, drawn = {}, painted = {},
   }, OwnImport)
+  local places = {}
+  for _, place in ipairs(region.places) do places[place.id] = place end
   for _, place in ipairs(region.places) do
-    self.blocks[place.id] = place.room and RoomBlocks.new(place) or MapBlocks.new(MapGrid.new(place), things)
+    if not place.like then
+      self.blocks[place.id] = place.room and RoomBlocks.new(place) or MapBlocks.new(MapGrid.new(place, places), things)
+    end
   end
   self.doors = OwnDoors.new(self)
   return self

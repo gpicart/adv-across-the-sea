@@ -1,17 +1,16 @@
 -- New Bark Town's story, played by the buttons: Elm asks for help, one of the
--- three is chosen, his aide gives potions, and Silver fights on the road.
--- Then everybody is talked to and every sign is read.
+-- three is chosen, and his aide gives potions.  Then everybody in Johto is
+-- talked to and every sign is read.  The errand is errand.lua's.
 --
 --   EMERALD_ROM=<path> FIRERED_ROM=<path> tools/driver.sh adv_across_the_sea/tests/drivers/newbark.lua
 --
--- SHOT_DIR gets a picture of each scene.  LOSE=1 loses the battle.
+-- SHOT_DIR gets a picture of each scene.
 local Kit = dofile(debug.getinfo(1, "S").source:match("^@(.*/)") .. "kit.lua")
 local U, M = Kit.U, Kit.M
-local Story = require("tests.drivers.em_story_util")
 local Font = require("src.ui.game3.frlg_font")
 local TOWN, LAB = "JO_NEW_BARK_TOWN", "JO_ELMS_LAB"
 local FLAGS, VARS = 0x3000, 0x30000
-local CYNDAQUIL, TOTODILE = 155, 158
+local CYNDAQUIL = 155
 -- Where a picture of each room is taken from, to see most of it.
 local ROOMS = {
   [LAB] = { 6, 6 }, JO_PLAYERS_HOUSE_1F = { 6, 5 }, JO_PLAYERS_HOUSE_2F = { 6, 4 }, JO_ELMS_HOUSE = { 5, 3 },
@@ -74,31 +73,14 @@ local function choose()
   Kit.check(flag("SILVER_GONE"), "nobody is at the window any more")
 end
 
-local function strengthen()
-  local isLosing = os.getenv("LOSE")
-  local mon = M.Session.party[1]
-  Story.setLevel(mon, isLosing and 2 or 30)
-  if isLosing then mon.hp = 1 end
-end
-
-local function battle()
-  strengthen()
-  Kit.go(TOWN, 14, 16, "left")
-  Kit.step("left")
-  Kit.waitFor(function() return M.Message.isOpen() end, 900)
-  M.Message.skipReveal()
-  U.wait(20)
-  Kit.shot("road")
-  Kit.press("a", M.Battle.isActive, 200)
-  for index = 1, 4 do U.wait(75) Kit.shot("battle-" .. index) end
-  local foe
-  Story.settle(Kit.game, { limit = 20000, onBattleStart = function(state) foe = state.enemy.mon end })
-  Kit.equal(foe and foe.species, TOTODILE, "against the one that beats Cyndaquil")
-  Kit.equal(var("ELM"), 3, "Silver has been met")
-  Kit.check(flag("WATER_TAKEN"), "the one he took is missing from the table")
-  Kit.check(flag("SILVER_OFF_ROAD"), "and he is gone")
-  Kit.equal(M.Map.current, TOWN, "the player is still in the town")
-  Kit.shot("after")
+-- Without a POKéMON of theirs nobody goes on to Route 29.
+local function stopped()
+  Kit.go(TOWN, 9, 15, "left")
+  for _ = 1, 3 do Kit.step("left") end
+  Kit.shot("stopped")
+  Kit.finish()
+  Kit.check(Kit.wasSaid("You can't go without one"), "a neighbour stops who has none")
+  Kit.equal(Kit.where(), TOWN .. " 8,15", "and brings them back")
 end
 
 -- Everybody, before and after, by their scripts.
@@ -106,25 +88,50 @@ local function run(key)
   Kit.said = {}
   M.Space.startScript(key)
   U.wait(4)
+  Kit.waitFor(function() return #Kit.said > 0 or not Kit.busy() end, 300) -- who walks first, then talks
   Kit.finish("b")
 end
 
+-- What is picked up, fights or sells is for other drivers.
+-- EUSINE in the cellar walks first (ecruteak.lua), as does Silver in Olivine
+-- (olivine.lua); the ELECTRODE of the hideout fight (mahogany.lua).
+local OTHERS = { "LAB:person[456]", "MART:person1", "BURNED_TOWER_B1F:person4", "OLIVINE_CITY:person1$",
+  "HIDEOUT_B2F:person[678]" }
+local LEFT_OUT = { trainerbattle = true, setorcopyvar = true, pokemart = true }
+local function isLeftOut(row)
+  for _, who in ipairs(OTHERS) do
+    if row.scriptKey:find(who) then return true end
+  end
+  return LEFT_OUT[M.Space.bundle.scripts[row.scriptKey][1].op]
+end
+
+local function asks(place)
+  local maps = os.getenv("MAPS")
+  return not maps or place.id:find(maps) ~= nil
+end
+
+-- STAGE=<value of ELM> asks about that moment alone, MAPS=<words of its name>
+-- about some places.
 local function everybody()
   local count, silent, wide = 0, 0, 0
   local texts = M.Space.bundle.text
-  for _, stage in ipairs({ 0, 1, 2, 3 }) do
+  local only = tonumber(os.getenv("STAGE"))
+  for stage = only or 0, only or 5 do
     for _, place in ipairs(source("Johto").places) do
-      Kit.go(place.id, place.doors[1][1], place.doors[1][2] + (place.room and -1 or 1))
+      if not asks(place) then goto next end
+      local door = place.doors[1]
+      Kit.go(place.id, door and door[1] or 30, door and door[2] + (place.grid and 1 or -1) or 10)
       M.Flags.setVar(M.Space.store, nil, VARS + story().vars.ELM, stage)
       for _, list in ipairs({ "objects", "bgEvents" }) do
         for _, row in ipairs(M.Space.bundle.events[place.id][list]) do
-          if row.scriptKey and not row.scriptKey:find("LAB:person[456]") then
+          if row.scriptKey and row.scriptKey:find("^johto:") and not isLeftOut(row) then
             run(row.scriptKey)
             count = count + 1
             if #Kit.said == 0 then silent = silent + 1 print("silent", row.scriptKey) end
           end
         end
       end
+      ::next::
     end
   end
   for key, words in pairs(texts) do
@@ -132,7 +139,8 @@ local function everybody()
       if Font.measure(words) > WIDEST then wide = wide + 1 print("wide", key, Font.measure(words)) end
     end
   end
-  Kit.check(count > 100 and silent == 0, ("%d talks and signs, %d said nothing"):format(count, silent))
+  Kit.check((os.getenv("MAPS") or count > 60) and silent == 0,
+    ("%d talks and signs, %d said nothing"):format(count, silent))
   Kit.equal(wide, 0, "lines that do not fit the box")
 end
 
@@ -152,4 +160,4 @@ local function saving()
   Kit.equal(var("ELM"), 3, "with its story")
 end
 
-return Kit.run("newbark", { firstVisit, choose, battle, everybody, rooms, saving })
+return Kit.run("newbark", { firstVisit, stopped, choose, everybody, rooms, saving })

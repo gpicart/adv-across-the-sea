@@ -3,6 +3,7 @@
 -- Kanto's (src/Furniture.lua).
 local folder = (...):gsub("[^.]+$", "")
 local Furniture = require(folder .. "Furniture")
+local PlanWalls = require(folder .. "PlanWalls")
 
 local RoomPainter = {}
 RoomPainter.__index = RoomPainter
@@ -11,13 +12,34 @@ local CELL, SIZE = 16, 256
 local BLACK = 0
 local WALL = 3 -- rows of cells, the last one walked
 
+-- What becomes of the walls and the floor of a room that has a `tint`: how
+-- much is left of each of their three tones, and what is added, of 31.
+local TINTS = {
+  burnt = { 0.16, 0.24, 0.12, add = { 3, 2, 4 }, even = true },
+  night = { 0.42, 0.36, 0.62, add = { 1, 1, 4 } },
+}
+
 function RoomPainter.new(blocks, tiles)
   local room = blocks.place.room
   local self = setmetatable({ room = room, tiles = tiles, width = blocks.grid.width * CELL,
     height = blocks.grid.height * CELL, under = {}, over = {} }, RoomPainter)
-  self:walls(assert(Furniture.walls[room.walls], room.walls))
-  for _, row in ipairs(blocks.place.things) do self:piece(Furniture.pieces[row[1]], row[2], row[3]) end
+  if room.plan then
+    self:planned(assert(Furniture.plans[room.walls], room.walls))
+  else
+    self:walls(assert(Furniture.walls[room.walls], room.walls))
+  end
+  self:furnish(blocks.place.things, true)
+  if room.tint then self:tint(assert(TINTS[room.tint], room.tint)) end
+  self:furnish(blocks.place.things, false)
   return self
+end
+
+-- `worn`: those that are of the room's own tint, or the rest.
+function RoomPainter:furnish(things, worn)
+  for _, row in ipairs(things) do
+    local piece = Furniture.pieces[row[1]]
+    if (piece.worn or false) == worn then self:piece(piece, row[2], row[3]) end
+  end
 end
 
 -- Puts the pixels of a layer with their corner at (left, top).
@@ -29,7 +51,7 @@ function RoomPainter:put(into, layer, left, top)
 end
 
 function RoomPainter:walls(style)
-  local sheet = self.tiles:sheet(Furniture.PAIR)
+  local sheet = self.tiles:sheet(style.pair or Furniture.PAIR)
   for y = 0, self.room.height - 1 do
     for x = 0, self.room.width - 1 do
       local block = style.rows[y + 1] or x == 0 and style.shade or style.floor
@@ -37,6 +59,36 @@ function RoomPainter:walls(style)
       self:put(self.under, sheet:layer(block, "middle"), x * CELL, y * CELL)
       if y < WALL then self:put(self.over, sheet:layer(block, "top"), x * CELL, y * CELL) end
     end
+  end
+end
+
+function RoomPainter:planned(style)
+  local sheet, walls = self.tiles:sheet(style.pair), PlanWalls.new(self.room.plan, style)
+  for y = 0, #self.room.plan - 1 do
+    for x = 0, #self.room.plan[1] - 1 do
+      local block = walls:block(x, y)
+      if block then
+        self:put(self.under, sheet:layer(block, "bottom"), x * CELL, y * CELL)
+        self:put(self.under, sheet:layer(block, "middle"), x * CELL, y * CELL)
+        self:put(self.over, sheet:layer(block, "top"), x * CELL, y * CELL)
+      end
+    end
+  end
+end
+
+local function tinted(color, tint)
+  local tones = { color % 32, math.floor(color / 32) % 32, math.floor(color / 1024) % 32 }
+  local gray, out, step = tones[1] * tint[1] + tones[2] * tint[2] + tones[3] * tint[3], 0, 1
+  for i, tone in ipairs(tones) do
+    out = out + math.min(31, math.floor((tint.even and gray or tone * tint[i]) + tint.add[i])) * step
+    step = step * 32
+  end
+  return out
+end
+
+function RoomPainter:tint(tint)
+  for _, layer in ipairs({ self.under, self.over }) do
+    for at, color in pairs(layer) do layer[at] = tinted(color, tint) end
   end
 end
 
@@ -107,7 +159,19 @@ function RoomPainter:darken(left, top, wide, high)
   end
 end
 
+-- A piece of ours.
+function RoomPainter:drawn(piece, left, top)
+  local picture = piece.draw()
+  local foot = (piece.high - 1) * CELL
+  for at, color in pairs(picture.pixels) do
+    local x, y = at % picture.width, math.floor(at / picture.width)
+    local into = (y >= foot or piece.flat) and self.under or self.over
+    into[(top + y) * self.width + left + x] = color
+  end
+end
+
 function RoomPainter:piece(piece, x, y)
+  if piece.draw then return self:drawn(piece, x * CELL, y * CELL) end
   local sheet = self.tiles:sheet(piece.pair or Furniture.PAIR)
   local left, top, cut = x * CELL, y * CELL - (piece.lift or 0), piece.cut
   if piece.bare then return self:barePiece(piece, sheet, left, top) end

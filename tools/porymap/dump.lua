@@ -100,8 +100,11 @@ local function events(place)
   return out
 end
 
+local byId = {}
+for _, place in ipairs(Johto.places) do byId[place.id] = place end
+
 local function mapOf(place)
-  local grid = MapGrid.new(place)
+  local grid = MapGrid.new(place, byId)
   local cells, things = cellsOf(place, grid)
   return { id = place.id, width = grid.width, height = grid.height, mapType = place.mapType,
     border = borderOf(place), cells = cells, things = things, connections = place.connections or {},
