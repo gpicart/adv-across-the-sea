@@ -131,7 +131,8 @@ def foam(canvas):
         canvas[WATERLINE + row, LEFT + x] = rgb("fff6e6")
 
 
-def sail(canvas):
+def picture():
+    """The ship alone, on a see-through picture of its own."""
     image = Image.new("RGBA", (120, 60), (0, 0, 0, 0))
     pencil = Pencil(image)
     hull(pencil)
@@ -139,7 +140,11 @@ def sail(canvas):
     for x in FUNNELS:
         funnel(pencil, x)
     masts(pencil)
+    return image
+
+
+def sail(canvas):
     smoke(canvas)
-    stamp(canvas, image)
+    stamp(canvas, picture())
     ropes(canvas)
     foam(canvas)
