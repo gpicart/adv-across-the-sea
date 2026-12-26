@@ -21,7 +21,7 @@ local ROOMS = {
 }
 
 local function setUp()
-  J.begin(GATE, 7, 8)
+  J.begin(GATE, 8, 8)
   for _, badge in ipairs(BADGES) do Kit.setFlag(J.flagId(badge)) end
 end
 
@@ -31,10 +31,10 @@ local function arrives(place, name)
 end
 
 local function gate()
-  J.talkTo(GATE, 7, 3, "up", "gate-guard")
+  J.talkTo(GATE, 8, 3, "up", "gate-guard")
   U.wait(STILL)
   Kit.shot("gate-open")
-  J.through(GATE, 7, 2, "up", CAVE, "through the gate to VICTORY ROAD")
+  J.through(GATE, 8, 2, "up", CAVE, "through the gate to VICTORY ROAD")
   J.through(CAVE, 11, 64, "down", GATE, "and back")
   Kit.shot("gate-again")
 end

@@ -19,7 +19,8 @@
 --   drawn      the people drawn for it, on the map and in battle.  `order` is
 --              their number: new ones go last.  `backs` are
 --              how those who are played look from behind.  "friend" is Lyra, or
---              Ethan for whoever plays as her (src/NewBarkFriend.lua)
+--              Ethan for whoever plays as her (src/NewBarkFriend.lua), and
+--              "peak" is RED, or LEAF in the same way (src/SilverPass.lua)
 --
 -- The numbers are never moved: flags, variables and trainers go into the
 -- save.  A trainer's stays under 0x4000, where an operand of a script begins
@@ -94,7 +95,8 @@ return {
     "BlackthornInsides", "BlackthornGym", "DragonsDen",
     "Route45", "Route46", "DarkCave",
     "Route27", "Route26", "TohjoFalls", "LeagueRoad", "VictoryRoad",
-    "League", "LeagueRooms", "SaffronStation"),
+    "League", "LeagueRooms", "SaffronStation",
+    "Route28", "MtSilver", "SilverCave", "SilverInsides"),
   visits = require(folder .. "TrainVisits"),
   story = require(folder .. "JohtoStory"),
   wilds = require(folder .. "JohtoWilds"),
@@ -123,6 +125,6 @@ return {
       "petrel", "redGyarados", "hatchLeft", "hatchRight", "cabinetLeft", "cabinetRight", "electrode", "murkrow",
       "dragonite", "archer", "proton", "iceStone",
       "dratini", "whirlpool", "clair", "dragonMaster",
-      "will", "karen", "abra", "koga", "bruno", "lance", "elder" },
+      "will", "karen", "abra", "koga", "bruno", "lance", "elder", "red", "leaf", "peak" },
   },
 }

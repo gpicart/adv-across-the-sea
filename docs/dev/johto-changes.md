@@ -14,3 +14,4 @@ Johto is in the code but closed (`open` in `adv_across_the_sea/src/Johto.lua`): 
 - The PHONE has a page for Johto, with MOM, PROF. ELM, ATLAS and the trainers who gave their number.
 - There is one of each of RAIKOU, ENTEI, SUICUNE, LUGIA and HO-OH: once one is caught, the ones of the other regions are gone.
 - Johto is in 3D with SuperVoxel69 and with Voxel Diorama.
+- MT. SILVER opens to the CHAMPION of the three regions, past the west door of the gate of Johto's LEAGUE: Route 28, a POKéMON CENTER and a cave of four floors, with RED at the top, or LEAF for whoever plays as him.

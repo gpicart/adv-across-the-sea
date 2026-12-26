@@ -54,6 +54,7 @@
 --   pokedex   the player has one from now on
 --   rest      the POKéMON are healed in the dark
 --   heal      they are, with the machine's song
+--   dark      the steps after it, while nothing is seen
 --   song      by the engine's name; without one, back to the map's
 --   sound     by the engine's name
 --   ride      the MAGNET TRAIN to a region, by its name (src/TrainRide.lua); the
@@ -431,6 +432,13 @@ function STEPS:rest()
   self:add({ op = "closemessage" }, { op = "fadescreen", [1] = TO_BLACK }, { op = "playfanfare", [1] = HEALED },
     { op = "waitfanfare" }, { op = "special", [1] = self.names.specials.HealPlayerParty },
     { op = "delay", [1] = REST }, { op = "fadescreen", [1] = FROM_BLACK })
+end
+
+-- The screen goes dark, its steps are taken, and the light comes back.
+function STEPS:dark(step)
+  self:add({ op = "closemessage" }, { op = "fadescreen", [1] = TO_BLACK })
+  self:steps(step, 2)
+  self:add({ op = "delay", [1] = REST }, { op = "fadescreen", [1] = FROM_BLACK })
 end
 
 function STEPS:heal()
