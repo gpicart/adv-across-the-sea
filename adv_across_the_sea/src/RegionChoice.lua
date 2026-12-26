@@ -62,8 +62,10 @@ function RegionChoice:update(input, dt)
   return self.step:run(dt, function(keys) return self:frame(keys) end)
 end
 
+function RegionChoice:drawPicture() RegionPicture.draw(self.engine.Font, self) end
+
 function RegionChoice:draw()
-  RegionPicture.draw(self.engine.Font, self)
+  self:drawPicture()
   self.engine.Kit.drawFade(self.pal, 0, 240, 160)
 end
 

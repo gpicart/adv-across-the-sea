@@ -4,6 +4,8 @@
 -- of Red and Leaf among its own, so what changes is which one is asked for.
 local folder = (...):gsub("[^.]+$", "")
 local Characters = require(folder .. "Characters")
+local HeroClothes = require(folder .. "HeroClothes")
+local Pixels = require(folder .. "Pixels")
 
 local CharacterPictures = {}
 CharacterPictures.__index = CharacterPictures
@@ -13,9 +15,13 @@ local SPEECH = "data/generated/gba/birch/%s.png"
 local MAP_ICON = "data/generated/gba/rse/region_map/%s_icon.png"
 local CARD = "rse/trainer_card"
 local SIZE = 64
+-- A face on the town map: where the head of 24 begins in it, and the chin,
+-- which on the map is the body's.
+local ICON = { size = 16, left = -4, top = 1 }
+local CHIN = { "........dFFFFFFd........", ".........######........." }
 
 function CharacterPictures.new(characters, sources, engine)
-  local self = setmetatable({ characters = characters, sources = sources, engine = engine, cards = {} },
+  local self = setmetatable({ characters = characters, sources = sources, engine = engine, cards = {}, faces = {} },
     CharacterPictures)
   self.readFront = engine.Kit and engine.Kit.rgbaImage -- as Emerald's, before wrapKit
   self.host = engine.Constants.of(engine.GameVersion.get())
@@ -28,7 +34,16 @@ function CharacterPictures:visitor()
   if region then return character, region end
 end
 
-function CharacterPictures:front(character) return self.host.trainer_classes.byName[character.front] end
+function CharacterPictures:front(character)
+  if character.picture then return self.characters:pictureOf(character) end
+  return self.host.trainer_classes.byName[character.front]
+end
+
+-- Them standing on the map.
+function CharacterPictures:standing(character)
+  if character.picture then return self.characters:pictureOf(character) end
+  return self.host.event_objects.byName[character.stands]
+end
 
 -- The picture `number`, or the character's when it is the one of whom Emerald
 -- takes them for.
@@ -45,7 +60,9 @@ function CharacterPictures:wrapTrainers(trainerPic)
     local own = trainerPic[name]
     trainerPic[name] = function(number)
       local character = self:visitor()
-      if character and (tonumber(number) or 0) == character.gender then number = character.back end
+      if character and (tonumber(number) or 0) == character.gender then
+        number = name ~= "back" and character.moves or character.back or self.characters:pictureOf(character)
+      end
       return own(number)
     end
   end
@@ -67,7 +84,19 @@ function CharacterPictures:named(path)
   if not character then return nil end
   local host = Characters.hostOf(character).id
   if path == SPEECH:format(host) then return self:picture(character) end
-  if path == MAP_ICON:format(host) then return self.sources[region.id].import:picture(character.mapIcon) end
+  if path ~= MAP_ICON:format(host) then return nil end
+  if character.drawn then return self:face(character) end
+  return self.sources[region.id].import:picture(character.mapIcon)
+end
+
+-- The face of someone we draw, for the town map.
+function CharacterPictures:face(character)
+  local art = character.drawn.art
+  self.faces[character.id] = self.faces[character.id] or Pixels.image(ICON.size, ICON.size, function(pixels)
+    pixels:stamp(art.head.front, art.colors, ICON.left, ICON.top)
+    pixels:stamp(CHIN, art.colors, ICON.left, ICON.top + HeroClothes.FACE)
+  end)
+  return self.faces[character.id]
 end
 
 -- The card's list with the character's picture in it, made once for each.
@@ -104,13 +133,13 @@ function CharacterPictures:wrapScenes(contest, cableCar)
   local names = self.host.event_objects.byName
   function contest.contestantFromMon(...)
     local out, character = contestant(...), self:visitor()
-    if out and character then out.trainerGfxId = names[character.stands] end
+    if out and character then out.trainerGfxId = self:standing(character) end
     return out
   end
   function cableCar.owTemplate(car, number, callback)
     local character = self:visitor()
     if character and callback and number == names["OBJ_EVENT_GFX_RIVAL_" .. Characters.hostOf(character).name
-      .. "_NORMAL"] then number = names[character.stands] end
+      .. "_NORMAL"] then number = self:standing(character) end
     return template(car, number, callback)
   end
 end

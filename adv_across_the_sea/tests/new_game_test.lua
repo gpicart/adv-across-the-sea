@@ -51,7 +51,8 @@ local function story(name)
       destroy = function() told[#told + 1] = "end" end }
   end }
 end
-local people = { { name = "RED" }, { name = "LEAF" }, { name = "BRENDAN" }, { name = "MAY" } }
+local people = { { name = "RED", place = "KANTO" }, { name = "LEAF", place = "KANTO" },
+  { name = "BRENDAN", place = "HOENN" }, { name = "MAY", place = "HOENN" } }
 local pointed, chosen, playing = {}, {}, nil
 local screens = {
   region = function(_, cursor) return RegionChoice.new(cards, engine, cursor) end,
@@ -83,6 +84,10 @@ local naming = { templateFromManifest = function(_, name) return name end }
 RegionOpening.wrapNaming(naming)
 t.equal(naming.templateFromManifest({}, "RIVAL"), "PLAYER", "the rival's name is written like the player's")
 t.equal(naming.templateFromManifest({}, "BOX"), "BOX", "the others as always")
+
+local asked = CharacterChoice.new(people, engine)
+t.check(asked.cards[1].shift ~= asked.cards[2].shift, "two from the same place are not in the same spot of it")
+t.check(asked.question ~= choose().question, "and the question is another")
 
 -- Oak's speech asks for FireRed's songs, which Emerald has by other names.
 local firered, emerald = Kit.constants()

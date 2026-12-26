@@ -1,5 +1,5 @@
--- The other homes of New Bark Town: Elm's, over his laboratory, that of the
--- one of Gold and Kris the player is not, and a neighbour's.
+-- The other homes of New Bark Town: Elm's, over his laboratory, the friend's,
+-- who is Lyra or Ethan, and a neighbour's.
 return {
   {
     id = "JO_ELMS_HOUSE",
@@ -58,9 +58,9 @@ return {
     doors = { { 5, 7, "down", to = "JO_NEW_BARK_TOWN", at = 4 } },
     people = {
       { "friend", 1, 4, "down", hidden = "FRIEND_OUTSIDE", talk = {
-        { "ifGirl", yes = { { "say", "GOLD: So that's your POKéMON!\nIt already looks like you.\\p"
+        { "ifLyra", yes = { { "say", "ETHAN: So that's your POKéMON!\nIt already looks like you.\\p"
           .. "You go ahead. I'll catch one\nof my own, just wait!" } },
-        no = { { "say", "KRIS: So that's your POKéMON!\nIt already looks like you.\\p"
+        no = { { "say", "LYRA: So that's your POKéMON!\nIt already looks like you.\\p"
           .. "You go ahead. I'll catch one\nof my own, just wait!" } } },
       } },
       { "OBJ_EVENT_GFX_WOMAN_1", 8, 3, "left", talk = {

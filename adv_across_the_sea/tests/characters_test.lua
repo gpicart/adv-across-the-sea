@@ -6,17 +6,19 @@ local Regions, Characters = Kit.module("Regions"), Kit.module("Characters")
 local CharacterSheets, SheetPainter = Kit.module("CharacterSheets"), Kit.module("SheetPainter")
 local CharacterWalk, CharacterPictures = Kit.module("CharacterWalk"), Kit.module("CharacterPictures")
 local CharacterOpening = Kit.module("CharacterOpening")
+local HeroClothes, Johto = Kit.module("HeroClothes"), Kit.module("Johto")
 local firered, emerald = Kit.constants()
 
 local kept = {}
 local save = { get = function(_, key) return kept[key] end }
-local characters = Characters.new(Regions, save)
+local characters = Characters.new({ Regions[1], Johto }, save)
 local function play(id) kept.character = id end
 
 -- The choice.
 t.equal(characters:current(), nil, "a save from before the choice has nobody")
 t.equal(characters:firstOf(Regions[1]), 1, "Kanto's first is Red")
-t.equal(characters:firstOf(nil), 3, "Hoenn's is Brendan")
+t.equal(characters:firstOf(Johto), 3, "Johto's is Ethan")
+t.equal(characters:firstOf(nil), 5, "Hoenn's is Brendan")
 characters:choose(characters.list[2])
 t.equal(characters:current().id, "leaf", "known before there is a save")
 local session = {}
@@ -43,7 +45,7 @@ local walk = CharacterWalk.new(characters, { kanto = { numbers = { from = firere
 local STATES = { "NORMAL", "MACH_BIKE", "ACRO_BIKE", "SURFING", "UNDERWATER", "FIELD_MOVE", "FISHING", "WATERING",
   "VS_SEEKER", "VS_SEEKER_BIKE" }
 local seen = {}
-for i = 1, 2 do
+for i = 1, 4 do
   for _, state in ipairs(STATES) do
     local number = walk:sheetFor(characters.list[i], state)
     t.check(number and number >= 10000 and not seen[number], characters.list[i].id .. " " .. state)
@@ -71,11 +73,42 @@ local function sheetOf(sheet)
 end
 for recipe, row in pairs(CharacterSheets.RECIPES) do
   local sheet = CharacterSheets.paint(recipe, sheetOf)
-  t.equal(#sheet.pixels, row.width * 32 * #row.frames * 4, recipe .. " has all its pixels")
+  t.equal(#sheet.pixels, (row.width or 16) * 32 * #row.frames * 4, recipe .. " has all its pixels")
 end
 local moved = SheetPainter.paint({ { { from = "a", frame = 0, area = { 0, 0, 1, 1 }, move = { 1, 0 } } } }, 2, 1,
   function() return { width = 2, height = 1, pixels = "\1\2\3\255\4\5\6\255" } end)
 t.equal(moved, "\0\0\0\0\1\2\3\255", "a piece is moved")
+
+-- Those we draw, over sheets of one colour that is somebody's red shirt.
+local SHEETS = { NORMAL = { 16, 20 }, BIKE = { 32, 9 }, SURF = { 16, 12 }, FIELD_MOVE = { 16, 9 }, FISH = { 32, 12 },
+  VS_SEEKER = { 16, 9 }, VS_SEEKER_BIKE = { 32, 6 } }
+for what, size in pairs(SHEETS) do
+  for _, id in ipairs({ "ethan", "lyra" }) do
+    local art = characters.byId[id].character.drawn.art
+    local sheet = HeroClothes.dress(art, what, plain(size[1], size[2]), plain(size[1], size[2]))
+    t.equal(#sheet.pixels, 32 * 32 * 4 * size[2], id .. " has every frame of " .. what)
+    t.equal(sheet.frameCount, size[2], "and says how many")
+  end
+end
+local own, reflected = HeroClothes.palettes(characters.byId.ethan.character.drawn.art)
+t.check(own[0] == 0 and own[15] and reflected[1] > own[1], "their reflection is lighter")
+for _, id in ipairs({ "ethan", "lyra" }) do
+  local count = 0
+  for _ in pairs(characters.byId[id].character.drawn.art.colors) do count = count + 1 end
+  t.check(count <= 15, id .. " has the colours of a sheet")
+end
+
+-- Their backs, with the hand of the player's own game.
+local drawn = Kit.module("OwnPictures").new(Johto.drawn, Johto.sprites)
+drawn:lend(nil, function(number)
+  t.check(number == 2 or number == 3, "the back of Red or Leaf")
+  return ("\248\200\160\255"):rep(64 * 64 * 5)
+end)
+for _, number in ipairs({ 3, 4 }) do
+  t.equal(#drawn:read("gba/trainers/back_" .. number .. ".rgba"), 64 * 64 * 5 * 4, "five frames of a back")
+  t.equal(#drawn:read("gba/trainers/front/" .. number .. ".rgba"), 64 * 64 * 4, "and the picture")
+end
+t.check(not drawn:exists("gba/trainers/back_1.rgba"), "Elm has no back")
 
 -- The states and their numbers.
 local owSprites = {
@@ -116,6 +149,10 @@ pictures:wrapKit(kit)
 t.check(kit.rgbaImage("x/trainers/front/72.rgba"):find("/90.rgba", 1, true), "what Emerald asks for is Leaf's")
 t.check(pictures:picture(characters.byId.may.character):find("/72.rgba", 1, true),
   "but in NEW GAME May is herself, whoever the last game was played with")
+play("lyra")
+t.equal(trainerPic.front(72), 30004, "Lyra's picture")
+t.equal(trainerPic.back(1), 30004, "and her back")
+t.equal(trainerPic.backAnims(1), 3, "that moves like Leaf's")
 play("may")
 t.equal(trainerPic.back(1), 1, "May's back")
 t.equal(pictures:card(manifest), manifest, "May's card")

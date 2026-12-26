@@ -108,11 +108,11 @@ return {
       } },
     } },
     { "friend", 32, 13, "down", hidden = "FRIEND_INSIDE", talk = {
-      { "ifGirl", yes = {
-        { "say", "GOLD: {PLAYER}! PROF. ELM is looking\nfor you.\\p"
+      { "ifLyra", yes = {
+        { "say", "ETHAN: {PLAYER}! PROF. ELM is looking\nfor you.\\p"
           .. "He was so excited that he put his\nglasses on upside down!" },
       }, no = {
-        { "say", "KRIS: {PLAYER}! PROF. ELM is looking\nfor you.\\p"
+        { "say", "LYRA: {PLAYER}! PROF. ELM is looking\nfor you.\\p"
           .. "He was so excited that he put his\nglasses on upside down!" },
       } },
     } },
@@ -122,7 +122,7 @@ return {
     { 18, 17, "NEW BARK TOWN\n“The wind brings news of the sea.”" },
     { 18, 11, "PROF. ELM'S LABORATORY\nHis home is up the stairs." },
     { 28, 11, "{PLAYER}'S house" },
-    { 24, 21, { { "ifGirl", yes = { { "say", "GOLD'S house" } }, no = { { "say", "KRIS'S house" } } } } },
+    { 24, 21, { { "ifLyra", yes = { { "say", "ETHAN'S house" } }, no = { { "say", "LYRA'S house" } } } } },
   },
   connections = {
     { map = "JO_ROUTE_29", dir = "west", offset = 2 }, { map = "JO_ROUTE_27", dir = "east", offset = 8 },

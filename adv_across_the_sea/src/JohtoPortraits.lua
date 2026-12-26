@@ -1156,6 +1156,8 @@ local portraits = {
   },
 }
 
-for name, one in pairs(require((...):gsub("[^.]+$", "") .. "LeaguePortraits")) do portraits[name] = one end
+local folder = (...):gsub("[^.]+$", "")
+for name, one in pairs(require(folder .. "LeaguePortraits")) do portraits[name] = one end
+for name, one in pairs(require(folder .. "JohtoHeroPictures")) do portraits[name] = one.front end
 
 return portraits

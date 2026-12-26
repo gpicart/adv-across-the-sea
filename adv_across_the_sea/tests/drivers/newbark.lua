@@ -82,6 +82,26 @@ local function choose()
   Kit.check(flag("SILVER_GONE"), "nobody is at the window any more")
 end
 
+-- The friend outside: Lyra, or Ethan for whoever plays as her.
+local function friend()
+  local saved = Kit.session().modData
+  saved.adv_across_the_sea = saved.adv_across_the_sea or {}
+  local own = saved.adv_across_the_sea
+  local played = own.character
+  for _, row in ipairs({ { played, "LYRA" }, { "lyra", "ETHAN" } }) do
+    own.character = row[1]
+    Kit.go(TOWN, 31, 13, "right")
+    talk("right")
+    U.wait(60)
+    M.Message.skipReveal()
+    U.wait(20)
+    Kit.shot("friend-" .. row[2]:lower())
+    Kit.check(Kit.wasSaid(row[2] .. ": "), row[2] .. " is the friend")
+    Kit.finish()
+  end
+  own.character = played
+end
+
 -- Without a POKéMON of theirs nobody goes on to Route 29.
 local function stopped()
   Kit.go(TOWN, 9, 15, "left")
@@ -184,4 +204,4 @@ local function saving()
   Kit.equal(var("ELM"), 3, "with its story")
 end
 
-return Kit.run("newbark", { firstVisit, stopped, choose, everybody, rooms, saving })
+return Kit.run("newbark", { firstVisit, friend, stopped, choose, everybody, rooms, saving })

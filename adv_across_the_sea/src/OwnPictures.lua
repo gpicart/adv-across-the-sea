@@ -40,8 +40,8 @@ end
 -- engine's notes on a common man's sheet, as wide and as tall.
 function OwnPictures.new(drawn, first, owExtract, like)
   local order = drawn.order
-  local self = setmetatable({ cast = drawn.cast, portraits = drawn.portraits, order = order, numbers = {},
-    first = first, owExtract = owExtract, like = like }, OwnPictures)
+  local self = setmetatable({ cast = drawn.cast, portraits = drawn.portraits, backs = drawn.backs or {},
+    order = order, numbers = {}, first = first, owExtract = owExtract, like = like }, OwnPictures)
   for i, name in ipairs(order) do self.numbers[name] = i end
   return self
 end
@@ -65,6 +65,7 @@ end
 -- Standing, the feet are on the last line but one; walking, on the last.
 function OwnPictures:walk(name)
   local who = self.cast[name]
+  if who.dressed then return self.dressed(name) end
   if who.still then return still(who.still, who.colors or self.cast.COLORS) end
   local width, colors = widthOf(who), who.colors or self.cast.COLORS
   return paint(width, HEIGHT * FRAMES, function(pixels)
@@ -76,6 +77,10 @@ function OwnPictures:walk(name)
     end
   end)
 end
+
+-- `dressed(name)` gives the steps of those who are drawn over the player's
+-- body, and `backOf(number)` the back of one of the player's own game.
+function OwnPictures:lend(dressed, backOf) self.dressed, self.backOf = dressed, backOf end
 
 function OwnPictures:meta(number)
   local sheet, who = assert(self.owExtract.decodeMeta(self.like())), self.cast[self.order[number]]
@@ -102,6 +107,40 @@ function OwnPictures:front(name)
   return paint(FRONT, FRONT, function(pixels) pixels:stamp(art.rows, art.colors, art.x, art.y) end)
 end
 
+-- The colour of `colors` that is nearest to a pixel's.
+local function nearest(colors, r, g, b)
+  local best, least
+  for _, rgb in ipairs(colors) do
+    local far = (rgb[1] - r) ^ 2 + (rgb[2] - g) ^ 2 + (rgb[3] - b) ^ 2
+    if not least or far < least then best, least = rgb, far end
+  end
+  return best
+end
+
+-- The hand of the player's own game, where nothing is drawn yet.
+local function lendHand(pixels, frame, hand, source, colors)
+  for y = hand[2], math.min(FRONT, hand[2] + hand[4]) - 1 do
+    for x = hand[1], math.min(FRONT, hand[1] + hand[3]) - 1 do
+      local at = ((frame * FRONT + y) * FRONT + x) * 4
+      local r, g, b, a = source:byte(at + 1, at + 4)
+      if a and a > 0 then pixels.put(x, frame * FRONT + y, nearest(colors, r, g, b)) end
+    end
+  end
+end
+
+-- The frames of a back, one under the other.
+function OwnPictures:back(name)
+  local art = self.backs[name].back
+  local source, skin = self.backOf(art.body), {}
+  for letter in art.skin:gmatch(".") do skin[#skin + 1] = art.colors[letter] end
+  return paint(FRONT, FRONT * #art.frames, function(pixels)
+    for i, frame in ipairs(art.frames) do
+      if frame.hand then lendHand(pixels, i - 1, frame.hand, source, skin) end
+      pixels:stamp(frame.rows, art.colors, 0, (i - 1) * FRONT + frame.y)
+    end
+  end)
+end
+
 -- Who a path is about, and what is asked of them; nil when it is not here.
 function OwnPictures:find(rel)
   local number, extension = rel:match("/ow/(%d+)%.(%a+)$")
@@ -109,6 +148,8 @@ function OwnPictures:find(rel)
   if name and self.cast[name] and (extension == "rgba" or extension == "meta") then return name, extension end
   name = self.order[tonumber(rel:match("/trainers/front/(%d+)%.rgba$"))]
   if name and self.portraits[name] then return name, "front" end
+  name = self.order[tonumber(rel:match("/trainers/back_(%d+)%.rgba$"))]
+  if name and self.backs[name] then return name, "back" end
 end
 
 function OwnPictures:exists(rel) return self:find(rel) ~= nil end
@@ -117,6 +158,7 @@ function OwnPictures:read(rel)
   local name, what = self:find(rel)
   if what == "rgba" then return self:walk(name) end
   if what == "meta" then return self:meta(self.numbers[name]) end
+  if what == "back" then return self:back(name) end
   return name and self:front(name)
 end
 

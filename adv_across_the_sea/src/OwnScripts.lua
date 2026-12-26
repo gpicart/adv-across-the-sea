@@ -6,7 +6,7 @@
 --   ifSet     a flag; then `yes` or `no`
 --   ifIs      a variable and a value; then `yes` or `no`
 --   ifFacing  a way, that of the player when the talk began; then `yes` or `no`
---   ifGirl    who is being played; then `yes` or `no`
+--   ifLyra    whether the player is Lyra; then `yes` or `no`
 --   ifDay     a day of the week, as "tuesday"; then `yes` or `no`
 --   ifFond    how fond the first POKéMON is at least; then `yes` or `no`
 --   call      one of the region's own specials by its name, and a number for
@@ -61,7 +61,7 @@ OwnScripts.__index = OwnScripts
 local MESSAGE, SIGN, YES_NO, OBTAIN, FIND = ScriptRows.MESSAGE, 3, ScriptRows.YES_NO, 0, 1
 local ITEM, COUNT = 0x8000, 0x8001 -- what the standard script of a found item reads
 local AT_LEAST = 4
-local EQUAL, YES, GIRL = 1, 1, 1
+local EQUAL, YES = 1, 1
 local PLAYER, STOP = 0xFF, 0xFE
 local TO_BLACK, FROM_BLACK, REST, HEALED = 1, 0, 40, 368 -- MUS_HEAL
 local ARGUMENT = 0x8004 -- what a special is asked about: which tree, or which place
@@ -147,9 +147,9 @@ function STEPS:ifFacing(step)
   self:branch(step)
 end
 
-function STEPS:ifGirl(step)
-  self:add({ op = "checkplayergender" })
-  self:compare(ScriptRows.RESULT, GIRL)
+function STEPS:ifLyra(step)
+  self:add({ op = "special", [1] = self.names.own.playsLyra })
+  self:compare(ScriptRows.RESULT, YES)
   self:branch(step)
 end
 
