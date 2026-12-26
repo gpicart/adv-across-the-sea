@@ -25,12 +25,11 @@ local CHOICE = { x = 138, y = 76, wide = 41, pitch = 16, height = 56 }
 -- A machine's: its type beside its name, the move under them, and its numbers
 -- over what the move does.
 local MACHINE = { badge = 188, text = 85, pitch = 10, own = 18, plate = "e77bad" }
-local BOX = { x = 15, y = 97, width = 210, height = 49, margin = 8, pitch = 15, lines = 3 }
 
 local INK = {
   word = ink(NAVY, nil, true), chosen = ink(RED, nil, true), note = ink("7c7c84", nil, true),
   way = ink("8c8468", nil, true), title = ink(RED, SHADE),
-  number = ink(NAVY, SHADE), said = ink(NAVY, SHADE), mark = ink("ffffff", nil, true),
+  number = ink(NAVY, SHADE), mark = ink("ffffff", nil, true),
 }
 -- A long name goes in smaller letters.
 local NAME_LOOKS = { INK.title, { font = "narrow", colors = INK.title.colors }, INK.chosen }
@@ -50,12 +49,6 @@ end
 
 function PadBagScreen:right(text, x, y, look)
   self.font.draw(text, x - self.font.measure(text, look), y, look)
-end
-
-function PadBagScreen:lines(text, width, look)
-  local out = {}
-  for line in (self.font.wrap(text, width, look) .. "\n"):gmatch("(.-)\n") do out[#out + 1] = line end
-  return out
 end
 
 -- The item SELECT uses on the map.
@@ -108,7 +101,7 @@ end
 function PadBagScreen:nameOf(name)
   local lines, look
   for _, each in ipairs(NAME_LOOKS) do
-    lines, look = self:lines(name, NAME.width, each), each
+    lines, look = self.pieces:lines(name, NAME.width, each), each
     local widest = 0
     for _, line in ipairs(lines) do widest = math.max(widest, self.font.measure(line, each)) end
     if widest <= NAME.width and #lines <= 2 then break end
@@ -148,7 +141,7 @@ function PadBagScreen:drawHead(card)
 end
 
 function PadBagScreen:drawText(text, y, pitch)
-  for index, line in ipairs(self:lines(text, TEXT.width, INK.word)) do
+  for index, line in ipairs(self.pieces:lines(text, TEXT.width, INK.word)) do
     if index > TEXT.lines then return end
     self.font.draw(line, TEXT.x, (y or TEXT.y) + (index - 1) * (pitch or TEXT.pitch), INK.word)
   end
@@ -181,16 +174,11 @@ function PadBagScreen:drawChoices(choices)
   end
 end
 
--- A small arrow, a row at a time; `by` is 1 for down and -1 for up.
-local function drawTip(x, y, by)
-  for row = 0, 2 do box(RED, x + row, y + row * by, 5 - row * 2, 1) end
-end
-
 -- "^ 05 v  of 12"
 function PadBagScreen:drawQuantity(quantity, note)
   self.pieces:drawHeld(TEXT.x, LAST - 6, 42, 17)
-  drawTip(TEXT.x + 6, LAST + 1, -1)
-  drawTip(TEXT.x + 6, LAST + 4, 1)
+  self.pieces.drawTip(TEXT.x + 6, LAST + 1, -1)
+  self.pieces.drawTip(TEXT.x + 6, LAST + 4, 1)
   self:right(("x%02d"):format(quantity), TEXT.x + 38, LAST - 5, INK.number)
   self:right(note, NAME.right, LAST - 3, INK.word)
 end
@@ -220,17 +208,6 @@ function PadBagScreen:drawCard(view)
   self:drawAbout(view.card)
 end
 
--- What the bag says, over the bottom of the page.
-function PadBagScreen:drawMessage(text)
-  local lines = self:lines(text, BOX.width - BOX.margin * 2, INK.said)
-  love.graphics.draw(self.pieces:box(BOX.width, BOX.height, "fffaea", C.bronze, 4), BOX.x, BOX.y)
-  local top = BOX.y + math.floor((BOX.height - math.min(#lines, BOX.lines) * BOX.pitch) / 2)
-  for index = 1, math.min(#lines, BOX.lines) do
-    self.font.draw(lines[index], BOX.x + BOX.margin, top + (index - 1) * BOX.pitch, INK.said)
-  end
-  drawTip(BOX.x + BOX.width - 13, BOX.y + BOX.height - 8 + math.floor(self.frame.age * 3) % 2, 1)
-end
-
 -- `view`: what src/PadBagView.lua reads.
 function PadBagScreen:draw(view)
   self.frame:draw(function()
@@ -241,7 +218,7 @@ function PadBagScreen:draw(view)
     self:drawCard(view)
     self.pieces:drawKeys(view.keys)
     if view.money then self:right(view.money, MONEY, PadFrame.FOOT, INK.number) end
-    if view.message then self:drawMessage(view.message) end
+    if view.message then self.pieces:drawSaid({ text = view.message }, self.frame.age) end
   end)
 end
 

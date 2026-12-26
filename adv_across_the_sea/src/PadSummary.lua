@@ -155,7 +155,7 @@ function PadSummary:install()
   function menu.openMenu(...)
     local result = open(...)
     self.skin._st.contest = false -- the engine leaves it as it was
-    self.frame:open()
+    self.frame:open(self.engine.PartyMenu.open) -- the team is on the same cover
     self:showMap(menu)
     return result
   end

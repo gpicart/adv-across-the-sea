@@ -1,5 +1,5 @@
--- The card of the POKéMON, on the left of every page of the summary: its
--- picture in a window, its name, its level and its marks.
+-- The card of the POKéMON, on the left of the team and of every page of the
+-- summary: its picture in a window, its name, its level and its marks.
 local folder = (...):gsub("[^.]+$", "")
 local PadPainter = require(folder .. "PadPainter")
 local PassPainter = require(folder .. "PassPainter")
@@ -29,7 +29,7 @@ local CURED = { colors = { e = "7c2c58", p = "f088b8", w = "ffffff", k = "401830
   "..eeeee.." } }
 
 -- `pieces`: src/PadPieces.lua; `skin`: the engine's summary, which moves the
--- picture.
+-- picture; without it the picture is still.
 function SummaryCard.new(engine, frame, pieces, skin)
   return setmetatable({ engine = engine, frame = frame, pieces = pieces, skin = skin }, SummaryCard)
 end
@@ -57,9 +57,9 @@ end
 
 -- The engine's animation, if there is one on; the picture still otherwise.
 function SummaryCard:drawPicture(menu, card)
-  local engine, state = self.engine, self.skin._st
+  local engine, state = self.engine, self.skin and self.skin._st or {}
   local x, y = WINDOW.x + WINDOW.width / 2, WINDOW.y + WINDOW.height - 32
-  if engine.MonAnim.enabled() and not state.monWatch then self.skin.watchMonAnim(menu) end
+  if self.skin and engine.MonAnim.enabled() and not state.monWatch then self.skin.watchMonAnim(menu) end
   local front = engine.Pokemon.monFrontPic(card.mon)
   if not front then return end
   local sprite = state.monSprite
@@ -90,6 +90,11 @@ function SummaryCard:drawFrameOf(sheet, frame, x, y)
   love.graphics.draw(image, quad, x, y)
 end
 
+-- The badge of a state, by the engine's number.
+function SummaryCard:drawAilment(ailment, x, y)
+  self:drawFrameOf(self.engine.Kit.manifest(SHEET).status, ailment - 1, x, y)
+end
+
 -- What it has on it: marks and shine above, its state below.
 function SummaryCard:drawMarks(card)
   local sheets = self.engine.Kit.manifest(SHEET)
@@ -100,7 +105,7 @@ function SummaryCard:drawMarks(card)
   if card.isShiny then love.graphics.draw(self.art.shiny, WINDOW.x + WINDOW.width - 13, WINDOW.y + 2) end
   local bottom = WINDOW.y + WINDOW.height
   if card.ailment > 0 then
-    self:drawFrameOf(sheets.status, card.ailment - 1, WINDOW.x + 1, bottom - STATUS.height - 1)
+    self:drawAilment(card.ailment, WINDOW.x + 1, bottom - STATUS.height - 1)
   elseif card.wasSick then
     love.graphics.draw(self.art.cured, WINDOW.x + 2, bottom - 11)
   end

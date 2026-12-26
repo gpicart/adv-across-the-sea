@@ -1,6 +1,7 @@
 -- What the bag and the summary have in common on the POKéPAD's cover
 -- (src/PadFrame.lua): the title with its tabs, cards, the row under the
--- cursor, an item's icon, and the line that says what each button does.
+-- cursor, an item's icon, the box with what the game says, and the line that
+-- says what each button does.  The team has them too.
 local folder = (...):gsub("[^.]+$", "")
 local PadFrame = require(folder .. "PadFrame")
 local PadPainter = require(folder .. "PadPainter")
@@ -13,10 +14,13 @@ local S, C, ink, round = PadPainter.SCREEN, PadPainter.COLORS, PadPainter.ink, P
 local TAB = { y = S.y + 2, height = 13, pad = 5, gap = 3, chip = 10, chipHeight = 10 }
 local FOOT = S.y + S.height - S.bottom + 2
 local RED = "be2c2c"
+local BOX = { x = 15, bottom = 146, width = 210, height = 49, margin = 8, pitch = 15, gap = 8 }
+local ANSWER = { width = 43, height = 15, gap = 2 }
 
 PadPieces.INK = {
   open = ink("121c40", nil, true), closed = ink("96a4d2", nil, true),
   key = ink(RED, nil, true), word = ink("5c5c6c", nil, true),
+  said = ink("383c54", "ece2c4"), answer = ink("383c54", nil, true), chosen = ink(RED, nil, true),
 }
 local INK = PadPieces.INK
 
@@ -139,6 +143,50 @@ function PadPieces:drawKeys(keys)
     self.font.draw(key[2], x, FOOT, INK.word)
     x = x + self.font.measure(key[2], INK.word) + 12
   end
+end
+
+function PadPieces:lines(text, width, look)
+  local out = {}
+  for line in (self.font.wrap(text, width, look) .. "\n"):gmatch("(.-)\n") do out[#out + 1] = line end
+  return out
+end
+
+-- A small arrow, a row at a time; `by` is 1 for down and -1 for up.
+function PadPieces.drawTip(x, y, by)
+  love.graphics.setColor(PassPainter.color(RED))
+  for row = 0, 2 do love.graphics.rectangle("fill", x + row, y + row * by, 5 - row * 2, 1) end
+  love.graphics.setColor(1, 1, 1, 1)
+end
+
+-- Side by side, at the right of the box.
+function PadPieces:drawAnswers(said, y)
+  local x = BOX.x + BOX.width - BOX.margin - #said.answers * (ANSWER.width + ANSWER.gap) + ANSWER.gap
+  for index, answer in ipairs(said.answers) do
+    local isChosen = index == said.cursor
+    if isChosen then
+      self:drawHeld(x, y, ANSWER.width, ANSWER.height)
+      PadFrame.arrow(x + 4, y + 4)
+    end
+    self.font.draw(answer, x + 12, y + 2, isChosen and INK.chosen or INK.answer)
+    x = x + ANSWER.width + ANSWER.gap
+  end
+end
+
+-- What the game says, over the bottom of the page: { text, answers, cursor }.
+-- The box grows upwards for answers and long words.  `age`: seconds, for the
+-- arrow that waits.
+function PadPieces:drawSaid(said, age)
+  local lines = self:lines(said.text, BOX.width - BOX.margin * 2, INK.said)
+  local inside = #lines * BOX.pitch + (said.answers and ANSWER.height + 1 or 0)
+  local height = math.max(BOX.height, inside + BOX.gap)
+  local y = BOX.bottom - height
+  love.graphics.draw(self:box(BOX.width, height, "fffaea", C.bronze, 4), BOX.x, y)
+  local top = y + math.floor((height - inside) / 2)
+  for index, line in ipairs(lines) do
+    self.font.draw(line, BOX.x + BOX.margin, top + (index - 1) * BOX.pitch, INK.said)
+  end
+  if said.answers then return self:drawAnswers(said, BOX.bottom - ANSWER.height - 4) end
+  PadPieces.drawTip(BOX.x + BOX.width - 13, BOX.bottom - 8 + math.floor(age * 3) % 2, 1)
 end
 
 return PadPieces
