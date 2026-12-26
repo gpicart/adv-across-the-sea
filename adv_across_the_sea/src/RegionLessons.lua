@@ -80,12 +80,39 @@ local function shortenWay(plans)
   end
 end
 
+-- Whether the player has it, in the bag or put away in the PC.
+local function has(engine, session, item)
+  if engine.Bag.has(session.bag, item) then return true end
+  for _, entry in ipairs(engine.Storage.ensure(session).items) do
+    if entry.id == item then return true end
+  end
+  return false
+end
+
+-- Until 0.9.0 the old man's gift was lost with the bag of his lesson.  Who
+-- comes back without it finds him waiting, and he shows it again.
+local function giveAgain(row, engine)
+  local lesson, numbers, objects = row.region.lesson, row.numbers, engine.Objects
+  local var = numbers:var(numbers.from.vars.byName[lesson.var])
+  local gift = numbers.to.items.byName[lesson.gift]
+  local loadMap = objects.loadMap
+  function objects.loadMap(game, map, ...)
+    local store, session = engine.Space.store, engine.Runtime.getSession()
+    if map == lesson.map and objects._mapId ~= map and store and session and store.vars[var] == lesson.done
+      and not has(engine, session, gift) then
+      store.vars[var] = lesson.waits
+    end
+    return loadMap(game, map, ...)
+  end
+end
+
 function RegionLessons.install(row, engine)
   local region, numbers = row.region, row.numbers
   allow(engine.Capabilities)
   moveBacks(region, engine.TrainerPic, engine.Battle, row.import:table("trainers/back_anims.lua"))
   keepFromWally(engine.BattleKinds)
   shortenWay(engine.BagMenu.POKEDUDE_PLANS)
+  giveAgain(row, engine)
   moveNames(numbers, engine.FameChecker)
   movePictures(region, engine.FameScreen)
   engine.TeachyTv.HOST_GFX = engine.TeachyTv.HOST_GFX + region.sprites
