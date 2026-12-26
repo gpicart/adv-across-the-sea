@@ -1,5 +1,7 @@
 -- The insides of Goldenrod City, but its DEPT. STORE and its GYM.
-local TownInsides = require((...):gsub("[^.]+$", "") .. "TownInsides")
+local folder = (...):gsub("[^.]+$", "")
+local TownInsides = require(folder .. "TownInsides")
+local TrainStation = require(folder .. "TrainStation")
 local TOWN, INSIDE = "JO_GOLDENROD_CITY", 8
 
 local BICYCLE = {
@@ -34,14 +36,6 @@ local FRIEND = fond({
   "It doesn't like you at all. Look at\nthat face!",
 })
 table.insert(FRIEND, 1, { "say", "Whoever is good to their POKéMON is\nloved in return.\\pLet me see your first one…" })
-
-local TRAIN = {
-  { "ifFacing", "up", yes = {
-    { "say", "Do you have a PASS for the MAGNET\nTRAIN?\\p…No? Then I can't let you through.\nI'm sorry." },
-  }, no = {
-    { "say", "The MAGNET TRAIN goes to SAFFRON CITY,\non the other side of the sea." },
-  } },
-}
 
 -- What wakes the odd tree of Route 36.
 local BOTTLE = {
@@ -116,17 +110,18 @@ return {
     },
     signs = {},
   },
-  {
+  TrainStation.place({
     id = "JO_GOLDENROD_STATION",
-    mapType = INSIDE,
     song = "MUS_RG_VERMILLION",
-    room = { walls = "laboratory", width = 15, height = 10 },
-    things = { { "map", 2, 0 }, { "labWindow", 5, 0 }, { "stepsUp", 7, 1 }, { "labWindow", 9, 0 }, { "notes", 11, 0 },
-      { "plant", 0, 1 }, { "plant", 14, 1 }, { "showTable", 1, 5 }, { "showTable", 11, 5 }, { "plant", 0, 8 },
-      { "plant", 14, 8 }, { "mat", 6, 9 } },
-    doors = { { 7, 9, "down", to = TOWN, at = 5 } },
+    door = { 7, 9, "down", to = TOWN, at = 5 },
+    arrives = { { "set", "SAW_GOLDENROD_STATION" } }, -- from then on the train comes here, too
+    to = "SAFFRON", way = "kanto", seen = "SAW_GOLDENROD_STATION",
+    noPass = "Do you have a PASS for the MAGNET\nTRAIN?\\p…No? Then I can't let you through.\nI'm sorry.\\p"
+      .. "They say that a girl of SAFFRON CITY\nwon one. The one who copies everybody.",
+    unseen = "I'm sorry. The line is closed today.",
+    aside = "The MAGNET TRAIN goes to SAFFRON CITY,\non the other side of the sea.",
+    hello = "Welcome to GOLDENROD CITY!\nMind the step.",
     people = {
-      { "OBJ_EVENT_GFX_POLICEMAN", 7, 3, "down", name = "officer", talk = TRAIN },
       { "OBJ_EVENT_GFX_GENTLEMAN", 10, 7, "left", talk = {
         { "say", "I'm the PRESIDENT of all this. I\ndreamt of a train faster than any\\lPOKéMON.\\p"
           .. "And there it is! With it KANTO is just\nnext door." },
@@ -135,12 +130,7 @@ return {
         { "say", "The train isn't here yet. What if I\ncarry everybody on my back?\\p…No. Better not." },
       } },
     },
-    signs = {
-      { 2, 1, "The line: GOLDENROD CITY, the sea, and\nSAFFRON CITY." },
-      { 3, 1, "The line: GOLDENROD CITY, the sea, and\nSAFFRON CITY." },
-      { 11, 1, "TO SAFFRON CITY\nPlease have your PASS ready." },
-    },
-  },
+  }),
   {
     id = "JO_GOLDENROD_BIKE_SHOP",
     mapType = INSIDE,

@@ -49,6 +49,10 @@
 --   heal      they are, with the machine's song
 --   song      by the engine's name; without one, back to the map's
 --   sound     by the engine's name
+--   ride      the MAGNET TRAIN to a region, by its name (src/TrainRide.lua); the
+--             last step, as `go`
+--   theirs    a map across the sea and a number: what that person does by
+--             themselves; the last step, too
 --   cry       that of a species
 --   gates     what closes the ways of the map is put as its flags say now
 --             (src/RoomGates.lua)
@@ -74,6 +78,7 @@ OwnScripts.ARGUMENT = ARGUMENT
 -- What a special leaves to be given, how many of it, and which of the
 -- region's lists it writes.
 OwnScripts.GIFT, OwnScripts.GIFTS, OwnScripts.MENU = 0x8005, 0x8006, 1
+OwnScripts.RIDES = { kanto = 1, johto = 2 } -- where the train goes
 local DAYS = { sunday = 1, monday = 2, tuesday = 3, wednesday = 4, thursday = 5, friday = 6, saturday = 7 }
 local FACING, FACES = 0x800C, { down = 1, up = 2, left = 3, right = 4 } -- VAR_FACING, DIR_
 local LOOK = { down = 0, up = 1, left = 2, right = 3 }
@@ -394,6 +399,14 @@ function STEPS:song(step)
   local song = step[2] and named(self.names.songs, step[2])
   self:add(song and { op = "playbgm", [1] = song, [2] = 0 } or { op = "fadedefaultbgm" })
 end
+
+function STEPS:ride(step)
+  self:add({ op = "closemessage" }, { op = "fadescreen", [1] = TO_BLACK },
+    { op = "setvar", [1] = ARGUMENT, [2] = named(OwnScripts.RIDES, step[2]) },
+    { op = "special", [1] = named(self.names.own, "rideTrain") }, { op = "waitstate" })
+end
+
+function STEPS:theirs(step) self:add(ScriptRows.jump(self.names.scriptOf(step[2], step[3]))) end
 
 function STEPS:sound(step) self:add({ op = "playse", [1] = named(self.names.songs, step[2]) }) end
 

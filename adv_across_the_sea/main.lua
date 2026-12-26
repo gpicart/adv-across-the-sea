@@ -120,7 +120,11 @@
 --     src/Whirlpool.lua, src/RuinWords.lua, src/LaprasSong.lua), with the
 --     puzzles of the RUINS OF ALPH and their UNOWN (src/RuinSecrets.lua,
 --     src/RuinPuzzle.lua, src/RuinPuzzleScreen.lua,
---     src/RuinPuzzlePicture.lua); its LEAGUE
+--     src/RuinPuzzlePicture.lua); the MAGNET TRAIN is in
+--     src/TrainRide.lua, src/TrainPicture.lua, src/TrainScenery.lua and
+--     src/TrainStation.lua, with its other station on Saffron City
+--     (src/SaffronStation.lua, src/AddedBlocks.lua) and who gives its PASS
+--     (src/TrainVisits.lua, src/OwnVisits.lua); its LEAGUE
 --     is src/OwnLeague.lua, and how they all look is in
 --     src/OwnPictures.lua, src/JohtoCast.lua, src/JohtoLeaders.lua,
 --     src/JohtoPortraits.lua, src/LeagueCast.lua and
@@ -185,6 +189,7 @@ local MODULES = {
   "MapItem", "PerfectGift", "LegendSpots", "LegendHunt",
   "Johto", "JohtoItems", "OwnBadges", "OwnImport", "OwnMaps", "OwnPictures", "OwnStory", "OwnTrainers", "OwnWilds",
   "MapThings", "HostTiles", "BugContest", "OddWilds", "RuinSecrets", "LaprasSong", "Haircuts", "OwnLeague",
+  "SaffronStation", "TrainRide",
   "Apricorns", "KurtBalls", "KurtBallPainter", "KurtsWork",
   "FruitTrees", "OwnCalendar", "Boulders", "OwnRematches", "NewBarkFriend", "TitleScreen", "TitlePainter",
 }
@@ -295,7 +300,8 @@ local function installLooks(m, engine, row)
   m.RegionCache.install(engine.Dataset.cache(), region, import)
   m.RegionPeople.wrapSprites(region, engine.Space)
   m.RegionTiles.install(engine.TileAnimation, engine.Map, row.owns)
-  m.RegionDoors.install(engine.Doors, m.RegionDoors.adapt(region, import:table("doors/manifest.lua")), row.owns,
+  row.doors = m.RegionDoors.adapt(region, import:table("doors/manifest.lua"))
+  m.RegionDoors.install(engine.Doors, row.doors, row.owns,
     function() return engine.Map.current end)
 end
 
@@ -746,6 +752,13 @@ local function hourOf(mod)
   return hour and hour() or os.date("*t").hour
 end
 
+-- The MAGNET TRAIN, by the order of OwnScripts.RIDES.
+local function newTrain(m, engine, mod)
+  local station = m.SaffronStation
+  return m.TrainRide.new(engine, { { map = station.INSIDE, east = true }, { map = station.TWIN } },
+    function() return hourOf(mod) end)
+end
+
 -- What Johto shares with `kanto`: its songs of battle, and the way of waking
 -- up in front of a nurse.
 local function lendToOwnRegion(m, engine, region, kanto, owns)
@@ -770,6 +783,8 @@ local function installOwnRegion(m, engine, region, kanto, mod, scenes)
   local import = m.OwnImport.new(region, m.MapThings,
     m.HostTiles.new(kanto.import, engine.NativePack.decodePalettes), pictures)
   m.RegionCache.install(cache, region, import)
+  m.SaffronStation.lend(cache, kanto.region.tag)
+  m.SaffronStation.addDoor(kanto.doors, import.doors, region.places)
   m.RegionMaps.addPrefixes(region, engine.Profile.active().map.prefixes)
   m.RegionDoors.install(engine.Doors, function(mapId) return import.doors:list(mapId) end, owns,
     function() return engine.Map.current end)
@@ -790,7 +805,7 @@ local function installOwnRegion(m, engine, region, kanto, mod, scenes)
   league:install(mod.events)
   local story = newOwnStory(m, engine, region, pictures, kanto,
     { contest, league, m.OddWilds.new(engine), haircuts, trees, m.ElmsTable.new(region, scenes), friend,
-      ruins, m.LaprasSong.new(region, engine), m.KurtsWork.new(region, engine) })
+      ruins, m.LaprasSong.new(region, engine), m.KurtsWork.new(region, engine), newTrain(m, engine, mod) })
   story:install(function() return friend:name() end)
   m.Boulders.install(region, engine.Field, story.flags, function() return engine.Map.current end)
   lendToOwnRegion(m, engine, region, kanto, owns)
@@ -805,11 +820,12 @@ local function installOwnRegion(m, engine, region, kanto, mod, scenes)
     daily = { contest = contest, haircuts = haircuts } }
 end
 
-local function addOwnRegion(m, engine, row, game)
+local function addOwnRegion(m, engine, row, game, kanto)
   local songs, bundle = engine.Constants.of(engine.GameVersion.get()).songs.byName, engine.Space.ensureBundle(nil)
   row.story:addAll(bundle)
   row.again:addTeams()
   m.OwnMaps.install(row.region, row.import, engine, songs, game.data.maps, bundle)
+  m.SaffronStation.build(game.data.maps, engine.Interactions, kanto.region.tag)
   row.wilds:install(row.import.blocks)
 end
 
@@ -905,7 +921,7 @@ return function(mod)
   m.RegionSaves.install(mod.id, engine.SaveData, regionOf, engine.HealLocations)
   mod.events:on("game.ready", function(event)
     for _, row in ipairs(regions) do addRegion(m, engine, row, event.game) end
-    addOwnRegion(m, engine, johto, event.game)
+    addOwnRegion(m, engine, johto, event.game, regions[1])
     addStarters(scenes, engine, regions)
     addVoyage(m, engine, voyage, scenes, event.game.data.maps)
     local specials = regions[1].numbers.to.specials.byName

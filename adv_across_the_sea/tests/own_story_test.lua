@@ -40,12 +40,14 @@ local import = OwnImport.new(Johto, Kit.module("MapThings"), nil, nil)
 local function checkDoors(place, blocks)
   for i, door in ipairs(place.doors) do
     local what = place.id .. " door " .. i
+    if door.across then goto next end -- to a map of the player's own game
     local back = byId[door.to] and byId[door.to].doors[door.at]
     local here = back and (back.to == place.id or back.to == place.sameAs)
     t.check(here and (door.aside or back.at == i), what .. " leads back")
     local cell = blocks and blocks:cell(door[1], door[2])
     local does = cell and cell.coll .. " " .. cell.behavior
     if cell then t.equal(does, "0 " .. Doorways.WAYS[door[3]], what .. " is walked into") end
+    ::next::
   end
 end
 
@@ -112,7 +114,7 @@ local names = { flags = setmetatable(numbered(Johto.story.flags, Johto.flags), {
   own = numbersOf(OwnCalendar.NAMES, Kit.module("BugContest").NAMES, Kit.module("OddWilds").NAMES,
     Kit.module("OwnLeague").NAMES, Kit.module("Haircuts").NAMES, FruitTrees.NAMES, Kit.module("ElmsTable").NAMES,
     Kit.module("RuinSecrets").NAMES, Kit.module("LaprasSong").NAMES,
-    Kit.module("KurtsWork").NAMES),
+    Kit.module("KurtsWork").NAMES, Kit.module("TrainRide").NAMES),
   scriptOf = function(map, number) return map .. ":" .. number end,
   signOf = function(map, number) return map .. ":sign" .. number end,
   comesBack = function(id) return backs[id] end,
@@ -131,6 +133,17 @@ local function sprite(who)
 end
 local events = {}
 for _, place in ipairs(Johto.places) do events[place.id] = OwnEvents.of(Johto, place, writer, sprite, {}) end
+-- Those of Johto who are on Kanto's maps, where there are five people already.
+for _, visit in ipairs(Johto.visits) do
+  local there = { objects = {}, bgEvents = {} }
+  for i = 1, 5 do there.objects[i] = { scriptKey = "theirs" .. i } end
+  events[visit.id] = there
+end
+Kit.module("OwnVisits").add(Johto, events, writer, sprite)
+local copycat, club = events[Johto.visits[1].id], events[Johto.visits[2].id]
+t.equal(copycat.objects[4].scriptKey .. " " .. copycat.objects[3].scriptKey,
+  "johto:" .. Johto.visits[1].id .. ":instead4 theirs3", "the COPYCAT has something else to say, and nobody else")
+t.equal(#copycat.objects .. " " .. #club.objects .. " " .. club.objects[6].localId, "5 6 6", "and there is one more")
 for key, words in pairs(out.texts) do
   for line in (words:gsub("\\[pl]", "\n") .. "\n"):gmatch("(.-)\n") do
     -- {PLAYER} is up to seven letters, as long as the word.
@@ -139,7 +152,8 @@ for key, words in pairs(out.texts) do
 end
 for key, rows in pairs(out.scripts) do
   for _, row in ipairs(rows) do
-    t.check(not (row.op == "goto" or row.op == "goto_if") or out.scripts[row.target], key .. " goes on somewhere")
+    t.check(not (row.op == "goto" or row.op == "goto_if") or out.scripts[row.target]
+      or row.target:find("^FR_"), key .. " goes on somewhere")
   end
   local last = rows[#rows].op
   t.check(last == "end" or last == "goto" or last == "return", key .. " ends")

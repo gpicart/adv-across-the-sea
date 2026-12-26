@@ -5,7 +5,7 @@ local BlockFiles = {}
 BlockFiles.__index = BlockFiles
 
 local SIZE = 256 -- pixels of a block
-local ACROSS = 16 -- blocks side by side in a sheet
+BlockFiles.ACROSS = 16 -- blocks side by side in a sheet
 local LAYERED = 2 -- native_pack.lua, FLAG_LAYERED
 local PERIOD = 16 -- game frames a frame is seen, as in FireRed
 
@@ -41,7 +41,8 @@ local function u16(value) return string.char(value % 256, math.floor(value / 256
 
 -- native_pack.lua, encodeIdx.
 local function sheet(blocks, count)
-  local out = { "SVMI", string.char(1, LAYERED), u16(count), u16(ACROSS), u16(math.ceil(count / ACROSS)) }
+  local out = { "SVMI", string.char(1, LAYERED), u16(count), u16(BlockFiles.ACROSS),
+    u16(math.ceil(count / BlockFiles.ACROSS)) }
   for block = 0, count - 1 do out[#out + 1] = u16(block) end
   for block = 0, count - 1 do out[#out + 1] = blocks[block] end
   return table.concat(out)

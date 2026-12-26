@@ -4,6 +4,8 @@
 --
 --   places     its maps, in files of one or more (src/MapGrid.lua says how an
 --              outside is written, and src/RoomBlocks.lua an inside)
+--   visits     who of it is on maps of the region across the sea
+--              (src/OwnVisits.lua)
 --   story      what it keeps in the save, its battles and its shops
 --   wilds      the POKéMON of its grass and water
 --   starters   the first POKéMON it gives (src/Starters.lua)
@@ -87,7 +89,8 @@ return {
     "BlackthornInsides", "BlackthornGym", "DragonsDen",
     "Route45", "Route46", "DarkCave",
     "Route27", "Route26", "TohjoFalls", "LeagueRoad", "VictoryRoad",
-    "League", "LeagueRooms"),
+    "League", "LeagueRooms", "SaffronStation"),
+  visits = require(folder .. "TrainVisits"),
   story = require(folder .. "JohtoStory"),
   wilds = require(folder .. "JohtoWilds"),
   starters = { trio = "johto", var = "STARTER", order = { "grass", "fire", "water" } },
