@@ -692,12 +692,20 @@ local function installRematches(m, engine, mod, row, johto)
   return out
 end
 
+-- Whether Advance Movesets is there with its NEW MOVES on: their TMs are in
+-- the MARTS.
+local function hasNewTMs(mod)
+  local other = mod.find("adv_movesets")
+  local isOn = other and other.exports and other.exports.newMoves
+  return isOn ~= nil and isOn() == true
+end
+
 -- The calls that come in.  `region(id)`: its row; `known`: contacts and
 -- trainers.
 local function installCalls(m, engine, mod, region, known)
   local calls = m.Calls.new(engine, { box = m.CallBox.new(engine), list = m.CallList, save = mod.save, region = region,
     contacts = known.contacts, trainers = known.trainers, random = math.random,
-    clock = function() return clockOf(mod) end })
+    clock = function() return clockOf(mod) end, has = { newTMs = function() return hasNewTMs(mod) end } })
   calls:install()
   mod.events:on("save.loading", function() calls:restart() end)
   return calls
