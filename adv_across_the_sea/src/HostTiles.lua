@@ -25,15 +25,19 @@ HostTiles.GOLD_SCARLET, HostTiles.SCARLET_GOLD = 0x90000, 0xA0000
 HostTiles.SANDY, HostTiles.WET = 0xB0000, 0xC0000
 HostTiles.DEEP = 0xD0000 -- trees in a deep forest
 HostTiles.HIGH = 0xE0000 -- on top of a hill: rock where there is grass
+-- The Seafoam Islands', and again with ice where there is floor.
+HostTiles.FROST, HostTiles.ICY = 0xF0000, 0x100000
 local STEP = 0x10000
 local PAIRS = { [0] = HostTiles.PAIR, "general__cave", "general__viridian_forest", "general__saffron_city",
-  "general__celadon_city" }
+  "general__celadon_city", [HostTiles.FROST / STEP] = "general__seafoam_islands",
+  [HostTiles.ICY / STEP] = "general__seafoam_islands" }
 -- What moves, as FireRed counts it (tileset_anim.lua): each of its files has
 -- all its blocks in a frame, and then again in the next.
 HostTiles.MOVING = { "water", "flower" }
 
 local SIZE = 256 -- pixels of a block
 local CAVE_FLOOR = 0x281
+local ICE = 0x34B
 local FENCE, FENCED = 6 * 16, { [0x2B0] = true, [0x2B1] = true, [0x2B2] = true } -- pixels above a roof of Celadon's
 local GRASS = { 0x008, 0x009, 0x010, 0x011 }
 local GROUND = { 0x008, 0x009, 0x010, 0x011, 0x0DB, 0x0DC, 0x0DD } -- and that of a path
@@ -90,6 +94,15 @@ local function withoutGrass(colors, sheet)
   for at, color in pairs(colors) do
     local r, g, b = Picture.rgb(color)
     if g > r and g > b then colors[at] = floor[at] end
+  end
+end
+
+-- The floor of a cave of ice, and then ice in its place.
+local function frozen(colors, sheet)
+  local floor, ice = {}, sheet:layer(ICE, "bottom")
+  for _, color in pairs(sheet:layer(CAVE_FLOOR, "bottom")) do floor[color] = true end
+  for at, color in pairs(colors) do
+    if floor[color] then colors[at] = ice[at] end
   end
 end
 
@@ -167,6 +180,7 @@ function HostTiles:block(number, name)
     local out, bottom, middle = {}, layer(sheet, own, "bottom", from), layer(sheet, own, "middle", from)
     for at = 0, SIZE - 1 do out[at] = middle[at] or bottom[at] end
     if from == HostTiles.CAVE then withoutGrass(out, sheet) end
+    if from == HostTiles.ICY then frozen(out, sheet) end
     if PAVINGS[from] then self:pave(out, block, PAVINGS[from]) end
     self.kept[block] = out
   end

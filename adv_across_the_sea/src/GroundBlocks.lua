@@ -2,6 +2,7 @@
 -- seen as, by what is around it.
 local folder = (...):gsub("[^.]+$", "")
 local CityBlocks = require(folder .. "CityBlocks")
+local FrostBlocks = require(folder .. "FrostBlocks")
 local HedgeBlocks = require(folder .. "HedgeBlocks")
 local HostTiles = require(folder .. "HostTiles")
 local TreeTips = require(folder .. "TreeTips")
@@ -146,8 +147,8 @@ local function isWater(ground) return WATERS[ground] ~= nil end
 
 local function floor(grid, x, y)
   local letter, ground = grid:letter(x, y), grid:ground(x, y)
-  local other = RockBlocks.at(grid, x, y) or WoodBlocks.at(grid, x, y) or CityBlocks.at(grid, x, y)
-    or HedgeBlocks.at(grid, x, y)
+  local other = FrostBlocks.at(grid, x, y) or RockBlocks.at(grid, x, y) or WoodBlocks.at(grid, x, y)
+    or CityBlocks.at(grid, x, y) or HedgeBlocks.at(grid, x, y)
   if other then return other end
   if LEDGES[letter] then return ledge(grid, x, y) end
   if SIDE_LEDGES[letter] then return sideLedge(grid, x, y) end

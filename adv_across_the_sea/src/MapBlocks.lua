@@ -95,7 +95,7 @@ end
 -- What is seen past the edges, out of a map of nothing but the place's border.
 function MapBlocks:borderOf(place)
   local row, out = place.border:rep(BORDER), {}
-  local grid = MapGrid.new({ id = place.id, grid = table.concat({ row, row }, "\n") })
+  local grid = MapGrid.new({ id = place.id, cold = place.cold, grid = table.concat({ row, row }, "\n") })
   for y = 0, BORDER - 1 do
     for x = 0, BORDER - 1 do
       out[#out + 1] = self:plainNumber(GroundBlocks.at(grid, x, y), grid:cell(x, y, {}).behavior)

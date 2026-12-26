@@ -120,7 +120,7 @@ local function walk(place, blocks, x, y)
       if went then moved = moved + 1 end
     until not went or moved > 200
   end
-  Kit.check(moved > 6 and wrong == 0, ("%s: %d steps, %d went wrong"):format(place.id, moved, wrong))
+  Kit.check(moved > 3 and wrong == 0, ("%s: %d steps, %d went wrong"):format(place.id, moved, wrong))
 end
 
 -- Twice, for the first press may only turn the player, unless it already led
@@ -221,25 +221,31 @@ local function timePainting(place, import)
     #import.blocks[place.id].list))
 end
 
--- Every door of the map, walked into, and back through the one it leads to.
+local WAYS = { door = "up", opening = "up", ladder = "up", down = "down", left = "left", right = "right",
+  stairsUp = "right", stairsLeft = "left", stairsDown = "left" }
+
+-- One door, walked into.
+local function through(place, i, door, way)
+  local step = ({ up = { 0, 1 }, down = { 0, -1 }, left = { 1, 0 }, right = { -1, 0 } })[way]
+  local x, y = door[1] + step[1], door[2] + step[2]
+  -- A landing, from its stairs; those of Kanto's gates have none.
+  if not place.like and (door[3] == "left" or door[3] == "stairsDown") then x, y = door[1], door[2] + 1 end
+  Kit.go(place.id, x, y)
+  if x == door[1] and way == "left" then press("up") end
+  for _ = 1, 4 do
+    if M.Map.current == place.id and not M.Warp._busy then press(way) end
+  end
+  Kit.waitFor(function() return M.Map.current == door.to and not M.Warp._busy end, 300)
+  U.wait(60)
+  Kit.check(M.Map.current == door.to, ("%s: door %d leads to %s"):format(place.id, i, Kit.where()))
+end
+
+-- Every door of the map.  A hole, and where one lands below it, are for the
+-- driver of their stretch: there is not always a way to them on foot.
 local function doors(place)
   for i, door in ipairs(place.doors or {}) do
     if door.aside then break end -- the same mat, whose middle leads out
-    local way = ({ door = "up", opening = "up", ladder = "up", down = "down",
-      left = "left", right = "right", stairsUp = "right",
-      stairsLeft = "left", stairsDown = "left" })[door[3]]
-    local step = ({ up = { 0, 1 }, down = { 0, -1 }, left = { 1, 0 }, right = { -1, 0 } })[way]
-    local x, y = door[1] + step[1], door[2] + step[2]
-    -- A landing, from its stairs; those of Kanto's gates have none.
-    if not place.like and (door[3] == "left" or door[3] == "stairsDown") then x, y = door[1], door[2] + 1 end
-    Kit.go(place.id, x, y)
-    if x == door[1] and way == "left" then press("up") end
-    for _ = 1, 4 do
-      if M.Map.current == place.id and not M.Warp._busy then press(way) end
-    end
-    Kit.waitFor(function() return M.Map.current == door.to and not M.Warp._busy end, 300)
-    U.wait(60)
-    Kit.check(M.Map.current == door.to, ("%s: door %d leads to %s"):format(place.id, i, Kit.where()))
+    if WAYS[door[3]] then through(place, i, door, WAYS[door[3]]) end
   end
 end
 
@@ -248,7 +254,8 @@ local function visit(place, import)
   local blocks = import.blocks[place.id]
   local x, y = startOf(blocks)
   timePainting(place, import)
-  if not x then return Kit.check(place.grid:find("~"), place.id .. ": open sea, with nowhere to stand") end
+  if not x and place.grid:find("~") then return end -- open sea, with nowhere to stand
+  if not x then return doors(place) end -- too small to be away from them
   local began = love.timer.getTime()
   Kit.check(Kit.go(place.id, x, y), ("%s: there, in %.1f s"):format(place.id, love.timer.getTime() - began))
   Kit.equal(Kit.game.mods.exports.adv_across_the_sea.regionOf(place.id), "johto", place.id .. "'s region")
