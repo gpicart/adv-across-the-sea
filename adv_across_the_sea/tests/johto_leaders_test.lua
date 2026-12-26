@@ -107,5 +107,5 @@ for name, art in pairs(Story) do
   checkRows(art.rows, art.colors, size - art.x, name)
   t.check(art.y + #art.rows <= size, name .. " fits the picture")
 end
-t.equal(count(Story), 8, "eight of them")
+t.equal(count(Story), 9, "nine of them")
 t.finish()
