@@ -114,7 +114,7 @@ local names = { flags = setmetatable(numbered(Johto.story.flags, Johto.flags), {
   own = numbersOf(OwnCalendar.NAMES, Kit.module("BugContest").NAMES, Kit.module("OddWilds").NAMES,
     Kit.module("OwnLeague").NAMES, Kit.module("Haircuts").NAMES, FruitTrees.NAMES, Kit.module("ElmsTable").NAMES,
     Kit.module("RuinSecrets").NAMES, Kit.module("LaprasSong").NAMES,
-    Kit.module("KurtsWork").NAMES, Kit.module("CornerPrizes").NAMES,
+    Kit.module("KurtsWork").NAMES, Kit.module("CornerPrizes").NAMES, Kit.module("CornerFlip").NAMES,
     Kit.module("JohtoTrades").NAMES, Kit.module("TrainRide").NAMES),
   scriptOf = function(map, number) return map .. ":" .. number end,
   signOf = function(map, number) return map .. ":sign" .. number end,
