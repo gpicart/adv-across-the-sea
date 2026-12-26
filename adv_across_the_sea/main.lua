@@ -114,6 +114,10 @@
 --     (src/CharacterWalk.lua, src/CharacterSheets.lua) and in pictures
 --     (src/CharacterPictures.lua).
 --
+-- The title screen has this adventure's name (src/TitleScreen.lua,
+-- src/TitleTimes.lua, src/TitlePainter.lua; its pictures, art/title, are
+-- drawn by tools/title).
+--
 -- NEW GAME asks where and who (src/NewGame.lua, src/RegionChoice.lua,
 -- src/CharacterChoice.lua) and plays that region's opening
 -- (src/RegionOpening.lua, src/CharacterOpening.lua).
@@ -153,7 +157,7 @@ local MODULES = {
   "MapItem", "PerfectGift", "LegendSpots", "LegendHunt",
   "Johto", "JohtoItems", "OwnBadges", "OwnImport", "OwnMaps", "OwnPictures", "OwnStory", "OwnTrainers", "OwnWilds",
   "MapThings", "HostTiles", "BugContest", "OddWilds", "Haircuts", "FruitTrees", "OwnCalendar", "Boulders",
-  "OwnRematches",
+  "OwnRematches", "TitleScreen", "TitlePainter",
 }
 
 -- The engine's modules the steps below use, by the name they are given.
@@ -167,6 +171,7 @@ local ENGINE = {
   Doors = "core.game3.doors", Encounters = "core.game3.encounters", Field = "core.game3.field",
   Flags = "core.game3.scripting.flags",
   ForcedMovement = "core.game3.forced_movement", HealLocations = "core.game3.heal_locations",
+  Title = "ui.game3.rse.title_rse",
   Birch = "ui.game3.rse.birch_speech", Font = "ui.game3.frlg_font", Chrome = "ui.game3.chrome",
   RomText = "core.game3.rom_text", Roamer = "core.game3.roamer",
   MapScreen = "ui.game3.rse.region_map", TownMap = "ui.game3.region_map", Player = "core.game3.player",
@@ -780,6 +785,7 @@ return function(mod)
   end
   local cast = installCharacters(m, engine, regions, mod)
   installNewGame(m, engine, regions, cast)
+  m.TitleScreen.install(engine.Title, function() return m.TitlePainter.new(mod.path .. "/art/title") end)
   local roamers = installRoamers(m, engine, regions, mod)
   local dex = installMaps(m, engine, regions, mod, roamers)
   local list = m.RegionRows.new(engine, regions, { id = m.Starters.HOST.id, name = "HOENN",
