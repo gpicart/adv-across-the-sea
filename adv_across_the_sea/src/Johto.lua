@@ -75,7 +75,7 @@ return {
     "VioletInsides", "SproutTower", "Route32", "UnionCave", "Route33", "Azalea", "AzaleaInsides", "AzaleaGym",
     "SlowpokeWell", "Gates", "IlexForest", "Route34", "Goldenrod",
     "GoldenrodInsides", "GoldenrodStore", "GoldenrodGym", "Route35", "NationalPark",
-    "Route36", "Route37", "Ecruteak", "EcruteakInsides", "DanceTheater", "BurnedTower", "EcruteakGym",
+    "Route36", "Route37", "Ecruteak", "EcruteakInsides", "TinTower", "DanceTheater", "BurnedTower", "EcruteakGym",
     "ParkContest", "Route38", "Route39", "Farm", "Olivine", "OlivineInsides", "Lighthouse", "OlivineGym", "Route40",
     "Route41", "WhirlIslands",
     "Cianwood", "CianwoodInsides", "CianwoodGym", "Route42", "Mahogany", "MahoganyInsides", "MahoganyGym",

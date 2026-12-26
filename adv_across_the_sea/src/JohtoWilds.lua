@@ -18,6 +18,17 @@ local function tower()
   return wild
 end
 
+-- The TIN TOWER's.
+local function tinTower()
+  local dark = { { "RATTATA", 22 }, { "RATTATA", 23 }, { "RATTATA", 24 }, { "RATTATA", 24 } }
+  local function of(first)
+    return { { first, 20 }, { first, 21 }, { first, 22 }, unpack(dark) }
+  end
+  local wild = grass(of("RATTATA"), nil, of("GASTLY"))
+  wild.inside, wild.rate = true, 5
+  return wild
+end
+
 -- In a cave they are on any cell, too.
 local function cave(...)
   local wild = grass(...)
@@ -136,6 +147,9 @@ return {
     { { "SPINARAK", 13 }, { "STANTLER", 14 }, { "HOOTHOOT", 15 }, { "STANTLER", 16 }, { "NOCTOWL", 15 },
       { "ARIADOS", 15 }, { "ARIADOS", 15 } }),
   JO_ECRUTEAK_CITY = water({}, unpack(POND)),
+  JO_TIN_TOWER_2F = tinTower(), JO_TIN_TOWER_3F = tinTower(), JO_TIN_TOWER_4F = tinTower(),
+  JO_TIN_TOWER_5F = tinTower(), JO_TIN_TOWER_6F = tinTower(), JO_TIN_TOWER_7F = tinTower(),
+  JO_TIN_TOWER_8F = tinTower(), JO_TIN_TOWER_9F = tinTower(),
   JO_BURNED_TOWER_1F = cave(
     { { "RATTATA", 13 }, { "KOFFING", 14 }, { "RATTATA", 15 }, { "ZUBAT", 14 }, { "RATTATA", 15 },
       { "RATICATE", 15 }, { "RATICATE", 15 } }),
