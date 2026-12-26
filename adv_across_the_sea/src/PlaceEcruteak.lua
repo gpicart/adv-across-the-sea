@@ -3,6 +3,20 @@
 -- the hall of the sages.
 local function plate(x, y, words) return { x, y, words } end
 
+-- Who lets nobody into the tower without its bell.
+local KEEPER = {
+  { "ifItem", "ITEM_CLEAR_BELL", yes = {
+    { "say", "That bell! It's the one that rang from\nour top floor, long ago…\\p"
+      .. "Do you hear it? Something is answering\nfrom inside. Please, go in!" },
+    { "leave", "keeper" },
+    { "set", "TIN_KEEPER_ASIDE" },
+  }, no = {
+    { "say", "Nine roofs, and a bell that has not\nrung for years.\\p"
+      .. "Somebody took it from us. Until it's\nback, the TIN TOWER stays shut." },
+    { "say", "Stay as long as you like, though. The\nleaves never stop falling here." },
+  } },
+}
+
 return {
   id = "JO_ECRUTEAK_CITY",
   mapType = 2, -- a city
@@ -77,16 +91,13 @@ return {
     { 8, 26, "left", to = "JO_ROUTE_38_GATE", at = 2 },
     { 43, 34, "right", to = "JO_ROUTE_42_GATE", at = 1 },
     { 24, 9, "door", to = "JO_SAGES_HALL", at = 2 },
+    { 46, 15, "door", to = "JO_TIN_TOWER_1F", at = 1 },
   },
   connections = {
     { map = "JO_ROUTE_37", dir = "south", offset = 9 },
   },
   people = {
-    { "sage", 46, 16, "down", name = "keeper", talk = {
-      { "say", "Nine roofs, and a bell that has not\nrung for years.\\p"
-        .. "The three have woken up, so the TIN\nTOWER stays shut until they rest." },
-      { "say", "Stay as long as you like, though. The\nleaves never stop falling here." },
-    } },
+    { "sage", 46, 16, "down", name = "keeper", hidden = "TIN_KEEPER_ASIDE", talk = KEEPER },
     { "OBJ_EVENT_GFX_OLD_MAN_1", 26, 23, "right", name = "gramps", talk = {
       { "say", "ECRUTEAK had two towers once, one in\nthe east and one in the west." },
     } },

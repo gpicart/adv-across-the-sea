@@ -103,7 +103,8 @@
 --     src/PlanWalls.lua, src/HideoutPlans.lua, src/ThinWalls.lua,
 --     src/RadioPlans.lua, src/RadioPieces.lua, src/UndergroundPlans.lua,
 --     src/UndergroundPieces.lua, src/DragonFloor.lua, src/DragonHall.lua,
---     src/RoomGates.lua, src/LeagueRooms.lua), with
+--     src/RoomGates.lua, src/LeagueRooms.lua, src/TinPlans.lua,
+--     src/TinPieces.lua, src/TinRoof.lua), with
 --     their doors (src/Doorways.lua, src/OwnDoors.lua); its people, words
 --     and battles are in src/OwnStory.lua, src/JohtoStory.lua,
 --     src/SeaFights.lua, src/RocketFights.lua, src/RadioFights.lua,
