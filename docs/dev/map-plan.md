@@ -5,7 +5,7 @@ the land. The TOWN MAP, the maps on the walls and FLY open the same one. This
 plan draws that screen again in the POKéPAD's look, and gives Johto the page
 it never had.
 
-Status: waiting for gpicart's approval. It goes on the `johto` branch. The
+Status: approved by gpicart on 2026-12-26. It goes on the `johto` branch. The
 rules of [plan.md](plan.md), [screens-plan.md](screens-plan.md) and
 [ui-plan.md](ui-plan.md) apply here too.
 
@@ -16,10 +16,12 @@ rules of [plan.md](plan.md), [screens-plan.md](screens-plan.md) and
    Fortree's two huts with their bridge, Sootopolis inside its crater. The
    League is the building each game has: Indigo Plateau's in Kanto and Johto,
    Ever Grande's in Hoenn.
+2. **The screen as large as it goes, in colour**, described below.
+3. **Only the name of the place.** A does nothing on MAP. A card with the
+   city's POKéMON CENTER, MART and GYM was turned down, since it said almost
+   the same everywhere, and so was a list of the POKéMON of the place.
 
-## What this plan proposes
-
-These were drawn and sent with the pictures. Approving this plan picks them.
+## The screen
 
 - **A cover as large as the screen.** The usual cover leaves 214x100 pixels
   of paper, and a region needs 224x120. With a thin edge, a title of 14 pixels
@@ -31,12 +33,6 @@ These were drawn and sent with the pictures. Approving this plan picks them.
   R change the region. The Sevii Islands have three pages today: they stay
   three, under the one tab, and L and R go through them.
 - **The name of the place under the cursor** is always in sight.
-- **A opens the POKéMON of the place**, on routes and in caves as well: all
-  that live there on one page, those caught in colour with a ball, those only
-  seen without it, the rest as a grey shape, and how many are caught (5 of 9).
-  A place with none does nothing with A. DEXNAV says this only of the map one
-  stands on. It takes the place of a card with the city's POKéMON CENTER, MART
-  and GYM, which gpicart turned down: it said almost the same everywhere.
 - **FLY is the same screen** with the title FLY TO. Cities not visited are
   grey, and A flies.
 
@@ -78,9 +74,8 @@ One at a time, each playable by itself, in this order.
 | --- | --- | --- |
 | 1 | **Johto's places.** Numbers and names for every map of Johto, its grid, the player's square, and the flags of the towns visited. The names also reach DEXNAV, saving and where a Pokémon was met. | Suite: every map of Johto has a place, every place a name and a cell. `map.lua` passes on every map. |
 | 2 | **The new screen.** The land read from the import, Johto's own land, the cities' drawings, the tabs, the cursor and the name. For MAP, the TOWN MAP and the walls. CLASSIC. | Suite for colours and pages. Driver with a picture of each page, on POKéPAD and on CLASSIC. |
-| 3 | **The POKéMON of a place**, with A, from the tables of wild POKéMON of all its maps. | Suite: the lists of some places against the tables, and what an unseen one shows. Driver. |
-| 4 | **FLY.** Grey cities, and landings in Johto by its towns' POKéMON CENTERS. | `fly.lua`: every landing of every region is a free cell, and unvisited cities refuse. |
-| 5 | **Closing**: guide, changelog and `johto-changes.md`. | All the suites and the map's drivers. |
+| 3 | **FLY.** Grey cities, and landings in Johto by its towns' POKéMON CENTERS. | `fly.lua`: every landing of every region is a free cell, and unvisited cities refuse. |
+| 4 | **Closing**: guide, changelog and `johto-changes.md`. | All the suites and the map's drivers. |
 
 ## Risks, and what is done about them
 
@@ -88,7 +83,7 @@ One at a time, each playable by itself, in this order.
   collide with none of Emerald's nor of Kanto's, and must never change once
   they are out. PR 1 fixes them in one table, and a test holds them. Those
   caught in Johto before it have no place saved, and stay so.
-- **Saved games already in Johto** have no visited flags. PR 4 gives them the
+- **Saved games already in Johto** have no visited flags. PR 3 gives them the
   towns whose badge is won and the one they are in. The others count again on
   the next visit.
 - **A hack or another language of the game** may have a map picture with other
