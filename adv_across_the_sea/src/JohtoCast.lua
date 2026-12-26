@@ -41,68 +41,6 @@ JohtoCast.COLORS = {
   Z = { 107, 197, 156 }, S = { 206, 173, 99 }, U = { 132, 123, 66 }, s = { 66, 66, 33 },
 }
 
-JohtoCast.elm = {
-  head = {
-    {
-      ".....aa..aa.....", "...##HhHHhH##...", "..#aHhhhhhhHa#..", ".#HhHhhhhhhHhH#.",
-      ".#hhdhhHHhhdhh#.", "#HdFFFFFFFFFFdH#", "#dFFhhFFFFhhFFd#", "#ddFFFFFFFFFFdd#",
-      ".#daaaaFFaaaad#.", ".#aWWgaaaagWWa#.", ".#Hdg#FFFF#gdH#.", "..udFFFFFFFFdu..",
-      "..#uuFFddFFuu#..",
-    },
-    {
-      ".....aa..aa.....", "...##HhaahH##...", "..#HhhhhhhhhH#..", ".#HHhHhhhhHhHH#.",
-      ".#HhhhhhhhhhhH#.", "#HhhhhhhhhhhhhH#", "#dHHHhhhhhhHHHd#", "#dHHHHHHHHHHHHd#",
-      ".#aHHHHHHHHHHa#.", "..#HHHHHHHHHH#..", "..#aHHHHHHHHa#..", "...#aHHHHHHa#...",
-      "...##aaaaaa##...",
-    },
-    {
-      ".....aa.........", "...HHhhaaaa.....", "..HhhhhhhHha#...", "..#HHhhhhhhhH#..",
-      "..#FhHFhhhhhhH#.", ".#FFFFFFdhhhhhH#", ".uFFFFFFdhhhhHH#", ".aaaaFaaaHHhHHH#",
-      ".uaWWgaddudHHHa#", ".uF#WgFdduddHa#.", "..dFFFFddddHa#..", "..uuFFFFddua##..",
-      "....uuuudd#a....",
-    },
-  },
-  stand = {
-    {
-      ".#wW#uddddu#Ww#.", "#gWWgwGttGwgWWg#", "#FfgWwGGGGwWgfF#", "#FF#WWtGGtWW#FF#",
-      ".##wWWtGGtWWw##.", "..#bWWBBBBWWb#..", "..#Bbbb##bbbB#..", "..#uuu#..#uuu#..",
-      "...###....###...",
-    },
-    {
-      ".#wW#uuuuuu#Ww#.", "#gWwgwwwwwwgwWg#", "#FfggggggggggfF#", "#FF#wWwwwwWw#FF#",
-      ".##wWWWWWWWWw##.", "..#bwWWWWWWwb#..", "..#BbbbbbbbbB#..", "..#uuu#..#uuu#..",
-      "...###....###...",
-    },
-    {
-      "....#gwWWgw#....", "....#tGWWgww#...", "....#tGWWgWw#...", "....#tWFdugWw#..",
-      ".....#WFF#wWw#..", ".....#wggwwwg#..", ".....#bBBbb##...", ".....#uuuaa#....",
-      "......#####.....",
-    },
-  },
-  step = {
-    {
-      ".#FW#uddddu#Ww#.", "#FfWwGttGwgWWWg#", "#Ff#wGGGGwWgWWg#", ".###WtGGtWW#FfF#",
-      "..#wWtGGtWWw#FF#", "..#bWWBBBBW###..", "...#BBbb#bb#....", "...#uuu###......",
-      "....###.........",
-    },
-    {
-      ".#FW#uuuuuu#Ww#.", "#FfWwwwwwwgwWWg#", "#Ff#gggggggggWg#", ".###wWwwwwWw#fF#",
-      "..#wWWWWWWWww#F#", "..#bwWWWWWWw##..", "...#Bbbb#bb#....", "...#uuu###......",
-      "....###.........",
-    },
-    {
-      "....#gwWWgw#....", "....#tGWWgww#...", "...#tGWWWgWw#...", "..#FWWwwgWWw#...",
-      "..#FF#WWwWWww#..", "...##wggwwwg#...", "...#BBb##bbb#...", "..#uuu#..#uua#..",
-      "...###....###...",
-    },
-    {
-      "....#gwWWgw#....", "....#tGWWggw#...", "....#tGWWgWWw#..", "....#tWWWwgWWF#.",
-      ".....#WWwww#FF#.", ".....#wggwwg##..", "....#bb#BBb#....", "...#uua##uuu#...",
-      "....###..###....",
-    },
-  },
-}
-
 JohtoCast.silver = {
   head = {
     {

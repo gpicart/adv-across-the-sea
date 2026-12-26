@@ -569,6 +569,35 @@ JohtoPeople.dragonMaster = {
   },
 }
 
+JohtoPeople.elm = {
+  colors = {
+    ["#"] = { 0, 0, 0 }, a = { 69, 69, 79 }, b = { 112, 55, 53 }, c = { 86, 98, 46 }, d = { 92, 92, 100 },
+    e = { 144, 92, 49 }, f = { 125, 138, 70 }, g = { 200, 147, 80 }, h = { 152, 148, 156 },
+    i = { 98, 183, 192 }, j = { 238, 171, 131 }, k = { 247, 234, 106 }, l = { 203, 200, 216 },
+    m = { 254, 214, 178 }, n = { 248, 248, 248 },
+  },
+  views = {
+    {
+      "...eee..e......", ".eeeggebgeb....", ".eggggggggge...", "bggggjgggjgggb.", "beggeeggegegeb.",
+      ".#eemmgemmmee#.", "bmemmmmmmmmmemb", "bjbmggmmmggmbjb", ".bjbn#mbm#nbjb.", "..bjh#eme#hjb..",
+      "...bjmmmmmjb...", "..albjmjmjbla..", ".annlabbbblnna.", "alnlhniiinhlnla", "bmjdnlkkklndjme",
+      ".bblnliiilnlbb.", "..#hnnfffnnh#..", "..#cfcc#ccfc#..", "..#beb#.#bee#..", "...###...###...",
+    },
+    {
+      "......e..eee...", "....begbeggeee.", "...eggggggggge.", ".bgggjgggjggggb", ".beggggggggggeb",
+      ".#eegggggggee#.", "bmbeegggggeebmb", "bjbeeeeeeeeebjb", ".bbeeeeeeeeebb.", "..#beeeeeeeb#..",
+      "...#beeeeeb#...", "..alabbbbbdla..", ".annlllllllnna.", "blnhnnnnnnnhnld", "bmjdnnnnnnndjmb",
+      ".bblnnnnnnnlbb.", "..#clnnnnnlc#..", "..#ffcccccff#..", "..#bbb#.#bbb#..", "...###...###...",
+    },
+    {
+      "...ee..bb.....", ".eeegebgeb....", ".ejgggggggeb..", "eggegeggggggb.", ".bemmjeggggee#",
+      ".bmmmmjeeeeee#", ".bmggmjebbeee#", ".bm#nbbbjjbe#.", ".ee#lmjejjbe#.", ".bmmmmjjjbe#..",
+      "..bjjjjjbb#...", "...bbbbbla....", "....dnlnlna...", "...aildnnda...", "...akndnnda...",
+      "...ainbmjbla..", "....#flbblla..", ".....#cff##...", "....#bbbb#....", ".....####.....",
+    },
+  },
+}
+
 JohtoPeople.dragonite = {
   wide = true,
   colors = {
