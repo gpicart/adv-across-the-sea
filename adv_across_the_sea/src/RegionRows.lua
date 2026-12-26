@@ -25,7 +25,7 @@ RegionRows.__index = RegionRows
 local BADGES = 8
 local FIRST_BADGE, WON = "FLAG_BADGE01_GET", "FLAG_SYS_GAME_CLEAR"
 
--- `rows` are main.lua's; `host` is Emerald's { id, name, owns }.
+-- `rows` are main.lua's; `host` is Emerald's { id, name }.
 function RegionRows.new(engine, rows, host)
   local self = setmetatable({ engine = engine, rows = rows, out = {} }, RegionRows)
   for i, row in ipairs(rows) do self.out[i] = self:regionRow(row) end
@@ -79,7 +79,13 @@ end
 
 function RegionRows:hostRow(host)
   local to = self.rows[1].numbers.to
-  local out = { id = host.id, name = host.name, game = to.game, family = "rse", owns = host.owns }
+  local out = { id = host.id, name = host.name, game = to.game, family = "rse" }
+  function out.owns(mapId)
+    for _, row in ipairs(self.rows) do
+      if row.owns(mapId) then return false end
+    end
+    return true
+  end
   function out.flag(name) return numberIn(to.flags, name) end
   function out.var(name) return numberIn(to.vars, name) end
   function out.trainer(id) return numberIn(to.trainers, id) end

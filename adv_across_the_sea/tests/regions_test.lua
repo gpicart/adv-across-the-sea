@@ -10,25 +10,18 @@ local function unique(kind, value, id)
   seen[key] = true
 end
 
-local Johto = Kit.module("Johto")
-for _, region in ipairs({ Johto, unpack(Regions) }) do
+for _, region in ipairs(Regions) do
   for _, field in ipairs({ "id", "tag", "flags", "vars", "sprites", "trainers", "heals",
     "mapGroups", "layouts", "lists", "specials", "classes" }) do unique(field, region[field], region.id) end
   for _, prefix in ipairs(region.mapPrefixes) do
     unique("map", prefix, region.id)
     t.check(prefix ~= "EM_", region.id .. " leaves Emerald's maps alone")
   end
-  t.check(region.games and #region.games > 0 or region.places and #region.places > 0,
-    region.id .. " can be read from a game, or is written here")
+  t.check(#region.games > 0, region.id .. " can be read from a game")
   t.check(region.flags >= 0x1000 and region.vars >= 0x10000, region.id .. " is past Emerald's flags and variables")
   t.check(region.flags + 0x1000 <= 0x4000, region.id .. "'s flags fit in a script's variable")
   t.check(region.sprites > 255, region.id .. " is past Emerald's pictures")
 end
-
-t.equal(Johto.flags, 0x3000, "Johto's flags are in saves: never move them")
-t.equal(Johto.vars, 0x30000, "Johto's variables are in saves: never move them")
-t.equal(Johto.trainers, 12000, "Johto's trainers are in saves: never move them")
-t.check(Johto.trainers + 1000 <= 0x4000, "Johto's trainers are not taken for variables")
 
 local kanto = Regions[1]
 t.equal(kanto.flags, 0x2000, "Kanto's flags are in saves: never move them")

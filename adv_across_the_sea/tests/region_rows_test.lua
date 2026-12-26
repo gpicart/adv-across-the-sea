@@ -15,8 +15,7 @@ local engine = {
   },
   Space = { getStore = function() return store end },
 }
-local rows = Kit.module("RegionRows").new(engine, { row }, { id = "hoenn", name = "HOENN",
-  owns = function(id) return id:find("^EM_") ~= nil end })
+local rows = Kit.module("RegionRows").new(engine, { row }, { id = "hoenn", name = "HOENN" })
 
 local function order()
   local ids = {}

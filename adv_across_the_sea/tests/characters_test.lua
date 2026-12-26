@@ -55,12 +55,6 @@ t.equal(walk:standing(characters.byId.may.character), 89, "and stands so")
 local entry, name = walk:painted(walk:sheetFor(characters.byId.may.character, "VS_SEEKER"))
 t.check(entry.character.id == "may" and name == "seeking", "but the Vs. Seeker is painted for her")
 t.equal(walk:painted(19000), nil, "no such painted sheet")
-local shared = { read = function() return "another's" end, exists = function() return true end,
-  assetWorkerSpec = function() return "worker" end }
-walk:wrapCache(shared)
-t.equal(shared:read("gba/ow/30001.rgba"), "another's", "numbers past the painted ones are not the player's")
-t.check(shared:exists("gba/ow/20001.meta") and shared:assetWorkerSpec("", "sprite", 20001) == "worker",
-  "nor asked for as theirs")
 
 -- Painting: every recipe with sheets of one colour, 32 wide.
 local function plain(width, frames)
