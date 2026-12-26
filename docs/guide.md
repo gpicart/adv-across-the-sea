@@ -14,6 +14,10 @@ A save made in Kanto needs the mod. Without it, it opens with you at home in Hoe
 
 The other region's trainers and wild POKéMON are stronger the more badges you bring from across the sea, so either order works. OPTIONS has it on the page REGIONS: LEVELS, BY BADGES or ORIGINAL.
 
+## The POKéPAD
+
+START opens it, in every region. The arrows go from tile to tile, A opens one, and L and R turn to the second page, where MODS, EXIT and what other mods add are. If you want the game's own list back, OPTIONS has it on the page REGIONS: MENU, POKéPAD or CLASSIC. The Safari Zone, the Battle Frontier and the link rooms keep their own short lists.
+
 ## With our other mods
 
 It needs none of them, and it knows what to do when they are installed.

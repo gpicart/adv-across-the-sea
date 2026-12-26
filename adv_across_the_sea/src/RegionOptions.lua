@@ -7,10 +7,12 @@ local PAGE = { id = "group.adv_across_the_sea", label = "REGIONS" }
 local AFTER, PREFIX = "group.battle", "adv_across_the_sea."
 -- A row: its key, its name, and the values it goes round, the default first.
 RegionOptions.ROWS = {
+  { key = "menu", label = "MENU", values = { { "pokepad", "POKéPAD" }, { "classic", "CLASSIC" } } },
   { key = "levels", label = "LEVELS", values = { { "badges", "BY BADGES" }, { "original", "ORIGINAL" } } },
 }
 
--- `isShown()`: whether there is a use for them.
+-- `isShown[key]()`: whether there is a use for that row; one that is not in
+-- it is always there.
 function RegionOptions.new(save, isShown)
   return setmetatable({ save = save, isShown = isShown }, RegionOptions)
 end
@@ -52,13 +54,16 @@ function RegionOptions:install(pages, hooks)
   addPage(pages)
   hooks:wrap("ui.options.rows", function(next, game, rows)
     rows = next(game, rows)
-    if type(rows) ~= "table" or not self.isShown() then return rows end
+    if type(rows) ~= "table" then return rows end
     for _, row in ipairs(RegionOptions.ROWS) do
-      rows[#rows + 1] = {
-        id = PREFIX .. row.key, label = row.label,
-        value = function() return self:pair(row)[2] end,
-        step = function(_, direction) return self:step(row, direction) end,
-      }
+      local isShown = self.isShown[row.key]
+      if not isShown or isShown() then
+        rows[#rows + 1] = {
+          id = PREFIX .. row.key, label = row.label,
+          value = function() return self:pair(row)[2] end,
+          step = function(_, direction) return self:step(row, direction) end,
+        }
+      end
     end
     return rows
   end)

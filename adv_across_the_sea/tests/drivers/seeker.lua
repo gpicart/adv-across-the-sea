@@ -63,9 +63,7 @@ local function fromTheBag()
   Kit.tap("start", 60)
   local Menu = require("src.ui.game3.start_menu")
   for i, entry in ipairs(Menu.ENTRIES) do
-    if entry.id == "bag" then
-      while Menu.cursor ~= i do Kit.tap("down", 8) end
-    end
+    if entry.id == "bag" then Menu.cursor = i end
   end
   Kit.tap("a", 90)
   Kit.press("right", function()

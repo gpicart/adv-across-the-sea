@@ -4,7 +4,7 @@ The POKéPAD is a travel organizer: one device for Kanto, Hoenn and Johto. It op
 list of rows, and it holds everything START holds today plus a phone and a
 page of what is on today.
 
-Status: approved by gpicart on 2026-12-26. Nothing is coded. It is built on
+Status: approved by gpicart on 2026-12-26. PR 1 is coded. It is built on
 the `johto` branch, as Johto is, and reaches `main` with it. The rules of
 [plan.md](plan.md) apply here too.
 
@@ -94,6 +94,26 @@ what the tile under the cursor is for, or the news of the phone.
 - **TODAY is a list other code adds to**: each event gives its region, its
   days, its hours and one line. The mod fills it for its own regions; other
   mods may add theirs through an export.
+
+## What PR 1 settled
+
+- The engine's menu stays open underneath and keeps the cursor
+  (`StartMenu.cursor` is the row's number), so `confirm`, the question of EXIT
+  and other mods' code go on as they were. `src/Pokepad.lua` changes its
+  `draw`, `update` and `handleInput` when it opens and puts them back before
+  the next time.
+- **A second page** holds the rows that are not among the ten: MODS, other
+  mods' and EXIT, always the last. L and R turn it, and so does going past the
+  last column.
+- **EXIT's question** is asked on the bottom line.
+- **The POKéNAV has the PHONE's place** until PR 3, because its calls and its
+  other pages are only there. With it adv_dexnav moves DEXNAV inside the
+  POKéNAV, so in Hoenn that tile goes away until PR 7.
+- **MAP is there already**, with the same screen as the TOWN MAP. PHONE and
+  TODAY are empty places until their PRs.
+- **The time** is the one the rest of the mod goes by: Advance Day's hour when
+  it is there, or the real one, with the real weekday, as Johto's events do.
+- **MENU** is on the page REGIONS of OPTIONS.
 
 ## The PRs
 
