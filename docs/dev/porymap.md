@@ -14,6 +14,7 @@ The folder holds the games' pictures and is never committed. What comes back is 
 | `gTileset_Johto` | the others that Johto's ground uses: paving, slabs, autumn trees, caves, woods, beaches |
 | Objects with a sprite `OBJ_EVENT_GFX_JOHTO_...` | the buildings of `src/MapThings.lua` and the people drawn for the mod |
 | Objects with a sprite `OBJ_EVENT_GFX_JOHTO_IN_...` | the furniture of `src/Furniture.lua` |
+| Objects with a sprite `OBJ_EVENT_GFX_JOHTO_TREE_...` | the fruit trees (`fruitTree` in `people`), each as Emerald's grown tree of its berry |
 | Other objects, warps, signs, triggers | `people`, `doors`, `signs`, the cells of `scenes` |
 
 ## Insides
@@ -31,9 +32,9 @@ Collision needs no painting. A cell painted with another block does what that bl
 ## Make the folder
 
     git clone https://github.com/pret/pokefirered <folder>    # tested with ce6406d8
-    python3 tools/porymap/build.py <save folder>/firered <folder>
+    python3 tools/porymap/build.py <save folder> <folder>
 
-It needs LuaJIT, Python's Pillow and `.upstream/` (`tools/upstream.sh`). The save folder is one where FireRed was imported, such as the drivers'.
+It needs LuaJIT, Python's Pillow and `.upstream/` (`tools/upstream.sh`). The save folder is one where FireRed and Emerald were imported, such as the drivers'.
 
 With names of maps at the end it writes only those, and the others stay as they were painted. **Without names it writes over all of them**: read what was painted first. A block keeps its place in the set for good (`johto/blocks.json` in the folder), so maps painted before are still right.
 

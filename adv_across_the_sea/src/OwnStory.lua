@@ -1,6 +1,7 @@
 -- The people, words and battles of a region written here, put among
 -- Emerald's.  Its story (src/JohtoStory.lua) says what is kept in the save.
 local folder = (...):gsub("[^.]+$", "")
+local FruitTrees = require(folder .. "FruitTrees")
 local JohtoItems = require(folder .. "JohtoItems")
 local OwnCalendar = require(folder .. "OwnCalendar")
 local OwnEvents = require(folder .. "OwnEvents")
@@ -43,6 +44,7 @@ end
 
 -- The picture of somebody of a place, and the region its number is read for.
 function OwnStory:sprite(who)
+  if who == FruitTrees.WHO then return self.names.event_objects.byName[FruitTrees.PICTURE], self.region.id end
   local own = self.pictures.numbers[who]
   if own then return self.region.sprites + own, self.region.id end
   return assert(self.host.event_objects.byName[who], who) + self.host.region.sprites, self.host.region.id

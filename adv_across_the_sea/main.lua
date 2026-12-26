@@ -101,7 +101,8 @@
 --     src/UndergroundStory.lua, src/SwitchDoors.lua, src/Haircuts.lua), and how they look in
 --     src/OwnPictures.lua, src/JohtoCast.lua and src/JohtoPortraits.lua; what
 --     lives in its grass is in src/JohtoWilds.lua and src/OwnWilds.lua, and
---     what asks for the day in src/OwnCalendar.lua; its own KEY ITEMS are
+--     what asks for the day in src/OwnCalendar.lua and
+--     src/FruitTrees.lua; its own KEY ITEMS are
 --     in src/JohtoItems.lua, and the BUG-CATCHING CONTEST in
 --     src/BugContest.lua, src/ContestScore.lua and src/ContestSteps.lua;
 --   * who the player can be (src/Characters.lua): on the map
@@ -146,11 +147,12 @@ local MODULES = {
   "Mapmaker", "MapmakerPictures", "MapmakerWeather", "MapmakerTeam", "MapmakerScenes", "MapmakerVoyage",
   "MapItem", "PerfectGift", "LegendSpots", "LegendHunt",
   "Johto", "JohtoItems", "OwnBadges", "OwnImport", "OwnMaps", "OwnPictures", "OwnStory", "OwnTrainers", "OwnWilds",
-  "MapThings", "HostTiles", "BugContest", "OddWilds", "Haircuts", "OwnCalendar",
+  "MapThings", "HostTiles", "BugContest", "OddWilds", "Haircuts", "FruitTrees", "OwnCalendar",
 }
 
 -- The engine's modules the steps below use, by the name they are given.
 local ENGINE = {
+  BerryTrees = "core.game3.rse.berry_trees",
   CacheFs = "import.CacheFs", GameVersion = "core.GameVersion", Versions = "import.gba.versions",
   ScriptCollision = "core.game3.scripting.collision",
   MapCatalog = "import.gba.map_catalog", Audio = "core.game3.audio", AudioPolicy = "core.game3.audio_policy_rse",
@@ -679,8 +681,10 @@ local function installOwnRegion(m, engine, region, kanto, mod)
     function() return owns(engine.Map.current) end)
   local contest = m.BugContest.new(region, engine, mod.save)
   contest:install()
-  local haircuts = m.Haircuts.new(region, engine)
-  local story = newOwnStory(m, engine, region, pictures, kanto, { contest, m.OddWilds.new(engine), haircuts })
+  local haircuts, trees = m.Haircuts.new(region, engine), m.FruitTrees.new(region, engine)
+  trees:install()
+  local story = newOwnStory(m, engine, region, pictures, kanto,
+    { contest, m.OddWilds.new(engine), haircuts, trees })
   story:install()
   lendToOwnRegion(m, engine, region, kanto, owns)
   local wilds = m.OwnWilds.new(region, engine, function() return hourOf(mod) end)

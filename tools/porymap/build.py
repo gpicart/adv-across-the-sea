@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """Puts Johto's maps in a folder of pret/pokefirered, for Porymap to open them.
 
-    python3 tools/porymap/build.py <import of FireRed> <pokefirered> [<map>...]
+    python3 tools/porymap/build.py <save folder> <pokefirered> [<map>...]
 
-Run from the repository's root, with .upstream/ there.  The import is
-<save folder>/firered/.  Without maps it writes all of them; with some, only
+Run from the repository's root, with .upstream/ there.  The save
+folder is one where FireRed and Emerald were imported.  Without maps it writes all of them; with some, only
 those: the others stay as they were painted.  docs/dev/porymap.md says the rest.
 The folder holds the games' own pictures: never commit it."""
 import json
@@ -21,7 +21,7 @@ import rooms
 import tileset
 from blocks import GENERAL, BlockSet, read_notes, write_notes
 
-NATIVE = "data/generated/gba/native"
+GAMES = {"firered": "data/generated/gba/native", "emerald": "data/generated/gba/berry_trees"}
 CONFIG = {
     "porymap.project.cfg": "base_game_version=pokefirered\ndefault_primary_tileset=gTileset_General\n"
                            "default_secondary_tileset=gTileset_Johto\nprefabs_import_prompted=1\n"
@@ -31,9 +31,9 @@ CONFIG = {
 TILESET = "data/tilesets/secondary/johto"
 
 
-def unpacked(source, target):
-    """The import's pictures, which the engine keeps compressed."""
-    for path in (source / NATIVE).rglob("*"):
+def unpacked(source, target, pictures_in):
+    """An import's pictures, which the engine keeps compressed."""
+    for path in (source / pictures_in).rglob("*"):
         if path.is_file():
             data = path.read_bytes()
             try:
@@ -47,10 +47,11 @@ def unpacked(source, target):
 
 def dumped(source, work):
     """What the mod says of its maps, and the folder of its pictures."""
-    game, out = work / "firered", work / "dump"
+    out = work / "dump"
     out.mkdir()
-    unpacked(source, game)
-    subprocess.run(["luajit", "tools/porymap/dump.lua", game, out], check=True)
+    for game, pictures_in in GAMES.items():
+        unpacked(source / game, work / game, pictures_in)
+    subprocess.run(["luajit", "tools/porymap/dump.lua", work / "firered", work / "emerald", out], check=True)
     return json.loads((out / "johto.json").read_text()), out
 
 
