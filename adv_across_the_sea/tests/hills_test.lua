@@ -2,61 +2,9 @@
 -- downhill, breaks the stones and crosses the water gets to everything.
 local Kit = dofile("adv_across_the_sea/tests/kit.lua")
 local t = Kit.new()
-
-local FREE = { [","] = true, ["."] = true, g = true, f = true, c = true, O = true, o = true }
-local JUMPS = { v = { 0, 1 }, V = { 0, 1 }, K = { 0, 1 }, ["<"] = { -1, 0 }, ["{"] = { -1, 0 }, [">"] = { 1, 0 } }
-local WAYS = { { 0, 1 }, { 0, -1 }, { 1, 0 }, { -1, 0 } }
-
-local function letters(map)
-  local rows = {}
-  for row in map.grid:gmatch("%S+") do rows[#rows + 1] = row end
-  return function(x, y) return x >= 0 and (rows[y + 1] or ""):sub(x + 1, x + 1) or "" end
-end
-
--- The cell where a step ends, or nothing.
-local function step(at, x, y, way)
-  x, y = x + way[1], y + way[2]
-  if FREE[at(x, y)] then return x, y end
-  local jump = JUMPS[at(x, y)]
-  if jump and jump[1] == way[1] and jump[2] == way[2] and FREE[at(x + way[1], y + way[2])] then
-    return x + way[1], y + way[2]
-  end
-end
-
-local function reached(map, x, y)
-  local at, seen, queue = letters(map), { [x .. "," .. y] = true }, { { x, y } }
-  for _, cell in ipairs(queue) do
-    for _, way in ipairs(WAYS) do
-      local nx, ny = step(at, cell[1], cell[2], way)
-      if nx and not seen[nx .. "," .. ny] then
-        seen[nx .. "," .. ny] = true
-        queue[#queue + 1] = { nx, ny }
-      end
-    end
-  end
-  return seen
-end
-
-local function near(seen, x, y)
-  for _, way in ipairs(WAYS) do
-    if seen[(x + way[1]) .. "," .. (y + way[2])] then return true end
-  end
-  return seen[x .. "," .. y] or false
-end
-
-local function all(map, x, y, from)
-  local seen = reached(map, x, y)
-  for _, who in ipairs(map.people) do
-    t.check(near(seen, who[2], who[3]), map.id .. ": " .. (who.name or who[1]) .. " from " .. from)
-  end
-  for _, door in ipairs(map.doors) do
-    t.check(near(seen, door[1], door[2]), map.id .. ": the way to " .. door.to .. " from " .. from)
-  end
-  for _, thing in ipairs(map.buried or {}) do
-    t.check(near(seen, thing[1], thing[2]), map.id .. ": what is buried, from " .. from)
-  end
-  return seen
-end
+local Reach = dofile("adv_across_the_sea/tests/reach.lua")
+local reached = Reach.reached
+local function all(...) return Reach.all(t, ...) end
 
 local road, foot, cave = Kit.module("PlaceRoute45"), Kit.module("PlaceRoute46"), Kit.module("PlaceDarkCave")
 local down = all(road, 10, 1, "BLACKTHORN CITY")

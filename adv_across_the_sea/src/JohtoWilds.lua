@@ -207,4 +207,22 @@ return {
     { { "GEODUDE", 23 }, { "ZUBAT", 23 }, { "GRAVELER", 25 }, { "WOBBUFFET", 20 }, { "WOBBUFFET", 25 },
       { "GOLBAT", 23 }, { "GOLBAT", 23 } }),
     { "MAGIKARP", 15, 19 }, { "MAGIKARP", 10, 14 }, { "MAGIKARP", 5, 9 }),
+  JO_ROUTE_27 = water(grass(
+    { { "DODUO", 28 }, { "ARBOK", 28 }, { "RATICATE", 30 }, { "DODUO", 30 }, { "PONYTA", 32 },
+      { "DODRIO", 30 }, { "DODRIO", 30 } }, nil,
+    { { "QUAGSIRE", 28 }, { "NOCTOWL", 28 }, { "RATICATE", 30 }, { "QUAGSIRE", 30 }, { "NOCTOWL", 32 },
+      { "NOCTOWL", 32 }, { "NOCTOWL", 32 } }),
+    { "TENTACOOL", 20, 24 }, { "TENTACOOL", 15, 19 }, { "TENTACRUEL", 20, 24 }),
+  JO_ROUTE_26 = water(grass(
+    { { "DODUO", 28 }, { "SANDSLASH", 28 }, { "PONYTA", 32 }, { "RATICATE", 30 }, { "DODUO", 30 },
+      { "ARBOK", 30 }, { "ARBOK", 30 } }, nil,
+    { { "NOCTOWL", 28 }, { "RATICATE", 28 }, { "NOCTOWL", 32 }, { "RATICATE", 30 }, { "QUAGSIRE", 30 },
+      { "QUAGSIRE", 30 }, { "QUAGSIRE", 30 } }),
+    { "TENTACOOL", 30, 34 }, { "TENTACOOL", 25, 29 }, { "TENTACRUEL", 30, 34 }),
+  JO_TOHJO_FALLS = water(cave(
+    { { "ZUBAT", 22 }, { "RATICATE", 22 }, { "GOLBAT", 24 }, { "SLOWPOKE", 21 }, { "RATTATA", 20 },
+      { "SLOWPOKE", 23 }, { "SLOWPOKE", 23 } }, nil,
+    { { "ZUBAT", 22 }, { "RATICATE", 22 }, { "GOLBAT", 24 }, { "SLOWPOKE", 21 }, { "RATTATA", 20 },
+      { "SLOWPOKE", 23 }, { "SLOWPOKE", 23 } }),
+    { "GOLDEEN", 20, 24 }, { "SLOWPOKE", 20, 24 }, { "SEAKING", 20, 24 }),
 }

@@ -217,4 +217,40 @@ return {
   { trainer = "kelly", map = "JO_ROUTE_45", voice = "ace",
     says = "I made a plan for every battle!\\p"
       .. "Then it rained on my notes. My\nWARTORTLE loved it." },
+  { trainer = "gilbert", map = "JO_ROUTE_27", voice = "psychic",
+    says = "I knew that you'd call!\\p"
+      .. "I've known it every day this week.\nToday I was right." },
+  { trainer = "megan", map = "JO_ROUTE_27", voice = "ace",
+    says = "My three grow at their own pace.\\p"
+      .. "I water them together. And the\nfloor." },
+  { trainer = "blake", map = "JO_ROUTE_27", voice = "ace",
+    says = "I thought of a line that sounds\ngreat!\\p"
+      .. "I forgot it when you picked up." },
+  { trainer = "brian", map = "JO_ROUTE_27", voice = "ace",
+    says = "I can smell a TRAINER from afar!\\p"
+      .. "Today I smelled lunch. I was right\nabout that, too." },
+  { trainer = "reena", map = "JO_ROUTE_27", voice = "ace",
+    says = "I sleep by the bridge, and my\nSTARMIE shines all night.\\p"
+      .. "I bought a hat for my eyes." },
+  { trainer = "jose", map = "JO_ROUTE_27", voice = "bird",
+    says = "Tweet, tweet!\\p"
+      .. "…Sorry. I thought you were my\nFARFETCH'D." },
+  { trainer = "scott", map = "JO_ROUTE_26", voice = "fisher",
+    says = "The sea was calm, and my QWILFISH\nwas, too.\\p"
+      .. "Then I sat on it." },
+  { trainer = "richard", map = "JO_ROUTE_26", voice = "psychic",
+    says = "My ESPEON reads the weather with\nits fur.\\p"
+      .. "I read the newspaper. It wins." },
+  { trainer = "joyce", map = "JO_ROUTE_26", voice = "ace",
+    says = "PIKACHU charged my phone!\\p"
+      .. "It rang for an hour with nobody in\nit." },
+  { trainer = "gaven", map = "JO_ROUTE_26", voice = "ace",
+    says = "I got as far as the door of VICTORY\nROAD!\\p"
+      .. "It's a nice door." },
+  { trainer = "jake", map = "JO_ROUTE_26", voice = "ace",
+    says = "I'm still getting ready for the\nLEAGUE.\\p"
+      .. "I have a list. It says: more lists." },
+  { trainer = "beth", map = "JO_ROUTE_26", voice = "ace",
+    says = "RAPIDASH and I ran all the way to\nthe gate!\\p"
+      .. "Well, it ran. I held on and\nscreamed." },
 }

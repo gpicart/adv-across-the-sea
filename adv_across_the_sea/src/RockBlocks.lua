@@ -26,6 +26,9 @@ local CAVES = { cave = FLOOR, boulder = CAVE + 0x282 }
 local PIER, PIER_FOOT = 0x1BD, 0x1CD -- planks, and the water at their end
 local POOL, POOL_BANK = CAVE + 0x1A5, CAVE + 0x133
 
+local FALLS = { CAVE + 0x127, CAVE + 0x12F, CAVE + 0x137 }
+local WATER = { pool = true, waterfall = true }
+
 local function side(before, after) return not before and 0 or not after and 2 or 1 end
 
 local function isInner(grid, x, y)
@@ -83,9 +86,15 @@ local function hill(grid, x, y)
   return footOf(grid, x, y) + rock(grid, x, y, "hill")
 end
 
+-- A waterfall: its edge, what falls and the foam at its foot.
+local function waterfall(grid, x, y)
+  if grid:ground(x, y - 1) ~= "waterfall" then return FALLS[1] end
+  return grid:ground(x, y + 1) == "waterfall" and FALLS[2] or FALLS[3]
+end
+
 -- Water in a cave, with rocks above it and at its sides.
 local function pool(grid, x, y)
-  local function on(dx, dy) return grid:ground(x + dx, y + dy) == "pool" end
+  local function on(dx, dy) return WATER[grid:ground(x + dx, y + dy)] end
   return POOL + (on(0, -1) and ACROSS or 0) + side(on(-1, 0), on(1, 0))
 end
 
@@ -112,6 +121,7 @@ function RockBlocks.at(grid, x, y)
   if ground == "hill" then return hill(grid, x, y) end
   if ROCKS[ground] then return rock(grid, x, y, ground) end
   if ground == "pool" then return pool(grid, x, y) end
+  if ground == "waterfall" then return waterfall(grid, x, y) end
   if ground == "drop" then return drop(grid, x, y) end
   if SIDE_DROPS[grid:letter(x, y)] then return sideDrop(grid, x, y) end
   if ground == "pier" then return pier(grid, x, y) end

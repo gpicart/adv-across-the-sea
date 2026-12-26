@@ -8,6 +8,7 @@ local VoyageScenes = {}
 VoyageScenes.__index = VoyageScenes
 
 local FIRST_SPECIAL = 30001 -- past every game's and every region's
+local FIRST_LIST = 3001 -- and so are these
 local CAPTAIN, BOAT = "OBJ_EVENT_GFX_CAPTAIN", "OBJ_EVENT_GFX_MR_BRINEYS_BOAT"
 local NAME_LENGTH = 7
 
@@ -45,12 +46,25 @@ end
 function VoyageScenes:addCaptain(shore, place, key)
   local voyage = self.voyage
   local ask = self.special(function() return false, voyage:canSail(shore, place) and 1 or 0 end)
-  local sail = self.special(function(ctx)
-    voyage:sail(ctx, shore)
-    return false
-  end)
-  self:add(VoyagePeople.captainScripts(key, ask, sail),
-    VoyagePeople.captainTexts(key, shore.name, voyage:across(shore).name))
+  local ends, names = {}, {}
+  for i, other in ipairs(voyage:across(shore)) do
+    names[i] = other.name
+    ends[i] = { name = other.name, sail = self.special(function(ctx)
+      voyage:sail(ctx, shore, other)
+      return false
+    end) }
+  end
+  self:add(VoyagePeople.captainScripts(key, ask, ends, self:addList(names)),
+    VoyagePeople.captainTexts(key, shore.name, names))
+end
+
+-- The captain's list of regions, among the engine's: its number.
+function VoyageScenes:addList(names)
+  local labels = { unpack(names) }
+  labels[#labels + 1] = VoyagePeople.STAY
+  self.lists = (self.lists or FIRST_LIST - 1) + 1
+  self.engine.Multichoice.LISTS[self.lists] = { labels = labels }
+  return self.lists
 end
 
 -- The professor speaks as soon as the player lands: that scene is the map's

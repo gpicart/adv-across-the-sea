@@ -102,7 +102,7 @@
 --     and battles are in src/OwnStory.lua, src/JohtoStory.lua,
 --     src/SeaFights.lua, src/RocketFights.lua, src/RadioFights.lua,
 --     src/DragonFights.lua, src/HillFights.lua,
---     src/OwnEvents.lua,
+--     src/LeagueRoadFights.lua, src/OwnEvents.lua,
 --     src/OwnScripts.lua, src/OwnTrainers.lua, src/OwnBadges.lua, the
 --     places' files (src/Place*.lua) and what some of them share
 --     (src/TollSteps.lua, src/HideoutTraps.lua, src/HideoutBoss.lua,
@@ -411,7 +411,8 @@ end
 
 -- The first POKéMON of each region.
 local function installStarters(m, engine, rows, mod)
-  local scenes = m.StarterScenes.new(m.Starters.new(m.Regions, mod.save), engine)
+  local regions = { m.Johto, unpack(m.Regions) }
+  local scenes = m.StarterScenes.new(m.Starters.new(regions, mod.save), engine)
   scenes:installBag(engine.StarterChoose)
   for _, row in ipairs(rows) do scenes:installSpecials(row.region, row.numbers) end
   return scenes
@@ -456,6 +457,16 @@ local function installPassport(m, engine, rows, own)
   local badges = m.RegionBadges.new(engine, rows)
   badges:install()
   m.Passport.new(engine, rows, { log = log, badges = badges, dex = own.dex }, m.PassPages):install()
+end
+
+-- RegionRows' list with Johto in it, whose badges count for the others and
+-- theirs for it.  `own`: its row, of src/PhoneProgress.lua.
+local function withOwnRegion(engine, list, own)
+  return { list = function()
+    local out = list:list()
+    table.insert(out, own.owns(engine.Map.current) and 1 or #out + 1, own)
+    return out
+  end }
 end
 
 -- How strong a region is for who comes from another one.
@@ -565,7 +576,7 @@ local function newPhone(m, engine, kanto, own)
   } })
 end
 
--- The boat between the regions.
+-- The boat between the regions.  `rows`: those with a game, and Johto's.
 local function installVoyage(m, engine, rows, find, levels)
   local voyage = m.Voyage.new(engine, m.Shores, rows, function() return m.SecondRegion.news(find, levels) end)
   voyage:installSeed(engine.Flags)
@@ -576,8 +587,8 @@ end
 local function addVoyage(m, engine, voyage, scenes, maps)
   local bundle = engine.Space.ensureBundle(nil)
   m.VoyageScenes.install(engine, voyage, m.Shores[1], maps, function(shore)
-    return scenes:addGift(shore.region or m.Starters.HOST.id, voyage.ids[shore].var("VAR_STARTER_MON"),
-      voyage.rows[1].numbers, bundle)
+    return scenes:addGift(shore.region or m.Starters.HOST.id, voyage.ids[shore].var(shore.starter),
+      voyage.rows[1].numbers, bundle, function(kind) voyage:chosen(shore, kind) end)
   end)
 end
 
@@ -609,7 +620,7 @@ local function installMapmaker(m, engine, voyage, starters, mod, hunt)
   local picture, starterVars = m.MapmakerPictures.NUMBER, {}
   m.MapmakerPictures.install(engine.Dataset.cache(), engine.OwExtract)
   for shore, ids in pairs(voyage.ids) do
-    starterVars[shore.region or m.Starters.HOST.id] = ids.var("VAR_STARTER_MON")
+    starterVars[shore.region or m.Starters.HOST.id] = ids.var(shore.starter)
   end
   local function difficulty()
     local other = mod.find("adv_difficulty")
@@ -801,8 +812,8 @@ return function(mod)
   local dex = installMaps(m, engine, regions, mod, roamers)
   local list = m.RegionRows.new(engine, regions, { id = m.Starters.HOST.id, name = "HOENN",
     owns = function(mapId) return regionOf(mapId) == nil end })
-  local levels, options = installLevels(m, engine, list, mod)
-  local voyage = installVoyage(m, engine, regions, mod.find, levels)
+  local levels, options = installLevels(m, engine, withOwnRegion(engine, list, johto.progress), mod)
+  local voyage = installVoyage(m, engine, { regions[1], johto }, mod.find, levels)
   local scenes = installStarters(m, engine, regions, mod)
   local mapmaker, later = installMapmaker(m, engine, voyage, scenes.starters, mod,
     newHunt(m, engine, regions, mod, { roamers = roamers, screen = dex.screen }))

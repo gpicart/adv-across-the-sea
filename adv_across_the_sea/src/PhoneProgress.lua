@@ -1,6 +1,8 @@
 -- What the save says of a region, as the PHONE asks it: `begun()`, whether its
 -- story goes on, `badges()`, `isChampion()`, and `name` and `dex`, how many
 -- POKéMON its POKéDEX has.
+local RegionRanges = require((...):gsub("[^.]+$", "") .. "RegionRanges")
+
 local PhoneProgress = {}
 
 local BADGES = { "ZEPHYR", "HIVE", "PLAIN", "FOG", "STORM", "MINERAL", "GLACIER", "RISING" }
@@ -21,7 +23,7 @@ function PhoneProgress.ofGame(engine, row, region, begun)
 end
 
 -- Johto, whose LEAGUE is not there yet.  It has what src/Calls.lua asks of a
--- region too, `owns(mapId)` among it.
+-- region too, `owns(mapId)` among it, and src/RegionLevels.lua.
 function PhoneProgress.ofJohto(engine, region, owns)
   local story = region.story
   local function badges()
@@ -34,8 +36,12 @@ function PhoneProgress.ofJohto(engine, region, owns)
   end
   local function never() return false end
   return {
-    name = region.name:upper(), dex = 251, badges = badges, isChampion = never, league = never, owns = owns,
+    id = region.id, name = region.name:upper(), dex = 251,
+    badges = badges, isChampion = never, league = never, owns = owns,
     flag = function(name) return region.flags + assert(story.flags[name], name) end,
+    ownTrainer = function(id)
+      return RegionRanges.owns(region, "trainers", id) and tonumber(id) - region.trainers or nil
+    end,
     begun = function() return varOf(engine, region.vars + story.vars.ELM) >= CHOSEN end,
   }
 end

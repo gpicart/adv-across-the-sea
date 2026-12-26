@@ -11,14 +11,21 @@ local function stopped(y, stage)
   } }
 end
 
+-- Between the rocks of the sea, until the way to the LEAGUE opens.
+local function whirlpool(number)
+  return { "whirlpool", 36, 15 + number, "down", name = "whirlpool" .. number, floats = true, hidden = "RISING_BADGE",
+    talk = { { "say", "A big whirlpool. Nobody could swim\nacross it.\\p"
+      .. "They say that it lets by whoever has\nCLAIR's BADGE." } } }
+end
+
 local scenes = {}
 for y = 14, 17 do
   for stage = 0, 1 do scenes[#scenes + 1] = stopped(y, stage) end
 end
 
 -- New Bark Town: Elm's laboratory, the player's home and two neighbours.  The
--- rocks in the water close the way to the east until Johto's eight badges are
--- won.  Around it there are cells that nobody reaches, so that the woods and
+-- rocks in the water close the way to the east, but for two whirlpools that
+-- are there until Johto's last badge is won.  Around it there are cells that nobody reaches, so that the woods and
 -- the sea are seen going on.  To the west is Route 29.
 return {
   id = "JO_NEW_BARK_TOWN",
@@ -40,12 +47,12 @@ return {
     tttttttttttttttt,,,,,,,,,,,,,,,,,,tttttttttttt
     tttttttt,,,,,,,,,,,......,,,,....,,,,,tttttttt
     tttttttt,,,ff,,,,,,......,,,,....,,,,,tttttttt
-    .................................,~~rrwwwwwwww
-    .................................,~~rrwwwwwwww
-    tt...............................,~~rrwwwwwwww
-    tt,,,,,,,,,,,,,,,,i....,,,,,,,,..,~~rrwwwwwwww
-    tttttttttt,,,,,,,,,....,,,,,,,,..,~~rrwwwwwwww
-    tttttttttt,,,,,,,,,....,,,,,,,,..,~~rrwwwwwwww
+    .................................,~~rr~~~~~~~~
+    .................................,~~rr~~~~~~~~
+    tt...............................,~~~~~~~~~~~~
+    tt,,,,,,,,,,,,,,,,i....,,,,,,,,..,~~~~~~~~~~~~
+    tttttttttt,,,,,,,,,....,,,,,,,,..,~~rr~~~~~~~~
+    tttttttttt,,,,,,,,,....,,,,,,,,..,~~rr~~~~~~~~
     tttttttttt,,,,,,,,,....,,,,,,,,..,,,,,tttttttt
     ttttttttttf,,,,,,,,....,,,,,,,,..,,,,,tttttttt
     ttttttttttf,...........,,,...,,..,tttttttttttt
@@ -109,6 +116,7 @@ return {
           .. "He was so excited that he put his\nglasses on upside down!" },
       } },
     } },
+    whirlpool(1), whirlpool(2),
   },
   signs = {
     { 18, 17, "NEW BARK TOWN\n“The wind brings news of the sea.”" },
@@ -116,6 +124,8 @@ return {
     { 28, 11, "{PLAYER}'S house" },
     { 24, 21, { { "ifGirl", yes = { { "say", "GOLD'S house" } }, no = { { "say", "KRIS'S house" } } } } },
   },
-  connections = { { map = "JO_ROUTE_29", dir = "west", offset = 2 } },
+  connections = {
+    { map = "JO_ROUTE_29", dir = "west", offset = 2 }, { map = "JO_ROUTE_27", dir = "east", offset = 8 },
+  },
   scenes = scenes,
 }

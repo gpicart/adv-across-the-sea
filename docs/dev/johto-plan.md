@@ -107,7 +107,12 @@ trainers.
 
 - **Arriving.** NEW GAME in New Bark Town, or by boat. As in the other
   regions, the first trip lands near the start of the story, on New Bark's
-  shore, where Elm waits (gpicart, 2026-12-25). After three badges the pier is Olivine City's.
+  shore, where Elm waits (gpicart, 2026-12-25). After three badges the pier is
+  Olivine City's, by the lighthouse (gpicart, 2026-12-26).
+- **Sailing.** The captain asks where to go. A pier asks for three badges of
+  its own region; from a landing he sails to either of the other two. Whoever
+  comes by boat finds the opening done: the errand to Mr. Pokemon's house is
+  over, and Silver has the POKéMON that beats the player's.
 - **On foot.** Route 27, Tohjo Falls and Route 26 end at the gate between
   Kanto's Routes 22 and 23. It opens to whoever has eight badges of either
   region. Until then rocks close the water east of New Bark Town (gpicart,
@@ -166,6 +171,12 @@ the plan of the Game Boy's Johto.
 
 The DARK CAVE's ledges lead from Route 45 to Route 31 and not back, as there:
 `tests/hills_test.lua` walks both halves.
+
+**The way to the League** (13) comes in two PRs. The first opens New Bark
+Town's sea to the east: a whirlpool closes it until CLAIR's badge. Routes 27
+and 26 and the TOHJO FALLS lead from there to the League's gate, whose guard
+counts the badges and still lets nobody through. VICTORY ROAD and the League
+are the second. `tests/league_road_test.lua` walks and swims it all.
 
 There is no radio to carry, so the news of the Radio Tower's takeover
 comes from the radio of whoever gives the seventh badge: PRYCE, JASMINE or

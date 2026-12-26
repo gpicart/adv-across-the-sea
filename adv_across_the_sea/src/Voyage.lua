@@ -13,6 +13,23 @@ local WON = "FLAG_SYS_GAME_CLEAR"
 -- Two places of FireRed's ferry, by the way it goes between them.
 local FERRY = { east = { 8, 0 }, west = { 0, 8 } }
 
+-- The same for a region that is read from no game: `story` is its
+-- src/OwnStory.lua.
+function Voyage.ownIds(story)
+  local region = story.region
+  return {
+    flag = function(name) return assert(story.flags[name], name) end,
+    var = function(name) return assert(story.vars[name], name) end,
+    sprite = function(name) return (story:sprite(name)) end,
+    heal = function(placeId)
+      for _, place in ipairs(region.places) do
+        if place.id == placeId then return region.heals + assert(place.heal, placeId) end
+      end
+      error("no such place: " .. placeId)
+    end,
+  }
+end
+
 -- A region's names as the numbers Emerald knows them by.  `row` is main.lua's
 -- for the region; without one the names are Emerald's own.
 function Voyage.ids(numbers, row)
@@ -32,12 +49,16 @@ function Voyage.ids(numbers, row)
   }
 end
 
--- `rows` are main.lua's, one a region; `news()` is SecondRegion.lua's.
+-- `rows` are main.lua's, one a region, those with a game first; `news()` is
+-- SecondRegion.lua's.
 function Voyage.new(engine, shores, rows, news)
   local self = setmetatable({ engine = engine, shores = shores, rows = rows, news = news, ids = {} }, Voyage)
   local numbers = rows[1].numbers
   self.host = Voyage.ids(numbers)
-  for _, shore in ipairs(shores) do self.ids[shore] = Voyage.ids(numbers, self:rowOf(shore)) end
+  for _, shore in ipairs(shores) do
+    local row = self:rowOf(shore)
+    self.ids[shore] = row and row.story and Voyage.ownIds(row.story) or Voyage.ids(numbers, row)
+  end
   return self
 end
 
@@ -63,11 +84,13 @@ function Voyage:hasBegun(shore)
   return (self:store().vars[self.ids[shore].var(shore.begun.var)] or 0) >= shore.begun.from
 end
 
--- The other end of the crossing.
+-- The other ends of the crossing, in their order.
 function Voyage:across(shore)
+  local out = {}
   for _, other in ipairs(self.shores) do
-    if other ~= shore then return other end
+    if other ~= shore then out[#out + 1] = other end
   end
+  return out
 end
 
 -- From a pier it takes three badges; whoever landed on a beach can go back.
@@ -107,6 +130,13 @@ function Voyage:begin(shore)
   self.engine.HealLocations.applyToSession(session, ids.heal(shore.rest))
 end
 
+-- What the first POKéMON of a region, of `kind`, leaves on its professor's
+-- table.
+function Voyage:chosen(shore, kind)
+  local taken = shore.taken and shore.taken[kind]
+  if taken then self:store().flags[self.ids[shore].flag(taken)] = true end
+end
+
 -- To a cell of a map, `at` { x, y, facing }, when the boat arrives.
 function Voyage:disembark(map, at)
   local engine = self.engine
@@ -120,17 +150,16 @@ function Voyage:land(shore)
   self:disembark(place.map, place.lands)
 end
 
--- The crossing towards a region, on a dark screen: `arrive` is what comes
+-- The crossing from a region to another, on a dark screen: `arrive` is what comes
 -- next.  The next map ends the script that calls it.
-function Voyage:cross(ctx, towards, arrive)
-  local from, to = unpack(FERRY[towards.sails])
+function Voyage:cross(ctx, left, towards, arrive)
+  local from, to = unpack(towards.east > left.east and FERRY.east or FERRY.west)
   self.engine.Natives.awaitState(ctx, function() return false end)
   self.engine.Seagallop.start(from, to, arrive)
 end
 
-function Voyage:sail(ctx, left)
-  local shore = self:across(left)
-  self:cross(ctx, shore, function() self:land(shore) end)
+function Voyage:sail(ctx, left, shore)
+  self:cross(ctx, left, shore, function() self:land(shore) end)
 end
 
 -- Whether the player is the CHAMPION of a region.
