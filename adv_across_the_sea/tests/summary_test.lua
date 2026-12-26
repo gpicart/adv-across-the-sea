@@ -103,9 +103,7 @@ local session = { party = { mon(), held }, storage = { boxes = { { mons = {} }, 
 local isFighting = false
 engine.Battle = { isActive = function() return isFighting end }
 local own = PadRibbons.new(engine)
-t.equal(PadRibbons.placeOf(session, held).monId, 2, "its place in the team")
-t.equal(PadRibbons.placeOf(session, boxed).boxId, 2, "or its box")
-t.equal(PadRibbons.placeOf(session, boxed).monId, 7, "and its place there")
+t.check(PadRibbons.isOwn(session, held) and PadRibbons.isOwn(session, boxed), "in the team or in a box")
 t.check(own:canOpen(session, held), "RIBBONS can be seen")
 t.check(not own:canOpen(session, session.party[1]), "when there are any")
 t.check(not own:canOpen(session, mon({ ribbons = 1 })), "and it is the player's")

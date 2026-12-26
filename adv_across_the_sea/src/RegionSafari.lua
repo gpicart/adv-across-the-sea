@@ -19,6 +19,20 @@ local function wrapBattles(profile, here)
   end
 end
 
+-- What a POKéMON makes of a POKéBLOCK is written in Emerald's Safari, and it
+-- eats them in the region too.
+local function wrapBlocks(blocks, profile)
+  local own, whole = blocks.compatTable, profile.get
+  function blocks.compatTable(...)
+    local regional = profile.get
+    profile.get = whole
+    local found, result = pcall(own, ...)
+    profile.get = regional
+    if not found then error(result, 0) end
+    return result
+  end
+end
+
 -- `active` tells a wild battle that it is a Safari one.  The battle keeps
 -- the words of its menu: they are read again.
 local function wrapGame(safari, ui, here)
@@ -71,6 +85,7 @@ function RegionSafari.install(region, numbers, engine, here)
   local safari = engine.Safari
   safari.FLAG_SYS_SAFARI_MODE = numbers:flag(safari.FLAG_SYS_SAFARI_MODE)
   safari.VAR_ENTRANCE_SCENE = numbers:var(safari.VAR_ENTRANCE_SCENE)
+  wrapBlocks(engine.Pokeblock, engine.BattleProfile)
   wrapBattles(engine.BattleProfile, here)
   wrapGame(safari, engine.BattleUi, here)
   wrapContinue(region, safari, engine.SaveRules, engine.Flags)
