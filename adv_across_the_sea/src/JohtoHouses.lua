@@ -19,6 +19,10 @@ local TILES = { { 189, 148, 181 }, { 140, 99, 140 }, { 107, 74, 115 }, { 82, 49,
 local MAHOGANY = { { 206, 140, 107 }, { 156, 82, 66 }, { 181, 115, 82 }, { 115, 57, 49 } }
 local CLOTH = { { 90, 123, 189 }, { 57, 82, 148 }, { 41, 57, 107 } }
 
+-- Blackthorn's, among the mountains: walls of stone under slate.
+local SLATE = { { 189, 206, 230 }, { 140, 156, 198 }, { 107, 123, 173 }, { 74, 82, 132 }, { 49, 57, 99 } }
+local BLOCKS = { { 239, 239, 247 }, { 189, 189, 206 }, { 214, 214, 222 }, { 132, 132, 156 } }
+
 local INK, GRAY, WHITE = Parts.INK, Parts.GRAY, Parts.WHITE
 local WOOD = { { 247, 222, 173 }, { 206, 165, 107 }, { 230, 197, 140 }, { 165, 123, 82 } }
 local LOGS = { { 239, 206, 148 }, { 214, 173, 115 }, { 181, 132, 82 }, { 140, 99, 66 } }
@@ -79,6 +83,19 @@ local function shopFront(c)
 end
 
 function JohtoHouses.souvenirs() return cabin(TILES, MAHOGANY[4], NAVY, MAHOGANY, shopFront) end
+
+-- The mouth of a dragon in gold over the door, and courses of stone.
+local MARK = { "#######", "#G###G#", "#GGGGG#", "#gGgGg#", ".#ggg#.", "..###.." }
+local function mountain(c)
+  for line = 52, 64, 6 do
+    for x = 8 + line % 4 * 3, 70, 12 do c:box(BLOCKS[2], x, line, 5, 1) end
+  end
+  Parts.door(c, NAVY, 17, 54, 15)
+  Parts.window(c, 40, 54, 2, 9, 9)
+  c:stamp(MARK, { ["#"] = INK, G = { 255, 222, 115 }, g = { 222, 165, 57 } }, 21, 45)
+end
+
+function JohtoHouses.mountainCabin() return cabin(SLATE, BLOCKS[4], NAVY, BLOCKS, mountain) end
 
 local HOME = { w = 80, middle = 39.5, high = 26, front = 38, slope = 36, foot = 91 }
 

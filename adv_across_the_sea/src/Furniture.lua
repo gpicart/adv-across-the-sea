@@ -23,6 +23,8 @@
 -- tiles of those that are not.
 local folder = (...):gsub("[^.]+$", "")
 local BurnedFloor = require(folder .. "BurnedFloor")
+local DragonHall = require(folder .. "DragonHall")
+local DragonFloor = require(folder .. "DragonFloor")
 local FarmPieces = require(folder .. "FarmPieces")
 local FlowerStand = require(folder .. "FlowerStand")
 local GhostFloor = require(folder .. "GhostFloor")
@@ -129,6 +131,7 @@ Furniture.pieces = {
   ghostFloor = { draw = GhostFloor.draw, high = #GhostFloor.ROWS, flat = true },
   candle = { draw = GhostFloor.candle, high = 2, solid = { ".", "#" } },
   heartPicture = { draw = HeartPicture.draw, high = 2, flat = true },
+  dragonShrine = { draw = DragonHall.inside, high = 10, flat = true, solid = DragonHall.SOLID },
   -- On the floor.
   statue = { pair = DOJO, whole = true, solid = { "..", "#.", ".." },
     rows = { { 0x2D6, 0x2C0 }, { 0x2DE, 0x2D0 }, { 0x2D1, 0x2D8 } } },
@@ -183,6 +186,6 @@ Furniture.pieces = {
     rows = { { 0x015, 0x028, 0x028 }, { 0x005, 0x006, 0x007 }, { 0x00D, 0x00E, 0x00F } } },
 }
 for _, more in ipairs({ FarmPieces, HideoutPieces, SteelFloor, TowerFloor, IceFloor, RocketMachine, GymPieces,
-  TowerRails, RadioPieces, UndergroundPieces }) do more.add(Furniture.pieces) end
+  TowerRails, RadioPieces, UndergroundPieces, DragonFloor }) do more.add(Furniture.pieces) end
 
 return Furniture

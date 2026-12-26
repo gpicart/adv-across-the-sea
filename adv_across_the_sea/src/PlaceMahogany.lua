@@ -1,6 +1,7 @@
 -- Mahogany Town, home of the NINJA, between the mountains: a shop that sells
 -- more than sweets, and PRYCE's GYM, where nobody gets in until the LAKE OF
--- RAGE is calm again.  The road to the east is closed for now.
+-- RAGE is calm again.  The road to the east is closed until TEAM ROCKET is
+-- out of the RADIO TOWER.
 local SELLER = {
   { "walk", "seller", "look left" },
   { "say", "Whoa there! ROUTE 44 is closed, but\nyou've come to the right place!\\p"
@@ -8,6 +9,7 @@ local SELLER = {
     .. "…Only that I've sold them all.\nCome back another day!" },
   { "walk", "player", "left" },
 }
+local ROAD = { { "ifIs", "RADIO", 5, yes = { { "var", "ROAD_CLOSED", 1 } }, no = SELLER } }
 
 return {
   id = "JO_MAHOGANY_TOWN",
@@ -46,6 +48,7 @@ return {
   ]],
   connections = {
     { map = "JO_ROUTE_42", dir = "west", offset = 2 },
+    { map = "JO_ROUTE_44", dir = "east", offset = 6 },
   },
   things = {
     { "gate", 7, 7 }, { "gateLight", 8, 8 }, { "souvenirs", 10, 13 }, { "ninjaHome", 16, 13 }, { "gym", 3, 21 },
@@ -61,7 +64,13 @@ return {
   },
   people = {
     { "OBJ_EVENT_GFX_FAT_MAN", 19, 14, "left", name = "seller", talk = {
-      { "say", "RAGECANDYBAR, hot from the pan!\nTomorrow, that is. Today I'm out." },
+      { "ifIs", "RADIO", 5, yes = {
+        { "say", "ROUTE 44? Go ahead, it's open again.\\p"
+          .. "With RAGECANDYBAR in your bag you'd\nget through the ICE PATH better…\\p"
+          .. "But I've sold them all. Again!" },
+      }, no = {
+        { "say", "RAGECANDYBAR, hot from the pan!\nTomorrow, that is. Today I'm out." },
+      } },
     } },
     { "OBJ_EVENT_GFX_OLD_MAN_1", 6, 22, "down", name = "guard", hidden = "GYM_GUARD_GONE", talk = {
       { "ifIs", "ROCKETS", 0, yes = {
@@ -88,6 +97,6 @@ return {
     { 10, 21, "MAHOGANY TOWN POKéMON GYM\nLEADER: PRYCE\\pHe teaches how hard winter is" },
   },
   scenes = {
-    { cells = { { 18, 14 }, { 18, 15 } }, var = "ROAD_CLOSED", is = 0, steps = SELLER },
+    { cells = { { 18, 14 }, { 18, 15 } }, var = "ROAD_CLOSED", is = 0, steps = ROAD },
   },
 }

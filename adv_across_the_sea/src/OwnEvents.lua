@@ -2,7 +2,8 @@
 -- them.  In the place's file:
 --
 --   people  { who, x, y, facing, talk = <steps> }: `who` is one of
---           src/JohtoCast.lua or a name of FireRed's (OBJ_EVENT_GFX_...).
+--           src/JohtoCast.lua, a name of FireRed's (OBJ_EVENT_GFX_...) or
+--           `fruitTree` (src/FruitTrees.lua).
 --           `floats` is for who is in the water without being a swimmer,
 --           `name` tells two of the same apart, `hidden` is the flag they are
 --           not seen with, `restless` looks around and `wanders` walks about.
@@ -23,6 +24,7 @@
 -- src/OwnScripts.lua says what the steps are.
 local folder = (...):gsub("[^.]+$", "")
 local Doorways = require(folder .. "Doorways")
+local FruitTrees = require(folder .. "FruitTrees")
 local RoomBlocks = require(folder .. "RoomBlocks")
 local RoomGates = require(folder .. "RoomGates")
 
@@ -48,7 +50,8 @@ local function person(index, row, sprite, flags, key)
     graphics = graphics, region = region, flag = row.hidden and assert(flags[row.hidden], row.hidden) or 0,
     scriptKey = key, movementType = movement(row), movement = "STAY",
     range = row[4]:upper(), rangeX = row.wanders and 1 or 0, rangeY = row.wanders and 1 or 0, kind = 0,
-    trainerType = row.trainer and TRAINER or 0, trainerRange = row.sight or 0, sight = row.sight or 0,
+    trainerType = row.trainer and TRAINER or 0, trainerRange = row.sight or 0,
+    sight = row.sight or 0,
   }
 end
 
@@ -102,7 +105,8 @@ function OwnEvents.of(region, place, writer, sprite, before)
     mapScripts = { onLoad = gates(place, writer, start), onFrame = {}, onWarpIntoMap = {}, onDiveWarp = {} } }
   for i, row in ipairs(place.people or {}) do
     local index = #before + i
-    out.objects[index] = person(index, row, sprite, names.flags, scriptOf(writer, start .. "person" .. i, ids, row))
+    local who = person(index, row, sprite, names.flags, scriptOf(writer, start .. "person" .. i, ids, row))
+    out.objects[index] = row[1] == FruitTrees.WHO and FruitTrees.plant(who, row, names.vars) or who
   end
   for i, sign in ipairs(place.signs or {}) do
     out.bgEvents[i] = { x = sign[1], y = sign[2], elevation = 0, kind = 0, type = "sign",

@@ -81,7 +81,8 @@
 --     src/CityHouses.lua, src/CityHomes.lua, src/CityThings.lua,
 --     src/CityBlocks.lua, src/RoadThings.lua, src/ParkThings.lua,
 --     src/SeaThings.lua, src/LakeThings.lua, src/PineIsle.lua,
---     src/Picture.lua, src/BlockFiles.lua), its houses
+--     src/Picture.lua, src/BlockFiles.lua), with the caves of ice
+--     (src/FrostBlocks.lua) and the boulders that fall (src/Boulders.lua), its houses
 --     inside put together with Kanto's furniture (src/RoomBlocks.lua,
 --     src/RoomPainter.lua, src/Furniture.lua, src/TheatreStage.lua,
 --     src/BurnedFloor.lua, src/GhostFloor.lua, src/TowerFloor.lua,
@@ -90,11 +91,12 @@
 --     src/FarmPieces.lua, src/HideoutPieces.lua, src/RocketMachine.lua,
 --     src/PlanWalls.lua, src/HideoutPlans.lua, src/ThinWalls.lua,
 --     src/RadioPlans.lua, src/RadioPieces.lua, src/UndergroundPlans.lua,
---     src/UndergroundPieces.lua, src/RoomGates.lua), with
+--     src/UndergroundPieces.lua, src/DragonFloor.lua, src/DragonHall.lua,
+--     src/RoomGates.lua), with
 --     their doors (src/Doorways.lua, src/OwnDoors.lua); its people, words
 --     and battles are in src/OwnStory.lua, src/JohtoStory.lua,
 --     src/SeaFights.lua, src/RocketFights.lua, src/RadioFights.lua,
---     src/OwnEvents.lua,
+--     src/DragonFights.lua, src/OwnEvents.lua,
 --     src/OwnScripts.lua, src/OwnTrainers.lua, src/OwnBadges.lua, the
 --     places' files (src/Place*.lua) and what some of them share
 --     (src/TollSteps.lua, src/HideoutTraps.lua, src/HideoutBoss.lua,
@@ -102,7 +104,8 @@
 --     src/UndergroundStory.lua, src/SwitchDoors.lua, src/Haircuts.lua), and how they look in
 --     src/OwnPictures.lua, src/JohtoCast.lua and src/JohtoPortraits.lua; what
 --     lives in its grass is in src/JohtoWilds.lua and src/OwnWilds.lua, and
---     what asks for the day in src/OwnCalendar.lua; its own KEY ITEMS are
+--     what asks for the day in src/OwnCalendar.lua and
+--     src/FruitTrees.lua; its own KEY ITEMS are
 --     in src/JohtoItems.lua, and the BUG-CATCHING CONTEST in
 --     src/BugContest.lua, src/ContestScore.lua and src/ContestSteps.lua;
 --   * who the player can be (src/Characters.lua): on the map
@@ -147,11 +150,12 @@ local MODULES = {
   "Mapmaker", "MapmakerPictures", "MapmakerWeather", "MapmakerTeam", "MapmakerScenes", "MapmakerVoyage",
   "MapItem", "PerfectGift", "LegendSpots", "LegendHunt",
   "Johto", "JohtoItems", "OwnBadges", "OwnImport", "OwnMaps", "OwnPictures", "OwnStory", "OwnTrainers", "OwnWilds",
-  "MapThings", "HostTiles", "BugContest", "OddWilds", "Haircuts", "OwnCalendar",
+  "MapThings", "HostTiles", "BugContest", "OddWilds", "Haircuts", "FruitTrees", "OwnCalendar", "Boulders",
 }
 
 -- The engine's modules the steps below use, by the name they are given.
 local ENGINE = {
+  BerryTrees = "core.game3.rse.berry_trees",
   CacheFs = "import.CacheFs", GameVersion = "core.GameVersion", Versions = "import.gba.versions",
   ScriptCollision = "core.game3.scripting.collision",
   MapCatalog = "import.gba.map_catalog", Audio = "core.game3.audio", AudioPolicy = "core.game3.audio_policy_rse",
@@ -667,6 +671,7 @@ local function installOwnRegion(m, engine, region, kanto, mod)
   local cache, owns = engine.Dataset.cache(), ownsMap(m, region)
   local pictures = m.OwnPictures.new(region.drawn, region.sprites, engine.OwExtract,
     function() return cache:read(COMMON_MAN) end)
+  pictures:keepDull(engine.Objects)
   local import = m.OwnImport.new(region, m.MapThings,
     m.HostTiles.new(kanto.import, engine.NativePack.decodePalettes), pictures)
   m.RegionCache.install(cache, region, import)
@@ -681,9 +686,12 @@ local function installOwnRegion(m, engine, region, kanto, mod)
     function() return owns(engine.Map.current) end)
   local contest = m.BugContest.new(region, engine, mod.save)
   contest:install()
-  local haircuts = m.Haircuts.new(region, engine)
-  local story = newOwnStory(m, engine, region, pictures, kanto, { contest, m.OddWilds.new(engine), haircuts })
+  local haircuts, trees = m.Haircuts.new(region, engine), m.FruitTrees.new(region, engine)
+  trees:install()
+  local story = newOwnStory(m, engine, region, pictures, kanto,
+    { contest, m.OddWilds.new(engine), haircuts, trees })
   story:install()
+  m.Boulders.install(region, engine.Field, story.flags, function() return engine.Map.current end)
   lendToOwnRegion(m, engine, region, kanto, owns)
   local wilds = m.OwnWilds.new(region, engine, function() return hourOf(mod) end)
   for _, event in ipairs({ "map.entered", "map.reloaded" }) do mod.events:on(event, function() wilds:refresh() end) end

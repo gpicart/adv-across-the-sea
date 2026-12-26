@@ -6,6 +6,7 @@ local firered, emerald = Kit.constants()
 local Johto, Doorways = Kit.module("Johto"), Kit.module("Doorways")
 local OwnScripts, OwnEvents, OwnTrainers = Kit.module("OwnScripts"), Kit.module("OwnEvents"), Kit.module("OwnTrainers")
 local OwnImport, OwnPictures, OwnStory = Kit.module("OwnImport"), Kit.module("OwnPictures"), Kit.module("OwnStory")
+local FruitTrees = Kit.module("FruitTrees")
 local OwnCalendar, OwnWilds = Kit.module("OwnCalendar"), Kit.module("OwnWilds")
 local RegionWarps = Kit.module("RegionWarps")
 local RegionRanges, kanto = Kit.module("RegionRanges"), Kit.kanto()
@@ -107,7 +108,7 @@ local names = { flags = setmetatable(numbered(Johto.story.flags, Johto.flags), {
   species = emerald.species.byName,
   songs = emerald.songs.byName, specials = emerald.specials.byName,
   own = numbersOf(OwnCalendar.NAMES, Kit.module("BugContest").NAMES, Kit.module("OddWilds").NAMES,
-    Kit.module("Haircuts").NAMES),
+    Kit.module("Haircuts").NAMES, FruitTrees.NAMES),
   scriptOf = function(map, number) return map .. ":" .. number end,
   signOf = function(map, number) return map .. ":sign" .. number end,
   marts = {}, mapNumber = function(id) return Johto.mapGroups, RegionWarps.numberOf(Johto, id) end,
@@ -118,6 +119,7 @@ local out = { scripts = {}, texts = {} }
 local writer = OwnScripts.new(names, out)
 local pictures = OwnPictures.new(Johto.drawn, Johto.sprites)
 local function sprite(who)
+  if who == FruitTrees.WHO then return emerald.event_objects.byName[FruitTrees.PICTURE], "johto" end
   local own = pictures.numbers[who]
   if own then return Johto.sprites + own, "johto" end
   return kanto.sprites + assert(firered.event_objects.byName[who], who), kanto.id
@@ -239,15 +241,33 @@ t.equal(out.scripts[ball.scriptKey][1][2], emerald.items.byName.ITEM_ANTIDOTE, "
 -- The day, and trees that grow something every day.
 local asked, now = {}, 1766750400 -- a Friday, at noon
 local vars = {}
-local clock = { Natives = { ALLOW = {} }, Space = {}, Flags = {
+local seen = { STAGE_BERRIES = 5, STAGE_TALLER = 3, peek = function(_, id) return "Hoenn's " .. id end,
+  water = function() return true end }
+local clock = { BerryTrees = seen, Objects = { _byId = {} }, Constants = engine.Constants,
+  GameVersion = engine.GameVersion, Natives = { ALLOW = {} }, Space = {}, Flags = {
   getVar = function(_, _, id) return vars[id] or 0 end, setVar = function(_, _, id, value) vars[id] = value end } }
-local specials = OwnCalendar.install(Johto, clock, {}, function() return now end)
+local function noon() return now end
+local trees = FruitTrees.new(Johto, clock, noon)
+trees:install()
+local specials = OwnCalendar.install(Johto, clock, { trees }, noon)
 function asked.special(name) clock.Natives.ALLOW["special:" .. specials[name]]({}) return vars[0x800D] end
 t.equal(asked.special("weekday"), os.date("*t", now).wday, "the day of the week")
 vars[0x8004] = Johto.story.vars.TREE_ROUTE_30
 t.equal(asked.special("treeRipe"), 1, "a tree nobody has touched has something")
+local cheri = Johto.vars + Johto.story.vars.TREE_ROUTE_30
+local shown = { berryTree = { id = cheri, init = true } }
+clock.Objects._byId[1] = shown
+t.equal(seen.peek(nil, cheri).berry .. " " .. seen.peek(nil, cheri).stage, "1 5", "it is seen full of CHERI BERRIES")
 asked.special("treePicked")
 t.equal(asked.special("treeRipe"), 0, "and once picked, nothing")
+t.equal(seen.peek(nil, cheri).stage, 3, "it is seen without any")
+t.equal(shown.berryTree.init, nil, "from that moment")
+t.equal(seen.water(cheri), false, "and watering does nothing")
+t.equal(seen.peek(nil, 2) .. tostring(seen.water(2)), "Hoenn's 2true", "Hoenn's are as they were")
+for _, person in ipairs(road.objects) do
+  if person.berryTreeId == cheri then shown.person = person end
+end
+t.equal(shown.person.movementType, emerald.movement.byName.MOVEMENT_TYPE_BERRY_TREE_GROWTH, "the engine draws it")
 now = now + 86400
 t.equal(asked.special("treeRipe"), 1, "until the next day")
 

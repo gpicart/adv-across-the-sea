@@ -1,20 +1,22 @@
 -- What tools/porymap/build.py and read.py need of the mod and of the player's
--- import of FireRed, written in a folder: Johto's maps as they are in the
+-- imports of FireRed and Emerald, written in a folder: Johto's maps as they are in the
 -- mod's files, its insides by tools/porymap/rooms.lua, and the pictures of the
 -- ground, the buildings, the furniture and the people.
 --
---   luajit tools/porymap/dump.lua <import of FireRed> <folder to write in>
+--   luajit tools/porymap/dump.lua <import of FireRed> <that of Emerald> <folder to write in>
 --
 -- Run from the repository's root, with .upstream/ there (tools/upstream.sh).
--- The import is <save folder>/firered/; it holds data of the game, and so does
--- what is written: never commit it.
-local from, to = assert(arg[1], "where is FireRed's import?"), assert(arg[2], "where to write?")
+-- They are <save folder>/firered/ and emerald/; they hold data of the games, and
+-- so does what is written: never commit it.
+local from, hoenn = assert(arg[1], "where is FireRed's import?"), assert(arg[2], "where is Emerald's?")
+local to = assert(arg[3], "where to write?")
 package.path = "./?.lua;.upstream/?.lua;" .. package.path
 local function mod(name) return require("adv_across_the_sea.src." .. name) end
 local NativePack = require("src.import.gba.native_pack")
 local Json, Rooms = dofile("tools/porymap/json.lua"), dofile("tools/porymap/rooms.lua")
 local GroundBlocks, HostTiles, MapGrid = mod("GroundBlocks"), mod("HostTiles"), mod("MapGrid")
 local Johto, MapThings, OwnPictures, Picture = mod("Johto"), mod("MapThings"), mod("OwnPictures"), mod("Picture")
+local FruitTrees = mod("FruitTrees")
 
 local CELL, SIZE = 16, 256
 local GENERAL = 0x280 -- blocks before it are in every set of FireRed's towns
@@ -82,10 +84,17 @@ local function borderOf(place)
   return out
 end
 
+-- A fruit tree is told apart by its berry: tree_cheri.
+local function nameOf(row)
+  if row[1] ~= FruitTrees.WHO then return row[1] end
+  local _, item = FruitTrees.of(row)
+  return "tree_" .. item:match("^ITEM_(.+)_BERRY$"):lower()
+end
+
 local function events(place)
   local out = { people = {}, signs = {}, doors = {}, buried = {}, scenes = {} }
   for i, row in ipairs(place.people or {}) do
-    out.people[i] = { who = row[1], x = row[2], y = row[3], facing = row[4], name = row.name }
+    out.people[i] = { who = nameOf(row), x = row[2], y = row[3], facing = row[4], name = row.name }
   end
   for i, row in ipairs(place.signs or {}) do out.signs[i] = { x = row[1], y = row[2] } end
   for i, row in ipairs(place.doors or {}) do
@@ -178,6 +187,27 @@ local function writePeople()
   return out
 end
 
+-- Emerald's grown trees with their fruit, one for each berry of Johto.
+local function addTrees(people)
+  local sheets, seen = hoenn .. "/data/generated/gba/berry_trees/", {}
+  local trees = {}
+  for _, tree in ipairs(dofile(sheets .. "manifest.lua").trees) do trees["tree_" .. tree.sheet] = tree end
+  for _, place in ipairs(Johto.places) do
+    for _, who in ipairs(events(place).people) do
+      local tree = trees[who.who]
+      if tree and not seen[who.who] then
+        seen[who.who] = true
+        local frame = tree.frames[tree.stages[#tree.stages].anim[1].frame + 1]
+        local row = tree.width * #CLEAR
+        writeFile("person-" .. who.who .. ".rgba",
+          readFile(sheets .. tree.file):sub(frame.y * row + 1, (frame.y + frame.h) * row))
+        people[#people + 1] = { name = who.who, width = frame.w, height = frame.h }
+      end
+    end
+  end
+  return people
+end
+
 -- The two layers of each block of the maps that is not in every set.
 local function writeBlocks(maps)
   local seen, order = {}, {}
@@ -211,7 +241,7 @@ for _, place in ipairs(Johto.places) do
   end
 end
 writeFile("johto.json", Json.write({
-  maps = maps, blocks = writeBlocks(maps), things = writeThings(), people = writePeople(),
+  maps = maps, blocks = writeBlocks(maps), things = writeThings(), people = addTrees(writePeople()),
   rooms = insides, sets = rooms:write(writeFile),
 }))
 print(("%d maps and %d insides in %s"):format(#maps, #insides, to))

@@ -16,6 +16,7 @@
 --           `starter` is the one that beats the player's first, `grown` so
 --           many times, or as many as `grown` says of its type
 local folder = (...):gsub("[^.]+$", "")
+local DragonFights = require(folder .. "DragonFights")
 local RadioFights = require(folder .. "RadioFights")
 local RocketFights = require(folder .. "RocketFights")
 local SeaFights = require(folder .. "SeaFights")
@@ -107,12 +108,28 @@ JohtoStory.flags = {
   SWITCH_SMOKE_BALL = 238, SWITCH_FULL_HEAL = 239, SWITCH_HIDDEN_POTION = 240, SWITCH_HIDDEN_REVIVE = 241,
   WAREHOUSE_ETHER = 242, WAREHOUSE_TAUNT = 243, WAREHOUSE_ULTRA_BALL = 244,
   CELLAR_ETHER = 245, CELLAR_COIN = 246, CELLAR_HEAL = 247,
+  -- The boulders of the ICE PATH: gone from where they were, and not yet seen
+  -- on the floor below.
+  ICE_BOULDER_1 = 248, ICE_BOULDER_2 = 249, ICE_BOULDER_3 = 250, ICE_BOULDER_4 = 251,
+  ICE_STONE_1 = 252, ICE_STONE_2 = 253, ICE_STONE_3 = 254, ICE_STONE_4 = 255,
   -- The badges of Johto, in their order.
   ZEPHYR_BADGE = 0x100, HIVE_BADGE = 0x101, PLAIN_BADGE = 0x102, FOG_BADGE = 0x103,
   STORM_BADGE = 0x104, MINERAL_BADGE = 0x105, GLACIER_BADGE = 0x106, RISING_BADGE = 0x107,
   -- After the badges.
   CELLAR_ULTRA_BALL = 0x108, UNDERGROUND_COIN_CASE = 0x109, UNDERGROUND_HIDDEN_HEAL = 0x10a,
   UNDERGROUND_HIDDEN_POTION = 0x10b, UNDERGROUND_HIDDEN_ANTIDOTE = 0x10c,
+  -- Route 44 and the ICE PATH.
+  ROUTE_44_REVIVE = 0x10d, ROUTE_44_ULTRA_BALL = 0x10e, ROUTE_44_REPEL = 0x10f, ROUTE_44_HIDDEN_ELIXIR = 0x110,
+  ICE_WATERFALL = 0x111, ICE_PP_UP = 0x112, ICE_PROTEIN = 0x113, ICE_IRON = 0x114, ICE_HIDDEN_POTION = 0x115,
+  ICE_FULL_HEAL = 0x116, ICE_MAX_POTION = 0x117, ICE_HIDDEN_CARBOS = 0x118, ICE_REST = 0x119, ICE_HIDDEN_HEAL = 0x11a,
+  ICE_NEVER_MELT_ICE = 0x11b,
+  -- Blackthorn City: the boulders of its GYM, and the steps they are in the
+  -- lava, not seen while the flag is set.
+  GYM_BOULDER_1 = 0x11c, GYM_BOULDER_2 = 0x11d, GYM_BOULDER_3 = 0x11e, GYM_BOULDER_4 = 0x11f, GYM_BOULDER_5 = 0x120,
+  GYM_BOULDER_6 = 0x121, GYM_STEP_1 = 0x122, GYM_STEP_2 = 0x123, GYM_STEP_3 = 0x124,
+  CLAIR_OFF_GYM = 0x125, CLAIR_OFF_SHRINE = 0x126, CLAIR_OFF_DEN = 0x127, DEN_OPEN = 0x128, DEN_GUARD_ASIDE_OFF = 0x129,
+  SANTOS_GAVE = 0x12a, DEN_FANG = 0x12b, DEN_CALCIUM = 0x12c, DEN_ELIXIR = 0x12d, DEN_HIDDEN_REVIVE = 0x12e,
+  DEN_HIDDEN_POTION = 0x12f, DEN_HIDDEN_ELIXIR = 0x130, DEN_WHIRLPOOL_CALM = 0x131, MASTER_BALL_GIVEN = 0x132,
 }
 JohtoStory.start = { "SILVER_OFF_ROAD", "FRIEND_OUTSIDE", "GUIDE_OUTSIDE", "ROAD_BUSY", "OFFICER_GONE",
   "EARL_OUTSIDE", "AIDE_AWAY", "KURT_IN_WELL", "SLOWPOKE_AWAY", "SILVER_OFF_AZALEA",
@@ -122,7 +139,8 @@ JohtoStory.start = { "SILVER_OFF_ROAD", "FRIEND_OUTSIDE", "GUIDE_OUTSIDE", "ROAD
   "GUARD_1_AWAY", "GUARD_2_AWAY", "GUARD_3_AWAY", "GUARD_4_AWAY", "GUARD_5_AWAY", "SILVER_OFF_B3F",
   "ARIANA_GONE", "LANCE_OFF_B2F",
   "RADIO_ROCKETS_OFF", "TOWER_GUARD_ASIDE_OFF", "PETREL_OFF_TOWER", "SILVER_OFF_UNDERGROUND", "DIRECTOR_OFF_TOWER",
-  "DIRECTOR_OFF_OFFICE" }
+  "DIRECTOR_OFF_OFFICE", "ICE_STONE_1", "ICE_STONE_2", "ICE_STONE_3", "ICE_STONE_4", "GYM_STEP_1", "GYM_STEP_2",
+  "GYM_STEP_3", "CLAIR_OFF_SHRINE", "CLAIR_OFF_DEN", "DEN_GUARD_ASIDE_OFF" }
 
 JohtoStory.vars = {
   -- 0 never met, 1 asked for help, 2 a POKéMON was chosen, 3 MR. POKéMON gave
@@ -157,9 +175,12 @@ JohtoStory.vars = {
   STAIRS_REST = 0x81, -- 1 when LANCE healed the POKéMON of the player there
   ELECTRODES = 0x38, -- those of the player's side that fainted
   TOLL = 0x39, -- 1 nobody asks for money on Route 43 anymore
-  ROAD_CLOSED = 0x3A, -- always 0 for now: that to the east of Mahogany Town
+  ROAD_CLOSED = 0x3A, -- 1 when that to the east of Mahogany Town is open
   -- 1 TEAM ROCKET has the RADIO TOWER, 2 PETREL lost and gave the BASEMENT KEY,
   -- 3 Silver was met below, 4 the DIRECTOR gave the CARD KEY, 5 it is over
+  -- 0 CLAIR has not lost, 1 she sent the player to the DRAGON'S DEN, 2 she had
+  -- to give the badge, 3 she gave her TM, 4 the ELDER gave a DRATINI.
+  DRAGONS = 0x85,
   RADIO = 0x82,
   HAIRCUT_1 = 0x83, HAIRCUT_2 = 0x84, -- the day of the last one of each brother
   -- The day each fruit tree was last picked.
@@ -167,7 +188,7 @@ JohtoStory.vars = {
   TREE_ROUTE_33 = 0x45, TREE_AZALEA = 0x46, TREE_ROUTE_35 = 0x47, TREE_ROUTE_36 = 0x48,
   TREE_ROUTE_37_A = 0x49, TREE_ROUTE_37_B = 0x4A, TREE_ROUTE_37_C = 0x4B,
   TREE_ROUTE_38 = 0x4C, TREE_ROUTE_39 = 0x4D,
-  TREE_ROUTE_42_A = 0x4E, TREE_ROUTE_42_B = 0x4F, TREE_ROUTE_42_C = 0x50, TREE_ROUTE_43 = 0x51,
+  TREE_ROUTE_42_A = 0x4E, TREE_ROUTE_42_B = 0x4F, TREE_ROUTE_42_C = 0x50, TREE_ROUTE_43 = 0x51, TREE_ROUTE_44 = 0x52,
 }
 JohtoStory.TYPES = { [0] = "grass", "fire", "water" }
 
@@ -608,7 +629,7 @@ JohtoStory.fights = {
   },
 }
 
-for _, list in ipairs({ SeaFights, RocketFights, RadioFights }) do
+for _, list in ipairs({ SeaFights, RocketFights, RadioFights, DragonFights }) do
   for _, fight in ipairs(list) do JohtoStory.fights[#JohtoStory.fights + 1] = fight end
 end
 
@@ -634,6 +655,8 @@ JohtoStory.marts = {
     "ITEM_ANTIDOTE", "ITEM_PARALYZE_HEAL", "ITEM_SUPER_REPEL" },
   cianwood = { "ITEM_POTION", "ITEM_SUPER_POTION", "ITEM_HYPER_POTION", "ITEM_FULL_HEAL", "ITEM_REVIVE" },
   herbs = { "ITEM_ENERGY_POWDER", "ITEM_ENERGY_ROOT", "ITEM_HEAL_POWDER", "ITEM_REVIVAL_HERB" },
+  blackthorn = { "ITEM_GREAT_BALL", "ITEM_ULTRA_BALL", "ITEM_HYPER_POTION", "ITEM_MAX_POTION", "ITEM_FULL_HEAL",
+    "ITEM_REVIVE", "ITEM_MAX_REPEL", "ITEM_X_DEFEND", "ITEM_X_ATTACK" },
   storeHeals = { "ITEM_POTION", "ITEM_SUPER_POTION", "ITEM_ANTIDOTE", "ITEM_PARALYZE_HEAL", "ITEM_AWAKENING",
     "ITEM_BURN_HEAL", "ITEM_ICE_HEAL" },
   storeBalls = { "ITEM_POKE_BALL", "ITEM_GREAT_BALL", "ITEM_ESCAPE_ROPE", "ITEM_REPEL", "ITEM_REVIVE", "ITEM_FULL_HEAL",

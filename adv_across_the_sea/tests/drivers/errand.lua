@@ -142,12 +142,20 @@ local function trainer()
   Kit.check(M.Map.current == ROAD, "are beaten")
 end
 
+-- How the engine sees the tree at a cell: 5 is full of berries, 3 without any.
+local function stageAt(x, y)
+  return require("src.core.game3.rse.berry_trees").peek(nil, M.Objects.at(x, y).berryTree.id).stage
+end
+
 local function tree()
   Kit.go(ROAD, 7, 40, "up")
   Kit.shot("tree")
+  Kit.equal(stageAt(7, 39), 5, "a tree full of berries")
   talk("up")
   Kit.finish("a")
   Kit.equal(has("ITEM_CHERI_BERRY"), 1, "a fruit tree gives something")
+  Kit.equal(stageAt(7, 39), 3, "and is left without them")
+  Kit.shot("tree-picked")
   talk("up")
   Kit.finish("a")
   Kit.equal(has("ITEM_CHERI_BERRY"), 1, "once a day")

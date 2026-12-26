@@ -163,7 +163,7 @@ return {
       ############################
       ############################
     ]],
-    things = { { "ladderUp", 11, 19 } },
+    things = { { "ladderUp", 11, 18 } },
     doors = { { 11, 19, "ladder", to = "JO_BURNED_TOWER_1F", at = 2 } },
     people = {
       { "OBJ_EVENT_GFX_RAIKOU", 11, 7, "down", name = "raikou", hidden = "BEASTS_GONE" },

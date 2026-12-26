@@ -95,6 +95,19 @@ return {
       { "ifIs", "ELM", 3, yes = {
         { "say", "PROF. ELM: {PLAYER}! Something awful\nhas happened here…" },
       } },
+      { "ifSet", "RISING_BADGE", yes = {
+        { "ifSet", "MASTER_BALL_GIVEN", yes = {
+          { "say", "PROF. ELM: Think well about where to\nthrow it. There's only one!" },
+        }, no = {
+          { "say", "PROF. ELM: {PLAYER}! The eight BADGES\nof JOHTO! And you left from here…\\p"
+            .. "Take this. I was sent it to study, but\nit'll do more in your hands." },
+          { "item", "ITEM_MASTER_BALL" },
+          { "set", "MASTER_BALL_GIVEN" },
+          { "say", "PROF. ELM: It's a MASTER BALL! No\nPOKéMON can break out of it.\\p"
+            .. "But it only works once." },
+        } },
+        { "stop" },
+      } },
       { "ifIs", "ELM", 5, yes = {
         { "say", "PROF. ELM: I've listened to the EGG,\nand I've turned it round…\\p"
           .. "It doesn't hatch! It may want to be\ncarried. I'll tell you if it does.\\p"
