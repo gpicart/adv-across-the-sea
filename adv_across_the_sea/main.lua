@@ -35,7 +35,10 @@
 --     places (src/PadPlaces.lua, src/PadListScreen.lua, src/PadPostcard.lua,
 --     src/PadPictures.lua) and saving (src/PadSave.lua,
 --     src/PadSaveScreen.lua), the bag (src/PadBag.lua, src/PadBagView.lua,
---     src/PadBagScreen.lua, src/PadPieces.lua), what is left of the POKéNAV (src/PadNav.lua),
+--     src/PadBagScreen.lua), the summary of a POKéMON (src/PadSummary.lua,
+--     src/SummaryFacts.lua, src/SummaryCard.lua, src/SummaryPages.lua,
+--     src/PadTypes.lua), the pieces both share (src/PadPieces.lua), what is
+--     left of the POKéNAV (src/PadNav.lua),
 --     and the calls that come in (src/Calls.lua,
 --     src/CallList.lua, src/CallBox.lua, src/CallPainter.lua,
 --     src/CallWords.lua);
@@ -201,6 +204,9 @@ local ENGINE = {
   TextIR = "core.game3.scripting.text_ir",
   Safari = "core.game3.safari", SaveRules = "core.game3.profiles.emerald_rules",
   StartList = "ui.game3.start_menu", SaveMenu = "ui.game3.save_menu",
+  SummaryMenu = "ui.game3.summary_menu", SummarySkin = "ui.game3.rse.summary_menu",
+  SummaryData = "core.game3.summary_data", LevelDisplay = "ui.LevelDisplay", MonAnim = "core.game3.mon_anim",
+  BallOpen = "core.game3.battle.ball_open", Ribbons = "core.game3.rse.ribbons",
   Strings = "core.Strings", Renderer = "render.Renderer",
   StartMenu = "ui.game3.rse.start_menu_data", StartMenuFrlg = "ui.game3.start_menu_frlg",
   BattleUi = "core.game3.battle.ui", FieldModules = "core.game3.field_modules",
