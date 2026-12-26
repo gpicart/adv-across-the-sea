@@ -28,9 +28,10 @@ You do not need any other mod.
 
 ## Installing
 
-From the [latest Release](https://github.com/gpicart/adv-across-the-sea/releases/latest), one of the two:
+From the [latest Release](https://github.com/gpicart/adv-across-the-sea/releases/latest), one of the three:
 
 - **The cartridge** (recommended): `across_the_sea-<version>.g1rcart`. Import it in the launcher, under Emerald's Custom Carts. It installs the mod and keeps its saves apart from your Emerald's.
+- **The complete cartridge**: `across_the_sea_complete-<version>.g1rcart`. The same, with [Advance Dex](https://github.com/gpicart/adv-dex), [Advance Challenge](https://github.com/gpicart/adv-challenge), [Advance Moves](https://github.com/gpicart/adv-moves) and [Advance Day](https://github.com/gpicart/adv-day) installed too. It has saves of its own: a game started on one cartridge does not show up on the other.
 - **The mod alone**: `adv_across_the_sea-<version>.zip`. Drop it on the launcher. It plays on your Emerald saves.
 
 **Do not save without the mod** in a game you left in Kanto: turn the mod on again and you are back there. More in [the guide](https://github.com/gpicart/adv-across-the-sea/blob/main/docs/guide.md).
@@ -39,7 +40,7 @@ It does the same as `two_shores` and `kanto_hoenn`: use only one of them.
 
 ## Works with
 
-These are optional and work in both regions: [Advance Dex](https://github.com/gpicart/adv-dex), [Advance Moves](https://github.com/gpicart/adv-moves), [Advance Challenge](https://github.com/gpicart/adv-challenge) and [Advance Day](https://github.com/gpicart/adv-day).
+These are optional and work in both regions. The complete cartridge has them all: [Advance Dex](https://github.com/gpicart/adv-dex), [Advance Moves](https://github.com/gpicart/adv-moves), [Advance Challenge](https://github.com/gpicart/adv-challenge) and [Advance Day](https://github.com/gpicart/adv-day).
 
 What changed: [CHANGELOG.md](CHANGELOG.md). How to work on it: [CONTRIBUTING.md](CONTRIBUTING.md).
 

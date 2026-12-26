@@ -1,0 +1,17 @@
+{
+  "id": "across_the_sea_complete",
+  "title": "A Tale Across the Sea Complete",
+  "author": "gpicart",
+  "tags": [
+    "cart",
+    "emerald",
+    "kanto",
+    "hoenn",
+    "pack"
+  ],
+  "repo": "https://github.com/gpicart/adv-across-the-sea",
+  "github": "gpicart/adv-across-the-sea",
+  "downloadURL": "https://github.com/gpicart/adv-across-the-sea/releases/latest/download/cart-across_the_sea_complete.zip",
+  "automatic_version_check": true,
+  "license": "GPL-3.0-only with Section 7 terms"
+}

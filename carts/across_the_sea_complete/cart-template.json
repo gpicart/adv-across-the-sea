@@ -1,0 +1,115 @@
+{
+  "id": "across_the_sea_complete",
+  "title": "A Tale Across the Sea Complete",
+  "author": "gpicart",
+  "repo": "gpicart/adv-across-the-sea",
+  "summary": "Kanto and Hoenn in one save, with Advance Dex, Challenge, Moves and Day. Needs your own FireRed or LeafGreen too",
+  "shell": "#27407f",
+  "finish": "sparkle+holo",
+  "label": "label.png",
+  "base": "emerald",
+  "seal": "open",
+  "mods": [
+    {
+      "id": "adv_day",
+      "source": "github",
+      "repo": "gpicart/adv-day",
+      "version": "1.0.0",
+      "sha256": "e3e3dae83ed3bf2e8f014d2b5288f336a6fdacb1411c1ba693cadbb50688c38a"
+    },
+    {
+      "id": "adv_fairy",
+      "source": "github",
+      "repo": "gpicart/adv-moves",
+      "version": "1.0.0",
+      "sha256": "f16ada6e9867f7d6b25f1a178d996c8ce78dc01bc4ef0b5d8ec17141d93f75c6"
+    },
+    {
+      "id": "adv_movesets",
+      "source": "github",
+      "repo": "gpicart/adv-moves",
+      "version": "1.0.0",
+      "sha256": "0a660b3a1e212af63830eec644ace02d8dcfa5a53743b3256b5ec7200620ca2b"
+    },
+    {
+      "id": "adv_exp",
+      "source": "github",
+      "repo": "gpicart/adv-challenge",
+      "version": "1.0.0",
+      "sha256": "74950520fdd3f9b5b3222fbc8822a890379f81643133cc6cc11af7d36dfc6ca6"
+    },
+    {
+      "id": "adv_items",
+      "source": "github",
+      "repo": "gpicart/adv-moves",
+      "version": "1.0.0",
+      "sha256": "0b4594a81023c36bc2a29b6beccd93590bfab308b5137a717da50fc7e8b5bf0a"
+    },
+    {
+      "id": "adv_split",
+      "source": "github",
+      "repo": "gpicart/adv-moves",
+      "version": "1.0.0",
+      "sha256": "200f0e7a44d2807c8a851fd640847244285d7d2884c40f71714770945ac0e1c0"
+    },
+    {
+      "id": "adv_learn",
+      "source": "github",
+      "repo": "gpicart/adv-moves",
+      "version": "1.0.0",
+      "sha256": "41a73cbe9cd6c74c8d89306caf3189fb791733ea2dbe66bad608860a86a322b7"
+    },
+    {
+      "id": "adv_scaling",
+      "source": "github",
+      "repo": "gpicart/adv-challenge",
+      "version": "1.0.0",
+      "sha256": "baed998c9e15ddb27760b145a94fd5f4e3507f9bb23309e41d236e867d886330"
+    },
+    {
+      "id": "adv_difficulty",
+      "source": "github",
+      "repo": "gpicart/adv-challenge",
+      "version": "1.0.0",
+      "sha256": "52287b4cd46370d433da754cbcab89a731884326cdd131ec74a83d56dbaeaf92"
+    },
+    {
+      "id": "adv_evos",
+      "source": "github",
+      "repo": "gpicart/adv-dex",
+      "version": "1.0.0",
+      "sha256": "c00dc5cf0561e99369cb41a545d9aed3e0f282c2d3e1d195fd6cbcd5bec50d06"
+    },
+    {
+      "id": "adv_shiny",
+      "source": "github",
+      "repo": "gpicart/adv-dex",
+      "version": "1.0.0",
+      "sha256": "8a3173a68a1b0918b89da2b1fe3dda88bdf3e2b79eb9afdf63f894c469e43445"
+    },
+    {
+      "id": "adv_wild",
+      "source": "github",
+      "repo": "gpicart/adv-dex",
+      "version": "1.0.0",
+      "sha256": "666d1bc86011103a966616dd0176a56297e25f47420b68dcf7e8b31f33813db7"
+    },
+    {
+      "id": "adv_dexnav",
+      "source": "github",
+      "repo": "gpicart/adv-dex",
+      "version": "1.0.0",
+      "sha256": "2e1b2e793500fe5dee4a0843a0653fe58d3c3275d9a3d0416b8e805d00c55228"
+    },
+    {
+      "id": "adv_pokedex",
+      "source": "github",
+      "repo": "gpicart/adv-dex",
+      "version": "1.0.0",
+      "sha256": "ffcaf393789e24e27e0c080ac6f1ead4a3656df32b016227d2fb2ec8a76c292a"
+    },
+    {
+      "id": "adv_across_the_sea"
+    }
+  ]
+}

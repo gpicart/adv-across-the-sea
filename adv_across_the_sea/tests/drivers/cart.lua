@@ -1,12 +1,15 @@
--- The cartridge played as the launcher plays it: the mod comes from it, and
+-- A cartridge played as the launcher plays it: its mods come from it, and
 -- its saves are not the normal Emerald's.
 --
 --   tools/release.sh dist
 --   CART=dist/across_the_sea-<version>.g1rcart EMERALD_ROM=<path> FIRERED_ROM=<path> \
 --     tools/driver.sh adv_across_the_sea/tests/drivers/cart.lua
+--
+-- across_the_sea_complete also needs the mods it pins, each unpacked from the
+-- zip of its own Release: their folders go after the driver.
 local U = require("tests.drivers.util")
 
-local ID, MOD = "across_the_sea", "adv_across_the_sea"
+local ID = os.getenv("POKEPORT_CART")
 local failures = 0
 
 local function check(ok, what)
@@ -25,9 +28,11 @@ end
 local function checkReport(game)
   local report = game.mods:cartStatus()
   check(report and report.id == ID and not report.refused, "the game plays the cartridge")
-  check(#report.missing == 0 and #report.mismatched == 0, "with the mod at its version")
-  local mod = game.mods.mods[MOD]
-  check(mod and mod.enabled and not mod.failed, "which runs: " .. tostring(mod and mod.failure or "yes"))
+  check(#report.missing == 0 and #report.mismatched == 0, "with its mods at their versions")
+  for _, id in ipairs(report.order) do
+    local mod = game.mods.mods[id]
+    check(mod and mod.enabled and not mod.failed, id .. " runs: " .. tostring(mod and mod.failure or "yes"))
+  end
 end
 
 -- The normal Emerald's saves, before and after.
