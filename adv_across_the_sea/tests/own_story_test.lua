@@ -195,8 +195,11 @@ local kinds = { YOUNGSTER = kanto.trainers + 89, ["BUG CATCHER"] = kanto.trainer
   ["ELITE FOUR"] = kanto.trainers + 410, CHAMPION = kanto.trainers + 438 }
 local pack = { trainers = { [5] = { className = "YOUNGSTER" } } }
 for name, id in pairs(kinds) do pack.trainers[id] = { className = name, pic = id } end
-for i, name in ipairs({ "TEAM ROCKET", "COOLTRAINER", "ELITE FOUR" }) do
+for i, name in ipairs({ "TEAM ROCKET", "COOLTRAINER" }) do
   pack.trainers[kanto.trainers + 300 + i] = { className = name, pic = kanto.trainers + 300 + i }
+end
+for i, name in ipairs({ "KOGA", "BRUNO", "LANCE" }) do
+  pack.trainers[kanto.trainers + 410 + i] = { className = "ELITE FOUR", name = name, pic = 500 + i }
 end
 local store = { flags = {}, vars = {} }
 local engine = { Constants = { of = function() return emerald end }, GameVersion = { get = function() end },
@@ -208,7 +211,7 @@ t.equal(pack.trainers[12001].name, "???", "nobody knows his name yet")
 t.equal(pack.trainers[12002].pic, kinds.YOUNGSTER, "JOEY is like Kanto's first of his kind")
 t.equal(trainers:like("TEAM ROCKET", true).pic, kanto.trainers + 301, "a woman has another picture")
 local _, bruno = trainers:named("bruno")
-t.equal(pack.trainers[Johto.trainers + bruno].pic, 30002, "BRUNO has a picture of ours")
+t.equal(pack.trainers[Johto.trainers + bruno].pic, 502, "BRUNO is seen as in Kanto")
 for kind, against in pairs({ [0] = 155, 158, 152 }) do
   store.vars[Johto.vars + Johto.story.vars.STARTER] = kind
   t.equal(trainers:party(Johto.story.fights[1])[1].species, against, "against type " .. kind)
