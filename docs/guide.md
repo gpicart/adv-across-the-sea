@@ -40,7 +40,7 @@ Advance Wild, Advance DexNav, Advance Evolutions, Advance Difficulty, Advance Ex
     if sea then
       sea.exports.regionOf(mapId)   -- "kanto"; nil on Emerald's own maps
       sea.exports.character()       -- "red", "leaf", "brendan" or "may"; nil in a save from before the choice
-      sea.exports.trio("kanto")     -- the first POKéMON's generation there, or in "hoenn": "kanto", "johto" or "hoenn"; nil until it is chosen
+      sea.exports.trio("kanto")     -- the first POKéMON's generation there, in "johto" or in "hoenn": "kanto", "johto" or "hoenn"; nil until it is chosen
       sea.exports.pokedexBooks()    -- the regional Pokedexes to show, the player's region first; (true) for all
       sea.exports.regions()         -- a row for each region, the player's first
       sea.exports.today.add(event)  -- something of yours in the POKéPAD's TODAY, from "game.ready" on; src/TodayBook.lua says what an event is

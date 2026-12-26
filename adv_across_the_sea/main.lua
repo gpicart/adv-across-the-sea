@@ -66,7 +66,8 @@
 --     (src/RegionDoors.lua, src/RegionTiles.lua, src/RegionFloor.lua);
 --   * the first POKéMON, of any generation (src/Starters.lua,
 --     src/StarterScenes.lua, src/StarterScripts.lua, src/StarterGift.lua,
---     src/TrioChoice.lua);
+--     src/TrioChoice.lua, src/TrioPicture.lua, src/RegionStrips.lua), also
+--     on Professor Elm's table (src/ElmsTable.lua);
 --   * the rival of both regions, a mapmaker (src/Mapmaker.lua is his story;
 --     src/MapmakerArt.lua, src/MapmakerPictures.lua, src/MapmakerTeam.lua,
 --     src/MapmakerPeople.lua, src/MapmakerScenes.lua), his later meetings and
@@ -123,8 +124,10 @@
 -- drawn by tools/title).
 --
 -- NEW GAME asks where and who (src/NewGame.lua, src/RegionChoice.lua,
--- src/CharacterChoice.lua) and plays that region's opening
--- (src/RegionOpening.lua, src/CharacterOpening.lua).
+-- src/RegionPicture.lua, src/CharacterChoice.lua) and plays that region's opening
+-- (src/RegionOpening.lua, src/CharacterOpening.lua, and Johto's
+-- src/ElmOpening.lua, src/ElmWords.lua, src/ElmPicture.lua and
+-- src/SceneryNewBark.lua).
 --
 -- A region's names and numbers are moved so that they are never Emerald's:
 -- src/RegionKeys.lua, src/RegionNumbers.lua and src/RegionRanges.lua say
@@ -133,7 +136,7 @@
 -- Other mods: `mod.find("adv_across_the_sea").exports.regionOf(mapId)` is
 -- "kanto" or "johto", or nil on Emerald's own maps, and `exports.character()` is who is
 -- being played: "red", "leaf", "brendan", "may", or nil in a save made before
--- there was a choice.  `exports.trio("kanto")`, or "hoenn", is the generation
+-- there was a choice.  `exports.trio("kanto")`, "johto" or "hoenn", is the generation
 -- of the first POKéMON chosen there: "kanto", "johto", "hoenn", or nil.
 -- `exports.pokedexBooks(all)` are the regional Pokedexes to show, or all of
 -- them (RegionDex:exported).  `exports.regions()` says of each region what
@@ -153,9 +156,9 @@ local MODULES = {
   "PassLog", "PassPages", "Passport", "Pokepad", "CallBox", "CallList", "Calls",
   "Today", "TodayBook", "TodayHoenn", "TodayJohto", "TodayPlaces", "TodayRematches",
   "Phone", "PhoneContacts", "PhoneHoenn", "PhonePictures", "PhoneProgress", "PhoneTrainers", "Rematches",
-  "RegionRival", "RegionOpening", "RegionChoice", "NewGame",
+  "RegionRival", "RegionOpening", "RegionChoice", "ElmOpening", "NewGame",
   "Characters", "CharacterWalk", "CharacterPictures", "CharacterOpening", "CharacterChoice",
-  "Starters", "StarterScenes",
+  "Starters", "StarterScenes", "ElmsTable",
   "Shores", "Voyage", "VoyageScenes",
   "Mapmaker", "MapmakerPictures", "MapmakerWeather", "MapmakerTeam", "MapmakerScenes", "MapmakerVoyage",
   "MapItem", "PerfectGift", "LegendSpots", "LegendHunt",
@@ -176,7 +179,8 @@ local ENGINE = {
   Flags = "core.game3.scripting.flags",
   ForcedMovement = "core.game3.forced_movement", HealLocations = "core.game3.heal_locations",
   Title = "ui.game3.rse.title_rse",
-  Birch = "ui.game3.rse.birch_speech", Font = "ui.game3.frlg_font", Chrome = "ui.game3.chrome",
+  Birch = "ui.game3.rse.birch_speech",
+  Font = "ui.game3.frlg_font", Chrome = "ui.game3.chrome",
   RomText = "core.game3.rom_text", Roamer = "core.game3.roamer",
   MapScreen = "ui.game3.rse.region_map", TownMap = "ui.game3.region_map", Player = "core.game3.player",
   Pokenav = "ui.game3.rse.pokenav.init", NavMenu = "ui.game3.rse.pokenav.main_menu",
@@ -358,7 +362,8 @@ local function installCharacters(m, engine, rows, mod)
   return { characters = characters, walk = walk, pictures = pictures }
 end
 
--- The screens that ask, for src/NewGame.lua.
+-- The screens that ask, for src/NewGame.lua, with the song of Emerald's own
+-- NEW GAME.
 local function choiceScreens(m, engine, cast)
   local rows = {}
   for i, character in ipairs(cast.characters.list) do
@@ -370,6 +375,10 @@ local function choiceScreens(m, engine, cast)
   return {
     region = function(cards, cursor) return m.RegionChoice.new(cards, engine, cursor) end,
     character = function(cursor) return m.CharacterChoice.new(rows, engine, cursor) end,
+    music = function(on)
+      if not on then return engine.Audio.fadeOutBgm(1) end
+      engine.Audio.playSong(engine.Kit.song("MUS_ROUTE122"), { restart = true })
+    end,
     chosen = function(number) cast.characters:choose(cast.characters.list[number]) end,
   }
 end
@@ -381,26 +390,35 @@ local function beginRegion(m, engine, row, cast, state)
   return m.RegionOpening.new(engine, row, state.textSpeed, own)
 end
 
--- NEW GAME: Emerald's own opening, or a region's.
-local function installNewGame(m, engine, rows, cast)
-  local birch = engine.Birch.new
-  local stories = {}
-  local function current() return (cast.characters:current()) end
+-- The cards of NEW GAME and what each one begins, from Kanto to Hoenn.
+local function newStories(m, engine, rows, cast)
+  local birch, stories = engine.Birch.new, {}
   for i, row in ipairs(rows) do
     local opening = row.region.opening
     stories[i] = {
-      card = { name = row.region.name:upper(), professor = opening.professor,
+      card = { name = row.region.name:upper(), feet = opening.feet,
         picture = function() return row.import:picture(opening.picture) end },
       character = cast.characters:firstOf(row.region),
       begin = function(state) return beginRegion(m, engine, row, cast, state) end,
     }
   end
   stories[#stories + 1] = {
-    card = { name = "HOENN", professor = "PROF. BIRCH",
+    card = { name = m.Johto.name:upper(), feet = m.ElmOpening.FEET, picture = m.ElmOpening.picture },
+    character = cast.characters:firstOf(rows[1].region),
+    begin = function(...) return m.ElmOpening.new(engine, birch(...), m.Johto.begins) end,
+  }
+  stories[#stories + 1] = {
+    card = { name = "HOENN", feet = 64,
       picture = function() return engine.Kit.image("data/generated/gba/birch/birch.png") end },
     character = cast.characters:firstOf(nil),
     begin = birch,
   }
+  return stories
+end
+
+local function installNewGame(m, engine, rows, cast)
+  local stories = newStories(m, engine, rows, cast)
+  local function current() return (cast.characters:current()) end
   function engine.Birch.new(...)
     return m.NewGame.new(stories, choiceScreens(m, engine, cast), ...)
   end
@@ -409,13 +427,14 @@ local function installNewGame(m, engine, rows, cast)
   m.RegionOpening.wrapNaming(engine.Naming)
 end
 
--- The first POKéMON of each region.
-local function installStarters(m, engine, rows, mod)
-  local regions = { m.Johto, unpack(m.Regions) }
-  local scenes = m.StarterScenes.new(m.Starters.new(regions, mod.save), engine)
+-- What asks for the first POKéMON of each region.
+local function newStarterScenes(m, engine, mod)
+  return m.StarterScenes.new(m.Starters.new({ m.Johto, unpack(m.Regions) }, mod.save), engine)
+end
+
+local function installStarters(scenes, engine, rows)
   scenes:installBag(engine.StarterChoose)
   for _, row in ipairs(rows) do scenes:installSpecials(row.region, row.numbers) end
-  return scenes
 end
 
 -- In the scripts, once every region's are there.
@@ -697,7 +716,7 @@ end
 
 -- Johto, which is read from no game (src/Johto.lua): how its maps and people
 -- are found.  Its ground is read from `kanto`'s import.
-local function installOwnRegion(m, engine, region, kanto, mod)
+local function installOwnRegion(m, engine, region, kanto, mod, scenes)
   local cache, owns = engine.Dataset.cache(), ownsMap(m, region)
   local pictures = m.OwnPictures.new(region.drawn, region.sprites, engine.OwExtract,
     function() return cache:read(COMMON_MAN) end)
@@ -719,7 +738,7 @@ local function installOwnRegion(m, engine, region, kanto, mod)
   local haircuts, trees = m.Haircuts.new(region, engine), m.FruitTrees.new(region, engine)
   trees:install()
   local story = newOwnStory(m, engine, region, pictures, kanto,
-    { contest, m.OddWilds.new(engine), haircuts, trees })
+    { contest, m.OddWilds.new(engine), haircuts, trees, m.ElmsTable.new(region, scenes) })
   story:install()
   m.Boulders.install(region, engine.Field, story.flags, function() return engine.Map.current end)
   lendToOwnRegion(m, engine, region, kanto, owns)
@@ -800,7 +819,8 @@ return function(mod)
     installPlaces(m, engine, row)
     installRival(m, engine, row)
   end
-  local johto = installOwnRegion(m, engine, m.Johto, regions[1], mod)
+  local scenes = newStarterScenes(m, engine, mod)
+  local johto = installOwnRegion(m, engine, m.Johto, regions[1], mod, scenes)
   local function regionOf(mapId)
     for _, row in ipairs({ johto, unpack(regions) }) do
       if row.owns(mapId) then return row.region.id end
@@ -815,7 +835,7 @@ return function(mod)
     owns = function(mapId) return regionOf(mapId) == nil end })
   local levels, options = installLevels(m, engine, withOwnRegion(engine, list, johto.progress), mod)
   local voyage = installVoyage(m, engine, { regions[1], johto }, mod.find, levels)
-  local scenes = installStarters(m, engine, regions, mod)
+  installStarters(scenes, engine, regions)
   local mapmaker, later = installMapmaker(m, engine, voyage, scenes.starters, mod,
     newHunt(m, engine, regions, mod, { roamers = roamers, screen = dex.screen }))
   local function region(id) return rowOf(list, johto, id) end

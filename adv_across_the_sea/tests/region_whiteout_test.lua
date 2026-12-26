@@ -60,6 +60,11 @@ t.check(not ok and why == "broken" and healLocations.model() == "heal_row", "put
 
 space.startScript("EventScript_AfterWhiteOutHeal", 3)
 t.equal(started, "kanto:EventScript_AfterWhiteOutHeal 3", "the nurse's words are Kanto's")
+heals[2090] = { map = "JO_HOME", x = 7, y = 5, healerLocalId = 1, isHome = true, script = "johto:waking" }
+lose(heals[2090])
+t.equal(seen.home, "JO_HOME", "a house of a region written here is home too")
+space.startScript("EventScript_AfterWhiteOutMomHeal", 1)
+t.equal(started, "johto:waking 1", "with MOM's own words")
 space.startScript("g3:1", 2)
 t.equal(started, "g3:1 2", "any other script stays as it is")
 t.finish()

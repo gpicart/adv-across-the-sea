@@ -22,7 +22,9 @@
 --   go        to a map of the region: its name and the cell; the last step,
 --             since what happens there is a scene of its own
 --   fight     a battle of the region; then the steps of `won` or of `lost`
---   starter   "grass", "fire" or "water": the player gets it
+--   trio      the screen that asks for the region of the three on the table;
+--             then the steps of each one, by its name: `kanto`, `johto`...
+--   starter   "grass", "fire" or "water": the player gets the one of that ball
 --   item      one, by the engine's name, and how many
 --   ifItem    one, by the engine's name, in the bag; then `yes` or `no`
 --   take      one of them leaves the bag
@@ -49,6 +51,7 @@
 local folder = (...):gsub("[^.]+$", "")
 local RoomGates = require(folder .. "RoomGates")
 local ScriptRows = require(folder .. "ScriptRows")
+local Starters = require(folder .. "Starters")
 
 local OwnScripts = {}
 OwnScripts.__index = OwnScripts
@@ -60,6 +63,7 @@ local EQUAL, YES, GIRL = 1, 1, 1
 local PLAYER, STOP = 0xFF, 0xFE
 local TO_BLACK, FROM_BLACK, REST, HEALED = 1, 0, 40, 368 -- MUS_HEAL
 local ARGUMENT = 0x8004 -- what a special is asked about: which tree, or which place
+OwnScripts.ARGUMENT = ARGUMENT
 local DAYS = { sunday = 1, monday = 2, tuesday = 3, wednesday = 4, thursday = 5, friday = 6, saturday = 7 }
 local FACING, FACES = 0x800C, { down = 1, up = 2, left = 3, right = 4 } -- VAR_FACING, DIR_
 local LOOK = { down = 0, up = 1, left = 2, right = 3 }
@@ -308,6 +312,14 @@ function STEPS:call(step)
   if step[3] then self:add({ op = "setvar", [1] = ARGUMENT, [2] = step[3] }) end
   self:add({ op = "special", [1] = named(self.names.own, step[2]) })
   self:steps(choose(step.cases or {}, step.no, 1))
+end
+
+function STEPS:trio(step)
+  self:add({ op = "closemessage" }, { op = "fadescreen", [1] = TO_BLACK },
+    { op = "special", [1] = named(self.names.own, "chooseTrio") }, { op = "waitstate" })
+  local cases = {}
+  for number, trio in ipairs(Starters.TRIOS) do cases[number] = step[trio.id] or {} end
+  self:steps(choose(cases, nil, 1))
 end
 
 function STEPS:picked(step) self:askTree("treePicked", step[2]) end
