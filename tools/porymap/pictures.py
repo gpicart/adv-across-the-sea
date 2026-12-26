@@ -1,5 +1,7 @@
-"""The buildings and people of Johto as pictures of pokefirered's people: that
+"""The buildings, furniture and people of Johto as pictures of pokefirered's people: that
 is what Porymap lets one take and move whole."""
+import re
+
 from PIL import Image
 
 from blocks import constant
@@ -10,6 +12,7 @@ CELL = 16
 DEFINES = "include/constants/event_objects.h"
 DATA = "src/data/object_events/object_event_"
 MARK = "// Johto"
+LIMITS, MOST = "include/constants/global.h", 255
 
 
 def picture(path, width, height):
@@ -65,6 +68,12 @@ def point_to(project, names):
     end = max(i for i, line in enumerate(lines) if line.startswith("};"))
     lines[end:end] = [f"    [{constant(name)}] = &gObjectEventGraphicsInfo_{symbol(name)}," for name in names]
     path.write_text("\n".join(lines))
+
+
+def allow_many(project):
+    """Lets a map have as many things as a room of ours has furniture."""
+    path = project / LIMITS
+    path.write_text(re.sub(r"(#define OBJECT_EVENT_TEMPLATES_COUNT) \d+", rf"\1 {MOST}", path.read_text()))
 
 
 def define(project, names):

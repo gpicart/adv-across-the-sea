@@ -10,6 +10,18 @@ FIRST_PALETTE, PALETTES, COLORS = 7, 6, 15
 TILE = 8
 BLOCK_BYTES = 16 * 16 * 4
 ACROSS = 16
+HEADER = """
+const struct Tileset gTileset_Johto{name} =
+{{
+    .isCompressed = TRUE,
+    .isSecondary = TRUE,
+    .tiles = gTilesetTiles_Johto{name},
+    .palettes = gTilesetPalettes_Johto{name},
+    .metatiles = gMetatiles_Johto{name},
+    .metatileAttributes = gMetatileAttributes_Johto{name},
+    .callback = NULL,
+}};
+"""
 FLIPS = ((0, 0), (1, 0), (0, 1), (1, 1))
 SPLIT = 2  # how a block's two layers are drawn (include/global.fieldmap.h)
 LAYER_SHIFT = 29
@@ -150,3 +162,21 @@ def write(folder, blocks, behaviors):
     attributes = (behavior | SPLIT << LAYER_SHIFT for behavior in behaviors)
     (folder / "metatile_attributes.bin").write_bytes(b"".join(struct.pack("<I", a) for a in attributes))
     return len(tiles.kept), len(needed)
+
+
+def declare(project, name, folder):
+    """Tells pokefirered's sources about gTileset_Johto<name>, once."""
+    sources, own = project / "src/data/tilesets", "Johto" + name
+    if f"gTileset_{own} " in (sources / "headers.h").read_text():
+        return
+    palettes = "".join(f'\tINCBIN_U16("{folder}/palettes/{i:02}.gbapal"),\n' for i in range(16))
+    added = {
+        "headers.h": HEADER.format(name=name),
+        "graphics.h": f'\nconst u32 gTilesetTiles_{own}[] = INCBIN_U32("{folder}/tiles.4bpp.lz");\n\n'
+                      f"const u16 gTilesetPalettes_{own}[][16] =\n{{\n{palettes}}};\n",
+        "metatiles.h": f'const u16 gMetatiles_{own}[] = INCBIN_U16("{folder}/metatiles.bin");\n'
+                       f'const u32 gMetatileAttributes_{own}[] = INCBIN_U32("{folder}/metatile_attributes.bin");\n',
+    }
+    for file_name, text in added.items():
+        with open(sources / file_name, "a", encoding="utf-8") as file:
+            file.write(text)

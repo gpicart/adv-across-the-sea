@@ -19,8 +19,17 @@ local PaintedMaps = require(folder .. "PaintedMaps")
 
 local names = {} -- of the paintings, by the letters they are instead of
 
--- A place with its ground as it was painted in Porymap, if it was; so is
--- another one with the same letters, as the National Park in its contest.
+-- A room of the size it was given in Porymap.
+local function resized(room, painted)
+  local out = {}
+  for key, value in pairs(room) do out[key] = value end
+  out.width, out.height = painted.width or room.width, painted.height or room.height
+  return out
+end
+
+-- A place as it was made in Porymap, if it was: an outside with its ground
+-- painted, or a room with other furniture; so is another one with the same
+-- letters, as the National Park in its contest.
 local function painted(place)
   local letters = place.grid or place.id
   local name = PaintedMaps[place.id] or names[letters]
@@ -28,6 +37,7 @@ local function painted(place)
     names[letters] = name
     place.painted = require(folder .. name)
     place.things = place.painted.things
+    place.room = place.room and resized(place.room, place.painted)
   end
   return place
 end

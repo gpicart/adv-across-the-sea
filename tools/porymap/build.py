@@ -17,6 +17,7 @@ from collections import Counter, defaultdict
 
 import maps
 import pictures
+import rooms
 import tileset
 from blocks import GENERAL, BlockSet, read_notes, write_notes
 
@@ -28,18 +29,6 @@ CONFIG = {
     "porymap.user.cfg": "recent_map_or_layout=JO_NEW_BARK_TOWN\n",
 }
 TILESET = "data/tilesets/secondary/johto"
-HEADER = """
-const struct Tileset gTileset_Johto =
-{
-    .isCompressed = TRUE,
-    .isSecondary = TRUE,
-    .tiles = gTilesetTiles_Johto,
-    .palettes = gTilesetPalettes_Johto,
-    .metatiles = gMetatiles_Johto,
-    .metatileAttributes = gMetatileAttributes_Johto,
-    .callback = NULL,
-};
-"""
 
 
 def unpacked(source, target):
@@ -89,25 +78,6 @@ def write_tileset(project, data, folder, block_set):
     print(f"tiles: {len(block_set.order)} blocks, {tiles} tiles, {palettes} palettes")
 
 
-def declare_tileset(project):
-    """Tells pokefirered's sources about it, once."""
-    sources = project / "src/data/tilesets"
-    if "gTileset_Johto" in (sources / "headers.h").read_text():
-        return
-    palettes = "".join(f'\tINCBIN_U16("{TILESET}/palettes/{i:02}.gbapal"),\n' for i in range(16))
-    added = {
-        "headers.h": HEADER,
-        "graphics.h": f'\nconst u32 gTilesetTiles_Johto[] = INCBIN_U32("{TILESET}/tiles.4bpp.lz");\n\n'
-                      f"const u16 gTilesetPalettes_Johto[][16] =\n{{\n{palettes}}};\n",
-        "metatiles.h": f'const u16 gMetatiles_Johto[] = INCBIN_U16("{TILESET}/metatiles.bin");\n'
-                       f'const u32 gMetatileAttributes_Johto[] = '
-                       f'INCBIN_U32("{TILESET}/metatile_attributes.bin");\n',
-    }
-    for name, text in added.items():
-        with open(sources / name, "a", encoding="utf-8") as file:
-            file.write(text)
-
-
 def main():
     source, project, wanted = pathlib.Path(sys.argv[1]), pathlib.Path(sys.argv[2]), sys.argv[3:]
     with tempfile.TemporaryDirectory() as work:
@@ -117,14 +87,16 @@ def main():
         write_notes(project, "blocks.json", block_set.order)
         write_notes(project, "things.json", data["things"])
         write_tileset(project, data, folder, block_set)
-        declare_tileset(project)
+        tileset.declare(project, "", TILESET)
+        rooms.write_tilesets(project, data["sets"], folder)
         pictures.write(project, data, folder)
-    rows = [row for row in data["maps"] if not wanted or row["id"] in wanted]
-    known = {row["id"] for row in data["maps"]}
+    known = {row["id"] for row in data["maps"] + data["rooms"]}
+    rows = [row for row in data["maps"] + data["rooms"] if not wanted or row["id"] in wanted]
     things = {thing["name"]: thing for thing in data["things"]}
     for row in rows:
-        maps.write_map(project, row, block_set, things, known)
+        maps.write_map(project, row, rooms.BLOCKS if "tileset" in row else block_set, things, known)
     maps.list_maps(project, rows)
+    pictures.allow_many(project)
     for name, text in CONFIG.items():
         if not (project / name).exists():
             (project / name).write_text(text)

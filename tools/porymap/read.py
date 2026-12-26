@@ -5,7 +5,7 @@
 
 Run from the repository's root.  Without maps it takes those whose files are
 not as tools/porymap/build.py wrote them.  It writes the ground and the
-buildings of each in adv_across_the_sea/src/Painted<Map>.lua, lists them in
+buildings of each, or the size and the furniture of an inside, in adv_across_the_sea/src/Painted<Map>.lua, lists them in
 src/PaintedMaps.lua, and tells what else was moved, which is put by hand in the
 map's own file.  docs/dev/porymap.md says the rest."""
 import json
@@ -13,9 +13,10 @@ import pathlib
 import re
 import sys
 
-import moves
-from blocks import BlockSet, constant, corner, read_notes, unpack
+import rooms
+from blocks import BlockSet, read_notes
 from kinds import Kinds
+from painting import Painting
 
 SOURCES = pathlib.Path("adv_across_the_sea/src")
 LIST = SOURCES / "PaintedMaps.lua"
@@ -43,66 +44,6 @@ def title(map_id):
 
 def module(map_id):
     return "Painted" + title(map_id).replace(" ", "")
-
-
-class Painting:
-    """A map as Porymap saved it."""
-
-    def __init__(self, project, row, block_set, sizes):
-        layouts = json.loads((project / "data/layouts/layouts.json").read_text())["layouts"]
-        self.layout = next(l for l in layouts if l.get("id") == "LAYOUT_" + row["id"])
-        self.row, self.block_set, self.sizes = row, block_set, sizes
-        self.width, self.height = self.layout["width"], self.layout["height"]
-        self.saved = json.loads((project / "data/maps" / row["id"] / "map.json").read_text())
-        self.words = unpack((project / self.layout["blockdata_filepath"]).read_bytes())
-        self.border = [block for block, _, _ in unpack((project / self.layout["border_filepath"]).read_bytes())]
-        self.notes = []
-        for part, wanted in (("primary", "gTileset_General"), ("secondary", "gTileset_Johto")):
-            if self.layout[part + "_tileset"] != wanted:
-                raise SystemExit(f"{row['id']}: its {part} tileset must be {wanted}")
-
-    def before(self, x, y):
-        """A cell when the map was written; None in one of another size, where
-        nothing says which cell is which."""
-        if (self.width, self.height) != (self.row["width"], self.row["height"]):
-            return None
-        return self.row["cells"][y * self.width + x]
-
-    def cells(self, kinds):
-        """{ block, coll, elev, behavior } of each, in the mod's numbers."""
-        out = []
-        for at, (block, collision, _) in enumerate(self.words):
-            x, y = at % self.width, at // self.width
-            own = self.block_set.to_mod(block)
-            if own is None:
-                raise SystemExit(f"{self.row['id']}: the block at {x},{y} is an empty one of Johto's set")
-            before = self.before(x, y)
-            if kinds.is_door(own) and (not before or before[0] != own):
-                self.notes.append(f"a door was painted at {x},{y}: say where it leads")
-            out.append((own, *kinds.painted(own, collision, before)))
-        return out
-
-    def things(self):
-        names = {constant(name): name for name in self.sizes}
-        found = [e for e in self.saved.get("object_events") or [] if e["graphics_id"] in names]
-        rows = []
-        for event in found:
-            name = names[event["graphics_id"]]
-            rows.append((name, *corner(self.sizes[name], event["x"], event["y"])))
-        return rows
-
-    def moved(self):
-        out = self.notes + moves.all_of(self.row, self.sizes, self.saved)
-        if self.border != [self.block_set.to_porymap(block) for block in self.row["border"]]:
-            out.append("what is seen past its edges was changed: it is the letter `border` of the map's file")
-        if (self.width, self.height) != (self.row["width"], self.row["height"]):
-            out.append(f"it was {self.row['width']}x{self.row['height']} and is {self.width}x{self.height}: "
-                       "look at its connections")
-        return out
-
-    def is_same(self, cells):
-        same = [tuple(cell) for cell in self.row["cells"]] == cells and not self.moved()
-        return same and self.things() == [tuple(thing) for thing in self.row["things"]]
 
 
 def lua(painting, cells):
@@ -135,14 +76,16 @@ def main():
     block_set = BlockSet(read_notes(project, "blocks.json"))
     sizes = {thing["name"]: thing for thing in read_notes(project, "things.json")}
     rows = [json.loads(path.read_text()) for path in sorted((project / "johto").glob("JO_*.json"))]
-    kinds, written = Kinds(project, rows), {}
+    kinds, written = Kinds(project, [row for row in rows if "tileset" not in row]), {}
     for row in rows:
-        painting = Painting(project, row, block_set, sizes)
-        cells = painting.cells(kinds)
+        isInside = "tileset" in row
+        painting = rooms.Room(project, row, rooms.BLOCKS, sizes) if isInside else Painting(project, row, block_set, sizes)
+        cells = None if isInside else painting.cells(kinds)
         if row["id"] not in wanted and (wanted or "--all" not in options and painting.is_same(cells)):
             continue
         written[row["id"]] = module(row["id"])
-        (SOURCES / (module(row["id"]) + ".lua")).write_text(lua(painting, cells))
+        text = painting.lua(title(row["id"])) if isInside else lua(painting, cells)
+        (SOURCES / (module(row["id"]) + ".lua")).write_text(text)
         print(row["id"])
         for line in painting.moved():
             print("  " + line)

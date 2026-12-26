@@ -1,7 +1,7 @@
 -- What tools/porymap/build.py and read.py need of the mod and of the player's
--- import of FireRed, written in a folder: Johto's outside maps as they are in
--- the mod's files, and the pictures of the ground, the buildings and the
--- people.
+-- import of FireRed, written in a folder: Johto's maps as they are in the
+-- mod's files, its insides by tools/porymap/rooms.lua, and the pictures of the
+-- ground, the buildings, the furniture and the people.
 --
 --   luajit tools/porymap/dump.lua <import of FireRed> <folder to write in>
 --
@@ -12,7 +12,7 @@ local from, to = assert(arg[1], "where is FireRed's import?"), assert(arg[2], "w
 package.path = "./?.lua;.upstream/?.lua;" .. package.path
 local function mod(name) return require("adv_across_the_sea.src." .. name) end
 local NativePack = require("src.import.gba.native_pack")
-local Json = dofile("tools/porymap/json.lua")
+local Json, Rooms = dofile("tools/porymap/json.lua"), dofile("tools/porymap/rooms.lua")
 local GroundBlocks, HostTiles, MapGrid = mod("GroundBlocks"), mod("HostTiles"), mod("MapGrid")
 local Johto, MapThings, OwnPictures, Picture = mod("Johto"), mod("MapThings"), mod("OwnPictures"), mod("Picture")
 
@@ -142,6 +142,8 @@ local function ofDrawing(picture, high)
   end
 end
 
+local rooms = Rooms.new(mod, tiles, rgba)
+
 local function writeThings()
   local out = {}
   for name, thing in pairs(MapThings) do
@@ -152,6 +154,9 @@ local function writeThings()
       out[#out + 1] = { name = name, width = width, high = high, deep = thing.cells[2] }
     end
   end
+  for _, piece in ipairs(rooms:furniture(function(name, width, high, at)
+    writeFile("thing-" .. name .. ".rgba", pixels(width, high, at))
+  end)) do out[#out + 1] = piece end
   table.sort(out, function(a, b) return a.name < b.name end)
   return out
 end
@@ -194,13 +199,16 @@ end
 
 -- A map with the letters of another one, as the National Park in its contest,
 -- is painted with it.
-local maps, seen = {}, {}
+local maps, insides, seen = {}, {}, {}
 for _, place in ipairs(Johto.places) do
   if place.grid and not place.like and not seen[place.grid] then
     seen[place.grid], maps[#maps + 1] = true, mapOf(place)
+  elseif place.room then
+    insides[#insides + 1] = rooms:map(place, events(place))
   end
 end
 writeFile("johto.json", Json.write({
   maps = maps, blocks = writeBlocks(maps), things = writeThings(), people = writePeople(),
+  rooms = insides, sets = rooms:write(writeFile),
 }))
-print(("%d maps in %s"):format(#maps, to))
+print(("%d maps and %d insides in %s"):format(#maps, #insides, to))
