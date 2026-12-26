@@ -15,14 +15,17 @@ local function id(number) return ("JO_TIN_TOWER_%dF"):format(number) end
 
 local function say(words) return { "say", words } end
 
--- The three woke up in the other tower, and here they come together.
+-- The three woke up in the other tower, and here they come together, but for
+-- those that the player met on the roads for the last time.
 local BEASTS = {
   { "walk", "player", "look up", "!" },
-  { "ifSet", "TIN_BEASTS_OFF", yes = {}, no = {
+  { "ifSet", "RAIKOU_OFF_TIN", yes = {}, no = {
     { "cry", "RAIKOU" },
     { "walk", "raikou", "look down", "wait", "wait" },
     { "walk", "raikou", "left", "left", "left", "up", "up" },
     { "leave", "raikou" },
+  } },
+  { "ifSet", "ENTEI_OFF_TIN", yes = {}, no = {
     { "cry", "ENTEI" },
     { "walk", "entei", "look down", "wait", "wait" },
     { "walk", "entei", "right", "right", "right", "up", "up" },
@@ -115,9 +118,9 @@ return {
     doors = { { 7, 17, "down", to = TOWN, at = 12 }, { 8, 17, "down", to = TOWN, at = 12, aside = true } },
     gates = { { "RAINBOW_WING_GIVEN", "hatch", 8, 4 } },
     people = {
-      { "OBJ_EVENT_GFX_RAIKOU", 5, 13, "down", name = "raikou", hidden = "TIN_BEASTS_OFF" },
+      { "OBJ_EVENT_GFX_RAIKOU", 5, 13, "down", name = "raikou", hidden = "RAIKOU_OFF_TIN" },
       { "OBJ_EVENT_GFX_SUICUNE", 7, 13, "down", name = "suicune", hidden = "SUICUNE_OFF_TIN" },
-      { "OBJ_EVENT_GFX_ENTEI", 10, 13, "down", name = "entei", hidden = "TIN_BEASTS_OFF" },
+      { "OBJ_EVENT_GFX_ENTEI", 10, 13, "down", name = "entei", hidden = "ENTEI_OFF_TIN" },
       { "eusine", 9, 17, "up", name = "eusine", hidden = "EUSINE_OFF_TIN" },
       sage(3, 11, "down", "watcher1", "TIN_WATCHERS_OFF", "That bell… They heard it, all three!"),
       sage(12, 13, "left", "watcher2", "TIN_WATCHERS_OFF",

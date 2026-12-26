@@ -15,7 +15,8 @@
 --   * a save that opens without this mod too (src/RegionSaves.lua);
 --   * its trainers, wild Pokemon and music (src/RegionTrainers.lua,
 --     src/RegionWilds.lua, src/RegionMusic.lua), and the Pokemon that walks
---     along its routes (src/RegionRoamers.lua);
+--     along its routes (src/RegionRoamers.lua), or two at a time in Johto
+--     (src/RoamingPack.lua, src/JohtoRoamers.lua);
 --   * its Safari, its Vs. Seeker, what is hidden on its floors, its League
 --     and its other special places (src/RegionSafari.lua,
 --     src/RegionVsSeeker.lua, src/RegionFinds.lua, src/RegionTower.lua,
@@ -54,8 +55,9 @@
 --     src/PhoneJohto.lua, src/PhoneVoices.lua, src/OwnRematches.lua);
 --   * its TODAY, what there is on each day of the week (src/Today.lua,
 --     src/TodayBook.lua, src/TodayWeek.lua, src/TodayJohto.lua,
---     src/TodayHoenn.lua, src/TodayRematches.lua, src/TodayPlaces.lua,
---     src/TodayScreen.lua, src/TodayPainter.lua, src/TodayIcons.lua);
+--     src/TodayHoenn.lua, src/TodayRematches.lua, src/TodayBeasts.lua,
+--     src/TodayPlaces.lua, src/TodayScreen.lua, src/TodayPainter.lua,
+--     src/TodayIcons.lua);
 --   * what other mods ask of each region (src/RegionRows.lua);
 --   * the boat between the regions, and the professor who waits on the other
 --     side (src/Shores.lua, src/Voyage.lua, src/VoyageScenes.lua,
@@ -173,13 +175,14 @@
 local MODULES = {
   "Regions", "RegionImport", "AsGame", "RegionCache", "RegionNumbers", "RegionMaps", "RegionPeople", "RegionDoors",
   "RegionTiles", "RegionStory", "RegionBundle", "RegionSpecials", "RegionWarps", "RegionTrainers", "RegionWilds",
-  "RegionMusic", "RegionFloor", "RegionWhiteout", "RegionSaves", "RegionRoamers", "SecondRegion",
+  "RegionMusic", "RegionFloor", "RegionWhiteout", "RegionSaves", "RegionRoamers", "RoamingPack", "JohtoRoamers",
+  "SecondRegion",
   "RegionOptions", "RegionLevels",
   "RegionSafari", "RegionVsSeeker", "RegionFinds", "RegionLeague", "RegionTower", "RegionPlaces",
   "RegionTravel", "RegionMapScreen", "RegionMapNav", "RegionTownMap",
   "RegionBadges", "RegionRows", "RegionItems", "RegionLessons", "RegionTutors", "RegionDex", "RegionDexArea",
   "PassLog", "PassPages", "Passport", "Pokepad", "CallBox", "CallList", "Calls",
-  "Today", "TodayBook", "TodayHoenn", "TodayJohto", "TodayPlaces", "TodayRematches",
+  "Today", "TodayBook", "TodayHoenn", "TodayJohto", "TodayPlaces", "TodayRematches", "TodayBeasts",
   "Phone", "PhoneContacts", "PhoneHoenn", "PhonePictures", "PhoneProgress", "PhoneTrainers", "Rematches",
   "RegionRival", "RegionOpening", "RegionChoice", "ElmOpening", "NewGame",
   "Characters", "CharacterWalk", "CharacterPictures", "CharacterOpening", "CharacterChoice",
@@ -482,11 +485,20 @@ local function addStarters(scenes, engine, rows)
   scenes:installNames(rows[1].numbers, bundle)
 end
 
--- A Pokemon that walks from route to route in each region.
-local function installRoamers(m, engine, rows, mod)
-  local roamers = m.RegionRoamers.new(engine, rows, m.Starters.HOST.id, mod.save)
+-- A Pokemon that walks from route to route in each region, and Johto's two.
+local function installRoamers(m, engine, rows, johto, mod)
+  local region, list = johto.region, { unpack(rows) }
+  list[#list + 1] = { region = region, owns = johto.owns, routes = m.JohtoRoamers.routes,
+    level = m.JohtoRoamers.level }
+  local roamers = m.RegionRoamers.new(engine, list, m.Starters.HOST.id, mod.save)
   roamers:install(mod.id)
-  return roamers
+  local function number(name) return region.flags + region.story.flags[name] end
+  local pack = m.RoamingPack.new(engine, roamers, region.id, m.JohtoRoamers, mod.save, {
+    isSet = function(name) return engine.Flags.getFlag(engine.Space.getStore(), nil, number(name)) == true end,
+    set = function(name) engine.Flags.setFlag(engine.Space.getStore(), nil, number(name), true) end,
+  })
+  pack:install()
+  return roamers, pack
 end
 
 -- The map on the wall, Fly's, the PokeNav's and the TOWN MAP, and the
@@ -550,6 +562,7 @@ local function newToday(m, engine, mod, johto, here, trainers)
   local book = m.TodayBook.new({ weekday = function() return clock().weekday end, region = here })
   local places = m.TodayPlaces.new(mod.save)
   m.TodayJohto.addTo(book, engine, johto.region, johto.daily, places, os.time)
+  m.TodayBeasts.addTo(book, johto.region.id, johto.daily.pack)
   m.TodayHoenn.addTo(book, engine)
   for region, rematches in pairs(trainers) do m.TodayRematches.addTo(book, region, rematches) end
   for _, event in ipairs({ "map.entered", "map.reloaded" }) do
@@ -911,7 +924,8 @@ return function(mod)
   dressHeroes(engine, johto.pictures, cast.walk)
   installNewGame(m, engine, regions, cast)
   m.TitleScreen.install(engine.Title, function() return m.TitlePainter.new(mod.path .. "/art/title") end)
-  local roamers = installRoamers(m, engine, regions, mod)
+  local roamers, pack = installRoamers(m, engine, regions, johto, mod)
+  johto.daily.pack = pack
   local dex = installMaps(m, engine, regions, mod, roamers)
   local list = m.RegionRows.new(engine, regions, { id = m.Starters.HOST.id, name = "HOENN",
     owns = function(mapId) return regionOf(mapId) == nil end })
