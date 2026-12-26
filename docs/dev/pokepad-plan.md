@@ -4,7 +4,7 @@ The POKéPAD is a travel organizer: one device for Kanto, Hoenn and Johto. It op
 list of rows, and it holds everything START holds today plus a phone and a
 page of what is on today.
 
-Status: approved by gpicart on 2026-12-26. PRs 1 and 4 are coded. It is built on
+Status: approved by gpicart on 2026-12-26. PRs 1, 3 and 4 are coded. It is built on
 the `johto` branch, as Johto is, and reaches `main` with it. The rules of
 [plan.md](plan.md) apply here too.
 
@@ -24,14 +24,14 @@ the `johto` branch, as Johto is, and reaches `main` with it. The rules of
 6. **A contact's card shows the contact**, not a phone: the battle picture
    where there is one.
 7. **TODAY lists the three regions together.**
+8. **Many contacts in Kanto and Johto, as in Hoenn**: the mother, the
+   professor, ATLAS and dozens of trainers who want a rematch in each region.
+   A list of six to eight trainers was turned down.
+9. **People with no battle picture are seen at home** in their card, on a
+   piece of their real map.
 
 ## Still to pick
 
-- **Who calls.** Proposed, not picked: the player's mother, the professor of
-  each region, ATLAS, and trainers who want a rematch. Few calls, each with
-  something to do.
-- **People with no battle picture** (mother, professors): their walking
-  sprite in the card's window, unless one is drawn for them.
 - **Condition and Ribbons**, the PokéNav's other two pages. Proposed: two rows
   at the end of a POKéMON's menu in the party screen, in Hoenn only.
 
@@ -106,14 +106,34 @@ what the tile under the cursor is for, or the news of the phone.
   mods' and EXIT, always the last. L and R turn it, and so does going past the
   last column.
 - **EXIT's question** is asked on the bottom line.
-- **The POKéNAV has the PHONE's place** until PR 3, because its calls and its
-  other pages are only there. With it adv_dexnav moves DEXNAV inside the
+- **The POKéNAV had the PHONE's place** until PR 3; now it is on the second
+  page, for its map and ribbons. With it adv_dexnav moves DEXNAV inside the
   POKéNAV, so in Hoenn that tile goes away until PR 7.
-- **MAP is there already**, with the same screen as the TOWN MAP. PHONE and
-  TODAY are empty places until their PRs.
+- **MAP is there already**, with the same screen as the TOWN MAP. TODAY is
+  an empty place until its PR.
 - **The time** is the one the rest of the mod goes by: Advance Day's hour when
   it is there, or the real one, with the real weekday, as Johto's events do.
 - **MENU** is on the page REGIONS of OPTIONS.
+
+## What PR 3 settled
+
+- **Who can be called is `src/PhoneContacts.lua`**, a row for each person with
+  an id ("kanto.mom"), a picture and what they say. `hasNumber(id)` tells
+  whether the player has them. Kanto's and Johto's have the mother, the
+  professor and ATLAS so far; the trainers come with PRs 5 and 8. What they
+  say is in `src/PhoneWords.lua`, chosen by badges, POKéDEX and where ATLAS
+  waits.
+- **Hoenn's page is Emerald's own list** (`src/PhoneHoenn.lua`): the same
+  people, in the same order, with Emerald's words.
+- **A person with no battle picture is seen at home**: `src/PhoneScene.lua`
+  paints a piece of their real map with them in it. Picked by gpicart. Oak and
+  Birch have the picture of their opening speech.
+- **The marks**: red when someone has something the player has not heard,
+  green when a trainer wants another battle.
+- **A region has a page once the player has a number there**, and the PHONE's
+  tile is there from the first number in any of them.
+- **Where Emerald allows no call**, indoors, the PHONE opens and says that a
+  call can't be made from there.
 
 ## What PR 4 settled
 
@@ -149,7 +169,7 @@ Each one sends its picture before it is coded, and has a driver.
 4. **Calls coming in.** The ring, the box with the name tab, where and how
    often it may ring. Hoenn's calls shown through it.
 5. **Who calls in Kanto.** The table, the lines, the numbers given in the
-   story.
+   story, and its trainers in the PHONE: dozens, with their rematches.
 6. **TODAY.** The list, Hoenn's and Kanto's events, the export for other
    mods.
 7. **DEXNAV and MAP as tiles**, with adv_dex there and without it; Condition

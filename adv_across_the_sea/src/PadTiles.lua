@@ -23,15 +23,9 @@ PadTiles.PLACES = {
   { name = "TODAY", rows = { "today" }, icon = "today", color = "f8bccc", hint = "The day's events." },
 }
 
--- Hoenn's PokéNav, whose calls the PHONE will have: until there is one, it is
--- in that place.
-PadTiles.STAND_INS = {
-  [6] = { name = "POKéNAV", rows = { "pokenav" }, icon = "pokenav", color = "f8b0a8",
-    hint = "HOENN's map, calls and ribbons." },
-}
-
 -- Rows of the game that have a drawing but no place among the ten.
 PadTiles.OTHERS = {
+  pokenav = { name = "POKéNAV", icon = "pokenav", color = "f8b0a8", hint = "HOENN's map and ribbons." },
   mods = { name = "MODS", icon = "mods", color = "b0d4f0", hint = "The mods that are installed." },
   exit = { name = "EXIT", icon = "exit", color = "c4b8e0", hint = "Leave the game for the title." },
 }

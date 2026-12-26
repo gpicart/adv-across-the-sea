@@ -34,6 +34,10 @@
 --     src/PadIcons.lua), and the calls that come in (src/Calls.lua,
 --     src/CallList.lua, src/CallBox.lua, src/CallPainter.lua,
 --     src/CallWords.lua);
+--   * its PHONE, to call somebody (src/Phone.lua, src/PhoneBook.lua,
+--     src/PhoneContacts.lua, src/PhoneHoenn.lua, src/PhoneWords.lua,
+--     src/PhoneProgress.lua, src/PhoneScreen.lua, src/PhonePainter.lua,
+--     src/PhonePictures.lua, src/PhoneScene.lua);
 --   * what other mods ask of each region (src/RegionRows.lua);
 --   * the boat between the regions, and the professor who waits on the other
 --     side (src/Shores.lua, src/Voyage.lua, src/VoyageScenes.lua,
@@ -117,6 +121,7 @@ local MODULES = {
   "RegionTravel", "RegionMapScreen", "RegionMapNav", "RegionTownMap",
   "RegionBadges", "RegionRows", "RegionItems", "RegionLessons", "RegionTutors", "RegionDex", "RegionDexArea",
   "PassLog", "PassPages", "Passport", "Pokepad", "CallBox", "CallList", "Calls",
+  "Phone", "PhoneContacts", "PhoneHoenn", "PhonePictures", "PhoneProgress",
   "RegionRival", "RegionOpening", "RegionChoice", "NewGame",
   "Characters", "CharacterWalk", "CharacterPictures", "CharacterOpening", "CharacterChoice",
   "Starters", "StarterScenes",
@@ -152,6 +157,7 @@ local ENGINE = {
   CableCar = "ui.game3.rse.cable_car", StarterChoose = "ui.game3.rse.starter_choose",
   PicCoords = "core.game3.battle.pic_coords",
   CallWindow = "ui.game3.rse.pokenav.call_window", MatchCall = "core.game3.rse.match_call",
+  CallTexts = "ui.game3.rse.pokenav.match_call", Rematch = "core.game3.rse.rematch",
   Options = "core.game3.options", StepEvents = "core.game3.step_events",
   Fade = "ui.game3.fade", Stack = "ui.game3.stack", Party = "core.game3.party",
   PalFade = "core.game3.pal_fade", Kit = "ui.game3.rse.scene_kit", Runtime = "core.game3.runtime",
@@ -428,13 +434,14 @@ local function clockOf(mod)
 end
 
 -- START's menu.
-local function installPokepad(m, engine, mod, options, regionOf)
+local function installPokepad(m, engine, mod, options, regionOf, phone)
   local function facts()
     local out = clockOf(mod)
     out.region = (regionOf(engine.Map.current) or m.Starters.HOST.id):upper()
     return out
   end
-  m.Pokepad.new(engine, { facts = facts, isOn = function() return options:get("menu") == "pokepad" end }):install()
+  m.Pokepad.new(engine, { facts = facts, phone = phone,
+    isOn = function() return options:get("menu") == "pokepad" end }):install()
 end
 
 -- The calls that come in.  `list`: src/RegionRows.lua's.
@@ -449,6 +456,37 @@ local function installCalls(m, engine, mod, list)
   calls:install()
   mod.events:on("save.loading", function() calls:restart() end)
   return calls
+end
+
+-- Kanto's and Johto's contacts.  `kanto`: main.lua's row, and `list` is of
+-- src/RegionRows.lua.
+local function newContacts(m, engine, mod, kanto, list, johto, mapmaker)
+  local progress = { johto = m.PhoneProgress.ofJohto(engine, johto) }
+  for _, row in ipairs(list:list()) do
+    if row.id == kanto.region.id then
+      progress[row.id] = m.PhoneProgress.ofGame(engine, row, kanto.region, m.Shores[1].begun)
+    end
+  end
+  return m.PhoneContacts.new(engine, { save = mod.save, progress = progress, mapmaker = mapmaker })
+end
+
+-- The POKéPAD's PHONE.  `own`: contacts, call, and here(), the region's id.
+local function newPhone(m, engine, kanto, own)
+  local contacts, hoenn = own.contacts, m.PhoneHoenn.new(engine)
+  local function page(id, name)
+    return { id = id, name = name, list = function() return contacts:list(id) end }
+  end
+  local pictures = m.PhonePictures.new(engine, {
+    oak = function() return kanto.import:pixels("trainers/front/professor_oak.png") end,
+    birch = function()
+      local file = engine.Dataset.cache():read("data/generated/gba/birch/birch.png")
+      return love.image.newImageData(love.filesystem.newFileData(file, "birch.png"))
+    end,
+  }, function() return engine.Field._game.data.maps end)
+  return m.Phone.new(engine, { here = own.here, call = own.call, pictures = pictures, regions = {
+    page("kanto", "KANTO"), { id = m.Starters.HOST.id, name = "HOENN", list = function() return hoenn:list() end },
+    page("johto", "JOHTO"),
+  } })
 end
 
 -- The boat between the regions.
@@ -674,12 +712,16 @@ return function(mod)
   local list = m.RegionRows.new(engine, regions, { id = m.Starters.HOST.id, name = "HOENN",
     owns = function(mapId) return regionOf(mapId) == nil end })
   local levels, options = installLevels(m, engine, list, mod)
-  installPokepad(m, engine, mod, options, regionOf)
   local calls = installCalls(m, engine, mod, list)
   local voyage = installVoyage(m, engine, regions, mod.find, levels)
   local scenes = installStarters(m, engine, regions, mod)
   local mapmaker, later = installMapmaker(m, engine, voyage, scenes.starters, mod,
     newHunt(m, engine, regions, mod, { roamers = roamers, screen = dex.screen }))
+  local contacts = newContacts(m, engine, mod, regions[1], list, m.Johto, function() return later:news() end)
+  installPokepad(m, engine, mod, options, regionOf, newPhone(m, engine, regions[1], {
+    contacts = contacts, call = function(call) calls.box:start(call) end,
+    here = function() return regionOf(engine.Map.current) or m.Starters.HOST.id end,
+  }))
   installPassport(m, engine, regions, { save = mod.save, voyage = voyage, dex = dex })
   m.RegionSaves.install(mod.id, engine.SaveData, regionOf, engine.HealLocations)
   mod.events:on("game.ready", function(event)

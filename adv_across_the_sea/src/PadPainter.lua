@@ -180,7 +180,7 @@ function PadPainter.all()
     rings = { PadPainter.ring(false), PadPainter.ring(true) },
     sky = { sun = PadPainter.icon("sun"), dusk = PadPainter.icon("dusk"), moon = PadPainter.icon("moon") },
   }
-  for _, group in ipairs({ PadTiles.PLACES, PadTiles.STAND_INS, PadTiles.OTHERS, { PadTiles.PLAIN } }) do
+  for _, group in ipairs({ PadTiles.PLACES, PadTiles.OTHERS, { PadTiles.PLAIN } }) do
     for _, tile in pairs(group) do out.tiles[tile.icon] = PadPainter.tile(tile) end
   end
   return out

@@ -21,18 +21,18 @@ local function placed(pages, number, entries)
 end
 
 -- Where the rows go.
-local FULL = "pokedex dexnav pokemon bag pokenav trainer save option mods exit guide map"
+local FULL = "pokedex dexnav pokemon bag phone trainer save option mods exit guide map"
 local entries = list(FULL)
 local pages = PadPages.new(entries)
-t.equal(placed(pages, 1, entries), "pokedex pokemon bag map dexnav pokenav trainer save option -", "the ten")
+t.equal(placed(pages, 1, entries), "pokedex pokemon bag map dexnav phone trainer save option -", "the ten")
 t.equal(placed(pages, 2, entries), "mods guide exit - - - - - - -", "the others, EXIT the last")
 t.equal(pages.pages[2][2].tile.name, "GUIDE", "another mod's row keeps its label")
 local early = list("bag trainer save option exit map")
 t.equal(placed(PadPages.new(early), 1, early),
   "- - bag map - - trainer save option -", "nobody moves when a row is missing")
 local later = list("bag pokenav phone exit")
-t.equal(placed(PadPages.new(later), 1, later), "- - bag - - phone - - - -", "the PHONE takes the POKéNAV's place")
-t.equal(placed(PadPages.new(later), 2, later):sub(1, 12), "pokenav exit", "which goes with the others")
+t.equal(placed(PadPages.new(later), 1, later), "- - bag - - phone - - - -", "the PHONE is among the ten")
+t.equal(placed(PadPages.new(later), 2, later):sub(1, 12), "pokenav exit", "and the POKéNAV with the others")
 local many = {}
 for number = 1, 13 do many[number] = { id = "mod" .. number, label = "MOD" } end
 t.equal(#PadPages.new(many).pages, 3, "a page more past ten others")
@@ -50,13 +50,13 @@ local function walk(from, path)
   return entries[at].id
 end
 t.equal(walk("pokedex", "right"), "pokemon", "right")
-t.equal(walk("pokedex", "down"), "pokenav", "down")
-t.equal(walk("pokedex", "up"), "pokenav", "up goes round")
+t.equal(walk("pokedex", "down"), "phone", "down")
+t.equal(walk("pokedex", "up"), "phone", "up goes round")
 t.equal(walk("dexnav", "down"), "option", "down where there is nothing: the nearest")
 t.equal(walk("dexnav", "right"), "mods", "past the last column, the next page")
 t.equal(walk("exit", "right"), "pokedex", "and past the last page, the first")
 t.equal(walk("pokedex", "left"), "exit", "and back")
-t.equal(walk("option", "right right right right"), "pokenav", "through a page of one line and on along the second")
+t.equal(walk("option", "right right right right"), "phone", "through a page of one line and on along the second")
 t.equal(walk("mods", "down"), "mods", "nothing under it")
 t.equal(walk("trainer", "R L"), "trainer", "L undoes R")
 local alone = PadPages.new(list("bag"))
@@ -74,7 +74,7 @@ local function isDrawn(tile)
   end
 end
 t.equal(#PadTiles.PLACES, 10, "ten places")
-for _, group in ipairs({ PadTiles.PLACES, PadTiles.STAND_INS, PadTiles.OTHERS, { PadTiles.PLAIN } }) do
+for _, group in ipairs({ PadTiles.PLACES, PadTiles.OTHERS, { PadTiles.PLAIN } }) do
   for _, tile in pairs(group) do isDrawn(tile) end
 end
 

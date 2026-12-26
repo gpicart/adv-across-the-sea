@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- The POKéPAD has a PHONE, with a page for each region. In Kanto and Johto it calls MOM, who says what to do next, the professor, who looks at the POKéDEX, and ATLAS, who says where he is. In Hoenn it has everyone the POKéNAV can call. Each contact is seen in a picture, or at home when there is none. A red mark means there is something new to hear, and a green one that the trainer wants another battle. The POKéNAV is now on the second page.
 - Calls come in as in Crystal: the POKéPAD rings and whoever calls talks right away, in a box with their name on a tab. A or B cuts the ring short. Hoenn's calls, from WALLY, SCOTT, the GYM LEADERS and the trainers met on the way, are heard through it too, and there are at least 300 steps between a call and the next one of a trainer.
 - START opens the POKéPAD, a travel organizer that is the same in every region: a cover with tiles for the POKéDEX, the POKéMON, the BAG, the MAP, the PASSPORT, SAVE and OPTIONS, with the region, the day and the time on top. The MAP opens from there at any time. A tile that is not there yet leaves its place empty, so the others never move, and the cursor stays where it was left. The second page, with L or R, has MODS, EXIT and what other mods add. OPTIONS, on the page REGIONS, has MENU: POKéPAD or CLASSIC, the game's own list.
 - A second cartridge, "A Tale Across the Sea Complete", with Advance Dex, Advance Challenge, Advance Moves and Advance Day in it. Its label is the ship at night, and it has saves of its own.

@@ -79,6 +79,18 @@ function MapmakerVoyage:now()
   return self:value("tired") > 0 and MapmakerEnding.TIRED or MapmakerEnding.AGAIN
 end
 
+-- How far he is, for the PHONE (src/PhoneWords.lua): the meeting he waits at,
+-- "pier", "finished" or "drawing"; nil before the first one.
+function MapmakerVoyage:news()
+  local vars = self.engine.Space.store.vars
+  if (vars[self.story.OWN.stage] or 0) == 0 then return nil end
+  for _, meeting in ipairs(self.story.road) do
+    if vars[meeting.own.var] == WAITS then return meeting.id end
+  end
+  if self:value("state") == DONE then return "finished" end
+  return self:hasWonBoth() and "pier" or "drawing"
+end
+
 -- His battles' places among `battles` follow the piers'.
 function MapmakerVoyage:battleOf(pier) return #self.story.battles - #self.finale.piers + pier end
 
