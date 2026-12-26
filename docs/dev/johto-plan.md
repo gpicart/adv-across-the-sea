@@ -165,7 +165,7 @@ trainers.
 
 PR 3 brought more than its row: the roads, cities, insides and stories from
 Route 29 to PRYCE's badge, which is most of 9 to 12. What is left of those:
-the Ruins of Alph and Kurt's Balls (9), the train (10) and the
+Kurt's Balls (9), the train (10) and the
 roaming beasts (11). From Route 44 on (12) came later: Route 44 to CLAIR's
 badge, and Routes 45 and 46 with the DARK CAVE. Every map follows the plan of
 the Game Boy's Johto.
@@ -202,6 +202,18 @@ From the third floor on there are gaps in the floor, which are hopped one way
 only, and higher up red plates that carry the player to one another. HO-OH, at
 Lv 60, is on the roof, and is there again for whoever runs from it.
 `tests/tin_tower_test.lua` walks it all.
+
+The RUINS OF ALPH are open from Route 36, Route 32 and the lower floors of
+Union Cave, where a LAPRAS comes on FRIDAYS. Each of the four chambers has a
+picture in sixteen pieces, played on a screen of ours: it is the POKéMON's own
+front, from the player's import, cut in stone while the game runs. A picture
+that is whole opens the floor to the hall and frees some letters of the UNOWN:
+A to K, L to R, S to W, X to Z, and the two signs with all four. Behind each
+panel there is a wall with a hint on it; it opens for an ESCAPE ROPE, a WATER
+STONE, somebody who knows FLASH, and HO-OH in front of the team. The first
+UNOWN takes the player to the RESEARCH CENTER, where the letters are counted;
+the twenty-eight are worth three RARE CANDIES. `tests/ruins_test.lua` walks it
+all.
 
 There is no radio to carry, so the news of the Radio Tower's takeover
 comes from the radio of whoever gives the seventh badge: PRYCE, JASMINE or

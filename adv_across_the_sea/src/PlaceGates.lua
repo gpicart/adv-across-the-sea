@@ -124,6 +124,21 @@ return {
       { "say", "The forest has a guardian.\nIt's better to behave in there!" },
     } },
   }),
+  cityGate("JO_RUINS_NORTH_GATE", { "JO_RUINS_OF_ALPH", 1 }, { "JO_ROUTE_36", 2 }, {
+    { "OBJ_EVENT_GFX_POLICEMAN", 1, 5, "right", name = "officer", talk = {
+      { "say", "This way to the RUINS OF ALPH! There's\na RESEARCH CENTER down there, too.\\p"
+        .. "Look at everything, but don't take a\nstone home." },
+    } },
+    { "OBJ_EVENT_GFX_YOUNGSTER", 5, 6, "left", talk = {
+      { "say", "I pushed the pieces round for an hour,\nand it still had its wing on its foot." },
+    } },
+  }),
+  sideGate("JO_RUINS_EAST_GATE", { "JO_RUINS_OF_ALPH", 3 }, { "JO_ROUTE_32", 3 }, {
+    { "OBJ_EVENT_GFX_POLICEMAN", 6, 2, "down", name = "officer", talk = {
+      { "say", "The RUINS OF ALPH are more than a\nthousand years old. Or two thousand!\\p"
+        .. "Two of the chambers can't be reached\nfrom here. They say there's a cave…" },
+    } },
+  }),
   gate("JO_ROUTE_34_GATE", { "JO_ILEX_FOREST", 2 }, { "JO_ROUTE_34", 1 }, {
     { "OBJ_EVENT_GFX_WOMAN_1", 10, 5, "left", talk = {
       { "ifSet", "GREAT_BALLS_GIVEN", yes = {

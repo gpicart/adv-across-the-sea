@@ -17,6 +17,7 @@
 --   scenes  { cells = { { x, y }, ... }, var, is, steps }: what happens when a
 --           cell is stepped on while a variable has a value; without cells,
 --           when the map is entered
+--   arrives steps that nobody sees, done before the people of the map are put
 --   gates   what closes its ways for a time (src/RoomGates.lua)
 --   scripts { <name> = <steps> }: those that something else starts, by the key
 --           "<region>:<place>:<name>"
@@ -102,7 +103,9 @@ function OwnEvents.of(region, place, writer, sprite, before)
   before = before or {}
   local start, ids, names = region.id .. ":" .. place.id .. ":", numbers(place, #before), writer.names
   local out = { objects = { unpack(before) }, bgEvents = {}, coordEvents = {}, warps = Doorways.warps(place),
-    mapScripts = { onLoad = gates(place, writer, start), onFrame = {}, onWarpIntoMap = {}, onDiveWarp = {} } }
+    mapScripts = { onLoad = gates(place, writer, start),
+      onTransition = place.arrives and writer:quiet(start .. "arrives", ids, place.arrives),
+      onFrame = {}, onWarpIntoMap = {}, onDiveWarp = {} } }
   for i, row in ipairs(place.people or {}) do
     local index = #before + i
     local who = person(index, row, sprite, names.flags, scriptOf(writer, start .. "person" .. i, ids, row))

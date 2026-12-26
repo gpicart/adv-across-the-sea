@@ -110,7 +110,8 @@ local names = { flags = setmetatable(numbered(Johto.story.flags, Johto.flags), {
   species = emerald.species.byName,
   songs = emerald.songs.byName, specials = emerald.specials.byName,
   own = numbersOf(OwnCalendar.NAMES, Kit.module("BugContest").NAMES, Kit.module("OddWilds").NAMES,
-    Kit.module("OwnLeague").NAMES, Kit.module("Haircuts").NAMES, FruitTrees.NAMES, Kit.module("ElmsTable").NAMES),
+    Kit.module("OwnLeague").NAMES, Kit.module("Haircuts").NAMES, FruitTrees.NAMES, Kit.module("ElmsTable").NAMES,
+    Kit.module("RuinSecrets").NAMES, Kit.module("LaprasSong").NAMES),
   scriptOf = function(map, number) return map .. ":" .. number end,
   signOf = function(map, number) return map .. ":sign" .. number end,
   comesBack = function(id) return backs[id] end,
@@ -295,6 +296,12 @@ t.check(byDay ~= first("JO_ROUTE_29"), "others come out at night")
 for map, wild in pairs(Johto.wilds) do
   t.check(byId[map], map .. " is a map")
   if wild.day then t.check(next(tables.types[Johto.tag .. map]), map .. " has where to meet them") end
+  t.check(not wild.morning or wild.night, map .. " has somebody at night, too")
+  -- Emerald looks at what is walked on: without this nobody comes out.
+  local blocks = wild.inside and import.blocks[map]
+  for number, behavior in pairs(blocks and blocks:behaviors() or {}) do
+    t.check(number == 0 or behavior ~= 0, map .. ": its floor is one where they live")
+  end
 end
 t.equal(tables._tables.JO_NATIONAL_PARK_CONTEST.land.slots[9].species, emerald.species.byName.SPECIES_SCYTHER,
   "twelve rows are the twelve slots")

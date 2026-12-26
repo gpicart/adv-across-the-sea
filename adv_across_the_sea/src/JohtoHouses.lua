@@ -97,6 +97,23 @@ end
 
 function JohtoHouses.mountainCabin() return cabin(SLATE, BLOCKS[4], NAVY, BLOCKS, mountain) end
 
+-- The scholars' at the RUINS OF ALPH: an eye of UNOWN over the door, more
+-- glass than in a home, and a dish on the roof that listens to the walls.
+local GLASS = { { 206, 247, 255 }, { 140, 222, 247 }, { 90, 181, 230 }, { 57, 132, 198 }, { 41, 82, 148 } }
+local EYE = { ".#####.", "#WWWWW#", "#WW#WW#", "#WWWWW#", ".#####.", "...#...", "..###.." }
+local DISH = { "..####....", ".#LLMM##..", "#LLMMMMM#.", "#LMMMMMD#.", "#LMMMMDD#r", ".#MMMDD##.", "..#####...",
+  "....#.....", "...###....", "..#####..." }
+
+local function research(c)
+  c:stamp(DISH, { ["#"] = INK, L = WHITE, M = { 214, 222, 239 }, D = { 156, 173, 206 }, r = RED[2] }, 58, 6)
+  c:box(INK, 33, 40, 14, 9)
+  c:box(GLASS[1], 34, 41, 12, 7)
+  c:stamp(EYE, { ["#"] = INK, W = WHITE }, 37, 41)
+  Parts.window(c, 37, 53, 3, 7, 10)
+end
+
+function JohtoHouses.researchCabin() return cabin(GLASS, GLASS[4], NAVY, PLASTER, research) end
+
 local HOME = { w = 80, middle = 39.5, high = 26, front = 38, slope = 36, foot = 91 }
 
 local function awayFrom(column) return math.abs(column - HOME.middle) end

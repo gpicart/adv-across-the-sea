@@ -1,6 +1,6 @@
 -- Route 32, from Violet City to Union Cave: hills, the lake with its long
--- pier, and a POKéMON CENTER where the anglers rest.  The way to the Ruins of
--- Alph is closed until there is something there.
+-- pier, a POKéMON CENTER where the anglers rest, and the way to the RUINS OF
+-- ALPH.
 local FIRST_ROW = 10 -- where a TRAINER of Violet stops who has not beaten FALKNER
 
 local WAIT = {
@@ -156,6 +156,7 @@ return {
   doors = {
     { 15, 75, "door", to = "JO_ROUTE_32_CENTER", at = 1 },
     { 10, 81, "opening", to = "JO_UNION_CAVE_1F", at = 1 },
+    { 8, 4, "left", to = "JO_RUINS_EAST_GATE", at = 2 },
   },
   connections = {
     { map = "JO_VIOLET_CITY", dir = "north", offset = 4 },
@@ -204,7 +205,7 @@ return {
   },
   signs = {
     { 17, 7, "ROUTE 32\nVIOLET CITY - AZALEA TOWN" },
-    { 13, 3, "RUINS OF ALPH\nClosed while they are studied." },
+    { 13, 3, "RUINS OF ALPH\nEast way in" },
     { 16, 75, "POKéMON CENTER\nRest before UNION CAVE!" },
     { 14, 86, "UNION CAVE\nThrough it, AZALEA TOWN." },
   },

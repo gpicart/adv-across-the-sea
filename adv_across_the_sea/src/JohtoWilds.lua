@@ -1,7 +1,10 @@
 -- The POKéMON of Johto's grass and water, as in its own games: { species,
 -- level }, seven for each part of the day and three for the water.  The first
 -- of a list are the ones seen most (src/OwnWilds.lua).
-local function grass(morning, day, night) return { morning = morning, day = day or morning, night = night } end
+-- Those of the day and of the night are the morning's when they are not said.
+local function grass(morning, day, night)
+  return { morning = morning, day = day or morning, night = night or morning }
+end
 local function water(wild, ...)
   wild.water = { ... }
   return wild
@@ -62,6 +65,7 @@ local CONTEST = { { "CATERPIE", 7, 18 }, { "WEEDLE", 7, 18 }, { "METAPOD", 9, 18
   { "BUTTERFREE", 12, 15 }, { "BEEDRILL", 12, 15 }, { "VENONAT", 10, 16 }, { "PARAS", 10, 17 },
   { "SCYTHER", 13, 14 }, { "PINSIR", 13, 14 }, { "SCYTHER", 13, 14 }, { "PINSIR", 13, 14 } }
 local POND = { { "POLIWAG", 15, 24 }, { "POLIWAG", 10, 19 }, { "POLIWHIRL", 20, 24 } }
+local UNOWN = { "UNOWN", 5 } -- which letter, says src/RuinSecrets.lua
 local CAVE_POND = { { "WOOPER", 15, 24 }, { "QUAGSIRE", 20, 24 }, { "QUAGSIRE", 15, 19 } }
 
 return {
@@ -100,6 +104,23 @@ return {
       { "ONIX", 6 }, { "ONIX", 6 } }, nil,
     { { "GEODUDE", 6 }, { "RATTATA", 6 }, { "WOOPER", 5 }, { "RATTATA", 4 }, { "ZUBAT", 7 },
       { "ONIX", 6 }, { "ONIX", 6 } }), unpack(CAVE_POND)),
+  JO_UNION_CAVE_B1F = water(cave(
+    { { "GEODUDE", 8 }, { "ZUBAT", 6 }, { "ZUBAT", 8 }, { "ONIX", 8 }, { "RATTATA", 6 },
+      { "RATTATA", 8 }, { "RATTATA", 8 } }, nil,
+    { { "GEODUDE", 8 }, { "ZUBAT", 6 }, { "WOOPER", 8 }, { "ONIX", 8 }, { "RATTATA", 6 },
+      { "RATTATA", 8 }, { "RATTATA", 8 } }), unpack(CAVE_POND)),
+  JO_UNION_CAVE_B2F = water(cave(
+    { { "ZUBAT", 22 }, { "GOLBAT", 22 }, { "ZUBAT", 22 }, { "RATICATE", 21 }, { "GEODUDE", 20 },
+      { "ONIX", 23 }, { "ONIX", 23 } }, nil,
+    { { "ZUBAT", 22 }, { "GOLBAT", 22 }, { "QUAGSIRE", 22 }, { "RATICATE", 21 }, { "GEODUDE", 20 },
+      { "ONIX", 23 }, { "ONIX", 23 } }),
+    { "TENTACOOL", 15, 19 }, { "QUAGSIRE", 20, 24 }, { "TENTACRUEL", 20, 24 }),
+  JO_RUINS_OF_ALPH = water(grass(
+    { { "NATU", 20 }, { "NATU", 22 }, { "NATU", 18 }, { "NATU", 24 }, { "SMEARGLE", 20 },
+      { "SMEARGLE", 22 }, { "SMEARGLE", 22 } }, nil,
+    { { "NATU", 20 }, { "NATU", 22 }, { "NATU", 18 }, { "NATU", 24 }, { "WOOPER", 22 },
+      { "QUAGSIRE", 22 }, { "QUAGSIRE", 22 } }), unpack(CAVE_POND)),
+  JO_RUINS_INNER_CHAMBER = cave({ UNOWN, UNOWN, UNOWN, UNOWN, UNOWN, UNOWN, UNOWN }),
   JO_ROUTE_33 = grass(
     { { "RATTATA", 6 }, { "SPEAROW", 6 }, { "GEODUDE", 6 }, { "HOPPIP", 6 }, { "EKANS", 7 },
       { "HOPPIP", 7 }, { "HOPPIP", 7 } }, nil,

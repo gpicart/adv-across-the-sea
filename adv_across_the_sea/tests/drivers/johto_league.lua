@@ -161,6 +161,7 @@ local function losing()
   U.wait(STILL)
   enter()
   shut(1, "will-again")
+  for i = #M.Session.party, 2, -1 do table.remove(M.Session.party, i) end
   M.Party.giveMonToPlayer(M.Session, WEAKLING, WEAK)
   table.remove(M.Session.party, 1)
   climb(5)

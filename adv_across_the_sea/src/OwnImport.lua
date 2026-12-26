@@ -13,6 +13,15 @@ OwnImport.__index = OwnImport
 
 local KEPT = 2 -- maps: the engine keeps its own pictures of the last four
 
+-- The floor where the wild come out on any cell of an inside
+-- (src/JohtoWilds.lua): the engine asks what is walked on, and a plain one has
+-- nobody.
+local function letLive(blocks, floor)
+  for _, block in ipairs(blocks.list) do
+    if block.behavior == 0 then block.behavior = floor end
+  end
+end
+
 -- `things` is src/MapThings.lua, `tiles` src/HostTiles.lua, `people`
 -- src/OwnPictures.lua and `doors` src/OwnDoors.lua: the last two answer for
 -- pictures of their own.
@@ -25,7 +34,10 @@ function OwnImport.new(region, things, tiles, people)
   for _, place in ipairs(region.places) do places[place.id] = place end
   for _, place in ipairs(region.places) do
     if not place.like then
-      self.blocks[place.id] = place.room and RoomBlocks.new(place) or MapBlocks.new(MapGrid.new(place, places), things)
+      local blocks = place.room and RoomBlocks.new(place) or MapBlocks.new(MapGrid.new(place, places), things)
+      local wild = (region.wilds or {})[place.id]
+      if wild and wild.inside then letLive(blocks, place.room and MapGrid.ROOM or MapGrid.CAVE) end
+      self.blocks[place.id] = blocks
     end
   end
   self.doors = OwnDoors.new(self)

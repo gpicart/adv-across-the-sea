@@ -11,6 +11,7 @@
 --   ifFond    how fond the first POKéMON is at least; then `yes` or `no`
 --   call      one of the region's own specials by its name, and a number for
 --             it; then `cases`, the steps of each answer from 1 on, or `no`
+--   screen    as `call`, for one that opens a screen of its own
 --   set       a flag           clear    a flag           var  one, its value
 --   more      a variable: one more than it was
 --   walk      who ("player", or a person of the map), and then, one by one:
@@ -319,6 +320,15 @@ function STEPS:call(step)
   self:steps(choose(step.cases or {}, step.no, 1))
 end
 
+-- A screen of our own over the map, that a special opens in the dark; then as
+-- `call`.
+function STEPS:screen(step)
+  self:add({ op = "closemessage" }, { op = "fadescreen", [1] = TO_BLACK },
+    { op = "setvar", [1] = ARGUMENT, [2] = step[3] }, { op = "special", [1] = named(self.names.own, step[2]) },
+    { op = "waitstate" })
+  self:steps(choose(step.cases or {}, step.no, 1))
+end
+
 function STEPS:trio(step)
   self:add({ op = "closemessage" }, { op = "fadescreen", [1] = TO_BLACK },
     { op = "special", [1] = named(self.names.own, "chooseTrio") }, { op = "waitstate" })
@@ -445,6 +455,15 @@ end
 
 function OwnScripts:scene(key, people, steps)
   return self:write(key, people, { { op = "lockall" } }, steps)
+end
+
+-- With the map not seen yet: nobody is locked, and nothing is said.
+function OwnScripts:quiet(key, people, steps)
+  self.key, self.people, self.count = key, people, 0
+  self:begin(key)
+  self:steps(steps)
+  self:add({ op = "end" })
+  return key
 end
 
 -- Puts the gates of a place: one script to be called, and `key` when its map
