@@ -76,7 +76,7 @@ def main():
     project, wanted = pathlib.Path(arguments[0]), arguments[1:]
     block_sets = grounds.block_sets(project)
     sizes = {thing["name"]: thing for thing in read_notes(project, "things.json")}
-    rows = [json.loads(path.read_text()) for path in sorted((project / "johto").glob("JO_*.json"))]
+    rows = [json.loads(path.read_text()) for path in sorted((project / "johto").glob("??_*.json"))]
     kinds, written = Kinds(project, [row for row in rows if "tileset" not in row]), {}
     for row in rows:
         isInside = "tileset" in row
