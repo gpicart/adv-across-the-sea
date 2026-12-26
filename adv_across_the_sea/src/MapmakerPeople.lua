@@ -1,6 +1,8 @@
 -- The mapmaker's scenes as the engine's scripts, and he himself on the maps.
 -- Where, when and the words are in Mapmaker.lua.
-local ScriptRows = require((...):gsub("[^.]+$", "") .. "ScriptRows")
+local folder = (...):gsub("[^.]+$", "")
+local ScriptRows = require(folder .. "ScriptRows")
+local MapmakerSongs = require(folder .. "MapmakerSongs")
 
 local MapmakerPeople = {}
 
@@ -9,7 +11,8 @@ local MESSAGE = ScriptRows.MESSAGE
 local LOST = 1
 local PLAYER = 0xFF
 local TO_BLACK, FROM_BLACK, REST = 1, 0, 40
-local SONG, NOTICE = 451, 21 -- MUS_ENCOUNTER_HIKER, SE_PIN
+local NOTICE = 21 -- SE_PIN
+local SONG = { op = "playbgm", [1] = MapmakerSongs.MEETING, [2] = 0 }
 local LOOK = { down = 0, up = 1, left = 2, right = 3 }
 local STAND = { up = 7, down = 8, left = 9, right = 10 } -- MOVEMENT_TYPE_FACE_
 local STEP, SURPRISE, WAIT, STOP = 0x10, 0x62, 0x1C, 0xFE
@@ -72,7 +75,7 @@ end
 function MapmakerPeople.meetingScripts(key, meeting, own, specials)
   local id, out = own.person, {}
   for i, spot in ipairs(meeting.spots) do
-    out[key .. i] = join({ op = "lockall" }, { op = "playse", [1] = NOTICE }, { op = "playbgm", [1] = SONG, [2] = 0 },
+    out[key .. i] = join({ op = "lockall" }, { op = "playse", [1] = NOTICE }, SONG,
       moves(id, { SURPRISE, WAIT, WAIT }), wait(id), comes(id, spot.walk, spot.turn), jump(key .. "talk"))
   end
   out[key .. "talk"] = join({ say(key .. "hello", MESSAGE) }, { op = "closemessage" },
@@ -88,7 +91,7 @@ end
 function MapmakerPeople.landingScripts(key, landing, own, specials)
   local out = {}
   for _, who in ipairs({ "friend", "stranger" }) do
-    out[key .. who] = join({ op = "lockall" }, { op = "playbgm", [1] = SONG, [2] = 0 },
+    out[key .. who] = join({ op = "lockall" }, SONG,
       comes(own.lander, landing.walk, landing.turn), { say(key .. who .. "Hello", MESSAGE) }, jump(key .. "show"))
   end
   local after = { setVar(own.landing, 0), { op = "setflag", [1] = own.notLanded } }

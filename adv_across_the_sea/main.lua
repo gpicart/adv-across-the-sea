@@ -70,11 +70,13 @@
 --     on Professor Elm's table (src/ElmsTable.lua);
 --   * the rival of both regions, a mapmaker (src/Mapmaker.lua is his story;
 --     src/MapmakerArt.lua, src/MapmakerPictures.lua, src/MapmakerTeam.lua,
---     src/MapmakerPeople.lua, src/MapmakerScenes.lua), his later meetings and
---     how it ends (src/MapmakerRoad.lua, src/MapmakerFinale.lua,
---     src/MapmakerEnding.lua, src/MapmakerVoyage.lua, src/SeaDeck.lua), and
---     the map he finishes (src/MapSheet.lua, src/SeaChart.lua), a KEY ITEM
---     that marks the legendary POKéMON (src/MapItem.lua, src/LegendSpots.lua,
+--     src/MapmakerPeople.lua, src/MapmakerScenes.lua), with songs of his own
+--     (src/MapmakerSongs.lua; src/SongNotes.lua, src/SongBytes.lua and
+--     src/SongDeck.lua play them), his later meetings and how it ends
+--     (src/MapmakerRoad.lua, src/MapmakerFinale.lua, src/MapmakerEnding.lua,
+--     src/MapmakerVoyage.lua, src/SeaDeck.lua), and the map he finishes
+--     (src/MapSheet.lua, src/SeaChart.lua), a KEY ITEM that marks the
+--     legendary POKéMON (src/MapItem.lua, src/LegendSpots.lua,
 --     src/LegendHunt.lua, src/LegendMarks.lua);
 --   * Johto, which no game has for this console (docs/dev/johto-plan.md): its
 --     maps are written with letters and painted when they are walked
@@ -161,6 +163,7 @@ local MODULES = {
   "Starters", "StarterScenes", "ElmsTable",
   "Shores", "Voyage", "VoyageScenes",
   "Mapmaker", "MapmakerPictures", "MapmakerWeather", "MapmakerTeam", "MapmakerScenes", "MapmakerVoyage",
+  "MapmakerSongs", "SongDeck",
   "MapItem", "PerfectGift", "LegendSpots", "LegendHunt",
   "Johto", "JohtoItems", "OwnBadges", "OwnImport", "OwnMaps", "OwnPictures", "OwnStory", "OwnTrainers", "OwnWilds",
   "MapThings", "HostTiles", "BugContest", "OddWilds", "Haircuts", "FruitTrees", "OwnCalendar", "Boulders",
@@ -172,7 +175,8 @@ local ENGINE = {
   BerryTrees = "core.game3.rse.berry_trees",
   CacheFs = "import.CacheFs", GameVersion = "core.GameVersion", Versions = "import.gba.versions",
   ScriptCollision = "core.game3.scripting.collision",
-  MapCatalog = "import.gba.map_catalog", Audio = "core.game3.audio", AudioPolicy = "core.game3.audio_policy_rse",
+  MapCatalog = "import.gba.map_catalog", Audio = "core.game3.audio", M4aPlayer = "core.game3.m4a_player",
+  AudioPolicy = "core.game3.audio_policy_rse",
   BattleBridge = "core.game3.battle_bridge", BattleProfile = "core.game3.battle.profile",
   Constants = "core.game3.constants", Ctx = "core.game3.scripting.ctx", Dataset = "core.game3.dataset",
   Doors = "core.game3.doors", Encounters = "core.game3.encounters", Field = "core.game3.field",
@@ -650,6 +654,8 @@ local function installMapmaker(m, engine, voyage, starters, mod, hunt)
   local team = m.MapmakerTeam.new(engine, m.Mapmaker, starters, starterVars,
     { picture = picture, difficulty = difficulty, layers = { m.MapmakerWeather.ID } })
   m.MapmakerWeather.new(engine, function(trainer) return team:owns(trainer) end):install(mod)
+  m.SongDeck.new(engine.Audio, engine.M4aPlayer, m.MapmakerSongs.byNumber):install()
+  m.MapmakerSongs.install(engine.BattleBridge, function(trainer) return team:owns(trainer) end)
   -- A person of a region keeps a number that Emerald has not got.
   local scenes = m.MapmakerScenes.new(engine, m.Mapmaker, team, { id = picture, region = m.Shores[1].region })
   scenes:install(voyage)
