@@ -37,12 +37,12 @@ the `johto` branch, as Johto is, and reaches `main` with it. The rules of
 | POKéDEX | The Pokédex, as today | The Pokédex is given |
 | POKéMON | The party | The first POKéMON |
 | BAG | The bag | The start |
-| MAP | The map of the three regions | The start |
+| BOX | The stored POKéMON | The first POKéMON |
 | DEXNAV | adv_dex's DexNav | adv_dex is installed and its row would show |
 | PHONE | The contacts | The first number |
 | PASSPORT | The passport | The start |
 | SAVE | Saving | The start |
-| OPTIONS | The options | The start |
+| MAP | The map of the three regions | The start |
 | TODAY | The day's events | The start |
 
 A tile that is not there yet leaves its place empty, so the others never
@@ -97,8 +97,11 @@ what the tile under the cursor is for, or the news of the phone.
   and other mods' code go on as they were. `src/Pokepad.lua` changes its
   `draw`, `update` and `handleInput` when it opens and puts them back before
   the next time.
-- **A second page** holds the rows that are not among the ten: MODS, other
-  mods' and EXIT, always the last (MODS just before it since PR 7). L and R turn it, and so does going past the
+- **BOX has MAP's old place** (gpicart, 2026-12-26), MAP is before TODAY and
+  OPTIONS went to the second page. BOX opens the stored POKéMON anywhere, healed as in a PC. Not while `frontier.challengeStatus` is set,
+  since the team is then a copy that the real one replaces.
+- **A second page** holds the rows that are not among the ten: other mods',
+  and then OPTIONS, MODS and EXIT, always the last. L and R turn it, and so does going past the
   last column.
 - **EXIT's question** is asked on the bottom line.
 - **The POKéNAV had the PHONE's place** until PR 3; now it is on the second

@@ -39,14 +39,15 @@ local function otherTile(entry)
 end
 
 -- What closes the last page, in this order.
-local LAST = { "mods", "exit" }
+local LAST = { "option", "mods", "exit" }
+local isLast = { option = true, mods = true, exit = true }
 
--- The numbers of the entries that are not among the ten, MODS and EXIT the
--- last.
+-- The numbers of the entries that are not among the ten, OPTIONS, MODS and
+-- EXIT the last.
 local function others(entries, placed)
   local out, last = {}, {}
   for index, entry in ipairs(entries) do
-    if entry.id == LAST[1] or entry.id == LAST[2] then
+    if isLast[entry.id] and not last[entry.id] then
       last[entry.id] = index
     elseif not placed[index] then
       out[#out + 1] = index

@@ -91,6 +91,7 @@ function Pokepad:addRows(menu)
   if today then
     entries[#entries + 1] = { id = "today", label = "TODAY", onSelect = function() today:open() end }
   end
+  self.boxes:addRow(entries, session)
   self.nav:addRows(entries, session)
 end
 
