@@ -1,10 +1,26 @@
 -- Goldenrod City, the biggest one of Johto, by the sea.  While TEAM ROCKET has
 -- the RADIO TOWER, its people stay at home (src/RadioNews.lua).
+local CornerPrizes = require((...):gsub("[^.]+$", "") .. "CornerPrizes")
 local ROCKET, HERS = "OBJ_EVENT_GFX_ROCKET_M", "OBJ_EVENT_GFX_ROCKET_F"
 
 local function guard(who, x, y, facing, says)
   return { who, x, y, facing, name = "rocket" .. x, hidden = "RADIO_ROCKETS_OFF", talk = { { "say", says } } }
 end
+
+-- He sells what he knows for coins, on two days of the week, to who has won
+-- at the LEAGUE.
+local SELLS = CornerPrizes.steps("streetMoves",
+  "You won at the LEAGUE, didn't you?\nI know three moves worth having.\\pThey cost 4000 COINS. Which one?")
+local MOVES = {
+  { "ifSet", "CHAMPION", yes = {
+    { "ifDay", "wednesday", yes = SELLS, no = { { "ifDay", "saturday", yes = SELLS, no = {
+      { "say", "I play on every other day. Come back\non WEDNESDAY or on SATURDAY!" },
+    } } } },
+  }, no = {
+    { "say", "Do you play? I do. I know the best\nmoves there are, too.\\p"
+      .. "I'd only teach them to somebody who\nhas won at the LEAGUE." },
+  } },
+}
 
 return {
   id = "JO_GOLDENROD_CITY",
@@ -110,7 +126,7 @@ return {
       { "say", "There's a new BIKE SHOP, they told me.\\p"
         .. "I've been all over the city. Where did\nthey put it?" },
     } },
-    { "OBJ_EVENT_GFX_BALDING_MAN", 20, 27, "left", hidden = "CITY_AWAY", talk = {
+    { "OBJ_EVENT_GFX_BALDING_MAN", 20, 26, "left", hidden = "CITY_AWAY", talk = {
       { "ifSet", "PLAIN_BADGE", yes = {
         { "say", "That man in black was a real one? One\nof TEAM ROCKET?\\pAnd I laughed at him…" },
       }, no = {
@@ -127,6 +143,7 @@ return {
     { "OBJ_EVENT_GFX_LITTLE_BOY", 33, 18, "right", wanders = true, hidden = "CITY_AWAY", talk = {
       { "say", "He he he…\\pThey caught me playing in the cellar\nof the DEPT. STORE!" },
     } },
+    { "OBJ_EVENT_GFX_FAT_MAN", 23, 27, "down", name = "moves", hidden = "CITY_AWAY", talk = MOVES },
     { "OBJ_EVENT_GFX_YOUNGSTER", 25, 38, "right", restless = true, hidden = "CITY_AWAY", talk = {
       { "say", "This city is huge! I've been here for\na week, and I still get lost." },
     } },

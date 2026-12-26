@@ -185,6 +185,12 @@ It is not dark, as there. KIYO waits at the bottom with his TYROGUE.
 `tests/mt_mortar_test.lua` gets from the road to every person, item and way.
 So did the floor under the SLOWPOKE WELL (`src/PlaceWellDeep.lua`).
 
+**Goldenrod's GAME CORNER** has its own room now, on Crystal's plan and with
+Celadon's furniture (`src/PlaceGoldenrodCorner.lua`, `src/CasinoPieces.lua`):
+coins, thirty machines (Emerald's) and Crystal's prizes at Crystal's prices
+(`src/CornerPrizes.lua`). There is no card flip. The man who teaches three
+moves on two days of the week sells their TMs.
+
 **High floors in the caves.** Crystal's caves have floors one climbs to by a
 stair. `src/PlateauBlocks.lua` draws them: `u` is the floor (`U` one more up),
 `E` the rock around it and `n` the stairs. The ICE PATH takes the Seafoam

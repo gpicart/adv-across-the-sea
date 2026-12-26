@@ -1,5 +1,6 @@
 -- The insides of Goldenrod City, but its DEPT. STORE and its GYM.
 local folder = (...):gsub("[^.]+$", "")
+local GoldenrodCorner = require(folder .. "PlaceGoldenrodCorner")
 local TownInsides = require(folder .. "TownInsides")
 local TrainStation = require(folder .. "TrainStation")
 local TOWN, INSIDE = "JO_GOLDENROD_CITY", 8
@@ -162,31 +163,7 @@ return {
     },
     signs = {},
   },
-  {
-    id = "JO_GOLDENROD_GAME_CORNER",
-    mapType = INSIDE,
-    like = "FR_CELADON_CITY_GAME_CORNER",
-    doors = { { 9, 13, "down", to = TOWN, at = 10 } },
-    people = {
-      { "OBJ_EVENT_GFX_CABLE_CLUB_RECEPTIONIST", 4, 2, "down", name = "prizes", talk = {
-        { "say", "Welcome! I'm so sorry: the machines\nare being looked at.\\p"
-          .. "Without them there are no coins, and\nwithout coins no prizes." },
-      } },
-      { "OBJ_EVENT_GFX_BALDING_MAN", 4, 7, "right", talk = {
-        { "say", "This one pays more than the others.\\pI'm keeping my place until it's back." },
-      } },
-      { "OBJ_EVENT_GFX_GENTLEMAN", 13, 8, "left", talk = {
-        { "say", "It took me months to win BLIZZARD for\nmy POKéMON. It was worth it!" },
-      } },
-      { "OBJ_EVENT_GFX_FISHER", 8, 11, "down", restless = true, talk = {
-        { "say", "I lost everything in one afternoon.\\p"
-          .. "I was so angry that I threw my COIN\nCASE away, down in the UNDERGROUND!" },
-      } },
-    },
-    signs = { { 5, 6, "OUT OF ORDER" }, { 5, 9, "OUT OF ORDER" }, { 6, 7, "OUT OF ORDER" },
-      { 11, 8, "OUT OF ORDER" }, { 12, 6, "Somebody left a drink here.\nIt smells sweet." },
-      { 12, 9, "OUT OF ORDER" }, { 17, 7, "OUT OF ORDER" } },
-  },
+  GoldenrodCorner,
   {
     id = "JO_GOLDENROD_POINTS_HOUSE",
     mapType = INSIDE,
