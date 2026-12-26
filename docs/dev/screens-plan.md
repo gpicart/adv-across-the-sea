@@ -4,7 +4,7 @@ The POKéPAD opens two screens that still look like Emerald's: the pink bag
 and the green and purple summary of a Pokémon. This plan gives both the
 POKéPAD's look: navy cover, cream paper, red titles, the game's own font.
 
-Status: waiting for gpicart's approval. It is built on the `johto` branch, as
+Status: approved by gpicart on 2026-12-26. It is built on the `johto` branch, as
 the POKéPAD is. The rules of [plan.md](plan.md) and of
 [pokepad-plan.md](pokepad-plan.md) apply here too.
 
