@@ -13,8 +13,9 @@ import pathlib
 import re
 import sys
 
+import grounds
 import rooms
-from blocks import BlockSet, read_notes
+from blocks import read_notes
 from kinds import Kinds
 from painting import Painting
 
@@ -73,13 +74,16 @@ def enlist(names):
 def main():
     options, arguments = [a for a in sys.argv[1:] if a[0] == "-"], [a for a in sys.argv[1:] if a[0] != "-"]
     project, wanted = pathlib.Path(arguments[0]), arguments[1:]
-    block_set = BlockSet(read_notes(project, "blocks.json"))
+    block_sets = grounds.block_sets(project)
     sizes = {thing["name"]: thing for thing in read_notes(project, "things.json")}
     rows = [json.loads(path.read_text()) for path in sorted((project / "johto").glob("JO_*.json"))]
     kinds, written = Kinds(project, [row for row in rows if "tileset" not in row]), {}
     for row in rows:
         isInside = "tileset" in row
-        painting = rooms.Room(project, row, rooms.BLOCKS, sizes) if isInside else Painting(project, row, block_set, sizes)
+        if isInside:
+            painting = rooms.Room(project, row, rooms.BLOCKS, sizes)
+        else:
+            painting = Painting(project, row, block_sets[row.get("ground", "")], sizes)
         cells = None if isInside else painting.cells(kinds)
         if row["id"] not in wanted and (wanted or "--all" not in options and painting.is_same(cells)):
             continue

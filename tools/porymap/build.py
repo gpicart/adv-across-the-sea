@@ -13,13 +13,12 @@ import subprocess
 import sys
 import tempfile
 import zlib
-from collections import Counter, defaultdict
 
+import grounds
 import maps
 import pictures
 import rooms
-import tileset
-from blocks import GENERAL, BlockSet, read_notes, write_notes
+from blocks import write_notes
 
 GAMES = {"firered": "data/generated/gba/native", "emerald": "data/generated/gba/berry_trees"}
 CONFIG = {
@@ -28,7 +27,6 @@ CONFIG = {
                            "metatile_selector_width=8\n",
     "porymap.user.cfg": "recent_map_or_layout=JO_NEW_BARK_TOWN\n",
 }
-TILESET = "data/tilesets/secondary/johto"
 
 
 def unpacked(source, target, pictures_in):
@@ -55,47 +53,20 @@ def dumped(source, work):
     return json.loads((out / "johto.json").read_text()), out
 
 
-def behaviors_of(rows):
-    """What each block does on Johto's maps: what it does most."""
-    seen = defaultdict(Counter)
-    for row in rows:
-        for block, _, _, behavior in row["cells"]:
-            seen[block][behavior] += 1
-    return {block: counts.most_common(1)[0][0] for block, counts in seen.items()}
-
-
-def write_tileset(project, data, folder, block_set):
-    size = tileset.BLOCK_BYTES * 2
-    drawn, does = (folder / "blocks.rgba").read_bytes(), behaviors_of(data["maps"])
-    pixels = {block: drawn[i * size:(i + 1) * size] for i, block in enumerate(data["blocks"])}
-    old = project / "johto" / "blocks.rgba"
-    if old.exists():  # one that no map uses any more keeps its place
-        kept = old.read_bytes()
-        for i in range(len(kept) // size):
-            pixels.setdefault(block_set.order[i], kept[i * size:(i + 1) * size])
-    sheet = b"".join(pixels[block] for block in block_set.order)
-    tiles, palettes = tileset.write(project / TILESET, sheet, [does.get(b, 0) for b in block_set.order])
-    old.write_bytes(sheet)
-    print(f"tiles: {len(block_set.order)} blocks, {tiles} tiles, {palettes} palettes")
-
-
 def main():
     source, project, wanted = pathlib.Path(sys.argv[1]), pathlib.Path(sys.argv[2]), sys.argv[3:]
     with tempfile.TemporaryDirectory() as work:
         data, folder = dumped(source, pathlib.Path(work))
-        block_set = BlockSet(read_notes(project, "blocks.json") or [])
-        block_set.add(b for b in data["blocks"] if b >= GENERAL)
-        write_notes(project, "blocks.json", block_set.order)
+        block_sets = grounds.write(project, data, folder)
         write_notes(project, "things.json", data["things"])
-        write_tileset(project, data, folder, block_set)
-        tileset.declare(project, "", TILESET)
         rooms.write_tilesets(project, data["sets"], folder)
         pictures.write(project, data, folder)
     known = {row["id"] for row in data["maps"] + data["rooms"]}
     rows = [row for row in data["maps"] + data["rooms"] if not wanted or row["id"] in wanted]
     things = {thing["name"]: thing for thing in data["things"]}
     for row in rows:
-        maps.write_map(project, row, rooms.BLOCKS if "tileset" in row else block_set, things, known)
+        block_set = rooms.BLOCKS if "tileset" in row else block_sets[row["ground"]]
+        maps.write_map(project, row, block_set, things, known)
     maps.list_maps(project, rows)
     pictures.allow_many(project)
     for name, text in CONFIG.items():

@@ -95,8 +95,8 @@ def write_map(project, row, block_set, things, known):
 
 
 def tileset_of(row):
-    """An inside says which of its own sets it has."""
-    return "gTileset_Johto" + row.get("tileset", "")
+    """An inside says which of its own sets it has, and a map which ground."""
+    return "gTileset_Johto" + (row.get("tileset") or row.get("ground", ""))
 
 
 def layout_row(row):
