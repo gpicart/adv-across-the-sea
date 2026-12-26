@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- A trainer of Kanto or Johto says a word of their own after losing, before their number goes into the PHONE.
+- A trainer of Kanto says a word of their own after losing, before their number goes into the PHONE.
 - The PHONE tile of the POKéPAD has a new drawing: a red receiver that rings.
 - The PC is on the POKéPAD's cover: its rows on the left and a monitor that shows what each one is for. The items kept in it are a list like the BAG's, with the picture of each one and what it does, and SELECT changes their order. The MAILBOX shows the letter under the cursor before it is opened. The BOXES of POKéMON are still Emerald's. SCREENS on CLASSIC gives back the game's own PC.
 - CONTESTS is a page of the POKéPAD. Each POKéMON has its card and a shape of five colours that says how it does at COOL, BEAUTY, CUTE, SMART and TOUGH, with the numbers. Left and right go from the team to the best at each kind, boxes too, and to those with RIBBONS, which you can look at one by one; A puts the marks of the PC. The RIBBONS of the summary open there. The POKéBLOCK CASE shows each block with its colour and its flavours, and when you give one you see the POKéMON's shape, its nature, whether it likes the block and what went up. The sign with the name of a place is of the same leather, with a drawing of what it is: a town, a city, a route, a forest, a cave or the sea. SCREENS on CLASSIC gives back the game's own.
