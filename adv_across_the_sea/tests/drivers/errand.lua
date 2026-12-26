@@ -120,7 +120,7 @@ local function silver()
 end
 
 local function back()
-  Kit.go("JO_NEW_BARK_TOWN", 19, 12, "up")
+  Kit.go("JO_NEW_BARK_TOWN", 20, 12, "up")
   Kit.step("up")
   Kit.waitFor(function() return M.Map.current == LAB and M.Message.isOpen() end, 900)
   watch("back", { "OFFICER", "SILVER, you say", "What a day", "Is it an EGG", "VIOLET CITY" })

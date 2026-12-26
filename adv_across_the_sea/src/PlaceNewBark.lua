@@ -81,14 +81,14 @@ return {
     { "mailbox", 24, 21 },
   },
   doors = {
-    { 19, 11, "door", to = "JO_ELMS_LAB", at = 1 },
+    { 20, 11, "door", to = "JO_ELMS_LAB", at = 1 },
     { 30, 11, "door", to = "JO_PLAYERS_HOUSE_1F", at = 1 },
     { 13, 21, "door", to = "JO_NEW_BARK_NEIGHBORS", at = 1 },
     { 26, 21, "door", to = "JO_FRIENDS_HOUSE", at = 1 },
-    { 24, 8, "left", to = "JO_ELMS_HOUSE", at = 1 },
+    { 25, 8, "left", to = "JO_ELMS_HOUSE", at = 1 },
   },
   people = {
-    { "silver", 16, 11, "right", hidden = "SILVER_GONE", talk = {
+    { "silver", 18, 8, "right", hidden = "SILVER_GONE", talk = {
       { "say", "…So this is where he keeps them." },
       { "walk", "silver", "wait", "!" },
       { "say", "…What are you staring at?\nMind your own business!" },
@@ -120,7 +120,7 @@ return {
   },
   signs = {
     { 18, 17, "NEW BARK TOWN\n“The wind brings news of the sea.”" },
-    { 17, 11, "PROF. ELM'S LABORATORY\nHis home is up the stairs." },
+    { 18, 11, "PROF. ELM'S LABORATORY\nHis home is up the stairs." },
     { 28, 11, "{PLAYER}'S house" },
     { 24, 21, { { "ifGirl", yes = { { "say", "GOLD'S house" } }, no = { { "say", "KRIS'S house" } } } } },
   },
