@@ -64,8 +64,9 @@ them down.
 - The summary's logic stays in `ui/game3/summary_menu.lua`: which Pokémon,
   which page, picking a move to forget, moving a move. Emerald's skin has
   four pages and a detail mode for the moves.
-- No hook fires on either screen. adv_fairy changes the type badge that
-  `ui/game3/summary_chrome.lua` draws. adv_split and adv_wild read the
+- No hook fires on either screen. On this host the type badges are a sheet of
+  `rse/summary`, `moveTypes`, and `ui/game3/summary_chrome.lua` has none.
+  adv_fairy changes that sheet while the skin's `draw` runs. adv_split and adv_wild read the
   summary's modules too.
 - Item icons are files of 24 by 24. `BagChrome.iconImage(id)` loads one.
 - EVs and IVs are `mon.evs` and `mon.ivs`, with `hp`, `atk`, `def`, `spa`,
@@ -84,8 +85,8 @@ them down.
   fails on it. Half of one look over half of the other is never shown.
 - **One frame.** `PadFrame` already draws the cover, the paper and the title
   bar for the POKéPAD's pages. The two screens use it.
-- **Type badges are the engine's.** MOVES and INFO draw them with
-  `summary_chrome`, so adv_fairy's Fairy badge shows with no work.
+- **Type badges are the engine's.** MOVES and INFO draw them from its sheet
+  (`src/PadTypes.lua`), inside the skin's `draw`, so adv_fairy's Fairy badge shows with no work.
 - **A door for other mods.** The summary exports `summary.rows(tab, mon)`:
   a mod answers with rows to add to a tab. adv_split uses it for the
   category of a move. Nothing breaks when no mod answers.
