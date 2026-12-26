@@ -19,6 +19,7 @@ PadPainter.COLORS = {
   brass = "daa640", bright = "f8dc82", bronze = "a06c28", brown = "543614", pocket = "efe3c0", hem = "d6c69a",
 }
 local C = PadPainter.COLORS
+local CHIP = { width = 8, height = 9 }
 local SHADOW = { 0, 0, 0, 0.28 }
 
 -- How far each line of a corner of radius `r` is cut.
@@ -116,6 +117,9 @@ local function stamp(on, icon, x, y)
     for column = 1, #row do
       local letter = row:sub(column, column)
       local px, py = x + column - 1, y + line - 1
+      if px < 0 or py < 0 or px >= on.width or py >= on.height then
+        letter = "." -- cut by the edge
+      end
       if letter == "s" then
         local r, g, b, a = on.data:getPixel(px, py)
         local keep = 1 - SHADOW[4]
@@ -125,6 +129,17 @@ local function stamp(on, icon, x, y)
       end
     end
   end
+end
+
+PadPainter.stamp = stamp
+
+-- A tile's colour, small.
+function PadPainter.chip(hex)
+  local on = PassPainter.new(CHIP.width, CHIP.height)
+  round(on, PadPainter.shaded(hex, 0.55), 0, 0, CHIP.width, CHIP.height, 2)
+  on:rect(hex, 1, 1, CHIP.width - 2, CHIP.height - 2)
+  on:rect(PadPainter.shaded(hex, 1.12, 12), 2, 1, CHIP.width - 4, 1)
+  return on:image()
 end
 
 -- How a font writes: its colour, its shadow's and whether it is the small one.

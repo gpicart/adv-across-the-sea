@@ -175,6 +175,7 @@ local engine = {
   SaveMenu = { show = function() end }, BagMenu = {}, BagSkin = {}, BagChrome = {},
   SummaryMenu = {}, SummarySkin = {}, Battle = {}, PartyMenu = {}, OptionMenu = {},
   ControlsMenu = {}, ShopMenu = {}, ShopSkin = {}, ModManager = {}, ShaderMenu = {}, Naming = {}, Relearner = {},
+  PcMenu = {}, ItemStorage = {}, Mailbox = {}, MailRead = {},
   TownMap = { show = function(options) chosen = "map of " .. options.session end },
 }
 Pokepad.new(engine, { isOn = function() return isOn end, facts = function() end,
