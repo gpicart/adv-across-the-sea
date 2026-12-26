@@ -116,7 +116,7 @@ local MOVES = {
   [53] = { name = "FLAMETHROWER", type = 10, power = 95, accuracy = 100, pp = 15 },
   [14] = { name = "SWORDS DANCE", type = 0, power = 0, accuracy = 0, pp = 30 },
   [49] = { name = "SONICBOOM", type = 0, power = 1, accuracy = 90, pp = 20 },
-  [400] = { name = "A NEW ONE", type = 0, power = 60, accuracy = 100, pp = 10 },
+  [400] = { name = "A NEW ONE", type = 18, power = 60, accuracy = 100, pp = 10 },
 }
 engine.Pokemon.battleMove = function(id) return MOVES[id] end
 engine.Pokemon.moveName = function(id) return MOVES[id].name end
@@ -139,6 +139,10 @@ t.equal(list[4].points, 15, "whole, with no PP written")
 t.equal(list[1].category, "special", "what Advance Split says of it")
 t.equal(list[2].category, nil, "or nothing")
 t.equal(list[1].words, "FLAMETHROWER hits.", "its words on one line")
+t.equal(list[1].type, 10, "its type")
+local fairy = said:list(fighter, 400)[SummaryMoves.NEW]
+t.equal(fairy.type, 18, "and another mod's, whose number is COOL's on the sheet")
+t.equal(fairy.badge, nil, "is not taken for a contest's category")
 t.equal(list[1].power .. " " .. list[1].accuracy, "95 100", "its numbers")
 t.equal(list[2].power .. " " .. list[2].accuracy, "--- ---", "that not all have")
 t.equal(said:move(49).power, "---", "nor do those with a damage of their own")
@@ -147,6 +151,7 @@ t.equal(#said:list({}), 0, "and one with none has none")
 
 local shown = said:list(fighter, 400, true)
 t.equal(shown[1].badge, 19, "in a contest, its category is on the badge")
+t.equal(shown[1].type, nil, "in place of its type")
 t.equal(shown[1].appeal .. " " .. shown[1].jam, "4 0", "and its hearts")
 t.equal(shown[2].jam, 0, "none is none")
 t.equal(shown[SummaryMoves.NEW].badge, nil, "another mod's says nothing of contests")
