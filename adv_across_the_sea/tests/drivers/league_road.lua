@@ -112,6 +112,7 @@ local function houses()
   meets("JO_ROUTE_26_HEAL_HOUSE", "host", "host")
   J.through(ROAD, 5, 72, "up", "JO_ROUTE_26_WEEK_HOUSE", "and the second")
   J.talkTo("JO_ROUTE_26_WEEK_HOUSE", 4, 5, "up", "letter")
+  Kit.setFlag(J.flagId(BADGES[1]), false) -- the parts before this one gave them all
   J.talkTo(GATE, 7, 3, "up", "guard-no")
   swimmer()
   J.talkTo(GATE, 7, 3, "up", "guard-yes")
