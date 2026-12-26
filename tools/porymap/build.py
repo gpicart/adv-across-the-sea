@@ -20,7 +20,8 @@ import pictures
 import rooms
 from blocks import write_notes
 
-GAMES = {"firered": "data/generated/gba/native", "emerald": "data/generated/gba/berry_trees"}
+GAMES = {"firered": ("native", "ow"), "emerald": ("berry_trees",)}
+PICTURES = "data/generated/gba"
 CONFIG = {
     "porymap.project.cfg": "base_game_version=pokefirered\ndefault_primary_tileset=gTileset_General\n"
                            "default_secondary_tileset=gTileset_Johto\nprefabs_import_prompted=1\n"
@@ -47,8 +48,9 @@ def dumped(source, work):
     """What the mod says of its maps, and the folder of its pictures."""
     out = work / "dump"
     out.mkdir()
-    for game, pictures_in in GAMES.items():
-        unpacked(source / game, work / game, pictures_in)
+    for game, folders in GAMES.items():
+        for name in folders:
+            unpacked(source / game, work / game, f"{PICTURES}/{name}")
     subprocess.run(["luajit", "tools/porymap/dump.lua", work / "firered", work / "emerald", out], check=True)
     return json.loads((out / "johto.json").read_text()), out
 

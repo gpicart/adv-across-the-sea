@@ -16,7 +16,9 @@ local NativePack = require("src.import.gba.native_pack")
 local Json, Rooms = dofile("tools/porymap/json.lua"), dofile("tools/porymap/rooms.lua")
 local GroundBlocks, HostTiles, MapGrid = mod("GroundBlocks"), mod("HostTiles"), mod("MapGrid")
 local Johto, MapThings, OwnPictures, Picture = mod("Johto"), mod("MapThings"), mod("OwnPictures"), mod("Picture")
-local FruitTrees = mod("FruitTrees")
+local FruitTrees, HeroClothes, JohtoHeroes = mod("FruitTrees"), mod("HeroClothes"), mod("JohtoHeroes")
+local OwExtract = require("src.import.gba.ow_extract")
+local PEOPLE = require("src.core.game3.constants.firered.event_objects").byName
 
 local CELL, SIZE = 16, 256
 local GENERAL = 0x280 -- blocks before it are in every set of FireRed's towns
@@ -173,10 +175,19 @@ local function writeThings()
   return out
 end
 
+-- Ethan's and Lyra's steps: drawn over Red's, as in the game.
+local function heroSteps(name)
+  local file = from .. "/data/generated/gba/ow/" .. PEOPLE.OBJ_EVENT_GFX_RED_NORMAL
+  local red = assert(OwExtract.decodeMeta(readFile(file .. ".meta")))
+  red.pixels = readFile(file .. ".rgba")
+  return HeroClothes.dress(JohtoHeroes[name], "NORMAL", red).pixels
+end
+
 -- The people drawn for the mod, each standing and seen from the front.
 local function writePeople()
   local drawn, out = Johto.drawn, {}
   local pictures = OwnPictures.new(drawn, 0)
+  pictures:lend(heroSteps)
   for _, name in ipairs(drawn.order) do
     if drawn.cast[name] then
       local sheet, width = pictures:walk(name), drawn.cast[name].wide and 32 or 16
