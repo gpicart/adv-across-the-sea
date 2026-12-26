@@ -30,11 +30,6 @@ the `johto` branch, as Johto is, and reaches `main` with it. The rules of
 9. **People with no battle picture are seen at home** in their card, on a
    piece of their real map.
 
-## Still to pick
-
-- **The name of the tile** that has Condition and Ribbons (PR 7): CONTESTS or
-  BEAUTY.
-
 ## The ten tiles
 
 | Tile | Opens | There from |
@@ -182,7 +177,7 @@ what the tile under the cursor is for, or the news of the phone.
 - **The POKéNAV has no tile** (`src/PadNav.lua`). Its row is taken out of
   START's list before the other mods see it, so adv_dexnav, which gives its row
   up to a POKéNAV, keeps DEXNAV with no change of its own.
-- **One tile for CONDITION and RIBBONS**, gpicart's idea, on the second page
+- **CONTESTS, one tile for CONDITION and RIBBONS**, gpicart's idea, on the second page
   before MODS, which is always the last with EXIT, after other mods' tiles
   too. It opens the
   engine's menu of CONDITION with RIBBONS as one more line; leaving it comes
