@@ -5,8 +5,8 @@ cream paper, brass, the game's own font. OPTION, the boxes people talk in,
 the shops and the PC still have Emerald's. This plan gives them the
 POKéPAD's.
 
-Status: designs picked and plan approved by gpicart on 2026-12-26. PR 2,
-OPTION, is done. The rules of [plan.md](plan.md),
+Status: designs picked and plan approved by gpicart on 2026-12-26. PR 1,
+the boxes, and PR 2, OPTION, are done. The rules of [plan.md](plan.md),
 [pokepad-plan.md](pokepad-plan.md) and [screens-plan.md](screens-plan.md)
 apply here too. All of it goes to the branch `johto`, never `main`.
 
@@ -68,6 +68,8 @@ look to talking, YES and NO, the menus of the shop and the PC, and the money.
 - Text keeps its place and its size. Only what is under it changes.
 - Battles stay as they are. Advance Battle has a screen of its own, and the
   boxes go back to the game's while a battle is on.
+- The first menu (CONTINUE, NEW GAME) keeps the game's boxes: no save is open
+  yet to say which ones the player wants.
 
 ## The PRs
 

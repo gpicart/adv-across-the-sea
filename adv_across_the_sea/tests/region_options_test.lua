@@ -16,11 +16,12 @@ local function rows() return wrapped.call(function(_, list) return list end, nil
 
 t.equal(table.concat(pages.ORDER, " "), "first group.battle group.adv_across_the_sea group.other", "after the battle's")
 t.equal(wrapped.name, "ui.options.rows", "the engine's hook")
-local pad, screens, row = rows()[2], rows()[3], rows()[4]
-t.equal(table.concat(pages.GROUPS[3].members, " "), pad.id .. " " .. screens.id .. " " .. row.id,
+local pad, screens, boxes, row = rows()[2], rows()[3], rows()[4], rows()[5]
+t.equal(table.concat(pages.GROUPS[3].members, " "), table.concat({ pad.id, screens.id, boxes.id, row.id }, " "),
   "the page has the rows")
 t.equal(pad.label .. " " .. pad.value(), "MENU POKéPAD", "START is the POKéPAD unless the player says so")
 t.equal(screens.label .. " " .. screens.value(), "SCREENS POKéPAD", "and so are the bag and the rest")
+t.equal(boxes.label .. " " .. boxes.value(), "TEXT BOXES PAPER", "boxes are paper")
 t.equal(row.label .. " " .. row.value(), "LEVELS BY BADGES", "by badges unless the player says so")
 row.step(nil, 1)
 t.equal(options:get("levels") .. " " .. row.value(), "original ORIGINAL", "the other value")
@@ -29,6 +30,6 @@ t.equal(options:get("levels"), "badges", "and back")
 kept["option.levels"] = "nonsense"
 t.equal(options:get("levels"), "badges", "a value nobody knows is the first")
 isShown = false
-t.equal(#rows(), 3, "no LEVELS when another mod says them, and still MENU")
+t.equal(#rows(), 4, "no LEVELS when another mod says them, and still MENU")
 
 t.finish()
