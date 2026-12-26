@@ -157,7 +157,15 @@ play("may")
 t.equal(trainerPic.back(1), 1, "May's back")
 t.equal(pictures:card(manifest), manifest, "May's card")
 
--- The speeches.
+-- The speeches.  Oak shows everybody, and the rival, at the same size.
+local tallPicture = CharacterOpening.tallPicture
+CharacterOpening.tallPicture = function(pixels) return pixels end
+local shows = CharacterOpening.pictures(characters.byId.red.character, "red", "blue")
+t.check(shows.boySprite == "red" and shows.rivalSprite == "blue" and not shows.girlSprite, "Red as in his battles")
+shows = CharacterOpening.pictures(characters.byId.lyra.character, "lyra", "blue")
+t.check(shows.girlSprite == "lyra" and not shows.boySprite, "and Lyra in the place of the girl")
+CharacterOpening.tallPicture = tallPicture
+t.check(firered.trainer_classes.byName[Regions[1].opening.rival], "FireRed has the rival's picture")
 local tasks = { StartPlayerFadeIn = function(_, main) main.func, main.player = "WaitForPlayerFadeIn", "brendan" end,
   BoyOrGirl = function(_, main) main.func = "asks" end }
 local someone = characters.byId.leaf.character
