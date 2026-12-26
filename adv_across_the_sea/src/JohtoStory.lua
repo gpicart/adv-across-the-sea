@@ -11,7 +11,8 @@
 --           place of class and front; `title` is another name for the
 --           kind, `woman` the first woman of it, and `clever` who chooses
 --           well; `face` is whose picture of that region it is, by their
---           name, and `league` a battle of the LEAGUE, that begins again
+--           name, `seen` the picture that Emerald itself has under that name,
+--           and `league` a battle of the LEAGUE, that begins again
 --           from the first when it is lost (src/OwnTrainers.lua):
 --           the order is their number among the region's trainers, so new ones
 --           go last.  `party` is a row { species, level } for each POKéMON;
@@ -27,6 +28,7 @@ local RuinFights = require(folder .. "RuinFights")
 local RadioFights = require(folder .. "RadioFights")
 local RocketFights = require(folder .. "RocketFights")
 local SeaFights = require(folder .. "SeaFights")
+local SilverFights = require(folder .. "SilverFights")
 
 local JohtoStory = {}
 
@@ -197,6 +199,12 @@ JohtoStory.flags = {
   KIYO_BEATEN = 0x1C7, TYROGUE_GIVEN = 0x1C8,
   WELL_TM = 0x1C9, KINGS_ROCK_GIVEN = 0x1CA, -- under the SLOWPOKE WELL
   TRADED_MUSCLE = 0x1CB, TRADED_ROCKY = 0x1CC, TRADED_VOLTY = 0x1CD, TRADED_DORIS = 0x1CE, -- src/JohtoTrades.lua
+  -- Route 28 and MT. SILVER, with who waits at its top.
+  SILVER_ROAD_OPEN = 0x1CF, SILVER_GUARD_ASIDE_OFF = 0x1D0, STEEL_WING_GIVEN = 0x1D1, ROUTE_28_HIDDEN_CANDY = 0x1D2,
+  MT_SILVER_HIDDEN_RESTORE = 0x1D3, SILVER_1F_MAX_ELIXIR = 0x1D4, SILVER_1F_PROTEIN = 0x1D5,
+  SILVER_1F_ESCAPE_ROPE = 0x1D6, SILVER_1F_ULTRA_BALL = 0x1D7, SILVER_1F_HIDDEN_DIRE_HIT = 0x1D8,
+  SILVER_1F_HIDDEN_BALL = 0x1D9, SILVER_2F_CALCIUM = 0x1DA, SILVER_2F_ULTRA_BALL = 0x1DB, SILVER_2F_PP_UP = 0x1DC,
+  SILVER_2F_HIDDEN_POTION = 0x1DD, SILVER_ROOMS_REVIVE = 0x1DE, SILVER_ROOMS_RESTORE = 0x1DF, RED_GONE = 0x1E0,
 }
 JohtoStory.start = { "SILVER_OFF_ROAD", "FRIEND_OUTSIDE", "GUIDE_OUTSIDE", "ROAD_BUSY", "OFFICER_GONE",
   "EARL_OUTSIDE", "AIDE_AWAY", "KURT_IN_WELL", "SLOWPOKE_AWAY", "SILVER_OFF_AZALEA",
@@ -210,7 +218,8 @@ JohtoStory.start = { "SILVER_OFF_ROAD", "FRIEND_OUTSIDE", "GUIDE_OUTSIDE", "ROAD
   "GYM_STEP_3", "CLAIR_OFF_SHRINE", "CLAIR_OFF_DEN", "DEN_GUARD_ASIDE_OFF",
   "SILVER_OFF_VICTORY_ROAD", "LEAGUE_GUARD_ASIDE_OFF", "OAK_OFF_LEAGUE", "MARY_OFF_LEAGUE",
   "WILL_WAITS", "KOGA_WAITS", "BRUNO_WAITS", "KAREN_WAITS", "LANCE_WAITS", "LUGIA_OFF_ISLANDS",
-  "EUSINE_OFF_TIN", "TIN_WISE_OFF", "HO_OH_OFF_ROOF", "RUINS_VISITORS_OFF" }
+  "EUSINE_OFF_TIN", "TIN_WISE_OFF", "HO_OH_OFF_ROOF", "RUINS_VISITORS_OFF",
+  "SILVER_GUARD_ASIDE_OFF" }
 
 JohtoStory.vars = {
   -- 0 never met, 1 asked for help, 2 a POKéMON was chosen, 3 MR. POKéMON gave
@@ -711,7 +720,7 @@ JohtoStory.fights = {
 }
 
 for _, list in ipairs({ SeaFights, RocketFights, RadioFights, DragonFights, HillFights, LeagueRoadFights,
-  LeagueFights, RuinFights, MortarFights }) do
+  LeagueFights, RuinFights, MortarFights, SilverFights }) do
   for _, fight in ipairs(list) do JohtoStory.fights[#JohtoStory.fights + 1] = fight end
 end
 

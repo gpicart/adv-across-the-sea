@@ -120,12 +120,23 @@ local function check(place, rows)
   return width
 end
 
+-- The rock that the ways into another part of a cave are in: that beside them.
+local function mouthsOf(place, rows, width)
+  local out = {}
+  for _, row in ipairs(place.things or {}) do
+    local x, y = row[2], row[3]
+    if row[1] == "caveWay" then out[y * width + x] = KINDS[rows[y + 1]:sub(x, x)].ground end
+  end
+  return out
+end
+
 -- `places`, by id, are those that may be seen past its edges.
 function MapGrid.new(place, places)
   if place.painted then return PaintedGrid.new(place) end
   local rows = rowsOf(place.grid)
   local width = check(place, rows)
   return setmetatable({ place = place, rows = rows, width = width, height = #rows,
+    mouths = mouthsOf(place, rows, width),
     edges = places and MapEdges.new(place, width, #rows, places) }, MapGrid)
 end
 
@@ -150,7 +161,12 @@ function MapGrid.heightAt(place, x, y)
   return floorOf(kind)
 end
 
-function MapGrid:ground(x, y) return KINDS[self:letter(x, y)].ground end
+-- The ways into another part of a cave are seen in its rock, which goes on
+-- around them, though their letter is that of the floor one walks in from.
+function MapGrid:ground(x, y)
+  if x < 0 or x >= self.width then return KINDS[self:letter(x, y)].ground end
+  return self.mouths[y * self.width + x] or KINDS[self:letter(x, y)].ground
+end
 
 -- Whether the ground of a cell is walked.
 function MapGrid:isOpen(x, y)

@@ -7,6 +7,7 @@ local INSIDE = 8 -- constants/map_types.h
 -- By how the map's letters begin, those that are not said as they are written.
 local SAID = {
   { "WHIRL_ISLAND", "WHIRL ISLANDS" }, { "MT_MORTAR", "MT. MORTAR" }, { "DRAGONS_DEN", "DRAGON'S DEN" },
+  { "MT_SILVER", "MT. SILVER" },
   { "DARK_CAVE", "DARK CAVE" }, { "NATIONAL_PARK", "NATIONAL PARK" }, { "LEAGUE_PLATEAU", "INDIGO PLATEAU" },
 }
 

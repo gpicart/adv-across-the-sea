@@ -2,6 +2,7 @@
 local folder = (...):gsub("[^.]+$", "")
 local Doorways = require(folder .. "Doorways")
 local OwnPlaces = require(folder .. "OwnPlaces")
+local WestDoor = require(folder .. "WestDoor")
 
 local OwnMaps = {}
 
@@ -54,6 +55,13 @@ local function addBlocks(interactions, pair, behaviors)
   interactions.layers[pair] = layers
 end
 
+-- With a door to the west that the other region's does not have.
+local function openWest(def, place, maps, engine)
+  local new = engine.LayoutNative.fromDecoded
+  def.midLayout = WestDoor.layout(def, assert(maps[WestDoor.FROM]), place.west, place.id, new)
+  def.width = def.midLayout.width
+end
+
 -- `import` is src/OwnImport.lua; `songs` are Emerald's by name and `maps` the
 -- game's.  `bundle` has the events of the region's maps already.
 -- `sectionOf(id)` is the number of a map's place (src/PlaceChart.lua).
@@ -63,6 +71,7 @@ function OwnMaps.install(region, import, engine, songs, maps, bundle, sectionOf)
     local blocks, section = import.blocks[place.id], sectionOf(place.id)
     if place.like then
       added[place.id] = OwnMaps.like(region, place, assert(maps[place.like], place.like), section)
+      if place.west then openWest(added[place.id], place, maps, engine) end
     else
       added[place.id] = OwnMaps.define(region, place, blocks, engine, songs, section)
       addBlocks(engine.Interactions, region.tag .. place.id, blocks:behaviors())

@@ -203,6 +203,14 @@ KYLE in Violet, TIM in Olivine and EMY in Blackthorn give Crystal's POKéMON
 for Crystal's. The engine does the trade, as with its own people. Crystal's
 other three live in Kanto.
 
+**Route 28 and MT. SILVER** (`src/PlaceSilverCave.lua`) are on Crystal's plan,
+with its people, items and wild POKéMON; the first hall is dark, as there. The
+gate of the LEAGUE has a door to the west now (`src/WestDoor.lua`), and its
+guard lets through the CHAMPION of the three regions (`src/SilverPass.lua`).
+RED has Crystal's team, from Lv 73 to 81, and says nothing; whoever plays as
+him meets LEAF. Who was beaten is back when Johto's LEAGUE is won again. The
+credits do not run after it: the ending of the three regions is ATLAS's.
+
 **High floors in the caves.** Crystal's caves have floors one climbs to by a
 stair. `src/PlateauBlocks.lua` draws them: `u` is the floor (`U` one more up),
 `E` the rock around it and `n` the stairs. The ICE PATH takes the Seafoam
