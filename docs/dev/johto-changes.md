@@ -12,6 +12,7 @@ Johto is in the code but closed (`open` in `adv_across_the_sea/src/Johto.lua`): 
 - The boat goes to Johto. The captain asks where to go, and from any of the three regions there is a way to the other two. The first trip lands on New Bark Town's shore, where PROF. ELM waits with a first POKéMON: the grass, fire or water one of a region the player has not chosen from yet. SILVER took the one that beats it. With three of Johto's badges the pier is Olivine City's, by the lighthouse.
 - Johto's badges count for LEVELS BY BADGES, and its trainers and wild POKéMON get stronger with the badges of the other two regions.
 - TODAY has Johto too: the BUG-CATCHING CONTEST, the brothers and sisters who give a present on their day of the week, the HAIRCUT BROTHERS and the fruit trees.
+- After FALKNER's badge, PROF. ELM calls to say that the MART of VIOLET CITY sells new TMs, with Advance Movesets and its NEW MOVES on.
 - The PHONE has a page for Johto, with MOM, PROF. ELM, ATLAS and the trainers who gave their number.
 - There is one of each of RAIKOU, ENTEI, SUICUNE, LUGIA and HO-OH: once one is caught, the ones of the other regions are gone.
 - Johto is in 3D with SuperVoxel69 and with Voxel Diorama.

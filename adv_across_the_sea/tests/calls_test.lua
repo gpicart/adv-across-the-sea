@@ -99,11 +99,12 @@ local kanto = {
   badges = function() return won.badges end, league = function() return won.league end,
 }
 local list, known, mapmaker, caller, luck = {}, {}, nil, nil, 1
+local hasTMs = false
 local calls = Calls.new(engine, {
   contacts = { hasNumber = function(_, id) return known[id] == true end,
     whereIsMapmaker = function() return mapmaker end },
   trainers = { kanto = { caller = function(_, isTime) return caller and isTime(caller) and caller or nil end } },
-  random = function() return luck end,
+  random = function() return luck end, has = { newTMs = function() return hasTMs end },
   box = { install = function() end, start = function(_, opts) queued.started = opts end }, list = list,
   save = { get = function(_, key) return bucket[key] end, set = function(_, key, value) bucket[key] = value end },
   clock = function() return clock end, region = function(id) return id == "kanto" and kanto or nil end,
@@ -148,6 +149,9 @@ t.equal(only({ contact = "kanto.mom" }), 1, "and has")
 t.equal(only({ waits = "route12" }), 0, "ATLAS is not there")
 mapmaker = "route12"
 t.equal(only({ waits = "route12" }), 1, "and is")
+t.equal(only({ needs = "newTMs" }), 0, "of another mod, which is not there")
+hasTMs = true
+t.equal(only({ needs = "newTMs" }), 1, "and is, whatever the badges since")
 t.equal(only({ days = { "monday" } }) .. only({ days = { "monday", "tuesday" } }), "01", "its days")
 t.equal(only({ hours = { 6, 12 } }) .. only({ hours = { 12, 13 } }), "01", "its hours")
 clock.hour = 2
@@ -172,10 +176,11 @@ luck, engine.Map.current = 1, "EM_LITTLEROOT_TOWN"
 t.equal(walk(Calls.TRAINERS_GAP * 2), 0, "only in their region")
 
 -- The list that is played.
-local firered, story = Kit.constants(), Kit.module("Johto").story
+local firered, emerald = Kit.constants()
+local story = Kit.module("Johto").story
 local function isFlag(region, name)
   if region == "johto" then return story.flags[name] ~= nil end
-  return firered:flag(name) ~= nil
+  return (region == "hoenn" and emerald or firered):flag(name) ~= nil
 end
 local ids, people = {}, { atlas = true }
 for _, rows in pairs(Kit.module("PhoneContacts").PEOPLE) do
@@ -184,7 +189,8 @@ end
 for _, row in ipairs(Kit.module("CallList")) do
   t.check(not ids[row.id], row.id .. " is there once")
   ids[row.id] = true
-  t.check(people[row.contact], row.id .. " is of somebody in the PHONE")
+  -- Hoenn's contacts are Emerald's.
+  t.check(row.region == "hoenn" or people[row.contact], row.id .. " is of somebody in the PHONE")
   for _, names in ipairs({ row.flags or {}, row.without or {} }) do
     for _, name in ipairs(names) do t.check(isFlag(row.region, name), row.id .. " asks for " .. name) end
   end
