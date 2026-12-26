@@ -43,6 +43,16 @@ function OwnMaps.like(region, place, host)
   return named(def, place)
 end
 
+-- What the blocks do, and how each one is drawn: none goes over the people in
+-- a way of its own (include/global.fieldmap.h, METATILE_LAYER_TYPE_NORMAL).
+local function addBlocks(interactions, pair, behaviors)
+  interactions.behaviors[pair] = behaviors
+  if not interactions.layers then return end
+  local layers = {}
+  for number in pairs(behaviors) do layers[number] = 0 end
+  interactions.layers[pair] = layers
+end
+
 -- `import` is src/OwnImport.lua; `songs` are Emerald's by name and `maps` the
 -- game's.  `bundle` has the events of the region's maps already.
 function OwnMaps.install(region, import, engine, songs, maps, bundle)
@@ -53,7 +63,7 @@ function OwnMaps.install(region, import, engine, songs, maps, bundle)
       added[place.id] = OwnMaps.like(region, place, assert(maps[place.like], place.like))
     else
       added[place.id] = OwnMaps.define(region, place, blocks, engine, songs)
-      engine.Interactions.behaviors[region.tag .. place.id] = blocks:behaviors()
+      addBlocks(engine.Interactions, region.tag .. place.id, blocks:behaviors())
     end
     maps[place.id] = added[place.id]
   end

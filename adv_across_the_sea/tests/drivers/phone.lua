@@ -148,4 +148,4 @@ local function inside()
   check(M.Player.cellX ~= x, "and the player walks on")
 end
 
-return Kit.run("phone", { newGame, begin, kanto, hoenn, johto, inside })
+return Kit.run("phone", { newGame, begin, kanto, hoenn, Kit.inJohto(johto), Kit.inJohto(inside) })

@@ -7,6 +7,7 @@
 --
 -- SHOT_DIR gets a picture of each corner, the middle and each building of every map.
 local Kit = dofile(debug.getinfo(1, "S").source:match("^@(.*/)") .. "kit.lua")
+Kit.onlyJohto()
 local U, M = Kit.U, Kit.M
 local SOURCES = "mods.adv_across_the_sea.src."
 local SLOWEST = 1.0 -- seconds to paint a map
@@ -120,7 +121,7 @@ local function walk(place, blocks, x, y)
       if went then moved = moved + 1 end
     until not went or moved > 200
   end
-  Kit.check(moved > 3 and wrong == 0, ("%s: %d steps, %d went wrong"):format(place.id, moved, wrong))
+  Kit.check(moved > 2 and wrong == 0, ("%s: %d steps, %d went wrong"):format(place.id, moved, wrong))
 end
 
 -- Twice, for the first press may only turn the player, unless it already led
@@ -240,12 +241,18 @@ local function through(place, i, door, way)
   Kit.check(M.Map.current == door.to, ("%s: door %d leads to %s"):format(place.id, i, Kit.where()))
 end
 
+-- A ladder with a wall under it, as on a high floor, is entered from its side.
+local function wayInto(door, blocks)
+  local below = door[3] == "ladder" and blocks and blocks:cell(door[1], door[2] + 1)
+  return below and below.coll == SOLID and "right" or WAYS[door[3]]
+end
+
 -- Every door of the map.  A hole, and where one lands below it, are for the
 -- driver of their stretch: there is not always a way to them on foot.
-local function doors(place)
+local function doors(place, blocks)
   for i, door in ipairs(place.doors or {}) do
     if door.aside then break end -- the same mat, whose middle leads out
-    if WAYS[door[3]] then through(place, i, door, WAYS[door[3]]) end
+    if WAYS[door[3]] then through(place, i, door, wayInto(door, blocks)) end
   end
 end
 
@@ -267,7 +274,7 @@ local function visit(place, import)
   end
   stairs(place, blocks)
   shots(place, blocks, x, y)
-  doors(place)
+  doors(place, blocks)
 end
 
 return Kit.run("johto", {

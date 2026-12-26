@@ -193,7 +193,23 @@ end
 function PadBoxes:opened(menu)
   self.own, menu._presentation = { boxRow = 1 }, nil
   PadAnswers.showMap(self.engine, LAYER, true)
-  self.frame:open(self.engine.PcMenu.open)
+  self.frame:open(self.engine.PcMenu.open or self.engine.StartList.open)
+end
+
+-- In a challenge of the Battle Frontier the team is a copy, and the one that
+-- was left outside comes back over it: a POKéMON stored meanwhile would be
+-- twice, and one taken out would be lost.
+local function isTeamLent(session)
+  local frontier = session.frontier
+  return frontier ~= nil and (tonumber(frontier.challengeStatus) or 0) ~= 0
+end
+
+-- The POKéPAD's row for them: MOVE POKéMON, which also stores and takes out.
+function PadBoxes:addRow(entries, session)
+  if isTeamLent(session) or #(session.party or {}) == 0 then return end
+  entries[#entries + 1] = { id = "box", label = "BOX", onSelect = function()
+    self.engine.BoxStorage.show({ session = session, subMode = "move" })
+  end }
 end
 
 function PadBoxes:install()

@@ -135,7 +135,7 @@ local function done()
   U.wait(180)
   Kit.game.input.state.down = false
   U.wait(6)
-  shows("They have fruit again every day.")
+  if Kit.hasJohto() then shows("They have fruit again every day.") end
   Kit.shot("today-4-end")
   Kit.tap("down", 10)
   shows("Many wild SURSKIT")
@@ -202,8 +202,8 @@ local function others()
   Kit.saveAndContinue()
   open()
   turnTo(FRIDAY)
-  shows("HAIRCUTS")
+  shows(Kit.hasJohto() and "HAIRCUTS" or "SHOAL CAVE")
   close()
 end
 
-return Kit.run("today", { newGame, hoenn, johto, done, kanto, others })
+return Kit.run("today", { newGame, hoenn, Kit.inJohto(johto), done, kanto, others })

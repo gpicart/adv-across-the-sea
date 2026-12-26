@@ -8,6 +8,7 @@ local HeldArrows = Kit.module("HeldArrows")
 local PadBoxKeys = Kit.module("PadBoxKeys")
 local PadBoxPicker = Kit.module("PadBoxPicker")
 local PadBoxView = Kit.module("PadBoxView")
+local PadBoxes = Kit.module("PadBoxes")
 
 local function boxes()
   return { { name = "BOX 1", mons = { "A", "B", "C", nil, "E" } },
@@ -102,5 +103,16 @@ t.equal(PadBoxView.under(menu), nil, "on its name")
 menu.mode, menu.drawerOpen = "party_drawer", true
 t.equal(PadBoxView.under(menu), "T", "in the team")
 t.check(not PadBoxView.knows({ mode = "markings" }), "what nobody knows is the engine's")
+
+-- The POKéPAD's row for them.
+local function rowFor(session)
+  local entries = {}
+  PadBoxes.addRow({ engine = {} }, entries, session)
+  return entries[1] and entries[1].id
+end
+t.equal(rowFor({ party = { "T" } }), "box", "with a team there is a BOX")
+t.equal(rowFor({ party = { "T" }, frontier = { challengeStatus = 0 } }), "box", "also in the Battle Frontier")
+t.equal(rowFor({ party = { "T" }, frontier = { challengeStatus = 1 } }), nil, "but not with a lent team")
+t.equal(rowFor({ party = {} }), nil, "nor with nobody")
 
 t.finish()

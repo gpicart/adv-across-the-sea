@@ -87,7 +87,12 @@ local function ours()
   list[1].id = "driver.inside"
   Kit.go("FR_PALLET_TOWN_PLAYERS_HOUSE_1F", 6, 6)
   check(not walk(4), "nobody calls inside")
-  list[1].id, list[1].region = "driver.anywhere", "kanto"
+  list[1] = nil
+end
+
+local function anywhere()
+  local list = calls.list
+  list[1] = { id = "driver.anywhere", region = "kanto", name = "PROF. OAK", daily = true, words = "Hello, {PLAYER}?" }
   list[1].anywhere = true
   Kit.go("JO_NEW_BARK_TOWN", 13, 12)
   check(walk(8), "one that rings anywhere, in Johto")
@@ -115,4 +120,4 @@ local function trainer()
   listen(match().trainerName(session, match().matchCallId(id)), "calls-4-trainer")
 end
 
-return Kit.run("calls", { setup, story, ours, script, trainer })
+return Kit.run("calls", { setup, story, ours, Kit.inJohto(anywhere), script, trainer })

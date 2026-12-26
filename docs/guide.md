@@ -16,7 +16,7 @@ The other region's trainers and wild POKéMON are stronger the more badges you b
 
 ## The POKéPAD
 
-START opens it, in every region. The arrows go from tile to tile, A opens one, and L and R turn to the second page, where MODS, EXIT and what other mods add are. Once you have HOENN's POKéNAV, CONTESTS is there too: left and right go from your team to the best at COOL, BEAUTY, CUTE, SMART and TOUGH, and to those with RIBBONS; its map is MAP and its calls are PHONE. In the Safari Zone, the Battle Frontier and the link rooms it shows the short list of that place, with a postcard: the Safari Zone's has the BALLS and the steps that are left, and the Battle Pyramid's the floor you are on.
+START opens it, in every region. The arrows go from tile to tile, A opens one, and L and R turn to the second page, where OPTIONS, MODS, EXIT and what other mods add are. BOX opens your stored POKéMON anywhere, and heals those you store as a PC does; during a challenge of the Battle Frontier it is not there. Once you have HOENN's POKéNAV, CONTESTS is there too: left and right go from your team to the best at COOL, BEAUTY, CUTE, SMART and TOUGH, and to those with RIBBONS; its map is MAP and its calls are PHONE. In the Safari Zone, the Battle Frontier and the link rooms it shows the short list of that place, with a postcard: the Safari Zone's has the BALLS and the steps that are left, and the Battle Pyramid's the floor you are on.
 
 The BAG, your team and the SUMMARY of a POKéMON open in it too. In the BAG, left and right change the pocket and the card on the right says what the item does. The team has a card of the POKéMON under the cursor and, at the bottom, the item it holds; A says what you can do with it, with the moves it can use outside a battle in blue, and B leaves. Where several are chosen, START goes to READY. The SUMMARY has INFO, STATS and MOVES, and left and right go from one to the next: STATS has the EVs and the IVs of each stat, A on MOVES goes one by one to read them or change their places, and right of MOVES is what they do in a CONTEST. If INFO says that it has RIBBONS, A shows them.
 
@@ -36,7 +36,7 @@ To have the game's own screens back, look in SCREEN:
 
 On the game's own OPTION the three are on the page REGIONS.
 
-TODAY is what there is each day in the three regions: Johto's BUG-CATCHING CONTEST and its brothers and sisters of the week, Hoenn's lottery, tides, berries and outbreaks, and the trainers of Kanto who want a rematch. Left and right go to another day. Something is on the list once you have been to its place.
+TODAY is what there is each day in both regions: Hoenn's lottery, tides, berries and outbreaks, and the trainers of Kanto who want a rematch. Left and right go to another day. Something is on the list once you have been to its place.
 
 ## With our other mods
 
@@ -46,9 +46,13 @@ With [Advance Pokedex](https://github.com/gpicart/adv-dex/blob/main/adv_pokedex/
 
 With [Advance Scaling](https://github.com/gpicart/adv-challenge), the levels are that mod's business instead of the badges'. Arriving in the second region for the first time turns on its LEVEL SCALING and WILD SCALING, and both can be changed in OPTIONS, on the CHALLENGE page.
 
-With [Advance DexNav](https://github.com/gpicart/adv-dex/blob/main/adv_dexnav/README.md), the POKéPAD has a DEXNAV tile, in the three regions.
+With [Advance DexNav](https://github.com/gpicart/adv-dex/blob/main/adv_dexnav/README.md), the POKéPAD has a DEXNAV tile, in both regions.
 
 Advance Wild, Advance DexNav, Advance Evolutions, Advance Difficulty, Advance Exp, Advance Moves and Advance Day work in both regions too; each one's page says how.
+
+## In 3D
+
+[Voxel Diorama](https://github.com/Tooandorisu/Voxel-Diorama) and [SuperVoxel69](https://github.com/bryanthaboi/supervoxel69), made by others, show the map in 3D, and work in both regions; use only one of them. Kanto's houses, rocks and signs look as they do in FireRed. SuperVoxel69 prepares every map of the game the first time, and with two regions that takes longer. With Voxel Diorama's DAY/NIGHT on GAME CLOCK, Kanto goes by the clock of your computer, as FireRed does.
 
 ## For other mods
 
@@ -56,7 +60,7 @@ Advance Wild, Advance DexNav, Advance Evolutions, Advance Difficulty, Advance Ex
     if sea then
       sea.exports.regionOf(mapId)   -- "kanto"; nil on Emerald's own maps
       sea.exports.character()       -- "red", "leaf", "ethan", "lyra", "brendan" or "may"; nil in a save from before the choice
-      sea.exports.trio("kanto")     -- the first POKéMON's generation there, in "johto" or in "hoenn": "kanto", "johto" or "hoenn"; nil until it is chosen
+      sea.exports.trio("kanto")     -- the first POKéMON's generation there, or in "hoenn": "kanto", "johto" or "hoenn"; nil until it is chosen
       sea.exports.pokedexBooks()    -- the regional Pokedexes to show, the player's region first; (true) for all
       sea.exports.regions()         -- a row for each region, the player's first
       sea.exports.today.add(event)  -- something of yours in the POKéPAD's TODAY, from "game.ready" on; src/TodayBook.lua says what an event is
