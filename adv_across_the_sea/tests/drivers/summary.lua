@@ -36,7 +36,7 @@ local function team()
   party[4].metLocation = nil
   party[5].isEgg, party[5].eggCycles = true, 8
   party[6].ribbons = { champion = 1, effort = 1 }
-  party[6].hp = 0
+  party[6].hp, party[6].item = 0, 191
 end
 
 -- The page is ours when Emerald's drawing has not been asked for its own

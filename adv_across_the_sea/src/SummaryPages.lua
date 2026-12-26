@@ -12,6 +12,7 @@ local C, ink = PadPainter.COLORS, PadPainter.ink
 local LEFT, RIGHT, VALUE = 93, 221, 128
 local INFO = { type = 35, trainer = 49, nature = 62, item = 75, rule = 89, ability = 92, words = 104, met = 116 }
 local STAT = { head = 32, rule = 43, first = 45, pitch = 11, value = 158, ev = 190, iv = 219, last = 112, foot = 114 }
+local ICON = { size = 24, scale = 2 / 3, up = 3 }
 local BAR = { y = 127, height = 2 }
 local EGG = { found = 36, rule = 78, hatch = 84, pitch = 13 }
 local BEST = 31
@@ -27,8 +28,8 @@ local RIBBON = { colors = { e = "7c1820", r = "e0483c", l = "ff9a80", w = "fff4d
   "..eeee..", ".erllre.", "erwyywre", "elyyyyre", "elyyyyre", "erwyywre", ".errrre.", ".eeeeee.", ".ereere.",
   ".ee..ee." } }
 
-function SummaryPages.new(engine, frame)
-  return setmetatable({ engine = engine, frame = frame }, SummaryPages)
+function SummaryPages.new(engine, frame, pieces)
+  return setmetatable({ engine = engine, frame = frame, pieces = pieces }, SummaryPages)
 end
 
 local function rule(y)
@@ -63,6 +64,12 @@ function SummaryPages:drawRibbons(count)
   love.graphics.draw(self.ribbon, x - 11, INFO.nature + 2)
 end
 
+function SummaryPages:drawItem(item)
+  if not item then return self:field(INFO.item, "ITEM", "NONE", INK.none) end
+  self:field(INFO.item, "ITEM", item.name, INK.value)
+  self.pieces:drawItem(item.id, RIGHT - ICON.size * ICON.scale, INFO.item - ICON.up, ICON.scale)
+end
+
 function SummaryPages:drawInfo(facts)
   local font = self.frame.font
   font.draw("TYPE", LEFT, INFO.type, INK.label)
@@ -74,7 +81,7 @@ function SummaryPages:drawInfo(facts)
   self:right(facts.id, RIGHT, INFO.trainer, INK.label)
   self:field(INFO.nature, "NATURE", facts.nature, INK.value)
   self:drawRibbons(facts.ribbons)
-  self:field(INFO.item, "ITEM", facts.item and facts.item.name or "NONE", facts.item and INK.value or INK.none)
+  self:drawItem(facts.item)
   rule(INFO.rule)
   self:field(INFO.ability, "ABILITY", facts.ability.name, INK.red)
   font.draw(self.frame:fitted(facts.ability.words, RIGHT - LEFT, INK.word), LEFT, INFO.words, INK.word)

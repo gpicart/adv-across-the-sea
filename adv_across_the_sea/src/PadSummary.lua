@@ -22,7 +22,7 @@ function PadSummary.new(engine, darken, isOn)
   local pieces = PadPieces.new(engine.Font, function(...) return engine.BagChrome.drawItemIcon(...) end)
   return setmetatable({ engine = engine, isOn = isOn, skin = skin, frame = frame, pieces = pieces,
     facts = SummaryFacts.new(engine), card = SummaryCard.new(engine, frame, pieces, skin),
-    pages = SummaryPages.new(engine, frame) }, PadSummary)
+    pages = SummaryPages.new(engine, frame, pieces) }, PadSummary)
 end
 
 local function monOf(menu) return (menu._party or {})[menu._cursor] end

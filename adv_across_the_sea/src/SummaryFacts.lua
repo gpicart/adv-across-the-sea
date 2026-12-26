@@ -45,7 +45,7 @@ function SummaryFacts:card(mon, menu)
   out.ailment, out.isShiny = engine.SummaryData.statusAilment(mon), engine.SummaryData.isShiny(mon)
   local germ = whole(mon.pokerus)
   out.wasSick = germ >= STRAIN and germ % STRAIN == 0
-  out.markings, out.item = whole(mon.markings) % MARKINGS, self:itemOf(mon)
+  out.markings = whole(mon.markings) % MARKINGS
   return out
 end
 

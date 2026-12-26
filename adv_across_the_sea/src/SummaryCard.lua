@@ -1,5 +1,5 @@
 -- The card of the POKéMON, on the left of every page of the summary: its
--- picture in a window with what it holds, its name, its level and its marks.
+-- picture in a window, its name, its level and its marks.
 local folder = (...):gsub("[^.]+$", "")
 local PadPainter = require(folder .. "PadPainter")
 local PassPainter = require(folder .. "PassPainter")
@@ -10,7 +10,6 @@ SummaryCard.__index = SummaryCard
 local C, ink = PadPainter.COLORS, PadPainter.ink
 local CARD = { x = 17, y = 34, width = 70, height = 94 }
 local WINDOW = { x = 20, y = 36, width = 64, height = 64 }
-local ITEM = { x = 66, y = 82, size = 18, scale = 2 / 3 }
 local NAME_Y, LEVEL_Y = 100, 112
 local SHEET, STATUS, BALL = "rse/summary", { width = 32, height = 8 }, 16
 local SKY = { "8cc8ee", "9cd0f0", "acd8f2", "bce2f5", "cceaf7", "daf1f9" }
@@ -91,7 +90,7 @@ function SummaryCard:drawFrameOf(sheet, frame, x, y)
   love.graphics.draw(image, quad, x, y)
 end
 
--- What it has on it: marks and shine above, its state and its item below.
+-- What it has on it: marks and shine above, its state below.
 function SummaryCard:drawMarks(card)
   local sheets = self.engine.Kit.manifest(SHEET)
   if card.markings > 0 then
@@ -104,10 +103,6 @@ function SummaryCard:drawMarks(card)
     self:drawFrameOf(sheets.status, card.ailment - 1, WINDOW.x + 1, bottom - STATUS.height - 1)
   elseif card.wasSick then
     love.graphics.draw(self.art.cured, WINDOW.x + 2, bottom - 11)
-  end
-  if card.item then
-    love.graphics.draw(self.pieces:box(ITEM.size, ITEM.size, "ffffff", C.rule), ITEM.x, ITEM.y)
-    self.pieces:drawItem(card.item.id, ITEM.x + 1, ITEM.y + 1, ITEM.scale)
   end
 end
 
