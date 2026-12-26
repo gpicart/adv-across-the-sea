@@ -4,6 +4,7 @@ local Spots = dofile(debug.getinfo(1, "S").source:match("^@(.*/)") .. "johto_spo
 local U, M = Kit.U, Kit.M
 local Story = require("tests.drivers.em_story_util")
 local TYPHLOSION, LEVEL = 157, 60
+local REPEL = 60000 -- steps
 local STILL = 30 -- frames for a picture to settle
 local SOURCE = "mods.adv_across_the_sea.src."
 
@@ -31,6 +32,8 @@ function JohtoKit.begin(place, x, y)
   M.Party.giveMonToPlayer(M.Session, TYPHLOSION, LEVEL)
   Kit.setFlag(constants().flags.byName.FLAG_SYS_POKEMON_GET)
   Kit.setFlag(constants().flags.byName.FLAG_SYS_POKEDEX_GET)
+  -- Nothing wild comes out on a walk that is about something else.
+  require("src.core.game3.field_semantics").setVar(M.Session, "repelSteps", REPEL)
 end
 
 -- A battle that is about to begin, won, with its picture and what is said
@@ -73,13 +76,26 @@ function JohtoKit.cross(from, to)
   Kit.equal(M.Map.current, to, "walking " .. way .. " from " .. from)
 end
 
+-- `work` with the trainers looking away: a battle that begins while the
+-- pictures are taken spoils the one that comes next.
+function JohtoKit.unseen(work)
+  local Sight = require("src.core.game3.trainer_sight")
+  local check = Sight.check
+  Sight.check = function() return false end
+  local ok, why = pcall(work)
+  Sight.check = check
+  if not ok then error(why, 0) end
+end
+
 -- Pictures from some cells of a place.
 function JohtoKit.look(place, spots, name)
-  for i, at in ipairs(spots) do
-    Kit.go(place, at[1], at[2], "down")
-    U.wait(STILL)
-    Kit.shot(name .. "-" .. i)
-  end
+  JohtoKit.unseen(function()
+    for i, at in ipairs(spots) do
+      Kit.go(place, at[1], at[2], "down")
+      U.wait(STILL)
+      Kit.shot(name .. "-" .. i)
+    end
+  end)
 end
 
 -- Somebody who only talks.
