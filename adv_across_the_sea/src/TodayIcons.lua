@@ -145,4 +145,14 @@ TodayIcons.page = {
   },
 }
 
+TodayIcons.paw = {
+  colors = { A = "f0b858", B = "ffe4a0", C = "b87828", K = "24223a" },
+  rows = {
+    "................", "....KKK..KKK....", "...KABAKKABAK...", "...KAAAKKAAAK...",
+    ".KKKAAAKKAAAKKK.", "KABAKACKKACKABAK", "KAAAKKKKKKKKAAAK", "KAAAKKAAAAKKAAAK",
+    ".KACKABBAAAKACK.", "..KKABBAAAAAKK..", "..KAABAAAAAAAK..", "..KAAAAAAAAACK..",
+    "..KAAAAAAAAACK..", "..KCAACKKCAACK..", "...KKKK..KKKK...", "................",
+  },
+}
+
 return TodayIcons

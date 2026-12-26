@@ -164,11 +164,13 @@ trainers.
 | 18 | Closing: docs, cartridge, the long run through three regions | the bot from each start |
 
 PR 3 brought more than its row: the roads, cities, insides and stories from
-Route 29 to PRYCE's badge, which is most of 9 to 12. What is left of those:
-the roaming beasts (11). The MAGNET TRAIN (10) came later: Saffron City has a
-station where the two tall houses west of SILPH CO. were, its PASS is the
-COPYCAT's, and it only goes to a city the player has been in on foot. Kurt's
-Balls came later too: the engine takes a new kind of Ball as it does its own
+Route 29 to PRYCE's badge, which is most of 9 to 12. The MAGNET TRAIN (10) came
+later: Saffron City has a station where the two tall houses west of SILPH CO.
+were, its PASS is the COPYCAT's, and it only goes to a city the player has been
+in on foot. So did the BURNED TOWER's beasts (11): RAIKOU and ENTEI run along
+sixteen roads at the same time, at Lv 40, from when they wake up; TODAY says
+where who was met is. SUICUNE is not with them, as in Crystal. Kurt's Balls
+came later too: the engine takes a new kind of Ball as it does its own
 (`src/KurtBalls.lua`). From Route 44 on (12) came later: Route 44 to CLAIR's
 badge, and Routes 45 and 46 with the DARK CAVE. Every map follows the plan of
 the Game Boy's Johto.

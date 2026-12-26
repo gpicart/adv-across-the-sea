@@ -47,12 +47,15 @@ local function suicune()
   Kit.finish("a")
   Kit.waitFor(function() return flag("EUSINE_OFF_TIN") end, 600)
   Kit.equal(J.var("TIN_TOWER"), 1, "SUICUNE was met")
-  Kit.check(flag("TIN_BEASTS_OFF") and flag("SUICUNE_OFF_TIN") and flag("EUSINE_OFF_TIN"), "and nobody is left")
+  Kit.check(flag("RAIKOU_OFF_TIN") and flag("ENTEI_OFF_TIN"), "RAIKOU and ENTEI ran")
+  Kit.check(flag("SUICUNE_OFF_TIN") and flag("EUSINE_OFF_TIN"), "and nobody is left")
 end
 
 local function wing()
   J.setVar("TIN_TOWER", 1)
-  for _, name in ipairs({ "TIN_BEASTS_OFF", "SUICUNE_OFF_TIN", "TIN_WATCHERS_OFF" }) do Kit.setFlag(J.flagId(name)) end
+  for _, name in ipairs({ "RAIKOU_OFF_TIN", "ENTEI_OFF_TIN", "SUICUNE_OFF_TIN", "TIN_WATCHERS_OFF" }) do
+    Kit.setFlag(J.flagId(name))
+  end
   Kit.setFlag(J.flagId("TIN_WISE_OFF"), false)
   J.meets(FIRST, "elder", "elder")
   Kit.equal(J.has("ITEM_RAINBOW_WING"), 0, "nothing for who is no CHAMPION")
