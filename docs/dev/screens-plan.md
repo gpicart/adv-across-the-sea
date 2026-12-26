@@ -1,11 +1,11 @@
-# The bag and the summary in the POKéPAD's look: plan
+# The bag, the team and the summary in the POKéPAD's look: plan
 
 The POKéPAD opens two screens that still look like Emerald's: the pink bag
 and the green and purple summary of a Pokémon. This plan gives both the
 POKéPAD's look: navy cover, cream paper, red titles, the game's own font.
 
-Status: approved by gpicart on 2026-12-26. All five PRs are built, on the `johto` branch, as
-the POKéPAD is. The rules of [plan.md](plan.md) and of
+Status: approved by gpicart on 2026-12-26. All six PRs are built, on the `johto`
+branch, as the POKéPAD is. The team was asked for once the other two were in. The rules of [plan.md](plan.md) and of
 [pokepad-plan.md](pokepad-plan.md) apply here too.
 
 ## What gpicart picked (2026-12-26)
@@ -43,7 +43,7 @@ them down.
 | --- | --- |
 | Contest moves had their own page | It stays, so nothing is lost: right of MOVES the tab reads CONTEST and the same four show their contest category and hearts. |
 | Ribbons | Their count on INFO, only when the Pokémon has any. A opens Emerald's own ribbon screen, with that Pokémon alone (`src/PadRibbons.lua`). Not in a battle, where the engine gives the buttons to no other screen. |
-| The list of the team | Not in this plan. It keeps Emerald's blue cards until it is asked for. |
+| The list of the team | Asked for on 2026-12-26: going through Emerald's blue cards between two pages of the POKéPAD was a jump. See "The team" below. |
 | Somebody who wants Emerald's screens back | A row of its own, BAG & SUMMARY (picked 2026-12-26): POKéPAD or CLASSIC. MENU on CLASSIC gives them back too. |
 
 ## What the engine has (gen1recomp v0.4.20)
@@ -103,9 +103,37 @@ Each one opens with a picture taken in the game.
 | 3 | The summary: the frame, the card of the Pokémon, INFO and STATS. Eggs. Status, shiny and Pokérus marks | driver with a team, an egg and a traded Pokémon |
 | 4 | MOVES: the list, the card, moving a move, picking the move to forget when a new one is learned, the summary in battle and in the PC boxes | driver learns a fifth move; run again with adv_fairy and adv_split |
 | 5 | Closing: the option, the picks of "What was left to pick", CHANGELOG, docs, a run with every adv_* mod | all drivers of the mod |
+| 6 | The team, wherever the engine opens it | driver `padparty` walks every state, alone and with the mods that add to it |
 
 PRs 1 and 3 do not touch the same files and can be coded at the same time.
-PR 2 follows 1, PR 4 follows 3.
+PR 2 follows 1, PR 4 follows 3, and PR 6 comes after all.
+
+## The team
+
+Picked by gpicart from pictures on 2026-12-26: a card and a list, not six
+cards.
+
+- **Left**, the summary's own card (`src/SummaryCard.lua`), in its place, so
+  only the right side changes on going in. The cover does not come up again.
+- **Right**, a row for each: name, level or the badge of its state, HP and its
+  bar. The actions take the place of the rows, in two columns past six.
+- **The held item**, icon and name, at the bottom right for the one under the
+  cursor. Only where the team is looked at: not in battle, not while an item
+  is used or given, not where one is chosen. Never over a picture or beside
+  the names.
+- **No CANCEL.** The engine's cursor has a seventh place for it; ours goes
+  round the six and B leaves. Where several are chosen, the seventh is READY.
+- **The option** is BAG & SUMMARY.
+
+The engine's party menu (`ui/game3/party_menu.lua`) has no skin: this mod
+wraps its `show`, `draw`, `handleInput` and `update`. The state is in plain
+fields, `mode` first: `list`, `action`, `item_action`, `switch`,
+`softboiled`, `use`, `give`, `forget`, `message`, `yesno`, `stat_growth`,
+`move_tutor`, `choose`, `choose_multi`, `battle_switch` and `battle_faint`.
+`src/PadPartyKeys.lua` lists them; any other is drawn by Emerald's. So are
+the lessons, the Pokedude's and Oak's in the first battle, which go by the
+frame and point at places of Emerald's drawing. Its small pictures are sprites
+of the engine that stay over any drawing, so they are hidden.
 
 ## Rules
 

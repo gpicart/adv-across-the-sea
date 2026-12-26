@@ -28,20 +28,21 @@ function SummaryFacts:itemOf(mon)
   return id > 0 and { id = id, name = self.engine.ItemsData.displayName(id) } or nil
 end
 
--- Some ways of playing hide it.
-function SummaryFacts:levelOf(mon, menu)
+-- Some ways of playing hide it, on some screens.
+function SummaryFacts:levelOf(mon, menu, where)
   local session = menu._playerState or {}
-  local isSeen = self.engine.LevelDisplay.visible(mon, "summary", session.game or self.engine.Runtime._game)
+  local isSeen = self.engine.LevelDisplay.visible(mon, where, session.game or self.engine.Runtime._game)
   return isSeen and whole(mon.level) or nil
 end
 
-function SummaryFacts:card(mon, menu)
+-- `where`: the screen it is for, "summary" unless told.
+function SummaryFacts:card(mon, menu, where)
   local engine = self.engine
   local isEgg = engine.Pokemon.isEgg(mon)
   local out = { mon = mon, isEgg = isEgg, name = engine.Pokemon.displayName(mon),
     ball = engine.BallOpen.ballIdForItem(not isEgg and mon.pokeball or 0) }
   if isEgg then return out end
-  out.level, out.gender = self:levelOf(mon, menu), engine.SummaryData.gender(mon)
+  out.level, out.gender = self:levelOf(mon, menu, where or "summary"), engine.SummaryData.gender(mon)
   out.ailment, out.isShiny = engine.SummaryData.statusAilment(mon), engine.SummaryData.isShiny(mon)
   local germ = whole(mon.pokerus)
   out.wasSick = germ >= STRAIN and germ % STRAIN == 0

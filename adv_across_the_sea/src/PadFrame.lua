@@ -29,7 +29,8 @@ function PadFrame.new(font, facts, darken)
   return setmetatable({ font = font, facts = facts, darken = darken, age = 0, covers = {} }, PadFrame)
 end
 
-function PadFrame:open() self.age = 0 end
+-- `isOver`: another page was there, and the cover is not coming up.
+function PadFrame:open(isOver) self.age = isOver and OPENING or 0 end
 
 function PadFrame:tick(dt) self.age = self.age + dt end
 
