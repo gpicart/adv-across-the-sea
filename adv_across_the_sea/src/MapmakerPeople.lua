@@ -10,7 +10,7 @@ local say, when, jump, join = ScriptRows.say, ScriptRows.when, ScriptRows.jump, 
 local MESSAGE = ScriptRows.MESSAGE
 local LOST = 1
 local PLAYER = 0xFF
-local TO_BLACK, FROM_BLACK, REST = 1, 0, 40
+local TO_BLACK = 1
 local NOTICE = 21 -- SE_PIN
 local SONG = { op = "playbgm", [1] = MapmakerSongs.MEETING, [2] = 0 }
 local LOOK = { down = 0, up = 1, left = 2, right = 3 }
@@ -47,8 +47,7 @@ end
 local function setVar(var, value) return { op = "setvar", [1] = var, [2] = value } end
 
 local function rest(key, heal)
-  return join({ say(key .. "rest", MESSAGE) }, { op = "closemessage" }, { op = "fadescreen", [1] = TO_BLACK },
-    { op = "special", [1] = heal }, { op = "delay", [1] = REST }, { op = "fadescreen", [1] = FROM_BLACK })
+  return join({ say(key .. "rest", MESSAGE) }, ScriptRows.rest(heal))
 end
 
 -- What starts a meeting: a variable, and what it is while he waits.
