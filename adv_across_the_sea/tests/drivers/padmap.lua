@@ -5,10 +5,14 @@
 --   EMERALD_ROM=<path> FIRERED_ROM=<path> tools/driver.sh adv_across_the_sea/tests/drivers/padmap.lua
 --
 -- SHOT_DIR gets a picture of every page.
-local J = dofile(debug.getinfo(1, "S").source:match("^@(.*/)") .. "johto_kit.lua")
-local Kit = J.Kit
+local Kit = dofile(debug.getinfo(1, "S").source:match("^@(.*/)") .. "kit.lua")
 local U, M = Kit.U, Kit.M
 local LISTENS = { wall = 4, fly = 12 }
+-- Where it is played, and the pages there are: without Johto, in Kanto.
+local HAS_JOHTO = Kit.hasJohto()
+local JOHTO = { page = "JOHTO", city = "ECRUTEAK CITY", map = "JO_ECRUTEAK_CITY", x = 20, y = 40, pages = 6 }
+local HOME = HAS_JOHTO and JOHTO
+  or { page = "KANTO", city = "CELADON CITY", map = "FR_CELADON_CITY", x = 48, y = 12, pages = 5 }
 
 local function screen() return require("src.ui.game3.rse.region_map") end
 
@@ -18,7 +22,7 @@ end
 
 -- Everybody's League is won, and a town of each region was visited.
 local function setUp()
-  J.begin("JO_ECRUTEAK_CITY", 20, 40)
+  Kit.go(HOME.map, HOME.x, HOME.y, "down")
   for _, name in ipairs({ "FLAG_SYS_GAME_CLEAR", "FLAG_SYS_SEVII_MAP_123", "FLAG_SYS_SEVII_MAP_4567",
     "FLAG_WORLD_MAP_PALLET_TOWN", "FLAG_WORLD_MAP_VIRIDIAN_CITY", "FLAG_WORLD_MAP_VIRIDIAN_FOREST",
     "FLAG_WORLD_MAP_ONE_ISLAND" }) do setFlag("firered", name) end
@@ -45,17 +49,16 @@ local function pages(name, mode)
     Kit.shot(name .. "-" .. map.page.name:gsub("%W+", "-"):lower())
     Kit.tap("r", 10)
   end
-  Kit.equal(#map.turns, 6, "the pages")
-  Kit.equal(seen[1], "JOHTO", "the first is where the player is")
-  Kit.equal(map.page.name, "JOHTO", "and L and R go round")
+  Kit.equal(#map.turns, HOME.pages, "the pages")
+  Kit.equal(seen[1], HOME.page, "the first is where the player is")
+  Kit.equal(map.page.name, HOME.page, "and L and R go round")
   return map
 end
 
 local function named()
   local map = pages("map", "wall")
-  Kit.equal(map.mapSecName, "ECRUTEAK CITY", "the place of the player")
-  Kit.tap("up", 12)
-  U.wait(12)
+  Kit.equal(map.mapSecName, HOME.city, "the place of the player")
+  Kit.press("up", function() return not map.nameShown end, 8)
   Kit.check(not map.nameShown, "nothing is told of a place that is none")
   close()
 end

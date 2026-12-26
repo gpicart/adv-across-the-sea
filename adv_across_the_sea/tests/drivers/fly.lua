@@ -38,6 +38,7 @@ local JOHTO = {
   { "CIANWOOD CITY", "JO_CIANWOOD_CITY" }, { "MAHOGANY TOWN", "JO_MAHOGANY_TOWN" },
   { "BLACKTHORN CITY", "JO_BLACKTHORN_CITY" }, { "INDIGO PLATEAU", "JO_LEAGUE_PLATEAU" },
 }
+local HAS_JOHTO = require("mods.adv_across_the_sea.src.Johto").open
 local ROAD = "FLAG_SYS_ON_CYCLING_ROAD"
 local LISTENING = 12 -- the state in which Emerald's Fly map takes buttons
 
@@ -205,7 +206,7 @@ local function across(game)
   end
   for index = 1, math.max(#kanto, #HOENN) do
     if index % COUNT == tonumber(INDEX) then
-      fly(game, JOHTO[(index - 1) % #JOHTO + 1])
+      if HAS_JOHTO then fly(game, JOHTO[(index - 1) % #JOHTO + 1]) end
       fly(game, kanto[(index - 1) % #kanto + 1])
       fly(game, HOENN[(index - 1) % #HOENN + 1])
     end
@@ -216,13 +217,13 @@ return function(game)
   local ok, why = xpcall(function()
     start(game)
     seeEverything()
-    seeJohto(game)
+    if HAS_JOHTO then seeJohto(game) end
     inside(game, "FR_PALLET_TOWN", 6, 8, "KANTO", KANTO)
     offTheRoad(game)
     inside(game, "SEVII_ONE_ISLAND", 14, 6, "SEVII 1-3", SEVII[1])
     inside(game, "FR_FOUR_ISLAND", 18, 21, "SEVII 4-5", SEVII[2])
     inside(game, "FR_SIX_ISLAND", 11, 12, "SEVII 6-7", SEVII[3])
-    inside(game, "JO_VIOLET_CITY", 31, 43, "JOHTO", JOHTO)
+    if HAS_JOHTO then inside(game, "JO_VIOLET_CITY", 31, 43, "JOHTO", JOHTO) end
     inside(game, "EM_OLDALE_TOWN", 6, 17, "HOENN", HOENN)
     setFlag("firered", "FLAG_SYS_GAME_CLEAR")
     across(game)
