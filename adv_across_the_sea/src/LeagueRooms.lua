@@ -417,24 +417,10 @@ local function gate(name)
   end)
 end
 
-local PINE = { { 189, 222, 107 }, { 132, 189, 82 }, { 82, 148, 74 }, { 49, 107, 74 }, { 33, 66, 66 } }
-local TRUNK = { { 173, 123, 82 }, { 123, 82, 66 }, { 66, 41, 49 } }
-
--- A garden pine with its leaves in clouds.
-local function tree()
-  return Picture.draw(CELL * 2, CELL * 2, function(c)
-    for x = 5, 26 do
-      local tall = math.floor(math.sqrt(math.max(0, 1 - ((x - 15.5) / 11) ^ 2)) * 3)
-      c:box({ 115, 156, 90 }, x, 28 - tall, 1, tall * 2 + 1)
-    end
-    c:box(TRUNK[3], 12, 18, 8, 12)
-    c:box(TRUNK[2], 13, 18, 6, 11)
-    c:box(TRUNK[1], 13, 18, 2, 10)
-    c:box(TRUNK[3], 10, 28, 12, 1)
-    local tones = { PINE[4], PINE[3], PINE[2], PINE[1] }
-    c:balls(tones, { { 8, 16, 6 }, { 23, 16, 6 }, { 15.5, 17, 7 } }, { edge = PINE[5], leaves = 0.35, soft = 0.4 })
-    c:balls(tones, { { 11, 8, 6 }, { 20, 8, 6 }, { 15.5, 6, 5.5 } }, { edge = PINE[5], leaves = 0.35, soft = 0.4 })
-  end)
+-- A tree of the roads, half of it, without the grass it grows on.
+local function halfTree(half)
+  return { pair = "pallet_outdoor", rows = { { 0x00E + half }, { 0x01E + half }, { 0x026 + half } },
+    bare = { 0x008, 0x009, 0x010, 0x011 }, rim = 3 + 20 * 32 + 13 * 1024, solid = { ".", "#", "#" } }
 end
 
 local function solids(rows)
@@ -453,7 +439,7 @@ function LeagueRooms.add(pieces)
   pieces.leagueStatue = { pair = "building__pokemon_league", rows = { { 0x241 }, { 0x249 } }, bare = { 0x310, 0x311 },
     solid = { ".", "#" } }
   pieces.leagueDoor = { draw = door, high = 2, flat = true, solid = { "##", "##" } }
-  pieces.ninjaTree = { draw = tree, high = 2, solid = { "..", "##" } }
+  pieces.roadTreeLeft, pieces.roadTreeRight = halfTree(0), halfTree(1)
   return pieces
 end
 

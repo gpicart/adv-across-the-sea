@@ -34,7 +34,7 @@ local WILL = strong({
 })
 
 local KOGA = strong({
-  id = "koga", face = "KOGA",
+  id = "koga", front = "koga",
   party = {
     { "ARIADOS", 40, moves = { "DOUBLE_TEAM", "SPIDER_WEB", "BATON_PASS", "GIGA_DRAIN" } },
     { "VENOMOTH", 41, moves = { "SUPERSONIC", "GUST", "PSYCHIC", "TOXIC" } },
@@ -46,7 +46,7 @@ local KOGA = strong({
 })
 
 local BRUNO = strong({
-  id = "bruno", face = "BRUNO",
+  id = "bruno", front = "bruno",
   party = {
     { "HITMONTOP", 42, moves = { "PURSUIT", "QUICK_ATTACK", "DIG", "DETECT" } },
     { "HITMONLEE", 42, moves = { "SWAGGER", "DOUBLE_KICK", "HI_JUMP_KICK", "FORESIGHT" } },
@@ -70,7 +70,7 @@ local KAREN = strong({
 })
 
 local LANCE = strong({
-  id = "lance", like = "CHAMPION", face = "LANCE",
+  id = "lance", like = "CHAMPION", front = "lance",
   party = {
     { "GYARADOS", 44, moves = { "FLAIL", "RAIN_DANCE", "SURF", "HYPER_BEAM" } },
     { "DRAGONITE", 47, moves = { "THUNDER_WAVE", "TWISTER", "THUNDER", "HYPER_BEAM" } },

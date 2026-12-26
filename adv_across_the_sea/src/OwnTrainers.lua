@@ -83,14 +83,6 @@ function OwnTrainers:like(kind, woman)
   error("no woman is a " .. kind)
 end
 
--- The picture of somebody of the host region, by their name.
-function OwnTrainers:face(name)
-  for id, row in pairs(self.engine.Trainers.pack().trainers) do
-    if row.name == name and RegionRanges.owns(self.host, "trainers", id) then return row.pic end
-  end
-  error("nobody is called " .. name)
-end
-
 function OwnTrainers:row(fight)
   local out = { name = fight.name, className = "TRAINER", class = self.classes[fight.class], gender = 0,
     aiFlags = CLEVER, party = self:party(fight), dialogs = {} }
@@ -106,7 +98,6 @@ function OwnTrainers:row(fight)
     out.className = fight.title
   end
   if fight.front then out.pic = self.picture(fight.front) end
-  if fight.face then out.pic = self:face(fight.face) end
   return out
 end
 

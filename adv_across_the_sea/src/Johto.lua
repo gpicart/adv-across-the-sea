@@ -98,6 +98,6 @@ return {
       "petrel", "redGyarados", "hatchLeft", "hatchRight", "cabinetLeft", "cabinetRight", "electrode", "murkrow",
       "dragonite", "archer", "proton", "iceStone",
       "dratini", "whirlpool", "clair", "dragonMaster",
-      "will", "karen", "abra" },
+      "will", "karen", "abra", "koga", "bruno", "lance" },
   },
 }

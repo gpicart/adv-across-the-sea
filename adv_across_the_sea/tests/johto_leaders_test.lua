@@ -1,10 +1,11 @@
--- Johto's GYM LEADERS on the map: each drawing is whole, keeps to the colours
+-- Johto's GYM LEADERS and its LEAGUE on the map: each drawing is whole, keeps to the colours
 -- of a GBA sprite and comes out as a sheet of nine steps, in the middle of it.
 local Kit = dofile("adv_across_the_sea/tests/kit.lua")
 local t = Kit.new()
 local Johto, OwnPictures = Kit.module("Johto"), Kit.module("OwnPictures")
-local Leaders = Kit.module("JohtoLeaders")
+local Leaders, League = Kit.module("JohtoLeaders"), Kit.module("LeagueCast")
 local NAMES = { "falkner", "bugsy", "whitney", "morty", "chuck", "jasmine", "pryce", "clair" }
+local FIVE = { "will", "koga", "bruno", "karen", "lance" }
 local WIDTH, HEIGHT, FRAMES, COLORS = 32, 32, 9, 15
 
 local function count(list)
@@ -43,13 +44,15 @@ end
 
 t.equal(count(Leaders), #NAMES, "eight leaders")
 local pictures = OwnPictures.new(Johto.drawn, Johto.sprites)
-for _, name in ipairs(NAMES) do
-  local leader = Leaders[name]
+local function check(name, leader)
   checkDrawing(name, leader)
   t.check(Johto.drawn.cast[name] == leader, name .. " is one of Johto's people")
   local sheet = pictures:walk(name)
   t.equal(#sheet, WIDTH * HEIGHT * FRAMES * 4, name .. " has nine frames")
   for frame = 1, 3 do t.equal(feetOf(sheet, frame), HEIGHT - 2, name .. " stands on the last line but one") end
 end
+for _, name in ipairs(NAMES) do check(name, Leaders[name]) end
+for _, name in ipairs(FIVE) do check(name, League[name]) end
+t.check(League.lance.step, "LANCE walks")
 t.check(Leaders.jasmine.step, "JASMINE walks out of the lighthouse")
 t.finish()

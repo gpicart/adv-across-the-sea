@@ -127,6 +127,8 @@ local function champion()
   U.wait(STILL)
   Kit.shot("lance")
   Kit.press("a", M.Battle.isActive, 300)
+  U.wait(150)
+  Kit.shot("lance-battle")
   local over = false
   Story.settle(Kit.game, { limit = 20000, until_ = function() return over end,
     onBattleEnd = function() over = true end })

@@ -4,7 +4,7 @@
 -- loses.  Losing begins it all again (src/OwnLeague.lua).
 local INSIDE, WIDE = 8, 10
 local EXIT, HALL, HALL_WAY = 4, "JO_LEAGUE_HALL", { 5, 11 } -- the first of the two cells of a way
-local LANCE, LANCES_ROOM = "OBJ_EVENT_GFX_LANCE", "JO_LANCES_ROOM"
+local LANCE, LANCES_ROOM = "lance", "JO_LANCES_ROOM"
 
 local function repeated(way, times, out)
   for _ = 1, times do out[#out + 1] = way end
@@ -144,6 +144,16 @@ local function hall()
   }
 end
 
+-- The trees of KOGA's room, which are those of the roads.
+local function garden(cells)
+  local things = {}
+  for _, cell in ipairs(cells) do
+    things[#things + 1] = { "roadTreeLeft", cell[1], cell[2] }
+    things[#things + 1] = { "roadTreeRight", cell[1] + 1, cell[2] }
+  end
+  return things
+end
+
 local rooms = {
   room({
     id = "JO_WILLS_ROOM", name = "WILL", number = 0, before = "JO_LEAGUE_CENTER", after = "JO_KOGAS_ROOM", song = GYM,
@@ -158,9 +168,8 @@ local rooms = {
   }),
   room({
     id = "JO_KOGAS_ROOM", name = "KOGA", number = 1, before = "JO_WILLS_ROOM", after = "JO_BRUNOS_ROOM", song = GYM,
-    who = "OBJ_EVENT_GFX_KOGA",
-    things = { { "ninjaTree", 0, 5 }, { "ninjaTree", 8, 5 }, { "ninjaTree", 0, 9 }, { "ninjaTree", 8, 9 },
-      { "ninjaTree", 2, 11 }, { "ninjaTree", 6, 11 } },
+    who = "koga",
+    things = garden({ { 0, 4 }, { 8, 4 }, { 0, 8 }, { 8, 8 }, { 2, 10 }, { 6, 10 } }),
     hello = "Fwahahaha!\\pI'm KOGA, of the ELITE FOUR. I live in\nthe shadows. I'm a ninja!\\p"
       .. "I'll confuse you, put you to sleep, or\nfill you with poison…\\p"
       .. "POKéMON isn't just about brute force.\nYou'll see soon enough!",
@@ -169,7 +178,7 @@ local rooms = {
   }),
   room({
     id = "JO_BRUNOS_ROOM", name = "BRUNO", number = 2, before = "JO_KOGAS_ROOM", after = "JO_KARENS_ROOM", song = GYM,
-    who = "OBJ_EVENT_GFX_BRUNO",
+    who = "bruno",
     hello = "I'm BRUNO, of the ELITE FOUR.\\p"
       .. "I train to the very limit, because I\nbelieve in what we can become!\\p"
       .. "I and my FIGHTING POKéMON get up after\neverything, and we never yield.\\p"
