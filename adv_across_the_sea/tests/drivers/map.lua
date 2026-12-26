@@ -5,6 +5,7 @@
 --   EMERALD_ROM=<path> FIRERED_ROM=<path> tools/driver.sh adv_across_the_sea/tests/drivers/map.lua
 local U = require("tests.drivers.util")
 
+local HAS_JOHTO = require("mods.adv_across_the_sea.src.Johto").open
 local TOWN_MAP = 361
 local LISTENING = 4 -- the state in which Emerald's wall map takes buttons
 local TREECKO = 277
@@ -131,6 +132,26 @@ local function dex(game, name)
   for _ = 1, 4 do U.tap(game, "b") U.wait(100) end
 end
 
+local function johto(game)
+  go(game, "JO_VIOLET_CITY", 31, 43)
+  shot(game, "Johto_sign")
+  townMaps(game, "Johto", "VIOLET CITY")
+  local session = M.Runtime.getSession()
+  check(M.Save.locationName(session) == "VIOLET CITY", "a save says where it is")
+  M.Party.giveMonToPlayer(session, TREECKO, 5)
+  local own = session.party[1]
+  own.metLocation = M.Pokemon.currentMapSec(session)
+  check(M.Mapsec.name(own.metLocation) == "VIOLET CITY", "and a Pokemon where it was met")
+  check(M.Protocol.packMon3(own).metLocation == own.metLocation % 256, "which a trade takes to nowhere")
+  dex(game, "Johto")
+  go(game, "JO_SPROUT_TOWER_1F", 8, 8)
+  shows(game, "Johto's map in a tower", "VIOLET CITY", function()
+    M.TownMap.show({ session = M.Runtime.getSession(), mode = "wall" })
+  end)
+  go(game, "JO_ROUTE_32", 10, 20)
+  nav(game, "Johto")
+end
+
 return function(game)
   local ok, why = xpcall(function()
     start(game)
@@ -141,23 +162,7 @@ return function(game)
     go(game, "FR_VIRIDIAN_FOREST", 29, 60)
     nav(game, "Kanto") -- the forest is told under Route 2
     everyMap(game)
-    go(game, "JO_VIOLET_CITY", 31, 43)
-    shot(game, "Johto_sign")
-    townMaps(game, "Johto", "VIOLET CITY")
-    local session = M.Runtime.getSession()
-    check(M.Save.locationName(session) == "VIOLET CITY", "a save says where it is")
-    M.Party.giveMonToPlayer(session, TREECKO, 5)
-    local own = session.party[1]
-    own.metLocation = M.Pokemon.currentMapSec(session)
-    check(M.Mapsec.name(own.metLocation) == "VIOLET CITY", "and a Pokemon where it was met")
-    check(M.Protocol.packMon3(own).metLocation == own.metLocation % 256, "which a trade takes to nowhere")
-    dex(game, "Johto")
-    go(game, "JO_SPROUT_TOWER_1F", 8, 8)
-    shows(game, "Johto's map in a tower", "VIOLET CITY", function()
-      M.TownMap.show({ session = M.Runtime.getSession(), mode = "wall" })
-    end)
-    go(game, "JO_ROUTE_32", 10, 20)
-    nav(game, "Johto")
+    if HAS_JOHTO then johto(game) end
     go(game, "EM_OLDALE_TOWN", 6, 17)
     townMaps(game, "Hoenn", "OLDALE TOWN")
     nav(game, "Hoenn")
