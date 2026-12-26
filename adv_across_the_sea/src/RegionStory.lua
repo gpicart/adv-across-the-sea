@@ -2,7 +2,9 @@
 -- numbers of their own (src/RegionNumbers.lua).  A script of the region, and
 -- what it calls, names them as its own game does; they are moved here, when
 -- they are read or written.
-local RegionKeys = require((...):gsub("[^.]+$", "") .. "RegionKeys")
+local folder = (...):gsub("[^.]+$", "")
+local RegionKeys = require(folder .. "RegionKeys")
+local RegionRanges = require(folder .. "RegionRanges")
 
 local RegionStory = {}
 
@@ -34,12 +36,12 @@ local function wrap(region, flags, name, ids, move, shared)
   end
 end
 
-local function wrapTrainers(region, flags)
+-- A trainer of the region has their flag among the region's.
+function RegionStory.wrapTrainers(region, flags)
   local own = flags.trainerFlagId
   function flags.trainerFlagId(trainer)
-    local id = tonumber(trainer) or 0
-    if id < region.trainers then return own(trainer) end
-    return region.flags + flags.TRAINER_FLAGS_START + id - region.trainers
+    if not RegionRanges.owns(region, "trainers", trainer) then return own(trainer) end
+    return region.flags + flags.TRAINER_FLAGS_START + tonumber(trainer) - region.trainers
   end
 end
 
@@ -90,7 +92,7 @@ function RegionStory.install(region, numbers, engine, ownsMap)
   wrap(region, flags, "setFlag", flags.IDS, flag, numbers.sharedFlags)
   wrap(region, flags, "getVar", flags.VAR_IDS, var, numbers.sharedVars)
   wrap(region, flags, "setVar", flags.VAR_IDS, var, numbers.sharedVars)
-  wrapTrainers(region, flags)
+  RegionStory.wrapTrainers(region, flags)
   wrapLoading(region, numbers, flags)
   wrapForgotten(numbers, engine.Space)
   wrapCounters(numbers, engine.Semantics)

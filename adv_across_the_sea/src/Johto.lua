@@ -2,12 +2,26 @@
 -- written here (docs/dev/johto-plan.md).  The fields are those of a row of
 -- src/Regions.lua; what only makes sense for an import is not here.
 --
---   places   its maps, a file each (src/MapGrid.lua says how one is written)
+--   places     its maps, in files of one or more (src/MapGrid.lua says how an
+--              outside is written, and src/RoomBlocks.lua an inside)
+--   story      what it keeps in the save, and its battles
+--   drawn      the people drawn for it, on the map and in battle.  `order` is
+--              their number: new ones go last.  "friend" is Gold or Kris, the
+--              one that is not being played
 --
 -- The numbers are never moved: flags, variables and trainers go into the
 -- save.  A trainer's stays under 0x4000, where an operand of a script begins
 -- to name a variable.
 local folder = (...):gsub("[^.]+$", "")
+
+local function places(...)
+  local out = {}
+  for _, name in ipairs({ ... }) do
+    local file = require(folder .. "Place" .. name)
+    for _, place in ipairs(file.id and { file } or file) do out[#out + 1] = place end
+  end
+  return out
+end
 
 return {
   id = "johto",
@@ -25,5 +39,10 @@ return {
   classes = 2000,
   sprites = 30000,
   files = {},
-  places = { require(folder .. "PlaceNewBark") },
+  places = places("NewBark", "ElmsLab", "PlayersHouse", "NewBarkHouses"),
+  story = require(folder .. "JohtoStory"),
+  drawn = {
+    cast = require(folder .. "JohtoCast"), portraits = require(folder .. "JohtoPortraits"),
+    order = { "elm", "silver", "gold", "kris", "friend" },
+  },
 }

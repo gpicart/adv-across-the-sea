@@ -1,6 +1,8 @@
 -- The Vs. Seeker, in the region only: Emerald left it out for Match Call.
 -- The engine has FireRed's whole; it is given the region's numbers, and
 -- asked wherever Emerald's rematches would be.
+local RegionRanges = require((...):gsub("[^.]+$", "") .. "RegionRanges")
+
 local RegionVsSeeker = {}
 
 -- Who fights again, and as whom, by the moved numbers of the trainers.
@@ -57,7 +59,7 @@ end
 -- `rematch` is Emerald's list of who wants to fight again.
 local function wrapRematches(region, engine, rematch)
   local seeker, flags = engine.VsSeeker, engine.Flags
-  local function regional(id) return (tonumber(id) or 0) >= region.trainers end
+  local function regional(id) return RegionRanges.owns(region, "trainers", id) end
   local function talkedTo()
     local space = engine.Space
     return flags.getVar(space.store, space.vm and space.vm.ctx, engine.Ctx.VAR_LAST_TALKED)

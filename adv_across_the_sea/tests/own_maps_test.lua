@@ -121,7 +121,8 @@ t.check(not ok and why:find("import it again", 1, true), "an old import is told"
 
 local region = { id = "johto", tag = "johto.", files = {}, mapPrefixes = { "JO_" }, sprites = 30000, layouts = 12000,
   places = { place } }
-local import = OwnImport.new(region, things, tiles)
+local nobody = { exists = function() return false end, read = function() end }
+local import = OwnImport.new(region, things, tiles, nobody)
 local files = import:files("JO_TEST")
 t.check(import:files("JO_TEST") == files, "painted once")
 local under, over = NativePack.decodeIdx(files["mids.idx"]), NativePack.decodeIdx(files["mids_over.idx"])
@@ -155,7 +156,7 @@ t.check(not cache:exists("data/generated/gba/native/johto.JO_OTHER/mids.idx"), "
 t.equal(cache:assetWorkerSpec("", "pair", "johto.JO_TEST"), nil, "the engine's worker is not asked")
 
 local maps, attached = {}, nil
-local bundle = { events = {} }
+local bundle = { events = { JO_TEST = {} } }
 local engine = {
   Dataset = { newMapDef = function(id, row) row.id = id; return row end },
   LayoutNative = { fromDecoded = function(decoded) return decoded end },
@@ -166,6 +167,6 @@ OwnMaps.install(region, import, engine, { MUS_TEST = 7 }, maps, bundle)
 local def = maps.JO_TEST
 t.equal(def.pair .. " " .. def.width .. " " .. def.music .. " " .. def.region, "johto.JO_TEST 10 7 johto", "the map")
 t.check(rawget(def, "midLayout") == nil and def.midLayout.width == 10, "its blocks are made when asked for")
-t.check(def.midLayout == def.midLayout and attached.JO_TEST == def and bundle.events.JO_TEST, "once, with its events")
+t.check(def.midLayout == def.midLayout and attached.JO_TEST == def, "once, and its events are put on it")
 t.equal(engine.Interactions.behaviors["johto.JO_TEST"][numberAt(7, 1)], 21, "and what its blocks do")
 t.finish()

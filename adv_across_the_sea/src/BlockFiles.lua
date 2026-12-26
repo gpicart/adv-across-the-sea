@@ -1,9 +1,6 @@
 -- A painted map of ours as the files the engine reads a tileset from:
 -- palettes.bin, mids.idx (under the people), mids_over.idx (over them),
 -- anim_manifest.lua and an anim_<name>.idx for each kind of block that moves.
-local folder = (...):gsub("[^.]+$", "")
-local BlockPainter = require(folder .. "BlockPainter")
-
 local BlockFiles = {}
 BlockFiles.__index = BlockFiles
 
@@ -91,11 +88,12 @@ function BlockFiles:paletteFile()
   return table.concat(out)
 end
 
--- All of them by name.  `blocks` is the map's src/MapBlocks.lua, `tiles`
+-- All of them by name.  `blocks` is the map's src/MapBlocks.lua or
+-- src/RoomBlocks.lua, `tiles`
 -- src/HostTiles.lua, and `pictures(name)` draws one of src/MapThings.lua.
 function BlockFiles.of(blocks, tiles, pictures)
   local self = BlockFiles.new(blocks.grid.place.id)
-  local painter = BlockPainter.new(blocks, tiles, pictures)
+  local painter = blocks:painter(tiles, pictures)
   local empty = self:block({})
   local under, over = { [0] = empty }, { [0] = empty }
   for id, block in ipairs(blocks.list) do

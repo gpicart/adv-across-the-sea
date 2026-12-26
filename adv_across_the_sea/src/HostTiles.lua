@@ -1,40 +1,30 @@
--- The tiles Johto's ground is made of: those of Kanto's towns, read from the
--- player's own import.  Nothing of them is kept in this mod.
+-- The tiles Johto is made of: those of Kanto's towns and houses, read from
+-- the player's own import.  Nothing of them is kept in this mod.
 --
 -- Colours are the numbers of src/Picture.lua.
 local folder = (...):gsub("[^.]+$", "")
+local HostSheet = require(folder .. "HostSheet")
 local Picture = require(folder .. "Picture")
 
 local HostTiles = {}
 HostTiles.__index = HostTiles
 
-HostTiles.PAIR = "pallet_outdoor"
+HostTiles.PAIR = "pallet_outdoor" -- the ground's
 -- What moves, as FireRed counts it (tileset_anim.lua): each of its files has
 -- all its blocks in a frame, and then again in the next.
 HostTiles.MOVING = { "water", "flower" }
 
-local NATIVE = "native/"
 local SIZE = 256 -- pixels of a block
-local HEADER = 12 -- bytes of a sheet of blocks before its numbers
 
 -- `import`: src/RegionImport.lua, Kanto's.  `decodePalettes`: native_pack.lua.
 function HostTiles.new(import, decodePalettes)
-  return setmetatable({ import = import, decodePalettes = decodePalettes, kept = {} }, HostTiles)
+  return setmetatable({ import = import, decodePalettes = decodePalettes, sheets = {}, kept = {} }, HostTiles)
 end
 
-local function word(blob, at) return blob:byte(at) + blob:byte(at + 1) * 256 end
-
--- One layer of the blocks: colour numbers by block and pixel, 0 for none.
-local function sheet(blob)
-  if not blob then return function() return 0 end end
-  local count, slots = word(blob, 7), {}
-  for i = 0, count - 1 do slots[word(blob, HEADER + 1 + i * 2)] = i end
-  local start = HEADER + count * 2 + 1
-  return function(block, at) return slots[block] and blob:byte(start + slots[block] * SIZE + at) or 0 end
-end
-
-function HostTiles:file(name)
-  return self.import:read(self.import.ROOT .. NATIVE .. HostTiles.PAIR .. "/" .. name)
+-- One of Kanto's sets of tiles, by the engine's name for it.
+function HostTiles:sheet(pair)
+  self.sheets[pair] = self.sheets[pair] or HostSheet.new(self.import, pair, self.decodePalettes)
+  return self.sheets[pair]
 end
 
 local function moving(rows)
@@ -48,35 +38,22 @@ local function moving(rows)
 end
 
 function HostTiles:load()
-  if self.layers then return end
-  local blob = self:file("mids.idx")
-  if not blob then error("Kanto's import has no " .. HostTiles.PAIR .. ": import it again", 0) end
-  self.layers = {
-    -- The upper one first.
-    under = { sheet(self:file("mids_mid.idx")), sheet(blob) }, over = { sheet(self:file("mids_over.idx")) },
-  }
-  self.colors = assert(self.decodePalettes(self:file("palettes.bin")))
-  self.moving = moving(assert(load(self:file("anim_manifest.lua"), "@anim_manifest.lua", "t", {}))())
+  if self.moving then return end
+  local source = self:sheet(HostTiles.PAIR):file("anim_manifest.lua")
+  self.moving = moving(assert(load(source, "@anim_manifest.lua", "t", {}))())
 end
 
-local function colorAt(self, layers, block, at)
-  for _, layer in ipairs(layers) do
-    local index = layer(block, at)
-    if index ~= 0 then return self.colors[math.floor(index / 16)][index % 16] end
-  end
-end
-
--- A block of one layer, "under" the people or "over" them: its colours by
+-- A block of the ground, "under" the people or "over" them: its colours by
 -- pixel, from 0 to 255, nil where it is see-through.
 function HostTiles:block(block, name)
-  self:load()
-  local key = name .. block
-  if not self.kept[key] then
-    local out = {}
-    for at = 0, SIZE - 1 do out[at] = colorAt(self, self.layers[name], block, at) end
-    self.kept[key] = out
+  local sheet = self:sheet(HostTiles.PAIR)
+  if name == "over" then return sheet:layer(block, "top") end
+  if not self.kept[block] then
+    local out, bottom, middle = {}, sheet:layer(block, "bottom"), sheet:layer(block, "middle")
+    for at = 0, SIZE - 1 do out[at] = middle[at] or bottom[at] end
+    self.kept[block] = out
   end
-  return self.kept[key]
+  return self.kept[block]
 end
 
 -- How a block moves: "water", "flower", or nil.
@@ -96,7 +73,7 @@ end
 function HostTiles:frame(kind, block, frame)
   self:load()
   local row = self.moving[kind]
-  row.file = row.file or self:file("anim_" .. kind .. ".rgba")
+  row.file = row.file or self:sheet(HostTiles.PAIR):file("anim_" .. kind .. ".rgba")
   local start, out = (frame * row.count + row.slots[block]) * SIZE * 4, {}
   for at = 0, SIZE - 1 do
     out[at] = Picture.color({ row.file:byte(start + at * 4 + 1, start + at * 4 + 3) })

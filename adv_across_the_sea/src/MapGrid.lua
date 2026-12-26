@@ -7,10 +7,14 @@
 --
 -- Trees and rocks begin on even cells.
 --
--- A place (src/Place*.lua) is { id, name, song, border, grid, things }.
+-- A place (src/Place*.lua) is { id, name, song, border, grid, things, doors }.
 -- `border` is the letter of what is seen past its edges, and a thing is
 -- { "<name in src/MapThings.lua>", x, y }: the cell its lower left corner
--- stands on, counted from 0.
+-- stands on, counted from 0.  src/Doorways.lua says what a door is,
+-- src/OwnEvents.lua how its people and signs are written, and
+-- src/RoomBlocks.lua how an inside is.
+local Doorways = require((...):gsub("[^.]+$", "") .. "Doorways")
+
 local MapGrid = {}
 MapGrid.__index = MapGrid
 
@@ -66,7 +70,7 @@ end
 function MapGrid:ground(x, y) return KINDS[self:letter(x, y)].ground end
 
 -- The cells a thing stands on: true where nobody walks, or what the cell does
--- where its `steps` are.  `things` is src/MapThings.lua.
+-- where its `steps` or a door are.  `things` is src/MapThings.lua.
 function MapGrid:solids(things)
   local out = {}
   for _, row in ipairs(self.place.things or {}) do
@@ -78,6 +82,7 @@ function MapGrid:solids(things)
       out[(row[3] - step[2]) * self.width + row[2] + step[1]] = step[3]
     end
   end
+  Doorways.put(self.place, self.width, out)
   return out
 end
 
