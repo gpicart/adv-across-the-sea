@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- PROF. OAK calls about the AIDE of ROUTE 2 who gives FLASH once the player has CUT, which the way to him needs. He did as soon as CERULEAN CITY's BADGE was won.
 - After your first badge in a region, its professor calls to say that the MART of that town sells new TMs: PROF. OAK in Kanto and PROF. BIRCH in Hoenn, once the POKéNAV can take calls. It is for those who play with Advance Movesets and its NEW MOVES on, and in a save with more badges he calls too, once.
 - The map is new, with the POKéPAD's look: MAP, the TOWN MAP, the maps on the walls and FLY. The whole region is on the screen in colour, with its hills, woods and roads, and each city has a drawing of its own: the lighthouse of VERMILION CITY, the crater of SOOTOPOLIS CITY, the tree houses of FORTREE CITY. The regions are tabs on top, which L and R turn. The name of the place is at the bottom, with the cave or the forest in it once you have been there. For FLY, the cities you have not been to are grey. SCREENS on CLASSIC gives back the game's own.
 - The professors say where the option of the levels is now: LEVELS, in OPTIONS.
