@@ -87,27 +87,24 @@ function PadPieces:drawItem(id, x, y, scale)
   love.graphics.pop()
 end
 
--- The arrows of the pad, side by side: "<>" or "^v".
+-- The arrows of the pad: left and right, or up and down.
 local ARROWS = {
-  ["<>"] = { { 3, 0, 3, 6, 0, 3 }, { 7, 0, 7, 6, 10, 3 } },
-  ["^v"] = { { 0, 3, 6, 3, 3, 0 }, { 0, 5, 6, 5, 3, 8 } },
+  ["<>"] = { colors = { r = RED }, rows = {
+    "...r...r...", "..rr...rr..", ".rrr...rrr.", "rrrr...rrrr", ".rrr...rrr.", "..rr...rr..", "...r...r..." } },
+  ["^v"] = { colors = { r = RED }, rows = {
+    "...r...", "..rrr..", ".rrrrr.", "rrrrrrr", ".......", ".......", "rrrrrrr", ".rrrrr.", "..rrr..", "...r..." } },
 }
-local ARROWS_WIDTH = { ["<>"] = 10, ["^v"] = 6 }
 
+-- It answers with how wide it is.
 function PadPieces:drawKey(key, x)
-  local arrows = ARROWS[key]
-  if not arrows then
+  if not ARROWS[key] then
     self.font.draw(key, x, FOOT, INK.key)
     return self.font.measure(key, INK.key)
   end
-  love.graphics.setColor(PassPainter.color(RED))
-  for _, points in ipairs(arrows) do
-    local moved = {}
-    for index, at in ipairs(points) do moved[index] = at + (index % 2 == 1 and x or FOOT + 3) end
-    love.graphics.polygon("fill", moved)
-  end
-  love.graphics.setColor(1, 1, 1, 1)
-  return ARROWS_WIDTH[key]
+  self.painted[key] = self.painted[key] or PadPainter.picture(ARROWS[key])
+  local arrows = self.painted[key]
+  love.graphics.draw(arrows, x, FOOT + 7 - math.floor(arrows:getHeight() / 2))
+  return arrows:getWidth()
 end
 
 -- The line at the bottom: { { "A", "Use" }, { "<>", "Page" } }.
