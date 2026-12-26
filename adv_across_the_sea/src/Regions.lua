@@ -28,6 +28,8 @@
 --   league      what its game forgets when the player loses, so that its
 --               Elite Four are fought again from the first
 --               (pokefirered/data/scripts/hall_of_fame.inc:24)
+--   lesson      who shows how to catch: the map, what `var` is at while he
+--               waits and once he has shown it, and what he gives then
 --   roamers     the Pokemon that walk along its routes, one at a time
 --   dex         how many of the first Pokemon of the national list are its own
 --   items       its items that do nothing in Emerald and are given back what
@@ -125,6 +127,10 @@ return {
         { page = 3, sec = 174, cover = "navel_rock_patch.png", x = 104, y = 88 },
         { page = 4, sec = 187, cover = "birth_island_patch.png", x = 168, y = 128 },
       },
+    },
+    lesson = {
+      map = "FR_VIRIDIAN_CITY", var = "VAR_MAP_SCENE_VIRIDIAN_CITY_OLD_MAN", waits = 1, done = 2,
+      gift = "ITEM_TEACHY_TV",
     },
     roamers = { "SPECIES_RAIKOU", "SPECIES_ENTEI", "SPECIES_SUICUNE" },
     dex = 151,
