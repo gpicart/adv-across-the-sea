@@ -4,8 +4,9 @@ The POKéPAD is a travel organizer: one device for Kanto, Hoenn and Johto. It op
 list of rows, and it holds everything START holds today plus a phone and a
 page of what is on today.
 
-Status: brainstormed with gpicart on 2026-12-26. Nothing is coded. The rules
-of [plan.md](plan.md) apply here too.
+Status: approved by gpicart on 2026-12-26. Nothing is coded. It is built on
+the `johto` branch, as Johto is, and reaches `main` with it. The rules of
+[plan.md](plan.md) apply here too.
 
 ## What gpicart approved
 
