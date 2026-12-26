@@ -141,7 +141,8 @@ function PadPainter.picture(icon)
   return on:image()
 end
 
--- A tile lit from above, with its thing on it.
+-- A tile lit from above, with its thing on it: `drawing`, or the one of
+-- src/PadIcons.lua that `icon` says.
 function PadPainter.tile(tile)
   local size, base = PadPainter.TILE, tile.color
   local on = PassPainter.new(size.width, size.height)
@@ -150,7 +151,7 @@ function PadPainter.tile(tile)
   round(on, PadPainter.shaded(base, 1.12, 12), 1, 1, size.width - 2, 18, 5)
   on:rect(base, 1, 14, size.width - 2, 7)
   on:rect("ffffff", 5, 2, size.width - 10, 1)
-  stamp(on, PadIcons[tile.icon], 1, 0)
+  stamp(on, tile.drawing or PadIcons[tile.icon], 1, 0)
   return on:image()
 end
 
@@ -188,13 +189,14 @@ function PadPainter.skies()
   return out
 end
 
--- Everything PadScreen draws, by name.
-function PadPainter.all()
+-- Everything PadScreen draws, by name.  `groups`: lists of tiles, START's
+-- unless told.
+function PadPainter.all(groups)
   local out = {
     pocket = PadPainter.pocket(), tiles = {},
     rings = { PadPainter.ring(false), PadPainter.ring(true) },
   }
-  for _, group in ipairs({ PadTiles.PLACES, PadTiles.OTHERS, { PadTiles.PLAIN } }) do
+  for _, group in ipairs(groups or { PadTiles.PLACES, PadTiles.OTHERS, { PadTiles.PLAIN } }) do
     for _, tile in pairs(group) do out.tiles[tile.icon] = PadPainter.tile(tile) end
   end
   return out

@@ -135,6 +135,23 @@ function PadPieces:drawKey(key, x)
   return arrows:getWidth()
 end
 
+-- The arrow of a value that has another one before it.
+function PadPieces.drawBefore(x, y)
+  love.graphics.setColor(PassPainter.color(RED))
+  for column = 0, 3 do love.graphics.rectangle("fill", x + 3 - column, y + 1 + column, 1, 7 - column * 2) end
+  love.graphics.setColor(1, 1, 1, 1)
+end
+
+-- Where a list of `count` rows is, with `seen` of them in sight after `above`.
+function PadPieces.drawBar(x, y, height, count, seen, above)
+  local part = math.floor(height * seen / count)
+  love.graphics.setColor(PassPainter.color(C.band))
+  love.graphics.rectangle("fill", x, y, 3, height)
+  love.graphics.setColor(PassPainter.color(C.bronze))
+  love.graphics.rectangle("fill", x, y + math.floor((height - part) * above / (count - seen)), 3, part)
+  love.graphics.setColor(1, 1, 1, 1)
+end
+
 -- The line at the bottom: { { "A", "Use" }, { "<>", "Page" } }.
 function PadPieces:drawKeys(keys)
   local x = S.x + 6

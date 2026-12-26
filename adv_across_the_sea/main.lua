@@ -42,7 +42,9 @@
 --     src/PadPartyScreen.lua, src/PadSmallIcon.lua), the
 --     summary of a POKéMON (src/PadSummary.lua, src/SummaryFacts.lua,
 --     src/SummaryCard.lua, src/SummaryPages.lua, src/SummaryMoves.lua,
---     src/SummaryMovesPage.lua, src/PadRibbons.lua), the pieces they share
+--     src/SummaryMovesPage.lua, src/PadRibbons.lua), OPTIONS
+--     (src/PadOptions.lua, src/PadOptionScreen.lua, src/OptionSections.lua,
+--     src/OptionWords.lua, src/OptionIcons.lua), the pieces they share
 --     (src/PadPieces.lua, src/PadTypes.lua), what is left of the POKéNAV
 --     (src/PadNav.lua), and the calls that come in (src/Calls.lua,
 --     src/CallList.lua, src/CallBox.lua, src/CallPainter.lua,
@@ -65,8 +67,7 @@
 --     src/VoyagePeople.lua, src/Arrival.lua), who has a word about the
 --     levels there: Advance Scaling's (src/SecondRegion.lua), or without it
 --     the ones the badges of the other regions make (src/RegionLevels.lua,
---     src/BadgeLevels.lua), on the page REGIONS of OPTIONS
---     (src/RegionOptions.lua);
+--     src/BadgeLevels.lua), in OPTIONS (src/RegionOptions.lua);
 --   * doors that open, tiles that move and floors that push
 --     (src/RegionDoors.lua, src/RegionTiles.lua, src/RegionFloor.lua);
 --   * the first POKéMON, of any generation (src/Starters.lua,
@@ -265,7 +266,8 @@ local ENGINE = {
   FameChecker = "core.game3.fame_checker", FameScreen = "ui.game3.fame_checker", TeachyTv = "core.game3.teachy_tv",
   BattleKinds = "core.game3.battle.kinds",
   Battle = "core.game3.battle", FieldMoves = "core.game3.field_moves", BattleEngine = "core.game3.battle.engine",
-  OptionPages = "ui.game3.option_rows", BattleState = "core.game3.battle.state",
+  OptionPages = "ui.game3.option_rows", OptionMenu = "ui.game3.rse.option_menu",
+  ShaderMenu = "ui.game3.shaderfx_menu", BattleState = "core.game3.battle.state",
   BattleRules = "core.game3.battle.rules", Types = "core.game3.battle.types",
   LayoutNative = "core.game3.layout_native", NativePack = "import.gba.native_pack", Damage = "core.game3.battle.damage",
   MainMenu = "ui.game3.rse.main_menu_rse", Dex = "core.game3.dex", Pokedex = "ui.game3.rse.pokedex",

@@ -5,13 +5,14 @@
 -- and the link rooms' short lists stay lists, on the same cover
 -- (src/PadPlaces.lua), and saving (src/PadSave.lua), the bag
 -- (src/PadBag.lua), the team (src/PadParty.lua) and the summary of a POKéMON
--- (src/PadSummary.lua) are on it too.  Of Hoenn's POKéNAV it keeps two tiles
--- (src/PadNav.lua).
+-- (src/PadSummary.lua) are on it too, and OPTIONS (src/PadOptions.lua).  Of
+-- Hoenn's POKéNAV it keeps two tiles (src/PadNav.lua).
 local folder = (...):gsub("[^.]+$", "")
 local PadBag = require(folder .. "PadBag")
 local PadFrame = require(folder .. "PadFrame")
 local PadListScreen = require(folder .. "PadListScreen")
 local PadNav = require(folder .. "PadNav")
+local PadOptions = require(folder .. "PadOptions")
 local PadPages = require(folder .. "PadPages")
 local PadParty = require(folder .. "PadParty")
 local PadPlaces = require(folder .. "PadPlaces")
@@ -29,8 +30,8 @@ local BACK = { up = true, left = true }
 local LESSON = { id = "pokenav", words = "L and R turn to the POKéNAV." }
 
 -- `own`: isOn(), whether the player wants it; hasScreens(), whether the bag, the
--- team and the summary go in it too; facts(), for the top bar; phone (src/Phone.lua);
--- today (src/Today.lua); split(), Advance Split's exports; hooks, the mod's.
+-- team, the summary and OPTIONS go in it too; facts(), for the top bar; phone
+-- (src/Phone.lua); today (src/Today.lua); split(), Advance Split's exports; hooks, the mod's.
 function Pokepad.new(engine, own)
   -- What the window shows of the map past the game's own screen; the engine
   -- forgets it at every frame.
@@ -42,6 +43,7 @@ function Pokepad.new(engine, own)
     list = PadListScreen.new(frame), save = PadSave.new(engine, frame, own.isOn),
     bag = PadBag.new(engine, frame, own.hasScreens),
     party = PadParty.new(engine, own.facts, darken, own.hasScreens),
+    options = PadOptions.new(engine, frame, own.hasScreens),
     summary = PadSummary.new(engine, darken, own.hasScreens, own.split) }, Pokepad)
 end
 
@@ -171,6 +173,7 @@ function Pokepad:install()
   self.summary:install()
   self.bag:install()
   self.party:install()
+  self.options:install()
   self.nav:install(self.own.hooks)
   local menu = self.engine.StartList
   local show, reset, plain = menu.show, menu.resetCursor, nil

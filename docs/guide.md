@@ -12,11 +12,11 @@ A save made in Kanto needs the mod. Without it, it opens with you at home in Hoe
 
 ## The levels
 
-The other region's trainers and wild POKéMON are stronger the more badges you bring from across the sea, so either order works. OPTIONS has it on the page REGIONS: LEVELS, BY BADGES or ORIGINAL.
+The other region's trainers and wild POKéMON are stronger the more badges you bring from across the sea, so either order works. OPTIONS has it in CHALLENGE: LEVELS, BY BADGES or ORIGINAL.
 
 ## The POKéPAD
 
-START opens it, in every region. The arrows go from tile to tile, A opens one, and L and R turn to the second page, where MODS, EXIT and what other mods add are. Once you have HOENN's POKéNAV, CONTESTS is there too, with its CONDITION and its RIBBONS; its map is MAP and its calls are PHONE. If you want the game's own list back, OPTIONS has it on the page REGIONS: MENU, POKéPAD or CLASSIC. BAG & SUMMARY, under it, gives back only the game's own BAG, team and SUMMARY. In the Safari Zone, the Battle Frontier and the link rooms it shows the short list of that place, with a postcard: the Safari Zone's has the BALLS and the steps that are left, and the Battle Pyramid's the floor you are on.
+START opens it, in every region. The arrows go from tile to tile, A opens one, and L and R turn to the second page, where MODS, EXIT and what other mods add are. Once you have HOENN's POKéNAV, CONTESTS is there too, with its CONDITION and its RIBBONS; its map is MAP and its calls are PHONE. If you want the game's own list back, OPTIONS has it in SCREEN: MENU, POKéPAD or CLASSIC. SCREENS, under it, gives back only the game's own BAG, team, SUMMARY and OPTIONS. On CLASSIC both are on the page REGIONS of the game's own OPTION. In the Safari Zone, the Battle Frontier and the link rooms it shows the short list of that place, with a postcard: the Safari Zone's has the BALLS and the steps that are left, and the Battle Pyramid's the floor you are on.
 
 The BAG, your team and the SUMMARY of a POKéMON open in it too. In the BAG, left and right change the pocket and the card on the right says what the item does. The team has a card of the POKéMON under the cursor and, at the bottom, the item it holds; A says what you can do with it, with the moves it can use outside a battle in blue, and B leaves. Where several are chosen, START goes to READY. The SUMMARY has INFO, STATS and MOVES, and left and right go from one to the next: STATS has the EVs and the IVs of each stat, A on MOVES goes one by one to read them or change their places, and right of MOVES is what they do in a CONTEST. If INFO says that it has RIBBONS, A shows them.
 
