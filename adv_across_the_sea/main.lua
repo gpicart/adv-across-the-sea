@@ -103,6 +103,9 @@
 --     (src/MapSheet.lua, src/SeaChart.lua), a KEY ITEM that marks the
 --     legendary POKéMON (src/MapItem.lua, src/LegendSpots.lua,
 --     src/LegendHunt.lua, src/LegendMarks.lua);
+--   * the mods that show the map in three dimensions, which read a map by
+--     the rules of the game it is from (src/MapLayouts.lua,
+--     src/RegionRules.lua, src/VoxelDiorama.lua, src/SuperVoxel.lua);
 --   * Johto, which no game has for this console (docs/dev/johto-plan.md): its
 --     maps are written with letters and painted when they are walked
 --     (src/Johto.lua, src/OwnImport.lua, src/OwnMaps.lua, src/MapGrid.lua,
@@ -221,6 +224,7 @@ local MODULES = {
   "SaffronStation", "TrainRide",
   "Apricorns", "KurtBalls", "KurtBallPainter", "KurtsWork", "CornerPrizes", "CornerFlip", "JohtoTrades",
   "FruitTrees", "OwnCalendar", "Boulders", "OwnRematches", "NewBarkFriend", "TitleScreen", "TitlePainter",
+  "MapLayouts", "RegionRules", "VoxelDiorama", "SuperVoxel",
 }
 
 -- The engine's modules the steps below use, by the name they are given.
@@ -306,6 +310,8 @@ local ENGINE = {
   Pokemon = "core.game3.pokemon", TrainerCard = "ui.game3.trainer_card",
   DexGfx = "ui.game3.rse.pokedex_gfx",
   DexList = "ui.game3.rse.pokedex_list", DexArea = "ui.game3.rse.pokedex_area",
+  Family = "import.gba.family", MapTree = "import.gba.map_tree", Json = "link.Json",
+  FieldView = "core.game3.field_view",
   Trainers = "core.game3.scripting.trainers", TrainerSight = "core.game3.trainer_sight",
 }
 
@@ -946,12 +952,47 @@ local function addOwnRegion(m, engine, row, game, kanto)
   row.wilds:install(row.import.blocks)
 end
 
+local LAST = -1000 -- after whatever else is done at an event
+
 -- The engine gives its tiles and sprites a cache of their own when it loads;
 -- they are given the one that has the regions.
 local function useSharedCache(engine)
   local cache = engine.Dataset.cache()
   engine.Tiles.install(cache)
   engine.OwSprites.install(cache)
+end
+
+-- The folder of each map of a region in its import, by the map's id and by its
+-- slot there.
+local function mapFolders(m, engine, row, maps)
+  return m.AsGame.run(engine, row.import.game, function()
+    local out = {}
+    for id in pairs(maps) do
+      local slot = row.owns(id) and engine.MapCatalog.slotKeyFor(id)
+      local folder = slot and engine.MapTree.folder(slot)
+      if folder then out[id], out[slot] = folder, folder end
+    end
+    return out
+  end)
+end
+
+-- The mods that show the map in three dimensions, if one is there.  `maps` are
+-- the game's, and Johto's are made of the tiles of `kanto`'s game.
+local function fitMapViewers(m, engine, mod, maps, kanto)
+  m.MapLayouts.install(engine, function(mapId) return maps[mapId] end)
+  local function gameOf(mapId)
+    local pair = maps[mapId] and maps[mapId].pair or ""
+    local isRegions = pair:find(kanto.region.tag, 1, true) == 1 or pair:find(m.Johto.tag, 1, true) == 1
+    return isRegions and kanto.import.game or nil
+  end
+  if mod.find(m.VoxelDiorama.ID) then
+    m.VoxelDiorama.install(engine, m.RegionRules.new(gameOf):answerFamily(engine.Family))
+  end
+  local other = mod.find(m.SuperVoxel.ID)
+  if other then
+    m.SuperVoxel.new(other.exports.lib, kanto.import, mapFolders(m, engine, kanto, maps), engine.Json.decode)
+      :install(m.RegionRules.new(gameOf):answerFamily(engine.Family):answerVersion(engine.GameVersion))
+  end
 end
 
 -- What other mods can ask of a region (src/RegionRows.lua), and what a test
@@ -1052,6 +1093,10 @@ return function(mod)
     later:addAll(specials, event.game.data.maps)
     useSharedCache(engine)
   end)
+  -- After the other mods' own, which is when they change the engine.
+  mod.events:on("game.ready", function(event)
+    fitMapViewers(m, engine, mod, event.game.data.maps, regions[1])
+  end, LAST)
   addExports(mod, regionOf, dex, cast.characters, scenes.starters)
   addRegionExports(mod, m, list, voyage, calls)
 end
