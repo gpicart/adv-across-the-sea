@@ -8,8 +8,16 @@ local S = require("tests.drivers.em_story_util")
 local Play, d, shots
 local M, LONG, fought
 
+-- The name of the song that is heard.
+local function nowPlaying()
+  local song = require("src.core.game3.audio").currentSong()
+  local constants = require("src.core.game3.constants").of("emerald")
+  return song and constants:name("songs", song.id, "MUS_")
+end
+
 -- NEW GAME, a region's card, and its professor until the player can walk.
-local function newGame(game, right, names)
+-- `song`: what plays while he speaks.
+local function newGame(game, right, names, song)
   Play.must(Play.waitFor(function() return game.phase == "boot" and game.boot end), "the game starts")
   M.BootModules.startNewGame(M.Boot, game.boot)
   U.wait(60)
@@ -23,15 +31,17 @@ local function newGame(game, right, names)
   U.tap(game, "a")
   U.wait(80)
   U.tap(game, "a") -- the first of the region: Red or Brendan
-  local written = 0
+  local written, heard = 0, {}
   for i = 1, 12000 do
     if game.phase == "field" then break end
+    heard[nowPlaying() or "nothing"] = true
     if M.Naming.isOpen() and names[written + 1] then
       written = written + 1
       Play.writeName(game, unpack(names[written]))
     elseif i % 20 == 0 then U.tap(game, "a") else coroutine.yield() end
   end
   Play.must(game.phase == "field" and written == #names, "the professor's speech ends")
+  d.check(heard[song], "with its music: " .. song)
   U.wait(60)
 end
 
@@ -156,9 +166,10 @@ local function hoennRival(game)
 end
 
 local Openings = {
-  kanto = { right = false, names = { { 0, 3 }, { 2, 2 } }, starter = kantoStarter, rival = kantoRival,
-    pokedex = kantoParcel },
-  hoenn = { right = true, names = { { 0, 3 } }, houses = hoennHouses, starter = hoennStarter, rival = hoennRival },
+  kanto = { right = false, names = { { 0, 3 }, { 2, 2 } }, song = "MUS_RG_ROUTE24", starter = kantoStarter,
+    rival = kantoRival, pokedex = kantoParcel },
+  hoenn = { right = true, names = { { 0, 3 } }, song = "MUS_ROUTE122", houses = hoennHouses, starter = hoennStarter,
+    rival = hoennRival },
 }
 
 function Openings.start(play, checks, prefix)
@@ -166,6 +177,6 @@ function Openings.start(play, checks, prefix)
   M, LONG, fought = Play.M, Play.LONG, Play.fought
 end
 
-function Openings.newGame(game, region) return newGame(game, region.right, region.names) end
+function Openings.newGame(game, region) return newGame(game, region.right, region.names, region.song) end
 
 return Openings
