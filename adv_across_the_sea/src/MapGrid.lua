@@ -9,6 +9,7 @@
 --   ^  a hill           =  a pier
 --   c  a cave's floor   #  its walls       *  a boulder       O  its water
 --   I  ice, where the player slides, and K a ledge in a cave to jump down from
+--   W  a waterfall in a cave, with its water O above and below
 --   {  }  those of a cave to jump from to a side
 --   T  a wood's trees   d  its bare earth   m  its mushrooms
 --   s  a big city's paving, S where it is darker, and h its blue railing
@@ -45,7 +46,7 @@ MapGrid.__index = MapGrid
 -- what is walked on (pokeemerald/include/constants/metatile_behaviors.h).
 local WALK, SOLID, SURF, TALL = 0x00, 0x07, 0x29, 0x18
 local JUMP, JUMP_LEFT, JUMP_RIGHT = 0xA3, 0xA1, 0xA0
-local ICE = 0x23
+local ICE, FALL = 0x23, 0x13
 local PLAIN, GRASS, POND, SEA, JUMP_SOUTH, JUMP_WEST, JUMP_EAST = 0, 2, 16, 21, 0x3B, 0x39, 0x38
 
 local KINDS = {
@@ -74,6 +75,7 @@ local KINDS = {
   ["{"] = { ground = "cave", behavior = JUMP_WEST, coll = JUMP_LEFT, elev = 0 },
   ["}"] = { ground = "cave", behavior = JUMP_EAST, coll = JUMP_RIGHT, elev = 0 },
   O = { ground = "pool", behavior = POND, coll = SURF, elev = 1 },
+  W = { ground = "waterfall", behavior = FALL, coll = SURF, elev = 1 },
   T = { ground = "wood", coll = SOLID },
   d = { ground = "soil" }, m = { ground = "grass" },
   l = { ground = "slabs" }, H = { ground = "hedge", coll = SOLID },

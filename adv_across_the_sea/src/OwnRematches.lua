@@ -14,6 +14,7 @@ OwnRematches.__index = OwnRematches
 -- From how many badges on, and the level of the strongest one then.
 OwnRematches.STAGES = { { badges = 4, level = 22 }, { badges = 6, level = 29 }, { badges = 8, level = 37 } }
 local STRONGER = 3 -- levels: less than this is not worth another battle
+local LAST = 5 -- those that whoever was strong already has more in the last one
 local FIRST, EACH = 1000, 4 -- of the region's trainers; four numbers for each battle
 local GROWN = 30 -- the level from which a stone, a trade or friendship has done its work
 
@@ -57,11 +58,11 @@ end
 -- for; the ones that would be no stronger are left out.
 function OwnRematches:stages(id)
   local fight, index = self.trainers:named(id)
-  local out = {}
+  local out, first = {}, strongest(fight.party)
   for i, stage in ipairs(OwnRematches.STAGES) do
-    if stage.level >= strongest(fight.party) + STRONGER then
-      out[#out + 1] = { id = self.region.trainers + FIRST + index * EACH + i, badges = stage.badges,
-        level = stage.level }
+    local level = i == #OwnRematches.STAGES and math.max(stage.level, first + LAST) or stage.level
+    if level >= first + STRONGER then
+      out[#out + 1] = { id = self.region.trainers + FIRST + index * EACH + i, badges = stage.badges, level = level }
     end
   end
   return out, fight, self.trainers:number(index)

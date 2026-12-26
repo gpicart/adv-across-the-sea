@@ -167,6 +167,12 @@ the plan of the Game Boy's Johto.
 The DARK CAVE's ledges lead from Route 45 to Route 31 and not back, as there:
 `tests/hills_test.lua` walks both halves.
 
+**The way to the League** (13) comes in two PRs. The first opens New Bark
+Town's sea to the east: a whirlpool closes it until CLAIR's badge. Routes 27
+and 26 and the TOHJO FALLS lead from there to the League's gate, whose guard
+counts the badges and still lets nobody through. VICTORY ROAD and the League
+are the second. `tests/league_road_test.lua` walks and swims it all.
+
 There is no radio to carry, so the news of the Radio Tower's takeover
 comes from the radio of whoever gives the seventh badge: PRYCE, JASMINE or
 CHUCK. PROF. ELM calls about it too, on the PHONE of the POKéPAD.

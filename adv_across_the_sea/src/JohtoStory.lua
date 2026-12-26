@@ -18,6 +18,7 @@
 local folder = (...):gsub("[^.]+$", "")
 local DragonFights = require(folder .. "DragonFights")
 local HillFights = require(folder .. "HillFights")
+local LeagueRoadFights = require(folder .. "LeagueRoadFights")
 local RadioFights = require(folder .. "RadioFights")
 local RocketFights = require(folder .. "RocketFights")
 local SeaFights = require(folder .. "SeaFights")
@@ -136,6 +137,9 @@ JohtoStory.flags = {
   ROUTE_45_HIDDEN_PP_UP = 0x137, ROUTE_46_X_SPEED = 0x138,
   DARK_CAVE_POTION = 0x139, DARK_CAVE_FULL_HEAL = 0x13a, DARK_CAVE_HYPER_POTION = 0x13b, DARK_CAVE_DIRE_HIT = 0x13c,
   DARK_CAVE_HIDDEN_ELIXIR = 0x13d, BLACK_GLASSES_GIVEN = 0x13e, DARK_CAVE_REVIVE = 0x13f, DARK_CAVE_TM = 0x140,
+  -- Routes 27 and 26, and the TOHJO FALLS.
+  ROUTE_27_RARE_CANDY = 0x141, ROUTE_27_TM = 0x142, SANDSTORM_GIVEN = 0x143, TOHJO_MOON_STONE = 0x144,
+  ROUTE_26_MAX_ELIXIR = 0x145,
 }
 JohtoStory.start = { "SILVER_OFF_ROAD", "FRIEND_OUTSIDE", "GUIDE_OUTSIDE", "ROAD_BUSY", "OFFICER_GONE",
   "EARL_OUTSIDE", "AIDE_AWAY", "KURT_IN_WELL", "SLOWPOKE_AWAY", "SILVER_OFF_AZALEA",
@@ -187,6 +191,7 @@ JohtoStory.vars = {
   -- 0 CLAIR has not lost, 1 she sent the player to the DRAGON'S DEN, 2 she had
   -- to give the badge, 3 she gave her TM, 4 the ELDER gave a DRATINI.
   DRAGONS = 0x85,
+  LEAGUE_ROAD = 0x86, -- 1 the player came ashore on Route 27
   RADIO = 0x82,
   HAIRCUT_1 = 0x83, HAIRCUT_2 = 0x84, -- the day of the last one of each brother
   -- The day each fruit tree was last picked.
@@ -195,7 +200,7 @@ JohtoStory.vars = {
   TREE_ROUTE_37_A = 0x49, TREE_ROUTE_37_B = 0x4A, TREE_ROUTE_37_C = 0x4B,
   TREE_ROUTE_38 = 0x4C, TREE_ROUTE_39 = 0x4D,
   TREE_ROUTE_42_A = 0x4E, TREE_ROUTE_42_B = 0x4F, TREE_ROUTE_42_C = 0x50, TREE_ROUTE_43 = 0x51, TREE_ROUTE_44 = 0x52,
-  TREE_ROUTE_45 = 0x53, TREE_ROUTE_46_A = 0x54, TREE_ROUTE_46_B = 0x55,
+  TREE_ROUTE_45 = 0x53, TREE_ROUTE_46_A = 0x54, TREE_ROUTE_46_B = 0x55, TREE_ROUTE_26 = 0x56,
 }
 JohtoStory.TYPES = { [0] = "grass", "fire", "water" }
 
@@ -636,7 +641,7 @@ JohtoStory.fights = {
   },
 }
 
-for _, list in ipairs({ SeaFights, RocketFights, RadioFights, DragonFights, HillFights }) do
+for _, list in ipairs({ SeaFights, RocketFights, RadioFights, DragonFights, HillFights, LeagueRoadFights }) do
   for _, fight in ipairs(list) do JohtoStory.fights[#JohtoStory.fights + 1] = fight end
 end
 
