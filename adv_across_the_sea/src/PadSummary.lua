@@ -20,8 +20,9 @@ local INFO, STATS, MOVES, CONTEST = { name = "INFO" }, { name = "STATS" }, { nam
 local NO_HM = "gText_HMMovesCantBeForgotten2"
 local CANCEL = 4 -- the engine's row under the moves, counted from 0
 
--- `split()`: what Advance Split exports, if it is there.
-function PadSummary.new(engine, darken, isOn, split)
+-- `split()`: what Advance Split exports, if it is there; `contests`:
+-- src/PadContests.lua.
+function PadSummary.new(engine, darken, isOn, split, contests)
   local skin = engine.SummarySkin
   local frame = PadFrame.new(engine.Font, nil, darken)
   local pieces = PadPieces.new(engine.Font, function(...) return engine.BagChrome.drawItemIcon(...) end)
@@ -31,7 +32,7 @@ function PadSummary.new(engine, darken, isOn, split)
     facts = SummaryFacts.new(engine), card = SummaryCard.new(engine, frame, pieces, skin),
     pages = SummaryPages.new(engine, frame, pieces), moves = SummaryMoves.new(engine, category),
     movesPage = SummaryMovesPage.new(engine, frame, pieces, drawCategory),
-    ribbons = PadRibbons.new(engine) }, PadSummary)
+    ribbons = PadRibbons.new(engine, contests) }, PadSummary)
 end
 
 -- A box has holes.

@@ -53,8 +53,16 @@
 --     remembering a move (src/PadRelearn.lua), the PC
 --     (src/PadPc.lua, src/PadPcView.lua, src/PadPcScreen.lua,
 --     src/PcPainter.lua, src/PcPictures.lua, src/PadStoreView.lua,
---     src/PadMailView.lua, src/PadMailScreen.lua, src/PadLetter.lua), the
---     pieces they share (src/PadPieces.lua, src/PadTypes.lua), what is left of the POKéNAV
+--     src/PadMailView.lua, src/PadMailScreen.lua, src/PadLetter.lua) with its
+--     BOXES (src/PadBoxes.lua, src/PadBoxView.lua, src/PadBoxKeys.lua,
+--     src/PadBoxScreen.lua, src/PadBoxTeam.lua, src/PadBoxPicker.lua,
+--     src/BoxGroup.lua, src/BoxItems.lua), CONTESTS
+--     (src/PadContests.lua, src/ContestScreen.lua, src/ContestFacts.lua,
+--     src/ConditionGraph.lua), the POKéBLOCK CASE (src/PadPokeblocks.lua,
+--     src/PokeblockScreen.lua, src/PokeblockPictures.lua,
+--     src/FeedScreen.lua), the sign with the name of a place
+--     (src/PlaceSign.lua, src/PlaceSignPainter.lua), the pieces they share
+--     (src/PadPieces.lua, src/PadTypes.lua), what is left of the POKéNAV
 --     (src/PadNav.lua), and the calls that come in (src/Calls.lua,
 --     src/CallList.lua, src/CallBox.lua, src/CallPainter.lua,
 --     src/CallWords.lua);
@@ -233,6 +241,9 @@ local ENGINE = {
   RomText = "core.game3.rom_text", Roamer = "core.game3.roamer",
   MapScreen = "ui.game3.rse.region_map", TownMap = "ui.game3.region_map", Player = "core.game3.player",
   Pokenav = "ui.game3.rse.pokenav.init", NavMenu = "ui.game3.rse.pokenav.main_menu",
+  NavCondition = "ui.game3.rse.pokenav.condition", Pokeblock = "core.game3.rse.pokeblock",
+  BlockCase = "ui.game3.rse.pokeblock_case", BlockUse = "ui.game3.rse.use_pokeblock",
+  PlaceName = "ui.game3.map_name_popup",
   NavMap = "ui.game3.rse.pokenav.region_map", NavGfx = "ui.game3.rse.pokenav.gfx",
   MapNatives = "core.game3.scripting.natives_region_map_rse", Items = "core.game3.items_data",
   MapPosition = "ui.game3.region_map_position",
@@ -278,6 +289,7 @@ local ENGINE = {
   ShopMenu = "ui.game3.shop_menu", ShopSkin = "ui.game3.rse.shop_menu",
   Decorations = "core.game3.rse.decoration", DecorBox = "core.game3.rse.decoration_inventory",
   PcMenu = "ui.game3.pc_menu", ItemStorage = "ui.game3.rse.item_storage", Mailbox = "ui.game3.rse.mailbox",
+  BoxStorage = "ui.game3.box_storage_ui", PcChrome = "ui.game3.pc_chrome", ReleaseSeq = "ui.game3.release_seq",
   MailRead = "ui.game3.rse.mail", Mail = "core.game3.mail",
   Bag = "core.game3.bag", Catching = "core.game3.battle.catching",
   PokedexData = "core.game3.pokedex_data",

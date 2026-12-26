@@ -1,7 +1,8 @@
 -- What the POKéPAD keeps of Hoenn's POKéNAV (docs/dev/pokepad-plan.md): its
 -- map is MAP and its calls are PHONE, so what is left are CONDITION and
--- RIBBONS, one tile for the two.  It opens the engine's own menu of CONDITION
--- with RIBBONS as one more line, and leaving it goes back to the POKéPAD.
+-- RIBBONS, one tile for the two.  It opens src/PadContests.lua, or, with
+-- SCREENS on CLASSIC, the engine's own menu of CONDITION with RIBBONS as one
+-- more line, and leaving it goes back to the POKéPAD.
 --
 -- START's list says nothing of a POKéNAV while there is a POKéPAD: a mod that
 -- gives its row up to the POKéNAV, as adv_dexnav does, keeps it.
@@ -13,8 +14,11 @@ PadNav.ROW = "pokenav"
 PadNav.RIBBONS_LINE = 2
 
 -- `isOn(menu)`: whether that menu is going to be a POKéPAD.
-function PadNav.new(engine, isOn)
-  return setmetatable({ engine = engine, isOn = isOn, isOwned = false }, PadNav)
+-- `contests`: src/PadContests.lua, for while `hasScreens()`; without it the
+-- game's own screens come.
+function PadNav.new(engine, isOn, contests, hasScreens)
+  return setmetatable({ engine = engine, isOn = isOn, contests = contests, hasScreens = hasScreens, isOwned = false },
+    PadNav)
 end
 
 local function without(items, id)
@@ -112,6 +116,7 @@ end
 
 -- The POKéNAV with CONDITION's menu in place of the main one.
 function PadNav:open(session)
+  if self.hasScreens() then return self.contests:open(session) end
   local nav, menu = self.engine.Pokenav, self.engine.NavMenu
   local shell = nav.show({ session = session, onClose = function() self.engine.Fade.clear() end })
   local setActiveMenu, isOpen = shell.setActiveMenu, false
