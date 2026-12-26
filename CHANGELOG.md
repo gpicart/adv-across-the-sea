@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- The professors say where the option of the levels is now: LEVELS, in OPTIONS.
 - Kanto is in 3D with SuperVoxel69, which stopped with "missing layout" before, and looks right with Voxel Diorama, which drew it with Hoenn's flat roofs and blocks of rock. Its houses are the same as in FireRed.
 - The POKéPAD has a BOX, where MAP was: your stored POKéMON, anywhere and without a PC. It stores, takes out and moves, and heals what is stored as a PC does. It is not there during a challenge of the Battle Frontier, where the team is lent. MAP is now beside TODAY, and OPTIONS is on the second page, with MODS and EXIT.
 - A trainer of Kanto says a word of their own after losing, before their number goes into the PHONE.

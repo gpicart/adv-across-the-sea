@@ -1,6 +1,6 @@
 -- LEVELS BY BADGES in real battles: a Gym's LEADER and the wild Pokemon of
 -- each region with badges of the other, every trainer of both with a League
--- won, and the page REGIONS of OPTIONS, which is kept in the save.
+-- won, and the option LEVELS, which is kept in the save.
 --
 --   EMERALD_ROM=<path> FIRERED_ROM=<path> tools/driver.sh adv_across_the_sea/tests/drivers/levels.lua
 --
@@ -9,7 +9,6 @@
 local Kit = dofile(debug.getinfo(1, "S").source:match("^@(.*/)") .. "kit.lua")
 local M, check, equal = Kit.M, Kit.check, Kit.equal
 
-local PAGE = "group.adv_across_the_sea"
 local LEADERS = {
   hoenn = { trainer = "TRAINER_ROXANNE_1", map = "EM_RUSTBORO_CITY_GYM", at = { 5, 3 }, was = 15 },
   kanto = { trainer = "TRAINER_LEADER_BROCK", map = "FR_PEWTER_CITY_GYM", at = { 6, 6 }, was = 14 },
@@ -121,47 +120,35 @@ local function everyone(id)
   check(count > 300 and wrong == 0, ("%d trainers of %s, %d wrong"):format(count, id, wrong))
 end
 
-local function openPage()
-  require("src.ui.game3.screens").get("option", Kit.session()).show({ session = Kit.session(), game = Kit.game })
-  Kit.U.wait(60)
-  local menu = require("src.ui.game3.rse.option_menu")
-  local function page() return menu._st.pages[#menu._st.pages] end
-  local at
-  for i, row in ipairs(page().rows) do if row.id == PAGE then at = i end end
-  if not at then return false end
-  Kit.waitFor(function()
-    if page().index ~= at then Kit.tap(page().index < at and "down" or "up", 3) end
-    return page().index == at
-  end)
-  Kit.tap("a", 20)
-  return true
+-- The option, as OPTIONS changes it (padoptions.lua does it by the buttons).
+local function option()
+  local ctx = { game = Kit.game, options = Kit.session().options }
+  for _, row in ipairs(require("src.ui.game3.option_rows").build(ctx)) do
+    if row.id == "adv_across_the_sea.levels" then return row, ctx end
+  end
 end
 
-local function closePage()
-  for _ = 1, 3 do Kit.tap("b", 20) end
-  Kit.finish()
+local function change(to)
+  local row, ctx = option()
+  if not check(row, "OPTIONS has LEVELS") then return end
+  row.step(ctx, 1)
+  equal(row.value(ctx), to, "LEVELS goes to")
 end
 
 local function options()
-  check(openPage(), "OPTIONS has the page REGIONS")
-  Kit.shot("levels-page")
-  Kit.tap("right", 20)
-  Kit.shot("levels-page-original")
-  closePage()
+  change("ORIGINAL")
   give("kanto", 3)
   equal(leaderTop("hoenn"), 15, "ORIGINAL leaves them as they were")
   Kit.saveAndContinue()
   equal(leaderTop("hoenn"), 15, "and it is kept")
-  openPage()
-  Kit.tap("right", 20)
-  closePage()
+  change("BY BADGES")
   equal(leaderTop("hoenn"), 29, "BY BADGES again")
 end
 
 local function scalingRules()
   give("kanto", 9)
   equal(leaderTop("hoenn"), 15, "with Advance Scaling the badges change nothing")
-  check(not openPage(), "and the page is not there")
+  check(not option(), "and OPTIONS has no LEVELS")
 end
 
 return Kit.run("levels", {
