@@ -24,6 +24,8 @@ So does the PC, with a monitor that shows what each row is for. Of the items kep
 
 In the BOXES of POKéMON, SELECT takes the one under the cursor and A puts it somewhere else. Your team is the row under the BOX: go down to it to take one, or to put there the one you carry, and up to go back. To move several, START marks the first, A marks the others, START takes them and A puts them from that place on, in this BOX or in another. Up from the first row is the name of the BOX: left and right change it, and A has JUMP, WALLPAPER and NAME. Up again goes round to your team. In MOVE ITEMS, SELECT takes the item and A gives it to another POKéMON; if that one had something, they swap. MAIL stays where it is.
 
+MAP shows the whole region, and L and R turn to the others you have been to, once you have won a League. The name at the bottom is of the place under the cursor. The TOWN MAP and the maps on the walls are the same one. So is FLY's, where the cities you have not been to are grey.
+
 In a shop, the card on the right says what each thing does and how many you have, and what you cannot pay is pale. When names are written, L and R turn to capitals, small letters or numbers.
 
 OPTIONS has ten tiles, and L and R go from one to the next without leaving. The line at the bottom says what the option under the cursor does, and those of our other mods are there too. In BUTTONS, CONTROLS sets the keys and the gamepad's buttons. In MODS, SELECT turns a mod on or off, A opens it, and START applies the changes, which restarts the game.
@@ -31,7 +33,7 @@ OPTIONS has ten tiles, and L and R go from one to the next without leaving. The 
 To have the game's own screens back, look in SCREEN:
 
 - **MENU** on CLASSIC gives back all of them, with the game's own list for START.
-- **SCREENS** on CLASSIC keeps the POKéPAD and gives back what opens from it, the shops, the PC, the keyboard for names and the sign with the name of a place.
+- **SCREENS** on CLASSIC keeps the POKéPAD and gives back what opens from it, the shops, the PC, the keyboard for names, the map and the sign with the name of a place.
 - **TEXT BOXES** on CLASSIC gives back the boxes people talk in and the menus over the map.
 
 On the game's own OPTION the three are on the page REGIONS.

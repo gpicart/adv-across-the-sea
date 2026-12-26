@@ -1,145 +1,186 @@
--- The mapmaker's finished map on the whole screen (src/SeaChart.lua).  The
--- first time, the course between the regions is drawn from both ends until it
--- meets in the middle of the sea.  Afterwards it may have marks on it
--- (src/LegendMarks.lua).
+-- A page of the map ready to be drawn in the POKéPAD's look: its ground, as
+-- one picture, and which drawing goes on which square.  Each is made the
+-- first time it is opened, and kept.
 local folder = (...):gsub("[^.]+$", "")
-local SeaChart = require(folder .. "SeaChart")
-local Pixels = require(folder .. "Pixels")
+local MapLand = require(folder .. "MapLand")
+local MapMarks = require(folder .. "MapMarks")
+local MapPainting = require(folder .. "MapPainting")
+local MapRoads = require(folder .. "MapRoads")
+local PadPainter = require(folder .. "PadPainter")
+local PassPainter = require(folder .. "PassPainter")
 
 local MapSheet = {}
 MapSheet.__index = MapSheet
 
-local LAYER = "across_the_sea_sheet"
-local TITLE = "KANTO & HOENN"
-local FADE = 16
--- In frames: before the pen moves, how long it takes, and until the names.
-local PAUSE, DRAWING, SIGNING = 40, 150, 40
-local DASHES = 46 -- of the course, one drawn and one not
-local INK, SOFT = SeaChart.COLORS.ink, SeaChart.COLORS.paper
+local W, H, SQUARE = MapLand.WIDTH, MapLand.HEIGHT, MapLand.SQUARE
+local COLUMNS, ROWS = W / SQUARE, H / SQUARE
+local HOST = "hoenn"
+-- Where the land is in the picture of Emerald's screen.
+local LEFT, TOP = 8, 16
+-- Where a game's picture tells land from sea wrong: a pier that is a route,
+-- and two routes by sea with sand.
+local SEAS = { kanto = { [112] = false, [120] = true, [121] = true } }
+local FOREST = "FOREST"
+local BUILT = { "TOWER", "WAREHOUSE", "POWER PLANT", "UNDERGROUND" } -- what is inside a square, and is no cave
 
-local function toImage(paint)
-  local data = love.image.newImageData(SeaChart.WIDTH, SeaChart.HEIGHT)
-  paint(Pixels.new(SeaChart.WIDTH, SeaChart.HEIGHT, function(x, y, rgb)
-    data:setPixel(x, y, rgb[1] / 255, rgb[2] / 255, rgb[3] / 255, 1)
-  end))
+-- `engine`: main.lua's; `isSecret(page, sec)`: a place that is not told yet.
+function MapSheet.new(engine, isSecret)
+  return setmetatable({ engine = engine, isSecret = isSecret, pictures = {}, dull = {} }, MapSheet)
+end
+
+local function regionOf(page) return page.region and page.region.id or HOST end
+
+local function nameOf(self, page, sec)
+  local place = page.chart and page.chart.byNumber[sec]
+  return place and place.name or self.engine.MapScreen.mapName(sec)
+end
+
+-- The drawing of a place, and whether it is a city's.
+local function markOf(self, page, sec, inside)
+  local region = regionOf(page)
+  local cities = MapMarks.CITIES[region] or {}
+  local city = cities[sec] or page.chart and cities[nameOf(self, page, sec)]
+  if city then return city, true end
+  if page.map and page.map.landings[sec] then return MapMarks.CENTER, true end
+  local name = nameOf(self, page, inside or sec)
+  if name:find(FOREST, 1, true) then return MapMarks.FOREST end
+  for _, word in ipairs(inside and BUILT or {}) do
+    if name:find(word) then return nil end
+  end
+  return inside and MapMarks.CAVE or nil
+end
+
+-- By row * 28 + column: { sec, inside, mark, isCity, isMarked }.
+function MapSheet:squares(page, manifest)
+  local out, nothing = {}, manifest.mapsecs.NONE
+  for i = 0, COLUMNS * ROWS - 1 do
+    local x, y = i % COLUMNS, math.floor(i / COLUMNS)
+    local sec = manifest.layout[y + 1][x + 1]
+    if sec ~= nothing and not (page.region and self.isSecret(page, sec)) then
+      local inside = page.under and page.under[y + 1][x + 1]
+      local mark, isCity = markOf(self, page, sec, inside ~= nothing and inside or nil)
+      out[i] = { sec = sec, mark = mark, isCity = isCity, isMarked = mark ~= nil }
+    end
+  end
+  return out
+end
+
+-- A picture of the engine's, a pixel at a time, as one number.
+local function reader(image)
+  local canvas = love.graphics.newCanvas(W, H)
+  love.graphics.push("all")
+  love.graphics.reset()
+  love.graphics.setCanvas(canvas)
+  love.graphics.draw(image, -LEFT, -TOP)
+  love.graphics.pop()
+  local data = canvas:newImageData()
+  return function(x, y)
+    local r, g, b = data:getPixel(x, y)
+    return math.floor(r * 255 + 0.5) * 65536 + math.floor(g * 255 + 0.5) * 256 + math.floor(b * 255 + 0.5)
+  end
+end
+
+local function townsOf(squares)
+  local out = {}
+  for i, square in pairs(squares) do
+    if square.isCity then out[#out + 1] = { i % COLUMNS, math.floor(i / COLUMNS) } end
+  end
+  return out
+end
+
+-- Returns the heights, and says which squares are sea.
+function MapSheet:survey(page, manifest, squares)
+  if page.land then
+    for _, square in pairs(squares) do square.isSea = page.chart.byNumber[square.sec].sea end
+    return page.land()
+  end
+  local at = reader(self.engine.Kit.image(manifest.layers.map.png or manifest.layers.map))
+  local told = SEAS[regionOf(page)] or {}
+  for i, square in pairs(squares) do
+    square.isSea = told[square.sec]
+    if square.isSea == nil and not square.isCity then
+      square.isSea = MapLand.isWet(at, i % COLUMNS, math.floor(i / COLUMNS))
+    end
+  end
+  return MapLand.read(at, townsOf(squares))
+end
+
+local function imageOf(pixels)
+  local data = love.image.newImageData(W, H)
+  local colors = {}
+  data:mapPixel(function(x, y)
+    local hex = pixels[y * W + x]
+    colors[hex] = colors[hex] or PassPainter.color(hex)
+    return unpack(colors[hex])
+  end)
   local image = love.graphics.newImage(data)
   image:setFilter("nearest", "nearest")
   return image
 end
 
--- `maps[region]` gives the ImageData of its game's own map.
-function MapSheet.picture(maps)
-  local at = {}
-  for id, data in pairs(maps) do
-    at[id] = function(x, y)
-      local r, g, b = data:getPixel(x, y)
-      return r * 255, g * 255, b * 255
+-- The drawings of the page: { sec, mark, isCity, x, y }, one for all the
+-- squares of a city, and none out of the page.
+local function marksOf(squares)
+  local out, byCity = {}, {}
+  for i = 0, COLUMNS * ROWS - 1 do
+    local square = squares[i]
+    if square and square.mark then
+      local one = square.isCity and byCity[square.sec]
+      if not one then
+        one = { sec = square.sec, mark = square.mark, isCity = square.isCity, x = 0, y = 0, count = 0 }
+        out[#out + 1] = one
+        if square.isCity then byCity[square.sec] = one end
+      end
+      one.x, one.y, one.count = one.x + i % COLUMNS, one.y + math.floor(i / COLUMNS), one.count + 1
     end
   end
-  return toImage(function(pixels) SeaChart.paint(pixels, at) end)
-end
-
--- `opts`: `picture`, `names` the two who made it, and `marks`, with which the
--- course is drawn already.
-function MapSheet.new(engine, opts)
-  local pal = engine.PalFade.new()
-  pal:beginFade(engine.PalFade.ALL, 0, FADE, 0, engine.PalFade.BLACK)
-  return setmetatable({ engine = engine, pal = pal, step = engine.Kit.stepper(), picture = opts.picture,
-    names = opts.names, marks = opts.marks, ticks = opts.marks and PAUSE + DRAWING + SIGNING or 0 }, MapSheet)
-end
-
--- How much of the course is drawn, and whether the names are there.
-function MapSheet:drawn() return math.max(0, math.min(1, (self.ticks - PAUSE) / DRAWING)) end
-function MapSheet:isSigned() return self.ticks >= PAUSE + DRAWING + SIGNING end
-
--- One frame; true once it is closed.
-function MapSheet:frame(input)
-  self.pal:updateFade()
-  if self.pal:fadeActive() then return false end
-  if self.isLeaving then return true end
-  if not self:isSigned() then
-    self.ticks = self.ticks + 1
-    if self.ticks == PAUSE + DRAWING then self.engine.Kit.playSe("SE_SUCCESS") end
-  elseif input.new.b or input.new.a and not self.marks then
-    self.engine.Kit.playSe("SE_SELECT")
-    self.pal:beginFade(self.engine.PalFade.ALL, 0, 0, FADE, self.engine.PalFade.BLACK)
-    self.isLeaving = true
-  elseif self.marks then
-    self.marks:frame(input)
+  for _, one in ipairs(out) do
+    local shape = one.mark
+    local x = math.floor((one.x / one.count + 0.5) * SQUARE + 0.5) + shape.x
+    local y = math.floor((one.y / one.count + 0.5) * SQUARE + 0.5) + shape.y
+    one.x = math.max(0, math.min(W - #shape.rows[1], x))
+    one.y = math.max(0, math.min(H - #shape.rows, y))
   end
-  return false
+  -- The caves first: a city is in front of them.
+  table.sort(out, function(a, b)
+    if (a.isCity or false) ~= (b.isCity or false) then return not a.isCity end
+    return a.y < b.y or a.y == b.y and a.x < b.x
+  end)
+  return out
 end
+MapSheet.marksOf = marksOf
 
-local function box(rgb, x, y, w, h)
-  love.graphics.setColor(rgb[1] / 255, rgb[2] / 255, rgb[3] / 255, 1)
-  love.graphics.rectangle("fill", x, y, w, h)
-end
-
-local function ink(rgb) return { rgb[1] / 255, rgb[2] / 255, rgb[3] / 255, 1 } end
-
-function MapSheet:write(text, x, y, color)
-  love.graphics.setColor(1, 1, 1, 1)
-  self.engine.Font.draw(text, x, y, { colors = {
-    fg = ink(color or INK), shadow = ink(SOFT), bg = { 0, 0, 0, 0 } } })
-end
-
--- In the middle of a place.
-function MapSheet:writeIn(text, place)
-  self:write(text, math.floor(place.x + (place.width - self.engine.Font.measure(text)) / 2), place.y)
-end
-
-function MapSheet:drawCourse()
-  local reach = self:drawn() * SeaChart.MIDWAY
-  for dash = 0, DASHES do
-    local share = dash / DASHES
-    local isNear = share <= reach or 1 - share <= self:drawn() * (1 - SeaChart.MIDWAY)
-    local x, y = SeaChart.along(share)
-    if isNear and dash % 2 == 0 then box(SeaChart.COLORS.line, x, y, 2, 2) end
+-- `manifest`: what the engine reads while the page is open.  With colours
+-- that are not known, the ground is the game's own picture.
+function MapSheet:make(page, manifest)
+  local squares = self:squares(page, manifest)
+  local land = self:survey(page, manifest, squares)
+  local out = { marks = marksOf(squares) }
+  if land then
+    out.ground = imageOf(MapPainting.paint(land, squares, MapRoads.RULES[regionOf(page)]))
+    out.part = love.graphics.newQuad(0, 0, W, H, W, H)
+  else
+    out.ground = self.engine.Kit.image(manifest.layers.map.png or manifest.layers.map)
+    out.part = love.graphics.newQuad(LEFT, TOP, W, H, out.ground:getDimensions())
   end
+  return out
 end
 
--- The spot, once both ends have met there, and the ship on her way to it.
-function MapSheet:drawMiddle()
-  local x, y = SeaChart.along(SeaChart.MIDWAY)
-  local since = self.ticks - PAUSE - DRAWING
-  if since < 0 then return end
-  if since < 12 then
-    local size = 3 + since
-    love.graphics.setColor(1, 1, 1, 1 - since / 12)
-    love.graphics.circle("line", x + 1, y + 1, size)
+-- The page as it is now: a secret place makes it another when it is told.
+function MapSheet:of(page, manifest)
+  local hidden = 0
+  for _, secret in ipairs(page.region and page.region.map.secrets or {}) do
+    if self.isSecret(page, secret.sec) then hidden = hidden + 1 end
   end
-  for _, mark in ipairs({ { SeaChart.COLORS.ink, 1 }, { SeaChart.COLORS.line, 0 } }) do
-    for step = -3, 3 do
-      box(mark[1], x + step, y + step + mark[2], 2, 2)
-      box(mark[1], x + step, y - step + mark[2], 2, 2)
-    end
-  end
+  page.sheets = page.sheets or {}
+  page.sheets[hidden] = page.sheets[hidden] or self:make(page, manifest)
+  return page.sheets[hidden]
 end
 
-function MapSheet:draw()
-  love.graphics.setColor(1, 1, 1, 1)
-  love.graphics.draw(self.picture, 0, 0)
-  self:drawCourse()
-  self:drawMiddle()
-  self:writeIn(TITLE, SeaChart.TITLE)
-  if self.marks then self.marks:draw(function(...) self:write(...) end)
-  elseif self:isSigned() then self:writeIn(self.names, SeaChart.SIGNED) end
-  self.engine.Kit.drawFade(self.pal, 0, SeaChart.WIDTH, SeaChart.HEIGHT)
-  love.graphics.setColor(1, 1, 1, 1)
-end
-
--- On top of the map until it is closed.
-function MapSheet.open(engine, opts, done)
-  local screen, host = MapSheet.new(engine, opts), {}
-  function host.handleInput(input) screen.step:collect(input) end
-  function host.update(dt)
-    if not screen.step:run(dt, function(keys) return screen:frame(keys) or nil end) then return end
-    engine.Stack.pop(LAYER)
-    done()
-  end
-  function host.draw() screen:draw() end
-  engine.Stack.push(LAYER, host, { hideBelow = true, fullscreen = true })
-  return screen
+function MapSheet:drawMark(one, x, y, isDull)
+  local kept = isDull and self.dull or self.pictures
+  kept[one] = kept[one] or PadPainter.picture(isDull and MapMarks.dull(one) or one)
+  love.graphics.draw(kept[one], x, y)
 end
 
 return MapSheet
