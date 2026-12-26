@@ -16,13 +16,14 @@ function SuperVoxel.new(lib, import, folders, decode)
   return setmetatable({ lib = lib, import = import, folders = folders, decode = decode, sources = {} }, SuperVoxel)
 end
 
+-- Is there all that is used here?  Fails, or answers false, when not.
 local function hasAll(lib)
-  if not (type(lib) == "table" and type(lib.gen3) == "function" and type(lib.read) == "function") then return false end
   local tex, scene = lib.gen3("ModelTex"), lib.gen3("Scene")
-  return type(tex.sourceFor) == "function" and type(tex.pageSource) == "function" and type(tex.source) == "function"
-    and type(tex.tilesFromPng) == "function" and type(tex.FRLG) == "table"
-    and type(lib.gen3("Snapshot").build) == "function"
-    and type(scene.source) == "table" and type(scene.source.prepare) == "function"
+  for _, name in ipairs({ "sourceFor", "pageSource", "source", "tilesFromPng" }) do
+    if type(tex[name]) ~= "function" then return false end
+  end
+  return type(lib.read) == "function" and type(tex.FRLG) == "table"
+    and type(lib.gen3("Snapshot").build) == "function" and type(scene.source.prepare) == "function"
 end
 
 function SuperVoxel:file(rel) return self.import:read(TREE .. rel) end
@@ -81,7 +82,8 @@ end
 
 -- `rules` is src/RegionRules.lua.  False when the mod is not as expected.
 function SuperVoxel:install(rules)
-  if not hasAll(self.lib) then return false end
+  local ok, known = pcall(hasAll, self.lib)
+  if not (ok and known) then return false end
   self:installSources(self.lib.gen3("ModelTex"))
   rules:wrap(self.lib.gen3("Snapshot"), "build", function(_, mapId) return mapId end)
   local source = self.lib.gen3("Scene").source

@@ -4,26 +4,26 @@
 -- which knows nothing of the regions, and Johto's are in no file at all.
 local MapLayouts = {}
 
--- `lay` answers for the maps whose blocks are worked out here: the row of the
--- game that has them, or nil.
-local function lend(engine, lay)
+-- `rowOf(mapId)` is the game's own row of a map, for the blocks that are worked
+-- out here and not read.
+local function lend(engine, rowOf)
   local ensure = engine.Map.ensureMidLayout
   function engine.Map.ensureMidLayout(game, mapId, def)
     local layout = ensure(game, mapId, def)
-    local row = not layout and def and lay(mapId)
-    if not row then return layout end
+    local row = not layout and def and rowOf(mapId)
+    if not row or row == def then return layout end
     def.midLayout = row.midLayout
     return def.midLayout
   end
 end
 
 -- `engine`: Dataset and Map.
-function MapLayouts.install(engine, lay)
+function MapLayouts.install(engine, rowOf)
   local attach = engine.Dataset.attachMidLayouts
   function engine.Dataset.attachMidLayouts(maps, cache)
     return attach(maps, cache or engine.Dataset.cache())
   end
-  lend(engine, lay)
+  lend(engine, rowOf)
 end
 
 return MapLayouts

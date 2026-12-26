@@ -103,6 +103,9 @@
 --     (src/MapSheet.lua, src/SeaChart.lua), a KEY ITEM that marks the
 --     legendary POKéMON (src/MapItem.lua, src/LegendSpots.lua,
 --     src/LegendHunt.lua, src/LegendMarks.lua);
+--   * the mods that show the map in three dimensions, which read a map by
+--     the rules of the game it is from (src/MapLayouts.lua,
+--     src/RegionRules.lua, src/VoxelDiorama.lua, src/SuperVoxel.lua);
 --   * Johto, which no game has for this console (docs/dev/johto-plan.md): its
 --     maps are written with letters and painted when they are walked
 --     (src/Johto.lua, src/OwnImport.lua, src/OwnMaps.lua, src/MapGrid.lua,
@@ -907,7 +910,7 @@ local function addOwnRegion(m, engine, row, game, kanto)
   row.story:addAll(bundle)
   row.again:addTeams()
   m.OwnMaps.install(row.region, row.import, engine, songs, game.data.maps, bundle)
-  m.MapLayouts.install(engine, function(mapId) return row.owns(mapId) and game.data.maps[mapId] end)
+  m.MapLayouts.install(engine, function(mapId) return game.data.maps[mapId] end)
   m.SaffronStation.build(game.data.maps, engine.Interactions, kanto.region.tag)
   row.wilds:install(row.import.blocks)
 end
