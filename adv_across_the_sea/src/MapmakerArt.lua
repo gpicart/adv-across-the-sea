@@ -17,14 +17,14 @@ MapmakerArt.COLORS = {
   ["T"] = { 0xD6, 0x31, 0x42 }, -- red
   ["U"] = { 0x7B, 0x18, 0x39 }, -- red in the shade
   ["n"] = { 0x00, 0x00, 0x00 }, -- outline
-  ["1"] = { 0x63, 0x5A, 0x8C }, -- hair in the light, and the sea of his map
+  ["1"] = { 0x66, 0x5B, 0x82 }, -- hair in the light, and the sea of his map
   ["2"] = { 0x3F, 0x33, 0x47 }, -- hair
 }
 
 -- In battle: 64 by 64, with these rows from `x`, `y`.
 MapmakerArt.FRONT = { x = 10, y = 2, rows = {
   ".................2........2.................",
-  "................2en..nnn..n.................",
+  "................21n..nnn..n.................",
   "................212nn222nn2n................",
   ".............2.nn222222222n2nn..............",
   ".............22112221122222222n.............",
@@ -87,139 +87,78 @@ MapmakerArt.FRONT = { x = 10, y = 2, rows = {
   "...........nnnnn.................nnnnn......",
 } }
 
--- On the map: 16 by 32 each.  A head and a scarf for each way he looks, and
--- under them the arms and legs of each step; while he steps, all of it is a
--- pixel lower.
-local FACE = {
-  ".....nnnnnn.....",
-  "...nn112122nn...",
-  "..n1122221122n..",
-  ".n112221222212n.",
-  ".n122n222n1222n.",
-  ".n222221122n22n.",
-  ".n2n2n22n22n2nn.",
-  ".en2bnbbnbbn2ne.",
-  ".ecnbbnbbnbbnce.",
-  "..ecbbnbbnbbce..",
-  "...eccbbbbcce...",
-  "..nUTSSccSTTUn..",
-  "..nTSSSSSTTTUn..",
-}
-local BACK = {
-  ".....nnnnnn.....",
-  "...nn112122nn...",
-  "..n1122221122n..",
-  ".n112221222212n.",
-  ".n122n222n1222n.",
-  ".n222221122n22n.",
-  ".n212n22222122n.",
-  ".en222n21222nne.",
-  ".en2n222n222nne.",
-  "..n22n222n22nn..",
-  "...nn2nn2nnnn...",
-  "..nUTSSSSTTTUn..",
-  "..nTSSTTTTTUUn..",
-}
-local SIDE = {
-  ".....nnnnnn.....",
-  "...nn112122nn...",
-  "..n1122221122n..",
-  "..n122212222122n",
-  "..n22n1222n2222n",
-  "..n222221222n22n",
-  "..n2n2n2222222n.",
-  "..nbbnbn2222nnn.",
-  "..ebbnbbncen2n..",
-  "..ecbnbbceen2n..",
-  "...eccccceenn...",
-  "...nUScTTTTUnnn.",
-  "...nTSSSTTTUTTUn",
-  "....nUTTTUUnUUn.",
-}
-
-local STILL, STEP = 11, 12 -- where the head starts
-
--- In the order the games keep them: standing (down, up, left), then two steps
--- for each.
-MapmakerArt.WALK = {
-  { y = STILL, head = FACE, body = {
-    ".nlUTTTTTTUUUln.",
-    ".lggeUUUUUkghhl.",
-    ".nccgeeghjkhccn.",
-    "...lgjjjjkhhl...",
-    "...nlljnnkhln...",
-    "...nTTUnnTTUn...",
+-- On the map: from the front, from behind and from the left, standing.  His
+-- steps are made of them (src/Strides.lua).
+MapmakerArt.VIEWS = {
+  {
+    "....2...........",
+    "...222nnnn.n....",
+    ".2nn222222n2n...",
+    ".n22122222212n..",
+    "..n2211222122n..",
+    ".n2222222n2222n.",
+    "22222n22ncn222n.",
+    ".nn2ncn2bbcn2nn.",
+    ".ebncbbbbbbcnce.",
+    ".ecncbnbbnbcnce.",
+    "nnUccbnbbnbcee..",
+    "nTTUecbbbbceU...",
+    ".neUTUccccUTU...",
+    "..egUTSSSSTUgl..",
+    ".lgghUUUUUUhggl.",
+    ".ehhlgleelglhhe.",
+    ".ebcegbfeeeecbe.",
+    "..eehhjjjjhhee..",
+    "...nhjjnnjjhn...",
+    "...nUTUnnUTUn...",
     "....nnn..nnn....",
-  } },
-  { y = STILL, head = BACK, body = {
-    ".nlUTTTTUTnTTUn.",
-    ".lgghTUhhnccenn.",
-    ".nccgTUhnccencn.",
-    "...lgUgnccehl...",
-    "...nllggnnnln...",
-    "...nTTUnnTTUn...",
+  },
+  {
+    "...........2....",
+    "....n.nnnn222...",
+    "...n2n222222nn2.",
+    "..n22222222222n.",
+    "..n2122222212n..",
+    ".n222122211222n.",
+    ".n22222222222222",
+    ".nn2222222222nn.",
+    ".ecn222222222ce.",
+    ".ecn22222222nce.",
+    "..en2222222nee..",
+    "...U2n2222nT2...",
+    "...USSTTTUcUU...",
+    "..lghTTTUbe2gl..",
+    ".lggbggUbe2hggl.",
+    ".ehhbg2cc2gchhe.",
+    ".ebcg2bc2gggcbe.",
+    "..elgg22ggggce..",
+    "...nlhhggghln...",
+    "...nUTUnnUTUn...",
     "....nnn..nnn....",
-  } },
-  { y = STILL, head = SIDE, body = {
-    "....nhgggheUn...",
-    "....nghccheen...",
-    "....lghhhhen....",
-    "....nllhhln.....",
-    "....nTTTUUn.....",
-    ".....nnnnn......",
-  } },
-  { y = STEP, head = FACE, body = {
-    ".lgUTTTTTTUUUln.",
-    ".nccgeeghjkhghl.",
-    "..nngggceehhccn.",
-    "...lgjjnjkhlnn..",
-    "...nllnnnlln....",
-    "...nTTUn........",
-    "....nnn.........",
-  } },
-  { y = STEP, head = FACE, body = {
-    ".nlUTTTTTTUUUgl.",
-    ".lggeeghjkhhccn.",
-    ".nccgggceehhnn..",
-    "..nnlgjjnjkhl...",
-    "....nllnnnlln...",
-    "........nTTUn...",
-    ".........nnn....",
-  } },
-  { y = STEP, head = BACK, body = {
-    ".lgUTTTTUTnTTUn.",
-    ".nccgTUhhnccenl.",
-    "..nngTUhnccencn.",
-    "...lgUgnccehnn..",
-    "...nllnnnnln....",
-    "...nTTUn........",
-    "....nnn.........",
-  } },
-  { y = STEP, head = BACK, body = {
-    ".nlUTTTTUTnTTUn.",
-    ".lgghTUhhnccecn.",
-    ".nccgTUhncceenn.",
-    "..nnlUgnccehl...",
-    "....nllnnnnln...",
-    "........nTTUn...",
-    ".........nnn....",
-  } },
-  { y = STEP, head = SIDE, body = {
-    "...nhggghheUn...",
-    "...nccghhheen...",
-    "....nlghhhln....",
-    "...nTTnnnlUUn...",
-    "...nTTUn.nUUUn..",
-    "....nnn...nnn...",
-  } },
-  { y = STEP, head = SIDE, body = {
-    "....nhhgggeUn...",
-    "....nghhgccen...",
-    "....nlghhhln....",
-    "....nUUnTTTn....",
-    "...nUUUnnTTUn...",
-    "....nnn..nnn....",
-  } },
+  },
+  {
+    ".....2..........",
+    "....22nnnn.n....",
+    "..22222222n2n...",
+    ".222122222212n..",
+    "..n2211122222n..",
+    "..n22222222222n.",
+    ".22222cn222222n.",
+    "..n22bccn22222n.",
+    "...ebnbc2nn22n..",
+    "...ebnbbnbcn2n..",
+    "...ebbbbcbcnn...",
+    "....eccccenUU...",
+    ".....UcUTTTUTUU.",
+    "....USSSTTUUUTTU",
+    ".....UTTggecbUU.",
+    ".....nhehheecn..",
+    ".....nhecce2e2..",
+    ".....njgeegbnn..",
+    "......nlhhhl....",
+    ".....nSTTUn.....",
+    "......nnnn......",
+  },
 }
 
 return MapmakerArt
