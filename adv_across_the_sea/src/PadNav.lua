@@ -1,7 +1,7 @@
 -- What the POKéPAD keeps of Hoenn's POKéNAV (docs/dev/pokepad-plan.md): its
 -- map is MAP and its calls are PHONE, so what is left are CONDITION and
--- RIBBONS, a tile each.  They are the engine's own screens, opened with no
--- main menu before them, and leaving them goes back to the POKéPAD.
+-- RIBBONS, one tile for the two.  It opens the engine's own menu of CONDITION
+-- with RIBBONS as one more line, and leaving it goes back to the POKéPAD.
 --
 -- START's list says nothing of a POKéNAV while there is a POKéPAD: a mod that
 -- gives its row up to the POKéNAV, as adv_dexnav does, keeps it.
@@ -9,6 +9,8 @@ local PadNav = {}
 PadNav.__index = PadNav
 
 PadNav.ROW = "pokenav"
+-- RIBBONS in the menu, counted from 0.
+PadNav.RIBBONS_LINE = 2
 
 -- `isOn(menu)`: whether that menu is going to be a POKéPAD.
 function PadNav.new(engine, isOn)
@@ -34,14 +36,64 @@ function PadNav:install(hooks)
   end)
 end
 
--- CONDITION's own menu ends in the POKéNAV's main menu: here it ends.
-local function endHere(screen, exit)
-  local callback, loopTask = screen.callback, screen.loopTask
+-- `items` with one more before the last, CANCEL.
+local function withRibbons(items, ribbons)
+  local out = {}
+  for index, item in ipairs(items) do out[index] = item end
+  table.insert(out, #out, ribbons)
+  return out
+end
+
+-- The engine keeps what its menus have in tables of its own: CONDITION's has
+-- RIBBONS only while ours is asked.
+local function newAsk(menu)
+  local CONDITION = menu.TYPE.CONDITION
+  local items = withRibbons(menu.ITEMS[CONDITION], menu.ITEM.RIBBONS)
+  return function(work, ...)
+    local ownItems, ownLast = menu.ITEMS[CONDITION], menu.LAST_CURSOR[CONDITION]
+    menu.ITEMS[CONDITION], menu.LAST_CURSOR[CONDITION] = items, #items - 1
+    local result = work(...)
+    menu.ITEMS[CONDITION], menu.LAST_CURSOR[CONDITION] = ownItems, ownLast
+    return result
+  end
+end
+
+-- The picture of the line is the one of the main menu.
+local function addLabel(screen, menu)
+  local labels = screen.labels
+  function screen.labels(this)
+    local own = labels(this)
+    if this.menuType ~= menu.TYPE.CONDITION then return own end
+    local main = this:ribbonLabels()
+    return { items = withRibbons(own.items, main.items[#main.items - 1]), yStart = main.yStart, deltaY = main.deltaY }
+  end
+end
+
+-- A on RIBBONS: their list, or the game's words when nobody has one.
+local function chooseRibbons(screen, menu, nav)
+  if not screen.shell.hasAnyRibbons then
+    screen.handler = "cant_ribbons"
+    return menu.FUNC.NO_RIBBON_WINNERS
+  end
+  screen.helpBarIndex, screen.targetMenuId = menu.HELPBAR.RIBBONS_MON_LIST, nav.MENU.RIBBONS_MON_LIST
+  return menu.FUNC.OPEN_FEATURE
+end
+
+-- CONDITION's menu, with RIBBONS, and with its end where the main menu would
+-- come.
+function PadNav:extend(screen)
+  local menu, nav = self.engine.NavMenu, self.engine.Pokenav
+  local callback, loopTask, ask = screen.callback, screen.loopTask, newAsk(menu)
   local isLeaving = false
+  addLabel(screen, menu)
+  function screen.ribbonLabels() return self.engine.NavGfx.manifest().menus[menu.TYPE.UNLOCK_MC_RIBBONS] end
   function screen.returnToMain() isLeaving = true end
   function screen.callback(this, input)
-    local result = not isLeaving and callback(this, input)
-    return isLeaving and exit or result
+    if this.handler == "condition" and this.currMenuItem == menu.ITEM.RIBBONS and (input.new or {}).a then
+      return chooseRibbons(this, menu, nav)
+    end
+    local result = not isLeaving and ask(callback, this, input)
+    return isLeaving and nav.EXIT or result
   end
   function screen.loopTask(this, step)
     if not isLeaving then return loopTask(this, step) end
@@ -58,37 +110,31 @@ local function fadeAllOnce(shell)
   end
 end
 
--- The POKéNAV on that screen, without its main menu.
-function PadNav:open(session, first)
-  local nav = self.engine.Pokenav
+-- The POKéNAV with CONDITION's menu in place of the main one.
+function PadNav:open(session)
+  local nav, menu = self.engine.Pokenav, self.engine.NavMenu
   local shell = nav.show({ session = session, onClose = function() self.engine.Fade.clear() end })
   local setActiveMenu, isOpen = shell.setActiveMenu, false
   function shell.setActiveMenu(this, id)
-    local screen = isOpen and id or first
-    if screen:find("^main_menu") then return false end -- the engine shuts it down
+    local isMain = id:find("^main_menu") ~= nil
     if not isOpen then
       isOpen = true
       fadeAllOnce(this)
       self.engine.Kit.playSe("SE_POKENAV_ON")
     end
-    local isThere = setActiveMenu(this, screen)
-    if screen == nav.MENU.CONDITION_MENU then endHere(this.screen, nav.EXIT) end
+    local isThere = setActiveMenu(this, isMain and nav.MENU.CONDITION_MENU or id)
+    if isMain or id == nav.MENU.CONDITION_MENU then self:extend(this.screen) end
+    if id == nav.MENU.MAIN_MENU_CURSOR_ON_RIBBONS then
+      this.screen.cursorPos, this.screen.currMenuItem = PadNav.RIBBONS_LINE, menu.ITEM.RIBBONS
+    end
     return isThere
   end
-  -- The ribbons' list has the line of help down already.
-  if first == nav.MENU.RIBBONS_MON_LIST then shell.headerY = 32 end
 end
 
--- The rows of a player who has the POKéNAV: CONDITION, and RIBBONS once a
--- POKéMON has one.
+-- The row of a player who has the POKéNAV.
 function PadNav:addRows(entries, session)
   if not self.isOwned then return end
-  local MENU = self.engine.Pokenav.MENU
-  local function add(id, label, screen)
-    entries[#entries + 1] = { id = id, label = label, onSelect = function() self:open(session, screen) end }
-  end
-  add("condition", "CONDITION", MENU.CONDITION_MENU)
-  if self.engine.Ribbons.anyMonHasRibbon(session) then add("ribbons", "RIBBONS", MENU.RIBBONS_MON_LIST) end
+  entries[#entries + 1] = { id = "contests", label = "CONTESTS", onSelect = function() self:open(session) end }
 end
 
 return PadNav

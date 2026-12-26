@@ -27,8 +27,7 @@ PadTiles.PLACES = {
 PadTiles.OTHERS = {
   -- Only in Devon's lesson (src/PadNav.lua).
   pokenav = { name = "POKéNAV", icon = "pokenav", color = "f8b0a8", hint = "HOENN's map and ribbons." },
-  condition = { name = "CONDITION", icon = "condition", color = "f4c0dc", hint = "How your team does in CONTESTS." },
-  ribbons = { name = "RIBBONS", icon = "ribbons", color = "f8e09c", hint = "What your POKéMON have won." },
+  contests = { name = "CONTESTS", icon = "ribbons", color = "f8e09c", hint = "Your team's condition and ribbons." },
   mods = { name = "MODS", icon = "mods", color = "b0d4f0", hint = "The mods that are installed." },
   exit = { name = "EXIT", icon = "exit", color = "c4b8e0", hint = "Leave the game for the title." },
 }

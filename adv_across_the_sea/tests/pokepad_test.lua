@@ -31,9 +31,9 @@ t.equal(pages.pages[2][2].tile.name, "GUIDE", "another mod's row keeps its label
 local early = list("bag trainer save option exit map")
 t.equal(placed(PadPages.new(early), 1, early),
   "- - bag map - - trainer save option -", "nobody moves when a row is missing")
-local later = list("bag condition phone exit")
+local later = list("bag contests phone exit")
 t.equal(placed(PadPages.new(later), 1, later), "- - bag - - phone - - - -", "the PHONE is among the ten")
-t.equal(placed(PadPages.new(later), 2, later):sub(1, 12), "condition ex", "and CONDITION with the others")
+t.equal(placed(PadPages.new(later), 2, later):sub(1, 12), "contests exi", "and CONTESTS with the others")
 local many = {}
 for number = 1, 13 do many[number] = { id = "mod" .. number, label = "MOD" } end
 t.equal(#PadPages.new(many).pages, 3, "a page more past ten others")
@@ -144,20 +144,33 @@ function menu.confirm() chosen = menu.ENTRIES[menu.cursor].id end
 function menu.cancel() menu.open = false end
 function menu.move() menu._confirmCursor = 3 - menu._confirmCursor end
 local shell, hasRibbon = nil, false
-local function newShell()
-  return { fades = {}, headerY = 0, fade = function(this, kind) this.fades[#this.fades + 1] = kind end,
+local navMenu = {
+  TYPE = { CONDITION = 3, UNLOCK_MC_RIBBONS = 2 }, ITEM = { RIBBONS = 3 }, HELPBAR = { RIBBONS_MON_LIST = 9 },
+  FUNC = { NO_RIBBON_WINNERS = 6, OPEN_FEATURE = 8 },
+  ITEMS = { [3] = { 5, 6, 7 } }, LAST_CURSOR = { [3] = 2 },
+}
+-- CONDITION's menu: its answer is what it has to choose from.
+local function newScreen()
+  return { menuType = 3, handler = "condition", shell = { hasAnyRibbons = hasRibbon }, loopTask = function() end,
+    labels = function() return { items = { 6, 7, 8 }, yStart = 56, deltaY = 20 } end,
+    callback = function() return table.concat(navMenu.ITEMS[3], " ") .. " last " .. navMenu.LAST_CURSOR[3] end }
+end
+local pokenav = { EXIT = -1, show = function(options)
+  local Shell = { fades = {}, fade = function(this, kind) this.fades[#this.fades + 1] = kind end,
     setActiveMenu = function(this, id)
-      this.menuId, this.screen = id, { callback = function() return 3 end, loopTask = function() end }
+      this.menuId, this.screen = id, newScreen()
       return true
     end }
-end
--- Its methods are the class's, as the engine's are.
-local Shell = newShell()
-Shell.__index = Shell
-local pokenav = { EXIT = -1, MENU = { CONDITION_MENU = "condition_menu", RIBBONS_MON_LIST = "ribbons_mon_list" },
-  show = function() shell = setmetatable({}, Shell) return shell end }
+  Shell.__index, Shell.session = Shell, options.session
+  shell = setmetatable({}, Shell) -- its methods are the class's, as the engine's are
+  return shell
+end, MENU = { MAIN_MENU = "main_menu", MAIN_MENU_CURSOR_ON_RIBBONS = "main_menu_cursor_on_ribbons",
+  CONDITION_MENU = "condition_menu", RIBBONS_MON_LIST = "ribbons_mon_list" } }
 local engine = {
-  Pokenav = pokenav, Ribbons = { anyMonHasRibbon = function() return hasRibbon end },
+  Pokenav = pokenav, NavMenu = navMenu,
+  NavGfx = { manifest = function()
+    return { menus = { [2] = { items = { 1, 2, 3, 4, 5 }, yStart = 42, deltaY = 20 } } }
+  end },
   StartList = menu, Font = {}, Renderer = {}, Kit = { playSe = function() end },
   SaveMenu = { show = function() end },
   TownMap = { show = function(options) chosen = "map of " .. options.session end },
@@ -211,33 +224,38 @@ local function ids()
   for index, entry in ipairs(menu.ENTRIES) do out[index] = entry.id end
   return table.concat(out, " ")
 end
-local function choose(id)
-  for _, entry in ipairs(menu.ENTRIES) do
-    if entry.id == id then entry.onSelect() end
-  end
-end
 hasDexnav = true
 menu.show({ kind = "normal", ids = WITH_NAV })
-t.equal(ids(), "pokedex pokemon bag trainer save option exit dexnav map condition",
-  "with the POKéNAV: DEXNAV stays, and CONDITION")
-hasRibbon = true
-menu.show({ kind = "normal", ids = WITH_NAV })
-t.equal(menu.ENTRIES[#menu.ENTRIES].id, "ribbons", "RIBBONS with the first one")
-choose("condition")
-t.check(shell:setActiveMenu("main_menu"), "the POKéNAV opens")
-t.equal(shell.menuId, "condition_menu", "on CONDITION")
+t.equal(ids(), "pokedex pokemon bag trainer save option exit dexnav map contests",
+  "with the POKéNAV: DEXNAV stays, and CONTESTS")
+local A = { new = { a = true } }
+local function openContests()
+  menu.ENTRIES[#menu.ENTRIES].onSelect()
+  shell:setActiveMenu("main_menu")
+  return shell.screen
+end
+local screen = openContests()
+t.equal(shell.menuId, "condition_menu", "it opens on CONDITION's menu")
 shell:fade("from_black")
 shell:fade("from_black")
 t.equal(table.concat(shell.fades, " "), "from_black_all from_black", "all of it comes from black, once")
-t.equal(shell.screen:callback(), 3, "its menu goes on as it was")
-shell.screen:returnToMain()
-t.equal(shell.screen:callback(), pokenav.EXIT, "and ends where the main menu would come")
-choose("ribbons")
-shell:setActiveMenu("main_menu")
-t.equal(shell.menuId .. shell.headerY, "ribbons_mon_list32", "on RIBBONS")
-t.equal(shell:setActiveMenu("main_menu_cursor_on_ribbons"), false, "which ends there too")
+t.equal(screen:callback({}), "5 6 3 7 last 3", "RIBBONS before CANCEL")
+t.equal(table.concat(navMenu.ITEMS[3], " ") .. navMenu.LAST_CURSOR[3], "5 6 72", "and the engine's stays as it was")
+t.equal(table.concat(screen:labels().items, " "), "6 7 4 8", "with the main menu's label")
+screen.currMenuItem = navMenu.ITEM.RIBBONS
+t.equal(screen:callback(A), navMenu.FUNC.NO_RIBBON_WINNERS, "nobody has a ribbon")
+screen:returnToMain()
+t.equal(screen:callback({}), pokenav.EXIT, "it ends where the main menu would come")
+hasRibbon = true
+screen = openContests()
+screen.currMenuItem = navMenu.ITEM.RIBBONS
+t.equal(screen:callback(A), navMenu.FUNC.OPEN_FEATURE, "somebody has one")
+t.equal(screen.targetMenuId, "ribbons_mon_list", "and their list opens")
+shell:setActiveMenu("ribbons_mon_list")
+shell:setActiveMenu("main_menu_cursor_on_ribbons")
+t.equal(shell.menuId .. shell.screen.cursorPos, "condition_menu2", "which goes back to the line of RIBBONS")
 menu.show({ kind = "normal" })
-t.check(not ids():find("condition") and not ids():find("ribbons"), "neither before the POKéNAV")
+t.check(not ids():find("contests"), "nothing before the POKéNAV")
 menu.show({ kind = "another" })
 t.check(menu.draw == ownDraw and not menu.handleInput, "a list nobody knows is the engine's")
 isOn = false

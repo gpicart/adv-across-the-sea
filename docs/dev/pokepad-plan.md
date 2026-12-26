@@ -32,9 +32,8 @@ the `johto` branch, as Johto is, and reaches `main` with it. The rules of
 
 ## Still to pick
 
-- **Condition and Ribbons**, the PokéNav's other two pages. Proposed: two tiles
-  on the second page, as PR 7 has them. Two rows at the end of a POKéMON's
-  menu do not fit when it knows four HMs: the engine draws nine at most.
+- **The name of the tile** that has Condition and Ribbons (PR 7): CONTESTS or
+  BEAUTY.
 
 ## The ten tiles
 
@@ -183,9 +182,11 @@ what the tile under the cursor is for, or the news of the phone.
 - **The POKéNAV has no tile** (`src/PadNav.lua`). Its row is taken out of
   START's list before the other mods see it, so adv_dexnav, which gives its row
   up to a POKéNAV, keeps DEXNAV with no change of its own.
-- **CONDITION and RIBBONS are the engine's screens**, opened with no main menu
-  before them; leaving them comes back to the POKéPAD. They come after MODS, so
-  that nothing moves the day the POKéNAV is given.
+- **One tile for CONDITION and RIBBONS**, gpicart's idea, on the second page
+  after MODS, so that nothing moves the day the POKéNAV is given. It opens the
+  engine's menu of CONDITION with RIBBONS as one more line; leaving it comes
+  back to the POKéPAD. Rows in a POKéMON's menu were turned down: with four HMs
+  they do not fit, since the engine draws nine at most.
 - **Devon's lesson and MENU on CLASSIC** have the POKéNAV as it was.
 
 ## The PRs
