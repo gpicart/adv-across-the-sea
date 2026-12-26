@@ -128,8 +128,9 @@ trainers.
 - **Mt. Silver.** Opens to the CHAMPION of the three regions. RED waits at the
   top; for whoever plays as Red, it is LEAF.
 - **One of each legendary.** Raikou, Entei and Suicune can come out in Kanto,
-  and Ho-Oh and Lugia at Navel Rock. The first region to give one is the only
-  one that does.
+  and Ho-Oh and Lugia at Navel Rock. Once one is caught, the others
+  are gone (`src/OneOfEach.lua`); whoever was only beaten may still be caught
+  in another region.
 - **Moves on the map.** Emerald's: Johto has no WHIRLPOOL. SURF with Jasmine's
   badge crosses the whirlpools.
 - **Days.** No event waits for a day of the week. With Advance Day, wild

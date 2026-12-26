@@ -9,7 +9,7 @@ local CHAMBER, SEA = "JO_WHIRL_ISLAND_CHAMBER", "JO_ROUTE_41"
 local function cave(id, fields)
   fields.id, fields.mapType, fields.song, fields.border = id, 4, "MUS_RG_MT_MOON", "#"
   fields.dark = id ~= CHAMBER
-  fields.people, fields.signs, fields.scenes = fields.people or {}, {}, {}
+  fields.people, fields.signs, fields.scenes = fields.people or {}, {}, fields.scenes or {}
   return fields
 end
 
@@ -29,6 +29,14 @@ local LUGIA = {
   { "leave", "lugia" },
   { "ifAnswer", RAN, yes = { { "clear", "LUGIA_OFF_ISLANDS" } }, no = { { "set", "LUGIA_MET" } } },
 }
+
+-- For who has LUGIA from another region (src/OneOfEach.lua).
+local NOBODY = { { "ifSet", "LUGIA_MET", yes = {}, no = { { "ifSet", "LUGIA_CAUGHT", yes = {
+  { "walk", "player", "look up" },
+  { "say", "The water is still. Whoever slept here\nleft long ago.\\pSomething shines by the shore…" },
+  { "item", "ITEM_BIG_PEARL" },
+  { "set", "LUGIA_MET" },
+}, no = {} } } } }
 
 return {
   cave(NW, {
@@ -321,5 +329,8 @@ return {
       { "OBJ_EVENT_GFX_LUGIA", 9, 5, "down", name = "lugia", floats = true, hidden = "LUGIA_OFF_ISLANDS",
         talk = LUGIA },
     },
+    arrives = { { "ifSet", "LUGIA_CAUGHT", yes = { { "set", "LUGIA_OFF_ISLANDS" } }, no = {} } },
+    scenes = { { cells = { { 8, 12 }, { 9, 12 }, { 10, 12 }, { 11, 12 } }, var = "GYM_FLOOR", is = 0,
+      steps = NOBODY } },
   }),
 }

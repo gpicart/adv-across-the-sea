@@ -16,7 +16,8 @@
 --   * its trainers, wild Pokemon and music (src/RegionTrainers.lua,
 --     src/RegionWilds.lua, src/RegionMusic.lua), and the Pokemon that walks
 --     along its routes (src/RegionRoamers.lua), or two at a time in Johto
---     (src/RoamingPack.lua, src/JohtoRoamers.lua);
+--     (src/RoamingPack.lua, src/JohtoRoamers.lua), and one of each of legend
+--     among them all (src/OneOfEach.lua);
 --   * its Safari, its Vs. Seeker, what is hidden on its floors, its League
 --     and its other special places (src/RegionSafari.lua,
 --     src/RegionVsSeeker.lua, src/RegionFinds.lua, src/RegionTower.lua,
@@ -176,7 +177,7 @@ local MODULES = {
   "Regions", "RegionImport", "AsGame", "RegionCache", "RegionNumbers", "RegionMaps", "RegionPeople", "RegionDoors",
   "RegionTiles", "RegionStory", "RegionBundle", "RegionSpecials", "RegionWarps", "RegionTrainers", "RegionWilds",
   "RegionMusic", "RegionFloor", "RegionWhiteout", "RegionSaves", "RegionRoamers", "RoamingPack", "JohtoRoamers",
-  "SecondRegion",
+  "OneOfEach", "SecondRegion",
   "RegionOptions", "RegionLevels",
   "RegionSafari", "RegionVsSeeker", "RegionFinds", "RegionLeague", "RegionTower", "RegionPlaces",
   "RegionTravel", "RegionMapScreen", "RegionMapNav", "RegionTownMap",
@@ -485,6 +486,16 @@ local function addStarters(scenes, engine, rows)
   scenes:installNames(rows[1].numbers, bundle)
 end
 
+-- One of each POKéMON of legend, whatever the region.
+local function newOneOfEach(m, engine, kanto, johto)
+  local hoenn = engine.Constants.of(engine.GameVersion.get()).flags.byName
+  return m.OneOfEach.new(engine, {
+    hoenn = function(name) return hoenn[name] end,
+    kanto = function(name) return kanto.numbers:flag(kanto.numbers.from.flags.byName[name]) end,
+    johto = function(name) return johto.flags + johto.story.flags[name] end,
+  })
+end
+
 -- A Pokemon that walks from route to route in each region, and Johto's two.
 local function installRoamers(m, engine, rows, johto, mod)
   local region, list = johto.region, { unpack(rows) }
@@ -492,11 +503,13 @@ local function installRoamers(m, engine, rows, johto, mod)
     level = m.JohtoRoamers.level }
   local roamers = m.RegionRoamers.new(engine, list, m.Starters.HOST.id, mod.save)
   roamers:install(mod.id)
+  local each = newOneOfEach(m, engine, rows[1], region)
+  each:install(roamers)
   local function number(name) return region.flags + region.story.flags[name] end
   local pack = m.RoamingPack.new(engine, roamers, region.id, m.JohtoRoamers, mod.save, {
     isSet = function(name) return engine.Flags.getFlag(engine.Space.getStore(), nil, number(name)) == true end,
     set = function(name) engine.Flags.setFlag(engine.Space.getStore(), nil, number(name), true) end,
-  })
+  }, each)
   pack:install()
   return roamers, pack
 end

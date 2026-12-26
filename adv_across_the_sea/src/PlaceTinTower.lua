@@ -15,6 +15,44 @@ local function id(number) return ("JO_TIN_TOWER_%dF"):format(number) end
 
 local function say(words) return { "say", words } end
 
+-- The bell brought EUSINE, too.
+local function eusineComes(words)
+  return {
+    { "var", "TIN_TOWER", 1 },
+    { "set", "TIN_WATCHERS_OFF" },
+    { "clear", "TIN_WISE_OFF" },
+    { "clear", "EUSINE_OFF_TIN" },
+    { "sound", "SE_EXIT" },
+    { "appear", "eusine" },
+    { "walk", "eusine", "up", "look left", "!" },
+    { "walk", "player", "look right" },
+    words,
+    say("I'll write it all down, every step.\nThank you, {PLAYER}. Farewell!"),
+    { "walk", "eusine", "down" },
+    { "sound", "SE_EXIT" },
+    { "leave", "eusine" },
+  }
+end
+
+local FOUGHT = say("EUSINE: {PLAYER}! I ran all the way!\nThe bell called it, didn't it?\\p"
+  .. "Ten years, and it was you that\nSUICUNE wanted to meet.\\p"
+  .. "…I'm not even sad. I saw it stand\nand fight, as in the old stories!")
+
+-- For who caught SUICUNE on Kanto's roads (src/OneOfEach.lua).
+local ALREADY = say("EUSINE: {PLAYER}! I heard the bell!\nWhere is it? Where's SUICUNE?\\p"
+  .. "…It's with you already? You met it\nacross the sea?\\p"
+  .. "Ha ha ha! Ten years looking here, and\nit was travelling with you!")
+
+local SUICUNE = {
+  { "walk", "suicune", "look down", "wait", "wait" },
+  say("SUICUNE looks at you.\nIt isn't going to run this time!"),
+  { "cry", "SUICUNE" },
+  { "wild", "SUICUNE", 40 },
+  { "outcome" },
+  { "ifAnswer", RAN, yes = { say("SUICUNE doesn't take its eyes off you.") },
+    no = { { "leave", "suicune" }, unpack(eusineComes(FOUGHT)) } },
+}
+
 -- The three woke up in the other tower, and here they come together, but for
 -- those that the player met on the roads for the last time.
 local BEASTS = {
@@ -31,29 +69,7 @@ local BEASTS = {
     { "walk", "entei", "right", "right", "right", "up", "up" },
     { "leave", "entei" },
   } },
-  { "walk", "suicune", "look down", "wait", "wait" },
-  say("SUICUNE looks at you.\nIt isn't going to run this time!"),
-  { "cry", "SUICUNE" },
-  { "wild", "SUICUNE", 40 },
-  { "outcome" },
-  { "ifAnswer", RAN, yes = { say("SUICUNE doesn't take its eyes off you.") }, no = {
-    { "leave", "suicune" },
-    { "var", "TIN_TOWER", 1 },
-    { "set", "TIN_WATCHERS_OFF" },
-    { "clear", "TIN_WISE_OFF" },
-    { "clear", "EUSINE_OFF_TIN" },
-    { "sound", "SE_EXIT" },
-    { "appear", "eusine" },
-    { "walk", "eusine", "up", "look left", "!" },
-    { "walk", "player", "look right" },
-    say("EUSINE: {PLAYER}! I ran all the way!\nThe bell called it, didn't it?\\p"
-      .. "Ten years, and it was you that\nSUICUNE wanted to meet.\\p"
-      .. "…I'm not even sad. I saw it stand\nand fight, as in the old stories!"),
-    say("I'll write it all down, every step.\nThank you, {PLAYER}. Farewell!"),
-    { "walk", "eusine", "down" },
-    { "sound", "SE_EXIT" },
-    { "leave", "eusine" },
-  } },
+  { "ifSet", "SUICUNE_CAUGHT", yes = eusineComes(ALREADY), no = SUICUNE },
 }
 
 local ELDER = {
@@ -86,6 +102,14 @@ local HO_OH = {
   { "ifAnswer", RAN, yes = { { "clear", "HO_OH_OFF_ROOF" } }, no = { { "set", "HO_OH_MET" } } },
 }
 
+-- For who has HO-OH from another region, before its place on the roof.
+local NOBODY = { { "ifSet", "HO_OH_MET", yes = {}, no = { { "ifSet", "HO_OH_CAUGHT", yes = {
+  { "walk", "player", "look up" },
+  say("Nobody is here. But where a great bird\nslept, the ashes are still warm…"),
+  { "item", "ITEM_SACRED_ASH" },
+  { "set", "HO_OH_MET" },
+}, no = {} } } } }
+
 local function sage(x, y, facing, name, hidden, talk)
   return { "sage", x, y, facing, name = name, hidden = hidden, talk = type(talk) == "string" and { say(talk) } or talk }
 end
@@ -109,7 +133,8 @@ local function floor(number, ways, more)
   end
   return { id = id(number), mapType = 8, song = "MUS_RG_POKE_TOWER",
     room = { walls = "dojo", width = WIDE, height = #rows + TOP, tint = "tin" }, things = things, doors = doors,
-    people = more.people or {}, signs = {}, buried = more.buried, scenes = more.scenes or {}, gates = more.gates }
+    people = more.people or {}, signs = {}, buried = more.buried, scenes = more.scenes or {}, gates = more.gates,
+    arrives = more.arrives }
 end
 
 return {
@@ -133,6 +158,7 @@ return {
         "The golden one left when it saw that\npeople and POKéMON were apart.\\p"
         .. "It looks for somebody who isn't."),
     },
+    arrives = { { "ifSet", "SUICUNE_CAUGHT", yes = { { "set", "SUICUNE_OFF_TIN" } }, no = {} } },
     scenes = { { cells = { { 7, 16 }, { 8, 16 } }, var = "TIN_TOWER", is = 0, steps = BEASTS } },
   }),
   floor(2, { { 8, 16, 3, 1 }, { 8, 4, 1, 3 } }, {}),
@@ -163,6 +189,8 @@ return {
       { "boxDown", 11, 13 } },
     doors = { { 11, 13, "ladder", to = id(9), at = 4 } },
     people = { { "OBJ_EVENT_GFX_HO_OH", 11, 5, "down", name = "hoOh", hidden = "HO_OH_OFF_ROOF", talk = HO_OH } },
-    signs = {}, scenes = {},
+    signs = {},
+    arrives = { { "ifSet", "HO_OH_CAUGHT", yes = { { "set", "HO_OH_OFF_ROOF" } }, no = {} } },
+    scenes = { { cells = { { 10, 7 }, { 11, 7 } }, var = "GYM_FLOOR", is = 0, steps = NOBODY } },
   },
 }
