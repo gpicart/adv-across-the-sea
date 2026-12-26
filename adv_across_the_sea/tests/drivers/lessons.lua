@@ -1,5 +1,6 @@
--- Teachy TV and the Fame Checker inside Emerald: every lesson to its end, and
--- the Fame Checker's people.
+-- The old man of Viridian, Teachy TV and the Fame Checker inside Emerald: every
+-- lesson to its end, the balls taken from their pocket, and the Fame Checker's
+-- people.
 --
 --   EMERALD_ROM=<path> FIRERED_ROM=<path> tools/driver.sh adv_across_the_sea/tests/drivers/lessons.lua
 --
@@ -7,7 +8,10 @@
 local Kit = dofile(debug.getinfo(1, "S").source:match("^@(.*/)") .. "kit.lua")
 local U, M, check = Kit.U, Kit.M, Kit.check
 
+local KANTO = require("mods.adv_across_the_sea.src.Regions")[1]
 local TEACHY_TV, FAME_CHECKER, LESSONS, PEOPLE, FACTS, KNOWN = 366, 363, 4, 16, 6, 2
+
+local OLD_MAN_VAR, HIS_BATTLE, CATCHING = 0x4051, 1, 3
 
 local function closed() return not M.Stack.top() end
 
@@ -31,6 +35,45 @@ local function people()
   check(Kit.press("b", closed, 30), "the Fame Checker closes")
 end
 
+-- What the bag has under its cursor when the lesson takes an item.
+local function listenBag()
+  local bag, taken = require("src.ui.game3.bag_menu"), {}
+  local show = bag.showPokedude
+  function bag.showPokedude(own, options)
+    local onItem = options.onItem
+    options.onItem = function(item)
+      taken[#taken + 1] = taken.pocket
+      return onItem(item)
+    end
+    return show(own, options)
+  end
+  local handle = bag.handleInput
+  function bag.handleInput(...)
+    if bag._pokedude and not bag._exit then taken.pocket = bag.currentPocket() end
+    return handle(...)
+  end
+  return taken
+end
+
+-- The old man: one step up in front of him, with the POKeDEX just given.
+local function oldMan(taken)
+  local session = Kit.session()
+  M.Party.giveMon(session, 1, 8, "")
+  local hp = session.party[1].hp
+  M.Space.store.vars[KANTO.vars + OLD_MAN_VAR] = HIS_BATTLE
+  Kit.go("FR_VIRIDIAN_CITY", 22, 9, "up")
+  Kit.step("up")
+  check(Kit.press("a", M.Battle.isActive, 300), "the old man's battle starts")
+  check(Kit.press("a", function() return M.BattleUi._mode == "bag" end, 150), "he opens the bag by himself")
+  U.wait(160)
+  Kit.shot("lessons-old-man")
+  check(Kit.press("a", function() return not M.Battle.isActive() end, 400), "and the battle ends")
+  Kit.finish("a")
+  Kit.equal(table.remove(taken), "POKE_BALLS", "he takes the ball from the BALLS")
+  check(Kit.wasSaid("WEEDLE was caught") and not Kit.wasSaid("BULBASAUR"), "alone: nobody else fights")
+  check(session.party[1].hp == hp and #session.party == 1, "and the player's team is as it was")
+end
+
 -- One lesson, with its battle; it ends on the list again.
 local function lesson(row)
   local tv = require("src.ui.game3.teachy_tv")
@@ -51,13 +94,20 @@ local function lesson(row)
   check(done, "lesson " .. row .. " ends")
 end
 
-local function lessons()
+local function lessons(taken)
   local shard, of = (os.getenv("SHARD") or "0/1"):match("(%d+)/(%d+)")
   use(TEACHY_TV, 150)
   for row = 0, LESSONS - 1 do
     if row % of == tonumber(shard) then lesson(row) end
+    if row == CATCHING and row % of == tonumber(shard) then
+      Kit.equal(taken[#taken], "POKE_BALLS", "the POKe DUDE takes his from the BALLS too")
+    end
   end
   check(Kit.press("b", closed, 30), "Teachy TV closes")
 end
 
-return Kit.run("lessons", { function() Kit.go("FR_VIRIDIAN_CITY", 26, 27) end, people, lessons })
+local taken
+return Kit.run("lessons", { function()
+  Kit.go("FR_VIRIDIAN_CITY", 26, 27)
+  taken = listenBag()
+end, function() oldMan(taken) end, people, function() lessons(taken) end })
