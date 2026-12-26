@@ -12,8 +12,7 @@ Two parts:
 - **adv_across_the_sea**, here, on the `johto` branch: the COMFORT tile in
   OPTIONS, and FLY from the POKéPAD's MAP.
 
-Status: what goes in was picked by gpicart on 2026-12-26. This plan waits for
-approval. Once `adv-comfort` exists, its copy is the one kept up to date.
+Status: approved by gpicart on 2026-12-26. Once `adv-comfort` exists, its copy is the one kept up to date.
 
 ## What gpicart picked (2026-12-26)
 
