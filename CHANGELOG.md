@@ -3,6 +3,7 @@
 ## Unreleased
 
 - OPTIONS is on the POKéPAD's cover: ten tiles, SPEED, SOUND, SCREEN, BUTTONS, BATTLE, CHALLENGE, DEX, MOVES, DAY and MODS, and behind each one its options, with those of the other mods you have. ON and OFF are a switch, the volumes are bars, and the line at the bottom says what the option under the cursor does. L and R go to the section beside. A section with nothing in it leaves its place empty. It is the same from the title screen's menu.
+- The boxes people talk in, YES and NO, the menus of the shops and the PC, and the money are on the POKéPAD's paper, with an edge of bronze and a red cursor. OPTION has TEXT BOXES: PAPER or CLASSIC, the game's own, where FRAME counts again. Battles keep their own boxes.
 - PROF. OAK's speech shows the six who can be played, and the rival, at the same size: RED, LEAF and BLUE were much taller there than the others.
 - ETHAN and LYRA can be played, in the three regions: walking, running, on both bicycles, on the water and under it, fishing, throwing a ball and with the VS. SEEKER, and in battle, on the TRAINER PASS, on the map and in the HALL OF FAME. On the map they wear their own clothes over the body of FireRed's player, read from your own game. NEW GAME asks who you are on a new screen with the six of them, each in the landscape of their region.
 - The friend next door in New Bark Town is LYRA, or ETHAN for whoever plays as her, both drawn again after HeartGold and SoulSilver.

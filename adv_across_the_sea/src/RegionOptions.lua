@@ -11,6 +11,7 @@ local AFTER, PREFIX = "group.battle", "adv_across_the_sea."
 RegionOptions.ROWS = {
   { key = "menu", label = "MENU", values = { { "pokepad", "POKéPAD" }, { "classic", "CLASSIC" } } },
   { key = "screens", label = "SCREENS", values = { { "pokepad", "POKéPAD" }, { "classic", "CLASSIC" } } },
+  { key = "boxes", label = "TEXT BOXES", values = { { "paper", "PAPER" }, { "classic", "CLASSIC" } } },
   { key = "levels", label = "LEVELS", values = { { "badges", "BY BADGES" }, { "original", "ORIGINAL" } } },
 }
 

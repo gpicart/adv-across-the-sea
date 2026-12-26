@@ -49,6 +49,8 @@
 --     (src/PadNav.lua), and the calls that come in (src/Calls.lua,
 --     src/CallList.lua, src/CallBox.lua, src/CallPainter.lua,
 --     src/CallWords.lua);
+--   * the paper of the boxes people talk in and of every menu
+--     (src/TextBoxes.lua, src/BoxPainter.lua);
 --   * its PHONE, to call somebody (src/Phone.lua, src/PhoneBook.lua,
 --     src/PhoneContacts.lua, src/PhoneHoenn.lua, src/PhoneWords.lua,
 --     src/PhoneProgress.lua, src/PhoneScreen.lua, src/PhonePainter.lua,
@@ -183,7 +185,7 @@ local MODULES = {
   "RegionSafari", "RegionVsSeeker", "RegionFinds", "RegionLeague", "RegionTower", "RegionPlaces",
   "RegionTravel", "RegionMapScreen", "RegionMapNav", "RegionTownMap",
   "RegionBadges", "RegionRows", "RegionItems", "RegionLessons", "RegionTutors", "RegionDex", "RegionDexArea",
-  "PassLog", "PassPages", "Passport", "Pokepad", "CallBox", "CallList", "Calls",
+  "PassLog", "PassPages", "Passport", "Pokepad", "TextBoxes", "CallBox", "CallList", "Calls",
   "Today", "TodayBook", "TodayHoenn", "TodayJohto", "TodayPlaces", "TodayRematches", "TodayBeasts",
   "Phone", "PhoneContacts", "PhoneHoenn", "PhonePictures", "PhoneProgress", "PhoneTrainers", "Rematches",
   "RegionRival", "RegionOpening", "RegionChoice", "ElmOpening", "NewGame",
@@ -214,7 +216,7 @@ local ENGINE = {
   ForcedMovement = "core.game3.forced_movement", HealLocations = "core.game3.heal_locations",
   Title = "ui.game3.rse.title_rse",
   Birch = "ui.game3.rse.birch_speech",
-  Font = "ui.game3.frlg_font", Chrome = "ui.game3.chrome",
+  Font = "ui.game3.frlg_font", Chrome = "ui.game3.chrome", Window = "ui.game3.window",
   RomText = "core.game3.rom_text", Roamer = "core.game3.roamer",
   MapScreen = "ui.game3.rse.region_map", TownMap = "ui.game3.region_map", Player = "core.game3.player",
   Pokenav = "ui.game3.rse.pokenav.init", NavMenu = "ui.game3.rse.pokenav.main_menu",
@@ -962,6 +964,7 @@ return function(mod)
   installPokepad(m, engine, mod, options, { here = here, today = newToday(m, engine, mod, johto, here, trainers),
     phone = newPhone(m, engine, regions[1], { contacts = contacts, here = here,
       call = function(call) calls.box:start(call) end }) })
+  m.TextBoxes.new(engine, function() return options:get("boxes") == "paper" end):install()
   installPassport(m, engine, regions, { here = here, save = mod.save, voyage = voyage, dex = dex })
   m.RegionSaves.install(mod.id, engine.SaveData, regionOf, engine.HealLocations)
   mod.events:on("game.ready", function(event)
