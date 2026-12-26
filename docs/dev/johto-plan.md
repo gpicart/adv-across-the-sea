@@ -133,9 +133,9 @@ trainers.
   badge crosses the whirlpools.
 - **Days.** No event waits for a day of the week. With Advance Day, wild
   POKéMON change at night; without it, both lists are mixed.
-- **Levels.** Between Kanto's and Hoenn's: leaders' best at 14, 18, 23, 28,
-  32, 34, 39 and 45, and Lance's at 58. With another region played before,
-  the levels by badges raise them, as in the other two.
+- **Levels.** The Game Boy's: CLAIR's best at 40 and LANCE's at 50. The first
+  plan had them higher, with LANCE's at 58; no stretch did it. With another
+  region played before, the levels by badges raise them, as in the other two.
 - **Teams** are written for the third generation: natures, abilities, held
   items, and moves of the ROM's own lists.
 
@@ -175,8 +175,16 @@ The DARK CAVE's ledges lead from Route 45 to Route 31 and not back, as there:
 **The way to the League** (13) comes in two PRs. The first opens New Bark
 Town's sea to the east: a whirlpool closes it until CLAIR's badge. Routes 27
 and 26 and the TOHJO FALLS lead from there to the League's gate, whose guard
-counts the badges and still lets nobody through. VICTORY ROAD and the League
-are the second. `tests/league_road_test.lua` walks and swims it all.
+counts the badges. `tests/league_road_test.lua` walks and swims it all.
+
+The second opens the gate's way north to whoever has Johto's eight badges:
+VICTORY ROAD, with Silver at its end, the plateau and the League's CENTER, and
+the rooms of WILL, KOGA, BRUNO, KAREN and LANCE. They are fought in a row:
+losing begins them all again (`src/OwnLeague.lua`). The HALL OF FAME notes
+down Johto's own flag of CHAMPION, never Emerald's, and the player wakes up in
+New Bark Town. The gate's way to Route 22 stays closed, and its guard does not
+ask yet which League is being challenged. `tests/victory_road_test.lua` and
+`tests/own_league_test.lua` check it.
 
 There is no radio to carry, so the news of the Radio Tower's takeover
 comes from the radio of whoever gives the seventh badge: PRYCE, JASMINE or

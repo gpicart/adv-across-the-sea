@@ -5,8 +5,9 @@ local RegionLeague = {}
 local CLEAR = "FLAG_SYS_GAME_CLEAR"
 local SCENE = "VAR_MAP_SCENE_INDIGO_PLATEAU_EXTERIOR"
 
--- The Hall of Fame asks for the flag of the game that is running.
-local function wrapHall(flags, cleared, inducting)
+-- The Hall of Fame asks for the flag of the game that is running; while
+-- `inducting()` it gets the region's.
+function RegionLeague.wrapHall(flags, cleared, inducting)
   local own, regional = flags.forVersion, setmetatable({}, { __mode = "k" })
   function flags.forVersion(id)
     local found = own(id)
@@ -40,7 +41,8 @@ function RegionLeague.withHall(rows, label)
   return out
 end
 
-local function wrapPc(pc, texts, won)
+-- `won()`: whether the PC has that row.
+function RegionLeague.wrapPc(pc, texts, won)
   local own, seen, longer = pc.rootEntries, nil, nil
   function pc.rootEntries(...)
     local rows = own(...)
@@ -53,10 +55,10 @@ end
 function RegionLeague.install(numbers, engine, here)
   local flags, hall = engine.Flags, engine.HallOfFame
   local cleared = numbers:flag(numbers.from.flags.byName[CLEAR])
-  wrapHall(flags, cleared, function() return hall.isOpen() and here() end)
+  RegionLeague.wrapHall(flags, cleared, function() return hall.isOpen() and here() end)
   flags.VAR_IDS[SCENE] = numbers:var(flags.VAR_IDS[SCENE])
   wrapCredits(numbers, engine.Credits, engine.MapCatalog)
-  wrapPc(engine.PlayerPc, engine.RomText, function()
+  RegionLeague.wrapPc(engine.PlayerPc, engine.RomText, function()
     return engine.Space.store ~= nil and flags.getFlag(engine.Space.store, nil, cleared)
   end)
 end

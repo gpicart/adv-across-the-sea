@@ -13,7 +13,8 @@
 --   wide   the sheet is two cells wide, with the drawing in the middle
 --   colors the letters of this drawing alone, instead of COLORS
 --
--- The GYM LEADERS are in src/JohtoLeaders.lua.
+-- The GYM LEADERS are in src/JohtoLeaders.lua, and the ELITE FOUR in
+-- src/LeagueCast.lua.
 local folder = (...):gsub("[^.]+$", "")
 
 local JohtoCast = {}
@@ -806,6 +807,8 @@ JohtoCast.whirlpool = {
   },
 }
 
-for name, leader in pairs(require(folder .. "JohtoLeaders")) do JohtoCast[name] = leader end
+for _, file in ipairs({ "JohtoLeaders", "LeagueCast" }) do
+  for name, one in pairs(require(folder .. file)) do JohtoCast[name] = one end
+end
 
 return JohtoCast

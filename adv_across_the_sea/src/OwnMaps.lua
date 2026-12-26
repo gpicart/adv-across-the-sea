@@ -30,7 +30,7 @@ function OwnMaps.like(region, place, host)
   local def = { midLayout = host.midLayout }
   for key, value in pairs(host) do def[key] = value end
   def.id, def.name, def.region, def.regionMapSectionId = place.id, place.id, region.id, nil
-  def.warps, def.connections = Doorways.warps(place), {}
+  def.warps, def.connections, def.showMapName = Doorways.warps(place), {}, 0
   return def
 end
 

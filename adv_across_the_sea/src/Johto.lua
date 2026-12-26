@@ -82,7 +82,8 @@ return {
     "LakeOfRage", "RocketHideout", "RadioTower", "GoldenrodUnderground", "Route44", "IcePath", "Blackthorn",
     "BlackthornInsides", "BlackthornGym", "DragonsDen",
     "Route45", "Route46", "DarkCave",
-    "Route27", "Route26", "TohjoFalls", "LeagueRoad"),
+    "Route27", "Route26", "TohjoFalls", "LeagueRoad", "VictoryRoad",
+    "League", "LeagueRooms"),
   story = require(folder .. "JohtoStory"),
   wilds = require(folder .. "JohtoWilds"),
   starters = { trio = "johto", var = "STARTER", order = { "grass", "fire", "water" } },
@@ -96,6 +97,7 @@ return {
       "morty", "eusine", "kimono", "chuck", "jasmine", "ampharos", "miltank", "pryce", "ariana",
       "petrel", "redGyarados", "hatchLeft", "hatchRight", "cabinetLeft", "cabinetRight", "electrode", "murkrow",
       "dragonite", "archer", "proton", "iceStone",
-      "dratini", "whirlpool", "clair", "dragonMaster" },
+      "dratini", "whirlpool", "clair", "dragonMaster",
+      "will", "karen", "abra" },
   },
 }
