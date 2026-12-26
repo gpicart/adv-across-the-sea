@@ -210,9 +210,12 @@ what the tile under the cursor is for, or the news of the phone.
 - **Only what the player has met**: Hoenn's after visiting the town beside it,
   Johto's after being on its map (`src/TodayPlaces.lua`, in the mod's part of
   the save). A new game has an empty list.
-- **Kanto has no event of its own**: FireRed has no clock, and who wants a
-  battle today is in the PHONE. Its rows come from Advance Challenge, whose GYM
-  LEADERS fight again once a day.
+- **Kanto's row is REMATCHES** (`src/TodayRematches.lua`): FireRed has no
+  clock, but some of the PHONE's trainers want a battle each day. It counts
+  those who wait and those who will ask when they are called; A opens the list
+  of who they are and where (`rows()` of an event's state). Johto's gets the
+  same row with its list of trainers. Advance Challenge adds the GYM LEADERS,
+  who fight again once a day.
 - **Other mods** call `mod.find("adv_across_the_sea").exports.today.add(event)`
   from `game.ready` on.
 - **Johto's days are in `src/TodayJohto.lua`**, taken from the maps that are

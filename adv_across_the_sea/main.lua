@@ -46,8 +46,8 @@
 --     src/PhoneVoices.lua);
 --   * its TODAY, what there is on each day of the week (src/Today.lua,
 --     src/TodayBook.lua, src/TodayWeek.lua, src/TodayJohto.lua,
---     src/TodayHoenn.lua, src/TodayPlaces.lua, src/TodayScreen.lua,
---     src/TodayPainter.lua, src/TodayIcons.lua);
+--     src/TodayHoenn.lua, src/TodayRematches.lua, src/TodayPlaces.lua,
+--     src/TodayScreen.lua, src/TodayPainter.lua, src/TodayIcons.lua);
 --   * what other mods ask of each region (src/RegionRows.lua);
 --   * the boat between the regions, and the professor who waits on the other
 --     side (src/Shores.lua, src/Voyage.lua, src/VoyageScenes.lua,
@@ -137,7 +137,7 @@ local MODULES = {
   "RegionTravel", "RegionMapScreen", "RegionMapNav", "RegionTownMap",
   "RegionBadges", "RegionRows", "RegionItems", "RegionLessons", "RegionTutors", "RegionDex", "RegionDexArea",
   "PassLog", "PassPages", "Passport", "Pokepad", "CallBox", "CallList", "Calls",
-  "Today", "TodayBook", "TodayHoenn", "TodayJohto", "TodayPlaces",
+  "Today", "TodayBook", "TodayHoenn", "TodayJohto", "TodayPlaces", "TodayRematches",
   "Phone", "PhoneContacts", "PhoneHoenn", "PhonePictures", "PhoneProgress", "PhoneTrainers", "Rematches",
   "RegionRival", "RegionOpening", "RegionChoice", "NewGame",
   "Characters", "CharacterWalk", "CharacterPictures", "CharacterOpening", "CharacterChoice",
@@ -453,13 +453,14 @@ local function clockOf(mod)
 end
 
 -- The POKéPAD's TODAY.  `johto`: main.lua's row; `here()`: the id of the
--- region the player is in.
-local function newToday(m, engine, mod, johto, here)
+-- region the player is in; `trainers`: src/Rematches.lua's, by region.
+local function newToday(m, engine, mod, johto, here, trainers)
   local function clock() return clockOf(mod) end
   local book = m.TodayBook.new({ weekday = function() return clock().weekday end, region = here })
   local places = m.TodayPlaces.new(mod.save)
   m.TodayJohto.addTo(book, engine, johto.region, johto.daily, places, os.time)
   m.TodayHoenn.addTo(book, engine)
+  for region, rematches in pairs(trainers) do m.TodayRematches.addTo(book, region, rematches) end
   for _, event in ipairs({ "map.entered", "map.reloaded" }) do
     mod.events:on(event, function() places:entered(engine.Map.current) end)
   end
@@ -775,7 +776,7 @@ return function(mod)
     { trainers = trainers, mapmaker = function() return later:news() end })
   local calls = installCalls(m, engine, mod, list, { contacts = contacts, trainers = trainers })
   local function here() return regionOf(engine.Map.current) or m.Starters.HOST.id end
-  installPokepad(m, engine, mod, options, { here = here, today = newToday(m, engine, mod, johto, here),
+  installPokepad(m, engine, mod, options, { here = here, today = newToday(m, engine, mod, johto, here, trainers),
     phone = newPhone(m, engine, regions[1], { contacts = contacts, here = here,
       call = function(call) calls.box:start(call) end }) })
   installPassport(m, engine, regions, { save = mod.save, voyage = voyage, dex = dex })

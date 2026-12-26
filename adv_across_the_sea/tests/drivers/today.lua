@@ -6,7 +6,8 @@ local Kit = dofile(debug.getinfo(1, "S").source:match("^@(.*/)") .. "kit.lua")
 local M, U, check, equal = Kit.M, Kit.U, Kit.check, Kit.equal
 
 local TUESDAY, THURSDAY, FRIDAY, SURSKIT = 3, 5, 6, 311
-local ROWS = 5
+local ROWS, LINE = 5, 202 -- of the list, and pixels of the bottom line
+local SEEKER = { 0x2292, 0x2896, 0x2897 } -- the VS. SEEKER, CELADON and FUCHSIA CITY
 
 -- Mods have a clock of their own, so the day is the real one.
 local WEEKDAY = os.date("*t").wday
@@ -141,6 +142,51 @@ local function done()
   close()
 end
 
+-- The trainers of Kanto's PHONE who want to fight again: those of the real
+-- day, then one who waits, then all of them beaten.
+local function kanto()
+  local trainers = Kit.game.mods.exports.adv_across_the_sea.tests.calls.own.trainers.kanto
+  Kit.go("FR_VERMILION_CITY", 20, 20)
+  open()
+  shows("REMATCHES", false)
+  close()
+  for _, id in ipairs(SEEKER) do Kit.setFlag(id) end
+  for _, person in ipairs(trainers.people) do Kit.setFlag(M.Flags.trainerFlagId(person.id)) end
+  local asking = trainers:ofToday().asking
+  check(#asking > 0, #asking .. " want a battle today")
+  open()
+  shows(#asking .. " to fight")
+  shows(("Call %s on the PHONE."):format(trainers:nameOf(asking[1])))
+  Kit.shot("today-6-kanto-asking")
+  close()
+  trainers:keep("ready", asking[2], true)
+  open()
+  shows(("%s waits: %s."):format(trainers:nameOf(asking[2]), asking[2].place))
+  Kit.shot("today-6-kanto-waits")
+  Kit.tap("a", 10)
+  shows(asking[1].place)
+  shows("Waits there, with a hand up.")
+  Kit.shot("today-7-inside")
+  Kit.tap("right", 6)
+  Kit.tap("up", 6)
+  shows("Call first, and they'll wait there.")
+  Kit.shot("today-7-inside-last")
+  Kit.tap("b", 10)
+  equal(layer(), "adv_today", "B goes back to the day")
+  close()
+  trainers:keep("ready", asking[2], nil)
+  for _, person in ipairs(asking) do trainers:keep("fought", person, trainers.own.today()) end
+  open()
+  shows("Done")
+  Kit.shot("today-6-kanto-done")
+  close()
+  local font, widest = require("src.ui.game3.frlg_font"), 0
+  for _, person in ipairs(trainers.people) do
+    widest = math.max(widest, font.measure(("%s waits: %s."):format(trainers:nameOf(person), person.place)))
+  end
+  check(widest <= LINE, "every name and place fits at the bottom: " .. widest)
+end
+
 -- As Advance Challenge does with the GYM LEADERS.
 local function others()
   local left = 8
@@ -160,4 +206,4 @@ local function others()
   close()
 end
 
-return Kit.run("today", { newGame, hoenn, johto, done, others })
+return Kit.run("today", { newGame, hoenn, johto, done, kanto, others })
