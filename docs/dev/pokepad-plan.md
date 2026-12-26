@@ -4,7 +4,7 @@ The POKéPAD is a travel organizer: one device for Kanto, Hoenn and Johto. It op
 list of rows, and it holds everything START holds today plus a phone and a
 page of what is on today.
 
-Status: approved by gpicart on 2026-12-26. PRs 1, 3, 4 and 5 are coded. It is built on
+Status: approved by gpicart on 2026-12-26. PRs 1 to 5 are coded. It is built on
 the `johto` branch, as Johto is, and reaches `main` with it. The rules of
 [plan.md](plan.md) apply here too.
 
@@ -114,6 +114,27 @@ what the tile under the cursor is for, or the news of the phone.
 - **The time** is the one the rest of the mod goes by: Advance Day's hour when
   it is there, or the real one, with the real weekday, as Johto's events do.
 - **MENU** is on the page REGIONS of OPTIONS.
+
+## What PR 2 settled
+
+- **The short lists are in `src/PadPlaces.lua`**, by the engine's name for
+  each one: safari, pyramid, pike, multi_partner, link and union. A list that
+  is not there stays the engine's. The rows keep the names and the colours of
+  the tiles; seven fit, and longer ones move with the cursor.
+- **Each place has a postcard** (`src/PadPictures.lua`, painted by
+  `src/PadPostcard.lua`), picked by gpicart. What the engine said in a small
+  window is under it: the Safari Zone's BALLS and steps, in Hoenn too, and the
+  floor of the Battle Pyramid, which is lit in the picture.
+- **The lesson is Devon's**, about the POKéNAV, and it has the tiles, not a
+  list, since it teaches where things are. It goes by the number of the row, so
+  it has no rows of ours. The POKéNAV is on the second page, and the bottom line
+  says how to get there.
+- **Saving** (`src/PadSave.lua`) is the engine's menu with our drawing: the
+  photo, the place, badges, POKéDEX and time, its questions on two lines, and a
+  stamp. The Battle Frontier's and the Union Room's saving look the same.
+- **What the screens share is in `src/PadFrame.lua`**: the cover coming up, the
+  bar on top, the line of words and the questions.
+- **With MENU on CLASSIC** all of it is the engine's.
 
 ## What PR 3 settled
 
