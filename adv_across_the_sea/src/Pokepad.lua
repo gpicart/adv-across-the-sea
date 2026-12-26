@@ -8,7 +8,7 @@
 -- (src/PadSummary.lua) are on it too, and OPTIONS (src/PadOptions.lua) with
 -- what it opens: CONTROLS (src/PadBindings.lua), MODS (src/PadMods.lua) and
 -- SHADER FX (src/PadShaders.lua), buying in a shop (src/PadShop.lua), the
--- keyboard for names (src/PadNames.lua), remembering a move
+-- PC (src/PadPc.lua), the keyboard for names (src/PadNames.lua), remembering a move
 -- (src/PadRelearn.lua), the POKéBLOCK CASE (src/PadPokeblocks.lua) and the
 -- sign with the name of a place (src/PlaceSign.lua).  Of Hoenn's POKéNAV it
 -- keeps two tiles (src/PadNav.lua), CONTESTS on a page of ours
@@ -25,6 +25,7 @@ local PadNav = require(folder .. "PadNav")
 local PadOptions = require(folder .. "PadOptions")
 local PadPages = require(folder .. "PadPages")
 local PadParty = require(folder .. "PadParty")
+local PadPc = require(folder .. "PadPc")
 local PadPlaces = require(folder .. "PadPlaces")
 local PadPokeblocks = require(folder .. "PadPokeblocks")
 local PadRelearn = require(folder .. "PadRelearn")
@@ -45,7 +46,7 @@ local BACK = { up = true, left = true }
 local LESSON = { id = "pokenav", words = "L and R turn to the POKéNAV." }
 
 -- `own`: isOn(), whether the player wants it; hasScreens(), whether the bag, the
--- team, the summary, OPTIONS and shops go in it too; facts(), for the top bar; phone
+-- team, the summary, OPTIONS, shops and the PC go in it too; facts(), for the top bar; phone
 -- (src/Phone.lua); today (src/Today.lua); split(), Advance Split's exports; hooks, the mod's.
 function Pokepad.new(engine, own)
   -- What the window shows of the map past the game's own screen; the engine
@@ -67,6 +68,7 @@ function Pokepad.new(engine, own)
     blocks = PadPokeblocks.new(engine, frame, own.hasScreens), sign = PlaceSign.new(engine, own.hasScreens),
     relearn = PadRelearn.new(engine, darken, own.hasScreens, own.split),
     shop = PadShop.new(engine, frame, own.hasScreens),
+    pc = PadPc.new(engine, frame, own.hasScreens),
     summary = PadSummary.new(engine, darken, own.hasScreens, own.split, contests) }, Pokepad)
 end
 
@@ -205,6 +207,7 @@ function Pokepad:install()
   self.relearn:install()
   self.blocks:install()
   self.sign:install()
+  self.pc:install()
   self.nav:install(self.own.hooks)
   local menu = self.engine.StartList
   local show, reset, plain = menu.show, menu.resetCursor, nil

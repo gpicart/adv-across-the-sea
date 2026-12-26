@@ -131,7 +131,7 @@ function party.handleInput(input)
 end
 function party.draw() told = "Emerald" end
 function party.update() end
-PadParty.new({ PartyMenu = party, Font = {}, StartList = {}, BagMenu = {}, Stack = { _layers = { layer } },
+PadParty.new({ PartyMenu = party, Font = {}, StartList = {}, BagMenu = {}, PcMenu = {}, Stack = { _layers = { layer } },
   Kit = { playSe = function() sounds = sounds + 1 end } }, function() end, function() end,
   function() return isOn end):install()
 local function press(...)
