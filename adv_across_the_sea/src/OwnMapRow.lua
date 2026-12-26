@@ -41,6 +41,8 @@ function OwnMapRow:newMap(host)
   local map = { region = self.region, landings = self.places:landings() }
   local page = RegionMapPages.page(map, 1, host, { over = moved(over), under = moved(under), picture = self.picture })
   page.paint = function() return OwnMapPicture.paint(self.region.map.land, self.places) end
+  page.chart = self.places
+  page.land = function() return OwnMapPicture.land(self.region.map.land) end
   map.pages = { page }
   return map
 end

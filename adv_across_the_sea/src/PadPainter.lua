@@ -50,6 +50,8 @@ local function corner(on, x, y, sx, sy)
   end
 end
 
+PadPainter.corner = corner
+
 local function clasp(on, x, y)
   round(on, C.brown, x, y, 7, 19, 2)
   round(on, C.brass, x + 1, y + 1, 5, 17, 1)

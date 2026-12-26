@@ -40,6 +40,15 @@ function OwnMapPicture.heights(land)
   return out
 end
 
+-- The same as src/MapLand.lua has it.
+function OwnMapPicture.land(land)
+  local out = {}
+  for y, row in pairs(OwnMapPicture.heights(land)) do
+    for x = 0, WIDTH - 1 do out[y * WIDTH + x] = row[x] end
+  end
+  return out
+end
+
 -- What is on each square: "road", "sea" or "town".
 local function squaresOf(places)
   local out = {}

@@ -186,6 +186,9 @@ end
 
 function RegionMapScreen:draw(state)
   if not state then return end
+  if self.look and self.look.isOn() then
+    return self:within(state.page, self.look.draw, self.look, state, state.page)
+  end
   self.beforeFade = function() self:drawTurns(state) end
   self:within(state.page, self.own.draw, state)
   self.beforeFade = nil
@@ -206,14 +209,21 @@ function RegionMapScreen:square(x, y)
   return sec
 end
 
+-- The name of the cave or the tower at the cursor, if the player has seen it.
+function RegionMapScreen:insideOf(state)
+  local page = self:open()
+  local sec = page and RegionMapPages.inside(page, state.cursorX, state.cursorY)
+  return sec and self:seen(page, sec) and self.engine.MapScreen.mapName(sec) or nil
+end
+
+-- `look`: src/PadMap.lua, which draws the screen while it is on.
+function RegionMapScreen:wear(look) self.look = look end
+
 -- Fly tells the place, and under it the cave or the tower that is there.
 function RegionMapScreen:flyText(state)
   self.own.updateFlyText(state)
-  local page = self:open()
-  local sec = page and RegionMapPages.inside(page, state.cursorX, state.cursorY)
-  if sec and self:seen(page, sec) then
-    state.flyText = { tall = true, name = state.mapSecName, sub = self.engine.MapScreen.mapName(sec) }
-  end
+  local inside = self:insideOf(state)
+  if inside then state.flyText = { tall = true, name = state.mapSecName, sub = inside } end
 end
 
 function RegionMapScreen:landing(session, sec, pos)

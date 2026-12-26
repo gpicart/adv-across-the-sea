@@ -25,7 +25,9 @@
 --   * its pages on the map of the wall, of Fly and of the PokeNav
 --     (src/RegionMapScreen.lua, src/RegionMapPages.lua, src/RegionTravel.lua,
 --     src/RegionMapNav.lua, src/RegionTownMap.lua, and src/OwnMapRow.lua for
---     Johto's);
+--     Johto's), drawn in the POKéPAD's look (src/PadMap.lua, src/MapCover.lua,
+--     src/RegionSheet.lua, src/MapLand.lua, src/MapRoads.lua,
+--     src/MapPainting.lua, src/MapMarks.lua);
 --   * what is one for the whole adventure: the badges (src/RegionBadges.lua),
 --     the bag's items (src/RegionItems.lua, src/RegionLessons.lua), the
 --     Pokedex (src/RegionDex.lua, src/RegionDexTabs.lua, src/RegionDexArea.lua)
@@ -208,7 +210,7 @@ local MODULES = {
   "OneOfEach", "SecondRegion",
   "RegionOptions", "RegionLevels",
   "RegionSafari", "RegionVsSeeker", "RegionFinds", "RegionLeague", "RegionTower", "RegionPlaces",
-  "RegionTravel", "RegionMapScreen", "RegionMapNav", "RegionTownMap",
+  "RegionTravel", "PadMap", "RegionMapScreen", "RegionMapNav", "RegionTownMap",
   "RegionBadges", "RegionRows", "RegionItems", "RegionLessons", "RegionTutors", "RegionDex", "RegionDexArea",
   "PassLog", "PassPages", "Passport", "Pokepad", "TextBoxes", "CallBox", "CallList", "Calls",
   "Today", "TodayBook", "TodayHoenn", "TodayJohto", "TodayPlaces", "TodayRematches", "TodayBeasts",
@@ -1100,6 +1102,9 @@ return function(mod)
   installPokepad(m, engine, mod, options, { here = here, today = newToday(m, engine, mod, johto, here, trainers),
     phone = newPhone(m, engine, regions[1], { contacts = contacts, here = here,
       call = function(call) calls.box:start(call) end }) })
+  dex.screen:wear(m.PadMap.new(engine, dex.screen, function()
+    return options:get("menu") == "pokepad" and options:get("screens") == "pokepad"
+  end))
   m.TextBoxes.new(engine, function() return options:get("boxes") == "paper" end):install()
   installPassport(m, engine, regions, { here = here, save = mod.save, voyage = voyage, dex = dex })
   m.RegionSaves.install(mod.id, engine.SaveData, regionOf, engine.HealLocations)

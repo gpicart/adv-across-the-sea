@@ -5,6 +5,7 @@ local RegionTravel = {}
 RegionTravel.__index = RegionTravel
 
 local WON = "FLAG_SYS_GAME_CLEAR"
+local HOST_AT = 2 -- Emerald's page goes before the second region's
 local FIRST_TOWN, LAST_TOWN = "FLAG_VISITED_LITTLEROOT_TOWN", "FLAG_VISITED_EVER_GRANDE_CITY"
 
 -- `rows` are main.lua's, one a region; one that is read from no game tells
@@ -67,6 +68,12 @@ function RegionTravel:here()
   end
 end
 
+local function addPages(self, out, row, home)
+  for _, page in ipairs(row.map.pages) do
+    if page == home or not page.opens or self:named(row, page.opens) then out[#out + 1] = page end
+  end
+end
+
 -- `home` is the page the player is on; `hostPage` is Emerald's.  As in
 -- FireRed, Fly does not leave the page (Kanto and the Sevii Islands are a
 -- boat apart) until a League is won.
@@ -74,13 +81,10 @@ function RegionTravel:pages(hostPage, home, mode)
   local here, across = self:here(), self:wonLeague()
   if mode == "fly" and not across then return { home } end
   local out = {}
-  if not here or across and self:beenIn(nil) then out[1] = hostPage end
-  for _, row in ipairs(self.rows) do
-    if row == here or across and self:beenIn(row) then
-      for _, page in ipairs(row.map.pages) do
-        if page == home or not page.opens or self:named(row, page.opens) then out[#out + 1] = page end
-      end
-    end
+  for index = 1, math.max(#self.rows, HOST_AT) do
+    local row = self.rows[index]
+    if index == HOST_AT and (not here or across and self:beenIn(nil)) then out[#out + 1] = hostPage end
+    if row and (row == here or across and self:beenIn(row)) then addPages(self, out, row, home) end
   end
   return out
 end

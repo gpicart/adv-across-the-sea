@@ -5,9 +5,9 @@ the land. The TOWN MAP, the maps on the walls and FLY open the same one. This
 plan draws that screen again in the POKéPAD's look, and gives Johto the page
 it never had.
 
-Status: approved by gpicart on 2026-12-26. It goes on the `johto` branch. The
-rules of [plan.md](plan.md), [screens-plan.md](screens-plan.md) and
-[ui-plan.md](ui-plan.md) apply here too.
+Status: approved by gpicart on 2026-12-26, and done. It goes on the `johto`
+branch. The rules of [plan.md](plan.md), [screens-plan.md](screens-plan.md)
+and [ui-plan.md](ui-plan.md) apply here too.
 
 ## What gpicart picked (2026-12-26)
 
@@ -68,7 +68,8 @@ rules of [plan.md](plan.md), [screens-plan.md](screens-plan.md) and
 
 ## The PRs
 
-One at a time, each playable by itself, in this order.
+PR 1 came first, and 2, 3 and 4 went together: FLY is the same screen, so its
+look is two lines of the same drawing.
 
 | PR | What | Tested by |
 | --- | --- | --- |
@@ -76,6 +77,15 @@ One at a time, each playable by itself, in this order.
 | 2 | **The new screen.** The land read from the import, Johto's own land, the cities' drawings, the tabs, the cursor and the name. For MAP, the TOWN MAP and the walls. CLASSIC. | Suite for colours and pages. Driver with a picture of each page, on POKéPAD and on CLASSIC. |
 | 3 | **FLY.** Grey cities, and landings in Johto by its towns' POKéMON CENTERS. | `fly.lua`: every landing of every region is a free cell, and unvisited cities refuse. |
 | 4 | **Closing**: guide, changelog and `johto-changes.md`. | All the suites and the map's drivers. |
+
+## Where it is
+
+`src/PadMap.lua` draws the screen, on the cover of `src/MapCover.lua`.
+`src/RegionSheet.lua` makes each page once: `src/MapLand.lua` reads the heights
+from the game's picture, `src/MapRoads.lua` joins the squares,
+`src/MapPainting.lua` paints the ground, and `src/MapMarks.lua` has the
+drawings. A new city needs a row in `MapMarks.CITIES`, by its number or, in
+Johto, by its name. The driver is `tests/drivers/padmap.lua`.
 
 ## Risks, and what is done about them
 
