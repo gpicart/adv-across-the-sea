@@ -19,6 +19,8 @@ TodayJohto.WEEK = {
     hint = "WESLEY is by the LAKE OF RAGE." },
   { day = 5, name = "ARTHUR", map = "JO_ROUTE_36", flag = "ARTHUR_GAVE", where = "Route 36",
     hint = "ARTHUR of Thursday is on Route 36." },
+  { day = 7, name = "SANTOS", map = "JO_BLACKTHORN_CITY", flag = "SANTOS_GAVE", where = "Blackthorn",
+    hint = "SANTOS is in BLACKTHORN CITY." },
 }
 
 -- Every fruit tree of the region's places: { map, name of its variable }.

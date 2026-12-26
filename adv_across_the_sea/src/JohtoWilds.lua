@@ -25,6 +25,17 @@ local function cave(...)
   return wild
 end
 
+-- The ICE PATH's, a bit higher on each floor: SWINUB by day, DELIBIRD by night,
+-- and the last two, which may be another at night.
+local function iceCave(more, sixth, last, dark)
+  local function of(first, a, b)
+    return { { first, 21 + more }, { "ZUBAT", 22 + more }, { "GOLBAT", 22 + more }, { first, 23 + more },
+      { "GOLBAT", 24 + more }, { a, 22 }, { b, 22 + more } }
+  end
+  local night = dark and { sixth == "GOLBAT" and sixth or dark, dark } or { sixth, last }
+  return cave(of("SWINUB", sixth, last), nil, of("DELIBIRD", night[1], night[2]))
+end
+
 local SEA = { { "TENTACOOL", 15, 24 }, { "TENTACOOL", 10, 19 }, { "TENTACRUEL", 20, 24 } }
 local CONTEST = { { "CATERPIE", 7, 18 }, { "WEEDLE", 7, 18 }, { "METAPOD", 9, 18 }, { "KAKUNA", 9, 18 },
   { "BUTTERFREE", 12, 15 }, { "BEEDRILL", 12, 15 }, { "VENONAT", 10, 16 }, { "PARAS", 10, 17 },
@@ -152,4 +163,17 @@ return {
     { { "VENONAT", 15 }, { "NOCTOWL", 16 }, { "RATICATE", 16 }, { "VENONAT", 17 }, { "NOCTOWL", 17 },
       { "VENOMOTH", 17 }, { "VENOMOTH", 17 } }), { "MAGIKARP", 15, 19 }, { "MAGIKARP", 10, 14 }, { "GYARADOS", 15,
       19 }),
+  JO_ROUTE_44 = water(grass(
+    { { "TANGELA", 23 }, { "LICKITUNG", 22 }, { "BELLSPROUT", 22 }, { "WEEPINBELL", 24 }, { "LICKITUNG", 24 },
+      { "LICKITUNG", 26 }, { "LICKITUNG", 26 } }, nil,
+    { { "TANGELA", 23 }, { "POLIWAG", 22 }, { "BELLSPROUT", 22 }, { "WEEPINBELL", 24 }, { "POLIWHIRL", 24 },
+      { "POLIWHIRL", 26 }, { "POLIWHIRL", 26 } }), { "POLIWAG", 25, 29 }, { "POLIWAG", 20, 24 }, { "POLIWHIRL", 25,
+      29 }),
+  JO_BLACKTHORN_CITY = water({}, { "MAGIKARP", 15, 19 }, { "MAGIKARP", 10, 14 }, { "MAGIKARP", 5, 9 }),
+  JO_DRAGONS_DEN_B1F = water({}, { "MAGIKARP", 15, 19 }, { "MAGIKARP", 10, 14 }, { "DRATINI", 10, 14 }),
+  JO_ICE_PATH_1F = iceCave(0, "GOLBAT", "GOLBAT"),
+  JO_ICE_PATH_B1F = iceCave(1, "GOLBAT", "JYNX", "SNEASEL"),
+  JO_ICE_PATH_B2F_WEST = iceCave(2, "JYNX", "JYNX", "SNEASEL"),
+  JO_ICE_PATH_B2F_EAST = iceCave(2, "JYNX", "JYNX", "SNEASEL"),
+  JO_ICE_PATH_B3F = iceCave(3, "JYNX", "JYNX", "SNEASEL"),
 }

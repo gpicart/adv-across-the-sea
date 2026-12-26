@@ -2,7 +2,8 @@
 -- crates in front of a wall.  In a place:
 --
 --   gates   { flag, "<piece of src/Furniture.lua>", x, y }: the piece is
---           there until the flag is set.  Its `solid` says how wide it is
+--           there until the flag is set.  Its `solid` says how wide it is,
+--           and "=" that it is a bridge, walked where there is none without it
 --
 -- Each cell of one has two blocks, with it and without it, and a script puts
 -- those that are seen: when the map is entered, and when the step `gates` of
@@ -28,7 +29,8 @@ function RoomGates.of(place)
     local piece, cells = Furniture.pieces[row[2]], {}
     for line, letters in ipairs(piece.solid) do
       for column = 1, #letters do
-        cells[#cells + 1] = { row[3] + column - 1, row[4] + line - 1, solid = letters:sub(column, column) == "#" }
+        cells[#cells + 1] = { row[3] + column - 1, row[4] + line - 1, solid = letters:sub(column, column) == "#",
+          bridge = letters:sub(column, column) == "=" }
       end
     end
     out[i] = { row[1], cells = cells }
@@ -39,7 +41,9 @@ end
 local function blocks(cells, name)
   local out = {}
   for i, cell in ipairs(cells) do
-    out[i] = { "block", cell[1], cell[2], cell[name], cell.wall or name == "shut" and cell.solid }
+    local isShut = name == "shut"
+    local solid = isShut and cell.solid or cell.wall and not (isShut and cell.bridge)
+    out[i] = { "block", cell[1], cell[2], cell[name], solid }
   end
   return out
 end
