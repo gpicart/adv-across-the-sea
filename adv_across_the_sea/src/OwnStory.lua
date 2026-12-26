@@ -13,8 +13,6 @@ local StarterGift = require(folder .. "StarterGift")
 local OwnStory = {}
 OwnStory.__index = OwnStory
 
-local GIRL = 1
-
 -- `trainers`: src/OwnTrainers.lua; `pictures`: src/OwnPictures.lua; `host`:
 -- { region, event_objects }, the region whose people walk here too;
 -- `firsts`: the species of the region's three by type; `others`: what gives
@@ -37,13 +35,6 @@ function OwnStory:seed(store)
   for _, name in ipairs(self.region.story.start) do store.flags[self.flags[name]] = true end
 end
 
--- Whose friend it is changes who is seen: the one of the two that is not
--- being played.
-local function friendOf(engine)
-  local session = engine.Runtime.getSession()
-  return session and tonumber(session.gender) == GIRL and "gold" or "kris"
-end
-
 -- The picture of somebody of a place, and the region its number is read for.
 function OwnStory:sprite(who)
   if who == FruitTrees.WHO then return self.names.event_objects.byName[FruitTrees.PICTURE], self.region.id end
@@ -52,7 +43,8 @@ function OwnStory:sprite(who)
   return assert(self.host.event_objects.byName[who], who) + self.host.region.sprites, self.host.region.id
 end
 
-function OwnStory:install()
+-- `friendName()`: who New Bark's "friend" is now.
+function OwnStory:install(friendName)
   local engine, region = self.engine, self.region
   local load, resolve = engine.Flags.loadInto, engine.Space.resolveObjectGraphicsId
   function engine.Flags.loadInto(store, saved)
@@ -64,7 +56,7 @@ function OwnStory:install()
   function engine.Space.resolveObjectGraphicsId(person, neighbor)
     if not person or person.region ~= region.id then return resolve(person, neighbor) end
     local id = tonumber(person.graphicsId)
-    return id == friend and region.sprites + self.pictures.numbers[friendOf(engine)] or id
+    return id == friend and region.sprites + self.pictures.numbers[friendName()] or id
   end
 end
 

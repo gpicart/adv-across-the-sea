@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- The friend next door in New Bark Town is LYRA, or ETHAN for whoever plays as her, both drawn again after HeartGold and SoulSilver.
 - ATLAS has two songs of his own, made for this adventure: one for when he comes, and one for his battles, on the same melody.
 - NEW GAME asks between three regions, KANTO, JOHTO and HOENN, on a new screen: a landscape of each one with its professor, the region pointed at wide open, and the music from the start. In Johto PROF. ELM speaks, with a MARILL, and the story begins in the player's bedroom in New Bark Town, where whoever loses before resting anywhere wakes up again.
 - Johto's first POKéMON can be of any of the three generations: PROF. ELM asks which region's three to put on his table, and shows another three until one is taken. A generation taken in another region is not offered. SILVER always takes one of Johto's.

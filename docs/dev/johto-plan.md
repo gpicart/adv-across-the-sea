@@ -53,7 +53,8 @@ measure, not a list to copy.
   again. Pieces of Emerald and FireRed (trees, water, the POKéMON CENTER) are
   put in by the game, from the player's own imports.
 - **Drawn from nothing.** Buildings, people and portraits are ours, as ATLAS
-  is. The first Kris was a repainted Crystal picture: she is drawn again.
+  is. The two of New Bark Town are Ethan and Lyra, after HeartGold and
+  SoulSilver (gpicart, 2026-12-26).
 - **It is the same game on the three shores** (gpicart, 2026-12-25). Grass,
   paths, trees, flowers and water are those of Kanto's towns, from the
   player's own import. What is different in Johto, such as New Bark Town's
@@ -100,7 +101,7 @@ trainers.
 | `Passport.lua`, `PassPages.lua` | a page for each region, 16 badges | room for 24 |
 | `Mapmaker*.lua`, `SeaChart.lua`, `MapSheet.lua` | "KANTO & HOENN" | his third region |
 | `LegendHunt.lua`, `LegendSpots.lua` | two regions and the Sevii Islands | Johto's |
-| `Characters.lua` | four | Gold and Kris |
+| `Characters.lua` | four | Ethan and Lyra |
 | `main.lua` | Emerald's numbers taken from `rows[1]` | kept apart from the rows |
 
 ## Choices this plan makes
@@ -147,7 +148,7 @@ trainers.
 | 2 | Scripts, people, trainers, insides of houses; the checks below. Silver's first battle is on New Bark's road until CHERRYGROVE is there | Elm's laboratory and the first battle with Silver |
 | 3 | Stretch 1, with the first wild POKéMON and shops; Silver moves to CHERRYGROVE | from NEW GAME to Falkner's badge |
 | 4 | NEW GAME with three cards, Elm's opening, the trio | nine starters in Johto |
-| 5 | Gold and Kris everywhere they are seen, in the three regions | pictures of each |
+| 5 | Ethan and Lyra everywhere they are seen, in the three regions | pictures of each |
 | 6 | The boat with three ends | the six crossings, before and after three badges |
 | 7 | Passport with 24 badges; Pokedex book of Johto | all combinations of badges |
 | 8 | Johto's map page, Fly, the PokeNav | every Fly point |

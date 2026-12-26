@@ -111,7 +111,9 @@
 --     (src/TollSteps.lua, src/HideoutTraps.lua, src/HideoutBoss.lua,
 --     src/OddWilds.lua, src/RadioNews.lua, src/RadioStory.lua,
 --     src/UndergroundStory.lua, src/SwitchDoors.lua, src/Haircuts.lua), and how they look in
---     src/OwnPictures.lua, src/JohtoCast.lua and src/JohtoPortraits.lua; what
+--     src/OwnPictures.lua, src/JohtoCast.lua, src/JohtoLeaders.lua,
+--     src/JohtoHeroes.lua and src/JohtoPortraits.lua; who lives next door is
+--     in src/NewBarkFriend.lua; what
 --     lives in its grass is in src/JohtoWilds.lua and src/OwnWilds.lua, and
 --     what asks for the day in src/OwnCalendar.lua and
 --     src/FruitTrees.lua; its own KEY ITEMS are
@@ -167,7 +169,7 @@ local MODULES = {
   "MapItem", "PerfectGift", "LegendSpots", "LegendHunt",
   "Johto", "JohtoItems", "OwnBadges", "OwnImport", "OwnMaps", "OwnPictures", "OwnStory", "OwnTrainers", "OwnWilds",
   "MapThings", "HostTiles", "BugContest", "OddWilds", "Haircuts", "FruitTrees", "OwnCalendar", "Boulders",
-  "OwnRematches", "TitleScreen", "TitlePainter",
+  "OwnRematches", "NewBarkFriend", "TitleScreen", "TitlePainter",
 }
 
 -- The engine's modules the steps below use, by the name they are given.
@@ -742,10 +744,11 @@ local function installOwnRegion(m, engine, region, kanto, mod, scenes)
   local contest = m.BugContest.new(region, engine, mod.save)
   contest:install()
   local haircuts, trees = m.Haircuts.new(region, engine), m.FruitTrees.new(region, engine)
+  local friend = m.NewBarkFriend.new(engine, mod.save)
   trees:install()
   local story = newOwnStory(m, engine, region, pictures, kanto,
-    { contest, m.OddWilds.new(engine), haircuts, trees, m.ElmsTable.new(region, scenes) })
-  story:install()
+    { contest, m.OddWilds.new(engine), haircuts, trees, m.ElmsTable.new(region, scenes), friend })
+  story:install(function() return friend:name() end)
   m.Boulders.install(region, engine.Field, story.flags, function() return engine.Map.current end)
   lendToOwnRegion(m, engine, region, kanto, owns)
   local progress = m.PhoneProgress.ofJohto(engine, region, owns)

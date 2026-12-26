@@ -1,4 +1,4 @@
--- Professor Elm, Silver, Gold, Kris and others on the map, drawn a pixel at a time
+-- Professor Elm, Silver and others on the map, drawn a pixel at a time
 -- after how HeartGold and SoulSilver dress them, as tall as FireRed's people
 -- and as bright: nothing here is taken from any game.  Each letter is a colour
 -- of COLORS and a dot is nothing.
@@ -13,7 +13,8 @@
 --   wide   the sheet is two cells wide, with the drawing in the middle
 --   colors the letters of this drawing alone, instead of COLORS
 --
--- The GYM LEADERS are in src/JohtoLeaders.lua.
+-- The GYM LEADERS are in src/JohtoLeaders.lua, and Ethan and Lyra in
+-- src/JohtoHeroes.lua.
 local folder = (...):gsub("[^.]+$", "")
 
 local JohtoCast = {}
@@ -29,7 +30,7 @@ JohtoCast.COLORS = {
   O = { 255, 115, 74 }, V = { 206, 148, 214 },
   v = { 148, 90, 165 }, m = { 33, 90, 49 }, M = { 66, 148, 74 }, L = { 115, 197, 82 }, l = { 181, 239, 123 },
   x = { 107, 66, 41 }, T = { 74, 173, 198 }, i = { 255, 140, 189 }, I = { 231, 82, 140 }, j = { 189, 57, 107 },
-  q = { 49, 123, 156 }, Q = { 24, 57, 90 }, c = { 140, 214, 222 }, z = { 165, 239, 198 },
+  q = { 49, 123, 156 }, Q = { 24, 57, 90 }, c = { 140, 214, 222 },
   Z = { 107, 197, 156 }, S = { 206, 173, 99 }, U = { 132, 123, 66 }, s = { 66, 66, 33 },
 }
 
@@ -146,123 +147,6 @@ JohtoCast.silver = {
     {
       "....#N1NnNe#....", "....#N2NnNNe#...", "....#eNNNNNN2#..", ".....#NNNe#dd#..",
       ".....#22222##...", "....#pp#PPp#....", "...#111##111#...", "....###..###....",
-    },
-  },
-}
-
-JohtoCast.gold = {
-  head = {
-    {
-      ".....kkkkkk.....", "...#kKYYYYKk#...", "..#kKyYYYYyKk#..", ".#kKKYYYYYYKKk#.",
-      ".#kkK##YYYYYKk#.", ".#kk#KK##YYYkk#.", "#ukKKKKK#kyykku#", "#d#KK#k##yyykkd#",
-      "#ud####yyyykkud#", ".##dwkuuukweu#..", ".#ddW#ddd#Wdd#..", "..udFFFFFFFdu...",
-      "..#udFFdFFdu#...",
-    },
-    {
-      ".....yyyyyy.....", "...#kYYYYYYk#...", "..#kKYYYYYYKk#..", ".#kKKYYYYYYKKk#.",
-      ".#kKYYYYYYYYKk#.", ".#kkYYYYYYYYkk#.", "#ukkyYYYYYYykku#", "#d#kkyyyyyykk#d#",
-      "#d#eekkkkkkee#d#", ".u#KKKKKKKKKK#u.", "..##KKKKKKKK##..", "...##########...",
-      "..#R#gwwwwg#R#..",
-    },
-    {
-      "......######....", "....##KKKKKk##..", "...#YYYYYYYYyk#.", "..#YYYYYYYYYyKk#",
-      "kKyyYKKKKKYyyKK#", "kKKyKkkkkkkykKk#", ".KKyykkkkkk##k#.", "..k#yyeeeeeee#..",
-      "...uudddukkkk#..", "...ud#wduddKk#..", "...ud#WdddKk#...", "...dFFFFdddu#...",
-      "....uFFdduu##...",
-    },
-  },
-  stand = {
-    {
-      ".#OR#uddddu#RO#.", ".#RO#wKKKKw#OR#.", "#FdkRWwKKwWRkdF#", "#FF#RRWkkWRR#FF#",
-      ".###kuRwwRuk###.", "..#KkKkKKkKkK#..", "..#kkk####kkk#..", "..#www#..#www#..",
-      "...###....###...",
-    },
-    {
-      ".#ORukwwwwkuRO#.", ".#RORwWWWWwROR#.", "#FdRkWWWWWWkRdF#", "#FF#gwWWWWwg#FF#",
-      ".###kgwwwwgk###.", "..#KKkggggkKK#..", "..#kkk####kkk#..", "..#www#..#www#..",
-      "...###....###...",
-    },
-    {
-      ".....uuuu#gw#...", ".....WuRR#wWw#..", ".....#RORukWw#..", ".....#uRORkWw#..",
-      ".....#uFdu#gw#..", ".....#KdFuk##...", ".....#KKkkk#....", ".....#wwgg#.....",
-      "......####......",
-    },
-  },
-  step = {
-    {
-      ".#OR#uddddu#RO#.", "#dORwKKKKw#RORR#", "#dd#RwKKwWRkRRR#", ".###RWkkWRRkkdF#",
-      "..#kuRwwRuk##FF#", "..#KKKkKKkKK##..", "...#KKk#kkk#....", "...#www###......",
-      "....###.........",
-    },
-    {
-      ".#ORukwwwwkuRO#.", "#dORwWWWWwRORR#.", "#dd#kWWWWWWkRRR#", ".###gwWWWWwgkdF#",
-      "..#kgwwwwgkk#FF#", "..#KKkggggkKK##.", "...#KKk#kkk#....", "...#www###......",
-      "....###.........",
-    },
-    {
-      ".....uuuu#gw#...", ".....RRRR#wWw#..", "....#RORukWw#...", "...#uRRRkkWw#...",
-      "..#FFu#kkggw#...", "...##KKkkkk#....", "...#KKk##kkk#...", "..#wwg#..#wgg#..",
-      "...###....###...",
-    },
-    {
-      ".....uuuu#gw#...", ".....WuRR#wWw#..", ".....#RRORRWw#..", ".....#RRRkRuF#..",
-      ".....#kRkk#FF#..", ".....#KKkkk##...", "....#kk#KKk#....", "...#wgg##wwg#...",
-      "....###..###....",
-    },
-  },
-}
-
-JohtoCast.kris = {
-  head = {
-    {
-      ".....yyyyyy.....", "...yyYYYYYYyy...", ".yYYCCYYYYYYYYy.", "QyYYYYYYYYYYYYyQ",
-      "QTyYYYYYYYYYYyTQ", "QTTyyyyyyyyyyTTQ", "QcTTTTTTTTTTTTcQ", "QTqTTTdTTdTTTqTQ",
-      "QqQdW#dddd#WdQqQ", "QTQdW#ffff#WdQTQ", "QTquFFFFFFFFuqTQ", ".QTQuFFddFFuQTQ.",
-      ".QqQ#uddddu#QqQ.",
-    },
-    {
-      ".....yyyyyy.....", "...yyYYYYYYyy...", ".yYYCCYYYYYYYYy.", "QyYYYYYYYYYYYYyQ",
-      "QTyYYYYYYYYYYyTQ", "QTTyyyyyyyyyyTTQ", "QcTTTTTTTTTTTTcQ", "QTqTTTTTTTTTTqTQ",
-      "QqQqTTTTTTTTqQqQ", "QTQqqTTTTTTqqQTQ", "QTqQqqqqqqqqQqTQ", ".QTQQqqqqqqQQTQ.",
-      ".QqQ#QQQQQQ#QqQ.",
-    },
-    {
-      ".....yyyyyy.....", "...yyYYYYYYyy...", ".yYCCYYYYYYYYYy.", ".yYYYYYYYYYYYyQ.",
-      "yYYYYYYYYYYyyQTQ", "yyyyyyyyyyyTTQTQ", "..QTTcTTTTTTTQTQ", "...qdTdTTddTqQTQ",
-      "...u#WddTuddqQqQ", "...dF#WdTdfqQTTQ", "...dFFFFdddqQTqQ", "....uFFdduQQQTQ.",
-      ".....uuuud#QTqQ.",
-    },
-  },
-  stand = {
-    {
-      ".#WW#RuuuuR#WW#.", "#wWWWRRuuRRWWWw#", "#FfwWRRrRRRWwfF#", "#FF#WWRrRRWW#FF#",
-      ".###YYYYYYYY###.", "..#YYYyyyyYYY#..", "..#RRR#..#RRR#..", "...###....###...",
-    },
-    {
-      ".#WW#RuuuuR#WW#.", "#wWWWwWWWWwWWWw#", "#FfwWWWWWWWWwfF#", "#FF#wWWWWWWw#FF#",
-      ".###YYYYYYYY###.", "..#YYYyyyyYYY#..", "..#RRR#..#RRR#..", "...###....###...",
-    },
-    {
-      ".....#RRWWw#QQ..", ".....#RWWWWw#...", ".....#RWwWWw#...", ".....#WwfdWw#...",
-      "......#YfFY#....", ".....#YYyYY#....", ".....#RRRr#.....", "......####......",
-    },
-  },
-  step = {
-    {
-      "#FWW#RuuuuR#WW#.", "#FfwWRRuuRRWWWw#", ".##WRRrRRRWwWWw#", "..#WWRrRRWW#FfF#",
-      "..#YYYYYYYY##FF#", "...#YYYy#yy###..", "...#RRR###......", "....###.........",
-    },
-    {
-      "#FWW#RuuuuR#WW#.", "#FfwwWWWWwWWWWw#", ".##WWWWWWWWwWWw#", "..#wWWWWWWw#FfF#",
-      "..#YYYYYYYY##FF#", "...#YYYy#yy###..", "...#RRR###......", "....###.........",
-    },
-    {
-      ".....#RRWWw#QQ..", ".....#RWWWWw#...", "...##WWwWWWw#...", "..#FfWw#wWWw#...",
-      "...##YYYYYY#....", "...#YYy##yYY#...", "..#RRR#..#RRr#..", "...###....###...",
-    },
-    {
-      ".....#RRWWw#QQ..", ".....#RWWWWw#...", ".....#RWWwWWw#..", ".....#WWWw#fF#..",
-      ".....#YYYYY##...", "....#yy#YYy#....", "...#RRr##RRR#...", "....###..###....",
     },
   },
 }
@@ -806,6 +690,8 @@ JohtoCast.whirlpool = {
   },
 }
 
-for name, leader in pairs(require(folder .. "JohtoLeaders")) do JohtoCast[name] = leader end
+for _, file in ipairs({ "JohtoLeaders", "JohtoHeroes" }) do
+  for name, drawing in pairs(require(folder .. file)) do JohtoCast[name] = drawing end
+end
 
 return JohtoCast

@@ -1,4 +1,4 @@
--- Johto's GYM LEADERS on the map: each drawing is whole, keeps to the colours
+-- Johto's GYM LEADERS, Ethan and Lyra on the map: each drawing is whole, keeps to the colours
 -- of a GBA sprite and comes out as a sheet of nine steps, in the middle of it.
 local Kit = dofile("adv_across_the_sea/tests/kit.lua")
 local t = Kit.new()
@@ -43,8 +43,9 @@ end
 
 t.equal(count(Leaders), #NAMES, "eight leaders")
 local pictures = OwnPictures.new(Johto.drawn, Johto.sprites)
-for _, name in ipairs(NAMES) do
-  local leader = Leaders[name]
+local drawings = Kit.module("JohtoHeroes")
+for name, leader in pairs(Leaders) do drawings[name] = leader end
+for name, leader in pairs(drawings) do
   checkDrawing(name, leader)
   t.check(Johto.drawn.cast[name] == leader, name .. " is one of Johto's people")
   local sheet = pictures:walk(name)

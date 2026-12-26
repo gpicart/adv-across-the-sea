@@ -10,8 +10,8 @@
 --   begins     where a story that begins here does: in the bedroom, and with
 --              MOM as who heals the one who loses
 --   drawn      the people drawn for it, on the map and in battle.  `order` is
---              their number: new ones go last.  "friend" is Gold or Kris, the
---              one that is not being played
+--              their number: new ones go last.  "friend" is Lyra, or
+--              Ethan for whoever plays as her (src/NewBarkFriend.lua)
 --
 -- The numbers are never moved: flags, variables and trainers go into the
 -- save.  A trainer's stays under 0x4000, where an operand of a script begins
@@ -91,7 +91,7 @@ return {
   },
   drawn = {
     cast = require(folder .. "JohtoCast"), portraits = require(folder .. "JohtoPortraits"),
-    order = { "elm", "silver", "gold", "kris", "friend", "rattata", "falkner", "sage",
+    order = { "elm", "silver", "ethan", "lyra", "friend", "rattata", "falkner", "sage",
       "bugsy", "kurt", "farfetchd", "whitney", "sudowoodo",
       "morty", "eusine", "kimono", "chuck", "jasmine", "ampharos", "miltank", "pryce", "ariana",
       "petrel", "redGyarados", "hatchLeft", "hatchRight", "cabinetLeft", "cabinetRight", "electrode", "murkrow",
