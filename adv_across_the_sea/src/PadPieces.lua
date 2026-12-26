@@ -62,10 +62,10 @@ local MORE = { width = 4, height = 7, gap = 3,
   ["<"] = { "...a", "..aa", ".aaa", "aaaa", ".aaa", "..aa", "...a" },
 }
 
-function PadPieces:drawMore(way, x, isOpen)
-  local key = way .. (isOpen and " open" or "")
+function PadPieces:drawMore(way, x, isLit)
+  local key = way .. (isLit and " lit" or "")
   self.painted[key] = self.painted[key]
-    or PadPainter.picture({ colors = { a = isOpen and C.brass or "96a4d2" }, rows = MORE[way] })
+    or PadPainter.picture({ colors = { a = isLit and C.brass or "96a4d2" }, rows = MORE[way] })
   love.graphics.draw(self.painted[key], x, TAB.y + (TAB.height - MORE.height) / 2)
 end
 
@@ -85,19 +85,20 @@ end
 
 -- The tabs at the right of the title bar: { name, color, after, before }.
 -- One with a colour of its own is only a chip of it while it is closed.
--- `after` is ">" and `before` "<" when there is another behind it that way.
+-- `after` is ">" and `before` "<" when there is another behind it that way,
+-- with `isLit` while the pad goes there.
 function PadPieces:drawTabs(tabs, open)
   local x = S.x + S.width - 5
   for index = #tabs, 1, -1 do
     local tab, isOpen = tabs[index], index == open
     if tab.after then
       x = x - MORE.width - MORE.gap
-      self:drawMore(tab.after, x + MORE.gap, isOpen)
+      self:drawMore(tab.after, x + MORE.gap, tab.isLit)
     end
     x = self:drawTab(tab, x, isOpen) - (tab.color and TAB.gap or 0)
     if tab.before then
       x = x - MORE.width - MORE.gap
-      self:drawMore(tab.before, x, isOpen)
+      self:drawMore(tab.before, x, tab.isLit)
     end
   end
 end
