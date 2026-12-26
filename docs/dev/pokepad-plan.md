@@ -1,6 +1,6 @@
-# The travel organizer: plan
+# The POKéPAD: plan
 
-One device for Kanto, Hoenn and Johto. It opens with START, in place of the
+The POKéPAD is a travel organizer: one device for Kanto, Hoenn and Johto. It opens with START, in place of the
 list of rows, and it holds everything START holds today plus a phone and a
 page of what is on today.
 
@@ -11,10 +11,11 @@ of [plan.md](plan.md) apply here too.
 
 1. **One device, the same on the three shores.** Not the PokéNav in Hoenn
    and something else in the other two.
-2. **It replaces the START menu.** START opens the organizer.
+2. **It replaces the START menu.** START opens the POKéPAD.
 3. **A travel organizer**, wide like the screen: navy cover with brass
    corners, as the passport, and ten tiles in two rows of five, each with its
    name under it. A compass and a flip phone were drawn and turned down.
+   Its name in the game is the POKéPAD.
 4. **Full-colour icons and the game's own font.**
 5. **Calls as in Crystal.** The phone rings and the caller talks in the text
    box. Nothing to answer. The box has a tab with the caller's name and no
@@ -25,8 +26,6 @@ of [plan.md](plan.md) apply here too.
 
 ## Still to pick
 
-- **Its name.** Asked on 2026-12-26 (LOGBOOK, VOYAGER, POKéPAD or another).
-  This plan says "the organizer" until then.
 - **Who calls.** Proposed, not picked: the player's mother, the professor of
   each region, ATLAS, and trainers who want a rematch. Few calls, each with
   something to do.
@@ -71,7 +70,7 @@ what the tile under the cursor is for, or the news of the phone.
 
 ## How it is built
 
-- **The rows stay the truth.** The organizer reads the same `ENTRIES` START
+- **The rows stay the truth.** The POKéPAD reads the same `ENTRIES` START
   builds, after the other mods' hooks, and draws them as tiles. Choosing a
   tile runs the row's own `onSelect`. A game rule that hides a row hides its
   tile.
@@ -82,7 +81,7 @@ what the tile under the cursor is for, or the news of the phone.
   they have three to six rows and some are words ("RETIRE", "REST").
 - **As fast as START.** No opening animation longer than the menu's own
   sound. The cursor is where it was left.
-- **An option row, MENU: ORGANIZER or CLASSIC**, in case someone wants the
+- **An option row, MENU: POKéPAD or CLASSIC**, in case someone wants the
   list back.
 - **Hoenn's calls go through the same box.** Emerald's Match Call keeps
   choosing who calls and what is said; only the box changes. Its trainers are
@@ -99,7 +98,7 @@ what the tile under the cursor is for, or the news of the phone.
 
 Each one sends its picture before it is coded, and has a driver.
 
-1. **The cover and the ten tiles.** START opens the organizer on the map.
+1. **The cover and the ten tiles.** START opens the POKéPAD on the map.
    Cursor, labels, bottom line, top bar, rows of other mods, the option row.
 2. **The short lists**: Safari Zone, Battle Frontier, link rooms, the
    catching lesson, saving and its questions, inside the cover.
