@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- The PHONE tile of the POKéPAD has a new drawing: a red receiver that rings.
 - The PC is on the POKéPAD's cover: its rows on the left and a monitor that shows what each one is for. The items kept in it are a list like the BAG's, with the picture of each one and what it does, and SELECT changes their order. The MAILBOX shows the letter under the cursor before it is opened. The BOXES of POKéMON are still Emerald's. SCREENS on CLASSIC gives back the game's own PC.
 - Names are written on the POKéPAD's cover: the letters are keys, who is being named is in a window beside the name, and L and R turn to capitals, small letters or numbers. It is the same keyboard for a POKéMON, a box, the player and the rival. Remembering a move is there too, with the POKéMON's card on the left and, for each move it can have back, its type, PP, power, accuracy and what it does; right are the same ones for a CONTEST. SCREENS on CLASSIC gives back the game's own.
 - Buying in a shop is on the POKéPAD, in every region: your money on the bar, six things with their prices, pale when you cannot pay them, and a card with what each one does and how many you have. A TM says its move, its type, its power and its accuracy, and a decoration how many you own. When you choose how many, the card says what they cost and what you are left with. OPTIONS has it in SCREENS: POKéPAD or CLASSIC.
