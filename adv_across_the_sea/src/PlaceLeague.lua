@@ -1,5 +1,6 @@
 -- INDIGO PLATEAU, where Johto's TRAINERS and Kanto's come to the same LEAGUE,
 -- and its POKéMON CENTER: both are Kanto's own (src/OwnMaps.lua, `like`).
+local SilverWeek = require((...):gsub("[^.]+$", "") .. "SilverWeek")
 local CENTER, INSIDE = "FR_INDIGO_PLATEAU_POKEMON_CENTER_1F", 8
 local PLATEAU, OWN_CENTER = "JO_LEAGUE_PLATEAU", "JO_LEAGUE_CENTER"
 
@@ -49,7 +50,11 @@ return {
       } },
       { "OBJ_EVENT_GFX_YOUNGSTER", 17, 14, "up", name = "teleporter", talk = ABRA },
       { "abra", 18, 14, "down", talk = { { "cry", "ABRA" }, { "say", "ABRA: Aabra…" } } },
+      { "silver", SilverWeek.CENTER.x, SilverWeek.CENTER.y, "up", hidden = "SILVER_OFF_CENTER",
+        talk = SilverWeek.AT_THE_LEAGUE },
     },
     signs = {},
+    arrives = SilverWeek.CENTER_ARRIVES,
+    scenes = { { cells = { SilverWeek.CENTER.door }, var = "SILVER_WAITS", is = 1, steps = SilverWeek.AT_THE_DOOR } },
   },
 }
