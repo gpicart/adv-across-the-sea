@@ -3,6 +3,7 @@
 local OptionWords = {}
 
 OptionWords.HELP = {
+  ["adv_across_the_sea.freeHm"] = "The HM and its badge are enough.",
   textSpeed = "How fast the words come out.",
   speedOverworld = "How fast the world goes.",
   speedBattle = "How fast battles go.",

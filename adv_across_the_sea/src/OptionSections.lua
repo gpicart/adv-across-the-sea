@@ -6,8 +6,9 @@ local OptionSections = {}
 -- mods' pages (ui/game3/option_rows.lua) whose other rows go here too.
 -- `room`: for a name wider than its tile's column.
 OptionSections.LIST = {
-  { id = "speed", name = "SPEED", color = "f8d08c", hint = "Text, walking, battles and menus.",
-    pages = { "group.speed" }, rows = { "textSpeed", "speedOverworld", "speedBattle", "speedMenu" } },
+  { id = "comfort", name = "COMFORT", color = "f8d08c", hint = "Small helps on the way, and speeds.",
+    pages = { "group.speed", "group.adv_across_the_sea_comfort" },
+    rows = { "adv_across_the_sea.freeHm", "textSpeed", "speedOverworld", "speedBattle", "speedMenu" } },
   { id = "sound", name = "SOUND", color = "b8e4b0", hint = "Music, effects and how they mix.",
     pages = { "group.audio" }, rows = { "musicVol", "sfxVol", "sound", "musicFilter", "audioMode" } },
   { id = "screen", name = "SCREEN", color = "a8d0f4", hint = "The window, its look and the zoom.",

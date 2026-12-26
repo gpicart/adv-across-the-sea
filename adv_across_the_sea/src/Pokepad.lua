@@ -13,8 +13,9 @@
 -- (src/PadRelearn.lua), the POKéBLOCK CASE (src/PadPokeblocks.lua) and the
 -- sign with the name of a place (src/PlaceSign.lua).  Of Hoenn's POKéNAV it
 -- keeps two tiles (src/PadNav.lua), CONTESTS on a page of ours
--- (src/PadContests.lua).
+-- (src/PadContests.lua).  MAP flies too (src/MapFlight.lua).
 local folder = (...):gsub("[^.]+$", "")
+local MapFlight = require(folder .. "MapFlight")
 local PadBag = require(folder .. "PadBag")
 local PadBindings = require(folder .. "PadBindings")
 local PadBoxes = require(folder .. "PadBoxes")
@@ -59,6 +60,7 @@ function Pokepad.new(engine, own)
   local function isPad(menu) return menu._kind == "normal" and not menu._tutorial and own.isOn() end
   local contests = PadContests.new(engine, darken)
   return setmetatable({ engine = engine, own = own, frame = frame, screen = PadScreen.new(frame),
+    flight = MapFlight.new(engine),
     nav = PadNav.new(engine, isPad, contests, own.hasScreens),
     list = PadListScreen.new(frame), save = PadSave.new(engine, frame, own.isOn),
     bag = PadBag.new(engine, frame, own.hasScreens),
@@ -78,11 +80,8 @@ end
 -- The rows this mod adds.  Wrapped by what is done with the list, not by the
 -- engine's hook: the plain menu has no use for them.
 function Pokepad:addRows(menu)
-  local session, engine = menu._session, self.engine
-  local entries = menu.ENTRIES
-  entries[#entries + 1] = { id = "map", label = "MAP", onSelect = function()
-    engine.TownMap.show({ session = session, onClose = function() engine.Fade.clear() end })
-  end }
+  local session, entries = menu._session, menu.ENTRIES
+  entries[#entries + 1] = { id = "map", label = "MAP", onSelect = function() self.flight:open(menu, session) end }
   local phone = self.own.phone
   if phone and phone:hasContacts() then
     entries[#entries + 1] = { id = "phone", label = "PHONE", onSelect = function() phone:open(session) end }

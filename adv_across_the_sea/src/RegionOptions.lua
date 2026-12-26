@@ -1,18 +1,22 @@
--- This mod's rows of OPTIONS.  In the game's own list they are on the page
--- REGIONS, right after BATTLE OPTIONS; on the POKéPAD,
--- src/OptionSections.lua says where.  Each one is kept per save, in the mod's
+-- This mod's rows of OPTIONS.  In the game's own list they are on two pages,
+-- COMFORT, right after SPEED, and REGIONS, right after BATTLE OPTIONS; on the
+-- POKéPAD, src/OptionSections.lua says where.  Each one is kept per save, in the mod's
 -- bucket.
 local RegionOptions = {}
 RegionOptions.__index = RegionOptions
 
-local PAGE = { id = "group.adv_across_the_sea", label = "REGIONS" }
-local AFTER, PREFIX = "group.battle", "adv_across_the_sea."
+local PREFIX = "adv_across_the_sea."
+local PAGES = {
+  { id = "group.adv_across_the_sea", label = "REGIONS", after = "group.battle" },
+  { id = "group.adv_across_the_sea_comfort", label = "COMFORT", after = "group.speed", isComfort = true },
+}
 -- A row: its key, its name, and the values it goes round, the default first.
 RegionOptions.ROWS = {
   { key = "menu", label = "MENU", values = { { "pokepad", "POKéPAD" }, { "classic", "CLASSIC" } } },
   { key = "screens", label = "SCREENS", values = { { "pokepad", "POKéPAD" }, { "classic", "CLASSIC" } } },
   { key = "boxes", label = "TEXT BOXES", values = { { "paper", "PAPER" }, { "classic", "CLASSIC" } } },
   { key = "levels", label = "LEVELS", values = { { "badges", "BY BADGES" }, { "original", "ORIGINAL" } } },
+  { key = "freeHm", label = "FREE HM", isComfort = true, values = { { "off", "OFF" }, { "on", "ON" } } },
 }
 
 -- `isShown[key]()`: whether there is a use for that row; one that is not in
@@ -42,20 +46,22 @@ function RegionOptions:step(row, direction)
   return true
 end
 
--- The page is one more of the engine's own table (ui/game3/option_rows.lua);
--- one without rows is not drawn.
-local function addPage(pages)
+-- The pages are two more of the engine's own table
+-- (ui/game3/option_rows.lua); one without rows is not drawn.
+local function addPage(pages, page)
   local members, at = {}, #pages.ORDER + 1
-  for i, row in ipairs(RegionOptions.ROWS) do members[i] = PREFIX .. row.key end
-  for i, id in ipairs(pages.ORDER) do
-    if id == AFTER then at = i + 1 end
+  for _, row in ipairs(RegionOptions.ROWS) do
+    if row.isComfort == page.isComfort then members[#members + 1] = PREFIX .. row.key end
   end
-  pages.GROUPS[#pages.GROUPS + 1] = { id = PAGE.id, label = PAGE.label, members = members }
-  table.insert(pages.ORDER, at, PAGE.id)
+  for i, id in ipairs(pages.ORDER) do
+    if id == page.after then at = i + 1 end
+  end
+  pages.GROUPS[#pages.GROUPS + 1] = { id = page.id, label = page.label, members = members }
+  table.insert(pages.ORDER, at, page.id)
 end
 
 function RegionOptions:install(pages, hooks)
-  addPage(pages)
+  for _, page in ipairs(PAGES) do addPage(pages, page) end
   hooks:wrap("ui.options.rows", function(next, game, rows)
     rows = next(game, rows)
     if type(rows) ~= "table" then return rows end
