@@ -1,4 +1,4 @@
--- KOGA, BRUNO and LANCE on the map, who are FireRed's own, and an ABRA drawn for
+-- KOGA, BRUNO, LANCE, RED and LEAF on the map, who are FireRed's own, and an ABRA drawn for
 -- this mod.  WILL and KAREN are in src/JohtoPeople.lua.  What the fields are is
 -- written in src/JohtoCast.lua, which has them too.
 local LeagueCast = {}
@@ -6,6 +6,8 @@ local LeagueCast = {}
 LeagueCast.koga = { lent = "OBJ_EVENT_GFX_KOGA", from = "kanto" }
 LeagueCast.bruno = { lent = "OBJ_EVENT_GFX_BRUNO", from = "kanto" }
 LeagueCast.lance = { lent = "OBJ_EVENT_GFX_LANCE", from = "kanto", strides = true }
+LeagueCast.red = { lent = "OBJ_EVENT_GFX_RED_NORMAL", from = "kanto" }
+LeagueCast.leaf = { lent = "OBJ_EVENT_GFX_GREEN_NORMAL", from = "kanto" }
 
 LeagueCast.abra = {
   colors = {

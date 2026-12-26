@@ -44,8 +44,9 @@ function OwnStory:sprite(who)
   return assert(self.host.event_objects.byName[who], who) + self.host.region.sprites, self.host.region.id
 end
 
--- `friendName()`: who New Bark's "friend" is now.
-function OwnStory:install(friendName)
+-- `whoIs`: those who are somebody else by who is being played, as New Bark's
+-- "friend"; each function gives the name of who they are now.
+function OwnStory:install(whoIs)
   local engine, region = self.engine, self.region
   local load, resolve = engine.Flags.loadInto, engine.Space.resolveObjectGraphicsId
   function engine.Flags.loadInto(store, saved)
@@ -53,11 +54,12 @@ function OwnStory:install(friendName)
     self:seed(store)
     return loaded
   end
-  local friend = region.sprites + self.pictures.numbers.friend
+  local changing = {}
+  for name, now in pairs(whoIs) do changing[region.sprites + self.pictures.numbers[name]] = now end
   function engine.Space.resolveObjectGraphicsId(person, neighbor)
     if not person or person.region ~= region.id then return resolve(person, neighbor) end
     local id = tonumber(person.graphicsId)
-    return id == friend and region.sprites + self.pictures.numbers[friendName()] or id
+    return changing[id] and region.sprites + self.pictures.numbers[changing[id]()] or id
   end
 end
 

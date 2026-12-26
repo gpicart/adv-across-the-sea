@@ -15,6 +15,7 @@ local CITY, ROAD, LAB, HOUSE = "JO_CHERRYGROVE_CITY", "JO_ROUTE_30", "JO_ELMS_LA
 local FLAGS, VARS = 0x3000, 0x30000
 local CYNDAQUIL, TOTODILE, RATTATA = 155, 158, 19
 local FIRE = 1
+local GROWL = 45
 local STILL = 30 -- frames for a picture to settle
 
 local function source(name) return require("mods.adv_across_the_sea.src." .. name) end
@@ -194,6 +195,7 @@ local function center()
   Kit.finish("a")
   Kit.check(M.Session.party[1].hp > 1, "the nurse heals")
   Story.setLevel(M.Session.party[1], 2)
+  M.Session.party[1].moves = { { id = GROWL, pp = 40, ppUps = 0 } } -- with another one it may win
   intoGrass()
   M.Session.party[1].hp = 1
   Kit.press("a", function() return M.Map.current == "JO_CHERRYGROVE_CENTER" and not Kit.busy() end, 900)

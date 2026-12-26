@@ -306,4 +306,37 @@ return {
       { "RHYDON", 35 }, { "RHYDON", 35 } }, nil,
     { { "GOLBAT", 34 }, { "GRAVELER", 34 }, { "ONIX", 32 }, { "GRAVELER", 36 }, { "GRAVELER", 38 },
       { "GRAVELER", 40 }, { "GRAVELER", 40 } }),
+  JO_ROUTE_28 = water(grass(
+    { { "TANGELA", 39 }, { "PONYTA", 40 }, { "RAPIDASH", 40 }, { "ARBOK", 42 },
+      { "DODUO", 41 }, { "DODRIO", 43 }, { "DODRIO", 43 } }, nil,
+    { { "TANGELA", 39 }, { "POLIWHIRL", 40 }, { "GOLBAT", 40 }, { "POLIWHIRL", 40 },
+      { "GOLBAT", 42 }, { "GOLBAT", 42 }, { "GOLBAT", 42 } }),
+    { "POLIWAG", 40, 44 }, { "POLIWAG", 35, 39 }, { "POLIWHIRL", 40, 44 }),
+  JO_MT_SILVER = water(grass(
+    { { "TANGELA", 41 }, { "PONYTA", 42 }, { "ARBOK", 42 }, { "RAPIDASH", 44 },
+      { "DODUO", 41 }, { "DODRIO", 43 }, { "DODRIO", 43 } }, nil,
+    { { "TANGELA", 41 }, { "POLIWHIRL", 42 }, { "GOLBAT", 42 }, { "POLIWHIRL", 44 },
+      { "GOLBAT", 40 }, { "GOLBAT", 44 }, { "GOLBAT", 44 } }),
+    { "POLIWHIRL", 35, 39 }, { "POLIWHIRL", 40, 44 }, { "POLIWAG", 35, 39 }),
+  JO_MT_SILVER_1F = cave(
+    { { "GRAVELER", 43 }, { "URSARING", 44 }, { "ONIX", 42 }, { "MAGMAR", 45 },
+      { "GOLBAT", 45 }, { "LARVITAR", 20 }, { "LARVITAR", 15 } }, nil,
+    { { "GRAVELER", 43 }, { "GOLBAT", 44 }, { "ONIX", 42 }, { "GOLBAT", 42 },
+      { "GOLDUCK", 45 }, { "GOLBAT", 46 }, { "GOLBAT", 46 } }),
+  JO_MT_SILVER_2F = water(cave(
+    { { "GOLBAT", 48 }, { "MACHOKE", 48 }, { "URSARING", 47 }, { "PARASECT", 46 },
+      { "PARASECT", 48 }, { "LARVITAR", 15 }, { "LARVITAR", 20 } }, nil,
+    { { "GOLBAT", 48 }, { "GOLDUCK", 48 }, { "GOLBAT", 46 }, { "PARASECT", 46 },
+      { "PARASECT", 48 }, { "MISDREAVUS", 45 }, { "MISDREAVUS", 45 } }),
+    { "SEAKING", 35, 39 }, { "GOLDUCK", 35, 39 }, { "GOLDEEN", 35, 39 }),
+  JO_MT_SILVER_TOP = cave(
+    { { "GOLBAT", 51 }, { "ONIX", 48 }, { "GRAVELER", 48 }, { "URSARING", 50 },
+      { "LARVITAR", 20 }, { "LARVITAR", 15 }, { "PUPITAR", 20 } }, nil,
+    { { "GOLBAT", 51 }, { "ONIX", 48 }, { "GRAVELER", 48 }, { "GOLBAT", 49 },
+      { "GOLDUCK", 45 }, { "GOLBAT", 53 }, { "GOLBAT", 53 } }),
+  JO_MT_SILVER_ROOMS = cave(
+    { { "GOLBAT", 48 }, { "GOLBAT", 46 }, { "GOLBAT", 50 }, { "PARASECT", 46 },
+      { "PARASECT", 48 }, { "PARASECT", 50 }, { "PARASECT", 52 } }, nil,
+    { { "MISDREAVUS", 45 }, { "GOLBAT", 48 }, { "GOLBAT", 50 }, { "PARASECT", 46 },
+      { "PARASECT", 48 }, { "PARASECT", 50 }, { "PARASECT", 52 } }),
 }

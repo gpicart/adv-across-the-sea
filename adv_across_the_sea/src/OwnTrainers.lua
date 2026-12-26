@@ -107,6 +107,7 @@ function OwnTrainers:row(fight)
   end
   if fight.front then out.pic = self.picture(fight.front) end
   if fight.face then out.pic = self:face(fight.face) end
+  if fight.seen then out.pic = assert(self.classes[fight.seen], fight.seen) end
   return out
 end
 

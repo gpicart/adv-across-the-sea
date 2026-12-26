@@ -10,7 +10,7 @@ OwnLeague.NAMES = { "enterHall" }
 
 local ROOMS = { "WILL", "KOGA", "BRUNO", "KAREN", "LANCE" }
 local WITNESSES = { "OAK_OFF_LEAGUE", "MARY_OFF_LEAGUE" }
-local WON, ROOM = "CHAMPION", "LEAGUE_ROOM"
+local WON, ROOM, RED = "CHAMPION", "LEAGUE_ROOM", "RED_GONE"
 local RIBBON = 0x83B -- what Natives.enterHallOfFameState calls that flag
 
 -- `home`: { map, x, y }, where who won wakes up; `here()`: whether the player
@@ -38,12 +38,14 @@ function OwnLeague:clear()
   flags.setVar(store, nil, self.region.vars + self.region.story.vars[ROOM], 0)
 end
 
--- What the engine writes down for a CHAMPION, with the way back home.
+-- What the engine writes down for a CHAMPION, with the way back home.  RED is
+-- at the top of MT. SILVER again (src/PlaceSilverCave.lua).
 function OwnLeague:record(session)
   local engine = self.engine
   local ribbon = engine.Constants.of(engine.GameVersion.get()).flags.byName.FLAG_SYS_RIBBON_GET
   self:clear()
   engine.Flags.setFlag(engine.Space.store, nil, self:flag(WON), true)
+  engine.Flags.setFlag(engine.Space.store, nil, self:flag(RED), false)
   engine.Natives.enterHallOfFameState(session, function(id)
     if id == RIBBON then engine.Flags.setFlag(engine.Space.store, nil, ribbon, true) end
   end)

@@ -120,6 +120,7 @@
 --     src/CityHouses.lua, src/CityHomes.lua, src/CityThings.lua,
 --     src/CityBlocks.lua, src/RoadThings.lua, src/ParkThings.lua,
 --     src/SeaThings.lua, src/LakeThings.lua, src/PineIsle.lua,
+--     src/CaveMouth.lua,
 --     src/Picture.lua, src/BlockFiles.lua), with the caves of ice
 --     (src/FrostBlocks.lua), the boulders that fall (src/Boulders.lua) and
 --     the currents of the sea (src/Currents.lua), its houses
@@ -140,8 +141,8 @@
 --     src/SeaFights.lua, src/RocketFights.lua, src/RadioFights.lua,
 --     src/DragonFights.lua, src/HillFights.lua,
 --     src/LeagueRoadFights.lua, src/LeagueFights.lua,
---     src/RuinFights.lua, src/MortarFights.lua, src/OwnEvents.lua,
---     src/OwnScripts.lua, src/OwnTrainers.lua, src/OwnBadges.lua, the
+--     src/RuinFights.lua, src/MortarFights.lua, src/SilverFights.lua,
+--     src/OwnEvents.lua, src/OwnScripts.lua, src/OwnTrainers.lua, src/OwnBadges.lua, the
 --     places' files (src/Place*.lua) and what some of them share
 --     (src/TollSteps.lua, src/HideoutTraps.lua, src/HideoutBoss.lua,
 --     src/OddWilds.lua, src/RadioNews.lua, src/RadioStory.lua,
@@ -154,7 +155,8 @@
 --     src/TrainStation.lua, with its other station on Saffron City
 --     (src/SaffronStation.lua, src/AddedBlocks.lua) and who gives its PASS
 --     (src/TrainVisits.lua, src/OwnVisits.lua); its LEAGUE
---     is src/OwnLeague.lua, and how they all look is in
+--     is src/OwnLeague.lua, with who goes on to MT. SILVER from its gate, and
+--     who waits there (src/SilverPass.lua, src/WestDoor.lua), and how they all look is in
 --     src/OwnPictures.lua, src/Strides.lua, src/JohtoCast.lua,
 --     src/JohtoPeople.lua,
 --     src/JohtoPortraits.lua, src/StoryPortraits.lua, src/LeagueCast.lua and
@@ -228,7 +230,7 @@ local MODULES = {
   "Johto", "JohtoItems", "OwnBadges", "OwnImport", "OwnMaps", "OwnMapRow", "OwnPictures",
   "OwnStory", "OwnTrainers", "OwnWilds",
   "MapThings", "HostTiles", "BugContest", "OddWilds", "RuinSecrets", "LaprasSong", "Haircuts", "OwnLeague",
-  "SaffronStation", "TrainRide",
+  "SilverPass", "SaffronStation", "TrainRide",
   "Apricorns", "KurtBalls", "KurtBallPainter", "KurtsWork", "CornerPrizes", "CornerFlip", "JohtoTrades",
   "FruitTrees", "OwnCalendar", "Boulders", "OwnRematches", "NewBarkFriend", "TitleScreen", "TitlePainter",
   "MapLayouts", "RegionRules", "VoxelDiorama", "SuperVoxel",
@@ -895,6 +897,12 @@ local function borrowPeople(engine, pictures, kanto)
   end)
 end
 
+-- Who goes to MT. SILVER, and who waits there.
+local function newSilverPass(m, engine, league, kanto, save)
+  local rows = m.RegionRows.new(engine, { kanto }, { id = m.Starters.HOST.id })
+  return m.SilverPass.new(engine, { rows.host.league, rows.out[1].league, function() return league:isWon() end }, save)
+end
+
 -- How the pictures of Johto are found, the same as an import's.  Ethan's and
 -- Lyra's are there, so it is needed also while the region is closed.  Its
 -- ground is read from `kanto`'s import.
@@ -948,11 +956,12 @@ local function installOwnRegion(m, engine, region, kanto, mod, scenes, looks)
   trees:install()
   local league = m.OwnLeague.new(region, engine, HOME, function() return owns(engine.Map.current) end)
   league:install(mod.events)
+  local pass = newSilverPass(m, engine, league, kanto, mod.save)
   local story = newOwnStory(m, engine, region, pictures, kanto,
     { contest, league, m.OddWilds.new(engine), haircuts, trees, m.ElmsTable.new(region, scenes), friend,
       ruins, m.LaprasSong.new(region, engine), m.KurtsWork.new(region, engine), m.CornerPrizes.new(region, engine),
-      m.CornerFlip.new(region, engine, scenes), trades, newTrain(m, engine, mod) })
-  story:install(function() return friend:name() end)
+      m.CornerFlip.new(region, engine, scenes), trades, newTrain(m, engine, mod), pass })
+  story:install({ friend = function() return friend:name() end, peak = function() return pass:name() end })
   m.Boulders.install(region, engine.Field, story.flags, function() return engine.Map.current end)
   lendToOwnRegion(m, engine, region, kanto, owns)
   local progress = m.PhoneProgress.ofJohto(engine, region, owns)

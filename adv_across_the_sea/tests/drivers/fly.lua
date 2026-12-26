@@ -37,6 +37,7 @@ local JOHTO = {
   { "ECRUTEAK CITY", "JO_ECRUTEAK_CITY" }, { "OLIVINE CITY", "JO_OLIVINE_CITY" },
   { "CIANWOOD CITY", "JO_CIANWOOD_CITY" }, { "MAHOGANY TOWN", "JO_MAHOGANY_TOWN" },
   { "BLACKTHORN CITY", "JO_BLACKTHORN_CITY" }, { "INDIGO PLATEAU", "JO_LEAGUE_PLATEAU" },
+  { "MT. SILVER", "JO_MT_SILVER" },
 }
 local HAS_JOHTO = require("mods.adv_across_the_sea.src.Johto").open
 local ROAD = "FLAG_SYS_ON_CYCLING_ROAD"
@@ -93,7 +94,7 @@ local function seeEverything()
 end
 
 -- Johto keeps it by itself: these are what its story leaves in each town, and
--- its League is walked into.
+-- its League and MT. SILVER are walked into.
 local function seeJohto(game)
   local path = "mods.adv_across_the_sea.src."
   local johto = require(path .. "Johto")
@@ -103,6 +104,7 @@ local function seeJohto(game)
     end
   end
   go(game, "JO_LEAGUE_PLATEAU", 11, 12)
+  go(game, "JO_MT_SILVER", 24, 20)
 end
 
 local function openMap()
