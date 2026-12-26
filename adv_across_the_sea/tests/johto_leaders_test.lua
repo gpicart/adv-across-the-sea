@@ -1,0 +1,55 @@
+-- Johto's GYM LEADERS on the map: each drawing is whole, keeps to the colours
+-- of a GBA sprite and comes out as a sheet of nine steps, in the middle of it.
+local Kit = dofile("adv_across_the_sea/tests/kit.lua")
+local t = Kit.new()
+local Johto, OwnPictures = Kit.module("Johto"), Kit.module("OwnPictures")
+local Leaders = Kit.module("JohtoLeaders")
+local NAMES = { "falkner", "bugsy", "whitney", "morty", "chuck", "jasmine", "pryce", "clair" }
+local WIDTH, HEIGHT, FRAMES, COLORS = 32, 32, 9, 15
+
+local function count(list)
+  local n = 0
+  for _ in pairs(list) do n = n + 1 end
+  return n
+end
+
+local function checkRows(rows, colors, what)
+  for i, row in ipairs(rows) do
+    t.equal(#row, #rows[1], what .. " line " .. i .. " is as wide as the first")
+    for letter in row:gmatch("[^.]") do t.check(colors[letter], what .. " has a colour for " .. letter) end
+  end
+  t.check(#rows[1] <= WIDTH, what .. " fits the sheet")
+end
+
+local function checkDrawing(name, leader)
+  t.check(leader.wide and count(leader.colors) <= COLORS, name .. " has at most fifteen colours")
+  for part, views in pairs({ head = leader.head, stand = leader.stand, step = leader.step }) do
+    t.equal(#views, part == "step" and 4 or 3, name .. " has every " .. part)
+    for view, rows in ipairs(views) do checkRows(rows, leader.colors, name .. " " .. part .. view) end
+  end
+  for view = 1, 3 do
+    t.check(#leader.head[view] + #leader.stand[view] < HEIGHT, name .. " is not taller than the sheet")
+  end
+end
+
+-- The first line of a frame that has something on it, from the feet up.
+local function feetOf(sheet, frame)
+  local line = WIDTH * 4
+  for y = HEIGHT - 1, 0, -1 do
+    local at = ((frame - 1) * HEIGHT + y) * line
+    if sheet:sub(at + 1, at + line):find("[^%z]") then return y end
+  end
+end
+
+t.equal(count(Leaders), #NAMES, "eight leaders")
+local pictures = OwnPictures.new(Johto.drawn, Johto.sprites)
+for _, name in ipairs(NAMES) do
+  local leader = Leaders[name]
+  checkDrawing(name, leader)
+  t.check(Johto.drawn.cast[name] == leader, name .. " is one of Johto's people")
+  local sheet = pictures:walk(name)
+  t.equal(#sheet, WIDTH * HEIGHT * FRAMES * 4, name .. " has nine frames")
+  for frame = 1, 3 do t.equal(feetOf(sheet, frame), HEIGHT - 2, name .. " stands on the last line but one") end
+end
+t.check(Leaders.jasmine.step, "JASMINE walks out of the lighthouse")
+t.finish()
