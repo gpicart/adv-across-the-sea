@@ -45,13 +45,16 @@ end
 -- The pages are read the first time a map is opened.
 function RegionMapScreen:load()
   for _, row in ipairs(self.rows) do
-    row.map = row.map or RegionMapPages.new(row.region, row.import, self.own.manifest())
+    row.map = row.map or row.newMap and row:newMap(self.own.manifest())
+      or RegionMapPages.new(row.region, row.import, self.own.manifest())
   end
 end
 
 -- The page the player is on, and their square on it.
 function RegionMapScreen:player(row)
-  local index, x, y, inCave = RegionMapPlayer.find(self.engine, row, row.map)
+  local index, x, y, inCave
+  if row.find then index, x, y, inCave = row:find()
+  else index, x, y, inCave = RegionMapPlayer.find(self.engine, row, row.map) end
   return { page = row.map.pages[index], x = x and x + RegionMapPages.X, y = y and y + RegionMapPages.Y,
     inCave = inCave }
 end

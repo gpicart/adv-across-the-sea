@@ -31,6 +31,13 @@ local HOENN = {
   { "SOOTOPOLIS CITY", "EM_SOOTOPOLIS_CITY" }, { "EVER GRANDE CITY", "EM_EVER_GRANDE_CITY" },
   { "BATTLE FRONTIER", "EM_BATTLE_FRONTIER_OUTSIDE_EAST" },
 }
+local JOHTO = {
+  { "NEW BARK TOWN", "JO_NEW_BARK_TOWN" }, { "CHERRYGROVE CITY", "JO_CHERRYGROVE_CITY" },
+  { "VIOLET CITY", "JO_VIOLET_CITY" }, { "AZALEA TOWN", "JO_AZALEA_TOWN" }, { "GOLDENROD CITY", "JO_GOLDENROD_CITY" },
+  { "ECRUTEAK CITY", "JO_ECRUTEAK_CITY" }, { "OLIVINE CITY", "JO_OLIVINE_CITY" },
+  { "CIANWOOD CITY", "JO_CIANWOOD_CITY" }, { "MAHOGANY TOWN", "JO_MAHOGANY_TOWN" },
+  { "BLACKTHORN CITY", "JO_BLACKTHORN_CITY" }, { "INDIGO PLATEAU", "JO_LEAGUE_PLATEAU" },
+}
 local ROAD = "FLAG_SYS_ON_CYCLING_ROAD"
 local LISTENING = 12 -- the state in which Emerald's Fly map takes buttons
 
@@ -84,6 +91,19 @@ local function seeEverything()
   end
 end
 
+-- Johto keeps it by itself: these are what its story leaves in each town, and
+-- its League is walked into.
+local function seeJohto(game)
+  local path = "mods.adv_across_the_sea.src."
+  local johto = require(path .. "Johto")
+  for _, place in ipairs(johto.map.places) do
+    if place.known and place.known ~= "CHAMPION" then
+      M.Flags.setFlag(M.Space.store, nil, johto.flags + johto.story.flags[place.known], true)
+    end
+  end
+  go(game, "JO_LEAGUE_PLATEAU", 11, 12)
+end
+
 local function openMap()
   M.Field.executeFieldMove({ action = "fly", mon = M.Runtime.getSession().party[1] })
   assert(waitFor(function()
@@ -121,9 +141,10 @@ local function pointAt(game, map, x, y)
 end
 
 local function turnTo(game, map, point)
-  for _ = 1, 6 do
+  for _ = 1, 7 do
     local x, y = square(map, point[1])
-    if x then return x, y end
+    -- Kanto and Johto have an INDIGO PLATEAU each.
+    if x and (map.page.name == "JOHTO") == (point[2]:sub(1, 3) == "JO_") then return x, y end
     U.tap(game, "r")
     U.wait(20)
   end
@@ -184,6 +205,7 @@ local function across(game)
   end
   for index = 1, math.max(#kanto, #HOENN) do
     if index % COUNT == tonumber(INDEX) then
+      fly(game, JOHTO[(index - 1) % #JOHTO + 1])
       fly(game, kanto[(index - 1) % #kanto + 1])
       fly(game, HOENN[(index - 1) % #HOENN + 1])
     end
@@ -194,11 +216,13 @@ return function(game)
   local ok, why = xpcall(function()
     start(game)
     seeEverything()
+    seeJohto(game)
     inside(game, "FR_PALLET_TOWN", 6, 8, "KANTO", KANTO)
     offTheRoad(game)
     inside(game, "SEVII_ONE_ISLAND", 14, 6, "SEVII 1-3", SEVII[1])
     inside(game, "FR_FOUR_ISLAND", 18, 21, "SEVII 4-5", SEVII[2])
     inside(game, "FR_SIX_ISLAND", 11, 12, "SEVII 6-7", SEVII[3])
+    inside(game, "JO_VIOLET_CITY", 31, 43, "JOHTO", JOHTO)
     inside(game, "EM_OLDALE_TOWN", 6, 17, "HOENN", HOENN)
     setFlag("firered", "FLAG_SYS_GAME_CLEAR")
     across(game)

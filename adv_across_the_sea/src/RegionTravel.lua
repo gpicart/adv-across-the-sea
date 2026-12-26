@@ -7,7 +7,8 @@ RegionTravel.__index = RegionTravel
 local WON = "FLAG_SYS_GAME_CLEAR"
 local FIRST_TOWN, LAST_TOWN = "FLAG_VISITED_LITTLEROOT_TOWN", "FLAG_VISITED_EVER_GRANDE_CITY"
 
--- `rows` are main.lua's, one a region.
+-- `rows` are main.lua's, one a region; one that is read from no game tells
+-- what was seen of it by itself (src/OwnMapRow.lua).
 function RegionTravel.new(engine, rows)
   return setmetatable({ engine = engine, rows = rows }, RegionTravel)
 end
@@ -26,7 +27,7 @@ end
 function RegionTravel:wonLeague()
   if self:named(nil, WON) then return true end
   for _, row in ipairs(self.rows) do
-    if self:named(row, WON) then return true end
+    if row.won and row.won() or not row.won and self:named(row, WON) then return true end
   end
   return false
 end
@@ -34,6 +35,7 @@ end
 -- Has the player been in a place where Fly lands, or inside a cave?  The
 -- engine's own list of FireRed's map tells which flag is each place's.
 function RegionTravel:seen(row, sec)
+  if row.seen then return row:seen(sec) end
   local screen = self.engine.TownMap
   local flag, mode = screen.isFlagSet, screen.mode
   screen.isFlagSet = function(name) return self:named(row, name) end

@@ -14,3 +14,4 @@ Johto is in the code but closed (`open` in `adv_across_the_sea/src/Johto.lua`): 
 - The PHONE has a page for Johto, with MOM, PROF. ELM, ATLAS and the trainers who gave their number.
 - There is one of each of RAIKOU, ENTEI, SUICUNE, LUGIA and HO-OH: once one is caught, the ones of the other regions are gone.
 - Johto is in 3D with SuperVoxel69 and with Voxel Diorama.
+- Johto has its page on the MAP, with its towns, roads and caves by their names: on the wall, in the TOWN MAP, for FLY, which lands in the ten towns and at the League once you have been there, and in the POKéDEX's AREA. The sign with the name of a place comes down in Johto too, and a save and the SUMMARY of a POKéMON say where it was.

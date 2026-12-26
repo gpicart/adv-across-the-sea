@@ -227,9 +227,10 @@ local engine = {
   Interactions = { behaviors = {} },
   Space = { attachEventsToMaps = function(added) attached = added end },
 }
-OwnMaps.install(region, import, engine, { MUS_TEST = 7 }, maps, bundle)
+OwnMaps.install(region, import, engine, { MUS_TEST = 7 }, maps, bundle, function() return 1238 end)
 local def = maps.JO_TEST
 t.equal(def.pair .. " " .. def.width .. " " .. def.music .. " " .. def.region, "johto.JO_TEST 10 7 johto", "the map")
+t.check(def.regionMapSectionId == 1238 and def.showMapName == 1, "with its place, which the sign tells")
 t.check(rawget(def, "midLayout") == nil and def.midLayout.width == 10, "its blocks are made when asked for")
 t.check(def.midLayout == def.midLayout and attached.JO_TEST == def, "once, and its events are put on it")
 t.equal(engine.Interactions.behaviors["johto.JO_TEST"][numberAt(7, 1)], 21, "and what its blocks do")

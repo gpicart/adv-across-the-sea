@@ -26,6 +26,15 @@ local function section(at)
   return sec
 end
 
+-- For a map that its game does not have, such as the station in Saffron City.
+local function firstSquare(layout, sec)
+  for y, line in pairs(layout and layout.map or {}) do
+    for x, id in pairs(line) do
+      if id == sec then return x, y end
+    end
+  end
+end
+
 -- `row` is main.lua's; `maps` are its pages (RegionMapPages).  Returns the
 -- page's number, the square's column and row in the region's grid (nil when
 -- its game could not tell either) and whether it is in a cave.
@@ -35,7 +44,8 @@ function RegionMapPlayer.find(engine, row, maps)
     local sec = section(at)
     local page = sec == ELSEWHERE and 0 or position.regionFor(sec, maps.layouts)
     local known, x, y = pcall(position.playerCell, at, maps.geometry)
-    return { page = page + 1, x = known and x or nil, y = known and y or nil }
+    if not known then x, y = firstSquare(maps.layouts[page], sec) end
+    return { page = page + 1, x = x, y = y }
   end)
   return found.page, found.x, found.y, at.def(at.map).mapType == CAVE
 end
