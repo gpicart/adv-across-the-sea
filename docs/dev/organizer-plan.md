@@ -1,0 +1,129 @@
+# The travel organizer: plan
+
+One device for Kanto, Hoenn and Johto. It opens with START, in place of the
+list of rows, and it holds everything START holds today plus a phone and a
+page of what is on today.
+
+Status: brainstormed with gpicart on 2026-12-26. Nothing is coded. The rules
+of [plan.md](plan.md) apply here too.
+
+## What gpicart approved
+
+1. **One device, the same on the three shores.** Not the PokéNav in Hoenn
+   and something else in the other two.
+2. **It replaces the START menu.** START opens the organizer.
+3. **A travel organizer**, wide like the screen: navy cover with brass
+   corners, as the passport, and ten tiles in two rows of five, each with its
+   name under it. A compass and a flip phone were drawn and turned down.
+4. **Full-colour icons and the game's own font.**
+5. **Calls as in Crystal.** The phone rings and the caller talks in the text
+   box. Nothing to answer. The box has a tab with the caller's name and no
+   phone icon.
+6. **A contact's card shows the contact**, not a phone: the battle picture
+   where there is one.
+7. **TODAY lists the three regions together.**
+
+## Still to pick
+
+- **Its name.** Asked on 2026-12-26 (LOGBOOK, VOYAGER, POKéPAD or another).
+  This plan says "the organizer" until then.
+- **Who calls.** Proposed, not picked: the player's mother, the professor of
+  each region, ATLAS, and trainers who want a rematch. Few calls, each with
+  something to do.
+- **People with no battle picture** (mother, professors): their walking
+  sprite in the card's window, unless one is drawn for them.
+- **Condition and Ribbons**, the PokéNav's other two pages. Proposed: two rows
+  at the end of a POKéMON's menu in the party screen, in Hoenn only.
+
+## The ten tiles
+
+| Tile | Opens | There from |
+| --- | --- | --- |
+| POKéDEX | The Pokédex, as today | The Pokédex is given |
+| POKéMON | The party | The first POKéMON |
+| BAG | The bag | The start |
+| MAP | The map of the three regions | The start |
+| DEXNAV | adv_dex's DexNav | adv_dex is installed and its row would show |
+| PHONE | The contacts | The first number |
+| PASSPORT | The passport | The start |
+| SAVE | Saving | The start |
+| OPTIONS | The options | The start |
+| TODAY | The day's events | The start |
+
+A tile that is not there yet leaves its place empty, so the others never
+move and the hand learns where each one is.
+
+The top bar says the region, the weekday and the time. The bottom line says
+what the tile under the cursor is for, or the news of the phone.
+
+## What the engine has (gen1recomp v0.4.20)
+
+- START is `ui/game3/start_menu`: a list `ENTRIES` of `{id, label,
+  onSelect}`, its `kind` (normal, safari, union and the Battle Frontier's),
+  `move`, `confirm`, `draw`. Mods add rows with the hook
+  `ui.start_menu.items`.
+- Emerald has calls already: `core/game3/rse/match_call` counts steps, picks
+  a trainer and starts the call (`tryStartMatchCall`, `startCall`), and the
+  PokéNav lists who can be called. It knows only Hoenn's maps and trainers.
+- The clock is Emerald's (`core/game3/rtc`), so the three regions share the
+  weekday and the time.
+- The map of the three regions and the passport are this mod's own screens.
+
+## How it is built
+
+- **The rows stay the truth.** The organizer reads the same `ENTRIES` START
+  builds, after the other mods' hooks, and draws them as tiles. Choosing a
+  tile runs the row's own `onSelect`. A game rule that hides a row hides its
+  tile.
+- **Rows it does not know** (another mod's) get a plain tile with the row's
+  label, after the ten. Nothing another mod adds is lost.
+- **Safari Zone, Battle Frontier, link rooms and the catching lesson** keep
+  their own short lists, drawn inside the same cover as a list, not as tiles:
+  they have three to six rows and some are words ("RETIRE", "REST").
+- **As fast as START.** No opening animation longer than the menu's own
+  sound. The cursor is where it was left.
+- **An option row, MENU: ORGANIZER or CLASSIC**, in case someone wants the
+  list back.
+- **Hoenn's calls go through the same box.** Emerald's Match Call keeps
+  choosing who calls and what is said; only the box changes. Its trainers are
+  the Hoenn page of PHONE.
+- **Kanto's and Johto's calls are ours**: a table of who calls, when (a flag,
+  a badge count, a day), where it may ring (outside, as in Emerald) and the
+  lines, written by us. One call at a time, with a gap of steps shared by
+  all of them.
+- **TODAY is a list other code adds to**: each event gives its region, its
+  days, its hours and one line. The mod fills it for its own regions; other
+  mods may add theirs through an export.
+
+## The PRs
+
+Each one sends its picture before it is coded, and has a driver.
+
+1. **The cover and the ten tiles.** START opens the organizer on the map.
+   Cursor, labels, bottom line, top bar, rows of other mods, the option row.
+2. **The short lists**: Safari Zone, Battle Frontier, link rooms, the
+   catching lesson, saving and its questions, inside the cover.
+3. **PHONE.** The contacts by region with L and R, the card with the
+   contact's picture, calling someone. Hoenn's page reads Match Call's list.
+4. **Calls coming in.** The ring, the box with the name tab, where and how
+   often it may ring. Hoenn's calls shown through it.
+5. **Who calls in Kanto.** The table, the lines, the numbers given in the
+   story.
+6. **TODAY.** The list, Hoenn's and Kanto's events, the export for other
+   mods.
+7. **DEXNAV and MAP as tiles**, with adv_dex there and without it; Condition
+   and Ribbons moved; the guide, the CHANGELOG, a driver that opens every
+   tile in the three regions.
+8. **Who calls in Johto, and Johto's days in TODAY.** Written with each
+   stretch of [johto-plan.md](johto-plan.md), since both follow its story.
+
+PRs 1 to 7 need nothing of Johto and can start before its maps are done.
+PRs 3 and 4 can be written side by side once 1 is merged, and 6 too.
+
+## Rules
+
+- **Nothing of Crystal in the repository.** The idea of a phone that rings is
+  Crystal's; every line said on it is ours.
+- **Functions of up to about 40 lines**, data apart from code: the tiles, the
+  callers and the day's events are tables.
+- **Pictures first**, drawn with the game's font and sprites.
