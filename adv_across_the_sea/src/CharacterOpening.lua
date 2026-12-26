@@ -44,12 +44,15 @@ function CharacterOpening.wrapOak(scene, chosen)
   end
 end
 
--- What the professor of the region `host` shows for someone from another
--- game, by the name of the picture it replaces.
-function CharacterOpening.pictures(character, region, host, readFront)
-  if not character or region == host then return {} end
-  local name = character.gender == 0 and "boySprite" or "girlSprite"
-  return { [name] = CharacterOpening.tallPicture(readFront(character)) }
+-- What Oak shows for the player and for the rival, by the name of the picture
+-- it replaces: those of their battles.  The speech has taller ones, but only
+-- of Red, Leaf and Blue, and beside them everybody else is a dwarf.
+function CharacterOpening.pictures(character, player, rival)
+  local out = { rivalSprite = CharacterOpening.tallPicture(rival) }
+  if character then
+    out[character.gender == 0 and "boySprite" or "girlSprite"] = CharacterOpening.tallPicture(player)
+  end
+  return out
 end
 
 -- A picture of 64 x 64 as tall as Oak's, with the feet where theirs are.

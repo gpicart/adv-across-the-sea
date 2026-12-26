@@ -424,11 +424,14 @@ local function choiceScreens(m, engine, cast)
   }
 end
 
+local FRONT = "data/generated/gba/trainers/front/%d.rgba"
+
 -- A region's opening, with whoever was chosen in it.
 local function beginRegion(m, engine, row, cast, state)
-  local character, region = cast.characters:current()
-  local own = m.CharacterOpening.pictures(character, region, row.region,
-    function(who) return cast.pictures:pixels(who) end)
+  local character = cast.characters:current()
+  local rival = row.numbers.from.trainer_classes.byName[row.region.opening.rival]
+  local own = m.CharacterOpening.pictures(character, character and cast.pictures:pixels(character),
+    row.import:read(FRONT:format(rival)))
   return m.RegionOpening.new(engine, row, state.textSpeed, own)
 end
 
