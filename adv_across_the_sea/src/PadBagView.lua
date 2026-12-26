@@ -124,6 +124,9 @@ function PadBagView:choices(menu, item)
   return out
 end
 
+-- Which answer the cursor is on, 1 for YES, while the bag asks for one.
+function PadBagView.answer(menu) return menu.mode == "toss_confirm" and menu.yesNoCursor or nil end
+
 -- What the bag asks about the item: { text, quantity, most, answers, cursor }.
 function PadBagView:question(menu, item)
   local mode = menu.mode
@@ -131,7 +134,7 @@ function PadBagView:question(menu, item)
   local out = { text = self:text(ASKS[mode], item.name, tostring(menu.tossQty)) }
   if mode == "toss" then out.quantity, out.most = menu.tossQty, tonumber(item.qty) or 1 end
   if mode == "toss_confirm" then
-    out.answers, out.cursor = { self:text("gText_Yes"), self:text("gText_No") }, menu.yesNoCursor
+    out.answers, out.cursor = { self:text("gText_Yes"), self:text("gText_No") }, PadBagView.answer(menu)
   end
   return out
 end

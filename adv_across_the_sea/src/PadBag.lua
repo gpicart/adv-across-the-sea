@@ -43,14 +43,22 @@ function PadBag:draw(menu)
   self.screen:draw(view)
 end
 
--- The list goes on while up or down is held, as if it were pressed again.
-function PadBag:repeated(menu, input)
-  self.arrows:tick(FRAME)
-  local by, isHeld = self.arrows:asked(input)
-  if not isHeld or not WALKS[menu.mode] then return input end
-  local button = by > 0 and "down" or "up"
+-- `input`, as if `button` alone had been pressed.
+local function pressing(input, button)
   return { wasPressed = function(_, key) return key == button end,
     isDown = function(_, key) return input:isDown(key) end }
+end
+
+-- The list goes on while up or down is held, as if it were pressed again.
+-- YES and NO are side by side here; for the engine one is over the other.
+function PadBag:translated(menu, input)
+  self.arrows:tick(FRAME)
+  local by, isHeld = self.arrows:asked(input)
+  if isHeld and WALKS[menu.mode] then return pressing(input, by > 0 and "down" or "up") end
+  local answer = PadBagView.answer(menu)
+  if answer == 1 and input:wasPressed("right") then return pressing(input, "down") end
+  if answer == 2 and input:wasPressed("left") then return pressing(input, "up") end
+  return input
 end
 
 -- The engine darkens the screen when the bag opens, closes and gives way to
@@ -58,7 +66,7 @@ end
 function PadBag:step(menu, input, handle)
   self.frame:tick(FRAME)
   menu._open = nil
-  handle(self:repeated(menu, input), menu)
+  handle(self:translated(menu, input), menu)
   if menu._exit then menu._exit.k = LAST_STEP end
   local fade = self.engine.Fade
   if not menu.open and fade.active and fade.mode == fade.MODE.FROM_BLACK and not fade.doneCb then fade.clear() end
