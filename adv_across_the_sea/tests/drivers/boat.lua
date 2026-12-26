@@ -9,7 +9,8 @@
 -- Each copy takes one crossing (JOURNEYS): the six there are, and the first
 -- two again with a girl, who stops before the way to the badge.  Some give the
 -- first POKéMON of the other region a name, and 4 gets there with a full
--- party.  Those that go to Johto go on from its landing to the third region.
+-- party.  Those that go to Johto go on from its landing to the third region;
+-- with it closed only the first four play.
 -- The region left behind is not played: it gets its badges by hand.  With
 -- `../adv-challenge/adv_scaling` as one more argument it looks at its options
 -- too.
@@ -42,6 +43,7 @@ local JOURNEYS = {
   { JOHTO, KANTO }, { JOHTO, HOENN, isGirl = true },
 }
 local TRIP = JOURNEYS[SHARD]
+local HAS_JOHTO = require("mods.adv_across_the_sea.src.Johto").open
 local IS_GIRL, IS_NAMED, IS_FULL = TRIP.isGirl, TRIP.isNamed == true, TRIP.isFull == true
 -- The first POKéMON there: Hoenn's own, or Johto's in Kanto and in Johto.  `number` is how
 -- the region counts its type; `trio` and `slot`, the steps to it on the screen.
@@ -307,6 +309,7 @@ local function journey(game)
 end
 
 return function(game)
+  if not HAS_JOHTO and (TRIP[1] == JOHTO or TRIP[2] == JOHTO) then os.exit(0) end
   Play.start(d)
   M.Warp, M.Runtime = require("src.core.game3.warp"), require("src.core.game3.runtime")
   M.Bag, M.Seagallop = require("src.core.game3.bag"), require("src.ui.game3.seagallop")

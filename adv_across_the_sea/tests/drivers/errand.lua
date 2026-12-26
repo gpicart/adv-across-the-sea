@@ -8,6 +8,7 @@
 -- SHOT_DIR gets a picture of each scene.  LOSE=1 loses to Silver;
 -- PART=<name> runs one part alone.
 local Kit = dofile(debug.getinfo(1, "S").source:match("^@(.*/)") .. "kit.lua")
+Kit.onlyJohto()
 local U, M = Kit.U, Kit.M
 local Story, Wild = require("tests.drivers.em_story_util"), require("src.core.game3.encounters")
 local CITY, ROAD, LAB, HOUSE = "JO_CHERRYGROVE_CITY", "JO_ROUTE_30", "JO_ELMS_LAB", "JO_MR_POKEMONS_HOUSE"

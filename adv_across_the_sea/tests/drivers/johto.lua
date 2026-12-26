@@ -7,6 +7,7 @@
 --
 -- SHOT_DIR gets a picture of each corner, the middle and each building of every map.
 local Kit = dofile(debug.getinfo(1, "S").source:match("^@(.*/)") .. "kit.lua")
+Kit.onlyJohto()
 local U, M = Kit.U, Kit.M
 local SOURCES = "mods.adv_across_the_sea.src."
 local SLOWEST = 1.0 -- seconds to paint a map

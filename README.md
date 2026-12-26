@@ -6,7 +6,7 @@ Play Kanto and Hoenn in the same save. Pick the region you want to start in, and
 
 This is a beta. Both regions can be played from start to end, but there may be bugs. If you find one, open an [issue](https://github.com/gpicart/adv-across-the-sea/issues).
 
-Johto is on the way. The boat goes there, but its story is not finished, and a game cannot start there yet.
+Johto is on the way. You cannot go there yet.
 
 [Pictures](https://github.com/gpicart/adv-across-the-sea/releases/latest/download/across-the-sea-pictures.png)
 
@@ -17,6 +17,8 @@ Johto is on the way. The boat goes there, but its story is not finished, and a g
 - You can do the regions in either order. Trainers and wild Pokemon in the second one get stronger with the badges you bring.
 - You can play as Red, Leaf, Ethan, Lyra, Brendan or May.
 - You can start with a Pokemon from Kanto, Johto or Hoenn, and you get another one when you reach the second region.
+- START opens the POKéPAD, a new menu that is the same in both regions. It has the bag, the team, the map, the phone, and a page with what there is to do each day.
+- Trainers you beat in Kanto give you their number, and some call you for a rematch.
 - The trainer card is a passport with room for the 16 badges and both Leagues.
 
 You do not need any other mod.

@@ -187,4 +187,4 @@ local function classic()
   row.step(ctx, 1)
 end
 
-return Kit.run("pokepad", { newGame, moving, kanto, leaving, hoenn, johto, classic })
+return Kit.run("pokepad", { newGame, moving, kanto, leaving, hoenn, Kit.inJohto(johto), classic })
