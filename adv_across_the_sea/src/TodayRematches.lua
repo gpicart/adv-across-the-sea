@@ -16,6 +16,22 @@ local function hintOf(rematches, today)
   return asking and ("Call %s on the PHONE."):format(rematches:nameOf(asking)) or nil
 end
 
+local function rowOf(rematches, person, icon, hint)
+  return { name = rematches:nameOf(person), icon = icon, status = person.place, hint = hint, done = false }
+end
+
+-- Everyone who wants a battle and where they are, who waits already first.
+local function rowsOf(rematches, today)
+  local out = {}
+  for _, person in ipairs(today.waiting) do
+    out[#out + 1] = rowOf(rematches, person, "ball", "Waits there, with a hand up.")
+  end
+  for _, person in ipairs(today.asking) do
+    out[#out + 1] = rowOf(rematches, person, "phone", "Call first, and they'll wait there.")
+  end
+  return out
+end
+
 -- `region`: its id; `rematches`: its trainers.
 function TodayRematches.addTo(book, region, rematches)
   book:add({ region = region, name = "REMATCHES", icon = "ball", hint = "Some trainers want one each day.",
@@ -24,6 +40,7 @@ function TodayRematches.addTo(book, region, rematches)
       local today = rematches:ofToday()
       local state = statusOf(today)
       state.hint = hintOf(rematches, today)
+      if state.hint then state.rows = function() return rowsOf(rematches, today) end end
       return state
     end })
 end

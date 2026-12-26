@@ -13,8 +13,9 @@
 --   known()   whether the player has been told of it, or has been there;
 --             without it, always
 --   state()   how it goes today: { status = a word or two, done = whether
---             there is nothing left to do, hint = in place of the other },
---             or nil when there is none today
+--             there is nothing left to do, hint = in place of the other,
+--             rows() }, or nil when there is none today.  With rows, A opens
+--             a list: each is { name, icon, status, hint, done }
 local TodayBook = {}
 TodayBook.__index = TodayBook
 
@@ -46,7 +47,7 @@ end
 
 local function rowOf(event, state)
   return { region = event.region, name = event.name, icon = event.icon, status = state.status or "",
-    done = state.done == true, hint = state.hint or event.hint or "" }
+    done = state.done == true, rows = state.rows, hint = state.hint or event.hint or "" }
 end
 
 -- The row of an event on a day, or nil when it is not on.

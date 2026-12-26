@@ -41,12 +41,23 @@ end
 function Today:sound() self.engine.Kit.playSe("SE_SELECT") end
 
 function Today:handleInput(input)
-  if input:wasPressed("b") or input:wasPressed("start") then
+  local isBack = input:wasPressed("b")
+  if isBack or input:wasPressed("start") then
     self:sound()
+    if isBack and self.week:leave() then return end
     return self:close()
   end
+  if input:wasPressed("a") then
+    if self.week:enter() then self:sound() end
+    return
+  end
+  self:move(input)
+end
+
+-- To another day, unless an event is open, and along the list.
+function Today:move(input)
   for button, by in pairs(TURNS) do
-    if input:wasPressed(button) then
+    if input:wasPressed(button) and not self.week.inside then
       self.week:turn(by)
       return self:sound()
     end

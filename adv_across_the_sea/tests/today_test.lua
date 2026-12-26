@@ -212,6 +212,13 @@ wanted.asking[1] = { name = "BEN", place = "ROUTE 3" }
 t.equal(rematches().hint, "Call BEN on the PHONE.", "one who will ask for it")
 wanted.waiting[1] = { name = "MEGAN", place = "ROUTE 8" }
 t.equal(rematches().status .. rematches().hint, "2 to fightMEGAN waits: ROUTE 8.", "and one who waits")
+local inside = Kit.module("TodayWeek").new(kanto, weekday, 5)
+t.check(inside:enter() and inside:chosenEvent().name == "MEGAN", "it opens, with who waits first")
+inside:move(1)
+t.equal(inside:chosenEvent().name .. inside:chosenEvent().status, "BENROUTE 3", "and where each one is")
+t.check(not inside:enter() and inside:leave() and not inside:leave(), "and back")
+inside:turn(1)
+t.check(not inside:enter(), "on another day there is nothing inside")
 wanted = { waiting = {}, asking = {}, fought = true }
 t.check(rematches().done, "all of them were beaten")
 t.check(TodayIcons[rematches().icon], "they have a drawing")

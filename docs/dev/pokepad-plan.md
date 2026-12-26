@@ -212,7 +212,8 @@ what the tile under the cursor is for, or the news of the phone.
   the save). A new game has an empty list.
 - **Kanto's row is REMATCHES** (`src/TodayRematches.lua`): FireRed has no
   clock, but some of the PHONE's trainers want a battle each day. It counts
-  those who wait and those who will ask when they are called. Johto's gets the
+  those who wait and those who will ask when they are called; A opens the list
+  of who they are and where (`rows()` of an event's state). Johto's gets the
   same row with its list of trainers. Advance Challenge adds the GYM LEADERS,
   who fight again once a day.
 - **Other mods** call `mod.find("adv_across_the_sea").exports.today.add(event)`
