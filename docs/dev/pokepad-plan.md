@@ -4,7 +4,7 @@ The POKéPAD is a travel organizer: one device for Kanto, Hoenn and Johto. It op
 list of rows, and it holds everything START holds today plus a phone and a
 page of what is on today.
 
-Status: approved by gpicart on 2026-12-26. PRs 1 to 6 are coded. It is built on
+Status: approved by gpicart on 2026-12-26. PRs 1 to 7 are coded. It is built on
 the `johto` branch, as Johto is, and reaches `main` with it. The rules of
 [plan.md](plan.md) apply here too.
 
@@ -29,11 +29,6 @@ the `johto` branch, as Johto is, and reaches `main` with it. The rules of
    A list of six to eight trainers was turned down.
 9. **People with no battle picture are seen at home** in their card, on a
    piece of their real map.
-
-## Still to pick
-
-- **Condition and Ribbons**, the PokéNav's other two pages. Proposed: two rows
-  at the end of a POKéMON's menu in the party screen, in Hoenn only.
 
 ## The ten tiles
 
@@ -103,12 +98,12 @@ what the tile under the cursor is for, or the news of the phone.
   `draw`, `update` and `handleInput` when it opens and puts them back before
   the next time.
 - **A second page** holds the rows that are not among the ten: MODS, other
-  mods' and EXIT, always the last. L and R turn it, and so does going past the
+  mods' and EXIT, always the last (MODS just before it since PR 7). L and R turn it, and so does going past the
   last column.
 - **EXIT's question** is asked on the bottom line.
 - **The POKéNAV had the PHONE's place** until PR 3; now it is on the second
   page, for its map and ribbons. With it adv_dexnav moves DEXNAV inside the
-  POKéNAV, so in Hoenn that tile goes away until PR 7.
+  POKéNAV, so in Hoenn that tile went away until PR 7.
 - **MAP is there already**, with the same screen as the TOWN MAP. TODAY is
   an empty place until its PR.
 - **The time** is the one the rest of the mod goes by: Advance Day's hour when
@@ -221,6 +216,20 @@ what the tile under the cursor is for, or the news of the phone.
 - **Johto's days are in `src/TodayJohto.lua`**, taken from the maps that are
   done: whoever writes a new place adds its row, and `tests/today_test.lua`
   fails when a person who waits for a day is not there.
+
+## What PR 7 settled
+
+- **The POKéNAV has no tile** (`src/PadNav.lua`). Its row is taken out of
+  START's list before the other mods see it, so adv_dexnav, which gives its row
+  up to a POKéNAV, keeps DEXNAV with no change of its own.
+- **CONTESTS, one tile for CONDITION and RIBBONS**, gpicart's idea, on the
+  second page. It opens the engine's menu of CONDITION with RIBBONS as one more
+  line; leaving it comes back to the POKéPAD. Rows in a POKéMON's menu were
+  turned down: with four HMs they do not fit, since the engine draws nine at
+  most.
+- **MODS is always the last tile**, after other mods' ones, with only EXIT
+  after it.
+- **Devon's lesson and MENU on CLASSIC** have the POKéNAV as it was.
 
 ## The PRs
 

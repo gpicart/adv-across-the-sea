@@ -16,7 +16,7 @@ The other region's trainers and wild POKéMON are stronger the more badges you b
 
 ## The POKéPAD
 
-START opens it, in every region. The arrows go from tile to tile, A opens one, and L and R turn to the second page, where MODS, EXIT and what other mods add are. If you want the game's own list back, OPTIONS has it on the page REGIONS: MENU, POKéPAD or CLASSIC. In the Safari Zone, the Battle Frontier and the link rooms it shows the short list of that place, with a postcard: the Safari Zone's has the BALLS and the steps that are left, and the Battle Pyramid's the floor you are on.
+START opens it, in every region. The arrows go from tile to tile, A opens one, and L and R turn to the second page, where MODS, EXIT and what other mods add are. Once you have HOENN's POKéNAV, CONTESTS is there too, with its CONDITION and its RIBBONS; its map is MAP and its calls are PHONE. If you want the game's own list back, OPTIONS has it on the page REGIONS: MENU, POKéPAD or CLASSIC. In the Safari Zone, the Battle Frontier and the link rooms it shows the short list of that place, with a postcard: the Safari Zone's has the BALLS and the steps that are left, and the Battle Pyramid's the floor you are on.
 
 TODAY is what there is each day in the three regions: Johto's BUG-CATCHING CONTEST and its brothers and sisters of the week, Hoenn's lottery, tides, berries and outbreaks, and the trainers of Kanto who want a rematch. Left and right go to another day. Something is on the list once you have been to its place.
 
@@ -27,6 +27,8 @@ It needs none of them, and it knows what to do when they are installed.
 With [Advance Pokedex](https://github.com/gpicart/adv-dex/blob/main/adv_pokedex/README.md), the Pokedex is that one, with a book for each region. Without it, it is Emerald's, with both regions too.
 
 With [Advance Scaling](https://github.com/gpicart/adv-challenge), the levels are that mod's business instead of the badges'. Arriving in the second region for the first time turns on its LEVEL SCALING and WILD SCALING, and both can be changed in OPTIONS, on the CHALLENGE page.
+
+With [Advance DexNav](https://github.com/gpicart/adv-dex/blob/main/adv_dexnav/README.md), the POKéPAD has a DEXNAV tile, in the three regions.
 
 Advance Wild, Advance DexNav, Advance Evolutions, Advance Difficulty, Advance Exp, Advance Moves and Advance Day work in both regions too; each one's page says how.
 
