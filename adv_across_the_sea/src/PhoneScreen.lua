@@ -76,6 +76,13 @@ function PhoneScreen:middle(text, y, look)
   self.font.draw(text, math.floor(x), y, look)
 end
 
+-- A long place alone, when it does not fit with what they want: the mark says
+-- that, too.
+function PhoneScreen:noteOf(contact, look)
+  local fits = self.font.measure(contact.note, look) <= CARD.width - 4
+  return fits and contact.note or contact.place or contact.note
+end
+
 -- `picture`: { image, whole }, whole when it fills the window.
 function PhoneScreen:drawCard(contact, picture)
   love.graphics.draw(self.art.card, CARD.x, CARD.y)
@@ -86,7 +93,8 @@ function PhoneScreen:drawCard(contact, picture)
     love.graphics.draw(picture.image, quad, WINDOW.x + math.floor((WINDOW.width - width) / 2), WINDOW.y)
   end
   self:middle(contact.name, WINDOW.y + WINDOW.height, INK.name)
-  self:middle(contact.note, WINDOW.y + WINDOW.height + 15, INK[contact.mark or "place"])
+  local look = INK[contact.mark or "place"]
+  self:middle(self:noteOf(contact, look), WINDOW.y + WINDOW.height + 15, look)
 end
 
 function PhoneScreen:drawFoot(view)

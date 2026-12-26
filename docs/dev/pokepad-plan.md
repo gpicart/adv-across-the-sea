@@ -4,7 +4,7 @@ The POKéPAD is a travel organizer: one device for Kanto, Hoenn and Johto. It op
 list of rows, and it holds everything START holds today plus a phone and a
 page of what is on today.
 
-Status: approved by gpicart on 2026-12-26. PRs 1 to 4 and 6 are coded. It is built on
+Status: approved by gpicart on 2026-12-26. PRs 1 to 6 are coded. It is built on
 the `johto` branch, as Johto is, and reaches `main` with it. The rules of
 [plan.md](plan.md) apply here too.
 
@@ -177,6 +177,28 @@ what the tile under the cursor is for, or the news of the phone.
 - **PHONE calls through the same box**: `CallBox:start({ session, name, text,
   onDone })`.
 
+## What PR 5 settled
+
+- **Who**: the 85 trainers that FireRed's VS. SEEKER list brings back with a
+  stronger team, 55 in Kanto and 30 in the Sevii Islands. The table is
+  `src/PhoneTrainers.lua`, with what only each of them would say, and
+  `src/PhoneVoices.lua` has what their kinds say.
+- **The number comes with the first victory**, with a line that says so. It is
+  read from the flag the game keeps of that battle, so older saves have them.
+- **Who wants a battle** (`src/Rematches.lua`): one in five each day, the same
+  ones all day, if the VS. SEEKER's rules open a team other than their first,
+  and not on the day they were beaten. They say it when they are called or
+  when they call; from then on they wait, on the map with a hand up, until
+  they are beaten. The VS. SEEKER works as before, beside it.
+- **The list** has who waits for a battle first, after the story's people.
+- **When trainers call**: in their own region, after 900 steps with no call,
+  three times in ten every ten steps, and each one once a day.
+- **The story's calls** are twelve rows of `src/CallList.lua`: MOM, PROF. OAK
+  and ATLAS. `most` keeps old news from a save that is further on.
+- For PR 8: a list `johto` in `src/PhoneTrainers.lua`, and its rows in
+  `src/CallList.lua`. `Rematches` takes the region's list; the teams come from
+  the engine's VS. SEEKER table, where Johto's have to be added.
+
 ## What PR 6 settled
 
 - **The list is `src/TodayBook.lua`**, which says at its top what an event is.
@@ -188,8 +210,9 @@ what the tile under the cursor is for, or the news of the phone.
 - **Only what the player has met**: Hoenn's after visiting the town beside it,
   Johto's after being on its map (`src/TodayPlaces.lua`, in the mod's part of
   the save). A new game has an empty list.
-- **Kanto has nothing of its own by the day**: FireRed has no clock. Its rows
-  come from Advance Challenge, whose GYM LEADERS fight again once a day.
+- **Kanto has no event of its own**: FireRed has no clock, and who wants a
+  battle today is in the PHONE. Its rows come from Advance Challenge, whose GYM
+  LEADERS fight again once a day.
 - **Other mods** call `mod.find("adv_across_the_sea").exports.today.add(event)`
   from `game.ready` on.
 - **Johto's days are in `src/TodayJohto.lua`**, taken from the maps that are

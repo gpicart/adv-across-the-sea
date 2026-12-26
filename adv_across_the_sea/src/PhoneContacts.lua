@@ -1,9 +1,11 @@
--- Who can be called in Kanto and Johto, and what they say
--- (src/PhoneWords.lua).  Hoenn's contacts are Emerald's (src/PhoneHoenn.lua).
+-- Who can be called in Kanto and Johto, and what they say: those of the story
+-- (src/PhoneWords.lua) and, after them, the trainers who were beaten
+-- (src/Rematches.lua).  Hoenn's contacts are Emerald's (src/PhoneHoenn.lua).
 --
 -- A contact, there and here, is
 --   id, name    "kanto.mom", "MOM"
 --   note        the line under the name: where they are, or their news
+--   place       what is written instead when the note is too long
 --   mark        "news", "ready" for a battle, or nil
 --   picture     as src/PhonePictures.lua takes it
 --   call()      what they say now: { ir, ctx }, as src/CallBox.lua takes it, or
@@ -39,8 +41,9 @@ PhoneContacts.PEOPLE = {
   },
 }
 
--- `own`: progress (src/PhoneProgress.lua, by region), save, and mapmaker(),
--- which says how far ATLAS is, or nil before he is met.
+-- `own`: progress (src/PhoneProgress.lua, by region), trainers
+-- (src/Rematches.lua, by region; not every one has them), save, and
+-- mapmaker(), which says how far ATLAS is, or nil before he is met.
 function PhoneContacts.new(engine, own)
   return setmetatable({ engine = engine, own = own }, PhoneContacts)
 end
@@ -91,7 +94,8 @@ function PhoneContacts:text(words)
 end
 
 function PhoneContacts:contact(person, says)
-  local out = { id = person.id, name = person.name, note = person.place, picture = person.picture }
+  local out = { id = person.id, name = person.name, place = person.place,
+    note = person.place, picture = person.picture }
   if says.battle then
     out.mark, out.note = "ready", "Battle! " .. says.battle
   elseif says.key and self:heard(person.id) ~= says.key then
@@ -99,10 +103,12 @@ function PhoneContacts:contact(person, says)
   end
   function out.call()
     if says.key then self:remember(person.id, says.key) end
-    return self:text(says.words)
+    return self:text(says.speak and says.speak() or says.words)
   end
   return out
 end
+
+function PhoneContacts:whereIsMapmaker() return self.own.mapmaker() end
 
 -- The contacts of a region; nobody until its story begins.
 function PhoneContacts:list(region)
@@ -111,6 +117,10 @@ function PhoneContacts:list(region)
   for _, person in ipairs(PhoneContacts.PEOPLE[region]) do
     local says = SAYS[person.kind](self, region, progress)
     if says then out[#out + 1] = self:contact(person, says) end
+  end
+  local trainers = self.own.trainers[region]
+  for _, trainer in ipairs(trainers and trainers:contacts() or {}) do
+    out[#out + 1] = self:contact(trainer, trainer)
   end
   return out
 end

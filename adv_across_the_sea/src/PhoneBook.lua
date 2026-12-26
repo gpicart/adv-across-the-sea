@@ -39,11 +39,19 @@ function PhoneBook:turn(by)
   return true
 end
 
--- The contacts are asked again after a call, which can change them.
+local function placeOf(contacts, id)
+  for index, contact in ipairs(contacts) do
+    if id and contact.id == id then return index end
+  end
+end
+
+-- The contacts are asked again after a call, which can change them and their
+-- order.  The cursor stays on whoever it was on.
 function PhoneBook:refresh(contactsOf)
   for _, page in ipairs(self.pages) do
+    local id = page.contacts[page.chosen].id
     page.contacts = contactsOf(page.id)
-    page.chosen = math.max(1, math.min(page.chosen, #page.contacts))
+    page.chosen = placeOf(page.contacts, id) or math.max(1, math.min(page.chosen, #page.contacts))
     ListCursor.follow(page, #page.contacts, self.rows)
   end
 end

@@ -98,8 +98,12 @@ local kanto = {
   owns = function(map) return map:sub(1, 3) == "FR_" end, flag = function(name) return "k" .. name end,
   badges = function() return won.badges end, league = function() return won.league end,
 }
-local list = {}
+local list, known, mapmaker, caller, luck = {}, {}, nil, nil, 1
 local calls = Calls.new(engine, {
+  contacts = { hasNumber = function(_, id) return known[id] == true end,
+    whereIsMapmaker = function() return mapmaker end },
+  trainers = { kanto = { caller = function(_, isTime) return caller and isTime(caller) and caller or nil end } },
+  random = function() return luck end,
   box = { install = function() end, start = function(_, opts) queued.started = opts end }, list = list,
   save = { get = function(_, key) return bucket[key] end, set = function(_, key, value) bucket[key] = value end },
   clock = function() return clock end, region = function(id) return id == "kanto" and kanto or nil end,
@@ -137,6 +141,13 @@ t.equal(only({ flags = { "MET" } }) .. only({ without = { "MET" } }), "10", "of 
 t.equal(only({ badges = 2 }) .. only({ league = true }), "00", "and for badges and the League")
 won.badges, won.league = 2, true
 t.equal(only({ badges = 2 }) .. only({ league = true }), "11", "when they are won")
+t.equal(only({ most = 1 }) .. only({ most = 2 }), "01", "old news are not told")
+t.equal(only({ contact = "kanto.mom" }), 0, "a number that the player has not")
+known["kanto.mom"] = true
+t.equal(only({ contact = "kanto.mom" }), 1, "and has")
+t.equal(only({ waits = "route12" }), 0, "ATLAS is not there")
+mapmaker = "route12"
+t.equal(only({ waits = "route12" }), 1, "and is")
 t.equal(only({ days = { "monday" } }) .. only({ days = { "monday", "tuesday" } }), "01", "its days")
 t.equal(only({ hours = { 6, 12 } }) .. only({ hours = { 12, 13 } }), "01", "its hours")
 clock.hour = 2
@@ -149,11 +160,31 @@ list[2] = { id = "two", region = "kanto", words = "Hi!", name = "OAK" }
 t.equal(walk(Calls.GAP - 1) .. walk(1), "01", "the next one waits for the gap")
 t.check(bucket.calls.one and bucket.calls.two, "both are remembered")
 
+-- The trainers.
+list[1], list[2], bucket.calls = nil, nil, nil
+caller = { id = "kanto.trainer1", name = "BEN", words = "Hi!", daily = true }
+calls:restart()
+t.equal(walk(Calls.TRAINERS_GAP - 1) .. walk(1), "01", "a trainer waits longer")
+t.equal(walk(Calls.TRAINERS_GAP * 2), 0, "and calls once a day")
+bucket.calls, luck = nil, 4
+t.equal(walk(Calls.TRAINERS_GAP * 2), 0, "with bad luck, never")
+luck, engine.Map.current = 1, "EM_LITTLEROOT_TOWN"
+t.equal(walk(Calls.TRAINERS_GAP * 2), 0, "only in their region")
+
 -- The list that is played.
-local ids = {}
+local firered = Kit.constants()
+local ids, people = {}, { atlas = true }
+for _, rows in pairs(Kit.module("PhoneContacts").PEOPLE) do
+  for _, person in ipairs(rows) do people[person.id] = true end
+end
 for _, row in ipairs(Kit.module("CallList")) do
   t.check(not ids[row.id], row.id .. " is there once")
   ids[row.id] = true
+  t.check(people[row.contact], row.id .. " is of somebody in the PHONE")
+  for _, names in ipairs({ row.flags or {}, row.without or {} }) do
+    for _, name in ipairs(names) do t.check(firered:flag(name), row.id .. " asks for " .. name) end
+  end
+  Kit.fits(t, row.words, row.id)
 end
 
 t.finish()
