@@ -27,6 +27,10 @@
 --             then the steps of each one, by its name: `kanto`, `johto`...
 --   starter   "grass", "fire" or "water": the player gets the one of that ball
 --   item      one, by the engine's name, and how many
+--   gift      what a special said, as many as it said; then `yes`, or `no`
+--             without room
+--   menu      the special that writes the list to choose from: the answer is
+--             the line, from 0
 --   ifItem    one, by the engine's name, in the bag; then `yes` or `no`
 --   take      one of them leaves the bag
 --   mon       a species and a level: a POKéMON; then `yes`, or `no` without room
@@ -67,6 +71,9 @@ local PLAYER, STOP = 0xFF, 0xFE
 local TO_BLACK, FROM_BLACK, REST, HEALED = 1, 0, 40, 368 -- MUS_HEAL
 local ARGUMENT = 0x8004 -- what a special is asked about: which tree, or which place
 OwnScripts.ARGUMENT = ARGUMENT
+-- What a special leaves to be given, how many of it, and which of the
+-- region's lists it writes.
+OwnScripts.GIFT, OwnScripts.GIFTS, OwnScripts.MENU = 0x8005, 0x8006, 1
 local DAYS = { sunday = 1, monday = 2, tuesday = 3, wednesday = 4, thursday = 5, friday = 6, saturday = 7 }
 local FACING, FACES = 0x800C, { down = 1, up = 2, left = 3, right = 4 } -- VAR_FACING, DIR_
 local LOOK = { down = 0, up = 1, left = 2, right = 3 }
@@ -244,6 +251,18 @@ end
 function STEPS:item(step)
   self:add({ op = "setorcopyvar", [1] = ITEM, [2] = named(self.names.items, step[2]) },
     { op = "setorcopyvar", [1] = COUNT, [2] = step[3] or 1 }, { op = "callstd", std = OBTAIN, [1] = OBTAIN })
+end
+
+function STEPS:gift(step)
+  self:add({ op = "setorcopyvar", [1] = ITEM, [2] = OwnScripts.GIFT },
+    { op = "setorcopyvar", [1] = COUNT, [2] = OwnScripts.GIFTS }, { op = "callstd", std = OBTAIN, [1] = OBTAIN })
+  self:compare(ScriptRows.RESULT, YES)
+  self:branch(step)
+end
+
+function STEPS:menu(step)
+  self:add({ op = "special", [1] = named(self.names.own, step[2]) },
+    { op = "multichoice", [1] = 0, [2] = 0, [3] = self.names.firstList + OwnScripts.MENU, [4] = 0 })
 end
 
 local function message(key) return { op = "message", ptr = key, [1] = key }, { op = "waitmessage" } end

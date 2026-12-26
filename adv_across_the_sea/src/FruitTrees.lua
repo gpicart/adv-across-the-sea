@@ -6,7 +6,9 @@
 -- The engine draws them, moving as Hoenn's do: it is told that these trees
 -- are full of berries, or grown without any on the day they were picked.
 -- They are not among the trees of the save: nobody plants or waters them.
-local OwnCalendar = require((...):gsub("[^.]+$", "") .. "OwnCalendar")
+local folder = (...):gsub("[^.]+$", "")
+local Apricorns = require(folder .. "Apricorns")
+local OwnCalendar = require(folder .. "OwnCalendar")
 
 local FruitTrees = {}
 FruitTrees.__index = FruitTrees
@@ -73,7 +75,7 @@ function FruitTrees:learn()
       if row[1] == FruitTrees.WHO then
         local var, item = FruitTrees.of(row)
         local id = self.region.vars + assert(self.region.story.vars[var], var)
-        self.berries[id] = assert(items[item], item) - items.ITEM_CHERI_BERRY + 1
+        self.berries[id] = Apricorns.tree(item) or assert(items[item], item) - items.ITEM_CHERI_BERRY + 1
       end
     end
   end

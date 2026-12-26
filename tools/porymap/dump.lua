@@ -16,6 +16,7 @@ local NativePack = require("src.import.gba.native_pack")
 local Json, Rooms = dofile("tools/porymap/json.lua"), dofile("tools/porymap/rooms.lua")
 local GroundBlocks, HostTiles, MapGrid = mod("GroundBlocks"), mod("HostTiles"), mod("MapGrid")
 local Johto, MapThings, OwnPictures, Picture = mod("Johto"), mod("MapThings"), mod("OwnPictures"), mod("Picture")
+local Apricorns = mod("Apricorns")
 local FruitTrees, HeroClothes, JohtoHeroes = mod("FruitTrees"), mod("HeroClothes"), mod("JohtoHeroes")
 local OwExtract = require("src.import.gba.ow_extract")
 local PEOPLE = require("src.core.game3.constants.firered.event_objects").byName
@@ -86,11 +87,12 @@ local function borderOf(place)
   return out
 end
 
--- A fruit tree is told apart by its berry: tree_cheri.
+-- A fruit tree is told apart by what grows on it: tree_cheri,
+-- tree_red_apricorn.
 local function nameOf(row)
   if row[1] ~= FruitTrees.WHO then return row[1] end
   local _, item = FruitTrees.of(row)
-  return "tree_" .. item:match("^ITEM_(.+)_BERRY$"):lower()
+  return "tree_" .. item:match("^ITEM_(.+)$"):gsub("_BERRY$", ""):lower()
 end
 
 local function events(place)
@@ -198,11 +200,25 @@ local function writePeople()
   return out
 end
 
--- Emerald's grown trees with their fruit, one for each berry of Johto.
+-- Emerald's trees and ours, by name, each with what gives its picture.
+local function allTrees()
+  local sheets, trees = hoenn .. "/data/generated/gba/berry_trees/", {}
+  local emeralds = dofile(sheets .. "manifest.lua").trees
+  for _, tree in ipairs(emeralds) do
+    tree.read = function() return readFile(sheets .. tree.file) end
+    trees["tree_" .. tree.sheet] = tree
+  end
+  for number, apricorn in ipairs(Apricorns.LIST) do
+    local tree = Apricorns.entry(number, emeralds[1])
+    tree.read = function() return Apricorns.bytes(apricorn) end
+    trees["tree_" .. tree.sheet] = tree
+  end
+  return trees
+end
+
+-- The grown trees with their fruit, one for each kind there is in Johto.
 local function addTrees(people)
-  local sheets, seen = hoenn .. "/data/generated/gba/berry_trees/", {}
-  local trees = {}
-  for _, tree in ipairs(dofile(sheets .. "manifest.lua").trees) do trees["tree_" .. tree.sheet] = tree end
+  local trees, seen = allTrees(), {}
   for _, place in ipairs(Johto.places) do
     for _, who in ipairs(events(place).people) do
       local tree = trees[who.who]
@@ -211,7 +227,7 @@ local function addTrees(people)
         local frame = tree.frames[tree.stages[#tree.stages].anim[1].frame + 1]
         local row = tree.width * #CLEAR
         writeFile("person-" .. who.who .. ".rgba",
-          readFile(sheets .. tree.file):sub(frame.y * row + 1, (frame.y + frame.h) * row))
+          tree.read():sub(frame.y * row + 1, (frame.y + frame.h) * row))
         people[#people + 1] = { name = who.who, width = frame.w, height = frame.h }
       end
     end

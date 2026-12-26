@@ -165,8 +165,9 @@ trainers.
 
 PR 3 brought more than its row: the roads, cities, insides and stories from
 Route 29 to PRYCE's badge, which is most of 9 to 12. What is left of those:
-Kurt's Balls (9), the train (10) and the
-roaming beasts (11). From Route 44 on (12) came later: Route 44 to CLAIR's
+the train (10) and the
+roaming beasts (11). Kurt's Balls came later too: the engine takes a new kind
+of Ball as it does its own (`src/KurtBalls.lua`). From Route 44 on (12) came later: Route 44 to CLAIR's
 badge, and Routes 45 and 46 with the DARK CAVE. Every map follows the plan of
 the Game Boy's Johto.
 
@@ -241,8 +242,6 @@ And the story bot plays each stretch from the save of the one before.
 
 - How long painting a map takes on a phone. Here New Bark Town, 46 by 32 cells
   with what is seen around it, takes 0.1 seconds.
-- Whether a new kind of Ball can work in the engine as other items do. PR 9
-  tries it before Kurt's are drawn; if not, he gives the Balls Emerald has.
 - Whether a song of ours loops well inside a Gen 3 game. The engine takes
   them (`mod.content.music`), and nobody here has tried it there.
 

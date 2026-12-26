@@ -74,7 +74,7 @@ return {
       { "say", "I collect GYM BADGES. They're so\npretty when they shine!" },
     } },
     { "OBJ_EVENT_GFX_YOUNGSTER", 16, 30, "right", name = "bryan", trainer = "bryan", sight = 3, talk = {
-      { "say", "Some POKéMON run away as soon as they\nsee you. KURT has a BALL for those." },
+      { "say", "Some POKéMON are too fast to catch.\nKURT makes a BALL for those." },
     } },
     { "OBJ_EVENT_GFX_ROCKER", 7, 12, "left", name = "irwin", trainer = "irwin", sight = 3, talk = {
       { "say", "I wanted to leave you speechless, and\nit was you who did that to me!" },
