@@ -1,6 +1,7 @@
 -- The sign with the name of a place, which comes down when a map is entered,
 -- in the POKéPAD's look (docs/dev/ui-plan.md).  When it comes, how long it
--- stays and what it says are the engine's; only the drawing is ours.
+-- stays and what it says are the engine's; only the drawing is ours.  A map of
+-- ours says its own name (src/OwnPlaces.lua), on the game's sign too.
 local folder = (...):gsub("[^.]+$", "")
 local PadPainter = require(folder .. "PadPainter")
 local PlaceSignPainter = require(folder .. "PlaceSignPainter")
@@ -10,6 +11,9 @@ PlaceSign.__index = PlaceSign
 
 local LEFT, TOP, LEAST, MARGIN = 4, 3, 62, 7
 local INK = PadPainter.ink("383c54", "ece2c4")
+local GAMES_ROOM = 80 -- for the words, on the game's own sign
+
+local PAGODAS = { ["SPROUT TOWER"] = true, ["TIN TOWER"] = true, ["BURNED TOWER"] = true }
 
 function PlaceSign.new(engine, isOn)
   return setmetatable({ engine = engine, isOn = isOn, painted = {} }, PlaceSign)
@@ -25,6 +29,7 @@ end
 -- game: the player on the water tells.
 function PlaceSign:kind(name, mapType)
   local kind = PlaceSignPainter.kindOf(mapType)
+  if PAGODAS[name] then return "pagoda" end
   if kind ~= "route" then return kind end
   if name:find("FOREST") or name:find("WOODS") then return "forest" end
   return self.engine.Player.surfing and "sea" or kind
@@ -43,14 +48,28 @@ function PlaceSign:draw(name, kind, down)
   font.draw(name, LEFT + paper.x + paper.window + math.floor((room - width) / 2), y + paper.y, INK)
 end
 
+-- A sign just written.  The place is kept with it: the player may be in the
+-- next one before it is gone.
+function PlaceSign:written(window, def)
+  self.window, self.mapType = window, def.mapType
+  if not def.placeName then return end
+  window.name = def.placeName
+  local width = self.engine.Font.measure(window.name, { font = "narrow" })
+  window.textX = math.max(0, math.floor((GAMES_ROOM - width) / 2))
+end
+
 function PlaceSign:install()
   local sign = self.engine.PlaceName.Rse
-  local draw = sign.draw
+  local draw, frame = sign.draw, sign.frame
+  function sign.frame(...)
+    frame(...)
+    if sign.window and sign.window ~= self.window then self:written(sign.window, sign.def or {}) end
+  end
   function sign.draw(...)
     if not self.isOn() then return draw(...) end
     local task, window = sign.task, sign.window
     if not (task and window) or task.yOffset >= sign.OFFSCREEN_Y then return end
-    self:draw(window.name, self:kind(window.name, (sign.def or {}).mapType), 1 - task.yOffset / sign.OFFSCREEN_Y)
+    self:draw(window.name, self:kind(window.name, self.mapType), 1 - task.yOffset / sign.OFFSCREEN_Y)
   end
 end
 

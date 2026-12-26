@@ -328,7 +328,7 @@ local function classic()
   rows["adv_across_the_sea.menu"].step(ctx, 1)
   rows["adv_across_the_sea.screens"].step(ctx, 1)
   open(1)
-  check(not isOurs(), "and with BAG & SUMMARY on CLASSIC")
+  check(not isOurs(), "and with SCREENS on CLASSIC")
   Kit.tap("b", 20)
   rows["adv_across_the_sea.screens"].step(ctx, 1)
 end
