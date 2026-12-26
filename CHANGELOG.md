@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- ETHAN and LYRA can be played, in the three regions: walking, running, on both bicycles, on the water and under it, fishing, throwing a ball and with the VS. SEEKER, and in battle, on the TRAINER PASS, on the map and in the HALL OF FAME. On the map they wear their own clothes over the body of FireRed's player, read from your own game. NEW GAME asks who you are on a new screen with the six of them, each in the landscape of their region.
 - The friend next door in New Bark Town is LYRA, or ETHAN for whoever plays as her, both drawn again after HeartGold and SoulSilver.
 - ATLAS has two songs of his own, made for this adventure: one for when he comes, and one for his battles, on the same melody. The last battle, on the deck, has a longer one.
 - NEW GAME asks between three regions, KANTO, JOHTO and HOENN, on a new screen: a landscape of each one with its professor, the region pointed at wide open, and the music from the start. In Johto PROF. ELM speaks, with a MARILL, and the story begins in the player's bedroom in New Bark Town, where whoever loses before resting anywhere wakes up again.

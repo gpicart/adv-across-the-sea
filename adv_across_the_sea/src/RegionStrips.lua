@@ -1,9 +1,12 @@
 -- Regions side by side, each with its own scenery between edges that lean, and
--- the one pointed at open: what the choice of a region (src/RegionPicture.lua)
--- and that of the first POKéMON (src/TrioPicture.lua) share.
+-- the one pointed at open: what the choice of a region (src/RegionPicture.lua),
+-- that of who the player is (src/CharacterChoice.lua) and that of the first
+-- POKéMON (src/TrioPicture.lua) share.
 --
 -- `view`: cursor, question, ticks; `open`, how open each region is; `opening`,
--- from 0 to 1, how far they have come in.  `regions`: { name }, in order.
+-- from 0 to 1, how far they have come in.  `regions`: { name }, in order; when
+-- a strip is for somebody of a region, `place` is the region's name and `shift`
+-- how far from the middle of its scenery they are.
 local TrioScenery = require((...):gsub("[^.]+$", "") .. "TrioScenery")
 
 local RegionStrips = {}
@@ -17,11 +20,14 @@ local REGIONS = { KANTO = { 216, 56, 56 }, JOHTO = { 216, 144, 32 }, HOENN = { 2
 local MOTES = { KANTO = { 255, 255, 255 }, JOHTO = { 232, 88, 40 }, HOENN = { 224, 255, 255 } }
 -- How much wider the one pointed at is than its share.
 local OPEN = 60
+local LATE = 0.3 -- of the time it takes them all to come in, the wait of the last
 
 local function box(rgb, x, y, w, h, alpha, round)
   love.graphics.setColor(rgb[1] / 255, rgb[2] / 255, rgb[3] / 255, alpha or 1)
   love.graphics.rectangle("fill", x, y, w, h, round or 0)
 end
+
+local function placeOf(region) return region.place or region.name end
 
 local function centred(font, text, x, y, rgb)
   love.graphics.setColor(1, 1, 1, 1)
@@ -38,12 +44,13 @@ function RegionStrips.blend(a, b, share) return a + (b - a) * share end
 local function lean(y) return math.floor(SKEW / 2 - SKEW * y / (BOTTOM - TOP) + 0.5) end
 
 -- The edges of the regions, by how open each one is (0 to 1), and how much of
--- the screen `whole` gives to the one at `cursor`.
-function RegionStrips.edges(open, whole, cursor)
+-- the screen `whole` gives to the one at `cursor`.  `wider`: instead of OPEN.
+function RegionStrips.edges(open, whole, cursor, wider)
   local count, out, x = #open, { 0 }, 0
-  local rest = count > 1 and OPEN / (count - 1) or 0
+  wider = wider or OPEN
+  local rest = count > 1 and wider / (count - 1) or 0
   for i = 1, count do
-    local width = WIDTH / count - rest + (OPEN + rest) * RegionStrips.ease(open[i])
+    local width = WIDTH / count - rest + (wider + rest) * RegionStrips.ease(open[i])
     x = x + RegionStrips.blend(width, i == cursor and WIDTH or 0, RegionStrips.ease(whole))
     out[i + 1] = math.floor(x + 0.5)
   end
@@ -70,9 +77,10 @@ function RegionStrips.clip(picture, x, y, strip, light)
 end
 
 -- Its scenery, with its middle between the edges.
-local function drawScenery(name, strip, light)
+local function drawScenery(region, strip, light)
   local middle = (math.max(0, strip.from) + math.min(WIDTH, strip.to)) / 2
-  RegionStrips.clip(TrioScenery.of(name), -math.floor(TrioScenery.WIDTH / 2 - middle), 0, strip, light)
+  local spot = TrioScenery.WIDTH / 2 + (region.shift or 0)
+  RegionStrips.clip(TrioScenery.of(placeOf(region)), -math.floor(spot - middle), 0, strip, light)
 end
 
 -- Petals, leaves or spray in the wind, inside the edges.
@@ -93,17 +101,17 @@ local function drawHeads(font, view, regions, edges)
   box(NIGHT, 0, 0, WIDTH, TOP - 2)
   for i, region in ipairs(regions) do
     local left, right = edges[i], edges[i + 1]
-    if right - left > 36 then
-      local on = i == view.cursor
-      box(REGIONS[region.name], left + 2, 1, right - left - 4, TOP - 4, on and 1 or 0.35, 3)
-      centred(font, region.name, (left + right) / 2, 1, on and WHITE or SOFT)
+    local on, fits = i == view.cursor, right - left > 36
+    if fits or region.place then
+      box(REGIONS[placeOf(region)], left + 2, 1, right - left - 4, TOP - 4, on and 1 or 0.35, 3)
     end
+    if fits then centred(font, region.name, (left + right) / 2, 1, on and WHITE or SOFT) end
   end
   box(WHITE, 0, TOP - 2, WIDTH, 2)
 end
 
 local function drawFoot(font, view, regions)
-  box(REGIONS[regions[view.cursor].name], 0, BOTTOM, WIDTH, 160 - BOTTOM)
+  box(REGIONS[placeOf(regions[view.cursor])], 0, BOTTOM, WIDTH, 160 - BOTTOM)
   box(WHITE, 0, BOTTOM, WIDTH, 2)
   centred(font, view.question, WIDTH / 2, BOTTOM + 4, WHITE)
 end
@@ -112,7 +120,8 @@ local function stripOf(view, edges, i)
   local from, to = edges[i], edges[i + 1]
   if from <= 0 and to > 0 then from = -SKEW end
   if to >= WIDTH and from < WIDTH then to = WIDTH + SKEW end
-  local far = 1 - RegionStrips.ease(view.opening * 1.3 - i * 0.1)
+  local late = LATE * i / #view.open
+  local far = 1 - RegionStrips.ease(view.opening * (1 + LATE) - late)
   return { from = from, to = to, middle = (edges[i] + edges[i + 1]) / 2,
     slide = math.floor((i % 2 == 1 and -1 or 1) * 62 * far) * ROW }
 end
@@ -123,8 +132,8 @@ function RegionStrips.drawBack(view, regions, edges, inside)
   for i, region in ipairs(regions) do
     local strip, light = stripOf(view, edges, i), 0.45 + 0.55 * RegionStrips.ease(view.open[i])
     if strip.to - strip.from > SKEW then
-      drawScenery(region.name, strip, light)
-      if i == view.cursor then drawMotes(region.name, strip.from, strip.to, view.ticks) end
+      drawScenery(region, strip, light)
+      if i == view.cursor then drawMotes(placeOf(region), strip.from, strip.to, view.ticks) end
       if inside then inside(i, strip, light) end
     end
   end

@@ -13,6 +13,13 @@
 --   stands   them standing, among Emerald's people
 --   walks    how the names of their sheets begin in the region's game
 --   mapIcon  their face on the town map, in its import
+--
+-- Those who are in no game, because we draw them, have instead:
+--
+--   picture  their name among the people drawn for the region: their number is
+--            that of their picture, of their back and of them standing
+--   moves    the number of the back in Emerald that they move like
+--   drawn    how they are drawn on the map (src/CharacterWalk.lua)
 local Characters = {}
 Characters.__index = Characters
 
@@ -37,6 +44,14 @@ function Characters:add(character, region)
   local index = #self.list + 1
   self.list[index] = character
   self.byId[character.id] = { character = character, region = region, index = index }
+end
+
+-- The number of the pictures of someone we draw.
+function Characters:pictureOf(character)
+  local region = self.byId[character.id].region
+  for number, name in ipairs(region.drawn.order) do
+    if name == character.picture then return region.sprites + number end
+  end
 end
 
 function Characters:first() return self.byId[self.list[1].id] end

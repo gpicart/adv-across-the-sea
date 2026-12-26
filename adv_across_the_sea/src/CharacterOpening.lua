@@ -44,10 +44,10 @@ function CharacterOpening.wrapOak(scene, chosen)
   end
 end
 
--- What a professor of a region shows for one of Emerald's two, by the name of
--- the picture it replaces.
-function CharacterOpening.pictures(character, region, readFront)
-  if not character or region then return {} end
+-- What the professor of the region `host` shows for someone from another
+-- game, by the name of the picture it replaces.
+function CharacterOpening.pictures(character, region, host, readFront)
+  if not character or region == host then return {} end
   local name = character.gender == 0 and "boySprite" or "girlSprite"
   return { [name] = CharacterOpening.tallPicture(readFront(character)) }
 end

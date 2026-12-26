@@ -113,7 +113,7 @@
 --     src/UndergroundStory.lua, src/SwitchDoors.lua, src/Haircuts.lua); its LEAGUE
 --     is src/OwnLeague.lua, and how they all look is in
 --     src/OwnPictures.lua, src/JohtoCast.lua, src/JohtoLeaders.lua,
---     src/JohtoHeroes.lua, src/JohtoPortraits.lua, src/LeagueCast.lua and
+--     src/JohtoPortraits.lua, src/LeagueCast.lua and
 --     src/LeaguePortraits.lua; who lives next door is in
 --     src/NewBarkFriend.lua; what
 --     lives in its grass is in src/JohtoWilds.lua and src/OwnWilds.lua, and
@@ -123,7 +123,8 @@
 --     src/BugContest.lua, src/ContestScore.lua and src/ContestSteps.lua;
 --   * who the player can be (src/Characters.lua): on the map
 --     (src/CharacterWalk.lua, src/CharacterSheets.lua) and in pictures
---     (src/CharacterPictures.lua).
+--     (src/CharacterPictures.lua); Ethan and Lyra are drawn by us
+--     (src/JohtoHeroes.lua, src/HeroClothes.lua, src/JohtoHeroPictures.lua).
 --
 -- The title screen has this adventure's name (src/TitleScreen.lua,
 -- src/TitleTimes.lua, src/TitlePainter.lua; its pictures, art/title, are
@@ -141,7 +142,7 @@
 --
 -- Other mods: `mod.find("adv_across_the_sea").exports.regionOf(mapId)` is
 -- "kanto" or "johto", or nil on Emerald's own maps, and `exports.character()` is who is
--- being played: "red", "leaf", "brendan", "may", or nil in a save made before
+-- being played: "red", "leaf", "ethan", "lyra", "brendan", "may", or nil in a save made before
 -- there was a choice.  `exports.trio("kanto")`, "johto" or "hoenn", is the generation
 -- of the first POKéMON chosen there: "kanto", "johto", "hoenn", or nil.
 -- `exports.pokedexBooks(all)` are the regional Pokedexes to show, or all of
@@ -356,7 +357,7 @@ end
 local function installCharacters(m, engine, rows, mod)
   local sources = {}
   for _, row in ipairs(rows) do sources[row.region.id] = row end
-  local characters = m.Characters.new(m.Regions, mod.save)
+  local characters = m.Characters.new({ m.Regions[1], m.Johto }, mod.save)
   local walk = m.CharacterWalk.new(characters, sources, engine)
   walk:install()
   local pictures = m.CharacterPictures.new(characters, sources, engine)
@@ -370,13 +371,16 @@ local function installCharacters(m, engine, rows, mod)
   return { characters = characters, walk = walk, pictures = pictures }
 end
 
+local function placeOf(region) return region and region.name:upper() or "HOENN" end
+
 -- The screens that ask, for src/NewGame.lua, with the song of Emerald's own
 -- NEW GAME.
 local function choiceScreens(m, engine, cast)
   local rows = {}
   for i, character in ipairs(cast.characters.list) do
     rows[i] = {
-      name = character.name, sheet = cast.walk:standing(character),
+      name = character.name, place = placeOf(cast.characters.byId[character.id].region),
+      sheet = cast.walk:standing(character),
       picture = function() return cast.pictures:picture(character) end,
     }
   end
@@ -394,7 +398,8 @@ end
 -- A region's opening, with whoever was chosen in it.
 local function beginRegion(m, engine, row, cast, state)
   local character, region = cast.characters:current()
-  local own = m.CharacterOpening.pictures(character, region, function(who) return cast.pictures:pixels(who) end)
+  local own = m.CharacterOpening.pictures(character, region, row.region,
+    function(who) return cast.pictures:pixels(who) end)
   return m.RegionOpening.new(engine, row, state.textSpeed, own)
 end
 
@@ -412,7 +417,7 @@ local function newStories(m, engine, rows, cast)
   end
   stories[#stories + 1] = {
     card = { name = m.Johto.name:upper(), feet = m.ElmOpening.FEET, picture = m.ElmOpening.picture },
-    character = cast.characters:firstOf(rows[1].region),
+    character = cast.characters:firstOf(m.Johto),
     begin = function(...) return m.ElmOpening.new(engine, birch(...), m.Johto.begins) end,
   }
   stories[#stories + 1] = {
@@ -691,6 +696,7 @@ end
 
 local HOME = { map = "JO_NEW_BARK_TOWN", x = 30, y = 12 } -- where the CHAMPION of Johto goes back to
 local COMMON_MAN = "data/generated/gba/ow/7.meta" -- Emerald's
+local PLAYER_BACK = "data/generated/gba/trainers/back_%d.rgba"
 
 -- The three a region gives first, by type.
 local function firstsOf(m, regionId)
@@ -723,6 +729,13 @@ end
 local function lendToOwnRegion(m, engine, region, kanto, owns)
   m.RegionMusic.lend(region, kanto.region, kanto.numbers, engine, function() return owns(engine.Map.current) end)
   for id, place in pairs(m.OwnStory.heals(region)) do kanto.heals[id] = place end
+end
+
+-- Ethan and Lyra are drawn over the bodies of the player's own games.
+local function dressHeroes(engine, pictures, walk)
+  local cache = engine.Dataset.cache()
+  pictures:lend(function(name) return walk:steps(name) end,
+    function(number) return cache:read(PLAYER_BACK:format(number)) end)
 end
 
 -- Johto, which is read from no game (src/Johto.lua): how its maps and people
@@ -762,8 +775,8 @@ local function installOwnRegion(m, engine, region, kanto, mod, scenes)
   local wilds = m.OwnWilds.new(region, engine, function() return hourOf(mod) end)
   for _, event in ipairs({ "map.entered", "map.reloaded" }) do mod.events:on(event, function() wilds:refresh() end) end
   local numbers = story.trainers:numbers()
-  return { region = region, import = import, owns = owns, story = story, wilds = wilds, again = again,
-    progress = progress, trainer = function(name) return numbers[name] end,
+  return { region = region, import = import, pictures = pictures, owns = owns, story = story, wilds = wilds,
+    again = again, progress = progress, trainer = function(name) return numbers[name] end,
     daily = { contest = contest, haircuts = haircuts } }
 end
 
@@ -841,6 +854,7 @@ return function(mod)
     end
   end
   local cast = installCharacters(m, engine, regions, mod)
+  dressHeroes(engine, johto.pictures, cast.walk)
   installNewGame(m, engine, regions, cast)
   m.TitleScreen.install(engine.Title, function() return m.TitlePainter.new(mod.path .. "/art/title") end)
   local roamers = installRoamers(m, engine, regions, mod)

@@ -11,6 +11,7 @@
 --   still  or only one picture, for what is always seen the same way
 --   dull   it lies in the ice or the water, which doesn't mirror it
 --   wide   the sheet is two cells wide, with the drawing in the middle
+--   dressed  walks as the player does when it is them (src/CharacterWalk.lua)
 --   colors the letters of this drawing alone, instead of COLORS
 --
 -- The GYM LEADERS are in src/JohtoLeaders.lua, the ELITE FOUR in
@@ -690,8 +691,9 @@ JohtoCast.whirlpool = {
   },
 }
 
-for _, file in ipairs({ "JohtoLeaders", "LeagueCast", "JohtoHeroes" }) do
+for _, file in ipairs({ "JohtoLeaders", "LeagueCast" }) do
   for name, one in pairs(require(folder .. file)) do JohtoCast[name] = one end
 end
+for name in pairs(require(folder .. "JohtoHeroes")) do JohtoCast[name] = { wide = true, dressed = true } end
 
 return JohtoCast

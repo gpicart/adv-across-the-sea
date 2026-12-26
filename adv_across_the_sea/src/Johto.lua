@@ -9,8 +9,10 @@
 --   starters   the first POKéMON it gives (src/Starters.lua)
 --   begins     where a story that begins here does: in the bedroom, and with
 --              MOM as who heals the one who loses
+--   characters who the player can be from here (src/Characters.lua)
 --   drawn      the people drawn for it, on the map and in battle.  `order` is
---              their number: new ones go last.  "friend" is Lyra, or
+--              their number: new ones go last.  `backs` are
+--              how those who are played look from behind.  "friend" is Lyra, or
 --              Ethan for whoever plays as her (src/NewBarkFriend.lua)
 --
 -- The numbers are never moved: flags, variables and trainers go into the
@@ -19,6 +21,7 @@
 local folder = (...):gsub("[^.]+$", "")
 
 local PaintedMaps = require(folder .. "PaintedMaps")
+local Heroes = require(folder .. "JohtoHeroes")
 
 local names = {} -- of the paintings, by the letters they are instead of
 
@@ -90,8 +93,21 @@ return {
   begins = {
     map = "JO_PLAYERS_HOUSE_2F", x = 5, y = 6, facing = "up", healMap = "JO_PLAYERS_HOUSE_1F", healX = 7, healY = 5,
   },
+  -- `drawn` in each: their drawing and whose bodies it is worn on
+  -- (src/CharacterWalk.lua).
+  characters = {
+    {
+      id = "ethan", name = "ETHAN", gender = 0, picture = "ethan", moves = 2,
+      drawn = { art = Heroes.ethan, body = "red", twin = "leaf" },
+    },
+    {
+      id = "lyra", name = "LYRA", gender = 1, picture = "lyra", moves = 3,
+      drawn = { art = Heroes.lyra, body = "red", twin = "leaf" },
+    },
+  },
   drawn = {
     cast = require(folder .. "JohtoCast"), portraits = require(folder .. "JohtoPortraits"),
+    backs = require(folder .. "JohtoHeroPictures"),
     order = { "elm", "silver", "ethan", "lyra", "friend", "rattata", "falkner", "sage",
       "bugsy", "kurt", "farfetchd", "whitney", "sudowoodo",
       "morty", "eusine", "kimono", "chuck", "jasmine", "ampharos", "miltank", "pryce", "ariana",

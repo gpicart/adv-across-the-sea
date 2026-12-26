@@ -10,9 +10,8 @@ local SheetPainter = require(folder .. "SheetPainter")
 
 local CharacterSheets = {}
 
-local TALL, WIDE = 16, 32 -- the two widths; every one is 32 high
+local WIDE = 32 -- the width of the painted ones, but for walking: as wide as their own
 local HEIGHT = 32
-local MIDDLE = (WIDE - TALL) / 2 -- where a narrow frame goes in a wide one
 
 -- Dark blue, as whoever is under the water is drawn.
 local DEPTHS = {
@@ -83,7 +82,8 @@ local function diving()
       { from = "lent.dive", frame = frame },
       { clear = { 0, 0, WIDE, 12 } },
       { clear = { 9, 12, 14, 4 } },
-      { from = "own.walk", frame = facing, area = { 0, 12, TALL, 11 }, move = { MIDDLE, -6 }, colors = underwater },
+      { from = "own.walk", frame = facing, area = { 0, 12, WIDE, 11 }, move = { 0, -6 }, middle = true,
+        colors = underwater },
     }
   end
   return frames
@@ -95,7 +95,7 @@ local function watering()
   local frames = {}
   for i, facing in ipairs({ 0, 1, 2, 0, 0, 1, 1, 2, 2 }) do
     frames[i] = {
-      { from = "own.walk", frame = facing, move = { MIDDLE, 0 } },
+      { from = "own.walk", frame = facing, middle = true },
       { from = "lent.pail", frame = i - 1, area = PAILS[facing] },
     }
   end
@@ -133,7 +133,7 @@ local function seekingOnBike()
 end
 
 CharacterSheets.RECIPES = {
-  walking = { width = TALL, frames = walking() },
+  walking = { frames = walking() },
   tricks = { width = WIDE, frames = tricks() },
   diving = { width = WIDE, frames = diving() },
   watering = { width = WIDE, frames = watering() },
@@ -141,12 +141,16 @@ CharacterSheets.RECIPES = {
   seekingOnBike = { width = WIDE, frames = seekingOnBike() },
 }
 
+function CharacterSheets.widthOf(name, sheetOf)
+  return CharacterSheets.RECIPES[name].width or sheetOf("own.walk").width
+end
+
 -- Paints one; `sheetOf(name)` gives the sheets it takes pieces from.
 function CharacterSheets.paint(name, sheetOf)
-  local recipe = CharacterSheets.RECIPES[name]
+  local recipe, width = CharacterSheets.RECIPES[name], CharacterSheets.widthOf(name, sheetOf)
   return {
-    width = recipe.width, height = HEIGHT, frameCount = #recipe.frames,
-    pixels = SheetPainter.paint(recipe.frames, recipe.width, HEIGHT, sheetOf),
+    width = width, height = HEIGHT, frameCount = #recipe.frames,
+    pixels = SheetPainter.paint(recipe.frames, width, HEIGHT, sheetOf),
   }
 end
 

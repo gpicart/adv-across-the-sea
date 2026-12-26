@@ -15,7 +15,7 @@ Johto is on the way. The boat goes there, but its story is not finished, and a g
 - Both regions are complete, with their stories, gyms and Leagues. The Sevii Islands are in too.
 - You keep your team and your bag when you cross.
 - You can do the regions in either order. Trainers and wild Pokemon in the second one get stronger with the badges you bring.
-- You can play as Red, Leaf, Brendan or May.
+- You can play as Red, Leaf, Ethan, Lyra, Brendan or May.
 - You can start with a Pokemon from Kanto, Johto or Hoenn, and you get another one when you reach the second region.
 - The trainer card is a passport with room for the 16 badges and both Leagues.
 

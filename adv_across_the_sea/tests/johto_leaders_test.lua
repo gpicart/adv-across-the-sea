@@ -8,7 +8,6 @@ local Leaders, League = Kit.module("JohtoLeaders"), Kit.module("LeagueCast")
 local NAMES = { "falkner", "bugsy", "whitney", "morty", "chuck", "jasmine", "pryce", "clair" }
 local FIVE = { "will", "koga", "bruno", "karen", "lance" }
 local COMMON, WIDE, HEIGHT, FRAMES, COLORS = 16, 32, 32, 9, 15
-local HEROES_HEIGHT = 20
 
 local function widthOf(who) return who.wide and WIDE or COMMON end
 
@@ -59,11 +58,6 @@ local function check(name, leader)
 end
 for _, name in ipairs(NAMES) do check(name, Leaders[name]) end
 for _, name in ipairs(FIVE) do check(name, League[name]) end
-for name, hero in pairs(Kit.module("JohtoHeroes")) do
-  check(name, hero)
-  t.check(not hero.wide, name .. " takes one cell")
-  for view = 1, 3 do t.equal(#hero.head[view] + #hero.stand[view], HEROES_HEIGHT, name .. " is as tall as May") end
-end
 t.check(League.lance.step, "LANCE walks")
 t.check(Leaders.jasmine.step, "JASMINE walks out of the lighthouse")
 t.finish()

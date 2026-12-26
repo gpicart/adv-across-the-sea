@@ -1,5 +1,6 @@
 -- How the choice of the region where the story begins looks
--- (src/RegionChoice.lua): each one's scenery, and its professor in it.
+-- (src/RegionChoice.lua): each one's scenery, and its professor in it.  Who the
+-- player is gets asked with the same picture (src/CharacterChoice.lua).
 local RegionStrips = require((...):gsub("[^.]+$", "") .. "RegionStrips")
 
 local RegionPicture = {}
@@ -13,10 +14,10 @@ local function drawShadow(strip, open)
 end
 
 -- `view`: that of src/RegionStrips.lua; its `cards`: { name, picture(), feet },
--- how far down the picture the feet are.
+-- how far down the picture the feet are.  `wider`: see RegionStrips.edges.
 function RegionPicture.draw(font, view)
   local cards = view.cards
-  local edges = RegionStrips.edges(view.open, 0, view.cursor)
+  local edges = RegionStrips.edges(view.open, 0, view.cursor, view.wider)
   RegionStrips.drawBack(view, cards, edges, function(i, strip, light)
     local picture = cards[i].picture()
     if not picture then return end

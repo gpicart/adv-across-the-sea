@@ -1,121 +1,98 @@
--- Ethan and Lyra on the map, drawn by hand a pixel at a time: dressed as in
--- HeartGold and SoulSilver, but as wide and as tall as Red, Leaf, Brendan and
--- May (14 by 20 pixels, Lyra's pigtails 16) and with their simple faces, so
--- that the six look like one game.  No file of a game is here.  They are
--- drawings like the ones of src/JohtoCast.lua, which has them too, with
--- `colors` of their own, fifteen at most as on the GBA.
+-- Ethan and Lyra, dressed as in HeartGold and SoulSilver: their heads from the
+-- front, from behind and from the side, drawn by us from pictures gpicart
+-- made, and which colour of `colors`, fifteen at most as on the GBA, takes the
+-- place of each one of Red's clothes.  No file of a game is here: the body is
+-- Red's, read from the player's own FireRed.  src/HeroClothes.lua puts the two
+-- together and says what the letters of `wears` are.
+--
+--   top    what is worn from the chin down, `legs` from the knees down and
+--          `shoes` in the last lines
+--   side   what changes when seen from the side
 local Heroes = {}
 
 Heroes.ethan = {
   colors = {
-    ["#"] = { 0, 0, 0 }, e = { 33, 41, 66 }, k = { 58, 66, 74 }, K = { 82, 115, 123 }, Y = { 255, 197, 49 },
-    y = { 206, 132, 33 }, u = { 123, 66, 66 }, F = { 255, 214, 165 }, d = { 222, 148, 115 }, O = { 255, 115, 74 },
-    R = { 206, 58, 58 }, W = { 255, 255, 255 }, w = { 181, 181, 214 },
+    ["#"] = { 8, 0, 8 }, k = { 41, 41, 49 }, K = { 66, 66, 74 }, q = { 90, 99, 115 }, y = { 247, 197, 66 },
+    o = { 197, 140, 49 }, F = { 255, 206, 181 }, d = { 230, 165, 132 }, u = { 115, 66, 49 }, r = { 148, 41, 58 },
+    R = { 206, 74, 74 }, W = { 239, 239, 247 }, w = { 197, 197, 214 },
   },
   head = {
-    {
-      "....eyyyyyye....", "...eKYYYYYYke...", "..eKYYYYYYYYke..", "..ekYYYYYYYYke..", ".#kk##YYYYYykk#.",
-      ".#k#KK##YYYykk#.", ".##KKKkk#yyykk#.", ".u#Kkk##kkkkk#u.", ".Fd#kFFFFFFFFdF.", ".udFFF#FF#FFFdu.",
-      "..udFF#FF#FFdu..", "...#uddddddu#...",
+    front = {
+      "........KKKKKKKK........", ".......KKoyyyyoKK.......", ".......KyyyyyyyyK.......",
+      "......kKyyyyyyyoKk......", "......kKoyyyyyoKKk......", "......#K#K###ooKK#......",
+      ".....#d#qKq##yoK#d#.....", ".....#d#KK#ooook#d#.....", "......#K##ddkddd##......",
+      "......##uF#FF#Fu##......", ".......uFF#FF#FFu.......",
     },
-    {
-      "....eyyyyyye....", "...ekYYYYYYke...", "..eKkYYYYYYkke..", "..ekkYYYYYYkke..", ".#kkkYYYYYYkkk#.",
-      ".#kkkyYYYYykkk#.", ".#ekkkyyyykkke#.", ".##eekkkkkkee##.", ".d#KKKKKKKKKK#d.", ".u#kKKKKKKKKk#u.",
-      "..##kkkkkkkk##..", "...##eeeeee##...",
+    back = {
+      "........KKKKKKKK........", ".......KKoyyyyoKK.......", ".......KoyyyyyyoK.......",
+      "......kKyyyyyyyyKk......", "......kKKyyyyyyKKk......", "......#KKKKKKKKKK#......",
+      "......#kKKKKKKKKk#......", ".....#d#KKKKKKKK#d#.....", ".....#d#kkkkkkkk#d#.....",
+      "......##KKKKKKKK##......", ".......###KKKK###.......",
     },
-    {
-      "....eeeeeeee....", "...eyYYYYYYye...", "..eyYYYkkYYYye..", "..yYYkKKkkYYy##.", ".KyYkkkkkkkYykk#",
-      ".KyYkkkkkkkyyk#k", ".#uykkkkkkkyykk#", "..#eeeeeeeeeee#.", "..uFFFFkkkkkk#..", "..uFF#Fd#dkk#...",
-      "..udF#ddFdkk#...", "...uddddduu#....",
-    },
-  },
-  stand = {
-    {
-      "..#OR#uddu#RO#..", ".uFRRw#kk#wRRFu.", ".udRRWwkkwWRRdu.", "..##RRWwwWRR##..", "...#ekkkkkke#...",
-      "...#kke##ekk#...", "...#Www##wwW#...", "....###..###....",
-    },
-    {
-      "..#OR#eeee#RO#..", ".uFRRkwWWwkRRFu.", ".udRRwWWwwkRRdu.", "..##RwWwwwkR##..", "...#ekwwwkke#...",
-      "...#kke##ekk#...", "...#www##www#...", "....###..###....",
-    },
-    {
-      "....#wuRR#ww#...", "....#RORR#Ww#...", "....#RdFRwWw#...", "....#udd#www#...", ".....#kkke##....",
-      ".....#kke#......", ".....#Www#......", "......###.......",
+    side = {
+      "........kKKKKKKk........", ".......KoyyyyyyKK.......", "......KoyyyyyyyoK.......",
+      "......KyyyoKKKKoykkK....", ".....k#yyoKqqqqKokqqK...", "....kqk#oKKKKKKKK#qqq#..",
+      "...kqqK#oKKKKKKKk#qqq#..", "...kqk#ooKKKKKKk#####...", "...#k.uddkkkkkKK#.......",
+      "....k.uFF#FFduk##.......", ".......dF#FFdFu#........",
     },
   },
-  step = {
-    {
-      "..#OR#uddu#RR#..", ".#RRRw#kk#wRO#..", "#FdRRWwkkwWRR#..", "#dd#RRWwwWRFd#..", ".###ekkkkkkud#..",
-      "...#kkkk#kk##...", "...#ekke###.....", "....#Www#.......", ".....###........",
+  wears = {
+    top = {
+      a = "#", b = "r", c = "R", d = "u", e = "u", f = "r", g = "d", h = "w", i = "W", j = "F", k = "w", l = "W",
+      m = "K", n = "u", o = "k",
     },
-    {
-      "..#OR#eeee#RR#..", ".#RRRkwWWwkRO#..", "#FdRRwWWwwkRR#..", "#dd#RwWwwwkFd#..", ".###ekwwwkkud#..",
-      "...#kkkk#kk##...", "...#ekke###.....", "....#www#.......", ".....###........",
+    legs = {
+      a = "#", b = "r", c = "R", d = "u", e = "u", f = "k", g = "d", h = "w", i = "W", j = "F", k = "w", l = "W",
+      m = "K", n = "u", o = "k",
     },
-    {
-      "....#wuRR#ww#...", "....#RORR#Ww#...", "...#RRdRRwWw#...", "..#Fd#RRRkw##...", "..#dd#kkkkk#....",
-      "..##kkke#kkk#...", ".#Wwk##.#ekw#...", "..###....#ww#...", "..........##....",
+    shoes = {
+      f = "R", h = "W", i = "W", m = "W",
     },
-    {
-      "....#wuRR#ww#...", "....#RORR#Ww#...", "....#RRROwWw#...", "....##RRRFdw#...", ".....#kkkudu#...",
-      "...##kke#kk##...", "...#Wwk#.#kw#...", "....###..#ww#...", "..........##....",
-    },
+    side = {},
   },
 }
 
 Heroes.lyra = {
   colors = {
-    ["#"] = { 0, 0, 0 }, e = { 57, 66, 115 }, W = { 239, 239, 255 }, w = { 189, 189, 222 }, O = { 255, 107, 82 },
-    R = { 206, 58, 58 }, a = { 82, 41, 41 }, u = { 132, 74, 66 }, h = { 173, 115, 82 }, F = { 255, 214, 165 },
-    d = { 222, 148, 115 }, N = { 74, 115, 181 }, n = { 57, 66, 115 }, Y = { 255, 214, 82 }, y = { 206, 148, 49 },
+    ["#"] = { 8, 0, 8 }, a = { 82, 41, 33 }, b = { 123, 74, 58 }, c = { 181, 123, 82 }, F = { 255, 206, 181 },
+    d = { 230, 156, 140 }, n = { 82, 82, 115 }, W = { 247, 247, 255 }, w = { 206, 206, 222 }, r = { 156, 41, 58 },
+    R = { 222, 74, 90 }, N = { 49, 82, 132 }, B = { 82, 123, 173 }, y = { 239, 189, 82 },
   },
   head = {
-    {
-      "....eeeeeeee....", "..eeWWWWWWWWee..", "..eWWWWWWWWWwe..", ".eWWWWWWWWWWwwe.", ".eWWWWWWWWWwRRe.",
-      "#eRRwwwwwwRRORe#", "uaaROOOOOORRRaau", "#uu#auuuuuua#uu#", ".#u#uFFFFFFu#u#.", "..#uFF#FF#FFu#..",
-      "..#udF#FF#Fdu#..", "...#uddddddu#...",
+    front = {
+      "........nnnnnnnn........", ".......nwWWWWWWwn.......", ".......nWWWwwWWWn.......",
+      "......nwWWWWWWWrWn......", ".....nwwWWWWWWrRrRr.....", ".....nWwwRRRRRrRrRr.....",
+      ".....nnwwRRRRRrRrr#.....", "......nnwWWWWWWra#......", "..cb..#bnnnnnnnnb#..bc..",
+      "..bcbabcdF#FF#Fdcbabcb..", "..abccbcFF#FF#FFcbccba..", "...abbb..........bbba...",
     },
-    {
-      "....eeeeeeee....", "..eeWWWWWWWWee..", "..eWWWWWWWWWwe..", ".eWWWWWWWWWWwwe.", ".eWWWWWWWWWWwwe.",
-      "#eRwWWWWWWwwwRe#", "uaRRwwwwwwwwRRau", "#uuaRRRRRRRRauu#", ".#u#auhhhhua#u#.", "..##auuuuuua##..",
-      "...#aauuuuaa#...", "...##aaaaaa##...",
+    back = {
+      "........nnnnnnnn........", ".......nwWWWWWWwn.......", ".......nWWWwwWWWn.......",
+      "......nwWWWWWWWWwn......", ".....nwwwWWWWWWwwwn.....", ".....nwwwWWWWWWwwwn.....",
+      ".....nnwwwwwwwwwwnn.....", "......nnwwwwwwwwnn......", "..cb..#bnnnnnnnnb#..bc..",
+      "..bcb.abccccccccba.bcb..", "..abcbabccbccbccbabcba..", "...accb..........bcca...",
     },
-    {
-      "....eeeeeee.....", "..eeWWWWWWWee...", ".eWWWWWWWWWWwe..", ".eWWWWWWWWWwwwe.", ".eRRWWWWWWwwwwe.",
-      ".eeRRwwwwwwRRR#.", "..uaROOOOORRR##.", "..uFFFuhhuu##uu#", "..uFF#Fduua#auua", "..udF#dduua#aau#",
-      "...udddduua.###.", "....uuuuaa#.....",
-    },
-  },
-  stand = {
-    {
-      "..#OR#uddu#RO#..", ".uFRNwWaaWwNyFu.", ".udRNNwRRwNYydu.", "..##nNNNNNnYy#..", "...#nnNNNNny#...",
-      "...#Fd#nn#dF#...", "...#ROR##ROR#...", "....###..###....",
-    },
-    {
-      "..#OR#aaaa#RO#..", ".uFyNwWWWWwNRFu.", ".udYyNwWWwNNRdu.", "..#YynRRRRNn##..", "...#ynNNNNnn#...",
-      "...#Fd#nn#dF#...", "...#ROR##ROR#...", "....###..###....",
-    },
-    {
-      "....#wRRO#......", "....#NRORR#.....", "....#NRdFRy#....", "....#nNudYYy#...", ".....#nNnyy#....",
-      ".....#dFd##.....", ".....#ORR#......", "......###.......",
+    side = {
+      "........nnnnnnnn........", ".......nwWWWWWWwn.......", ".......nWWWwwWWWn.......",
+      "......nwWWWWWWWWwn......", ".....nwwWWWWRrRWwwn.....", ".....nRRRRRrRrRrRRn.....",
+      ".....nRRRRRrRrRrRRn.....", "......nWWWWWrWrWwn......", "......nnnnnnnnnnnn......",
+      ".......bF#Fcbbbba..cb...", ".......dF#Fdbbaccbbcb...", "................accca...",
+      "................aaa.....",
     },
   },
-  step = {
-    {
-      "..#OR#uddu#RR#..", ".#RRNwWaaWwNy#..", "#FdRNNwRRwNYy#..", "#dd#nNNNNNnFd#..", ".###nnNNNNnud#..",
-      "...#nFdn#Fd#....", "....#Fdn###.....", "....#ORR#.......", ".....###........",
+  wears = {
+    top = {
+      a = "#", b = "r", c = "R", d = "a", e = "a", f = "r", g = "d", h = "B", i = "N", j = "F", k = "N", l = "B",
+      m = "N", n = "b", o = "N",
     },
-    {
-      "..#OR#aaaa#RR#..", ".#RyNwWWWWwNR#..", "#FdYyNwWWwNNR#..", "#dd#ynRRRRNFd#..", ".###ynNNNNnud#..",
-      "...#nFdn#Fd#....", "....#Fdn###.....", "....#ORR#.......", ".....###........",
+    legs = {
+      a = "#", b = "N", c = "N", d = "a", e = "a", f = "N", g = "d", h = "W", i = "W", j = "F", k = "N", l = "B",
+      m = "W", n = "b", o = "N",
     },
-    {
-      "....#wRRO#......", "....#NRORR#.....", "...#RRdRRNy#....", "..#Fd#RNNYYy#...", "..#dd#nNNYyy#...",
-      "..##dFn#nnn#....", ".#ORd##.#dF#....", "..###...#RRR#...", ".........###....",
+    shoes = {
+      f = "R", h = "R", i = "R", m = "W",
     },
-    {
-      "....#wRRO#......", "....#NRORR#.....", "....#NRROOy#....", "....#nNRRFdy#...", ".....#nNnudy#...",
-      "...##Fdn#nn##...", "...#ORd#.#Fd#...", "....###..#RR#...", "..........##....",
+    side = {
+      k = "y", l = "y",
     },
   },
 }
