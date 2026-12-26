@@ -199,7 +199,10 @@
 -- `exports.pokedexBooks(all)` are the regional Pokedexes to show, or all of
 -- them (RegionDex:exported).  `exports.regions()` says of each region what
 -- its game is, its numbers in the save, and the badges won there
--- (src/RegionRows.lua).  `exports.today.add(event)` puts something of another
+-- (src/RegionRows.lua); Johto, which has no game, is not among them.
+-- `exports.badges.has(n)` is whether the player has badge `n` of the region
+-- they are in, and `exports.badges.count()` how many of all of them: Johto's
+-- are in both.  `exports.today.add(event)` puts something of another
 -- mod on TODAY's list, from "game.ready" on; src/TodayBook.lua says what an
 -- event is.
 
@@ -1017,11 +1020,25 @@ local function fitMapViewers(m, engine, mod, maps, kanto)
   end
 end
 
+-- The badges as other mods ask for them: one of the region the player is in,
+-- and how many there are of all.  `every`: withOwnRegion's list.
+local function badgeExports(every)
+  return {
+    has = function(number) return every:list()[1].hasBadge(number) end,
+    count = function()
+      local count = 0
+      for _, region in ipairs(every:list()) do count = count + region.badges() end
+      return count
+    end,
+  }
+end
+
 -- What other mods can ask of a region (src/RegionRows.lua), and what a test
 -- can: `land` takes the player to a region as the boat does, `calls` is what
 -- makes the POKéPAD ring.
-local function addRegionExports(mod, m, list, voyage, calls)
+local function addRegionExports(mod, m, list, every, voyage, calls)
   function mod.exports.regions() return list:list() end
+  mod.exports.badges = badgeExports(every)
   mod.exports.tests = { calls = calls, hasJohto = m.Johto.open }
   function mod.exports.tests.land(regionId)
     for _, shore in ipairs(voyage.shores) do
@@ -1086,7 +1103,8 @@ return function(mod)
   local dex = installMaps(m, engine, regions, mod, roamers, johto and johto.chart)
   local list = m.RegionRows.new(engine, regions, { id = m.Starters.HOST.id, name = "HOENN",
     owns = function(mapId) return regionOf(mapId) == nil end })
-  local levels, options = installLevels(m, engine, withOwnRegion(engine, list, johto and johto.progress), mod)
+  local every = withOwnRegion(engine, list, johto and johto.progress)
+  local levels, options = installLevels(m, engine, every, mod)
   local voyage = installVoyage(m, engine, walked, mod.find, levels)
   installStarters(scenes, engine, regions)
   local mapmaker, later = installMapmaker(m, engine, voyage, scenes.starters, mod,
@@ -1123,5 +1141,5 @@ return function(mod)
     fitMapViewers(m, engine, mod, event.game.data.maps, regions[1])
   end, LAST)
   addExports(mod, regionOf, dex, cast.characters, scenes.starters)
-  addRegionExports(mod, m, list, voyage, calls)
+  addRegionExports(mod, m, list, every, voyage, calls)
 end
