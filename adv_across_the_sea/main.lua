@@ -156,7 +156,8 @@
 --     (src/SaffronStation.lua, src/AddedBlocks.lua) and who gives its PASS
 --     (src/TrainVisits.lua, src/OwnVisits.lua); its LEAGUE
 --     is src/OwnLeague.lua, with who goes on to MT. SILVER from its gate, and
---     who waits there (src/SilverPass.lua, src/WestDoor.lua), and how they all look is in
+--     who waits there (src/SilverPass.lua, src/WestDoor.lua), and where Silver
+--     trains after it in src/SilverWeek.lua; how they all look is in
 --     src/OwnPictures.lua, src/Strides.lua, src/JohtoCast.lua,
 --     src/JohtoPeople.lua,
 --     src/JohtoPortraits.lua, src/StoryPortraits.lua, src/LeagueCast.lua and
@@ -230,7 +231,7 @@ local MODULES = {
   "Johto", "JohtoItems", "OwnBadges", "OwnImport", "OwnMaps", "OwnMapRow", "OwnPictures",
   "OwnStory", "OwnTrainers", "OwnWilds",
   "MapThings", "HostTiles", "BugContest", "OddWilds", "RuinSecrets", "LaprasSong", "Haircuts", "OwnLeague",
-  "SilverPass", "SaffronStation", "TrainRide",
+  "SilverPass", "SilverWeek", "SaffronStation", "TrainRide",
   "Apricorns", "KurtBalls", "KurtBallPainter", "KurtsWork", "CornerPrizes", "CornerFlip", "JohtoTrades",
   "FruitTrees", "OwnCalendar", "Boulders", "OwnRematches", "NewBarkFriend", "TitleScreen", "TitlePainter",
   "MapLayouts", "RegionRules", "VoxelDiorama", "SuperVoxel",
@@ -957,11 +958,12 @@ local function installOwnRegion(m, engine, region, kanto, mod, scenes, looks)
   local league = m.OwnLeague.new(region, engine, HOME, function() return owns(engine.Map.current) end)
   league:install(mod.events)
   local pass = newSilverPass(m, engine, league, kanto, mod.save)
+  local silver = m.SilverWeek.new(region, engine)
   local story = newOwnStory(m, engine, region, pictures, kanto,
     { contest, league, m.OddWilds.new(engine), haircuts, trees, m.ElmsTable.new(region, scenes), friend,
       ruins, m.LaprasSong.new(region, engine), m.KurtsWork.new(region, engine),
       m.CornerPrizes.new(region, engine, mod.find),
-      m.CornerFlip.new(region, engine, scenes), trades, newTrain(m, engine, mod), pass })
+      m.CornerFlip.new(region, engine, scenes), trades, newTrain(m, engine, mod), pass, silver })
   story:install({ friend = function() return friend:name() end, peak = function() return pass:name() end })
   m.Boulders.install(region, engine.Field, story.flags, function() return engine.Map.current end)
   lendToOwnRegion(m, engine, region, kanto, owns)
@@ -974,7 +976,7 @@ local function installOwnRegion(m, engine, region, kanto, mod, scenes, looks)
   local chart = installChart(m, engine, region, mod, { owns = owns, progress = progress, wilds = wilds })
   return { region = region, import = import, pictures = pictures, owns = owns, story = story, wilds = wilds,
     again = again, progress = progress, chart = chart, trainer = function(name) return numbers[name] end,
-    daily = { contest = contest, haircuts = haircuts } }
+    daily = { contest = contest, haircuts = haircuts, silver = silver } }
 end
 
 local function addOwnRegion(m, engine, row, game, kanto)

@@ -9,6 +9,7 @@ local OwnScripts = require(folder .. "OwnScripts")
 local OwnVisits = require(folder .. "OwnVisits")
 local PhoneTrainers = require(folder .. "PhoneTrainers")
 local RegionWarps = require(folder .. "RegionWarps")
+local ScriptRows = require(folder .. "ScriptRows")
 local StarterGift = require(folder .. "StarterGift")
 
 local OwnStory = {}
@@ -133,9 +134,11 @@ end
 
 -- What is done on the way into a place: a Center is where the player wakes up
 -- from then on, and `busySong` = { unless = <flag>, song } is heard instead of
--- the place's own until the flag is set.
-function OwnStory:arrival(place, writer)
+-- the place's own until the flag is set.  `arrives`: the script that goes on
+-- after it, if the place has one.
+function OwnStory:arrival(place, writer, arrives)
   local key, rows = self.region.id .. ":" .. place.id .. ":arrival", {}
+  local last = arrives and ScriptRows.jump(arrives) or { op = "end" }
   if place.heal then rows[1] = { op = "setrespawn", [1] = self.region.heals + place.heal } end
   local busy = place.busySong
   if busy then
@@ -143,10 +146,10 @@ function OwnStory:arrival(place, writer)
     rows[#rows + 1] = { op = "checkflag", [1] = assert(self.flags[busy.unless], busy.unless) }
     rows[#rows + 1] = { op = "goto_if", cond = 1, target = after, [1] = 1, [2] = after }
     rows[#rows + 1] = { op = "savebgm", [1] = assert(self.names.songs.byName[busy.song], busy.song) }
-    writer.out.scripts[after] = { { op = "end" } }
+    writer.out.scripts[after] = { last }
   end
-  if #rows == 0 then return nil end
-  rows[#rows + 1] = { op = "end" }
+  if #rows == 0 then return arrives end
+  rows[#rows + 1] = last
   writer.out.scripts[key] = rows
   return key
 end
@@ -161,7 +164,7 @@ function OwnStory:eventsOf(place, bundle, writer)
   end
   local out = OwnEvents.of(self.region, place, writer, function(who) return self:sprite(who) end, before)
   if like then out.mapScripts.onResume = like.mapScripts.onResume end
-  out.mapScripts.onTransition = self:arrival(place, writer) or out.mapScripts.onTransition
+  out.mapScripts.onTransition = self:arrival(place, writer, out.mapScripts.onTransition)
   return out
 end
 

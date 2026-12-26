@@ -211,6 +211,10 @@ RED has Crystal's team, from Lv 73 to 81, and says nothing; whoever plays as
 him meets LEAF. Who was beaten is back when Johto's LEAGUE is won again. The
 credits do not run after it: the ending of the three regions is ATLAS's.
 
+**Silver after the LEAGUE** (`src/SilverWeek.lua`) has Crystal's days and
+teams. His battle at Kanto's MT. MOON is in the DRAGON'S DEN instead, as that
+cave is FireRed's here.
+
 **High floors in the caves.** Crystal's caves have floors one climbs to by a
 stair. `src/PlateauBlocks.lua` draws them: `u` is the floor (`U` one more up),
 `E` the rock around it and `n` the stairs. The ICE PATH takes the Seafoam

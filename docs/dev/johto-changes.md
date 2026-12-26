@@ -13,9 +13,10 @@ Johto is in the code but closed (`open` in `adv_across_the_sea/src/Johto.lua`): 
 - Johto's badges count for LEVELS BY BADGES, and its trainers and wild POKéMON get stronger with the badges of the other two regions.
 - With Advance Moves, Johto sells its 49 new TMs too, each town those of its LEADER and Goldenrod's DEPT. STORE every one the badges allow, and five tutors in purple teach the other 13 moves, in the POKéMON CENTERS of Azalea, Goldenrod, Cianwood, Blackthorn and the LEAGUE. Johto's badges count for both.
 - TODAY has Johto too: the BUG-CATCHING CONTEST, the brothers and sisters who give a present on their day of the week, the HAIRCUT BROTHERS and the fruit trees.
+- With Advance Learning's REUSABLE TMS on, the TMs given for coins in Goldenrod's GAME CORNER, and by the man outside, are sold once: with one in the bag or in the PC they say you already have it.
 - The PHONE has a page for Johto, with MOM, PROF. ELM, ATLAS and the trainers who gave their number.
 - There is one of each of RAIKOU, ENTEI, SUICUNE, LUGIA and HO-OH: once one is caught, the ones of the other regions are gone.
 - Johto is in 3D with SuperVoxel69 and with Voxel Diorama.
 - MT. SILVER opens to the CHAMPION of the three regions, past the west door of the gate of Johto's LEAGUE: Route 28, a POKéMON CENTER and a cave of four floors, with RED at the top, or LEAF for whoever plays as him.
 - Johto has its page on the MAP, with its towns, roads and caves by their names: on the wall, in the TOWN MAP, for FLY, which lands in the ten towns, at the League and at MT. SILVER once you have been there, and in the POKéDEX's AREA. ECRUTEAK CITY is its tower among maples there, VIOLET CITY its SPROUT TOWER, and the region has a tab beside the others. A save and the SUMMARY of a POKéMON say where it was.
-- With Advance Learning's REUSABLE TMS on, the TMs given for coins in Goldenrod's GAME CORNER, and by the man outside, are sold once: with one in the bag or in the PC they say you already have it.
+- SILVER is waiting in the DRAGON'S DEN for the CHAMPION, with what he learned. After that battle he trains there on TUESDAYS and THURSDAYS, and on MONDAYS and WEDNESDAYS he is at INDIGO PLATEAU for one battle a day; TODAY tells it.
