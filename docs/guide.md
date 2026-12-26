@@ -16,7 +16,7 @@ The other region's trainers and wild POKéMON are stronger the more badges you b
 
 ## The POKéPAD
 
-START opens it, in every region. The arrows go from tile to tile, A opens one, and L and R turn to the second page, where MODS, EXIT and what other mods add are. If you want the game's own list back, OPTIONS has it on the page REGIONS: MENU, POKéPAD or CLASSIC. The Safari Zone, the Battle Frontier and the link rooms keep their own short lists.
+START opens it, in every region. The arrows go from tile to tile, A opens one, and L and R turn to the second page, where MODS, EXIT and what other mods add are. If you want the game's own list back, OPTIONS has it on the page REGIONS: MENU, POKéPAD or CLASSIC. In the Safari Zone, the Battle Frontier and the link rooms it shows the short list of that place, with a postcard: the Safari Zone's has the BALLS and the steps that are left, and the Battle Pyramid's the floor you are on.
 
 ## With our other mods
 
