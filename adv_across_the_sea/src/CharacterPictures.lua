@@ -17,6 +17,7 @@ local SIZE = 64
 function CharacterPictures.new(characters, sources, engine)
   local self = setmetatable({ characters = characters, sources = sources, engine = engine, cards = {} },
     CharacterPictures)
+  self.readFront = engine.Kit and engine.Kit.rgbaImage -- as Emerald's, before wrapKit
   self.host = engine.Constants.of(engine.GameVersion.get())
   return self
 end
@@ -50,8 +51,10 @@ function CharacterPictures:wrapTrainers(trainerPic)
   end
 end
 
+-- Theirs, whoever is being played: NEW GAME shows them all, and the last game
+-- is still there then.
 function CharacterPictures:picture(character)
-  return self.engine.Kit.rgbaImage(FRONT:format(self:front(character)), SIZE, SIZE)
+  return self.readFront(FRONT:format(self:front(character)), SIZE, SIZE)
 end
 
 function CharacterPictures:pixels(character)

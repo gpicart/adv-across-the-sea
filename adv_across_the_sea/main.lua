@@ -227,7 +227,7 @@ local ENGINE = {
   Mapsec = "ui.game3.rse.mapsec",
   Rse = "core.game3.rse.init", Renewable = "core.game3.renewable_hidden_items",
   Adapters = "core.game3.scripting.adapters", Deoxys = "core.game3.deoxys", Ops = "core.game3.scripting.ops_a",
-  Task = "core.game3.task", Tower = "core.game3.trainer_tower",
+  SongIds = "core.game3.song_ids", Task = "core.game3.task", Tower = "core.game3.trainer_tower",
   MoveLearn = "core.game3.move_learn",
   HallOfFame = "ui.game3.hall_of_fame", Credits = "ui.game3.credits", PlayerPc = "ui.game3.rse.player_pc",
   Bag = "core.game3.bag", Catching = "core.game3.battle.catching",

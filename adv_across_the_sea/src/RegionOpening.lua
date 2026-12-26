@@ -8,6 +8,9 @@ local PICTURES = {
   oakSpeechBg = "oak_speech_bg", pikachuBg = "pikachu_intro_bg", pikachuBody = "pikachu_body",
   pikachuEars = "pikachu_ears", pikachuEyes = "pikachu_eyes", nidoranFront = "nidoran_f", ballPoke = "ball_poke",
 }
+-- The songs the scene asks for by the name they have in the region's game:
+-- Emerald has them under others.
+local SONGS = { "MUS_NEW_GAME_INTRO", "MUS_NEW_GAME_EXIT", "MUS_ROUTE24" }
 local INTRO, NAMING = "data/generated/gba/intro/", "data/generated/gba/naming/"
 
 -- The buttons' guide comes first in FireRed.  It tells of a help screen that
@@ -29,6 +32,14 @@ function RegionOpening.showRival(engine, row)
   engine.NamingChrome._images.rival = row.import:picture(NAMING .. "rival.png")
 end
 
+-- Lends the scene its songs while it lasts; what it returns takes them back.
+function RegionOpening.lendSongs(songIds, numbers)
+  for _, name in ipairs(SONGS) do songIds[name] = numbers:song(numbers.from.songs.byName[name]) end
+  return function()
+    for _, name in ipairs(SONGS) do songIds[name] = nil end
+  end
+end
+
 -- `own`: pictures that take the place of the scene's.  `row.scene` is there
 -- while it lasts: it knows the rival's name before anyone else.
 function RegionOpening.new(engine, row, textSpeed, own)
@@ -40,9 +51,11 @@ function RegionOpening.new(engine, row, textSpeed, own)
   local scene = engine.NewGameScene.new(assets, { textSpeed = textSpeed })
   skipGuide(scene, engine)
   row.scene = scene
+  local takeBack = RegionOpening.lendSongs(engine.SongIds, row.numbers)
   local destroy = scene.destroy
   function scene:destroy()
     row.scene = nil
+    takeBack()
     destroy(self)
   end
   return scene
