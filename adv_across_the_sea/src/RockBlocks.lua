@@ -51,13 +51,15 @@ local function upper(grid, x, y)
   return UPPER[row + 1][column + 1]
 end
 
--- By what lies at the foot of a hill, nearest first.
+-- By what lies at the foot of a hill, nearest first; with sand above it, a
+-- corner over the sea is still on the beach.
 local FEET = { sand = HostTiles.SANDY, sea = HostTiles.WET }
 local AROUND = { { 0, 1 }, { -1, 0 }, { 1, 0 }, { 0, -1 }, { -1, 1 }, { 1, 1 }, { -1, -1 }, { 1, -1 } }
 
 local function footOf(grid, x, y)
   for _, way in ipairs(AROUND) do
     local ground = grid:ground(x + way[1], y + way[2])
+    if ground == "sea" and way[1] ~= 0 and grid:ground(x, y - 1) == "sand" then ground = "sand" end
     if ground ~= "hill" then return FEET[ground] or 0 end
   end
   return 0

@@ -1,7 +1,9 @@
 -- The DRAGON'S DEN behind Blackthorn City: a cave, and under it a valley full
 -- of water with the shrine of the clan in the middle (src/DragonHall.lua).
 -- Its door looks south, and only over a whirlpool does one get there.
-local DragonStory = require((...):gsub("[^.]+$", "") .. "DragonStory")
+local folder = (...):gsub("[^.]+$", "")
+local DragonStory = require(folder .. "DragonStory")
+local whirlpool = require(folder .. "Whirlpool")
 local CAVE, LAKE, SHRINE = "JO_DRAGONS_DEN_1F", "JO_DRAGONS_DEN_B1F", "JO_DRAGON_SHRINE"
 
 -- The buoys: where each line begins, how long it is, and the piece.
@@ -128,8 +130,7 @@ return {
         "We're going to tell on you. The MASTER\nwill be very angry!", "leapia"),
       ball(30, 4, "ball2", "DEN_CALCIUM", "ITEM_CALCIUM"),
       ball(5, 20, "ball3", "DEN_ELIXIR", "ITEM_MAX_ELIXIR"),
-      { "whirlpool", 10, 20, "down", name = "whirlpool", floats = true, hidden = "DEN_WHIRLPOOL_CALM",
-        talk = DragonStory.WHIRLPOOL },
+      whirlpool(10, 20, "whirlpool", "DEN_WHIRLPOOL_CALM"),
     },
     buried = {
       { 33, 29, "ITEM_REVIVE", hidden = "DEN_HIDDEN_REVIVE" },

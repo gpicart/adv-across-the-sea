@@ -1,6 +1,7 @@
 -- A map written with letters, a cell each:
 --
---   ,  grass            .  a path          ~  the sea
+--   ,  grass            .  a path          ~  the sea, and % its currents,
+--                                             which nobody swims against
 --   x  :  w  the same, where nobody goes: what is seen past the edges
 --   _  a city's paving  o  a pond          g  tall grass, with POKéMON
 --   t  trees, four letters a tree          r  rocks in the sea, four a rock
@@ -59,6 +60,7 @@ local KINDS = {
   t = { ground = "trees", coll = SOLID },
   a = { ground = "trees", coll = SOLID }, A = { ground = "trees", coll = SOLID },
   D = { ground = "trees", coll = SOLID },
+  ["%"] = { ground = "sea", behavior = SEA, coll = SOLID, elev = 1 },
   r = { ground = "sea", behavior = SEA, coll = SOLID, elev = 1 },
   f = { ground = "grass" }, i = { ground = "grass", coll = SOLID },
   b = { ground = "grass", coll = SOLID }, F = { ground = "grass", coll = SOLID },

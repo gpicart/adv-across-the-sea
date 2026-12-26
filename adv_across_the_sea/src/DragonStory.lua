@@ -106,18 +106,4 @@ DragonStory.SORRY = {
   { "var", "DRAGONS", 3 },
 }
 
--- What stops whoever swims to the shrine.
-DragonStory.WHIRLPOOL = {
-  { "ifItem", "ITEM_SEA_CHARM", yes = {
-    { "ifSet", "GLACIER_BADGE", yes = {
-      { "ask", "A whirlpool blocks the way.\nHold up the SEA CHARM?", yes = {
-        { "sound", "SE_M_WHIRLPOOL" },
-        { "say", "The SEA CHARM shone, and the water\nbecame calm." },
-        { "leave", "whirlpool" },
-        { "set", "DEN_WHIRLPOOL_CALM" },
-      } },
-    }, no = { { "say", "A big whirlpool. Nobody could swim\nacross it." } } },
-  }, no = { { "say", "A big whirlpool. Nobody could swim\nacross it." } } },
-}
-
 return DragonStory

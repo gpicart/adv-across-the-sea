@@ -3,6 +3,7 @@
 --
 -- Colours are the numbers of src/Picture.lua.
 local folder = (...):gsub("[^.]+$", "")
+local Currents = require(folder .. "Currents")
 local HostSheet = require(folder .. "HostSheet")
 local Picture = require(folder .. "Picture")
 local TreeTips = require(folder .. "TreeTips")
@@ -27,6 +28,7 @@ HostTiles.DEEP = 0xD0000 -- trees in a deep forest
 HostTiles.HIGH = 0xE0000 -- on top of a hill: rock where there is grass
 -- The Seafoam Islands', and again with ice where there is floor.
 HostTiles.FROST, HostTiles.ICY = 0xF0000, 0x100000
+HostTiles.RAPID = 0x110000 -- the sea with its currents
 local STEP = 0x10000
 local PAIRS = { [0] = HostTiles.PAIR, "general__cave", "general__viridian_forest", "general__saffron_city",
   "general__celadon_city", [HostTiles.FROST / STEP] = "general__seafoam_islands",
@@ -182,16 +184,24 @@ function HostTiles:block(number, name)
     if from == HostTiles.CAVE then withoutGrass(out, sheet) end
     if from == HostTiles.ICY then frozen(out, sheet) end
     if PAVINGS[from] then self:pave(out, block, PAVINGS[from]) end
-    self.kept[block] = out
+    self.kept[block] = from == HostTiles.RAPID and Currents.over(out, 0) or out
   end
   return self.kept[block]
+end
+
+-- The number a block moves by: one with currents, as the sea it is.
+local function movingAs(number)
+  local block = TreeTips.split(number)
+  local own = block % STEP
+  if block - own == HostTiles.RAPID then return own, true end
+  return block
 end
 
 -- How a block moves: "water", "flower", or nil.  A cell of a house has none.
 function HostTiles:motion(number)
   if not number then return nil end
   self:load()
-  local block = TreeTips.split(number)
+  local block = movingAs(number)
   for kind, row in pairs(self.moving) do
     if row.slots[block] then return kind end
   end
@@ -205,13 +215,13 @@ end
 -- A block that moves, as it is in a frame.
 function HostTiles:frame(kind, number, frame)
   self:load()
-  local row, block = self.moving[kind], TreeTips.split(number)
+  local row, block, isRapid = self.moving[kind], movingAs(number)
   row.file = row.file or self:sheet(HostTiles.PAIR):file("anim_" .. kind .. ".rgba")
   local start, out = (frame * row.count + row.slots[block]) * SIZE * 4, {}
   for at = 0, SIZE - 1 do
     out[at] = Picture.color({ row.file:byte(start + at * 4 + 1, start + at * 4 + 3) })
   end
-  return out
+  return isRapid and Currents.over(out, frame) or out
 end
 
 return HostTiles

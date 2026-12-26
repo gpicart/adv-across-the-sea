@@ -81,6 +81,7 @@ local WATERS = { sea = 0x122, pond = 0x1A5 }
 local BANK = 0x133
 
 local ROCK, ROCK_TOP = 0x110, 0x108 -- a rock, and one under the rocks of the edge
+local CURRENT = HostTiles.RAPID + 0x12B
 local SEA_TIP = 0x10A -- the point of a tree, over the sea
 
 local function rock(grid, x, y)
@@ -90,6 +91,7 @@ end
 
 local function water(grid, x, y, ground)
   if grid:letter(x, y) == "r" then return rock(grid, x, y) end
+  if grid:letter(x, y) == "%" then return CURRENT end
   if ground == "sea" and grid:letter(x, y + 1) == "t" then return SEA_TIP + x % 2 end
   local function on(dx, dy)
     return grid:ground(x + dx, y + dy) == ground or isBeach(grid, x + dx, y + dy)

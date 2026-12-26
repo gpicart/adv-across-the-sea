@@ -36,6 +36,16 @@ local function iceCave(more, sixth, last, dark)
   return cave(of("SWINUB", sixth, last), nil, of("DELIBIRD", night[1], night[2]))
 end
 
+-- The WHIRL ISLANDS', a bit higher on each floor: SEEL by day, GOLBAT by night.
+local function whirlCave(more)
+  local function of(...)
+    local out = { { "KRABBY", 22 + more }, { "ZUBAT", 23 + more } }
+    for i, name in ipairs({ ... }) do out[i + 2] = { name, (i == 1 and 22 or i == 3 and 25 or 24) + more } end
+    return out
+  end
+  return cave(of("SEEL", "KRABBY", "GOLBAT", "SEEL", "SEEL"), nil, of("KRABBY", "KRABBY", "GOLBAT", "GOLBAT", "GOLBAT"))
+end
+
 local SEA = { { "TENTACOOL", 15, 24 }, { "TENTACOOL", 10, 19 }, { "TENTACRUEL", 20, 24 } }
 local CONTEST = { { "CATERPIE", 7, 18 }, { "WEEDLE", 7, 18 }, { "METAPOD", 9, 18 }, { "KAKUNA", 9, 18 },
   { "BUTTERFREE", 12, 15 }, { "BEEDRILL", 12, 15 }, { "VENONAT", 10, 16 }, { "PARAS", 10, 17 },
@@ -144,6 +154,11 @@ return {
       { "MEOWTH", 18 }, { "MEOWTH", 18 } }),
   JO_OLIVINE_CITY = water({}, unpack(SEA)),
   JO_ROUTE_40 = water({}, unpack(SEA)),
+  JO_WHIRL_ISLAND_NW = whirlCave(0), JO_WHIRL_ISLAND_NE = whirlCave(0), JO_WHIRL_ISLAND_SE = whirlCave(0),
+  JO_WHIRL_ISLAND_SW = water(whirlCave(0), { "TENTACOOL", 20, 24 }, { "HORSEA", 15, 19 }, { "TENTACRUEL", 20, 24 }),
+  JO_WHIRL_ISLAND_CAVE = whirlCave(0), JO_WHIRL_ISLAND_B1F = whirlCave(1),
+  JO_WHIRL_ISLAND_B2F = water(whirlCave(2), { "HORSEA", 15, 19 }, { "HORSEA", 20, 24 }, { "TENTACRUEL", 20, 24 }),
+  JO_WHIRL_ISLAND_CHAMBER = water(whirlCave(3), { "HORSEA", 20, 24 }, { "TENTACRUEL", 20, 24 }, { "SEADRA", 20, 24 }),
   JO_ROUTE_41 = water({}, { "TENTACOOL", 20, 24 }, { "TENTACRUEL", 20, 24 }, { "MANTINE", 20, 24 }),
   JO_CIANWOOD_CITY = water({}, unpack(SEA)),
   JO_ROUTE_42 = water(grass(
