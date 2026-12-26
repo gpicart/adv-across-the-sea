@@ -5,7 +5,7 @@ and passport as Kanto and Hoenn. Kanto is read from the player's own ROM.
 Johto cannot be: no Game Boy Advance game has it. It is drawn and written
 here, and it asks for no ROM beyond the two the game already needs.
 
-Status: approved by gpicart on 2026-12-25. PR 1 is written. The rules of [plan.md](plan.md) apply here too.
+Status: approved by gpicart on 2026-12-25. PRs 1 and 2 are written. The rules of [plan.md](plan.md) apply here too.
 
 ## What gpicart approved
 
@@ -81,8 +81,8 @@ from our own sources, so the rest of the code does not know the difference.
 **Numbers.** They are in `Johto.lua`, apart from `Regions.lua`, whose rows are
 regions read from a game. Flags are 0x3000 to 0x3FFF, as plan.md reserved, and
 trainers 12000 on: past 0x3FFF a script takes a number for a variable.
-Kanto's have no end today (`id >= region.sprites` in `RegionCache.lua`): PR 2,
-the first with people and trainers of Johto, gives them a last number.
+`RegionRanges.lua` gives each region a stretch of its own for people and
+trainers.
 
 **What takes two regions for granted today** and has to take three:
 
@@ -132,8 +132,8 @@ the first with people and trainers of Johto, gives them a last number.
 | PR | What | Checked by |
 | --- | --- | --- |
 | 1 | The region with a home-made import: numbers, map grids, painter; New Bark Town, outside | walking all of it inside Emerald; time to paint and memory |
-| 2 | Scripts, people, trainers, wild POKéMON, shops, insides of houses; the checks below | Elm's laboratory and the first battle with Silver |
-| 3 | Stretch 1 | from NEW GAME to Falkner's badge |
+| 2 | Scripts, people, trainers, insides of houses; the checks below. Silver's first battle is on New Bark's road until CHERRYGROVE is there | Elm's laboratory and the first battle with Silver |
+| 3 | Stretch 1, with the first wild POKéMON and shops; Silver moves to CHERRYGROVE | from NEW GAME to Falkner's badge |
 | 4 | NEW GAME with three cards, Elm's opening, the trio | nine starters in Johto |
 | 5 | Gold and Kris everywhere they are seen, in the three regions | pictures of each |
 | 6 | The boat with three ends | the six crossings, before and after three badges |

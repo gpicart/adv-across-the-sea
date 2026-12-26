@@ -8,6 +8,7 @@
 --
 -- Block 0 is left empty.
 local folder = (...):gsub("[^.]+$", "")
+local BlockPainter = require(folder .. "BlockPainter")
 local GroundBlocks = require(folder .. "GroundBlocks")
 local MapGrid = require(folder .. "MapGrid")
 
@@ -48,6 +49,9 @@ function MapBlocks:place(row, kind)
   end
 end
 
+-- What a cell does: { coll, elev, behavior }.
+function MapBlocks:cell(x, y) return self.grid:cell(x, y, self.solids) end
+
 function MapBlocks:add(block)
   self.list[#self.list + 1] = block
   return #self.list
@@ -62,7 +66,7 @@ end
 function MapBlocks:number(x, y)
   local key = self:key(x, y)
   local ground = self.tiles[key] or GroundBlocks.at(self.grid, x, y)
-  local behavior, things = self.grid:cell(x, y, self.solids).behavior, self.pictured[key]
+  local behavior, things = self:cell(x, y).behavior, self.pictured[key]
   if not things then return self:plainNumber(ground, behavior) end
   return self:add({ ground = ground, behavior = behavior, cell = { x = x, y = y, things = things } })
 end
@@ -85,7 +89,7 @@ function MapBlocks:layout()
   local grid, cells = self.grid, {}
   for y = 0, grid.height - 1 do
     for x = 0, grid.width - 1 do
-      local cell = grid:cell(x, y, self.solids)
+      local cell = self:cell(x, y)
       cells[#cells + 1] = { mid = self.numbers[#cells + 1], coll = cell.coll, elev = cell.elev }
     end
   end
@@ -101,5 +105,9 @@ function MapBlocks:behaviors()
   for id, block in ipairs(self.list) do out[id] = block.behavior end
   return out
 end
+
+-- Who paints them; `pictures(name)` gives the picture of one of
+-- src/MapThings.lua.
+function MapBlocks:painter(tiles, pictures) return BlockPainter.new(self, tiles, pictures) end
 
 return MapBlocks
