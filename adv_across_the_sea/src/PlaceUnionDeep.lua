@@ -46,12 +46,12 @@ return {
       ################cc##
       ################OO##
       ################OO##
-      ##c*##OOOOOOOOOOOO##
-      ##c*##OOOOOOOOOOOO##
-      ##c*######OO########
-      ##c*#cccc#OO########
-      ##cc#cccc#cc########
-      ##*c###c##cc########
+      ##c***OOOOOOOOOOOO##
+      ##c***OOOOOOOOOOOO##
+      ##c*EuuuuEOO########
+      ##c*EuuuuEOO########
+      ##ccEuuuuEcc########
+      ##*cEEEnEEcc########
       ##*cccccccccc*****##
       ##***ccccccccccccc##
       ####################
@@ -95,30 +95,30 @@ return {
     grid = [[
       ####################
       ####################
-      ####cccc########cc##
-      ####cc#c########cc##
-      ###ccc#ccc######cc##
+      ##**cccc########cc##
+      ##**cc*c########cc##
+      ##*ccc*ccc######cc##
       ##cccccccc######cc##
       ##OOOOOOOO######cc##
       ##OOOOOOOO######cc##
       ##OOOOOOOOOO####OO##
       ##OOOOOOOOOO####OO##
-      ########OOOOOOOOOO##
-      ###cc###OOOOOOOOOO##
-      ###ccc####OO########
-      ###cccccc#OO########
-      ###cccccc#OO########
-      #####c####OO########
-      ###cccOOOOOOOOcccc##
-      ###cccOOOOOOOOcc####
-      ###c####OO##########
-      ###c####OO#cccccc###
-      ###c####OO#cccccc###
-      ##cc####OO#####cc###
-      ##cc####OOOOccccc###
-      ##cc####OOOO#ccccc##
-      ###c################
-      ###c################
+      ##EuuE**OOOOOOOOOO##
+      ##EuuE**OOOOOOOOOO##
+      ##EuuuuuuEOO########
+      ##EuuuuuuEOO########
+      ##EuuuuuuEOO########
+      ##EEEnEEEEOO########
+      ##*cccOOOOOOOOcccc##
+      ##*cccOOOOOOOOcc**##
+      ##*c####OOEuuuuuuE##
+      ##*c####OOEuuuuuuE##
+      ##*c####OOEuuuuuuE##
+      ##cc####OOEEEEEnnE##
+      ##cc####OOOOccccc*##
+      ##cc####OOOO*ccccc##
+      ##*c################
+      ##*c################
       ##cc################
       ##cc################
       ##cc####OOOOOOOOOO##

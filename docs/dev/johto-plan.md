@@ -185,6 +185,12 @@ It is not dark, as there. KIYO waits at the bottom with his TYROGUE.
 `tests/mt_mortar_test.lua` gets from the road to every person, item and way.
 So did the floor under the SLOWPOKE WELL (`src/PlaceWellDeep.lua`).
 
+**High floors in the caves.** Crystal's caves have floors one climbs to by a
+stair. `src/PlateauBlocks.lua` draws them: `u` is the floor (`U` one more up),
+`E` the rock around it and `n` the stairs. The ICE PATH takes the Seafoam
+Islands' blocks. `tests/drivers/heights.lua` climbs every stair. Routes and
+towns stay flat.
+
 **The way to the League** (13) comes in two PRs. The first opens New Bark
 Town's sea to the east: a whirlpool closes it until CLAIR's badge. Routes 27
 and 26 and the TOHJO FALLS lead from there to the League's gate, whose guard

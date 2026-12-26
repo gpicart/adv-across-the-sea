@@ -83,6 +83,18 @@ t.equal(seen(3, 2) .. " " .. seen(4, 3), "2D0 2E2", "the high floor is pale wher
 t.equal(seen(2, 3) .. " " .. seen(5, 3), "290 292", "with rock at its sides")
 t.equal(seen(2, 4) .. " " .. seen(3, 4) .. " " .. seen(4, 4), "298 284 299", "and in front, but for the stairs")
 
+-- One more floor on top of a high one.
+local top = MapGrid.new({ id = "TOP", border = "#", grid = [[
+  uuuuuuu
+  uuEUEuu
+  uuEnEuu
+  uuuuuuu
+]], things = {}, doors = {} })
+t.equal(top:cell(3, 1, {}).elev, 5, "it is higher")
+local function on(x, y) return ("%03X"):format(GroundBlocks.at(top, x, y) - CAVE) end
+t.equal(on(2, 1) .. " " .. on(4, 1) .. " " .. on(2, 2), "288 28A 298", "with its own rock around it")
+t.equal(on(1, 1) .. " " .. on(2, 3), "2D9 2D9", "and the floor under it goes on to its foot")
+
 local function ground(x, y) return ("%03X"):format(GroundBlocks.at(grid, x, y)) end
 local function line(y, from, to)
   local out = {}

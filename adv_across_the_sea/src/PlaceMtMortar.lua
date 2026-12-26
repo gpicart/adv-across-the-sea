@@ -66,32 +66,32 @@ return {
       #################c######################
       ########OOOOOOOOccccOOOOOOOOOOOO########
       ########OOOOOOOOccccOOOOOOOOOOOO########
-      ########OOOOOO########OOOOOO####c#######
-      ########OOOOOO########OOOOOO#cccc#######
-      ######OOOOOOOO########OOOO##ccccccc#####
-      ######OOOOOOOO########OOOO#cccccccc#####
-      #####c######OOOOOOOOOOOO##ccccccccc#####
-      #####cccccc#OOOOOOOOOOOO#cccccccccc#####
-      #####ccccccc####OOOOOOOO#cccccccccc#####
-      #####cccccccccc#OOOOOOOO#cccccccccc#####
-      #####cccccccccc#OOOOOOOO#cccccccccc#####
-      ################OOOOOOOO#######cc#######
-      ################WWWWWWWW#######cc#######
-      ################WWWWWWWW################
+      ########OOOOOO########OOOOOOEuuuuE######
+      ########OOOOOO########OOOOOOEuuuuE######
+      ######OOOOOOOO########OOOOEuuuuuuuuE####
+      ######OOOOOOOO########OOOOEuuuuuuuuE####
+      ####EuuuuuuEOOOOOOOOOOOOEuuuuuuuuuuE####
+      ####EuuuuuuEOOOOOOOOOOOOEuuuuuuuuuuE####
+      ####EuuuuuuuuuuEOOOOOOOOEuuuuuuuuuuE####
+      ####EuuuuuuuuuuEOOOOOOOOEuuuuuuuuuuE####
+      ####EuuuuuuuuuuEOOOOOOOOEuuuuuuuuuuE####
+      ####EEEEEEEEEEEEOOOOOOOOEEEEEEEuuEEE####
+      ################WWWWWWWW######EuuE######
+      ################WWWWWWWW######EEEE######
       ################WWWWWWWW############**##
-      ###########c####WWWWWWWW#####c######**##
-      ####**cccccccc**WWWWWWWW**cccc####c***##
-      ####**ccc#######WWWWWWWW#####c####c##*##
-      ##**ccccc#OOOOOOOOOOOOOOOOOO#c**ccc#**##
-      ##**ccccc#OOOOOOOOOOOOOOOOOO#c**ccc#c*##
-      ##**ccccc#OOOOOOOOOOOOOOOOOO#cccccc#cc##
-      ##*##c#cc#OOOOOOOOOOOOOOOOOO#cccc#c#cc##
-      ##**cc#cc#OOOO########OOOOOO#cccc#cccc##
-      ##*ccc#cc#OOOO#cccccc#OOOOOO###cc#cc*c##
-      ##*ccc#cc#OOOO#cccccc#OOOO#####cc#cccc##
-      ##ccc*####OOOO###c####OOOO#####cc#*ccc##
-      ##cc########OOOOccccOOOO#######cc#*ccc##
-      ##cc########OOOOccccOOOO##########*ccc##
+      ###########u####WWWWWWWW#####u######**##
+      ####**uuuuuuuu**WWWWWWWW**uuuu****u***##
+      ####**uuuEEEEEE*WWWWWWWW*EEEEu****uE**##
+      ##**uuuuuEOOOOOOOOOOOOOOOOOOEu**uuuE**##
+      ##**uuuuuEOOOOOOOOOOOOOOOOOOEu**uuuEc*##
+      ##**uuuuuEOOOOOOOOOOOOOOOOOOEuuuuuuEcc##
+      ##*EEnEuuEOOOOOOOOOOOOOOOOOOEuuuuEnEcc##
+      ##**ccEuuEOOOOEuuuuuuEOOOOOOEuuuuEcccc##
+      ##*cccEuuEOOOOEuuuuuuEOOOOOOEEEuuEcc*c##
+      ##*cccEuuEOOOOEuuuuuuEOOOO####EuuEcccc##
+      ##ccc*EEEEOOOOEEEnEEEEOOOO####EuuE*ccc##
+      ##cc########OOOOccccOOOO######EuuE*ccc##
+      ##cc########OOOOccccOOOO######EEEE*ccc##
       ########################################
       ########################################
     ]],
@@ -121,50 +121,50 @@ return {
     grid = [[
       ########################################
       ########################################
-      ####*ccccc***c*ccc**#cccccc#############
-      ####ccc*ccccccccccc*#cccccc#############
-      ##ccccc***cccccc*ccc#cccccccccc#########
-      ##ccc********cc***cc###c#cccccc#########
-      ##*c#cccccccc#***ccccccc#cccccc#########
-      ##cc#cccccccc#*ccccc****#cc###c#########
-      ##*c#c######c#cccc##ccccccc#*ccc**######
-      ##*c#c#cccc#c#*cc*#cccccccc#*cccc*######
-      ##cc#c#cccc#c#**c*#cccccccc#ccccccc*####
-      ##cc#c###c##c#****#cc#######cc*cccc*####
-      ##*c#cccccccccccccccc#***ccccccccc****##
-      ##*c#cccccccccccccccc#**cccccccccc****##
-      ##*c#c####ccccccccccc#*ccc######cc######
-      ##*c#c#cc#c###########ccc*######KK######
-      ##cc#c#cc#c#**#cccc#**c*######cccc**####
-      ##cc#c#cc#c#**#cccc#**c*######ccccc*####
-      ##cc#c#cc#c##cccccc#**cc########ccc*####
-      ##cc#c##c#c##cccc###**cc########cccc####
-      ##cc#cccccc##cccc#####c*****####cc**####
-      ##cc###c#######cc#####**cc**####cc**####
-      ##*cc}ccccc*###cc#####*cccc**ccccc######
-      ##**c}ccccc*####c#####ccccccccccc*######
-      ########cc*****ccc***ccc####cccc########
-      ########******ccccccccc*#cc#KKKK########
-      #########cccc#cc#######cccc#cccc########
-      #########cccc#cc#cccccccccc#*ccc########
-      #######cccccc#c*#cccccccccccc#cc########
-      #######cc#####c*#####cccccccc#cc########
-      #######cc###**ccc***#cccccccc#ccc#c*####
-      ########c###cccccc**########c#KKK#cc####
+      ####*ccccc***c*ccc**EuuuuuuE############
+      ####ccc*ccccccccccc*EuuuuuuE############
+      ##ccccc***cccccc*cccEuuuuuuuuuuE########
+      ##ccc********cc***ccEEEnEuuuuuuE########
+      ##*cEuuuuuuuuE***cccccccEuuuuuuE########
+      ##ccEuuuuuuuuE*ccccc****EuuEEEnE########
+      ##*cEuEUUUUEuEccccEuuuuuuuuE*ccc**######
+      ##*cEuEUUUUEuE*cc*EuuuuuuuuE*cccc*######
+      ##ccEuEUUUUEuE**c*EuuuuuuuuEccccccc*####
+      ##ccEuEEEnEEuE****EuuEEEEEEEcc*cccc*####
+      ##*cEuuuuuuuuuuuuuuuuE***ccccccccc****##
+      ##*cEuuuuuuuuuuuuuuuuE**cccccccccc****##
+      ##*cEuEUUEuuuuuuuuuuuE*ccc######cc######
+      ##*cEuEUUEuEEEEEEEEEEEccc*######KK######
+      ##ccEuEUUEuE**EuuuuE**c*######cccc**####
+      ##ccEuEUUEuE**EuuuuE**c*######ccccc*####
+      ##ccEuEUUEuEEuuuuuuE**cc########ccc*####
+      ##ccEuEEnEuEEuuuuEEE**cc########cccc####
+      ##ccEuuuuuuEEuuuuE####c*****####cc**####
+      ##ccEEEnEEEEEEEuuE####**cc**####cc**####
+      ##*cc}ccccc***EuuE####*cccc**ccccc######
+      ##**c}ccccc***EEnE####ccccccccccc*######
+      ########cc*****ccc***cccEuuEcccc########
+      ########******ccccccccc*EuuEKKKK########
+      ########EuuuuEccEuuuuuuuuuuEcccc########
+      ########EuuuuEccEuuuuuuuuuuE*ccc########
+      ######EuuuuuuEc*EuuuuuuuuuuuuEcc########
+      ######EuuEEEEEc*EEEEEuuuuuuuuEcc########
+      ######EuuE****ccc***EuuuuuuuuEccc#c*####
+      ######EEnE**cccccc**EEEEEEEEnEKKK#cc####
       ######*ccccccccccccccc{c***ccccccccc####
       ######***ccc****c**ccc{ccccc*c**cccc####
-      ##################**cc#ccc########c*####
-      ##################**cc#KKK########c*####
+      ##################**cc*ccc########c*####
+      ##################**cc*KKK########c*####
       ####################cccccc########cc####
       ####################*ccccc########cc####
       ####ccc***##############ccc***####*c####
       ####ccccc*##############*ccc**####**####
-      ####cccccc##############*cccc*#cccc#####
-      ####***ccc##############ccccc*#cccc#####
-      ########cccc########**cccccc#cccccc#####
-      ########*ccc########cccc**cc#cccccc#####
-      ##########cc######*ccc****cc#cccccc#####
-      ##########cc######ccccc***KK###c########
+      ####cccccc##############*cccc*EuuuuE####
+      ####***ccc##############ccccc*EuuuuE####
+      ########cccc########**ccccccEuuuuuuE####
+      ########*ccc########cccc**ccEuuuuuuE####
+      ##########cc######*ccc****ccEuuuuuuE####
+      ##########cc######ccccc***KKEEEnEEEE####
       ##########cccccccccccccccccccccc########
       ##########ccccccc****ccccccccccc########
       ########################################
@@ -208,32 +208,32 @@ return {
       ########################################
       ##########*cccccccccc**cc****ccc**######
       ##########cccc****ccccccccccccccc*######
-      ##cccc####cc##cccc##*c##########c*######
-      ##cccc####cc#cccccc#cc#####cccc#cc######
-      ##cccccccccc#cccccc#cc#####cccc#cccc**##
-      ##*cc*****KK###cc###c*#######c##cccc**##
-      ##OOOOOOOOcc###cc#cccccc**##ccccccc*####
-      ##OOOOOOOOcc####c#ccc*****##cccc*c**####
+      ##cccc####ccEuuuuuuE*c####EuuuuEc*######
+      ##cccc####ccEuuuuuuEcc####EuuuuEcc######
+      ##ccccccccccEuuuuuuEcc####EuuuuEcccc**##
+      ##*cc*****KKEEEuuEEEc*####EEEnEEcccc**##
+      ##OOOOOOOOcc**EuuEcccccc****ccccccc*####
+      ##OOOOOOOOcc**EEnEccc*******cccc*c**####
       ########**cc***cccc*####OOOOOO##########
       ########*cc*********####OOOOOO##########
       ########**####******####OOOOOO##########
       ########**####**cc**####OOOOOO##########
       ######OOOO####cccccccccccc####**########
       ######OOOO####cc**cccccccc####**########
-      ######OOOOcccccc#c############**OOOOOO##
-      ######OOOOc***cc#cccccc#######*cOOOOOO##
-      ####**OOOO####cc#cccccc#*cccccccOOOOOO##
-      ####**OOOO####cc###c#cc#ccc**cccOOOOOO##
-      ####**OOOO####*ccccc#cc#cc#cc#**OOOO####
-      ####**OOOO####******####cc#cc#**OOOO####
-      ####*ccccccccccc***cc***cc#cc#**cc**####
-      ####*ccccc**cccccccccccccc#cc#*ccccc####
-      ########**#c############cc#cc#ccc*cc**##
-      ########**#cccccc#######**##c#KK**ccc*##
-      ###########cccccc#########**cccc**OOOO##
-      ###########cc##c##########**cccc**OOOO##
-      ####OOOOOO#cc#ccc*****OOOO####ccc*OOOO##
-      ####OOOOOO####ccccc***OOOO####ccccOOOO##
+      ######OOOOccccccEuuuuuuE######**OOOOOO##
+      ######OOOOc***ccEuuuuuuE######*cOOOOOO##
+      ####**OOOO####ccEuuuuuuE*cccccccOOOOOO##
+      ####**OOOO####ccEEEnEuuEccc**cccOOOOOO##
+      ####**OOOO####*cccccEuuEccEuuE**OOOO####
+      ####**OOOO####******EEEEccEuuE**OOOO####
+      ####*ccccccccccc***cc***ccEuuE**cc**####
+      ####*ccccc**ccccccccccccccEuuE*ccccc####
+      ########**EuuuuuuE######ccEuuEccc*cc**##
+      ########**EuuuuuuE######**EEnEKK**ccc*##
+      ##########EuuuuuuE########**cccc**OOOO##
+      ##########EuuEEnEE########**cccc**OOOO##
+      ####OOOOOOEuuEccc*****OOOO####ccc*OOOO##
+      ####OOOOOOEEEEccccc***OOOO####ccccOOOO##
       ####OOOOOOOOOOccccccccOOOO####OOOOOOOO##
       ####OOOOOOOOOO*cccccccOOOO####OOOOOOOO##
       ##*cc*##########cccccccc***cOOOOOO######
@@ -270,28 +270,28 @@ return {
       ##cccccc################OOOOOOOOOOOO####
       ####**ccc*############OOOOOOOOOOOOOOOO##
       ####***ccc############OOOOOOOOOOOOOOOO##
-      ########*cccccOOOOOOOOOOOO########OOOO##
-      ########*cccccOOOOOOOOOOOO###cccc#OOOO##
-      ##################OOOOOOOO#cccccc#OOOO##
-      ##################OOOOOOOO#cccc#c#OOOO##
-      ####**############OOOO#####cccc#ccOOOO##
-      ####cc############OOOO##########ccOOOO##
+      ########*cccccOOOOOOOOOOOO**EuuuuEOOOO##
+      ########*cccccOOOOOOOOOOOO**EuuuuEOOOO##
+      ##################OOOOOOOOEuuuuuuEOOOO##
+      ##################OOOOOOOOEuuuuEnEOOOO##
+      ####**############OOOO####EuuuuEccOOOO##
+      ####cc############OOOO####EEEEEEccOOOO##
       ##*ccc########OOOOOOOO####OOOOOOOOOOOO##
       ##cccc########OOOOOOOO####OOOOOOOOOOOO##
       ##cc########OOOOOOOO######OOOO##########
       ##c*########OOOOOOOO######OOOO##########
       ##c*########OOOO##########OOOO##########
       ##cc########OOOO##########OOOO##########
-      ##OOOO######OOOO########OOOOOO###cc#####
-      ##OOOO######OOOO########OOOOOO###cc#####
-      ##OOOO######OOOO######**OOOOOOOO#cccc###
-      ##OOOO######OOOO######**OOOOOOOO#cccc###
-      ##OOOO######OOOOcccccc#c####OOOO#cccc###
-      ##OOOO######OOOOcc**cc#cccc#OOOO###c####
-      ##OOOO######OOOO##cc##ccccc#OOOOOOcc**##
-      ##OOOO######OOOO#cccccccc###OOOOOOcc**##
-      ##OOOO####**OOOO#cccccccc###OOOOOOcc####
-      ##OOOO####*cOOOO########c###OOOOOOcc####
+      ##OOOO######OOOO########OOOOOO##EuuE####
+      ##OOOO######OOOO########OOOOOO##EuuE####
+      ##OOOO######OOOO######**OOOOOOOOEuuuuE##
+      ##OOOO######OOOO######**OOOOOOOOEuuuuE##
+      ##OOOO######OOOOccccccEuuuuEOOOOEuuuuE##
+      ##OOOO######OOOOcc**ccEuuuuEOOOOEEEnEE##
+      ##OOOO######OOOOEuuuuuuuuuuEOOOOOOcc**##
+      ##OOOO######OOOOEuuuuuuuuEEEOOOOOOcc**##
+      ##OOOO####**OOOOEuuuuuuuuE**OOOOOOcc####
+      ##OOOO####*cOOOOEEEEEEEEnE**OOOOOOcc####
       ####ccccccccOOOOc***c}ccccccOOOO########
       ####*ccc**ccOOOOccccc}ccccccOOOO########
       ########################################
