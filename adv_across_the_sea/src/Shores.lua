@@ -64,7 +64,7 @@ return {
         .. "You can change that in OPTIONS, on\nthe CHALLENGE page.",
       badges = "OAK: The TRAINERS here heard\nabout your BADGES from HOENN!\\p"
         .. "The more you have, the stronger\nKANTO is.\\p"
-        .. "You can change that in OPTIONS, on\nthe REGIONS page.",
+        .. "You can change that in OPTIONS: it's\ncalled LEVELS.",
       bye = "OAK: The first GYM you can enter is\nin PEWTER CITY, to the north.\\p"
         .. "My LAB is right here in town.\nCome and see me any time!",
     },
@@ -116,7 +116,7 @@ return {
         .. "You can change that in OPTIONS, on\nthe CHALLENGE page.",
       badges = "BIRCH: The TRAINERS here heard\nabout your BADGES from KANTO!\\p"
         .. "The more you have, the stronger\nHOENN is.\\p"
-        .. "You can change that in OPTIONS, on\nthe REGIONS page.",
+        .. "You can change that in OPTIONS: it's\ncalled LEVELS.",
       bye = "BIRCH: PETALBURG CITY is just east\nof here. Its GYM LEADER is NORMAN.\\p"
         .. "My LAB is farther on, in LITTLEROOT\nTOWN. Come and see me any time!",
     },
@@ -180,7 +180,7 @@ return {
         .. "You can change that in OPTIONS, on\nthe CHALLENGE page.",
       badges = "PROF. ELM: The TRAINERS here heard\nabout all your BADGES!\\p"
         .. "The more you have, the stronger\nJOHTO is.\\p"
-        .. "You can change that in OPTIONS, on\nthe REGIONS page.",
+        .. "You can change that in OPTIONS: it's\ncalled LEVELS.",
       bye = "PROF. ELM: The first GYM is in VIOLET\nCITY. ROUTE 29 starts to the west.\\p"
         .. "I'm going back to my laboratory. A\nfriend found an EGG, and I have it!\\p"
         .. "Come and see me any time!",

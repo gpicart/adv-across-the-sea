@@ -227,10 +227,25 @@ local engine = {
   Interactions = { behaviors = {} },
   Space = { attachEventsToMaps = function(added) attached = added end },
 }
-OwnMaps.install(region, import, engine, { MUS_TEST = 7 }, maps, bundle)
+OwnMaps.install(region, import, engine, { MUS_TEST = 7 }, maps, bundle, function() return 1238 end)
 local def = maps.JO_TEST
 t.equal(def.pair .. " " .. def.width .. " " .. def.music .. " " .. def.region, "johto.JO_TEST 10 7 johto", "the map")
+t.check(def.regionMapSectionId == 1238 and def.showMapName == 1, "with its place, which the sign tells")
 t.check(rawget(def, "midLayout") == nil and def.midLayout.width == 10, "its blocks are made when asked for")
 t.check(def.midLayout == def.midLayout and attached.JO_TEST == def, "once, and its events are put on it")
 t.equal(engine.Interactions.behaviors["johto.JO_TEST"][numberAt(7, 1)], 21, "and what its blocks do")
+
+-- The name on the sign of each place.
+local OwnPlaces = Kit.module("OwnPlaces")
+for id, want in pairs({ JO_ROUTE_29 = "ROUTE 29",
+  JO_UNION_CAVE_B1F = "UNION CAVE", JO_MT_MORTAR_1F_INSIDE = "MT. MORTAR",
+  JO_ICE_PATH_B2F_WEST = "ICE PATH", JO_LAKE_OF_RAGE = "LAKE OF RAGE", JO_WHIRL_ISLAND_NW = "WHIRL ISLANDS" }) do
+  t.equal(OwnPlaces.signOf({ id = id, mapType = 3 }), want, id)
+end
+t.equal(OwnPlaces.signOf({ id = "JO_TIN_TOWER_ROOF", mapType = 8 }), "TIN TOWER", "a tower")
+t.equal(OwnPlaces.signOf({ id = "JO_AZALEA_MART", mapType = 8 }), nil, "a shop has none")
+for _, own in ipairs(Kit.module("Johto").places) do
+  local name = OwnPlaces.signOf(own)
+  t.check(own.mapType == 8 or name and not name:find("%dF"), own.id .. ": " .. tostring(name))
+end
 t.finish()

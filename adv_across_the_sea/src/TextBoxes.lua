@@ -17,7 +17,7 @@ local WAITING_ARROW = "data/generated/gba/chrome/fonts/down_arrow.rgba"
 local ANSWERS = { width = 5, height = 4, pitch = 16 }
 local CLEAR = { 0, 0, 0, 0 }
 
--- `isWanted()`: what the player says on the page REGIONS.
+-- `isWanted()`: what the player says in OPTIONS.
 function TextBoxes.new(engine, isWanted)
   return setmetatable({ engine = engine, isWanted = isWanted, painter = BoxPainter.new() }, TextBoxes)
 end

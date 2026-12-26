@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- The map is new, with the POKéPAD's look: MAP, the TOWN MAP, the maps on the walls and FLY. The whole region is on the screen in colour, with its hills, woods and roads, and each city has a drawing of its own: the lighthouse of VERMILION CITY, the crater of SOOTOPOLIS CITY, the tree houses of FORTREE CITY. The regions are tabs on top, which L and R turn. The name of the place is at the bottom, with the cave or the forest in it once you have been there. For FLY, the cities you have not been to are grey. SCREENS on CLASSIC gives back the game's own.
+- The professors say where the option of the levels is now: LEVELS, in OPTIONS.
 - Kanto is in 3D with SuperVoxel69, which stopped with "missing layout" before, and looks right with Voxel Diorama, which drew it with Hoenn's flat roofs and blocks of rock. Its houses are the same as in FireRed.
 - When ATLAS heals your POKéMON, the music of the POKéMON CENTER plays.
 - The POKéPAD has a BOX, where MAP was: your stored POKéMON, anywhere and without a PC. It stores, takes out and moves, and heals what is stored as a PC does. It is not there during a challenge of the Battle Frontier, where the team is lent. MAP is now beside TODAY, and OPTIONS is on the second page, with MODS and EXIT.
