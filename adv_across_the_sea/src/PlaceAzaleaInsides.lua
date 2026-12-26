@@ -3,6 +3,34 @@ local TownInsides = require((...):gsub("[^.]+$", "") .. "TownInsides")
 local TOWN = "JO_AZALEA_TOWN"
 local INSIDE = 8
 
+-- What he says and does with APRICORNS (src/KurtsWork.lua).
+local TAKES = {
+  { "ask", "KURT: {STR_VAR_1}S, eh?\nI can make {STR_VAR_2} with them.\\pShall I?", yes = {
+    { "call", "kurtBegins" },
+    { "say", "KURT: Good, give them here.\\p"
+      .. "It'll take me a day. A BALL made in a\nhurry is a BALL that breaks." },
+  }, no = { { "say", "KURT: As you like. Don't let them rot." } } },
+}
+local ASKS = {
+  { "say", "KURT: You've brought me APRICORNS!\nWhich do I make BALLS of?" },
+  { "menu", "kurtKinds" },
+  { "call", "kurtChosen", cases = { TAKES }, no = {
+    { "say", "KURT: As you like. Don't let them rot." },
+  } },
+}
+local GIVES = {
+  { "say", "KURT: {PLAYER}! Here you are. My hands\nstill know what they're doing." },
+  { "gift", yes = {
+    { "call", "kurtDone" },
+    { "say", "KURT: Look after them. There aren't\ntwo alike." },
+  }, no = { { "say", "KURT: You've no room for them. I'll\nkeep them here for you." } } },
+}
+local ALWAYS = {
+  { "say", "KURT: I make my BALLS by hand, out of\nAPRICORNS, a day at a time.\\p"
+    .. "They grow on trees. There's one here\nin town, and more on ROUTE 37 and\\lon ROUTE 42.\\p"
+    .. "Each colour makes a different BALL.\nBring me some!" },
+}
+
 local kurt = {
   { "ifIs", "WELL", 0, yes = {
     { "say", "KURT: Hm? And who are you?\\p"
@@ -18,8 +46,9 @@ local kurt = {
     { "clear", "KURT_IN_WELL" },
     { "var", "WELL", 1 },
   }, no = {
-    { "say", "KURT: I make my BALLS by hand. Each\none for the POKéMON it's meant for.\\p"
-      .. "Come back when I've got more to work\nwith, and I'll make some for you." },
+    { "call", "kurtWork", cases = { ASKS, {
+      { "say", "KURT: I'm at it, I'm at it! Come back\ntomorrow for your {STR_VAR_1}." },
+    }, GIVES }, no = ALWAYS },
   } },
 }
 
@@ -27,9 +56,10 @@ local HERO = {
   { "walk", "player", "look up" },
   { "say", "KURT: {PLAYER}, what you did in that\nwell was worthy of a hero!\\p"
     .. "I like you. It would be an honour to\nmake BALLS for somebody like you.\\p"
-    .. "This is what I have now. Here!" },
-  { "item", "ITEM_NET_BALL", 3 },
-  { "say", "KURT: With those, POKéMON of the water\nand BUGS don't get away." },
+    .. "This one is finished. Here!" },
+  { "item", "ITEM_LURE_BALL" },
+  { "say", "KURT: What bites your hook won't get\naway from that one.\\p"
+    .. "Bring me APRICORNS, and I'll make you\nmore. There's a tree of them in town." },
   { "var", "WELL", 3 },
 }
 

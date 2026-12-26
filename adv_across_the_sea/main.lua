@@ -129,8 +129,11 @@
 --     lives in its grass is in src/JohtoWilds.lua and src/OwnWilds.lua, and
 --     what asks for the day in src/OwnCalendar.lua and
 --     src/FruitTrees.lua; its own KEY ITEMS are
---     in src/JohtoItems.lua, and the BUG-CATCHING CONTEST in
---     src/BugContest.lua, src/ContestScore.lua and src/ContestSteps.lua;
+--     in src/JohtoItems.lua, KURT's BALLS in src/KurtBalls.lua and
+--     src/KurtBallPainter.lua (drawn in src/KurtBallArt.lua), with their
+--     APRICORNS in src/Apricorns.lua and his days in src/KurtsWork.lua, and
+--     the BUG-CATCHING CONTEST in src/BugContest.lua, src/ContestScore.lua
+--     and src/ContestSteps.lua;
 --   * who the player can be (src/Characters.lua): on the map
 --     (src/CharacterWalk.lua, src/CharacterSheets.lua) and in pictures
 --     (src/CharacterPictures.lua); Ethan and Lyra are drawn by us
@@ -182,6 +185,7 @@ local MODULES = {
   "MapItem", "PerfectGift", "LegendSpots", "LegendHunt",
   "Johto", "JohtoItems", "OwnBadges", "OwnImport", "OwnMaps", "OwnPictures", "OwnStory", "OwnTrainers", "OwnWilds",
   "MapThings", "HostTiles", "BugContest", "OddWilds", "RuinSecrets", "LaprasSong", "Haircuts", "OwnLeague",
+  "Apricorns", "KurtBalls", "KurtBallPainter", "KurtsWork",
   "FruitTrees", "OwnCalendar", "Boulders", "OwnRematches", "NewBarkFriend", "TitleScreen", "TitlePainter",
 }
 
@@ -211,6 +215,7 @@ local ENGINE = {
   NamingChrome = "ui.game3.naming_chrome", Naming = "ui.game3.naming", NewGameScene = "ui.game3.new_game_scene",
   Objects = "core.game3.objects", Opcodes = "core.game3.scripting.opcodes", OwSprites = "core.game3.ow_sprites",
   SaveData = "core.SaveData", TrainerPic = "core.game3.trainer_pic", OwExtract = "import.gba.ow_extract",
+  FieldSheets = "core.game3.field_effects",
   FieldEffects = "core.game3.field_effects_rse", Contest = "core.game3.rse.contest_util",
   FieldNatives = "core.game3.scripting.natives_field_rse", Rtc = "core.game3.rtc", Tv = "core.game3.rse.tv",
   CableCar = "ui.game3.rse.cable_car", StarterChoose = "ui.game3.rse.starter_choose",
@@ -245,6 +250,7 @@ local ENGINE = {
   MoveLearn = "core.game3.move_learn",
   HallOfFame = "ui.game3.hall_of_fame", Credits = "ui.game3.credits", PlayerPc = "ui.game3.rse.player_pc",
   Bag = "core.game3.bag", Catching = "core.game3.battle.catching",
+  PokedexData = "core.game3.pokedex_data",
   Storage = "core.game3.storage", Capabilities = "core.game3.capabilities",
   FameChecker = "core.game3.fame_checker", FameScreen = "ui.game3.fame_checker", TeachyTv = "core.game3.teachy_tv",
   BattleKinds = "core.game3.battle.kinds",
@@ -683,8 +689,12 @@ local function installMapmaker(m, engine, voyage, starters, mod, hunt)
   local later = m.MapmakerVoyage.new(scenes, voyage, function() return ownMaps(engine, voyage.rows[1]) end,
     m.PerfectGift.new(engine), hunt)
   local refused = m.MapItem.register(mod.content) or m.JohtoItems.register(mod.content)
+    or m.KurtBalls.register(mod.content) or m.Apricorns.register(mod.content)
   if refused then error("the map or an item of Johto is not one: " .. refused, 0) end
   m.JohtoItems.install(engine)
+  m.Apricorns.install(engine)
+  m.KurtBalls.new(engine):install(mod.events)
+  m.KurtBallPainter.install(engine)
   later:install()
   return scenes, later
 end
@@ -780,7 +790,7 @@ local function installOwnRegion(m, engine, region, kanto, mod, scenes)
   league:install(mod.events)
   local story = newOwnStory(m, engine, region, pictures, kanto,
     { contest, league, m.OddWilds.new(engine), haircuts, trees, m.ElmsTable.new(region, scenes), friend,
-      ruins, m.LaprasSong.new(region, engine) })
+      ruins, m.LaprasSong.new(region, engine), m.KurtsWork.new(region, engine) })
   story:install(function() return friend:name() end)
   m.Boulders.install(region, engine.Field, story.flags, function() return engine.Map.current end)
   lendToOwnRegion(m, engine, region, kanto, owns)

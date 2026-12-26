@@ -91,7 +91,7 @@ local function well()
   beat(WELL, "rocket3")
   beat(WELL, "rocket4", KURTS)
   Kit.shot("kurts-house")
-  Kit.equal(has("ITEM_NET_BALL"), 3, "KURT gives three of his BALLS")
+  Kit.equal(has("ITEM_LURE_BALL"), 1, "KURT gives one of his BALLS")
   Kit.equal(var("WELL"), 3, "once")
   Kit.check(not flag("SLOWPOKE_AWAY"), "and the SLOWPOKE are back")
 end

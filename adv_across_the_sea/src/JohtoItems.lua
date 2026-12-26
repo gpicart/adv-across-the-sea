@@ -1,6 +1,11 @@
 -- The items of Johto that Emerald has not got.  A save keeps the numbers, so
--- they never change: 950 is the mapmaker's (src/MapItem.lua).
-local ItemPicture = require((...):gsub("[^.]+$", "") .. "ItemPicture")
+-- they never change: 950 is the mapmaker's (src/MapItem.lua), and 960 to 973
+-- are KURT's BALLS (src/KurtBalls.lua) and what he makes them of
+-- (src/Apricorns.lua).
+local folder = (...):gsub("[^.]+$", "")
+local Apricorns = require(folder .. "Apricorns")
+local ItemPicture = require(folder .. "ItemPicture")
+local KurtBalls = require(folder .. "KurtBalls")
 
 local JohtoItems = {}
 
@@ -141,7 +146,9 @@ JohtoItems.LIST = {
 -- Their numbers by the name a step gives them.
 function JohtoItems.numbers()
   local out = {}
-  for _, item in ipairs(JohtoItems.LIST) do out["ITEM_" .. item.id:gsub(" ", "_")] = item.number end
+  for _, list in ipairs({ JohtoItems.LIST, KurtBalls.LIST, Apricorns.LIST }) do
+    for _, item in ipairs(list) do out["ITEM_" .. item.id:gsub(" ", "_")] = item.number end
+  end
   return out
 end
 

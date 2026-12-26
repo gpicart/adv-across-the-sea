@@ -240,6 +240,7 @@ JohtoStory.vars = {
   LAPRAS_DAY = 0x8A, -- the last one it was met on (src/LaprasSong.lua)
   RUINS = 0x8B, -- 1 a scholar saw an UNOWN, 2 the player was in their center
   RADIO = 0x82,
+  KURT_JOB = 0x8C, KURT_DAY = 0x8D, -- what he is making, and since when (src/KurtsWork.lua)
   HAIRCUT_1 = 0x83, HAIRCUT_2 = 0x84, -- the day of the last one of each brother
   -- The day each fruit tree was last picked.
   TREE_ROUTE_29 = 0x40, TREE_ROUTE_30 = 0x41, TREE_MR_POKEMON = 0x42, TREE_ROUTE_31 = 0x43, TREE_VIOLET = 0x44,

@@ -103,7 +103,7 @@ end
 local backs = {}
 for _, person in ipairs(Kit.module("PhoneTrainers").johto) do backs[person.trainer] = true end
 local names = { flags = setmetatable(numbered(Johto.story.flags, Johto.flags), { __index = emerald.flags.byName }),
-  vars = numbered(Johto.story.vars, Johto.vars), firstVar = Johto.vars,
+  vars = numbered(Johto.story.vars, Johto.vars), firstVar = Johto.vars, firstList = Johto.lists,
   fights = numbered(numbers(Johto.story.fights), Johto.specials),
   trainers = numbered(numbers(Johto.story.fights), Johto.trainers),
   items = setmetatable(Kit.module("JohtoItems").numbers(), { __index = emerald.items.byName }),
@@ -111,7 +111,8 @@ local names = { flags = setmetatable(numbered(Johto.story.flags, Johto.flags), {
   songs = emerald.songs.byName, specials = emerald.specials.byName,
   own = numbersOf(OwnCalendar.NAMES, Kit.module("BugContest").NAMES, Kit.module("OddWilds").NAMES,
     Kit.module("OwnLeague").NAMES, Kit.module("Haircuts").NAMES, FruitTrees.NAMES, Kit.module("ElmsTable").NAMES,
-    Kit.module("RuinSecrets").NAMES, Kit.module("LaprasSong").NAMES),
+    Kit.module("RuinSecrets").NAMES, Kit.module("LaprasSong").NAMES,
+    Kit.module("KurtsWork").NAMES),
   scriptOf = function(map, number) return map .. ":" .. number end,
   signOf = function(map, number) return map .. ":sign" .. number end,
   comesBack = function(id) return backs[id] end,

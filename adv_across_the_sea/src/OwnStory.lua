@@ -114,7 +114,7 @@ function OwnStory:words(key, bundle)
   local names, own = self.names, OwnCalendar.install(self.region, self.engine, self.others)
   return {
     flags = setmetatable({}, { __index = function(_, name) return self.flags[name] or names.flags.byName[name] end }),
-    vars = self.vars, firstVar = self.region.vars, fights = self.trainers:specials(),
+    vars = self.vars, firstVar = self.region.vars, firstList = self.region.lists, fights = self.trainers:specials(),
     trainers = self.trainers:numbers(), fightOf = function(id) return self.trainers:named(id) end,
     items = setmetatable(JohtoItems.numbers(), { __index = names.items.byName }),
     species = names.species.byName, songs = names.songs.byName,

@@ -126,7 +126,7 @@ return {
     { "OBJ_EVENT_GFX_SLOWPOKE", 26, 10, "right", name = "slowpoke2", hidden = "SLOWPOKE_AWAY", talk = YAWN },
     { "OBJ_EVENT_GFX_SLOWPOKE", 35, 11, "left", name = "slowpoke3", hidden = "SLOWPOKE_AWAY", talk = YAWN },
     { "OBJ_EVENT_GFX_SLOWPOKE", 21, 16, "down", name = "slowpoke4", hidden = "SLOWPOKE_AWAY", talk = YAWN },
-    { "fruitTree", 12, 6, "down", talk = { { "fruit", "TREE_AZALEA", "ITEM_CHERI_BERRY" } } },
+    { "fruitTree", 12, 6, "down", talk = { { "fruit", "TREE_AZALEA", "ITEM_WHITE_APRICORN" } } },
   },
   buried = { { 37, 8, "ITEM_FULL_HEAL", hidden = "AZALEA_HIDDEN_HEAL" } },
   signs = {
