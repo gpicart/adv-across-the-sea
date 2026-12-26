@@ -1,12 +1,13 @@
--- Johto's GYM LEADERS, its LEAGUE, Ethan and Lyra on the map: each drawing is
--- whole, keeps to the colours of a GBA sprite and comes out as a sheet of nine
--- steps, in the middle of it.  Ethan and Lyra are no bigger than Red or May.
+-- Johto's GYM LEADERS, its LEAGUE, those of its story, Ethan and Lyra on the
+-- map: each drawing is whole, keeps to the colours of a GBA sprite and comes
+-- out as a sheet of nine steps, in the middle of it.  Ethan and Lyra are no
+-- bigger than Red or May.
 local Kit = dofile("adv_across_the_sea/tests/kit.lua")
 local t = Kit.new()
 local Johto, OwnPictures = Kit.module("Johto"), Kit.module("OwnPictures")
 local People, League = Kit.module("JohtoPeople"), Kit.module("LeagueCast")
 local NAMES = { "falkner", "bugsy", "whitney", "morty", "chuck", "jasmine", "pryce", "clair",
-  "will", "karen" }
+  "will", "karen", "archer", "ariana", "petrel", "proton", "eusine", "kimono", "sage", "kurt", "dragonMaster" }
 local THREE = { "koga", "bruno", "lance" }
 local COMMON, WIDE, HEIGHT, FRAMES, COLORS = 16, 32, 32, 9, 15
 

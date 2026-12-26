@@ -1,7 +1,8 @@
 -- Johto's people on the map, as tall as FireRed's: its GYM LEADERS, WILL and
--- KAREN of the ELITE FOUR, and some POKéMON.  They were made for this mod after
--- HeartGold and SoulSilver, and no file of a game is here.  What the fields are
--- is written in src/JohtoCast.lua, which has them too.
+-- KAREN of the ELITE FOUR, TEAM ROCKET's chiefs, those of the towns, and some
+-- POKéMON.  They were made for this mod after HeartGold and SoulSilver, and no
+-- file of a game is here.  What the fields are is written in src/JohtoCast.lua,
+-- which has them too.
 local JohtoPeople = {}
 
 JohtoPeople.falkner = {
@@ -301,6 +302,269 @@ JohtoPeople.karen = {
       "..mhenkgkkk#", "#mbmekkkkkk#", "#mbhckkkegge", ".cbnmekg#gge", ".mmmmegg#gkk", ".hmmegg#ggk#",
       ".ccekg#ggg#.", "..#hij#gg#..", "..jich#gg#..", "..jjchg#gg..", "..#n#m#i#e#.", "..#n#h##....",
       "...#jj#.....", "....##......",
+    },
+  },
+}
+
+JohtoPeople.archer = {
+  colors = {
+    ["#"] = { 0, 0, 0 }, a = { 35, 24, 35 }, b = { 88, 42, 44 }, c = { 47, 63, 88 }, d = { 116, 80, 80 },
+    e = { 66, 97, 127 }, f = { 117, 118, 136 }, g = { 87, 138, 164 }, h = { 191, 144, 125 },
+    i = { 117, 188, 203 }, j = { 179, 176, 187 }, k = { 232, 185, 156 }, l = { 203, 205, 216 },
+    m = { 246, 212, 187 }, n = { 240, 240, 248 },
+  },
+  views = {
+    {
+      "....ee.eeee...", "...giieiige...", "..iiiiiiiiie..", "..iiiiiiiiie..", ".eiiiiiiiiiie.",
+      ".eiimggigliie.", ".eimmgggjmmie.", ".eimmmmmmmmie.", ".#jmmmmmmmmk#.", ".#kmmammammk#.",
+      "..hknammajk#..", "..ahmkkmmmk#..", "...ahkkkkda...", ".amnjdhhdjnm..", ".alnnl##llnddd",
+      "dka#fnnnlfaakd", ".dajffffffjdd.", "...flnnnnlf...", "..ajkc..djj...", "...##....##...",
+    },
+    {
+      "....ee.eeee...", "...eigiiiie...", "..iiiiiiiiie..", "..iiiiiiiiie..", ".eiiiiiiiiiie.",
+      ".eiiiiiiiiiie.", ".eiiiiiiiiiie.", ".eiiiiiiiiiie.", ".cgigiiiigicc.", ".bkgggiigggkb.",
+      "..bfggggggf#..", "...#gggege#...", "...laccccaa...", ".#nnnffffnn#..", ".#nannnnnncnd.",
+      "bkkcfnnnnfcdkd", ".d#jjffffjj#d.", "..#fnnnnnn##..", "..#fla..dlf#..", "...##....##...",
+    },
+    {
+      "....eee.....", "..eeiiiee...", ".eliiiiiie..", ".#iliiiliie.", "#iiiilliiie.", "#igmiiiiiiie",
+      ".dmmgiiiiige", "#mmmmgiiigg#", "#mammggigge.", "dmammgmggg#.", "dm#mmhmgg#..", "dmmmmhhge...",
+      ".ddmhhg#....", "...cclc#....", "..clenl#....", "..cnenle#...", "..##mm#c#...", "..#c####....",
+      "...#jff#....", "....###.....",
+    },
+  },
+}
+
+JohtoPeople.ariana = {
+  colors = {
+    ["#"] = { 0, 0, 0 }, a = { 50, 37, 43 }, b = { 96, 20, 33 }, c = { 82, 64, 82 }, d = { 155, 30, 46 },
+    e = { 93, 74, 99 }, f = { 135, 72, 65 }, g = { 162, 111, 105 }, h = { 206, 74, 100 },
+    i = { 121, 122, 150 }, j = { 220, 157, 139 }, k = { 175, 177, 197 }, l = { 201, 204, 226 },
+    m = { 246, 210, 186 }, n = { 232, 231, 233 },
+  },
+  views = {
+    {
+      ".....bb......", ".....bdb.....", ".....bbbb....", "...bbdbddb...", "..bdddddddd..", ".bddddddbddb.",
+      "bdddddddbdddb", "bdddjddbjdddb", "bddmmddbmmddb", ".bdmambmamdb.", ".afjammmajfb.", "bbgm#mmmamfbb",
+      ".b#jmmmmmgab.", "..##mjjjg#a..", ".#gnnjaannj#.", "cjjinnnnneajf", ".gaeliiiil#c.", "..aeinnnnea..",
+      "...gjeeejea..", "....#...#....",
+    },
+    {
+      ".....bbb.....", ".....bdbb....", ".....bddb....", "...dddbdbb...", "..ddddddddd..", ".bddddddddd..",
+      "bdddddddddddb", "bdddddddddddb", "bdddddddddddb", ".bdddddddddb.", ".bddddddddd#.", "b##dddbddd##b",
+      "bddddbbbddddb", ".#ddbeeeb#d#.", ".a#lnlllllaa.", "djgannnnlajjd", ".g#kiiiiil#d.", "..#ennnnna#..",
+      "..ajjeeeja#..", "....#...#....",
+    },
+    {
+      "....bb......", "...bdb......", "..bddbb.....", "..bddbdbb...", ".bdddddddb..", ".bhdddddhhb.",
+      "bddhhhdhhdd.", "bddbbddddddb", "bdbmjbddddb#", ".bmambdbdbb#", ".fmambdbbbb.", ".fm#mbjjbb#.",
+      "..gmmjjbbbb#", "...fjc##bb#.", "....e#ee##..", "...elani#...", "...a#mm##...", "...aebb#e#..",
+      "....#ccc#...", ".....###....",
+    },
+  },
+}
+
+JohtoPeople.petrel = {
+  colors = {
+    ["#"] = { 0, 0, 0 }, a = { 30, 24, 32 }, b = { 56, 35, 69 }, c = { 65, 68, 70 }, d = { 109, 70, 62 },
+    e = { 129, 78, 70 }, f = { 98, 86, 111 }, g = { 169, 114, 102 }, h = { 135, 111, 142 },
+    i = { 138, 97, 164 }, j = { 200, 155, 136 }, k = { 179, 149, 198 }, l = { 230, 177, 157 },
+    m = { 206, 196, 213 }, n = { 249, 216, 191 },
+  },
+  views = {
+    {
+      ".....hhbf.....", "...kkkkkkch...", "..bkkbkkkakb..", "..bkkbkkkbkb..", ".bkkbkkkckkkb.",
+      ".bhhbkhhlnhhb.", ".bhhnbklnnnhb.", "..bhnnblnnnb..", ".engnnnnnnnne.", ".engnannannge.",
+      "..ggnannanng..", "...#lnnnnn#...", "...#jlllll#...", "..ggcjghjcgg..", ".mmacga#ccagm.",
+      "cmmacjeegcammh", ".b##cjjjhcc#b.", "...#ac##b##...", "...#h#..#jh...", "...##....##...",
+    },
+    {
+      "......ff......", "....iikki.....", "...kkhkkkbh...", "..bkkikkkbkb..", "..kkkikkbkkk..",
+      ".bkkbhhbbkkkb.", ".bkkkbbkkkkkb.", ".aikkkkkkkkib.", ".aiikkkkkiih..", ".dliiiiiiiild.",
+      ".daiiiiiiiaad.", "..m#iiiiii#b..", "...a#ibbi##...", "..ddccccccgg..", ".blcccccccclb.",
+      "bmk#ffffff#kmb", ".b#ccmmmmbcab.", "...ccc#bbbb...", "...#g#..#gd...", "....#....#....",
+    },
+    {
+      ".......cc..", "...bbbdkkc.", ".fhkkkkbkc.", "fkkhkkhhb..", "fkhkkhkkkf.", "fhkhkkkkkh.", ".hnhkkkkkk#",
+      "ennnkkkkkh#", "#nanhkkkhh#", "#nanhhhhh#.", "ennnhnhhh#.", "ennnnjhh#..", ".ennjhhf...", "..hejb#....",
+      "..#gbk#....", "..bjbkb#...", "..bi#ni#...", "..#ik###...", "..#kkk#....", "...###.....",
+    },
+  },
+}
+
+JohtoPeople.proton = {
+  colors = {
+    ["#"] = { 0, 0, 0 }, a = { 28, 27, 35 }, b = { 67, 68, 74 }, c = { 88, 92, 98 }, d = { 47, 128, 120 },
+    e = { 73, 151, 149 }, f = { 136, 129, 130 }, g = { 193, 159, 93 }, h = { 94, 193, 178 },
+    i = { 177, 185, 132 }, j = { 209, 152, 135 }, k = { 180, 168, 168 }, l = { 129, 209, 197 },
+    m = { 244, 212, 186 }, n = { 232, 216, 219 },
+  },
+  views = {
+    {
+      "......ccbb.....", "....bcccccb....", "...bcccccccba..", "..#bcccccccbb..", ".b#bcccccccbb#.",
+      ".abbcccccccbab.", "clebbcccccbb#ld", "deeabbcccbbaeed", ".deeabbbbbbllb.", "..bdkjjjjfkcb..",
+      "..#ejammmajcj..", "...ajammmajb...", "...#ammmmj##...", "...ccbjjjbccb..", ".ancafccbf#cn..",
+      ".bnnafcccf#fnb.", "..b#bbkkkbb#b..", "...#aabbbaa#...", "...#fk#.#kk#...", "....##....#....",
+    },
+    {
+      "......bbb......", "....bcccccb....", "...bcccccccb...", "..abcccccccba..", "..abcccccccba..",
+      ".babcccccccbab.", "bh#bbcccccbb#hb", "bhhhbbcccbbahhc", ".bhebbbbbbbehb.", "..beeeeeeeebc..",
+      "..jaeeeeeee#j..", "...feeeeeeef...", "...#a####i##...", "...bbbgggbbb...", "..jjbbbbbbbjj..",
+      ".bnkacbbbcakkb.", "..a#bbnnnbbaa..", "...abbbbbbba...", "...ajf#.#ffa...", "....##...##....",
+    },
+    {
+      ".......bbb....", "....bbbcccbb..", "..bbcccccccb..", ".bccccccccccb.", "bccccccccccbb.",
+      "bbccccccccbbb.", ".bbbbbbbbbbbbb", "..bbbbbbbbbbeb", "..ccbbbbbeleb.", "..mamdeleleb..",
+      "..mammbcceeb..", "..mmmmmjeeb...", "...jmmjeeb....", "....###b#.....", "....#baca.....",
+      "...#fbbca#....", "...#k#mm##....", "...#bb##a#....", "....#cbb#.....", ".....###......",
+    },
+  },
+}
+
+JohtoPeople.eusine = {
+  colors = {
+    ["#"] = { 0, 0, 0 }, a = { 50, 38, 19 }, b = { 71, 59, 71 }, c = { 102, 75, 25 }, d = { 109, 87, 102 },
+    e = { 147, 121, 53 }, f = { 176, 152, 70 }, g = { 156, 136, 119 }, h = { 170, 95, 159 },
+    i = { 177, 168, 176 }, j = { 219, 178, 132 }, k = { 207, 137, 193 }, l = { 202, 201, 206 },
+    m = { 248, 209, 167 }, n = { 240, 241, 244 },
+  },
+  views = {
+    {
+      ".....eeee.....", "...affcfffc...", "..#fffccfff#..", ".#ffffcfffff#.", ".#ffffcfcfff#.",
+      "#fffffcfcffffa", "#ffmmmcccmmffa", "#eemmmammmmffa", ".ammmmmmmmmmc.", ".ajmmammamjgc.",
+      "afajmammamjg..", ".agjmmmmmmj...", "..agejjmjecb..", ".#ilhaffaalg#.", "#mgahkdhkhbdi#",
+      "#md#bkdbkb#gi#", ".b#bbb##bbd#d.", ".b###d##d###d.", "..##i#..#ii#..", "....#....##...",
+    },
+    {
+      ".....cc......", ".....cfc.....", "...ccfefcc...", "...fffcfffa..", "..fffffffff#.", ".#fffffffff#.",
+      "#fffffffffff#", "#fefffffffef#", ".ceeffffeeec.", ".ceeeeeeeefc.", ".cceeeeeeefc.", "...eeeeeca...",
+      "..bb#eee#ib..", ".bnnn#eb#nib.", ".bainnllnl#a.", "afbnnnnnllafb", ".abnnnnnnnia.", "..##nnnnn##..",
+      "..#g#####f#..", "...##...##...",
+    },
+    {
+      ".....ccc.....", "cc.ccffecc...", "cfefffffffc..", "cffeffffjfc..", "cfcfcffjfffc.", "cffmjefffee#.",
+      "cemmmeefeff#.", "cfmmmjceeee#.", ".cacmmeeeee..", ".cagmmemceec#", ".cm#mmjjcece#", ".emmmmjeece#.",
+      "..cmmjde###..", "...chinib....", "..bhdblmlb...", "..bddbdmmb...", "..#dii#immb..", "...#####mbb..",
+      "...#ddl#b....", "....###......",
+    },
+  },
+}
+
+JohtoPeople.kimono = {
+  wide = true,
+  colors = {
+    ["#"] = { 0, 0, 0 }, a = { 37, 42, 38 }, b = { 113, 51, 34 }, c = { 72, 79, 71 }, d = { 71, 160, 32 },
+    e = { 163, 51, 53 }, f = { 104, 107, 120 }, g = { 130, 145, 66 }, h = { 230, 77, 66 },
+    i = { 230, 150, 123 }, j = { 236, 200, 74 }, k = { 187, 176, 176 }, l = { 233, 224, 132 },
+    m = { 251, 221, 200 }, n = { 252, 247, 241 },
+  },
+  views = {
+    {
+      "........aaa........", ".......ccfca.......", "......fffffff......", ".....afhhhhhfa.....",
+      "...aacjhfacjiaaa...", ".eaajaccgggcfcjhab.", "b#afaafknnngaaafh#b", ".bgagacnnnnmagcajb.",
+      ".ba#fanknnninafc#b.", "...#fbmannnamccc#..", "...##bnannnama##...", ".....#mmnnnmm#.....",
+      "......#iiiii#......", "......##hhh##......", ".....bhheeehhb.....", "....bhheeieeheb....",
+      "...ahhhihhhihhha...", "...agefgggggghac...", "....aa#ac#caa##....", "........#.##.......",
+    },
+    {
+      "........aaa........", "......afffffa......", "....#afffhffff#....", ".###j#ffhhhhfag###.",
+      "bjj#j#glaaajgah##jb", "bbbaacfccddaffa#jbb", ".bb#ffcf#l#faff##b.", "...#cafffhfff#c##..",
+      "...#a#fffgffa#a#...", "...#aaaaadaaa#a#...", "....##aa#a#aaa#....", "......#aa#aa#......",
+      "......b#kkk#a......", ".....bhhnnnhhb.....", "....ahhaabbahha....", "....ahhadddahhb....",
+      "...#hhhadddahhh#...", "...##ccadhdabh##...", "....acaa#daaccc....", ".......##.##.......",
+    },
+    {
+      ".........aaa..", "....hhaaacgca.", "..acahcccagaa.", ".acccjhccaacca", ".accchjcccacca",
+      ".baccchcacacaa", "bmmaccijhbaaa.", "bmmmaanh#jba..", "bmfmacaajbba..", "bm#mgacabbc...",
+      "bmmimaaaaa....", ".hmmiaaaa.....", "..bbaaa.......", "..bghba.......", ".bhhagga......",
+      ".bhhagga......", ".beeagjga.....", ".bgecjgga.....", "..#hhbaa......", "...###........",
+    },
+  },
+}
+
+JohtoPeople.sage = {
+  colors = {
+    ["#"] = { 0, 0, 0 }, a = { 39, 24, 30 }, b = { 64, 49, 77 }, c = { 104, 50, 44 }, d = { 123, 61, 59 },
+    e = { 95, 78, 120 }, f = { 182, 126, 101 }, g = { 142, 126, 146 }, h = { 172, 153, 155 },
+    i = { 222, 160, 132 }, j = { 240, 183, 147 }, k = { 202, 188, 182 }, l = { 186, 197, 208 },
+    m = { 250, 212, 187 }, n = { 255, 249, 241 },
+  },
+  views = {
+    {
+      ".....ddddd.....", "....diiiiid....", "...cimmmmmmd...", "..cmmmmmmmmmd..", ".#immnnmmmmmi#.",
+      ".#jmmmmmmmmmi#.", "c#immmmmmmmmiic", "ciimmimmmimmiic", ".aimmmmmmmmmi#.", "..cmaammmaamc..",
+      "..#mmmmmmmmmc..", "...#immmmmj#...", ".aa#f#jjjadeaa.", ".beeegbbbgbeeb.", "dmkbeehbheebmmc",
+      "dmkbeebgbebbbdc", ".dfbbbbbebbbdd.", "...##beeeb##...", "...#k#####k#...", "....#.....#....",
+    },
+    {
+      ".....dddd.....", "...ddimmmdd...", "..dinmmmmmid..", "..dmnnmmmmmd..", ".dmmmmmmmmmmd.",
+      ".#mmmmmmmmmma.", "djmmmmmmmmmmjd", "diimmmmmmmmijd", ".#iimmmmmmii#.", "..diiiiiiiid..",
+      "..#diiiiiid#..", "..aebddddbea..", ".aeeeeeeeeeeb.", "beeaeeeeeebeeb", "dmaeeeeeeebamd",
+      "diaeeeeeeeeaid", ".dbeeeeeeeebd.", "..#aabbbbaa#..", "..#be####eb#..", "...##....##...",
+    },
+    {
+      "....dddd....", "...cfmmid...", ".ccmmmmmmc..", ".dmmmmmmmmd.", "cfmmmmmmmmmc", "cmmmmmmmmmmc",
+      "cmmmmmmmmmmc", "cmmmmmmmmjia", "af#fmmmmjja.", "djjiffjjfia.", "cjjjjjjffa..", ".cijjfcca...",
+      "..adgeee#...", "...ggeee#...", "..bebbee#...", "..bbbbee#...", "..#biibb#...", "..#bbibb#...",
+      "..##llbb#...", "....###.....",
+    },
+  },
+}
+
+JohtoPeople.kurt = {
+  wide = true,
+  colors = {
+    ["#"] = { 0, 0, 0 }, a = { 37, 47, 52 }, b = { 68, 72, 77 }, c = { 47, 77, 110 }, d = { 132, 85, 76 },
+    e = { 98, 100, 106 }, f = { 86, 118, 160 }, g = { 165, 123, 104 }, h = { 146, 138, 140 },
+    i = { 109, 151, 200 }, j = { 212, 160, 136 }, k = { 187, 182, 180 }, l = { 200, 204, 227 },
+    m = { 246, 213, 190 }, n = { 238, 239, 246 },
+  },
+  views = {
+    {
+      ".......bbb.......", "......blnnn......", ".....alnnnnb.....", "....bllnlllnb....", "....nmmlllkmna...",
+      "...bmmmmmmmmma...", "...nmmmmmjmmma...", "..bmmjmjmjnhmj#..", "..kbbmmmmmmmd#a..", "...abmammmam#la..",
+      "..aanmamjmannaa..", ".aciinammmdcffca.", "#afffcc###accffbb", "dmaabicaabcicaamb", ".dbaiccdddcciidd.",
+      "...iiiieeeiiii...", "...cffi###fccca..", "...eeeabbbabbea..", "...a#nbbbb#ln#...", "....##.....##....",
+    },
+    {
+      ".......hhh.......", "......hnnnh......", "....hhnnnnnhh....", "....hnhlkkhnh....", "...hnnnhhhnnnh...",
+      "...bnnnnnnnnnb...", "..hmknnnnnnnkmh..", "..ajkknnnnnkkja..", "...hkkkkkkkkkh...", "...ahkkkkkkkha...",
+      "..ccabkkkkkaafc..", ".cffccaaaaaccffc.", "cfffcfcccccfcffcc", "dmfcfffffffffcfmd", ".dcifffffffffiad.",
+      "..acffcfffcffca..", "..acfffffffffca..", "...#aacccccaa#...", "...#ee#aaa#ee#...", "....##.....##....",
+    },
+    {
+      "...bb......", "..bnnn.....", "..nnllhka..", ".nlnennnn..", ".aehhnnnnn.", ".amjnnnnnl#", "bmmmmnnnll#",
+      "bmammkkkll#", "bmammmgell#", "bmmmmmgel#.", ".ammjallll#", "..aaffb####", ".#caffc##..", ".#cbfccc#..",
+      "#mbaacccb..", "#jhhamcck..", ".#ff##bc#..", ".#ebffbb#..", "..e#hll#...", "....###....",
+    },
+  },
+}
+
+JohtoPeople.dragonMaster = {
+  colors = {
+    ["#"] = { 0, 0, 0 }, a = { 45, 34, 42 }, b = { 64, 53, 73 }, c = { 127, 62, 57 }, d = { 92, 72, 105 },
+    e = { 191, 146, 32 }, f = { 165, 116, 94 }, g = { 132, 118, 141 }, h = { 208, 143, 120 },
+    i = { 188, 156, 154 }, j = { 171, 160, 199 }, k = { 219, 170, 146 }, l = { 195, 193, 225 },
+    m = { 249, 212, 186 }, n = { 245, 248, 250 },
+  },
+  views = {
+    {
+      ".....ccccc.....", "....chhhhhc....", "...ckmmmmmkk...", "..cmmnmmmmmkc..", ".#kmmnmmmmmmk#.",
+      ".#mmmmmmmmmmm#.", ".#mmmkkkkkmmm#.", "a#mnnnmmmnnnm#a", "akhnllkkklllfka", "affkg#kkk#kkffa",
+      ".#bkkhnnlhhka#.", ".ddnlnnllnlldd.", "dddnnnjjjnnlddd", "ddddnjnnnjndddd", ".#bdglllllgdb#.",
+      ".#bbbgjjjjdbb#.", "..#bbbgjgbbb#..", "...#babbbbb#...", "...#ae###e##...", "....##...##....",
+    },
+    {
+      ".....ccccc.....", "...ccmmmmmcc...", "..cmmmmmmmmmc..", "..cmnnmmmmmmc..", ".cmmmmmmmmmmmc.",
+      ".cmmmmmmmmmmmc.", ".ammmmmmmmmmma.", "chhmmmmmmmmmhhc", "chchmmmmmmmhchc", ".#chhhhhhhhhc#.",
+      ".b#chhhhhhhc#b.", "addaacccccaadda", "addddaaaaadddda", "bddadddddddadda", ".#ddcdddddcdd#.",
+      ".#dch#ddd#hcd#.", "..###ddddd###..", "...#b#####b#...", "...#bb###bb#...", "....##...##....",
+    },
+    {
+      ".....ccccc.....", "....ckhhhhc....", "...cmmmmmmmc...", "..cnnmmmmmmmc..", ".cmmmmmmmmmmkc.",
+      ".cmmmmmmmmmmkc.", ".cfmmnmmmmmmkc.", ".cfnnnmmmmmhhc.", ".kknnjmmkkkhhc.", ".ln#jfkccchhc..",
+      "jnnnnnickchh...", "lljnnnickaa#...", ".jnlnnidbbdd#..", ".jjljjddddddb#.", "..jjjdddbbdbba#",
+      "...jjbddbbbakk#", ".....#bbbaaa###", "......###acc##.", "........#hh#...", ".........###...",
     },
   },
 }
