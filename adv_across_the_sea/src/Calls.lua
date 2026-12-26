@@ -18,8 +18,9 @@ local DAYS = { "sunday", "monday", "tuesday", "wednesday", "thursday", "friday",
 
 -- `own`: box (src/CallBox.lua), list, save, clock() ({ weekday, 1 is Sunday,
 -- hour }), region(id), its row of src/RegionRows.lua, contacts
--- (src/PhoneContacts.lua), trainers, by region (src/Rematches.lua), and
--- random(count), from 1.
+-- (src/PhoneContacts.lua), trainers, by region (src/Rematches.lua),
+-- random(count), from 1, and has, by what a row needs of another mod:
+-- whether it is on.
 function Calls.new(engine, own)
   return setmetatable({ engine = engine, own = own, box = own.box, list = own.list, steps = 0 }, Calls)
 end
@@ -71,12 +72,15 @@ function Calls:isTime(row)
   return not row.hours or isWithin(row.hours, clock.hour)
 end
 
+-- Whether what it tells of is in the game.
+function Calls:isThere(row) return not row.needs or self.own.has[row.needs]() end
+
 function Calls:due()
   local here = self.engine.Map.current
   for _, row in ipairs(self.list) do
     local region = self.own.region(row.region)
     if region and (row.anywhere or region.owns(here)) and self:isTime(row) and self:isTold(row, region)
-      and self:isKnown(row) then
+      and self:isKnown(row) and self:isThere(row) then
       return row
     end
   end

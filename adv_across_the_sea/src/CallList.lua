@@ -20,15 +20,29 @@
 --   contact   who it is in the PHONE (src/PhoneContacts.lua): it rings only
 --             when the player has the number
 --   waits     where ATLAS has to be waiting (MapmakerVoyage:news)
+--   needs     something of another mod that has to be on: "newTMs", those that
+--             Advance Movesets puts in the MARTS (its src/TmShops.lua)
 --   words     the lines, two a page, with \n, \\p and \\l as every text here
+local MORE_TMS = "Each BADGE brings more of them, so\nlook in the MARTS as you go!"
+
 return {
+  -- He is not in the PHONE this early: he has the player's number, and gives
+  -- his own on ROUTE 110.
+  { id = "hoenn.birch.shops", name = "PROF. BIRCH", region = "hoenn", badges = 1, needs = "newTMs",
+    flags = { "FLAG_HAS_MATCH_CALL" },
+    words = "Hello, {PLAYER}? It's PROF. BIRCH!\nThis POKéNAV of yours is handy!\\p"
+      .. "With ROXANNE's BADGE, the MART of\nRUSTBORO CITY sells you new TMs.\\p" .. MORE_TMS },
   { id = "kanto.mom.first", name = "MOM", contact = "kanto.mom", region = "kanto", most = 0,
     flags = { "FLAG_SYS_POKEDEX_GET" },
     words = "{PLAYER}! It works! I can hear you!\\pPROF. OAK gave me your number. I'll\ncall now and then.\\p"
       .. "Not too often, I promise!" },
+  { id = "kanto.oak.shops", name = "PROF. OAK", contact = "kanto.professor", region = "kanto", badges = 1,
+    needs = "newTMs",
+    words = "{PLAYER}, do you know what BROCK's\nBADGE is good for?\\p"
+      .. "The MART of PEWTER CITY sells new\nTMs to whoever has it!\\p" .. MORE_TMS },
   { id = "kanto.oak.caves", name = "PROF. OAK", contact = "kanto.professor", region = "kanto", badges = 1, most = 1,
-    words = "{PLAYER}! I heard about your BADGE.\nCongratulations!\\pMT. MOON has POKéMON that never\n"
-      .. "come out into the sun.\\pFill a page of your POKéDEX there!" },
+    words = "{PLAYER}! With BROCK's BADGE, MT.\nMOON is your next stop.\\p"
+      .. "It has POKéMON that never come out\ninto the sun.\\pFill a page of your POKéDEX there!" },
   { id = "kanto.oak.flash", name = "PROF. OAK", contact = "kanto.professor", region = "kanto", badges = 2, most = 4,
     without = { "FLAG_GOT_HM05" },
     words = "One of my AIDES is on ROUTE 2, by\nDIGLETT'S CAVE.\\pShow him ten kinds of POKéMON, and\n"
@@ -74,6 +88,10 @@ return {
     words = "Your first BADGE! And I have a\nfavor to ask, {PLAYER}.\\p"
       .. "MR. POKéMON's EGG needs somebody\nwho walks a lot.\\p"
       .. "My AIDE has it with him. He's in\nthe POKéMON CENTER of VIOLET CITY!" },
+  { id = "johto.elm.shops", name = "PROF. ELM", contact = "johto.professor", region = "johto", badges = 1,
+    needs = "newTMs",
+    words = "{PLAYER}, it's about TMs! The MART\nof VIOLET CITY has new ones.\\p"
+      .. "They only sell them to whoever has\nFALKNER's BADGE. And you have it!\\p" .. MORE_TMS },
   { id = "johto.mom.slowpoke", name = "MOM", contact = "johto.mom", region = "johto",
     flags = { "ROCKETS_GONE" }, most = 2,
     words = "The SLOWPOKE of AZALEA TOWN are\nhome again! It was in the paper.\\p"

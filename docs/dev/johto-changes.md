@@ -14,6 +14,7 @@ Johto is in the code but closed (`open` in `adv_across_the_sea/src/Johto.lua`): 
 - With Advance Moves, Johto sells its 49 new TMs too, each town those of its LEADER and Goldenrod's DEPT. STORE every one the badges allow, and five tutors in purple teach the other 13 moves, in the POKéMON CENTERS of Azalea, Goldenrod, Cianwood, Blackthorn and the LEAGUE. Johto's badges count for both.
 - TODAY has Johto too: the BUG-CATCHING CONTEST, the brothers and sisters who give a present on their day of the week, the HAIRCUT BROTHERS and the fruit trees.
 - With Advance Learning's REUSABLE TMS on, the TMs given for coins in Goldenrod's GAME CORNER, and by the man outside, are sold once: with one in the bag or in the PC they say you already have it.
+- After FALKNER's badge, PROF. ELM calls to say that the MART of VIOLET CITY sells new TMs, with Advance Movesets and its NEW MOVES on.
 - The PHONE has a page for Johto, with MOM, PROF. ELM, ATLAS and the trainers who gave their number.
 - There is one of each of RAIKOU, ENTEI, SUICUNE, LUGIA and HO-OH: once one is caught, the ones of the other regions are gone.
 - Johto is in 3D with SuperVoxel69 and with Voxel Diorama.
