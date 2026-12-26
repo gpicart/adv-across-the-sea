@@ -1,71 +1,56 @@
--- The team, beside the BOXES: the first one apart and the other five in a
--- column, which is how the engine's cursor goes among them.
+-- The team, always in sight under the BOX: its six places are one more row of
+-- the box, on the line at the bottom, so that a POKéMON goes from one to the
+-- other without a door between them.
 local folder = (...):gsub("[^.]+$", "")
-local BoxItems = require(folder .. "BoxItems")
 local PadPainter = require(folder .. "PadPainter")
 
 local PadBoxTeam = {}
 PadBoxTeam.__index = PadBoxTeam
 
-local FIRST = { x = 89, y = 33, width = 50, height = 97 }
-local REST = { x = 142, y = 33, width = 83, height = 18, pitch = 20 }
-local MIDDLE = { first = 44, x = 14, y = 7 } -- of the picture, from the corner of its place
-local NAME, ITEM = 30, 3
-local C, SIX = PadPainter.COLORS, 6
+local S, C, SIX = PadPainter.SCREEN, PadPainter.COLORS, 6
+local FOOT = S.y + S.height - S.bottom
+local ROW = { x = 91, y = FOOT, wide = 22, high = S.bottom - 1 }
+local NAME = { x = S.x + 6, y = FOOT + 1, right = 87 }
+local FEET = 3 -- of the picture, under the middle of its place
 
 -- `screen`: src/PadBoxScreen.lua, which draws a POKéMON.
 function PadBoxTeam.new(screen) return setmetatable({ screen = screen }, PadBoxTeam) end
 
-local function placeOf(slot)
-  if slot == 1 then return FIRST.x, FIRST.y, FIRST.width, FIRST.height end
-  return REST.x, REST.y + (slot - 2) * REST.pitch, REST.width, REST.height
-end
+local function placeOf(slot) return ROW.x + (slot - 1) * ROW.wide, ROW.y end
 
 function PadBoxTeam.middleOf(slot)
-  local x, y, width = placeOf(slot)
-  if slot == 1 then return x + width / 2, y + MIDDLE.first end
-  return x + MIDDLE.x, y + MIDDLE.y
+  local x, y = placeOf(slot)
+  return x + ROW.wide / 2, y + FEET
 end
 
 function PadBoxTeam:drawPlace(slot, isHere, isEmpty)
   local pieces = self.screen.pieces
-  local x, y, width, height = placeOf(slot)
-  if isHere then return pieces:drawHeld(x, y, width, height) end
-  love.graphics.setColor(1, 1, 1, isEmpty and 0.45 or 1)
-  love.graphics.draw(pieces:box(width, height, "f0e4c4", C.rule), x, y)
+  local x, y = placeOf(slot)
+  if isHere then return love.graphics.draw(pieces:box(ROW.wide + 1, ROW.high + 1, "fffbe6", "be2c2c"), x - 1, y - 1) end
+  love.graphics.setColor(1, 1, 1, isEmpty and 0.6 or 1)
+  love.graphics.draw(pieces:box(ROW.wide - 1, ROW.high - 1, isEmpty and C.band or "ecdcb0", C.bronze), x, y)
   love.graphics.setColor(1, 1, 1, 1)
 end
 
-function PadBoxTeam:drawName(mon, slot, isHere)
-  local screen = self.screen
-  local look = isHere and screen.INK.chosen or screen.INK.word
-  local x, y, width = placeOf(slot)
-  local name = screen.engine.Pokemon.displayName(mon)
-  if slot == 1 then
-    return screen.frame:middle(screen.frame:fitted(name, width - 4, look), x, y + 62, width, look)
-  end
-  screen.font.draw(screen.frame:fitted(name, width - NAME - 2, look), x + NAME, y + 2, look)
+function PadBoxTeam:drawName(count)
+  local font, INK = self.screen.font, self.screen.INK
+  local words = ("%d/%d"):format(count, SIX)
+  font.draw("PARTY", NAME.x, NAME.y, INK.chosen)
+  font.draw(words, NAME.right - font.measure(words, INK.word), NAME.y, INK.word)
 end
 
-function PadBoxTeam:drawItem(mon, slot)
-  local item = BoxItems.of(mon)
-  local image = item and self.screen.items:of(self.screen.engine.ItemsData.toNumericId(item))
-  if not image then return end
-  local x, y = PadBoxTeam.middleOf(slot)
-  love.graphics.draw(image, x + ITEM, y + ITEM)
-end
-
+-- `view.team`: { mons, cursor }, with no cursor while it is in the box.
 function PadBoxTeam:draw(view)
-  local team = view.team
+  local team, screen = view.team, self.screen
+  self:drawName(#team.mons)
   for slot = 1, SIX do self:drawPlace(slot, slot == team.cursor, team.mons[slot] == nil) end
   for slot = 1, SIX do
-    local mon, isHere = team.mons[slot], slot == team.cursor
+    local mon = team.mons[slot]
     if mon then
       local x, y = PadBoxTeam.middleOf(slot)
-      local isUp = isHere and view.isBouncing and not view.holding
-      self.screen:drawMon(mon, x, y - (isUp and 1 or 0), { isUp = isUp })
-      self:drawName(mon, slot, isHere)
-      if view.isItems and not (view.lifted and view.lifted.mon == mon) then self:drawItem(mon, slot) end
+      local isUp = slot == team.cursor and view.isBouncing and not view.holding
+      screen:drawMon(mon, x, y - (isUp and 1 or 0), { isUp = isUp, alpha = screen.alphaOf(view, mon) })
+      if view.isItems then screen:drawItemMark(view, mon, x + ROW.wide / 2 - 1, ROW.y + ROW.high - 1) end
     end
   end
 end

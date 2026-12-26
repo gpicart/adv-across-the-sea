@@ -79,7 +79,7 @@ local ITEM, COUNT = 0x8000, 0x8001 -- what the standard script of a found item r
 local AT_LEAST = 4
 local EQUAL, YES = 1, 1
 local PLAYER, STOP = 0xFF, 0xFE
-local TO_BLACK, FROM_BLACK, REST, HEALED = 1, 0, 40, 368 -- MUS_HEAL
+local TO_BLACK = 1
 local ARGUMENT = 0x8004 -- what a special is asked about: which tree, or which place
 OwnScripts.ARGUMENT = ARGUMENT
 -- What a special leaves to be given, how many of it, and which of the
@@ -427,14 +427,10 @@ function STEPS:pokedex()
   self:add({ op = "setflag", [1] = named(self.names.flags, "FLAG_SYS_POKEDEX_GET") })
 end
 
-function STEPS:rest()
-  self:add({ op = "closemessage" }, { op = "fadescreen", [1] = TO_BLACK }, { op = "playfanfare", [1] = HEALED },
-    { op = "waitfanfare" }, { op = "special", [1] = self.names.specials.HealPlayerParty },
-    { op = "delay", [1] = REST }, { op = "fadescreen", [1] = FROM_BLACK })
-end
+function STEPS:rest() self:add(unpack(ScriptRows.rest(self.names.specials.HealPlayerParty))) end
 
 function STEPS:heal()
-  self:add({ op = "closemessage" }, { op = "playfanfare", [1] = HEALED }, { op = "waitfanfare" },
+  self:add({ op = "closemessage" }, ScriptRows.healed(), { op = "waitfanfare" },
     { op = "special", [1] = self.names.specials.HealPlayerParty })
 end
 
