@@ -5,7 +5,7 @@ local ScriptRows = require((...):gsub("[^.]+$", "") .. "ScriptRows")
 local VoyagePeople = {}
 
 local say, when = ScriptRows.say, ScriptRows.when
-local MESSAGE, YES_NO, RESULT = ScriptRows.MESSAGE, ScriptRows.YES_NO, ScriptRows.RESULT
+local MESSAGE, RESULT = ScriptRows.MESSAGE, ScriptRows.RESULT
 
 local CAPTAIN, BOAT, PROFESSOR = 101, 102, 103 -- no map has so many people
 local FACING = { up = 7, down = 8, left = 9, right = 10 } -- MOVEMENT_TYPE_FACE_
@@ -15,12 +15,15 @@ local POKE_BALL, BALLS = 4, 5
 local TO_BLACK, FROM_BLACK = 1, 0
 
 local TEXTS = {
-  offer = "I'm the captain of this boat.\nIt sails across the sea to {THERE}.\\pShall we go?",
-  aboard = "All aboard, then!\nNext stop, {THERE}!",
+  offer = "I'm the captain of this boat.\nIt sails to {THERE}.\\pWhere shall we go?",
   stay = "Take your time.\nThe sea isn't going anywhere.",
-  refuse = "I'm the captain of this boat.\nIt sails across the sea to {THERE}.\\p"
+  refuse = "I'm the captain of this boat.\nIt sails to {THERE}.\\p"
     .. "But the TRAINERS there are strong.\\pCome back with three BADGES of\n{HERE}, and I'll take you.",
 }
+
+local ABOARD = "All aboard, then!\nNext stop, {THERE}!"
+VoyagePeople.STAY = "STAY HERE" -- the last one of the list
+local LIST = { left = 18, top = 5 } -- in tiles, over the captain's words
 
 local function script(...) return { ... } end
 
@@ -28,17 +31,27 @@ local function append(into, ...)
   for _, row in ipairs({ ... }) do into[#into + 1] = row end
 end
 
--- `key` starts the names of a captain's scripts and texts; `ask` and `sail`
--- are his specials.
-function VoyagePeople.captainScripts(key, ask, sail)
+local function sailing(key, name, special)
+  local rows = script(say(key .. "to:" .. name, MESSAGE))
+  append(rows, { op = "closemessage" }, { op = "fadescreen", [1] = TO_BLACK }, { op = "special", [1] = special },
+    { op = "waitstate" }, { op = "end" })
+  return rows
+end
+
+-- `key` starts the names of a captain's scripts and texts; `ask` is his
+-- special that says whether he sails, and `ends` the regions he sails to,
+-- { name, sail = <special> }, in the order of the engine's list `list`.
+function VoyagePeople.captainScripts(key, ask, ends, list)
   local talk = script({ op = "lock" }, { op = "faceplayer" }, { op = "specialvar", [1] = RESULT, [2] = ask })
   append(talk, when(0, key .. "refuse"))
-  append(talk, say(key .. "offer", YES_NO))
-  append(talk, when(0, key .. "stay"))
-  append(talk, say(key .. "aboard", MESSAGE))
-  append(talk, { op = "closemessage" }, { op = "fadescreen", [1] = TO_BLACK }, { op = "special", [1] = sail },
-    { op = "waitstate" }, { op = "end" })
+  append(talk, { op = "message", ptr = key .. "offer", [1] = key .. "offer" }, { op = "waitmessage" },
+    { op = "multichoice", [1] = LIST.left, [2] = LIST.top, [3] = list, [4] = 0 })
   local out = { [key .. "talk"] = talk }
+  for i, other in ipairs(ends) do
+    append(talk, when(i - 1, key .. "to:" .. other.name))
+    out[key .. "to:" .. other.name] = sailing(key, other.name, other.sail)
+  end
+  append(talk, ScriptRows.jump(key .. "stay"))
   for _, name in ipairs({ "refuse", "stay" }) do
     local rows = script(say(key .. name, MESSAGE))
     append(rows, { op = "closemessage" }, { op = "releaseall" }, { op = "end" })
@@ -112,12 +125,13 @@ function VoyagePeople.people(shore, place, sprites, key)
   return out
 end
 
--- The captain's words at `here`, for the boat to `there`.
-function VoyagePeople.captainTexts(key, here, there)
-  local out = {}
+-- The captain's words at `here`, for the boat to the regions called `names`.
+function VoyagePeople.captainTexts(key, here, names)
+  local out, there = {}, table.concat(names, " and ")
   for name, text in pairs(TEXTS) do
     out[key .. name] = text:gsub("{(%u+)}", { HERE = here, THERE = there })
   end
+  for _, name in ipairs(names) do out[key .. "to:" .. name] = ABOARD:gsub("{THERE}", name) end
   return out
 end
 

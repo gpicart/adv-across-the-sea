@@ -4,6 +4,7 @@
 --
 --   places     its maps, in files of one or more (src/MapGrid.lua says how an
 --              outside is written, and src/RoomBlocks.lua an inside)
+--   starters   as in Regions.lua, for whoever comes by boat
 --   story      what it keeps in the save, its battles and its shops
 --   wilds      the POKéMON of its grass and water
 --   drawn      the people drawn for it, on the map and in battle.  `order` is
@@ -67,6 +68,7 @@ return {
   classes = 2000,
   sprites = 30000,
   files = {},
+  starters = { trio = "johto", var = "STARTER", order = { "grass", "fire", "water" } },
   places = places("NewBark", "ElmsLab", "PlayersHouse", "NewBarkHouses", "Route29", "Cherrygrove",
     "CherrygroveInsides", "Route30", "Route30Houses", "Route31", "Violet",
     "VioletInsides", "SproutTower", "Route32", "UnionCave", "Route33", "Azalea", "AzaleaInsides", "AzaleaGym",

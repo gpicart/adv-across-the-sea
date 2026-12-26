@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- The boat goes to Johto. The captain asks where to go, and from any of the three regions there is a way to the other two. The first trip lands on New Bark Town's shore, where PROF. ELM waits with a first POKéMON: a grass, fire or water one of the regions nobody has chosen from yet. SILVER took the one that beats it. With three of Johto's badges the pier is Olivine City's, by the lighthouse.
+- Johto's badges count for LEVELS BY BADGES, and its trainers and wild POKéMON get stronger with the badges of the other two regions.
 - Johto's eight GYM LEADERS are drawn again on the map, closer to how HeartGold and SoulSilver have them: WHITNEY's twin tails, JASMINE's hair, CLAIR's ponytail, PRYCE's cane.
 - The POKéNAV is part of the POKéPAD. Its map is MAP and its calls are the PHONE, and the second page has CONTESTS, with the CONDITION of your POKéMON and their RIBBONS, from the moment Devon gives you the POKéNAV. DEXNAV, with Advance DexNav, keeps its tile in the three regions; before, it went inside the POKéNAV. The game's own list still has the POKéNAV as it was.
 - Kanto's trainers are in the PHONE. Beating one of the 85 who come back stronger, from ROUTE 3 to the Sevii Islands, gives their number, and those beaten before are there too. They can be called, each with something of their own to say, and they call: to chat, or to ask for another battle. Whoever wants one is at the top of the list with a green mark, waits on their road with a hand up, and fights with their next team, by the VS. SEEKER's rules. About one in five wants a battle each day.

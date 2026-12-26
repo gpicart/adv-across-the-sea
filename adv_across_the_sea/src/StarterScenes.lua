@@ -60,8 +60,8 @@ end
 
 -- The script that asks for a trio and one of its three, and gives it: for a
 -- region whose opening is not played.  `var` is where the game keeps which
--- one was the first.  Its name, to `call`.
-function StarterScenes:addGift(regionId, var, numbers, bundle)
+-- one was the first, and `after(kind)` is told which.  Its name, to `call`.
+function StarterScenes:addGift(regionId, var, numbers, bundle, after)
   local engine, key = self.engine, "starters:" .. regionId .. ":"
   local names, choose = numbers.to.specials.byName, FIRST_GIFT + self.gifts
   self.gifts = self.gifts + 1
@@ -70,6 +70,7 @@ function StarterScenes:addGift(regionId, var, numbers, bundle)
       self.starters:choose(regionId, trio)
       engine.Flags.setVar(engine.Space.store, ctx, var, self.starters:numberOf(regionId, kind))
       engine.Flags.setVar(engine.Space.store, ctx, StarterGift.SPECIES, trio.species[kind])
+      after(kind)
       done()
     end)
   end)

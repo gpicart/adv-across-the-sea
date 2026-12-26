@@ -6,7 +6,7 @@ Play Kanto and Hoenn in the same save. Pick the region you want to start in, and
 
 This is a beta. Both regions can be played from start to end, but there may be bugs. If you find one, open an [issue](https://github.com/gpicart/adv-across-the-sea/issues).
 
-Johto is on the way. You cannot go there yet.
+Johto is on the way. The boat goes there, but its story is not finished, and a game cannot start there yet.
 
 [Pictures](https://github.com/gpicart/adv-across-the-sea/releases/latest/download/across-the-sea-pictures.png)
 

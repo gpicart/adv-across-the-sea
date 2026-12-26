@@ -9,6 +9,7 @@ MapmakerScenes.__index = MapmakerScenes
 local RESULT = 0x800D
 local FIRST_FIGHT = 30101 -- a special for each battle, past the boat's (VoyageScenes.lua)
 local FRIEND, STRANGER = 1, 2
+local HOST = "hoenn" -- Emerald's own region
 
 function MapmakerScenes.new(engine, story, team, sprite)
   return setmetatable({ engine = engine, story = story, own = story.OWN, team = team, sprite = sprite },
@@ -22,7 +23,14 @@ function MapmakerScenes:seed(store)
   store.flags[own.seeded], store.flags[own.hidden[1]], store.flags[own.notLanded] = true, true, true
 end
 
--- The first trip to a region: he is there already, whatever was left to do
+function MapmakerScenes:waitsIn(regionId)
+  for _, landing in ipairs(self.story.landings) do
+    if landing.region == regionId then return true end
+  end
+  return false
+end
+
+-- The first trip to a region where he waits: he is there already, whatever was left to do
 -- on the other side.
 function MapmakerScenes:cross(store)
   local own, stage = self.own, store.vars[self.own.stage] or 0
@@ -39,9 +47,9 @@ function MapmakerScenes:install(voyage)
     self:seed(store)
     return loaded
   end
-  function voyage.begin(...)
-    begin(...)
-    self:cross(self.engine.Space.store)
+  function voyage.begin(sea, shore)
+    begin(sea, shore)
+    if self:waitsIn(shore.region or HOST) then self:cross(self.engine.Space.store) end
   end
 end
 
