@@ -1,5 +1,5 @@
--- Johto's people on the map, as tall as FireRed's: its GYM LEADERS, WILL and
--- KAREN of the ELITE FOUR, TEAM ROCKET's chiefs, those of the towns, and some
+-- Johto's people on the map, as tall as FireRed's: PROF. ELM, SILVER, the GYM
+-- LEADERS, WILL and KAREN, TEAM ROCKET's chiefs, those of the towns, and some
 -- POKéMON.  They were made for this mod after HeartGold and SoulSilver, and no
 -- file of a game is here.  What the fields are is written in src/JohtoCast.lua,
 -- which has them too.
@@ -594,6 +594,35 @@ JohtoPeople.elm = {
       ".bmmmmjeeeeee#", ".bmggmjebbeee#", ".bm#nbbbjjbe#.", ".ee#lmjejjbe#.", ".bmmmmjjjbe#..",
       "..bjjjjjbb#...", "...bbbbbla....", "....dnlnlna...", "...aildnnda...", "...akndnnda...",
       "...ainbmjbla..", "....#flbblla..", ".....#cff##...", "....#bbbb#....", ".....####.....",
+    },
+  },
+}
+
+JohtoPeople.silver = {
+  colors = {
+    ["#"] = { 0, 0, 0 }, a = { 24, 24, 32 }, b = { 52, 28, 76 }, c = { 113, 14, 34 }, d = { 123, 60, 63 },
+    e = { 185, 30, 48 }, f = { 74, 63, 136 }, g = { 164, 78, 64 }, h = { 90, 86, 160 }, i = { 231, 70, 56 },
+    j = { 186, 116, 96 }, k = { 225, 146, 116 }, l = { 254, 133, 103 }, m = { 238, 166, 134 },
+    n = { 254, 214, 181 },
+  },
+  views = {
+    {
+      "......cc.....", "....ccicc....", "..cciieiicc..", ".ceiiiiiiiec.", ".ciliiiiilic.", "ceiiliilleiec",
+      "ceeicciiiieec", "ceeekkcciicec", "ceeckkkkcieec", ".cegannnacec.", ".cemannnamec.", "cecknnnnnkcec",
+      ".cc#jmmmjacc.", "..#fbbcbbf#..", ".#fbffeffbf#.", "dmj#ffeff#jmd", ".d#beefeeb#d.", "..#ffb#bff#..",
+      "..#cc#.#cc#..", "...##...##...",
+    },
+    {
+      "......cc.....", "....ccicc....", "..cciieiicc..", ".ceiiiiiiiec.", ".cliiiiiiilc.", "ceiiiiiiiiiec",
+      "ceeeiiiiieeec", "ceeeeeeeeeeec", "ceeeeeeeeeeec", ".ceeeeeeeeec.", ".ceeeeeeeeec.", "ceeceeeeeceec",
+      ".ccceeceeccc.", "..#fccfccf#..", ".#fbfffffbf#.", "dkaefffffeakd", ".d#feeeeef#d.", "..#ffb#bff#..",
+      "..#cc#.#cc#..", "...##...##...",
+    },
+    {
+      "..cccc......", "..ciiicc....", "...ceiiicc..", "..ciiiiiiic.", ".cliiiilliec", "ceciiileeeec",
+      "cemciiieeeec", ".cmmciieeeec", ".dnanciceeec", ".dnanciceec.", ".dnnnkceeec.", "..dnnkceeeec",
+      "...ddbh#ecc.", "...#cbhh#c..", "...#f#fh#...", "...#fdmm#...", "...#edddd...", "....#ff#....",
+      "...#ccc#....", "....###.....",
     },
   },
 }

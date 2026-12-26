@@ -8,7 +8,7 @@ local Johto, OwnPictures = Kit.module("Johto"), Kit.module("OwnPictures")
 local People, League = Kit.module("JohtoPeople"), Kit.module("LeagueCast")
 local NAMES = { "falkner", "bugsy", "whitney", "morty", "chuck", "jasmine", "pryce", "clair",
   "will", "karen", "archer", "ariana", "petrel", "proton", "eusine", "kimono", "sage", "kurt", "dragonMaster",
-  "elm" }
+  "elm", "silver" }
 local THREE = { "koga", "bruno", "lance" }
 local COMMON, WIDE, HEIGHT, FRAMES, COLORS = 16, 32, 32, 9, 15
 
