@@ -22,7 +22,7 @@ The BAG, your team and the SUMMARY of a POKéMON open in it too. In the BAG, lef
 
 So does the PC, with a monitor that shows what each row is for. Of the items kept in it, A takes one out or throws it away, and SELECT changes its place. The MAILBOX shows each letter as you go through them; A has READ, MOVE TO BAG and GIVE.
 
-In the BOXES of POKéMON, SELECT takes the one under the cursor and A puts it somewhere else. To move several, START marks the first, A marks the others, START takes them and A puts them from that place on, in this BOX or in another. Up from the first row is the name of the BOX: left and right change it, and A has JUMP, WALLPAPER and NAME. Up again is PARTY, your team. In MOVE ITEMS, SELECT takes the item and A gives it to another POKéMON; if that one had something, they swap. MAIL stays where it is.
+In the BOXES of POKéMON, SELECT takes the one under the cursor and A puts it somewhere else. Your team is the row under the BOX: go down to it to take one, or to put there the one you carry, and up to go back. To move several, START marks the first, A marks the others, START takes them and A puts them from that place on, in this BOX or in another. Up from the first row is the name of the BOX: left and right change it, and A has JUMP, WALLPAPER and NAME. Up again goes round to your team. In MOVE ITEMS, SELECT takes the item and A gives it to another POKéMON; if that one had something, they swap. MAIL stays where it is.
 
 TODAY is what there is each day in both regions: Hoenn's lottery, tides, berries and outbreaks, and the trainers of Kanto who want a rematch. Left and right go to another day. Something is on the list once you have been to its place.
 

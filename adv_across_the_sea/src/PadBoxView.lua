@@ -11,7 +11,7 @@ local SummaryFacts = require(folder .. "SummaryFacts")
 local PadBoxView = {}
 PadBoxView.__index = PadBoxView
 
-local TITLE, PARTY, SLOTS = 0, -10, 30
+local TITLE, SLOTS = 0, 30
 local MODES = { browse = true, action_menu = true, box_menu = true, pick_box = true, deposit_box_full = true,
   pick_wallpaper = true, party_drawer = true, message = true }
 -- Where each word is in the engine's list of them.
@@ -111,7 +111,7 @@ end
 local function keysOf(menu, own, under, picker)
   local group, inBox = own.group, menu.mode == "browse"
   return PadBoxKeys.of({ mode = menu.mode, isMon = under ~= nil, onTitle = inBox and menu.cursorSlot == TITLE,
-    onParty = inBox and menu.cursorSlot == PARTY, isHolding = menu.holdingMon ~= nil,
+    isHolding = menu.holdingMon ~= nil,
     isCarrying = group and group.isCarried,
     isMarking = group ~= nil,
     isItems = menu.subMode == "move_items", hasItem = BoxItems.of(under) ~= nil,
@@ -143,8 +143,8 @@ function PadBoxView:of(menu, own)
     most = SLOTS,
     wallpaper = menu.mode == "pick_wallpaper" and menu.wallpaperCursor or box.wallpaper,
     cursor = not onTeam and menu.cursorSlot or nil, isBouncing = menu.hoverFrame == 1,
-    onTitle = not onTeam and menu.cursorSlot == TITLE, onParty = not onTeam and menu.cursorSlot == PARTY,
-    team = onTeam and { mons = menu._session.party, cursor = menu.partyCursor } or nil,
+    onTitle = not onTeam and menu.cursorSlot == TITLE,
+    team = { mons = menu._session.party, cursor = onTeam and menu.partyCursor or nil },
     card = mon and self.facts:card(mon, { _playerState = menu._session }, "party") or nil,
     holding = menu.holdingMon, group = own.group, lifted = own.lifted, isItems = menu.subMode == "move_items",
     item = self:itemOf(menu, own, under), actions = list.actions, side = list.side, picker = picker,
