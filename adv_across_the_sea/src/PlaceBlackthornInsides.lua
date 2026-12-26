@@ -1,5 +1,6 @@
 -- The insides of Blackthorn City, but the GYM.
 local TownInsides = require((...):gsub("[^.]+$", "") .. "TownInsides")
+local JohtoTrades = require((...):gsub("[^.]+$", "") .. "JohtoTrades")
 local TOWN = "JO_BLACKTHORN_CITY"
 local INSIDE = 8
 
@@ -44,10 +45,14 @@ return {
     { "bookcase", 0, 0 }, { "window", 3, 0 }, { "cupboard", 6, 0 }, { "plant", 9, 6 },
     { "woodenTable", 1, 4 }, { "mat", 3, 7 },
   }, {
-    { "OBJ_EVENT_GFX_LASS", 6, 4, "down", name = "emy", talk = {
-      { "say", "I'm EMY! I collect POKéMON that look\nstrong but are really sweet.\\p"
-        .. "One day I'll trade one with somebody.\nI haven't decided which one yet!" },
-    } },
+    { "OBJ_EVENT_GFX_LASS", 6, 4, "down", name = "emy", talk = JohtoTrades.steps("DORIS", {
+      offer = "I'm EMY! DRAGONAIR is so cute, and I\ndon't have one.\\p"
+        .. "Do you have a girl DRAGONAIR? I'd give\nyou my DODRIO for her!",
+      no = "EMY: You don't want to trade?\nOh, darn…",
+      wrong = "EMY: That's not a girl DRAGONAIR.\nOh, darn…",
+      done = "EMY: Wow! Thank you! I always wanted\na DRAGONAIR!",
+      after = "EMY: How is that DODRIO of mine?\\pYour DRAGONAIR is so pretty that I\ncan't stop looking at her!",
+    }) },
   }, { { 0, 1, "A magazine with DRAGONAIR on the\ncover." }, { 1, 1, "A magazine with DRAGONAIR on the\ncover." } }),
   {
     id = "JO_BLACKTHORN_DELETERS_HOUSE",

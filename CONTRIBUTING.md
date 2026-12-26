@@ -53,6 +53,7 @@ A driver plays the real game headless with the mod installed. It needs the playe
     tools/driver.sh adv_across_the_sea/tests/drivers/bag.lua    # both games' key items, and room for all
     tools/driver.sh adv_across_the_sea/tests/drivers/padbag.lua # the bag on the POKéPAD, everything it does on the map
     tools/driver.sh adv_across_the_sea/tests/drivers/padbagplaces.lua # and in battle, in a shop, at the item PC, from the team and for berries
+    tools/driver.sh adv_across_the_sea/tests/drivers/padshop.lua # buying on the POKéPAD: how many, no money, no room, TMs, decorations, every shop's prices
     tools/driver.sh adv_across_the_sea/tests/drivers/padoptions.lua # OPTIONS on the POKéPAD: every row, its values and its help; also with every adv_* mod
     tools/driver.sh adv_across_the_sea/tests/drivers/padsettings.lua # and what it opens: CONTROLS, MODS and SHADER FX
     tools/driver.sh adv_across_the_sea/tests/drivers/names.lua  # the keyboard for names, and remembering a move

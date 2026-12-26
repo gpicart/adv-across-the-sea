@@ -1,5 +1,6 @@
 -- The DEPT. STORE of Goldenrod City: inside it is the one of the region across
 -- the sea, with other people and other things for sale.
+local JohtoTrades = require((...):gsub("[^.]+$", "") .. "JohtoTrades")
 local TOWN, INSIDE = "JO_GOLDENROD_CITY", 8
 local LIFT = "The lift is being mended.\nPlease take the stairs."
 local ROOF = "FR_CELADON_CITY_DEPARTMENT_STORE_ROOF"
@@ -98,6 +99,13 @@ return {
       { "say", "A POKéMON from a trade keeps its name.\\p"
         .. "That's how its first TRAINER loved it.\nIt wouldn't be right to change it." },
     } },
+    { "OBJ_EVENT_GFX_COOLTRAINER_M", 11, 6, "left", name = "mike", talk = JohtoTrades.steps("MUSCLE", {
+      offer = "MIKE: I collect POKéMON. Do you have\nan ABRA?\\pDo you want to trade it for my\nMACHOP?",
+      no = "MIKE: You don't want to trade? Aww…",
+      wrong = "MIKE: Huh? That's not an ABRA.\nWhat a letdown…",
+      done = "MIKE: Yay! I got myself an ABRA!\nThanks!",
+      after = "MIKE: Hi, how's my old MUSCLE?",
+    }) },
   }, { 8, "5F  MACHINES\nMake your POKéMON your own" }),
   {
     id = id("ROOF"),

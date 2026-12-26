@@ -105,8 +105,17 @@ local function sign()
   M.Message.setFrame(nil)
 end
 
+local function row(key)
+  local ctx = { game = Kit.game, options = Kit.session().options }
+  for _, found in ipairs(ui("option_rows").build(ctx)) do
+    if found.id == "adv_across_the_sea." .. key then return found, ctx end
+  end
+end
+
+-- The game's own, on CLASSIC: the POKéPAD's has a driver of its own, padshop.
 local function shop()
-  local menu = ui("shop_menu")
+  local menu, own, ctx = ui("shop_menu"), row("screens")
+  own.step(ctx, 1)
   menu.show({ session = Kit.session(), items = { 4, 13, 22 } })
   U.wait(60)
   shot("shop", 2)
@@ -118,6 +127,7 @@ local function shop()
   shot("shop-sure", 2)
   Kit.press("b", function() return not menu.open end, 12)
   U.wait(40)
+  own.step(ctx, 1)
 end
 
 local function pc()
@@ -161,15 +171,8 @@ local function battle()
   Kit.finish()
 end
 
-local function row()
-  local ctx = { game = Kit.game, options = Kit.session().options }
-  for _, found in ipairs(ui("option_rows").build(ctx)) do
-    if found.id == "adv_across_the_sea.boxes" then return found, ctx end
-  end
-end
-
 local function classic()
-  local own, ctx = row()
+  local own, ctx = row("boxes")
   if not check(own, "OPTIONS has TEXT BOXES") then return end
   own.step(ctx, 1)
   equal(own.value(ctx), "CLASSIC", "TEXT BOXES goes to")
