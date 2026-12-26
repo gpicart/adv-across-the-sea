@@ -152,7 +152,30 @@ function PadPieces.drawBar(x, y, height, count, seen, above)
   love.graphics.setColor(1, 1, 1, 1)
 end
 
--- The line at the bottom: { { "A", "Use" }, { "<>", "Page" } }.
+-- How many rows are above the first in sight.
+function PadPieces.above(chosen, count, seen)
+  return math.max(0, math.min(chosen - math.ceil(seen / 2) - 1, count - seen))
+end
+
+-- A list with its bar when it is long.  `box`: x, y, width, pitch, seen, and
+-- `isText` when there is no cursor to draw.  `paint(index, y, right,
+-- isChosen)` draws a row, which ends at `right`.
+function PadPieces:drawList(box, count, chosen, paint)
+  local above = PadPieces.above(chosen, count, box.seen)
+  local right = box.x + box.width
+  if count > box.seen then
+    PadPieces.drawBar(right - 3, box.y + 1, box.seen * box.pitch - 2, count, box.seen, above)
+    right = right - 5
+  end
+  for line = 1, math.min(box.seen, count) do
+    local index, y = above + line, box.y + (line - 1) * box.pitch
+    local isChosen = index == chosen and not box.isText
+    if isChosen then self:drawHeld(box.x, y, right - box.x, box.pitch + 1) end
+    paint(index, y, right, isChosen)
+  end
+end
+
+-- The line at the bottom, which answers with where it ends: { { "A", "Use" }, { "<>", "Page" } }.
 function PadPieces:drawKeys(keys)
   local x = S.x + 6
   for _, key in ipairs(keys) do
@@ -160,6 +183,7 @@ function PadPieces:drawKeys(keys)
     self.font.draw(key[2], x, FOOT, INK.word)
     x = x + self.font.measure(key[2], INK.word) + 12
   end
+  return x - 12
 end
 
 function PadPieces:lines(text, width, look)
@@ -191,7 +215,7 @@ end
 
 -- What the game says, over the bottom of the page: { text, answers, cursor }.
 -- The box grows upwards for answers and long words.  `age`: seconds, for the
--- arrow that waits.
+-- arrow that waits, or nil when A does not go on.
 function PadPieces:drawSaid(said, age)
   local lines = self:lines(said.text, BOX.width - BOX.margin * 2, INK.said)
   local inside = #lines * BOX.pitch + (said.answers and ANSWER.height + 1 or 0)
@@ -203,7 +227,7 @@ function PadPieces:drawSaid(said, age)
     self.font.draw(line, BOX.x + BOX.margin, top + (index - 1) * BOX.pitch, INK.said)
   end
   if said.answers then return self:drawAnswers(said, BOX.bottom - ANSWER.height - 4) end
-  PadPieces.drawTip(BOX.x + BOX.width - 13, BOX.bottom - 8 + math.floor(age * 3) % 2, 1)
+  if age then PadPieces.drawTip(BOX.x + BOX.width - 13, BOX.bottom - 8 + math.floor(age * 3) % 2, 1) end
 end
 
 return PadPieces

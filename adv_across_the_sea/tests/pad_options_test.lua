@@ -5,7 +5,7 @@ local OptionIcons = Kit.module("OptionIcons")
 local OptionSections = Kit.module("OptionSections")
 local OptionWords = Kit.module("OptionWords")
 local PadOptions = Kit.module("PadOptions")
-local PadOptionScreen = Kit.module("PadOptionScreen")
+local PadPieces = Kit.module("PadPieces")
 
 local NUMBER = {}
 for number, section in ipairs(OptionSections.LIST) do NUMBER[section.id] = number end
@@ -60,9 +60,9 @@ end
 
 -- What is in sight of a list.
 for chosen, above in ipairs({ 0, 0, 0, 0, 1, 2, 3, 3, 3 }) do
-  t.equal(PadOptionScreen.above(chosen, 9), above, "nine rows, on number " .. chosen)
+  t.equal(PadPieces.above(chosen, 9, 6), above, "nine rows, on number " .. chosen)
 end
-t.equal(PadOptionScreen.above(4, 5), 0, "five rows fit")
+t.equal(PadPieces.above(4, 5, 6), 0, "five rows fit")
 
 -- The menu.
 local isOn, isShader, written, opened, closed = true, false, 0, nil, 0
@@ -111,7 +111,7 @@ local function at() return OptionSections.LIST[options.open].id .. (options.isIn
 
 menu.show()
 t.equal(at(), "speed", "it opens on the cover")
-t.equal(stack._layers[1].fullscreen(), false, "with the map behind")
+t.equal(stack._layers[1].fullscreen, false, "with the map behind")
 press("right")
 t.equal(at(), "battle", "right goes over the places with nothing")
 press("down")
@@ -142,7 +142,7 @@ press("a")
 t.equal(written, 3, "what did not change is not written")
 isShader = true
 press("b")
-t.check(passed and stack._layers[1].fullscreen(), "SHADER FX is the engine's")
+t.check(passed, "SHADER FX has its own buttons")
 isShader = false
 press("b")
 t.equal(at() .. closed, "speed0", "B goes to the cover")

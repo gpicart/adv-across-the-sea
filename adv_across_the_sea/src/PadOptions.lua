@@ -72,11 +72,11 @@ function PadOptions:take(menu)
   self.isInside, self.chosen = false, 1
   self.frame:open(self.engine.StartList.open) -- START's tiles are on the same cover
   for _, layer in ipairs(self.engine.Stack._layers) do
-    if layer.id == LAYER then layer.fullscreen = function() return not self:shows() end end
+    if layer.id == LAYER then layer.fullscreen = not self.isOurs end
   end
 end
 
--- SHADER FX is a list inside the engine's screen.
+-- SHADER FX is a list inside the engine's screen (src/PadShaders.lua).
 function PadOptions:shows() return self.isOurs and not self.engine.ShaderMenu.isOpen() end
 
 function PadOptions:sound() self.engine.Kit.playSe("SE_SELECT") end

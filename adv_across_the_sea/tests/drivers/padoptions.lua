@@ -186,7 +186,7 @@ local function opens(id, isLayer)
   to(id)
   Kit.tap("a", 40)
   if isLayer then check(layer() ~= "option", id .. " opens " .. tostring(layer())) end
-  shot("opens-" .. id, true)
+  Kit.shot("padoptions-opens-" .. id)
   Kit.press("b", function() return layer() == "option" and not require("src.ui.game3.shaderfx_menu").isOpen() end, 8)
   U.wait(20)
   shot("back-from-" .. id)
