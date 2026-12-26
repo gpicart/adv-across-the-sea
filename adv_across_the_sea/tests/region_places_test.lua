@@ -24,9 +24,10 @@ local flags = {
   setFlag = function(session, _, id, on) session.flags[id] = on end,
   setVar = function(session, _, id, value) session.vars[id] = value end,
 }
+local blocks = { compatTable = function() return profile.get().safari end }
 Kit.module("RegionSafari").install(kanto, numbers, {
   Safari = safari, BattleProfile = profile, BattleUi = ui, SaveRules = rules, Flags = flags, StartMenu = menu,
-  StartMenuFrlg = { extraWindow = function() return "steps and balls" end },
+  StartMenuFrlg = { extraWindow = function() return "steps and balls" end }, Pokeblock = blocks,
 }, here)
 t.check(safari.FLAG_SYS_SAFARI_MODE == 0x2800 and safari.VAR_ENTRANCE_SCENE == 0x2406E, "its flag and its variable")
 safari.enter({})
@@ -35,6 +36,7 @@ inKanto = true
 local battle = profile.get()
 t.check(battle.safari == nil and battle.kind == "wild" and wildSafari.safari, "a battle without Pokeblocks in Kanto")
 t.check(profile.get() == battle, "made once")
+t.check(blocks.compatTable() == wildSafari.safari, "and POKéBLOCKs are eaten there too")
 t.equal(menu.extraWindow("safari"), "steps and balls", "the menu's window")
 ui._menuLabels = "FIGHT"
 safari.enter({})
