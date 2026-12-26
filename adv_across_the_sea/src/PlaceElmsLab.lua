@@ -1,12 +1,27 @@
 -- Professor Elm's laboratory: his desk, his two aides, and the table with the
 -- three POKéMON.
 
--- A ball on the table, with the kind of the three that is in it.
-local function ball(x, kind, name, what)
+-- Which three are on the table: of any region, as his friends send him theirs.
+local whichThree = { "trio",
+  kanto = {
+    { "say", "PROF. ELM: These three are from\nKANTO. PROF. OAK sent them to me.\\p"
+      .. "My own from JOHTO are in the back,\nsafe and sound." },
+  },
+  johto = { { "say", "PROF. ELM: My own three, from JOHTO!\nI've known them since they hatched." } },
+  hoenn = {
+    { "say", "PROF. ELM: These three are from\nHOENN. PROF. BIRCH sent them to me.\\p"
+      .. "My own from JOHTO are in the back,\nsafe and sound." },
+  },
+}
+
+-- A ball on the table, with the kind of the three that is in it: its number is
+-- that of JohtoStory.TYPES.
+local function ball(x, number, kind)
   local flag = kind:upper() .. "_TAKEN"
   return { "OBJ_EVENT_GFX_ITEM_BALL", x, 4, "down", name = kind, hidden = flag, talk = {
     { "ifIs", "ELM", 1, yes = {
-      { "ask", ("It's %s, the %s\nPOKéMON. Do you want it?"):format(name, what), no = { { "stop" } } },
+      { "call", "lookInBall", number },
+      { "ask", ("It's {STR_VAR_1}, of the %s\ntype. Do you want it?"):format(kind:upper()), no = { { "stop" } } },
       { "leave", kind },
       { "set", flag },
       { "var", "ELM", 2 },
@@ -86,7 +101,8 @@ return {
   people = {
     { "elm", 8, 4, "down", talk = {
       { "ifIs", "ELM", 1, yes = {
-        { "say", "PROF. ELM: Go on, choose one!\nThey're as nervous as you are." },
+        { "ask", "PROF. ELM: Go on, choose one!\nThey're as nervous as you are.\\p"
+          .. "Or would you like to see three from\nanother region?", yes = { whichThree } },
       } },
       { "ifIs", "ELM", 2, yes = {
         { "say", "PROF. ELM: MR. POKéMON's house is up\nROUTE 30, north of CHERRYGROVE CITY.\\p"
@@ -132,9 +148,9 @@ return {
       { "say", "I type what the professor writes.\nWell, what I think he writes…" },
     } },
     { "OBJ_EVENT_GFX_POLICEMAN", 7, 6, "right", name = "officer", hidden = "OFFICER_GONE" },
-    ball(9, "grass", "CHIKORITA", "leaf"),
-    ball(10, "fire", "CYNDAQUIL", "fire mouse"),
-    ball(11, "water", "TOTODILE", "big jaw"),
+    ball(9, 0, "grass"),
+    ball(10, 1, "fire"),
+    ball(11, 2, "water"),
   },
   signs = {
     { 0, 2, { { "ask", "It heals POKéMON. Do you want\nto use it?", yes = { { "heal" } } } } },
@@ -159,7 +175,9 @@ return {
         .. "My friend MR. POKéMON has written:\nhe found something odd, he says.\\p"
         .. "He always says so. But this time…\nI have a feeling!\\p"
         .. "I can't leave all this. Would you go\nand see it for me?\\p"
-        .. "Nobody should walk that road alone.\nTake one of my three POKéMON!" },
+        .. "Nobody should walk that road alone.\nI want you to have a POKéMON!\\p"
+        .. "My friends send me theirs, too.\nWhich region should yours be from?" },
+      whichThree,
       { "walk", "elm", "look right", "wait", "look left" },
       { "say", "PROF. ELM: They're on the table.\nTake your time." },
       { "var", "ELM", 1 },

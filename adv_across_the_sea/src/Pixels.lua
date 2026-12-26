@@ -13,6 +13,17 @@ function Pixels.new(width, height, put)
   return setmetatable({ width = width, height = height, put = put }, Pixels)
 end
 
+-- What `draw(pixels)` leaves on a clear canvas, to be shown on the screen.
+function Pixels.image(width, height, draw)
+  local data = love.image.newImageData(width, height)
+  draw(Pixels.new(width, height, function(x, y, rgb)
+    data:setPixel(x, y, rgb[1] / 255, rgb[2] / 255, rgb[3] / 255, 1)
+  end))
+  local image = love.graphics.newImage(data)
+  image:setFilter("nearest", "nearest")
+  return image
+end
+
 function Pixels:dot(rgb, x, y)
   x, y = math.floor(x), math.floor(y)
   if rgb and x >= 0 and y >= 0 and x < self.width and y < self.height then self.put(x, y, rgb) end

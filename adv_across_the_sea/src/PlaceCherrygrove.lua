@@ -100,10 +100,13 @@ local function silver(y)
     step({ "walk", "silver" }, times(4, "left"), times(3, "up"), times(3, "left")),
     { "leave", "silver" },
     { "set", "SILVER_OFF_ROAD" },
-    -- The one he took is not on Elm's table any more.
-    { "ifIs", "STARTER", 0, yes = { { "set", "FIRE_TAKEN" } } },
-    { "ifIs", "STARTER", 1, yes = { { "set", "WATER_TAKEN" } } },
-    { "ifIs", "STARTER", 2, yes = { { "set", "GRASS_TAKEN" } } },
+    -- The one he took is not on Elm's table any more; he always takes one
+    -- of JOHTO's.
+    { "call", "ownTrio", cases = { {
+      { "ifIs", "STARTER", 0, yes = { { "set", "FIRE_TAKEN" } } },
+      { "ifIs", "STARTER", 1, yes = { { "set", "WATER_TAKEN" } } },
+      { "ifIs", "STARTER", 2, yes = { { "set", "GRASS_TAKEN" } } },
+    } } },
     { "clear", "OFFICER_GONE" },
     { "var", "ELM", 4 },
     { "song" },

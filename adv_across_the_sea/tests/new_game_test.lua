@@ -1,6 +1,7 @@
 -- NEW GAME: the cards, going back, and the opening of the one that is chosen.
 local Kit = dofile("adv_across_the_sea/tests/kit.lua")
 local t = Kit.new()
+Kit.constants()
 local RegionChoice, NewGame = Kit.module("RegionChoice"), Kit.module("NewGame")
 local CharacterChoice = Kit.module("CharacterChoice")
 local RegionOpening = Kit.module("RegionOpening")
@@ -36,7 +37,11 @@ t.equal(press(choose(), "right", "b"), 0, "back")
 t.equal(press(choose(), "right"), nil, "nothing chosen yet")
 local screen = choose()
 t.equal(screen:update({ a = true }, 0), nil, "deaf while it appears")
-t.check(screen:left(1) == 2 and screen:left(2) == 16, "two cards in the middle of the screen")
+for _ = 1, 40 do screen:update({}, 0) end
+t.check(screen.opening == 1 and screen.open[1] == 1 and screen.open[2] == 0, "the first region is open")
+screen:update({ right = true }, 0)
+for _ = 1, 16 do screen:update({}, 0) end
+t.check(screen.open[1] == 0 and screen.open[2] == 1, "and closes for the next one")
 
 local told = {}
 local function story(name)
@@ -47,7 +52,7 @@ local function story(name)
   end }
 end
 local people = { { name = "RED" }, { name = "LEAF" }, { name = "BRENDAN" }, { name = "MAY" } }
-local pointed, chosen = {}, {}
+local pointed, chosen, playing = {}, {}, nil
 local screens = {
   region = function(_, cursor) return RegionChoice.new(cards, engine, cursor) end,
   character = function(cursor)
@@ -55,6 +60,7 @@ local screens = {
     return CharacterChoice.new(people, engine, cursor)
   end,
   chosen = function(number) chosen[#chosen + 1] = number end,
+  music = function(on) playing = on end,
 }
 local function start()
   local kanto, hoenn = story("KANTO"), story("HOENN")
@@ -62,7 +68,9 @@ local function start()
   return NewGame.new({ kanto, hoenn }, screens, "s", "c")
 end
 t.equal(press(start(), "b"), "menu", "B goes back to the main menu")
+t.equal(playing, false, "and the song ends")
 local game = start()
+t.equal(playing, true, "the song plays from the first screen on")
 t.equal(press(game, "right", "a", "b", "a", "right", "a"), "done HOENN", "the opening's own answer")
 t.equal(table.concat(pointed, " "), "3 3", "Hoenn's first is pointed at, and B went back to Hoenn's card")
 t.equal(table.concat(chosen, " "), "4", "the next one is chosen, before the opening begins")
@@ -75,4 +83,29 @@ local naming = { templateFromManifest = function(_, name) return name end }
 RegionOpening.wrapNaming(naming)
 t.equal(naming.templateFromManifest({}, "RIVAL"), "PLAYER", "the rival's name is written like the player's")
 t.equal(naming.templateFromManifest({}, "BOX"), "BOX", "the others as always")
+
+-- Elm's: Birch's speech in other words, that ends in New Bark.
+local ElmWords, Johto = Kit.module("ElmWords"), Kit.module("Johto")
+local TextIR = require("src.core.game3.scripting.text_ir")
+for _, name in ipairs({ "Birch_Welcome", "ThisIsAPokemon", "Birch_MainSpeech", "Birch_AndYouAre", "Birch_BoyOrGirl",
+  "Birch_WhatsYourName", "Birch_SoItsPlayer", "Birch_YourePlayer", "Birch_AreYouReady" }) do
+  local words = ElmWords.of("gText_" .. name, TextIR)
+  t.check(words and words[#words].t == "eos", "his words for " .. name)
+  local line = 0
+  for _, part in ipairs(words) do
+    line = part.t == "text" and line + #part.s:gsub("[\128-\191]", "") or part.t == "player" and line + 7 or 0
+    t.check(line <= 38, name .. " fits the box")
+  end
+end
+local home = {}
+for _, place in ipairs(Johto.places) do home[place.id] = place end
+local begins = Johto.begins
+local bed = home[begins.healMap].bed
+t.check(home[begins.map] and bed.x == begins.healX and bed.y == begins.healY, "who loses wakes up where MOM heals")
+local picture, width = Kit.module("ElmPicture"), nil
+for _, row in ipairs(picture.rows) do
+  width = width or #row
+  t.equal(#row, width, "the rows of his picture are as long")
+  for letter in row:gmatch("[^.]") do t.check(picture.colors[letter], "a colour for " .. letter) end
+end
 t.finish()

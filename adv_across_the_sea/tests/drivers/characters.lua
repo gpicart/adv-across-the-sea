@@ -64,7 +64,7 @@ end
 
 local function choose(game)
   U.wait(60)
-  if who.hoenn then U.tap(game, "right") U.wait(20) end
+  for _ = 1, who.hoenn and 2 or 0 do U.tap(game, "right") U.wait(30) end
   U.tap(game, "a")
   U.wait(80)
   for _ = 1, math.abs(who.steps) do U.tap(game, who.steps < 0 and "left" or "right") U.wait(20) end
