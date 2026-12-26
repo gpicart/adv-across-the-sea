@@ -1,6 +1,7 @@
 -- When the POKéPAD rings: at the end of a step, outside, as Emerald's own
--- calls do, and one at a time.  All of them, ours (src/CallList.lua) and
--- Emerald's, share a gap of steps with no call.
+-- calls do, and one at a time.  All of them, the story's (src/CallList.lua),
+-- the trainers' (src/Rematches.lua) and Emerald's, share a gap of steps with
+-- no call.
 local folder = (...):gsub("[^.]+$", "")
 local OwnCalendar = require(folder .. "OwnCalendar")
 
@@ -8,11 +9,17 @@ local Calls = {}
 Calls.__index = Calls
 
 Calls.GAP = 300
+-- A trainer who wants to talk waits longer, and then it is a matter of luck,
+-- as in Emerald: three times in ten, asked every ten steps.
+Calls.TRAINERS_GAP = 900
+local EVERY, TRIES, LUCK = 10, 10, 3
 local KEY = "calls" -- in the mod's bucket: the day of the last time, by id
 local DAYS = { "sunday", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday" }
 
 -- `own`: box (src/CallBox.lua), list, save, clock() ({ weekday, 1 is Sunday,
--- hour }) and region(id), its row of src/RegionRows.lua.
+-- hour }), region(id), its row of src/RegionRows.lua, contacts
+-- (src/PhoneContacts.lua), trainers, by region (src/Rematches.lua), and
+-- random(count), from 1.
 function Calls.new(engine, own)
   return setmetatable({ engine = engine, own = own, box = own.box, list = own.list, steps = 0 }, Calls)
 end
@@ -44,7 +51,15 @@ function Calls:isTold(row, region)
     if self:hasFlag(region, name) then return false end
   end
   if row.league and not region.league() then return false end
-  return region.badges() >= (row.badges or 0)
+  local badges = region.badges()
+  return badges >= (row.badges or 0) and badges <= (row.most or badges)
+end
+
+-- Whether the player knows who calls, and that one is where the row says.
+function Calls:isKnown(row)
+  local contacts = self.own.contacts
+  if row.waits and contacts:whereIsMapmaker() ~= row.waits then return false end
+  return not row.contact or contacts:hasNumber(row.contact)
 end
 
 -- Whether it is its time, and it has not rung already.
@@ -60,8 +75,20 @@ function Calls:due()
   local here = self.engine.Map.current
   for _, row in ipairs(self.list) do
     local region = self.own.region(row.region)
-    if region and (row.anywhere or region.owns(here)) and self:isTime(row) and self:isTold(row, region) then
+    if region and (row.anywhere or region.owns(here)) and self:isTime(row) and self:isTold(row, region)
+      and self:isKnown(row) then
       return row
+    end
+  end
+end
+
+-- One of the trainers of the region the player is in.
+function Calls:trainer()
+  if self.steps < Calls.TRAINERS_GAP or self.steps % EVERY > 0 or self.own.random(TRIES) > LUCK then return nil end
+  for id, trainers in pairs(self.own.trainers) do
+    local region = self.own.region(id)
+    if region and region.owns(self.engine.Map.current) then
+      return trainers:caller(function(row) return self:isTime(row) end)
     end
   end
 end
@@ -94,7 +121,7 @@ function Calls:install()
   function match.tryStartMatchCall(session, game)
     self.steps = self.steps + 1
     if not session or self.steps < Calls.GAP then return false end
-    local row = match.mapAllowsMatchCall(session) and self:due()
+    local row = match.mapAllowsMatchCall(session) and (self:due() or self:trainer())
     if not row then return own(session, game) end
     self:ring(row, session)
     return true

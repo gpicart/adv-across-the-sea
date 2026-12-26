@@ -1,5 +1,5 @@
--- The calls that come in: one of ours in Kanto and in Johto, one of a script
--- and one of a trainer of Hoenn, and where nobody calls.
+-- The calls that come in: MOM's first one, one of ours in Kanto and in Johto,
+-- one of a script and one of a trainer of Hoenn, and where nobody calls.
 --
 --   EMERALD_ROM=<path> FIRERED_ROM=<path> tools/driver.sh adv_across_the_sea/tests/drivers/calls.lua
 local Kit = dofile(debug.getinfo(1, "S").source:match("^@(.*/)") .. "kit.lua")
@@ -58,6 +58,22 @@ local function listen(name, shot, scrolls)
   check(M.Player.cellX ~= x, "the player walks on")
 end
 
+-- The first of src/CallList.lua, once OAK gives the POKéDEX.
+local function story()
+  Kit.go("FR_PALLET_TOWN", 12, 9)
+  check(not walk(4), "nobody calls before the story begins")
+  for _, row in ipairs(Kit.game.mods.exports.adv_across_the_sea.regions()) do
+    if row.id == "kanto" then
+      Kit.setFlag(row.flag("FLAG_SYS_POKEDEX_GET"))
+      M.Space.store.vars[row.var("VAR_MAP_SCENE_PALLET_TOWN_PROFESSOR_OAKS_LAB")] = 6
+    end
+  end
+  check(walk(8), "and then MOM does")
+  listen("MOM", "calls-0-mom")
+  check(not walk(4), "once")
+  calls.list = {}
+end
+
 local function ours()
   local list = calls.list
   list[1] = { id = "driver.kanto", region = "kanto", name = "PROF. OAK", daily = true,
@@ -99,4 +115,4 @@ local function trainer()
   listen(match().trainerName(session, match().matchCallId(id)), "calls-4-trainer")
 end
 
-return Kit.run("calls", { setup, ours, script, trainer })
+return Kit.run("calls", { setup, story, ours, script, trainer })

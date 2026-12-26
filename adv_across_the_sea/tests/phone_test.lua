@@ -40,22 +40,14 @@ t.equal(at(), "HOENN 20 14", "each page keeps its cursor")
 book:refresh(function() return people(4) end)
 t.equal(at(), "HOENN 4 0", "and stays inside when there are fewer")
 t.equal(PhoneBook.new(pages, 6, "johto"):view().region, "KANTO", "where nobody is known, the first page")
+local first, second = { id = "a" }, { id = "b" }
+local moved = PhoneBook.new({ { id = "a", name = "A", contacts = { first, second } } }, 6)
+moved:refresh(function() return { second, first } end)
+t.equal(moved:view().chosen, 2, "the cursor follows who it was on")
 local alone = PhoneBook.new({ { id = "a", name = "A", contacts = people(1) } }, 6)
 t.check(not alone:move(1) and not alone:turn(1), "one contact alone stays")
 
--- Every line fits: the box takes 36 letters.
-local function fits(words, what)
-  words = words:gsub("{PLAYER}", "BRENDAN"):gsub("{REGION}", "JOHTO"):gsub("%%d", "251")
-  for page in (words:gsub("\\p", "\f") .. "\f"):gmatch("(.-)\f") do
-    local lines = 0
-    for line in (page .. "\n"):gmatch("(.-)\n") do
-      lines = lines + 1
-      local length = #line:gsub("[\128-\191]", "")
-      t.check(length <= 36, ("%s: %d letters in \"%s\""):format(what, length, line))
-    end
-    t.check(lines <= 2, what .. ": two lines a page")
-  end
-end
+local function fits(words, what) Kit.fits(t, words, what) end
 for region, rows in pairs(PhoneWords.mother) do
   for badges = 0, 8 do t.check(rows[badges], region .. "'s mother has words for " .. badges .. " badges") end
   for key, words in pairs(rows) do fits(words, region .. "'s mother " .. key) end
@@ -68,7 +60,7 @@ for _, meeting in ipairs(MapmakerRoad) do
 end
 
 -- Kanto's and Johto's contacts, on a save of our own.
-local kept, badges, champion, met, began = {}, 0, false, nil, true
+local kept, badges, champion, met, began, beaten = {}, 0, false, nil, true, {}
 local dex = { seen = {}, caught = {} }
 local engine = {
   Runtime = { getSession = function() return { dex = dex, name = "RED" } end },
@@ -83,7 +75,7 @@ end
 local contacts = PhoneContacts.new(engine, {
   save = { get = function(_, key) return kept[key] end, set = function(_, key, value) kept[key] = value end },
   progress = { kanto = progress("KANTO", 151), johto = progress("JOHTO", 251) },
-  mapmaker = function() return met end,
+  mapmaker = function() return met end, trainers = { kanto = { contacts = function() return beaten end } },
 })
 local function names(region)
   local out = {}
@@ -110,6 +102,14 @@ met = "route12"
 local atlas = contacts:list("kanto")[3]
 t.equal(atlas.mark .. " " .. atlas.note, "ready Battle! ROUTE 12", "ATLAS waits for a battle")
 t.check(contacts:hasNumber("johto.mom") and contacts:hasNumber("atlas"), "who has been met can be called")
+beaten = { { id = "kanto.trainer1", name = "BEN", place = "ROUTE 3", battle = "ROUTE 3",
+  speak = function() return "Hey!" end } }
+local ben = contacts:list("kanto")[4]
+t.equal(ben.note .. " " .. ben.mark .. " " .. ben.call().ir, "Battle! ROUTE 3 ready Hey!", "a trainer, after them")
+local screen = Kit.module("PhoneScreen").new({ measure = function(text) return #text * 5 end })
+t.equal(screen:noteOf(ben), "Battle! ROUTE 3", "it says that he wants a battle")
+t.equal(screen:noteOf({ note = "Battle! SEVAULT CANYON", place = "SEVAULT CANYON" }), "SEVAULT CANYON",
+  "or only where, when it is long")
 began = false
 t.equal(names("kanto"), "", "nobody before the region's story begins")
 t.check(not contacts:hasNumber("atlas"), "nor him")
