@@ -25,12 +25,12 @@ end
 local FULL = "pokedex dexnav pokemon bag phone trainer save option mods exit guide map"
 local entries = list(FULL)
 local pages = PadPages.new(entries)
-t.equal(placed(pages, 1, entries), "pokedex pokemon bag map dexnav phone trainer save option -", "the ten")
+t.equal(placed(pages, 1, entries), "pokedex pokemon bag map dexnav phone trainer save - option", "the ten")
 t.equal(placed(pages, 2, entries), "guide mods exit - - - - - - -", "the others, MODS and EXIT the last")
 t.equal(pages.pages[2][1].tile.name, "GUIDE", "another mod's row keeps its label")
 local early = list("bag trainer save option exit map")
 t.equal(placed(PadPages.new(early), 1, early),
-  "- - bag map - - trainer save option -", "nobody moves when a row is missing")
+  "- - bag map - - trainer save - option", "nobody moves when a row is missing")
 local later = list("bag contests phone exit")
 t.equal(placed(PadPages.new(later), 1, later), "- - bag - - phone - - - -", "the PHONE is among the ten")
 t.equal(placed(PadPages.new(later), 2, later):sub(1, 12), "contests exi", "and CONTESTS with the others")

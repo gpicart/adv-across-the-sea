@@ -19,8 +19,8 @@ PadTiles.PLACES = {
   { name = "PASSPORT", rows = { "trainer" }, icon = "passport", color = "bec4f0",
     hint = "Your badges and your journey." },
   { name = "SAVE", rows = { "save" }, icon = "save", color = "c4b4f0", hint = "Write down your adventure." },
-  { name = "OPTIONS", rows = { "option" }, icon = "gear", color = "c8cedc", hint = "Text speed, sound and rules." },
   { name = "TODAY", rows = { "today" }, icon = "today", color = "f8bccc", hint = "The day's events." },
+  { name = "OPTIONS", rows = { "option" }, icon = "gear", color = "c8cedc", hint = "Text speed, sound and rules." },
 }
 
 -- Rows of the game that have a drawing but no place among the ten.

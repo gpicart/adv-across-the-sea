@@ -42,8 +42,8 @@ the `johto` branch, as Johto is, and reaches `main` with it. The rules of
 | PHONE | The contacts | The first number |
 | PASSPORT | The passport | The start |
 | SAVE | Saving | The start |
-| OPTIONS | The options | The start |
 | TODAY | The day's events | The start |
+| OPTIONS | The options | The start |
 
 A tile that is not there yet leaves its place empty, so the others never
 move and the hand learns where each one is.
