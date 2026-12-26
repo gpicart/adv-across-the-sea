@@ -7,7 +7,8 @@ This is a beta: both regions can be played from start to end, but there may be b
 - Both regions are complete, with their stories, gyms and Leagues. The Sevii Islands are in too.
 - You keep your team and your bag when you cross.
 - You can do the regions in either order. Trainers and wild Pokemon in the second one get stronger with the badges you bring.
-- You can play as Red, Leaf, Brendan or May, and start with a Pokemon from Kanto, Johto or Hoenn.
+- You can play as Red, Leaf, Ethan, Lyra, Brendan or May, and start with a Pokemon from Kanto, Johto or Hoenn.
+- START opens the POKéPAD, a new menu with the bag, the team, the map, the phone and what there is to do each day.
 
 The cartridge installs the mod and keeps its saves apart from your normal Emerald ones.
 

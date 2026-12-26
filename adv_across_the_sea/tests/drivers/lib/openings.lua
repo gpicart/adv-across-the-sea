@@ -238,13 +238,16 @@ local function johtoRival(game)
   Play.continue(game)
 end
 
+local HAS_JOHTO = require("mods.adv_across_the_sea.src.Johto").open
+
 local Openings = {
+  HAS_JOHTO = HAS_JOHTO,
   johto = { right = 1, names = { { 0, 3 } }, song = "MUS_GSC_ROUTE38", watch = watchElm, starter = johtoStarter,
     rival = johtoRival },
   kanto = { right = 0, names = { { 0, 3 }, { 2, 2 } }, song = "MUS_RG_ROUTE24", starter = kantoStarter,
     rival = kantoRival, pokedex = kantoParcel },
-  hoenn = { right = 2, names = { { 0, 3 } }, song = "MUS_ROUTE122", houses = hoennHouses, starter = hoennStarter,
-    rival = hoennRival },
+  hoenn = { right = HAS_JOHTO and 2 or 1, names = { { 0, 3 } }, song = "MUS_ROUTE122", houses = hoennHouses,
+    starter = hoennStarter, rival = hoennRival },
 }
 
 function Openings.start(play, checks, prefix)

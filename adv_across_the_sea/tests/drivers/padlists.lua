@@ -169,7 +169,7 @@ end
 
 local function saves()
   saveFrom("FR_PALLET_TOWN", 8, 12, "kanto")
-  saveFrom("JO_NEW_BARK_TOWN", 13, 12, "johto")
+  if Kit.hasJohto() then saveFrom("JO_NEW_BARK_TOWN", 13, 12, "johto") end
 end
 
 -- What the engine says when it could not write, and the Battle Frontier's

@@ -1,0 +1,15 @@
+# What Johto adds
+
+Johto is in the code but closed (`open` in `adv_across_the_sea/src/Johto.lua`): no way leads there and nothing of it is added to the game. When it opens, these go into [the changelog](../../CHANGELOG.md), and the README and the guide say so.
+
+- NEW GAME asks between three regions, KANTO, JOHTO and HOENN, on a new screen: a landscape of each one with its professor, the region pointed at wide open, and the music from the start. In Johto PROF. ELM speaks, with a MARILL, and the story begins in the player's bedroom in New Bark Town, where whoever loses before resting anywhere wakes up again.
+- The friend next door in New Bark Town is LYRA, or ETHAN for whoever plays as her, both drawn again after HeartGold and SoulSilver.
+- Johto's first POKéMON can be of any of the three generations: PROF. ELM asks which region's three to put on his table, and shows another three until one is taken. A generation taken in another region is not offered. SILVER always takes one of Johto's.
+- PROF. ELM, SILVER, Johto's eight GYM LEADERS, WILL, KAREN, ARCHER, ARIANA, PETREL, PROTON, EUSINE, KURT, the KIMONO GIRLS, the SAGES and the master of the DRAGON'S DEN are drawn again on the map, after HeartGold and SoulSilver and at the size of FireRed's people. So are LANCE's DRAGONITE, the red GYARADOS, the lighthouse's AMPHAROS and the DRATINI of Blackthorn City.
+- In battle, SILVER, ARCHER, ARIANA, PETREL, PROTON, EUSINE, the KIMONO GIRLS and the SAGES of Johto have new pictures, in FireRed's style and closer to HeartGold and SoulSilver, and ELDER LI has one of his own.
+- On the map, KOGA, BRUNO and LANCE are FireRed's own in Johto too, and the odd tree of Route 36 is Emerald's, all read from your own games.
+- The boat goes to Johto. The captain asks where to go, and from any of the three regions there is a way to the other two. The first trip lands on New Bark Town's shore, where PROF. ELM waits with a first POKéMON: the grass, fire or water one of a region the player has not chosen from yet. SILVER took the one that beats it. With three of Johto's badges the pier is Olivine City's, by the lighthouse.
+- Johto's badges count for LEVELS BY BADGES, and its trainers and wild POKéMON get stronger with the badges of the other two regions.
+- TODAY has Johto too: the BUG-CATCHING CONTEST, the brothers and sisters who give a present on their day of the week, the HAIRCUT BROTHERS and the fruit trees.
+- The PHONE has a page for Johto, with MOM, PROF. ELM, ATLAS and the trainers who gave their number.
+- There is one of each of RAIKOU, ENTEI, SUICUNE, LUGIA and HO-OH: once one is caught, the ones of the other regions are gone.

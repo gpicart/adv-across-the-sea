@@ -455,11 +455,13 @@ local function newStories(m, engine, rows, cast)
       begin = function(state) return beginRegion(m, engine, row, cast, state) end,
     }
   end
-  stories[#stories + 1] = {
-    card = { name = m.Johto.name:upper(), feet = m.ElmOpening.FEET, picture = m.ElmOpening.picture },
-    character = cast.characters:firstOf(m.Johto),
-    begin = function(...) return m.ElmOpening.new(engine, birch(...), m.Johto.begins) end,
-  }
+  if m.Johto.open then
+    stories[#stories + 1] = {
+      card = { name = m.Johto.name:upper(), feet = m.ElmOpening.FEET, picture = m.ElmOpening.picture },
+      character = cast.characters:firstOf(m.Johto),
+      begin = function(...) return m.ElmOpening.new(engine, birch(...), m.Johto.begins) end,
+    }
+  end
   stories[#stories + 1] = {
     card = { name = "HOENN", feet = 64,
       picture = function() return engine.Kit.image("data/generated/gba/birch/birch.png") end },
@@ -507,14 +509,22 @@ local function newOneOfEach(m, engine, kanto, johto)
   })
 end
 
--- A Pokemon that walks from route to route in each region, and Johto's two.
+-- A Pokemon that walks from route to route in each region.  `johto`:
+-- main.lua's row, or nil while it is closed.
 local function installRoamers(m, engine, rows, johto, mod)
-  local region, list = johto.region, { unpack(rows) }
-  list[#list + 1] = { region = region, owns = johto.owns, routes = m.JohtoRoamers.routes,
-    level = m.JohtoRoamers.level }
+  local list = { unpack(rows) }
+  if johto then
+    list[#list + 1] = { region = johto.region, owns = johto.owns, routes = m.JohtoRoamers.routes,
+      level = m.JohtoRoamers.level }
+  end
   local roamers = m.RegionRoamers.new(engine, list, m.Starters.HOST.id, mod.save)
   roamers:install(mod.id)
-  local each = newOneOfEach(m, engine, rows[1], region)
+  return roamers
+end
+
+-- Johto's two, who walk at the same time, and the one of each there is.
+local function installPack(m, engine, kanto, region, roamers, mod)
+  local each = newOneOfEach(m, engine, kanto, region)
   each:install(roamers)
   local function number(name) return region.flags + region.story.flags[name] end
   local pack = m.RoamingPack.new(engine, roamers, region.id, m.JohtoRoamers, mod.save, {
@@ -522,7 +532,7 @@ local function installRoamers(m, engine, rows, johto, mod)
     set = function(name) engine.Flags.setFlag(engine.Space.getStore(), nil, number(name), true) end,
   }, each)
   pack:install()
-  return roamers, pack
+  return pack
 end
 
 -- The map on the wall, Fly's, the PokeNav's and the TOWN MAP, and the
@@ -553,8 +563,10 @@ local function installPassport(m, engine, rows, own)
 end
 
 -- RegionRows' list with Johto in it, whose badges count for the others and
--- theirs for it.  `own`: its row, of src/PhoneProgress.lua.
+-- theirs for it.  `own`: its row, of src/PhoneProgress.lua, or nil while it
+-- is closed.
 local function withOwnRegion(engine, list, own)
+  if not own then return list end
   return { list = function()
     local out = list:list()
     table.insert(out, own.owns(engine.Map.current) and 1 or #out + 1, own)
@@ -585,8 +597,10 @@ local function newToday(m, engine, mod, johto, here, trainers)
   local function clock() return clockOf(mod) end
   local book = m.TodayBook.new({ weekday = function() return clock().weekday end, region = here })
   local places = m.TodayPlaces.new(mod.save)
-  m.TodayJohto.addTo(book, engine, johto.region, johto.daily, places, os.time)
-  m.TodayBeasts.addTo(book, johto.region.id, johto.daily.pack)
+  if johto then
+    m.TodayJohto.addTo(book, engine, johto.region, johto.daily, places, os.time)
+    m.TodayBeasts.addTo(book, johto.region.id, johto.daily.pack)
+  end
   m.TodayHoenn.addTo(book, engine)
   for region, rematches in pairs(trainers) do m.TodayRematches.addTo(book, region, rematches) end
   for _, event in ipairs({ "map.entered", "map.reloaded" }) do
@@ -615,7 +629,7 @@ end
 -- A region's row by its id: of src/RegionRows.lua, or that of src/Johto.lua,
 -- which is in no list yet.
 local function rowOf(list, johto, id)
-  if id == johto.region.id then return johto.progress end
+  if johto and id == johto.region.id then return johto.progress end
   for _, row in ipairs(list:list()) do
     if row.id == id then return row end
   end
@@ -623,8 +637,9 @@ end
 
 -- The trainers with a number, by region.
 local function installRematches(m, engine, mod, row, johto)
-  local out = {}
-  for id, trainer in pairs({ [row.id] = row.trainer, [johto.region.id] = johto.trainer }) do
+  local out, trainerOf = {}, { [row.id] = row.trainer }
+  if johto then trainerOf[johto.region.id] = johto.trainer end
+  for id, trainer in pairs(trainerOf) do
     out[id] = m.Rematches.new(engine, { region = id, people = m.PhoneTrainers[id], id = trainer,
       save = mod.save, random = math.random, today = function() return m.OwnCalendar.today(os.time) end })
     out[id]:install()
@@ -646,7 +661,7 @@ end
 -- Kanto's and Johto's contacts.  `row`: Kanto's, of src/RegionRows.lua.
 -- `own`: trainers and mapmaker.
 local function newContacts(m, engine, mod, kanto, row, johto, own)
-  local progress = { johto = johto.progress,
+  local progress = { johto = johto and johto.progress,
     [row.id] = m.PhoneProgress.ofGame(engine, row, kanto.region, m.Shores[1].begun) }
   return m.PhoneContacts.new(engine, { save = mod.save, progress = progress, trainers = own.trainers,
     mapmaker = own.mapmaker })
@@ -665,15 +680,25 @@ local function newPhone(m, engine, kanto, own)
       return love.image.newImageData(love.filesystem.newFileData(file, "birch.png"))
     end,
   }, function() return engine.Field._game.data.maps end)
-  return m.Phone.new(engine, { here = own.here, call = own.call, pictures = pictures, regions = {
+  local pages = {
     page("kanto", "KANTO"), { id = m.Starters.HOST.id, name = "HOENN", list = function() return hoenn:list() end },
-    page("johto", "JOHTO"),
-  } })
+  }
+  if m.Johto.open then pages[#pages + 1] = page("johto", "JOHTO") end
+  return m.Phone.new(engine, { here = own.here, call = own.call, pictures = pictures, regions = pages })
+end
+
+-- The shores the boat goes to: Johto's is there once the region is open.
+local function openShores(m)
+  local out = {}
+  for _, shore in ipairs(m.Shores) do
+    if m.Johto.open or shore.region ~= m.Johto.id then out[#out + 1] = shore end
+  end
+  return out
 end
 
 -- The boat between the regions.  `rows`: those with a game, and Johto's.
 local function installVoyage(m, engine, rows, find, levels)
-  local voyage = m.Voyage.new(engine, m.Shores, rows, function() return m.SecondRegion.news(find, levels) end)
+  local voyage = m.Voyage.new(engine, openShores(m), rows, function() return m.SecondRegion.news(find, levels) end)
   voyage:installSeed(engine.Flags)
   return voyage
 end
@@ -732,15 +757,21 @@ local function installMapmaker(m, engine, voyage, starters, mod, hunt)
   scenes:install(voyage)
   local later = m.MapmakerVoyage.new(scenes, voyage, function() return ownMaps(engine, voyage.rows[1]) end,
     m.PerfectGift.new(engine), hunt)
-  local refused = m.MapItem.register(mod.content) or m.JohtoItems.register(mod.content)
-    or m.KurtBalls.register(mod.content) or m.Apricorns.register(mod.content)
-  if refused then error("the map or an item of Johto is not one: " .. refused, 0) end
+  local refused = m.MapItem.register(mod.content)
+  if refused then error("the map is not an item: " .. refused, 0) end
+  later:install()
+  return scenes, later
+end
+
+-- What is found only in Johto.
+local function installJohtoItems(m, engine, mod)
+  local refused = m.JohtoItems.register(mod.content) or m.KurtBalls.register(mod.content)
+    or m.Apricorns.register(mod.content)
+  if refused then error("an item of Johto is not one: " .. refused, 0) end
   m.JohtoItems.install(engine)
   m.Apricorns.install(engine)
   m.KurtBalls.new(engine):install(mod.events)
   m.KurtBallPainter.install(engine)
-  later:install()
-  return scenes, later
 end
 
 -- What is added to the game's data.
@@ -822,10 +853,11 @@ local function borrowPeople(engine, pictures, kanto)
   end)
 end
 
--- Johto, which is read from no game (src/Johto.lua): how its maps and people
--- are found.  Its ground is read from `kanto`'s import.
-local function installOwnRegion(m, engine, region, kanto, mod, scenes)
-  local cache, owns = engine.Dataset.cache(), ownsMap(m, region)
+-- How the pictures of Johto are found, the same as an import's.  Ethan's and
+-- Lyra's are there, so it is needed also while the region is closed.  Its
+-- ground is read from `kanto`'s import.
+local function installOwnLooks(m, engine, region, kanto)
+  local cache = engine.Dataset.cache()
   local pictures = m.OwnPictures.new(region.drawn, region.sprites, engine.OwExtract,
     function() return cache:read(COMMON_MAN) end)
   pictures:keepDull(engine.Objects)
@@ -833,6 +865,12 @@ local function installOwnRegion(m, engine, region, kanto, mod, scenes)
   local import = m.OwnImport.new(region, m.MapThings,
     m.HostTiles.new(kanto.import, engine.NativePack.decodePalettes), pictures)
   m.RegionCache.install(cache, region, import)
+  return { pictures = pictures, import = import }
+end
+
+-- Johto, which is read from no game (src/Johto.lua).  `looks`: as above.
+local function installOwnRegion(m, engine, region, kanto, mod, scenes, looks)
+  local cache, owns, pictures, import = engine.Dataset.cache(), ownsMap(m, region), looks.pictures, looks.import
   m.SaffronStation.lend(cache, kanto.region.tag)
   m.SaffronStation.addDoor(kanto.doors, import.doors, region.places)
   m.RegionMaps.addPrefixes(region, engine.Profile.active().map.prefixes)
@@ -893,9 +931,9 @@ end
 -- makes the POKéPAD ring.
 local function addRegionExports(mod, m, list, voyage, calls)
   function mod.exports.regions() return list:list() end
-  mod.exports.tests = { calls = calls }
+  mod.exports.tests = { calls = calls, hasJohto = m.Johto.open }
   function mod.exports.tests.land(regionId)
-    for _, shore in ipairs(m.Shores) do
+    for _, shore in ipairs(voyage.shores) do
       if (shore.region or m.Starters.HOST.id) == regionId then return voyage:land(shore) end
     end
   end
@@ -939,26 +977,30 @@ return function(mod)
     installRival(m, engine, row)
   end
   local scenes = newStarterScenes(m, engine, mod)
-  local johto = installOwnRegion(m, engine, m.Johto, regions[1], mod, scenes)
+  local looks = installOwnLooks(m, engine, m.Johto, regions[1])
+  local johto = m.Johto.open and installOwnRegion(m, engine, m.Johto, regions[1], mod, scenes, looks) or nil
+  local walked = { unpack(regions) }
+  walked[#walked + 1] = johto
   local function regionOf(mapId)
-    for _, row in ipairs({ johto, unpack(regions) }) do
+    for _, row in ipairs(walked) do
       if row.owns(mapId) then return row.region.id end
     end
   end
   local cast = installCharacters(m, engine, regions, mod)
-  dressHeroes(engine, johto.pictures, cast.walk)
+  dressHeroes(engine, looks.pictures, cast.walk)
   installNewGame(m, engine, regions, cast)
   m.TitleScreen.install(engine.Title, function() return m.TitlePainter.new(mod.path .. "/art/title") end)
-  local roamers, pack = installRoamers(m, engine, regions, johto, mod)
-  johto.daily.pack = pack
+  local roamers = installRoamers(m, engine, regions, johto, mod)
+  if johto then johto.daily.pack = installPack(m, engine, regions[1], johto.region, roamers, mod) end
   local dex = installMaps(m, engine, regions, mod, roamers)
   local list = m.RegionRows.new(engine, regions, { id = m.Starters.HOST.id, name = "HOENN",
     owns = function(mapId) return regionOf(mapId) == nil end })
-  local levels, options = installLevels(m, engine, withOwnRegion(engine, list, johto.progress), mod)
-  local voyage = installVoyage(m, engine, { regions[1], johto }, mod.find, levels)
+  local levels, options = installLevels(m, engine, withOwnRegion(engine, list, johto and johto.progress), mod)
+  local voyage = installVoyage(m, engine, walked, mod.find, levels)
   installStarters(scenes, engine, regions)
   local mapmaker, later = installMapmaker(m, engine, voyage, scenes.starters, mod,
     newHunt(m, engine, regions, mod, { roamers = roamers, screen = dex.screen }))
+  if johto then installJohtoItems(m, engine, mod) end
   local function region(id) return rowOf(list, johto, id) end
   local kanto = region(regions[1].region.id)
   local trainers = installRematches(m, engine, mod, kanto, johto)
@@ -974,7 +1016,7 @@ return function(mod)
   m.RegionSaves.install(mod.id, engine.SaveData, regionOf, engine.HealLocations)
   mod.events:on("game.ready", function(event)
     for _, row in ipairs(regions) do addRegion(m, engine, row, event.game) end
-    addOwnRegion(m, engine, johto, event.game, regions[1])
+    if johto then addOwnRegion(m, engine, johto, event.game, regions[1]) end
     addStarters(scenes, engine, regions)
     addVoyage(m, engine, voyage, scenes, event.game.data.maps)
     local specials = regions[1].numbers.to.specials.byName

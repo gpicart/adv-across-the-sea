@@ -4,7 +4,8 @@
 --
 --   EMERALD_ROM=<path> FIRERED_ROM=<path> DRIVER_SHARDS=3 tools/driver.sh adv_across_the_sea/tests/drivers/opening.lua
 --
--- Copy 1 plays Kanto, copy 2 Hoenn and copy 3 Johto; ONLY=3 plays one.  gen1recomp's own drivers know how to
+-- Copy 1 plays Kanto, copy 2 Hoenn and copy 3 Johto; ONLY=3 plays one;
+-- with Johto closed copy 3 has nothing to do.  gen1recomp's own drivers know how to
 -- find the way, talk and fight (lib/play.lua).
 local S = require("tests.drivers.em_story_util")
 
@@ -29,7 +30,7 @@ local REGIONS = {
 
 return function(game)
   local region = REGIONS[SHARD]
-  if not region then os.exit(0) end
+  if not region or region[1] == Openings.johto and not Openings.HAS_JOHTO then os.exit(0) end
   Play.start(d)
   Openings.start(Play, d, SHOTS)
   local ok, why = xpcall(function()
