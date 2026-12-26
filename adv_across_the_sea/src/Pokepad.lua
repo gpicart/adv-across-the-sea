@@ -5,12 +5,16 @@
 -- and the link rooms' short lists stay lists, on the same cover
 -- (src/PadPlaces.lua), and saving (src/PadSave.lua), the bag
 -- (src/PadBag.lua), the team (src/PadParty.lua) and the summary of a POKéMON
--- (src/PadSummary.lua) are on it too, and OPTIONS (src/PadOptions.lua).  Of
--- Hoenn's POKéNAV it keeps two tiles (src/PadNav.lua).
+-- (src/PadSummary.lua) are on it too, and OPTIONS (src/PadOptions.lua) with
+-- what it opens: CONTROLS (src/PadBindings.lua), MODS (src/PadMods.lua) and
+-- SHADER FX (src/PadShaders.lua).  Of Hoenn's POKéNAV it keeps two tiles
+-- (src/PadNav.lua).
 local folder = (...):gsub("[^.]+$", "")
 local PadBag = require(folder .. "PadBag")
+local PadBindings = require(folder .. "PadBindings")
 local PadFrame = require(folder .. "PadFrame")
 local PadListScreen = require(folder .. "PadListScreen")
+local PadMods = require(folder .. "PadMods")
 local PadNav = require(folder .. "PadNav")
 local PadOptions = require(folder .. "PadOptions")
 local PadPages = require(folder .. "PadPages")
@@ -18,6 +22,7 @@ local PadParty = require(folder .. "PadParty")
 local PadPlaces = require(folder .. "PadPlaces")
 local PadSave = require(folder .. "PadSave")
 local PadScreen = require(folder .. "PadScreen")
+local PadShaders = require(folder .. "PadShaders")
 local PadSummary = require(folder .. "PadSummary")
 
 local Pokepad = {}
@@ -37,13 +42,16 @@ function Pokepad.new(engine, own)
   -- forgets it at every frame.
   local function darken(share) engine.Renderer.battleDim = share end
   local frame = PadFrame.new(engine.Font, own.facts, darken)
+  local options = PadOptions.new(engine, frame, own.hasScreens)
   local function isPad(menu) return menu._kind == "normal" and not menu._tutorial and own.isOn() end
   return setmetatable({ engine = engine, own = own, frame = frame, screen = PadScreen.new(frame),
     nav = PadNav.new(engine, isPad),
     list = PadListScreen.new(frame), save = PadSave.new(engine, frame, own.isOn),
     bag = PadBag.new(engine, frame, own.hasScreens),
     party = PadParty.new(engine, own.facts, darken, own.hasScreens),
-    options = PadOptions.new(engine, frame, own.hasScreens),
+    options = options, bindings = PadBindings.new(engine, frame, own.hasScreens),
+    mods = PadMods.new(engine, frame, own.hasScreens),
+    shaders = PadShaders.new(engine, frame, function() return options.isOurs end),
     summary = PadSummary.new(engine, darken, own.hasScreens, own.split) }, Pokepad)
 end
 
@@ -174,6 +182,9 @@ function Pokepad:install()
   self.bag:install()
   self.party:install()
   self.options:install()
+  self.bindings:install()
+  self.mods:install()
+  self.shaders:install()
   self.nav:install(self.own.hooks)
   local menu = self.engine.StartList
   local show, reset, plain = menu.show, menu.resetCursor, nil

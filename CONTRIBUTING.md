@@ -54,6 +54,7 @@ A driver plays the real game headless with the mod installed. It needs the playe
     tools/driver.sh adv_across_the_sea/tests/drivers/padbag.lua # the bag on the POKéPAD, everything it does on the map
     tools/driver.sh adv_across_the_sea/tests/drivers/padbagplaces.lua # and in battle, in a shop, at the item PC, from the team and for berries
     tools/driver.sh adv_across_the_sea/tests/drivers/padoptions.lua # OPTIONS on the POKéPAD: every row, its values and its help; also with every adv_* mod
+    tools/driver.sh adv_across_the_sea/tests/drivers/padsettings.lua # and what it opens: CONTROLS, MODS and SHADER FX
     tools/driver.sh adv_across_the_sea/tests/drivers/boxes.lua  # the paper boxes: talking, menus, money, a battle, CLASSIC
     tools/driver.sh adv_across_the_sea/tests/drivers/calls.lua  # the calls that come in, ours and Emerald's
     tools/driver.sh adv_across_the_sea/tests/drivers/phone.lua  # the POKéPAD's PHONE: contacts of the three regions, calling them

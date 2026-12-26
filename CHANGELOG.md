@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- What OPTIONS opens is on the same cover. CONTROLS shows the keyboard and the gamepad side by side, each button as a key. MODS has a mark for what is on, off, waiting for a restart or failing, and a card with the version and what each mod does; the list goes on while up or down is held, and errors are read whole. SHADER FX is there too.
 - OPTIONS is on the POKéPAD's cover: ten tiles, SPEED, SOUND, SCREEN, BUTTONS, BATTLE, CHALLENGE, DEX, MOVES, DAY and MODS, and behind each one its options, with those of the other mods you have. ON and OFF are a switch, the volumes are bars, and the line at the bottom says what the option under the cursor does. L and R go to the section beside. A section with nothing in it leaves its place empty. It is the same from the title screen's menu.
 - The boxes people talk in, YES and NO, the menus of the shops and the PC, and the money are on the POKéPAD's paper, with an edge of bronze and a red cursor. OPTION has TEXT BOXES: PAPER or CLASSIC, the game's own, where FRAME counts again. Battles keep their own boxes.
 - PROF. OAK's speech shows the six who can be played, and the rival, at the same size: RED, LEAF and BLUE were much taller there than the others.

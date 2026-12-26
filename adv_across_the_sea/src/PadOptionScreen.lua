@@ -14,7 +14,7 @@ local PadOptionScreen = { SEEN = 6 }
 PadOptionScreen.__index = PadOptionScreen
 
 local S, C, ink = PadPainter.SCREEN, PadPainter.COLORS, PadPainter.ink
-local LIST = { x = 17, y = 33, width = 206, pitch = 16, bar = 5 }
+local LIST = { x = 17, y = 33, width = 206, pitch = 16, seen = PadOptionScreen.SEEN }
 local STRIP = { right = S.x + S.width - 4, y = S.y + 1, pitch = 15 }
 local DULL = { 0.62, 0.64, 0.74, 1 } -- the light on the icons of the other sections
 local SWITCH = { width = 28, height = 12, knob = 10 }
@@ -30,11 +30,6 @@ local INK = {
 -- `strings`: the engine's, in whose words ON and OFF come.
 function PadOptionScreen.new(frame, pieces, strings)
   return setmetatable({ frame = frame, pieces = pieces, strings = strings, icons = {} }, PadOptionScreen)
-end
-
--- How many rows are above the first in sight.
-function PadOptionScreen.above(chosen, count)
-  return math.max(0, math.min(chosen - 4, count - PadOptionScreen.SEEN))
 end
 
 function PadOptionScreen:drawStrip(sections, open)
@@ -112,26 +107,18 @@ end
 function PadOptionScreen:drawRow(row, text, y, right, isChosen)
   local font, look = self.frame.font, isChosen and INK.chosen or INK.word
   local label = self.frame:fitted(row.label, right - LIST.x - 20, look)
-  if isChosen then self.pieces:drawHeld(LIST.x, y, right - LIST.x, LIST.pitch + 1) end
   font.draw(label, LIST.x + 7, y + 2, look)
   local x = right - 5 - ARROW
   local room = x - (LIST.x + 7 + font.measure(label, look)) - 16
   local width = self:drawValue(row, text, x, y, isChosen and INK.chosen or INK.value, room)
   if row.activate or isChosen and row.step then PadFrame.arrow(right - 9, y + 4) end
-  if isChosen and row.step and not row.activate then PadPieces.drawBefore(x - width - 8, y + 4) end
+  if isChosen and row.step then PadPieces.drawBefore(x - width - 8, y + 4) end
 end
 
 function PadOptionScreen:drawList(rows, chosen, textOf)
-  local seen, above = PadOptionScreen.SEEN, PadOptionScreen.above(chosen, #rows)
-  local right = LIST.x + LIST.width
-  if #rows > seen then
-    PadPieces.drawBar(right - 3, LIST.y + 1, seen * LIST.pitch - 2, #rows, seen, above)
-    right = right - LIST.bar
-  end
-  for line = 1, math.min(seen, #rows) do
-    local row = rows[above + line]
-    self:drawRow(row, textOf(row), LIST.y + (line - 1) * LIST.pitch, right, above + line == chosen)
-  end
+  self.pieces:drawList(LIST, #rows, chosen, function(index, y, right, isChosen)
+    self:drawRow(rows[index], textOf(rows[index]), y, right, isChosen)
+  end)
 end
 
 -- `view`: sections, the rows of each; open, the number of the one shown;

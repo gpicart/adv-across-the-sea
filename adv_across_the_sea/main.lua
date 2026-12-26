@@ -44,8 +44,10 @@
 --     src/SummaryCard.lua, src/SummaryPages.lua, src/SummaryMoves.lua,
 --     src/SummaryMovesPage.lua, src/PadRibbons.lua), OPTIONS
 --     (src/PadOptions.lua, src/PadOptionScreen.lua, src/OptionSections.lua,
---     src/OptionWords.lua, src/OptionIcons.lua), the pieces they share
---     (src/PadPieces.lua, src/PadTypes.lua), what is left of the POKéNAV
+--     src/OptionWords.lua, src/OptionIcons.lua) and what it opens
+--     (src/PadBindings.lua, src/PadMods.lua, src/PadModsView.lua,
+--     src/PadModsScreen.lua, src/PadShaders.lua, src/PadAnswers.lua), the
+--     pieces they share (src/PadPieces.lua, src/PadTypes.lua), what is left of the POKéNAV
 --     (src/PadNav.lua), and the calls that come in (src/Calls.lua,
 --     src/CallList.lua, src/CallBox.lua, src/CallPainter.lua,
 --     src/CallWords.lua);
@@ -269,7 +271,8 @@ local ENGINE = {
   BattleKinds = "core.game3.battle.kinds",
   Battle = "core.game3.battle", FieldMoves = "core.game3.field_moves", BattleEngine = "core.game3.battle.engine",
   OptionPages = "ui.game3.option_rows", OptionMenu = "ui.game3.rse.option_menu",
-  ShaderMenu = "ui.game3.shaderfx_menu", BattleState = "core.game3.battle.state",
+  ShaderMenu = "ui.game3.shaderfx_menu", ControlsMenu = "ui.game3.controls_menu",
+  ModManager = "ui.game3.mod_manager", BattleState = "core.game3.battle.state",
   BattleRules = "core.game3.battle.rules", Types = "core.game3.battle.types",
   LayoutNative = "core.game3.layout_native", NativePack = "import.gba.native_pack", Damage = "core.game3.battle.damage",
   MainMenu = "ui.game3.rse.main_menu_rse", Dex = "core.game3.dex", Pokedex = "ui.game3.rse.pokedex",
