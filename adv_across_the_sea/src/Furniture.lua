@@ -30,6 +30,7 @@ local folder = (...):gsub("[^.]+$", "")
 local BurnedFloor = require(folder .. "BurnedFloor")
 local CasinoPieces = require(folder .. "CasinoPieces")
 local DragonHall = require(folder .. "DragonHall")
+local CraterFloor = require(folder .. "CraterFloor")
 local DragonFloor = require(folder .. "DragonFloor")
 local FarmPieces = require(folder .. "FarmPieces")
 local FlowerStand = require(folder .. "FlowerStand")
@@ -201,6 +202,7 @@ Furniture.pieces = {
 }
 for _, more in ipairs({ FarmPieces, HideoutPieces, SteelFloor, TowerFloor, IceFloor, RocketMachine, GymPieces,
   TowerRails, TowerStairs, RadioPieces, UndergroundPieces, DragonFloor, CasinoPieces,
-  LeagueRooms, TinPieces, TinRoof, RuinPieces, SkyGym, GhostFloor }) do more.add(Furniture.pieces) end
+  LeagueRooms, TinPieces, TinRoof, RuinPieces, SkyGym, GhostFloor,
+  CraterFloor }) do more.add(Furniture.pieces) end
 
 return Furniture

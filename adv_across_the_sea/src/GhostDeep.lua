@@ -2,6 +2,7 @@
 -- drifts at four depths, pillars that come up through it, flames of ghosts
 -- that wander, and now and then a pair of eyes.
 local folder = (...):gsub("[^.]+$", "")
+local DeepShapes = require(folder .. "DeepShapes")
 local DeepView = require(folder .. "DeepView")
 local GhostFloor = require(folder .. "GhostFloor")
 local GhostLights = require(folder .. "GhostLights")
@@ -51,27 +52,12 @@ end
 
 local WIDEST = 14
 
--- Slices of a pillar by half their width, the light from the left.
-local function discs()
-  local out = {}
-  for half = 1, WIDEST do
-    out[half] = Pixels.image(half * 2 + 1, half * 2 + 1, function(c)
-      for y = -half, half do
-        for x = -half, half do
-          local share = (x + half) / (half * 2)
-          local tone = 255 * (share < 0.12 and 0.7 or share < 0.38 and 1 or share < 0.68 and 0.72 or 0.46)
-          if x * x + y * y <= (half + 0.3) ^ 2 then c:dot({ tone, tone, tone }, x + half, y + half) end
-        end
-      end
-    end)
-  end
-  return out
-end
+local ROUND = { { 0.12, 0.7 }, { 0.38, 1 }, { 0.68, 0.72 }, { 1, 0.46 } } -- how the light falls on a pillar
 
 local art
 
 local function load()
-  art = { discs = discs(), mist = {}, quad = love.graphics.newQuad(0, 0, 1, 1, MIST, MIST) }
+  art = { discs = DeepShapes.discs(WIDEST, ROUND), mist = {}, quad = love.graphics.newQuad(0, 0, 1, 1, MIST, MIST) }
   for i in ipairs(LAYERS) do art.mist[i] = mist(i * 1.7) end
 end
 
@@ -98,13 +84,10 @@ for i = 0, SLICES do slices[i + 1] = LAST + (0.99 - LAST) * i / SLICES end
 local function drawPillar(view, one, from, to)
   for _, size in ipairs(slices) do
     if size > from and size <= to then
-      local half = math.max(1, DeepView.round(one[3] * size))
-      local x, y = view:seen(size, one[1], one[2])
       local isRing = DeepView.depthOf(size) % RING < 7
       local left = light(size) * (isRing and 1.35 or 1)
-      half = math.min(WIDEST, isRing and half + 1 or half)
       love.graphics.setColor(NIGHT[1] + STONE[1] * left, NIGHT[2] + STONE[2] * left, NIGHT[3] + STONE[3] * left)
-      love.graphics.draw(art.discs[half], x - half, y - half)
+      DeepShapes.post(view, art.discs, one, size, isRing and 1 or 0)
     end
   end
 end

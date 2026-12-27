@@ -14,15 +14,17 @@ local NEAR = { { 0, -1 }, { 0, 1 }, { -1, 0 }, { 1, 0 } }
 -- What a pixel with nothing is painted with, a black no other thing has: the
 -- engine keeps no see-through ones.
 HoleFloor.COLOR = 1024
+HoleFloor.RGB = { 0, 0, 8 }
 HoleFloor.EMPTY = "o" -- the letter of a cell with nothing
 
 -- `walked`: the letters one can stand on; `except`: the cells with nothing
--- that nobody can step on, as "x,y".
+-- that nobody can step on, as "x,y", or "all".
 function HoleFloor.new(rows, walked, except)
   local isWalked, isShut = {}, {}
   for letter in walked:gmatch(".") do isWalked[letter] = true end
-  for _, cell in ipairs(except or {}) do isShut[cell] = true end
-  return setmetatable({ rows = rows, isWalked = isWalked, isShut = isShut, wide = #rows[1] * CELL,
+  for _, cell in ipairs(except ~= "all" and except or {}) do isShut[cell] = true end
+  return setmetatable({ rows = rows, isWalked = isWalked, isShut = isShut,
+    isSafe = except == "all", wide = #rows[1] * CELL,
     high = #rows * CELL }, HoleFloor)
 end
 
@@ -32,7 +34,7 @@ function HoleFloor:letter(x, y)
 end
 
 function HoleFloor:isHole(x, y)
-  if self:letter(x, y) ~= HoleFloor.EMPTY or self.isShut[x .. "," .. y] then return false end
+  if self.isSafe or self:letter(x, y) ~= HoleFloor.EMPTY or self.isShut[x .. "," .. y] then return false end
   for _, way in ipairs(NEAR) do
     if self.isWalked[self:letter(x + way[1], y + way[2])] then return true end
   end

@@ -3,8 +3,8 @@
 -- is a pile of slices, each smaller and slower than the one above it, so that
 -- walls, posts and floors move against each other as one walks.
 local folder = (...):gsub("[^.]+$", "")
+local DeepShapes = require(folder .. "DeepShapes")
 local DeepView = require(folder .. "DeepView")
-local Pixels = require(folder .. "Pixels")
 local SkyGym = require(folder .. "SkyGym")
 
 local SkyShaft = { MAP = "JO_VIOLET_GYM", FLOOR = SkyGym.FLOOR }
@@ -50,38 +50,8 @@ local function wallTone(along, down)
   return LIME[down < 20 and 3 or down < 70 and 1 or 2]
 end
 
--- The first storey's texture on its side, for the walls at the sides, and
--- standing, for the one at the back.
-local function wallImages()
-  local long = math.max(ROOM.w, ROOM.h)
-  local flat = Pixels.image(long, STOREY, function(c)
-    for y = 0, STOREY - 1 do for x = 0, long - 1 do c:dot(wallTone(x, y), x, y) end end
-  end)
-  local tall = Pixels.image(STOREY, long, function(c)
-    for y = 0, STOREY - 1 do for x = 0, long - 1 do c:dot(wallTone(x, y), y, x) end end
-  end)
-  return flat, tall
-end
-
 local WIDEST = 14
-
--- Slices of a post by half their width: its body, and one all dark.
-local function discs()
-  local out = {}
-  for half = 1, WIDEST do
-    out[half] = Pixels.image(half * 2 + 1, half * 2 + 1, function(c)
-      for y = -half, half do
-        for x = -half, half do
-          local share = (x + half) / (half * 2)
-          local light = share < 0.15 and 0.85 or share < 0.4 and 1 or share < 0.7 and 0.82 or 0.62
-          local tone = 255 * light
-          if x * x + y * y <= (half + 0.3) ^ 2 then c:dot({ tone, tone, tone }, x + half, y + half) end
-        end
-      end
-    end)
-  end
-  return out
-end
+local ROUND = { { 0.15, 0.85 }, { 0.4, 1 }, { 0.7, 0.82 }, { 1, 0.62 } } -- how the light falls on a post
 
 local DAWN = { 0.84, 0.84, 0.94 } -- what is left of each tone in the first slice
 local NIGHT = { 1.25, 1.1, 0.8 } -- and how fast each goes out
@@ -100,9 +70,7 @@ end
 local art
 
 local function load()
-  local flat, tall = wallImages()
-  art = { flat = flat, tall = tall, discs = discs(),
-    quad = love.graphics.newQuad(0, 0, 1, 1, flat:getDimensions()) }
+  art = { walls = DeepShapes.walls(ROOM, STOREY, wallTone), discs = DeepShapes.discs(WIDEST, ROUND) }
 end
 
 local round = DeepView.round
@@ -119,29 +87,11 @@ local function tint(r, g, b, tone)
   love.graphics.setColor(r * tone[1] / 255, g * tone[2] / 255, b * tone[3] / 255, 1)
 end
 
-local THICK = 3 -- lines of a wall in each slice, so that no gap is seen
-
-local function drawWalls(view, slice, down)
-  local g, size, quad = love.graphics, slice.size, art.quad
-  local left, top = view:seen(size, ROOM.x, ROOM.y)
-  local right, bottom = view:seen(size, ROOM.x + ROOM.w, ROOM.y + ROOM.h)
-  local line = math.floor(down % STOREY)
-  g.setColor(shade(size))
-  quad:setViewport(0, line, ROOM.w, 1)
-  g.draw(art.flat, quad, left, top - THICK, 0, (right - left) / ROOM.w, THICK)
-  g.draw(art.flat, quad, left, bottom, 0, (right - left) / ROOM.w, THICK)
-  quad:setViewport(line, 0, 1, ROOM.h, art.tall:getDimensions())
-  g.draw(art.tall, quad, left - THICK, top, 0, THICK, (bottom - top) / ROOM.h)
-  g.draw(art.tall, quad, right, top, 0, THICK, (bottom - top) / ROOM.h)
-  quad:setViewport(0, 0, 1, 1, art.flat:getDimensions())
-end
-
 -- The floor around the walls of a storey: its boards, and a dark line.
 local function drawLedge(view, slice, isTop)
   local g, size = love.graphics, slice.size
   local r, gr, b = shade(size)
-  local left, top = view:seen(size, ROOM.x, ROOM.y)
-  local right, bottom = view:seen(size, ROOM.x + ROOM.w, ROOM.y + ROOM.h)
+  local left, top, right, bottom = art.walls:corners(view, size)
   local deep = round(LEDGE * size)
   local function ring(tone, from, to)
     tint(r, gr, b, tone)
@@ -162,8 +112,7 @@ local function drawBeams(view, slice, isTop)
   local g, size = love.graphics, slice.size
   local r, gr, b = shade(size)
   local half = math.max(1, round(5 * size))
-  local left, top = view:seen(size, ROOM.x, ROOM.y)
-  local right, bottom = view:seen(size, ROOM.x + ROOM.w, ROOM.y + ROOM.h)
+  local left, top, right, bottom = art.walls:corners(view, size)
   local function beam(tone, thick)
     tint(r, gr, b, tone)
     for _, y in ipairs(ACROSS) do
@@ -255,7 +204,8 @@ function SkyShaft.draw(view)
       drawFaller(view)
       from, deep = i, nil
     end
-    drawWalls(view, slices[i], STOREY - 1 - (DEEPEST - slices[i].deep) % STOREY)
+    g.setColor(shade(slices[i].size))
+    art.walls:draw(view, slices[i].size, STOREY - 1 - (DEEPEST - slices[i].deep) % STOREY)
     if beam then
       drawBeams(view, slices[i], beam == "top")
       drawLedge(view, slices[i], beam == "top")
