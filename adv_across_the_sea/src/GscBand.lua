@@ -8,6 +8,10 @@
 --            to the nearest octave that is not
 --   home     the middle of what the game's songs give it: a melody far from it
 --            goes there by octaves
+--   sweet    over this key it is played softer the higher it goes: held up
+--            there it is shrill
+--   share    how much of the others' volume it has in a mix, when its recording
+--            is far louder than theirs
 --   isChip   it is one of the chip's voices, and takes none of the recordings'
 --   short    it dies by itself, so it neither trembles nor fades
 local SongChips = require((...):gsub("[^.]+$", "") .. "SongChips")
@@ -35,7 +39,7 @@ GscBand.INSTRUMENTS = {
   glock = from(58, 9, 1.5, { home = 84, low = 67, short = true }),
   marimba = from(100, 13, 1.1, { home = 83, low = 67, short = true }),
   organ = from(64, 17, 0.62, { home = 68, octave = -1 }),
-  accordion = from(95, 21, 0.72, { home = 74, low = 47 }),
+  accordion = from(95, 21, 0.72, { home = 74, low = 47, sweet = 76, share = 0.65 }),
   guitar = from(81, 24, 0.92, { home = 71, low = 60, high = 88, short = true }),
   steel = from(174, 25, 1.35, { home = 71, low = 60, high = 90, short = true }),
   rock = from(115, 29, 0.55, { home = 70, low = 40, high = 84 }),
@@ -50,7 +54,7 @@ GscBand.INSTRUMENTS = {
   trumpet = from(53, 56, 1.3, { home = 72, low = 52, high = 88 }),
   tuba = from(15, 58, 0.8, { home = 50, low = 28, high = 58 }),
   horn = from(53, 60, 0.66, { home = 67, low = 46, high = 86 }),
-  flute = from(15, 73, 0.84, { home = 82, low = 67, high = 95 }),
+  flute = from(15, 73, 0.84, { home = 82, low = 67, high = 95, sweet = 82 }),
   drums = from(128, 0, 1, { low = 0, high = 127, short = true }),
   square = chip(SongChips.square(1, 1, 5), 0.68),
   echo = chip(SongChips.square(2, 1, 5), 0.68),
@@ -58,7 +62,7 @@ GscBand.INSTRUMENTS = {
   lining = from(52, 7, 1, { isChip = true, home = 78, low = 48, high = 100 }), -- as soft, by the other square
   thin = chip(SongChips.square(1, 0, 4), 1),
   arp = from(52, 7, 0.8, { isChip = true, home = 74, low = 55, high = 88 }),
-  pluck = chip(SongChips.square(2, 2, 0), 0.68),
+  pluck = chip(SongChips.square(2, 2, 0), 1),
   hat = chip(SongChips.noise(1), 0.42, { low = 0, high = 127, short = true }),
   open = chip(SongChips.noise(3), 0.42, { low = 0, high = 127, short = true }),
   low = from(23, 87, 0.68, { isChip = true, low = 28, high = 60 }),
