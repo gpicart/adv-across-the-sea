@@ -50,7 +50,8 @@
 --   purse     the steps after it, with how many there are in sight
 --   slots     a machine to play at, by how lucky it is, from 0 to 5
 --   got       a text, with the song of something that matters, or another
---   egg       an EGG, by the species in it; then `yes`, or `no` without room
+--   egg       an EGG, by the species in it, or `odd` for one that nobody knows
+--             (src/OddEgg.lua); then `yes`, or `no` without room
 --   fruit     the variable of a tree and what grows on it: one a day
 --   shop      a list of the region's (its story's `marts`)
 --   pokedex   the player has one from now on
@@ -310,7 +311,8 @@ function STEPS:got(step)
 end
 
 function STEPS:egg(step)
-  self:add({ op = "giveegg", [1] = named(self.names.species, "SPECIES_" .. step[2]) })
+  if step.odd then self:add({ op = "special", [1] = named(self.names.own, "oddEgg") }) end
+  self:add({ op = "giveegg", [1] = step.odd and OwnScripts.GIFT or named(self.names.species, "SPECIES_" .. step[2]) })
   self:compare(ScriptRows.RESULT, NO_ROOM)
   self:branch({ yes = step.no, no = step.yes })
 end
