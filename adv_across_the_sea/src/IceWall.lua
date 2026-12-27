@@ -1,6 +1,8 @@
 -- What stands at the back of the frozen lake in Mahogany Town's GYM: blocks
--- of ice, a waterfall that froze as it fell, and crystals (src/IceFloor.lua).
+-- of ice, a waterfall that froze as it fell, and crystals at their
+-- foot (src/IceFloor.lua).
 local folder = (...):gsub("[^.]+$", "")
+local FrostPieces = require(folder .. "FrostPieces")
 local Pixels = require(folder .. "Pixels")
 
 local IceWall = {}
@@ -76,35 +78,15 @@ local function drift(c, wide, middle)
   end
 end
 
--- One crystal that leans to a side: its foot, how tall and half how wide.
-local function crystal(c, x, y, high, half, lean)
-  for line = 0, high - 1 do
-    local share = line / high
-    local reach = share > 0.65 and half * (1 - share) / 0.35 or half
-    local at = x + lean * share
-    for i = -math.ceil(reach), math.ceil(reach) do
-      local tone = math.abs(i) > reach - 0.5 and 6 or i < -reach * 0.35 and 1 or i < reach * 0.25 and 3 or 4
-      c:dot(FALL[tone], at + i, y - line)
-    end
-  end
-end
-
--- Three of them that grow from one place.
-function IceWall.crystals(c, x, y, size)
-  crystal(c, x - 4 * size, y - 1, 13 * size, 2.5 * size, -4 * size)
-  crystal(c, x + 5 * size, y - 1, 11 * size, 2.5 * size, 4 * size)
-  crystal(c, x, y, 20 * size, 3.5 * size, 0)
-end
-
 -- `middle`: where the waterfall is.
 function IceWall.draw(c, wide, middle)
   blocks(c, wide)
   frozenFall(c, middle)
   icicles(c, wide)
   drift(c, wide, middle)
-  for _, away in ipairs({ 58, 122 }) do
-    IceWall.crystals(c, middle - away, IceWall.HIGH - 3, 1.3)
-    IceWall.crystals(c, middle + away, IceWall.HIGH - 3, 1.3)
+  for i, away in ipairs({ 56, 84, 120, 158 }) do
+    FrostPieces.crystals(c, middle - away, IceWall.HIGH - 3, i % 3 + 1)
+    FrostPieces.crystals(c, middle + away + 3, IceWall.HIGH - 3, (i + 1) % 3 + 1)
   end
 end
 

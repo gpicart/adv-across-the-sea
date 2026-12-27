@@ -34,6 +34,7 @@ local CraterFloor = require(folder .. "CraterFloor")
 local DragonFloor = require(folder .. "DragonFloor")
 local FarmPieces = require(folder .. "FarmPieces")
 local FlowerStand = require(folder .. "FlowerStand")
+local FrostPieces = require(folder .. "FrostPieces")
 local GhostFloor = require(folder .. "GhostFloor")
 local GymPieces = require(folder .. "GymPieces")
 local HeartPicture = require(folder .. "HeartPicture")
@@ -203,6 +204,6 @@ Furniture.pieces = {
 for _, more in ipairs({ FarmPieces, HideoutPieces, SteelFloor, TowerFloor, IceFloor, RocketMachine, GymPieces,
   TowerRails, TowerStairs, RadioPieces, UndergroundPieces, DragonFloor, CasinoPieces,
   LeagueRooms, TinPieces, TinRoof, RuinPieces, SkyGym, GhostFloor,
-  CraterFloor }) do more.add(Furniture.pieces) end
+  CraterFloor, FrostPieces }) do more.add(Furniture.pieces) end
 
 return Furniture

@@ -40,7 +40,7 @@ return {
   mapType = 8, -- an inside
   song = "MUS_RG_GYM",
   room = { open = HoleFloor.COLOR, width = 26, height = 20 },
-  things = { { "iceRoom", 0, 0 }, { "snowFir", 11, 15 }, { "snowFir", 14, 15 }, { "gymMat", 12, 18 } },
+  things = { { "iceRoom", 0, 0 }, { "snowFir", 10, 14 }, { "snowFir", 13, 14 }, { "gymMat", 12, 18 } },
   doors = {
     { 12, 18, "down", to = "JO_MAHOGANY_TOWN", at = 4 },
     { 13, 18, "down", to = "JO_MAHOGANY_TOWN", at = 4, aside = true },

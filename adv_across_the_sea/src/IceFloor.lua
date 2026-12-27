@@ -7,9 +7,9 @@
 --   .  snow   i  ice   R  a rock   T  snow under a fir   W  a wall
 --   S  a bank of snow, up to the water that is not frozen: o   K  rock
 local folder = (...):gsub("[^.]+$", "")
+local FrostPieces = require(folder .. "FrostPieces")
 local HoleFloor = require(folder .. "HoleFloor")
 local IceWall = require(folder .. "IceWall")
-local Picture = require(folder .. "Picture")
 local Pixels = require(folder .. "Pixels")
 
 local IceFloor = {}
@@ -59,20 +59,22 @@ end
 
 local INSET = 5 -- the snow of a cell is as round as if it grew from this far inside it
 
+local SOFT = 0.5 -- the less, the rounder where two banks meet
+
 -- How far a pixel is from the snow nearest to it.
 local function toSnow(px, py)
-  local cx, cy, least = math.floor(px / CELL), math.floor(py / CELL), CELL
+  local cx, cy, near = math.floor(px / CELL), math.floor(py / CELL), 0
   for y = cy - 1, cy + 1 do
     for x = cx - 1, cx + 1 do
       local letter = IceFloor.letter(x, y)
       if letter ~= "" and not letter:find("[iRo]") then
         local dx = math.max(x * CELL + INSET - px, 0, px - x * CELL - CELL + 1 + INSET)
         local dy = math.max(y * CELL + INSET - py, 0, py - y * CELL - CELL + 1 + INSET)
-        least = math.min(least, math.sqrt(dx * dx + dy * dy))
+        near = near + math.exp(-SOFT * math.sqrt(dx * dx + dy * dy))
       end
     end
   end
-  return least
+  return near > 0 and -math.log(near) / SOFT or CELL
 end
 
 -- The snow of a cell goes on a little over the ice beside it.
@@ -133,16 +135,17 @@ end
 
 local MIDDLE = 216 -- of the waterfall, behind PRYCE
 
+-- Crystals on the banks, between the lake and the water: where their foot is,
+-- and which cluster.
+local CRYSTALS = { { 119, 86, 1 }, { 122, 134, 3 }, { 118, 182, 2 }, { 121, 238, 1 }, { 118, 284, 3 },
+  { 297, 74, 3 }, { 295, 120, 2 }, { 298, 170, 1 }, { 294, 214, 3 }, { 296, 262, 2 } }
+
 local function draw(c)
   local floor = IceFloor.FLOOR
   floor:cells(function(x, y, letter) cell(c, x, y, letter) end)
   IceWall.draw(c, floor.wide, MIDDLE)
   front(c, floor.wide, floor.high)
-  -- Crystals on the banks, between the lake and the water.
-  for y = IceFloor.TOP + 2, IceFloor.TOP + 14, 4 do
-    IceWall.crystals(c, 7 * CELL + 8, y * CELL + 13, 1)
-    IceWall.crystals(c, 18 * CELL + 8, (y + 1) * CELL + 13, 1)
-  end
+  for _, one in ipairs(CRYSTALS) do FrostPieces.crystals(c, one[1], one[2], one[3]) end
 end
 
 -- What each cell does: rows for `solid` in src/Furniture.lua.
@@ -154,29 +157,10 @@ local function solids()
   return out
 end
 
--- A little fir tree full of snow, in its pot, a cell wide.
-local FIR = {
-  ".......##.......", "......#WW#......", "......#Ww#......", ".....#WWgG#.....", ".....#WgGG#.....",
-  "....#WWwGGG#....",
-  "....#gWgGGd#....", "...#WWWwgGGd#...", "...#gWgGgGdd#...", "..#WWWWwGGGdd#..", "..#wWgWgGgGGd#..",
-  ".#WWWWWwgGGGdd#.",
-  ".#gWWgWgGGgGGd#.", "#WWWWWWwGGGGGdd#", "#gWwgWgGgGGdGdd#", ".##############.", "......#tT#......",
-  "....########....",
-  "....#pppPPP#....", "....#ppPPPq#....", ".....#pPPq#.....", ".....######.....",
-}
-
-local function fir()
-  return Picture.draw(16, 32, function(c)
-    c:stamp(FIR, { ["#"] = INK, W = SNOW[1], w = SNOW[3], g = { 115, 206, 156 }, G = { 66, 156, 123 },
-      d = { 41, 107, 99 }, t = { 148, 107, 74 }, T = { 107, 74, 57 }, p = ROCK[1], P = ROCK[2], q = ROCK[3] }, 0, 9)
-  end)
-end
-
 -- `pieces`: those of src/Furniture.lua.
 function IceFloor.add(pieces)
   pieces.iceRoom = IceFloor.FLOOR:piece(draw)
   pieces.iceRoom.solid = solids()
-  pieces.snowFir = { draw = fir, high = 2, solid = { ".", "#" } }
   return pieces
 end
 
