@@ -41,6 +41,8 @@ The melody is the higher of the two squares unless it is much quieter, which is 
 
 Who has each role is decided every four bars. The songs of a trainer who sees you are so short that the opening and the tune fall in the same four, so some of them have `window = 1`: without it the tune of a KIMONO GIRL was on a piano in the background, and an OFFICER's trumpet held a low note. In some the channel of the bass also strikes the chords between its notes, and as one instrument it leapt two octaves back and forth: with `split`, what is over that key is for a third player.
 
+Between those four bars it is looked, every half a bar, whether the one who has the bass is an octave over another: then they have changed places there, and it is decided again for that half. That is how the tune of NEW BARK TOWN ends, on the channel that has the bass a bar later, and before this a bass played its last notes.
+
 The channels of a song go round at different moments, and `GscVoices.straight` writes them all out to one end. One that joins late has a silence before it that is not in its round, and its beginning cannot be moved there.
 
 All the songs of Crystal have their row. Kanto's are not placed anywhere, because Emerald and FireRed have the console's own versions of them, and neither are the title's and others that nothing in Johto asks for yet. The RADIO plays Johto's too: `src/RadioSongs.lua` has its lists, and `src/RadioBackgrounds.lua` the ones under who speaks.

@@ -137,28 +137,68 @@ local function singer(seen, bass, before)
   return best and best.number
 end
 
+-- Who is who among those that are heard, `before` being who was until now.
+local function cast(seen, before)
+  local now = { bass = lowest(seen, before.bass) }
+  now.lead = singer(seen, now.bass, before.lead)
+  for number = 1, 3 do
+    if seen[number] and number ~= now.bass and number ~= now.lead then
+      now[now.second and "third" or "second"] = number
+    end
+  end
+  return now
+end
+
+-- What sounds from one moment to another, also what was struck before.
+local function heardAt(notes, from, to)
+  local out = {}
+  for _, note in ipairs(notes or {}) do
+    if note.at < to and note.at + note.length > from then
+      local start, stop = math.max(from, note.at), math.min(to, note.at + note.length)
+      out[#out + 1] = { at = start, length = stop - start, key = note.key, volume = note.volume }
+    end
+  end
+  return out
+end
+
+-- They may change places in the middle of a window: a tune that ends in its
+-- first bar, on the channel that has the bass from then on.  It shows in that
+-- the bass is an octave over somebody else.
+local function swapped(song, now, from, to)
+  if not now.bass then return now end
+  local seen, under = {}, math.huge
+  for number = 1, 3 do
+    seen[number] = look(heardAt(song.channels[number], from, to), from, to)
+    if seen[number] and number ~= now.bass then under = math.min(under, seen[number].height) end
+  end
+  local bass = seen[now.bass]
+  return bass and bass.height >= under + OCTAVE and cast(seen, {}) or now
+end
+
+local function deal(song, out, now, from, to)
+  for role, number in pairs(now) do
+    for _, note in ipairs(song.channels[number] or {}) do
+      if note.at >= from and note.at < to then out[role][#out[role] + 1] = note end
+    end
+  end
+end
+
 -- { lead = notes, second = notes, bass = notes }, and `third` when nobody has
--- the bass.  `length` is how often they can change places; `roles`, when
--- given, says who is who all the time, as { lead = 2, second = 1, bass = 3 }.
-function GscVoices.roles(song, length, roles)
+-- the bass.  `length` is how often they can change places, and `step`, shorter,
+-- how often it is looked whether they did; `roles`, when given, says who is who
+-- all the time, as { lead = 2, second = 1, bass = 3 }.
+function GscVoices.roles(song, length, roles, step)
   local out, before = { lead = {}, second = {}, third = {}, bass = {} }, {}
   for from = 0, song.finish - 1, length do
     local seen, now = {}, roles
-    for number = 1, 3 do seen[number] = look(song.channels[number], from, from + length) end
     if not now then
-      now = { bass = lowest(seen, before.bass) }
-      now.lead = singer(seen, now.bass, before.lead)
-      for number = 1, 3 do
-        if seen[number] and number ~= now.bass and number ~= now.lead then
-          now[now.second and "third" or "second"] = number
-        end
-      end
+      for number = 1, 3 do seen[number] = look(song.channels[number], from, from + length) end
+      now = cast(seen, before)
       before = now
     end
-    for role, number in pairs(now) do
-      for _, note in ipairs(song.channels[number] or {}) do
-        if note.at >= from and note.at < from + length then out[role][#out[role] + 1] = note end
-      end
+    for at = from, from + length - 1, step or length do
+      local to = math.min(from + length, at + (step or length))
+      deal(song, out, not roles and step and swapped(song, now, at, to) or now, at, to)
     end
   end
   return out
