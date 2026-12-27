@@ -11,7 +11,7 @@ local LEFT_ALONE = {
   "arena", "factory", "pike", "pyramid", "partner", "safariTutorial", "oldManTutorial", "tutorialKind", "firstBattle",
   "firstBattleKind",
 }
-local WORDS = "None of your POKéMON can battle in\n%s! They go up to Lv. %d there.\\pYou hurried away to rest..."
+local WORDS = "Nobody in your team can battle!\nThe maximum level in %s is %d.\\pYou hurried away to rest..."
 local CHOOSE = "choose_multi"
 
 function RegionLock.new(engine, limit)
