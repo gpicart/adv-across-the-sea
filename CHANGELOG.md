@@ -15,6 +15,7 @@
 - Hoenn's trainers ask for rematches from the second BADGE on, on their roads and in calls; they waited for the fifth. Each one does once their next team is no stronger than the next LEADER's best POKéMON: 3 of the 64 with two BADGES, 34 with three, 46 with four. From the fifth on it is as in Emerald.
 - The regions know of each other. The first time a nurse heals you after you were healed across the sea, she speaks of her cousin, who is a nurse there. The man who sells a MAGIKARP on ROUTE 4 has another one for ¥500 in the POKéMON CENTER of SLATEPORT CITY, and swears that he has never been to Kanto.
 - On the road out of your first town with a POKéMON, the shadow of a big bird passes over you, once. In a save that is past it, on reaching another region.
+- JESSIE, JAMES and MEOWTH wait on the last floor of MT. MOON, on the way to the fossils and in place of a GRUNT. The two fight at once, also when you have a single POKéMON left, and leave through the roof. A save that already has a fossil does not find them.
 
 ## 0.10.1 (2026-12-27)
 
