@@ -15,11 +15,13 @@ PadBagView.ROWS = 6 -- in sight
 local COLORS = { ITEMS = "e89640", POKE_BALLS = "e24840", TM_CASE = "9678dc", BERRY_POUCH = "60b068",
   KEY_ITEMS = "5896dc" }
 local PLAIN = "a09060"
+local LAST_MACHINE = 346 -- of the game's own, HM08
 
 -- `engine`: BagSkin (Emerald's drawing, which keeps where the list and the
--- menu of an item are), ItemsData, Pokemon and RomText.
-function PadBagView.new(engine)
-  return setmetatable({ engine = engine, talk = PadBagTalk.new(engine) }, PadBagView)
+-- menu of an item are), ItemsData, Pokemon, SummaryData and RomText.
+-- `categories`: src/MoveCategory.lua.
+function PadBagView.new(engine, categories)
+  return setmetatable({ engine = engine, categories = categories, talk = PadBagTalk.new(engine) }, PadBagView)
 end
 
 -- How many rows are out of sight on top: those there were, moved only as far
@@ -56,7 +58,15 @@ function PadBagView:isRegistered(menu, item)
   return registered ~= nil and items.toNumericId(registered) == items.toNumericId(item.id)
 end
 
--- What a machine teaches: { name, type, power, accuracy }, or nil.
+-- What the move of a machine that another mod adds does.  Advance Movesets'
+-- own words for it are its name, type and power, which the card has already.
+function PadBagView:wordsOf(id, move)
+  if self.engine.ItemsData.toNumericId(id) <= LAST_MACHINE then return nil end
+  return PadBagTalk.flat(self.engine.SummaryData.moveDescription(move, self.engine.Pokemon.moveName(move)))
+end
+
+-- What a machine teaches: { name, type, category, power, accuracy,
+-- words }, or nil.
 function PadBagView:machine(pocket, item)
   if pocket ~= "TM_CASE" then return nil end
   local pokemon = self.engine.Pokemon
@@ -64,8 +74,9 @@ function PadBagView:machine(pocket, item)
   if not move then return nil end
   local own = pokemon.battleMove(move) or {}
   local power, accuracy = tonumber(own.power) or 0, tonumber(own.accuracy) or 0
-  return { name = pokemon.moveName(move), type = tonumber(own.type) or 0,
-    power = power > 1 and tostring(power) or "---", accuracy = accuracy > 0 and tostring(accuracy) or "---" }
+  return { name = pokemon.moveName(move), type = tonumber(own.type) or 0, category = self.categories:of(move),
+    power = power > 1 and tostring(power) or "---", accuracy = accuracy > 0 and tostring(accuracy) or "---",
+    words = self:wordsOf(item.id, move) }
 end
 
 -- A row says a machine's move, and its number where others have their count.
@@ -92,11 +103,11 @@ function PadBagView:card(menu, pocket, item)
     return { icon = self.engine.BagChrome.returnIconIndex(), name = self:text("gText_CloseBag"),
       text = self:text("gText_ReturnToVar1", place) }
   end
-  local items = self.engine.ItemsData
+  local items, move = self.engine.ItemsData, self:machine(pocket, item)
   return {
-    icon = items.toNumericId(item.id), name = item.name, move = self:machine(pocket, item),
+    icon = items.toNumericId(item.id), name = item.name, move = move,
     note = self:count(pocket, item), isRegistered = self:isRegistered(menu, item),
-    text = PadBagTalk.flat(item.description or items.description(item.id)),
+    text = move and move.words or PadBagTalk.flat(item.description or items.description(item.id)),
   }
 end
 

@@ -14,9 +14,10 @@ PadShop.__index = PadShop
 local FRAME = 1 / 60
 local pressing = HeldArrows.pressing
 
-function PadShop.new(engine, frame, isOn)
-  return setmetatable({ engine = engine, frame = frame, isOn = isOn, view = PadShopView.new(engine),
-    arrows = HeldArrows.new(), screen = PadShopScreen.new(frame, engine) }, PadShop)
+-- `categories`: src/MoveCategory.lua.
+function PadShop.new(engine, frame, isOn, categories)
+  return setmetatable({ engine = engine, frame = frame, isOn = isOn, view = PadShopView.new(engine, categories),
+    arrows = HeldArrows.new(), screen = PadShopScreen.new(frame, engine, categories) }, PadShop)
 end
 
 function PadShop:shows(shop) return self.isOurs and PadShopView.knows(shop) end

@@ -15,6 +15,7 @@
 -- keeps two tiles (src/PadNav.lua), CONTESTS on a page of ours
 -- (src/PadContests.lua).
 local folder = (...):gsub("[^.]+$", "")
+local MoveCategory = require(folder .. "MoveCategory")
 local PadBag = require(folder .. "PadBag")
 local PadBindings = require(folder .. "PadBindings")
 local PadBoxes = require(folder .. "PadBoxes")
@@ -57,22 +58,22 @@ function Pokepad.new(engine, own)
   local frame = PadFrame.new(engine.Font, own.facts, darken)
   local options = PadOptions.new(engine, frame, own.hasScreens)
   local function isPad(menu) return menu._kind == "normal" and not menu._tutorial and own.isOn() end
-  local contests = PadContests.new(engine, darken)
+  local contests, categories = PadContests.new(engine, darken), MoveCategory.new(own.split)
   return setmetatable({ engine = engine, own = own, frame = frame, screen = PadScreen.new(frame),
     nav = PadNav.new(engine, isPad, contests, own.hasScreens),
     list = PadListScreen.new(frame), save = PadSave.new(engine, frame, own.isOn),
-    bag = PadBag.new(engine, frame, own.hasScreens),
+    bag = PadBag.new(engine, frame, own.hasScreens, categories),
     party = PadParty.new(engine, own.facts, darken, own.hasScreens),
     options = options, bindings = PadBindings.new(engine, frame, own.hasScreens),
     mods = PadMods.new(engine, frame, own.hasScreens),
     shaders = PadShaders.new(engine, frame, function() return options.isOurs end),
     names = PadNames.new(engine, darken, own.hasScreens),
     blocks = PadPokeblocks.new(engine, frame, own.hasScreens), sign = PlaceSign.new(engine, own.hasScreens),
-    relearn = PadRelearn.new(engine, darken, own.hasScreens, own.split),
-    shop = PadShop.new(engine, frame, own.hasScreens),
+    relearn = PadRelearn.new(engine, darken, own.hasScreens, categories),
+    shop = PadShop.new(engine, frame, own.hasScreens, categories),
     pc = PadPc.new(engine, frame, own.hasScreens),
     boxes = PadBoxes.new(engine, frame, own.hasScreens),
-    summary = PadSummary.new(engine, darken, own.hasScreens, own.split, contests) }, Pokepad)
+    summary = PadSummary.new(engine, darken, own.hasScreens, categories, contests) }, Pokepad)
 end
 
 -- The rows this mod adds.  Wrapped by what is done with the list, not by the

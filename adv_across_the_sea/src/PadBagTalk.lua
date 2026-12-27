@@ -9,8 +9,8 @@ local ASKS = { toss = "gText_TossHowManyVar1s", toss_confirm = "gText_ConfirmTos
 -- `engine`: RomText.
 function PadBagTalk.new(engine) return setmetatable({ engine = engine }, PadBagTalk) end
 
--- On one line; the game cuts its own for a wider window.
-function PadBagTalk.flat(text) return (tostring(text):gsub("%s*\n%s*", " ")) end
+-- On one line; the game cuts its own for a wider window, also after a hyphen.
+function PadBagTalk.flat(text) return (tostring(text):gsub("(%a%-)\n", "%1"):gsub("%s*\n%s*", " ")) end
 
 function PadBagTalk:words(key, ...)
   return PadBagTalk.flat(self.engine.RomText.plain(key, { stringVars = { ... } }))
