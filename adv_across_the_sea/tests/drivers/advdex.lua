@@ -1,7 +1,7 @@
 -- Advance Pokedex beside this mod: a book for each region, and WHERE by
 -- region.
 --
---   EMERALD_ROM=<path> FIRERED_ROM=<path> tools/driver.sh adv_across_the_sea/tests/drivers/advdex.lua <adv_pokedex>
+--   EMERALD_ROM=<path> FIRERED_ROM=<path> tools/driver.sh adv_across_the_sea/tests/drivers/advdex.lua <adv_pokedex 1.1.0 or later>
 local Kit = dofile(debug.getinfo(1, "S").source:match("^@(.*/)") .. "kit.lua")
 local M, check, equal = Kit.M, Kit.check, Kit.equal
 
@@ -56,19 +56,18 @@ local function where()
   tap("right")
   Kit.shot("advdex-3-where")
   local view = screen().entry.view
-  equal(view.page()[1].title, "KANTO", "WHERE starts with the player's region")
-  local titles = {}
-  for _, row in ipairs(view.page()) do titles[row.title or ""] = true end
-  check(titles.HOENN, "and has the other's")
-  while view.page()[view.top + 1].title ~= "HOENN" do tap("a") end
+  check(view.onMap(), "WHERE is a map")
+  equal(view.spots().region.id, "kanto", "of the player's region")
+  check(#view.spots().region.places > 0, "with its places")
+  tap("r")
+  equal(view.spots().region.id, "hoenn", "R turns to Hoenn's")
+  check(#view.spots().region.places > 0, "with its places too")
   Kit.shot("advdex-4-where-hoenn")
-end
-
-local function original()
-  Kit.tap("select", 200)
-  Kit.shot("advdex-5-original")
-  for _ = 1, 6 do if layer() ~= "adv_pokedex" then Kit.tap("b", 80) end end
-  equal(layer(), "adv_pokedex", "SELECT goes to the game's entry and back")
+  tap("select")
+  equal(view.page()[view.top + 1].title, "HOENN", "SELECT: the list, on the same region")
+  tap("l")
+  equal(view.page()[view.top + 1].title, "KANTO", "L goes back to Kanto's")
+  Kit.shot("advdex-5-list")
   tap("b", 60)
   tap("b")
 end
@@ -82,4 +81,4 @@ local function national()
   tap("b")
 end
 
-return Kit.run("advdex", { covers, where, original, national })
+return Kit.run("advdex", { covers, where, national })

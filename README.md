@@ -12,8 +12,6 @@ That is 16 gyms, two Leagues, the Sevii Islands and the Battle Frontier on one t
 
 This is a beta. Both regions can be played from start to end, but there may be bugs. If you find one, open an [issue](https://github.com/gpicart/adv-across-the-sea/issues).
 
-> This page is about version 0.10.0. While the latest Release is still the 0.9.0 beta, the download does not have Region Lock, Ethan and Lyra, the POKéPAD, the options under [Comfort](#comfort) or Kanto in 3D.
-
 ## What you can do
 
 - **Play two whole games as one.** Both stories, every gym, the Safari Zones, both Game Corners and the Trainer Tower. Each region remembers how far you got.
@@ -62,7 +60,7 @@ START opens a new menu, the same in both regions, with new screens for the bag, 
 
 ## Johto
 
-It is on the way as a third region. You cannot go there yet, and 0.10.0 does not have it.
+It is on the way as a third region. You cannot go there yet.
 
 ## What you need
 
@@ -85,7 +83,7 @@ It does the same as `two_shores` and `kanto_hoenn`: use only one of them.
 
 These are optional and work in both regions. The complete cartridge has them all: [Advance Dex](https://github.com/gpicart/adv-dex), [Advance Moves](https://github.com/gpicart/adv-moves), [Advance Challenge](https://github.com/gpicart/adv-challenge) and [Advance Day](https://github.com/gpicart/adv-day).
 
-With a mod that shows the map in 3D, [Voxel Diorama](https://github.com/Tooandorisu/Voxel-Diorama) or [SuperVoxel69](https://github.com/bryanthaboi/supervoxel69), Kanto is in 3D too, from 0.10.0 on. Use only one of them.
+With a mod that shows the map in 3D, [Voxel Diorama](https://github.com/Tooandorisu/Voxel-Diorama) or [SuperVoxel69](https://github.com/bryanthaboi/supervoxel69), Kanto is in 3D too. Use only one of them.
 
 How to work on it: [CONTRIBUTING.md](CONTRIBUTING.md).
 
