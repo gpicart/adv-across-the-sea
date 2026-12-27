@@ -3,6 +3,7 @@
 ## Unreleased
 
 - Three more pairs fight together in Kanto: the two guards of GIOVANNI's door in the ROCKET HIDEOUT, two GRUNTS of POKéMON TOWER, and the two ADMINS of the ROCKET WAREHOUSE of FIVE ISLAND.
+- 23 more pairs of trainers fight together in Kanto, from ROUTE 3 and MT. MOON to the TANOBY RUINS: on the S.S. ANNE, in ROCK TUNNEL, in POKéMON TOWER, and in the GYMS of VERMILION, CELADON and FUCHSIA too.
 
 ## 0.10.0 (2026-12-27)
 
