@@ -124,25 +124,25 @@ end
 
 local function steps()
   J.cross(CITY, GYM)
-  look(GYM, { { 4, 15 }, { 1, 9 } }, "gym")
-  climb(GYM, 1, 8, "up", ABOVE, "up the steps")
+  look(GYM, { { 12, 16 }, { 9, 10 } }, "gym")
+  climb(GYM, 9, 9, "up", ABOVE, "up the steps")
   beat(ABOVE, "cody")
   beat(ABOVE, "fran")
-  strong(ABOVE, 2, 3, "down")
+  strong(ABOVE, 10, 4, "down")
   Kit.shot("gym-boulder")
-  walk(ABOVE, { { "down", 2, 4 } })
+  walk(ABOVE, { { "down", 10, 5 } })
   for _ = 1, 3 do if not flag("GYM_BOULDER_2") then Kit.tap("down", STILL) end end
   Kit.check(flag("GYM_BOULDER_2") and not flag("GYM_STEP_2"), "the boulder fell into the lava")
-  Kit.go(ABOVE, 2, 5, "down")
+  Kit.go(ABOVE, 10, 6, "down")
   Kit.step("down")
   Kit.waitFor(function() return M.Map.current == GYM and not M.Warp._busy end, 400)
   U.wait(60)
   Kit.shot("gym-step")
-  Kit.equal(Kit.where(), GYM .. " 2,6", "down the hole after it")
-  walk(GYM, { { "up", 2, 4 } })
+  Kit.equal(Kit.where(), GYM .. " 10,7", "down the hole after it")
+  walk(GYM, { { "up", 10, 5 } })
   for number = 1, 3 do Kit.setFlag(J.flagId("GYM_STEP_" .. number), false) end
-  Kit.go(GYM, 7, 6, "right")
-  J.unseen(function() walk(GYM, { { "right", 9, 6 }, { "up", 9, 3 } }) end) -- MIKE would
+  Kit.go(GYM, 15, 7, "right")
+  J.unseen(function() walk(GYM, { { "right", 17, 7 }, { "up", 17, 4 } }) end) -- MIKE would
   Kit.shot("gym-steps")
 end
 

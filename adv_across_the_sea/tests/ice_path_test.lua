@@ -75,7 +75,7 @@ solve("the ICE PATH", read(Cave[2], isPlain(Cave[2])), 1, { { 3, 5 }, { 2, 4 }, 
 local room = RoomBlocks.new(Gym[2])
 solve("the GYM", read(Gym[2], function(x, y)
   return x < room.grid.width and y < room.grid.height and room:cell(x, y).coll == 0
-end), 1, { { 4, x = 3, y = 2 }, { 2, 3 } })
+end), 1, { { 4, x = 11, y = 3 }, { 2, 3 } })
 
 -- On the ice one goes on until something is in the way.
 local function slide(grid, stones, x, y, step)

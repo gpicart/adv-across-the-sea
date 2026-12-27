@@ -30,8 +30,8 @@ end
 -- One boulder makes room for the other, that falls on the lava below.
 local function gym(game)
   J.go(game, "BLACKTHORN_GYM_1F", "BLACKTHORN_GYM_2F#1")
-  J.push(game, "boulder4", 3, 2)
-  J.push(game, "boulder2", 2, 6)
+  J.push(game, "boulder4", 11, 3)
+  J.push(game, "boulder2", 10, 7)
   if not J.isOn("BLACKTHORN_GYM_1F") then J.walk(game, "down", "down") end
   J.reached("BLACKTHORN_GYM_1F")
   J.walk(game, "up", "up", "right")
