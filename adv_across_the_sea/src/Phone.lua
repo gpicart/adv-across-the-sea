@@ -9,7 +9,7 @@ local Phone = {}
 Phone.__index = Phone
 
 local LAYER = "adv_phone"
-local TURNS = { l = -1, left = -1, r = 1, right = 1 }
+local REGIONS, TABS = { l = -1, r = 1 }, { left = -1, right = 1 }
 local NO_SIGNAL = "gText_CallCantBeMadeHere"
 local DIM = 0.5 -- the map round the screen, as the POKéPAD has it
 
@@ -74,6 +74,7 @@ end
 
 function Phone:call()
   local contact = self.book:contact()
+  if not contact then return end
   self.own.call({
     session = self.session, name = contact.name, text = self:text(contact),
     onDone = function() if self.book then self:refresh() end end,
@@ -84,15 +85,34 @@ function Phone:sound(moved)
   if moved then self.engine.Kit.playSe("SE_SELECT") end
 end
 
+-- B leaves a road before it leaves the PHONE; START leaves at once.
+function Phone:back(isLeaving)
+  self:sound(true)
+  if isLeaving or not self.book:close() then self:close() end
+end
+
+-- Opens a road, or calls.
+function Phone:choose()
+  if self.book:open() then return self:sound(true) end
+  self:call()
+end
+
+-- Left and right go to the tab beside, L and R to another region; whether
+-- one of them was pressed.
+function Phone:turn(input)
+  for button, by in pairs(TABS) do
+    if input:wasPressed(button) then return true, self:sound(self.book:turnTab(by)) end
+  end
+  for button, by in pairs(REGIONS) do
+    if input:wasPressed(button) then return true, self:sound(self.book:turn(by)) end
+  end
+  return false
+end
+
 function Phone:handleInput(input)
-  if input:wasPressed("b") or input:wasPressed("start") then
-    self:sound(true)
-    return self:close()
-  end
-  if input:wasPressed("a") then return self:call() end
-  for button, by in pairs(TURNS) do
-    if input:wasPressed(button) then return self:sound(self.book:turn(by)) end
-  end
+  if input:wasPressed("b") or input:wasPressed("start") then return self:back(input:wasPressed("start")) end
+  if input:wasPressed("a") then return self:choose() end
+  if self:turn(input) then return end
   local by, held = self.arrows:asked(input)
   if by then self:sound(self.book:move(by, held)) end
 end
@@ -104,8 +124,8 @@ function Phone:draw()
   self.engine.Renderer.battleDim = DIM
   love.graphics.setColor(0, 0, 0, DIM)
   love.graphics.rectangle("fill", 0, 0, 240, 160)
-  local view = self.book:view()
-  view.picture = self.own.pictures:get(self.book:contact().picture)
+  local view, item = self.book:view(), self.book:item()
+  view.picture = self.own.pictures:get(item and item.picture)
   self.screen:draw(view)
 end
 

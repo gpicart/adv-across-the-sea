@@ -1,5 +1,6 @@
--- Somebody where they live, for the PHONE's window: a piece of their own map
--- with them on it.  It is for the people who have no picture of battle.
+-- People where they are, for the PHONE's window: a piece of their own map with
+-- them on it.  It is for those who have no picture of battle, at home, and for
+-- the roads with their trainers.
 local PhoneScene = {}
 PhoneScene.__index = PhoneScene
 
@@ -33,20 +34,36 @@ function PhoneScene:drawLayer(set, layout, image, quadOf, view)
   end
 end
 
--- `place`: { map, x, y, facing }; `sprite`: whoever is there, by number.
-function PhoneScene:paint(place, sprite, width, height)
-  local map, tiles = self.maps()[place.map], self.engine.Tiles
+-- Of `people`, { x, y }, the one with the most of the others in the window.
+function PhoneScene.middle(people, width, height)
+  local best, most = people[1], 0
+  for _, one in ipairs(people) do
+    local near = 0
+    for _, other in ipairs(people) do
+      local isNear = math.abs(one.x - other.x) * CELL < width / 2 and math.abs(one.y - other.y) * CELL < height / 2
+      near = near + (isNear and 1 or 0)
+    end
+    if near > most then best, most = one, near end
+  end
+  return best
+end
+
+-- `people` on a map: { sprite (its number), x, y, facing }.
+function PhoneScene:paint(id, people, width, height)
+  local map, tiles, middle = self.maps()[id], self.engine.Tiles, PhoneScene.middle(people, width, height)
   local set = map and tiles.get(map.pair)
-  if not (set and map.midLayout) then return end
+  if not (set and map.midLayout and middle) then return end
   local view = { width = width, height = height }
-  view.x, view.y = PhoneScene.camera(map, place.x, place.y, width, height)
+  view.x, view.y = PhoneScene.camera(map, middle.x, middle.y, width, height)
   local canvas = love.graphics.newCanvas(width, height)
   canvas:setFilter("nearest", "nearest")
   love.graphics.push("all")
   love.graphics.reset()
   love.graphics.setCanvas(canvas)
   self:drawLayer(set, map.midLayout, set.image, tiles.quad, view)
-  self.engine.OwSprites.draw(sprite, place.x * CELL, place.y * CELL, view.x, view.y, place.facing or "down", 0, false)
+  for _, one in ipairs(people) do
+    self.engine.OwSprites.draw(one.sprite, one.x * CELL, one.y * CELL, view.x, view.y, one.facing or "down", 0, false)
+  end
   self:drawLayer(set, map.midLayout, set.overImage, tiles.overQuad, view)
   love.graphics.pop()
   return canvas
