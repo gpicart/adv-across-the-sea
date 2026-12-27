@@ -26,6 +26,14 @@ This is a beta. Both regions can be played from start to end, but there may be b
 
 You do not need any other mod.
 
+## Roadmap
+
+What comes next. None of this is in the game yet.
+
+- **Johto**: a third region to play from start to end, with its eight gyms and its League.
+- **HeartGold and SoulSilver events**: the extra events of those two games.
+- **Elite All Stars**: a new final challenge, for those who have won the Leagues of all three regions.
+
 ## Fresh Start
 
 An option for starting over in each region, so you don't cross the sea with a team that beats everybody.
@@ -64,10 +72,6 @@ START opens a new menu, the same in both regions, with new screens for the bag, 
 - Use another Repel when one ends, heal faster, get double money or pay half prices.
 
 You can turn each one on or off in OPTIONS, under COMFORT.
-
-## Johto
-
-It is on the way as a third region. You cannot go there yet.
 
 ## What you need
 
