@@ -20,7 +20,7 @@ This is a beta. Both regions can be played from start to end, but there may be b
 - **Start with any of nine Pokemon**, from Kanto, Johto or Hoenn. When you reach the second region, its professor gives you another one.
 - **Play as Red, Leaf, Ethan, Lyra, Brendan or May**, in either region.
 - **Start over in each region, if you want.** With [Fresh Start](#fresh-start) on, Pokemon above a region's maximum level cannot battle there.
-- **Fight more double battles.** In Kanto, 28 pairs of trainers fight together: when one sees you, the other comes along.
+- **Fight more double battles.** In Kanto, many trainers fight in pairs: when one sees you, the other comes along.
 - **Fill a passport.** The trainer card has room for the 16 badges and both Leagues, and counts how many times you crossed the sea.
 - **Look for the legendaries of both.** Latias or Latios roams Hoenn while Raikou, Entei or Suicune roams Kanto.
 
