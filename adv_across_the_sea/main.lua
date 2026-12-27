@@ -38,7 +38,7 @@
 --     Pokedex (src/RegionDex.lua, src/RegionDexTabs.lua, src/RegionDexArea.lua)
 --     and the passport, which is the trainer card (src/Passport.lua,
 --     src/PassPages.lua, src/PassPostcard.lua, src/PassPainter.lua,
---     src/PassLog.lua, src/JohtoBadges.lua);
+--     src/PassLog.lua, src/JohtoBadges.lua, src/BadgePaints.lua);
 --   * the POKéPAD, which is the START menu (src/Pokepad.lua, src/PadTiles.lua,
 --     src/PadPages.lua, src/PadFrame.lua, src/PadScreen.lua,
 --     src/PadPainter.lua, src/PadIcons.lua), with the short lists of some

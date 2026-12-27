@@ -20,14 +20,8 @@ local SLOT = 26
 local EMPTY = color("988868", 0.35)
 local SHINE = { every = 5, lasts = 0.7 }
 
--- Each region's ink, and its badges' colours: the games have them in grey.
-local LOOKS = {
-  kanto = { ink = color("c83828"), badges = { "b0b0b8", "58a8f0", "f8c038", "80d060", "f078b0", "e8b030", "f05838",
-    "58b858" } },
-  hoenn = { ink = color("187858"), badges = { "d89058", "e08858", "f8d038", "f06838", "b8b8c8", "78c8f0", "e080c8",
-    "5888e8" } },
-  johto = { ink = color("a06808") }, -- its badges are in colour (src/JohtoBadges.lua)
-}
+-- Each region's ink.
+local INKS = { kanto = color("c83828"), hoenn = color("187858"), johto = color("a06808") }
 -- Where each region goes on the page of the badges, and the stamps on that of
 -- the journey, by how many regions there are.
 local THREE = 3
@@ -36,13 +30,6 @@ local STAMPS = { [2] = { x = 37, y = 51, every = 52, radius = 22.5 },
   [THREE] = { x = 30, y = 45, every = 33, radius = 16.5 } }
 local STAR = { "...y...", "...y...", "yyyyyyy", ".yyyyy.", "..yyy..", ".yy.yy.", ".y...y." }
 
-local TINT = [[vec4 effect(vec4 color, Image image, vec2 at, vec2 screen) {
-  vec4 pixel = Texel(image, at);
-  float light = pixel.r;
-  vec3 dark = color.rgb * light * 1.25;
-  vec3 bright = mix(color.rgb * 0.72, mix(color.rgb, vec3(1.0), 0.55), (light - 0.55) / 0.45);
-  return vec4(light < 0.55 ? dark : bright, pixel.a);
-}]]
 local FLAT = [[vec4 effect(vec4 color, Image image, vec2 at, vec2 screen) {
   return vec4(color.rgb, color.a * Texel(image, at).a);
 }]]
@@ -93,7 +80,7 @@ end
 function PassPages.new(engine, regions)
   local books = { front = paintBook(paintFront, regions), back = paintBook(paintBack, regions) }
   return setmetatable({ engine = engine, books = books, regions = regions,
-    postcard = PassPostcard.new(), tint = love.graphics.newShader(TINT), flat = love.graphics.newShader(FLAT) },
+    postcard = PassPostcard.new(), flat = love.graphics.newShader(FLAT) },
     PassPages)
 end
 
@@ -143,22 +130,20 @@ end
 
 -- One badge, or its place, inside a ring or on a small disc.
 function PassPages:badge(region, number, x, y)
-  local look, quad, isClose = LOOKS[region.id], region.quads[number], self.regions == THREE
-  love.graphics.setColor(look.ink[1], look.ink[2], look.ink[3], isClose and 0.14 or 0.45)
+  local ink, quad, isClose = INKS[region.id], region.quads[number], self.regions == THREE
+  love.graphics.setColor(ink[1], ink[2], ink[3], isClose and 0.14 or 0.45)
   love.graphics.circle(isClose and "fill" or "line", x + 8 + (isClose and 0 or 0.5), y + 8 + (isClose and 0 or 0.5),
     isClose and 9 or 11)
   if not region.badges[number] then return self:shape(region.image, quad, x, y, EMPTY) end
   self:shape(region.image, quad, x + 1, y + 1, { 0, 0, 0, 0.35 })
-  love.graphics.setShader(look.badges and self.tint or nil)
-  love.graphics.setColor(look.badges and color(look.badges[number]) or { 1, 1, 1, 1 })
+  love.graphics.setColor(1, 1, 1, 1)
   love.graphics.draw(region.image, quad, x, y)
-  love.graphics.setShader()
 end
 
 -- A region's name between its two stars, the League's and the Pokedex's, and
 -- its eight badges.
 function PassPages:region(region, y)
-  self:middle(region.name, 178, y, LOOKS[region.id].ink, PAPER_SHADE)
+  self:middle(region.name, 178, y, INKS[region.id], PAPER_SHADE)
   star(130, y + 5, region.league)
   star(219, y + 5, region.dex)
   for number = 1, 8 do
@@ -168,7 +153,7 @@ end
 
 -- The same in a third of the page: the name and the stars beside the badges.
 function PassPages:closeRegion(region, y)
-  self:middle(region.name, 139, y + 8, LOOKS[region.id].ink, PAPER_SHADE, true)
+  self:middle(region.name, 139, y + 8, INKS[region.id], PAPER_SHADE, true)
   star(130, y + 25, region.league)
   star(141, y + 25, region.dex)
   local room = ROOM[THREE]
@@ -229,7 +214,7 @@ end
 
 -- A League's stamp, a little crooked; only its place until it is won.
 function PassPages:stamp(region, x, y)
-  local ink, won, radius = LOOKS[region.id].ink, region.league, STAMPS[self.regions].radius
+  local ink, won, radius = INKS[region.id], region.league, STAMPS[self.regions].radius
   love.graphics.setColor(ink[1], ink[2], ink[3], won and 0.85 or 0.25)
   love.graphics.circle("line", x, y, radius)
   if not won then return self:middle(region.name, x, y - 7, EMPTY, nil, true) end
