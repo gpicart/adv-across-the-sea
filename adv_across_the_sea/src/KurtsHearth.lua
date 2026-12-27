@@ -90,7 +90,8 @@ end
 local ANVIL = {
   "..ooooooooooooooo...", "oooSSSSSSSSSSSSSSoo.", "osssssssssssssssssgo", ".ogssssssssssssgggo.",
   "..ooggssssssggooo...",
-  "....oogssssgoo......", ".....ogsssggo.......", "....oosssssggoo.....", "....oggsssggggo.....", "....ooooooooooo.....",
+  "....oogssssgoo......", ".....ogsssggo.......", "....oosssssggoo.....", "....oggsssggggo.....",
+  "....ooooooooooo.....",
 }
 
 -- The stump: its top with rings, and the bark below.

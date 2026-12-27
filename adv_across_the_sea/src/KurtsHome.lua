@@ -71,8 +71,9 @@ function KurtsHome.scroll(c, x, y)
   c:box(INK, x + 9, y + 10, 1, 3)
 end
 
-local PINE = { "....gggg........", "..gGGggdgg......", ".gGgggdddgg.....", "..ggdddgg.gggg..", 
-  "....tt..gGGggdg.",  ".....tt.ggggddgg", "......ttt.gggg..", ".ggg...ttt......", "gGGggg.ttt......", ".gdddgtttt......", "......tttt......",
+local PINE = { "....gggg........", "..gGGggdgg......", ".gGgggdddgg.....", "..ggdddgg.gggg..",
+  "....tt..gGGggdg.",  ".....tt.ggggddgg", "......ttt.gggg..",
+  ".ggg...ttt......", "gGGggg.ttt......", ".gdddgtttt......", "......tttt......",
   "..oooooooooooo..", "..oRRRRRRRRrro..", "...oRRRRRRrro...", "...oooooooooo..." }
 
 function KurtsHome.pine(c, x, y)
