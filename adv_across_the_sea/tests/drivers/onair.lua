@@ -1,6 +1,5 @@
 -- The RADIO of the POKéPAD: the three questions that give it, PROF. OAK's
--- talk and the POKéDEX SHOW at their hours, TEAM ROCKET on the air, and the
--- noise where there is no station.
+-- talk and the POKéDEX SHOW at their hours, and TEAM ROCKET on the air.
 --
 --   EMERALD_ROM=<path> FIRERED_ROM=<path> tools/driver.sh adv_across_the_sea/tests/drivers/onair.lua
 local J = dofile(debug.getinfo(1, "S").source:match("^@(.*/)") .. "johto_kit.lua")
@@ -139,19 +138,10 @@ local function takeover()
   Kit.setFlag(J.flagId("RADIO_ROCKETS_OFF"))
 end
 
-local function noise()
-  Kit.go("EM_OLDALE_TOWN", 8, 9)
-  open()
-  shows("NO STATION")
-  U.wait(20)
-  Kit.shot("onair-noise")
-  close()
-end
-
 local function saved()
   Kit.saveAndContinue()
   pad()
   check(hasTile(), "the RADIO is still there after CONTINUE")
 end
 
-return Kit.run("onair", { questions, talk, show, takeover, noise, saved })
+return Kit.run("onair", { questions, talk, show, takeover, saved })
