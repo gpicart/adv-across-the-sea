@@ -50,16 +50,17 @@ scenes, after the flag of what is given there.
 
 | Hoenn | |
 | --- | --- |
-| 5.5 | HOENN ON AIR, with GABBY and TY: the outbreak, the sale, the tide |
+| 5.5 | HOENN ON AIR, with GABBY and TY: the outbreak, the sales, the tide, MIRAGE ISLAND, what DEWFORD TOWN talks about and the player |
 | 9.0 | PROF. BIRCH's FIELD NOTES: where the wild ones are |
 | 11.5 | CHILL MUSIC |
-| 14.0 | CONTEST HOUR |
+| 14.0 | CONTEST HOUR, with the CONTEST LADY: POKéBLOCKs, BERRIES and moves for a kind of CONTEST at a time |
 | 17.0 | HOENN SOUND: the march by day, the lullaby by night |
 | 19.5 | BATTLE MUSIC |
 
 The WARDEN is only understood once he has his GOLD TEETH back: until then a
 helper repeats what he says. BILL has no show until somebody helps him out of
-his machine. What LILY tells is true of the place, and grows with the BADGES.
+his machine. What LILY tells is true of the place, and grows with the BADGES. A sale of Hoenn only begins
+once it is seen on television, as in Emerald, so GABBY says to turn one on.
 
 CHILL MUSIC and BATTLE MUSIC play songs of the region one after another, each
 two times round, and do not change how many wild ones there are.
@@ -95,8 +96,9 @@ RUINS OF ALPH, where it brings the UNOWN that are still missing.
 `src/Radio.lua` is the layer, `src/RadioDial.lua` the dial with its programs
 (pure Lua; a station is described there), `src/RadioTalk.lua` cuts what is said
 in pages, `src/RadioScreen.lua` and `src/RadioPainter.lua` draw it,
-`src/RadioJohto.lua` and `src/RadioKanto.lua` have the stations, with
-`src/RadioQuiz.lua` for BILL's and `src/LilysNotes.lua` for LILY's, and `src/WildNews.lua` tells where a
+`src/RadioJohto.lua`, `src/RadioKanto.lua` and `src/RadioHoenn.lua` have the
+stations, with `src/RadioQuiz.lua` for BILL's, `src/LilysNotes.lua` for LILY's,
+`src/HoennNews.lua` for GABBY and TY's and `src/ContestHour.lua`, and `src/WildNews.lua` tells where a
 wild POKéMON is. `src/LuckyNumber.lua` and `src/BuenaShow.lua` are the two shows
 with prizes, by the days of `src/RadioDays.lua`, and `src/RadioPrizes.lua` what
 is said of them in the TOWER.

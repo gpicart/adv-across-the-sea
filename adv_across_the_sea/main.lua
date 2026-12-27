@@ -94,7 +94,8 @@
 --   * its RADIO, with the stations of each region (src/Radio.lua,
 --     src/RadioDial.lua, src/RadioTalk.lua, src/RadioScreen.lua,
 --     src/RadioPainter.lua, src/RadioJohto.lua, src/RadioKanto.lua,
---     src/RadioQuiz.lua, src/LilysNotes.lua, src/WildNews.lua);
+--     src/RadioQuiz.lua, src/LilysNotes.lua, src/RadioHoenn.lua,
+--     src/HoennNews.lua, src/ContestHour.lua, src/WildNews.lua);
 --   * what other mods ask of each region (src/RegionRows.lua);
 --   * the boat between the regions, and the professor who waits on the other
 --     side (src/Shores.lua, src/Voyage.lua, src/VoyageScenes.lua,
@@ -248,8 +249,8 @@ local MODULES = {
   "RegionTravel", "PadMap", "MapPictures", "RegionMapScreen", "RegionMapNav", "RegionTownMap",
   "RegionBadges", "RegionRows", "RegionItems", "RegionLessons", "RegionTutors", "RegionDex", "RegionDexArea",
   "PassLog", "PassPages", "Passport", "JohtoBadges", "Pokepad", "NavScenes", "TextBoxes", "CallBox", "CallList",
-  "Calls", "Radio", "RadioJohto", "RadioKanto", "RadioQuiz", "RadioGivers", "WildNews", "RadioDays", "LuckyNumber",
-  "BuenaShow",
+  "Calls", "Radio", "RadioJohto", "RadioKanto", "RadioQuiz", "RadioHoenn", "HoennNews", "ContestHour",
+  "RadioGivers", "WildNews", "RadioDays", "LuckyNumber", "BuenaShow",
   "Today", "TodayBook", "TodayHoenn", "TodayJohto", "TodayPlaces", "TodayRematches", "TodayBeasts",
   "DayCares", "Phone", "PhoneContacts", "PhoneHoenn", "PhonePictures", "PhoneProgress", "PhoneTrainers", "Rematches",
   "HoennNumbers",
@@ -305,6 +306,8 @@ local ENGINE = {
   TrainerPic = "core.game3.trainer_pic", OwExtract = "import.gba.ow_extract",
   FieldSheets = "core.game3.field_effects",
   FieldEffects = "core.game3.field_effects_rse", Contest = "core.game3.rse.contest_util",
+  ContestRules = "core.game3.rse.contest",
+  Trend = "core.game3.rse.dewford_trend",
   FieldNatives = "core.game3.scripting.natives_field_rse", Rtc = "core.game3.rtc", Tv = "core.game3.rse.tv",
   CableCar = "ui.game3.rse.cable_car", StarterChoose = "ui.game3.rse.starter_choose",
   PicCoords = "core.game3.battle.pic_coords",
@@ -841,6 +844,11 @@ local function johtosAir(m, engine, johto)
   }
 end
 
+local function nameOfPlayer(engine)
+  local session = engine.Runtime.getSession()
+  return session.name or session.playerName
+end
+
 -- What Kanto's ask.  `kanto`: its row, of src/RegionRows.lua; `quiz`:
 -- src/RadioQuiz.lua's.
 local function kantosAir(m, engine, kanto, sprites, quiz)
@@ -853,20 +861,26 @@ local function kantosAir(m, engine, kanto, sprites, quiz)
     badges = kanto.badges, isChampion = kanto.league,
     hasTeeth = function() return isSet("FLAG_GOT_HM04") end,
     hasMetBill = function() return isSet("FLAG_HELPED_BILL_IN_SEA_COTTAGE") end,
-    player = function()
-      local session = engine.Runtime.getSession()
-      return session.name or session.playerName
-    end,
+    player = function() return nameOfPlayer(engine) end,
+  }
+end
+
+-- And Hoenn's.  `hoenn`: its row, too.
+local function hoennsAir(m, engine, hoenn)
+  return {
+    news = m.HoennNews.new(engine), contest = m.ContestHour.new(engine), random = math.random,
+    name = engine.Pokemon.name, wilds = m.WildNews.new(engine, m.RadioHoenn.roads()),
+    badges = hoenn.badges, isChampion = hoenn.league, player = function() return nameOfPlayer(engine) end,
   }
 end
 
 -- The POKéPAD's RADIO: it is given in Johto, so there is none while the
--- region is closed.  `kantos`: its stations, as src/RadioKanto.lua gives them.
-local function newRadio(m, engine, mod, johto, here, pictures, kantos)
+-- region is closed.  `stations`: the other regions', by their id.
+local function newRadio(m, engine, mod, johto, here, pictures, stations)
   if not johto then return end
-  local region = johto.region
+  stations[johto.region.id] = m.RadioJohto.stations(johtosAir(m, engine, johto))
   return m.Radio.new(engine, { here = here, pictures = pictures, facts = function() return clockOf(mod) end,
-    stations = { [region.id] = m.RadioJohto.stations(johtosAir(m, engine, johto)), kanto = kantos },
+    stations = stations,
     isHeld = heldRadio(engine, johto).isHeld })
 end
 
@@ -1363,10 +1377,11 @@ return function(mod)
     radio = heldRadio(engine, johto) })
   local pictures = newPictures(m, engine, regions[1])
   local air = johto and kantosAir(m, engine, kanto, regions[1].region.sprites, johto.daily.quiz)
-  local kantos = air and m.RadioKanto.stations(air)
+  local stations = air and { kanto = m.RadioKanto.stations(air),
+    [m.Starters.HOST.id] = m.RadioHoenn.stations(hoennsAir(m, engine, region(m.Starters.HOST.id))) }
   installPokepad(m, engine, mod, options, { here = here, limit = lock.limit,
     today = newToday(m, engine, mod, johto, here, trainers, air),
-    radio = newRadio(m, engine, mod, johto, here, pictures, kantos),
+    radio = newRadio(m, engine, mod, johto, here, pictures, stations),
     phone = newPhone(m, engine, { contacts = contacts, here = here, pictures = pictures,
       call = function(call) calls.box:start(call) end }) })
   m.HoennNumbers.new(engine, mod.save, function() return options:get("menu") == "pokepad" end):install(mod.hooks)
