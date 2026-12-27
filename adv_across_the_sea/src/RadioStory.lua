@@ -205,7 +205,7 @@ function RadioStory.topPeople()
       say("PETREL: They told me I was born for\nthe stage. And to lose…"),
     } },
     { "archer", 14, 6, "left", name = "archer", hidden = "RADIO_ROCKETS_OFF", talk = { say("ARCHER: …") } },
-    { "ariana", 18, 3, "left", name = "ariana", trainer = "ariana2", sight = 3, hidden = "RADIO_ROCKETS_OFF", talk = {
+    { "ariana", 18, 3, "left", name = "ariana", trainer = "ariana2", sight = 1, hidden = "RADIO_ROCKETS_OFF", talk = {
       say("ARIANA: {PLAYER}, isn't it?\\p"
         .. "You'll never understand how great TEAM\nROCKET is. A pity.\\pBecause you are, too."),
     } },

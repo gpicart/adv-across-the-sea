@@ -3,6 +3,8 @@
 -- same one as Emerald's, with a flag of the region's own.
 local RegionLeague = require((...):gsub("[^.]+$", "") .. "RegionLeague")
 
+local bit = require("bit")
+
 local OwnLeague = {}
 OwnLeague.__index = OwnLeague
 
@@ -11,6 +13,7 @@ OwnLeague.NAMES = { "enterHall" }
 local ROOMS = { "WILL", "KOGA", "BRUNO", "KAREN", "LANCE" }
 local WITNESSES = { "OAK_OFF_LEAGUE", "MARY_OFF_LEAGUE" }
 local WON, ROOM, RED = "CHAMPION", "LEAGUE_ROOM", "RED_GONE"
+local HOME_AT_CONTINUE = 0x01 -- pokeemerald/include/save_location.h:5
 local RIBBON = 0x83B -- what Natives.enterHallOfFameState calls that flag
 
 -- `home`: { map, x, y }, where who won wakes up; `here()`: whether the player
@@ -52,13 +55,25 @@ function OwnLeague:record(session)
   session.continueGameWarp = { map = self.home.map, x = self.home.x, y = self.home.y }
 end
 
+-- Emerald goes to its title after the Hall of Fame, and the next CONTINUE is
+-- what takes the player home.  Here the game goes on, in NEW BARK TOWN: the
+-- mark must not stay, or the first CONTINUE would go back there from wherever
+-- the player is by then.  Who turns it off at the Hall has it in the save.
+function OwnLeague.goesOn(session)
+  local flags = tonumber(session.specialSaveWarpFlags) or 0
+  session.specialSaveWarpFlags = bit.band(flags, bit.bnot(HOME_AT_CONTINUE))
+end
+
 -- The script goes on when the Hall of Fame closes.
 function OwnLeague:enter(ctx)
   local engine, over = self.engine, false
   local session = engine.Runtime.getSession()
   self:record(session)
   engine.Natives.awaitState(ctx, function() return over end)
-  engine.HallOfFame.start({ session = session, warp = false, onDone = function() over = true end })
+  engine.HallOfFame.start({ session = session, warp = false, onDone = function()
+    OwnLeague.goesOn(session)
+    over = true
+  end })
   return false
 end
 

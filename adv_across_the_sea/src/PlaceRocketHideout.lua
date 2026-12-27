@@ -95,7 +95,7 @@ local function second()
         "The door? It asks for a password that\nonly TEAM ROCKET knows. Bad luck!"),
       foe(WOMAN, "recruit", 25, 14, "down", 3,
         "On my last job, a kid with red hair\nand an awful look beat me, too…"),
-      foe(MAN, "patrol", 4, 2, "right", 3,
+      foe(MAN, "patrol", 4, 2, "right", 1,
         "Nobody told me that the stairs go in\ncircles. I've been lost since Monday."),
       ball("ball1", 3, 11, "B2F_THIEF", "ITEM_TM46"),
     }),

@@ -1,17 +1,36 @@
 -- For the suites of Johto's maps: where one gets from a cell, walking, crossing
 -- the water, going up what falls and jumping the ledges only downhill.
+local Kit = dofile("adv_across_the_sea/tests/kit.lua")
+local MapThings = Kit.module("MapThings")
 local Reach = {}
 
 local FREE = {}
-for letter in (",.gfcOo=~WyuUn"):gmatch(".") do FREE[letter] = true end
+for letter in (",.gfcOo=~WyuUn_sSyldm"):gmatch(".") do FREE[letter] = true end
 local DOWN, LEFT, RIGHT = { 0, 1 }, { -1, 0 }, { 1, 0 }
 local JUMPS = { v = DOWN, V = DOWN, K = DOWN, ["<"] = LEFT, ["{"] = LEFT, [">"] = RIGHT, ["}"] = RIGHT }
 local WAYS = { { 0, 1 }, { 0, -1 }, { 1, 0 }, { -1, 0 } }
 
+-- The cells where a thing of the map stands, but for its steps and the doors.
+local function covered(map)
+  local out = {}
+  for _, row in ipairs(map.things or {}) do
+    local thing = MapThings[row[1]]
+    for up = 0, thing.cells[2] - 1 do
+      for x = row[2], row[2] + thing.cells[1] - 1 do out[x .. "," .. row[3] - up] = true end
+    end
+    for _, step in ipairs(thing.steps or {}) do out[row[2] + step[1] .. "," .. row[3] - step[2]] = nil end
+  end
+  for _, door in ipairs(map.doors or {}) do out[door[1] .. "," .. door[2]] = nil end
+  return out
+end
+
 local function letters(map)
-  local rows = {}
+  local rows, things = {}, covered(map)
   for row in map.grid:gmatch("%S+") do rows[#rows + 1] = row end
-  return function(x, y) return x >= 0 and (rows[y + 1] or ""):sub(x + 1, x + 1) or "" end
+  return function(x, y)
+    if x < 0 or things[x .. "," .. y] then return "#" end
+    return (rows[y + 1] or ""):sub(x + 1, x + 1)
+  end
 end
 
 -- The high floors of a cave are only got to by their stairs.
@@ -32,6 +51,46 @@ local function step(at, x, y, way)
   if jump and jump[1] == way[1] and jump[2] == way[2] and FREE[at(x + way[1], y + way[2])] then
     return x + way[1], y + way[2]
   end
+end
+
+-- `step(x, y, way)` over the letters of a map, `way` one of { dx, dy }.
+function Reach.stepper(map)
+  local at = letters(map)
+  return function(x, y, way) return step(at, x, y, way) end
+end
+
+local WALK, TALL = 0x00, 0x18 -- what a cell that is walked says
+
+-- The same for any of Johto's places, a room by what each cell does; nil for a
+-- room that is another game's.
+function Reach.floorOf(place, RoomBlocks)
+  if place.grid and not place.room then return Reach.stepper(place) end
+  if not place.room then return nil end
+  local blocks = RoomBlocks.new(place)
+  local grid = blocks.grid
+  return function(x, y, way)
+    local nx, ny = x + way[1], y + way[2]
+    if nx < 0 or ny < 0 or nx >= grid.width or ny >= grid.height then return end
+    local cell = blocks:cell(nx, ny)
+    if cell.coll == WALK or cell.coll == TALL then return nx, ny end
+  end
+end
+
+-- The cells reached with that `walk`, but for the ones in `taken`, and how
+-- many.
+function Reach.among(walk, taken, x, y)
+  local seen, queue = { [x .. "," .. y] = true }, { { x, y } }
+  for _, cell in ipairs(queue) do
+    for _, way in ipairs(WAYS) do
+      local nx, ny = walk(cell[1], cell[2], way)
+      local key = nx and nx .. "," .. ny
+      if nx and not seen[key] and not taken[key] then
+        seen[key] = true
+        queue[#queue + 1] = { nx, ny }
+      end
+    end
+  end
+  return seen, #queue
 end
 
 function Reach.reached(map, x, y)
@@ -69,7 +128,7 @@ function Reach.all(t, map, x, y, from)
   return seen
 end
 
-local function standsBefore(door) return door[1], door[2] + (door[3] == "opening" and 1 or 0) end
+function Reach.standsBefore(door) return door[1], door[2] + (door[3] == "opening" and 1 or 0) end
 
 -- By map, the cells that are reached from one of `map` going through every way
 -- between `maps`, by their ids.
@@ -81,7 +140,7 @@ function Reach.explore(maps, map, x, y, seen)
   for _, door in ipairs(map.doors) do
     local to = maps[door.to]
     if to and Reach.near(own, door[1], door[2]) then
-      local ax, ay = standsBefore(to.doors[door.at])
+      local ax, ay = Reach.standsBefore(to.doors[door.at])
       Reach.explore(maps, to, ax, ay, seen)
     end
   end
