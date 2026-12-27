@@ -3,6 +3,7 @@
 -- cursor, where it is also said how many are bought.
 local folder = (...):gsub("[^.]+$", "")
 local DecorPicture = require(folder .. "DecorPicture")
+local MoveCategory = require(folder .. "MoveCategory")
 local PadFrame = require(folder .. "PadFrame")
 local PadPainter = require(folder .. "PadPainter")
 local PadPieces = require(folder .. "PadPieces")
@@ -20,8 +21,9 @@ local BAR = { x = 136, y = 36, height = 90 }
 local CARD = { x = 141, y = 33, width = 82, height = 96, margin = 5 }
 local INSIDE = { x = CARD.x + CARD.margin, right = CARD.x + CARD.width - CARD.margin,
   width = CARD.width - CARD.margin * 2 }
-local HEAD = { y = CARD.y + CARD.margin, icon = 3, beside = INSIDE.x + PadPieces.SLOT + 5, second = 16 }
-local TEXT = { y = 74, pitch = 11, tight = 10, lines = 5 } -- closer together when they fill the card
+local HEAD = { y = CARD.y + CARD.margin, icon = 3, beside = INSIDE.x + PadPieces.SLOT + 5, second = 16,
+  mark = INSIDE.right - MoveCategory.WIDTH } -- where a machine's category goes
+local TEXT = { y = 74, pitch = 11, tight = 10, lines = 5, closest = 8 } -- closer together when they fill the card
 local MANY = { label = 73, box = 86, height = 17, total = 104, left = 115 }
 
 local INK = {
@@ -31,11 +33,11 @@ local INK = {
 local function narrow(look) return { font = "small_narrow", colors = look.colors } end
 
 -- `engine`: BagChrome, for the pictures of the items, Kit, Types and what
--- src/DecorPicture.lua needs.
-function PadShopScreen.new(frame, engine)
+-- src/DecorPicture.lua needs; `categories`: src/MoveCategory.lua.
+function PadShopScreen.new(frame, engine, categories)
   local function icon(id, x, y) engine.BagChrome.drawItemIcon(id, x, y) end
-  return setmetatable({ frame = frame, font = frame.font, engine = engine, decor = DecorPicture.new(engine),
-    pieces = PadPieces.new(frame.font, icon) }, PadShopScreen)
+  return setmetatable({ frame = frame, font = frame.font, engine = engine, categories = categories,
+    decor = DecorPicture.new(engine), pieces = PadPieces.new(frame.font, icon) }, PadShopScreen)
 end
 
 function PadShopScreen:right(text, x, y, look)
@@ -83,6 +85,7 @@ function PadShopScreen:drawHead(card)
   end
   if card.move then
     self.font.draw(card.name, HEAD.beside, y, INK.word)
+    if card.move.category then self.categories:draw(card.move.category, HEAD.mark, y + 2) end
     PadTypes.drawBadge(self.engine, self.frame, card.move.type, HEAD.beside, y + HEAD.second - 1)
   elseif card.owned then
     self.font.draw(card.label, HEAD.beside, y, INK.note)
@@ -100,8 +103,9 @@ function PadShopScreen:drawText(text, y, most)
     look = narrow(look)
     lines = self.pieces:lines(text, INSIDE.width, look)
   end
-  local pitch = #lines < most and TEXT.pitch or TEXT.tight
-  for index = 1, math.min(#lines, most) do
+  local pitch = #lines < most and TEXT.pitch or #lines == most and TEXT.tight or TEXT.closest
+  if #lines > most then y = y - 2 end
+  for index = 1, math.min(#lines, most + 1) do
     self.font.draw(lines[index], INSIDE.x, y + (index - 1) * pitch, look)
   end
 end

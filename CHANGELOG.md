@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- In the BAG and in shops, the card of a TM says if its move is physical, special or status, with the mark Advance Split has in battle and the SUMMARY. The new TMs of Advance Movesets say what their move does, as the others do: they repeated its name, its type and its power. Long words about a TM are no longer cut in a shop.
 - Fixed: with Advance Fairy, the SUMMARY said COOL in place of FAIRY, for POKéMON and for moves, also when choosing which move to forget. FAIRY's badge looks like those of the other types now, in the BAG and in shops too.
 - PROF. OAK calls about the AIDE of ROUTE 2 who gives FLASH once the player has CUT, which the way to him needs. He did as soon as CERULEAN CITY's BADGE was won.
 - After your first badge in a region, its professor calls to say that the MART of that town sells new TMs: PROF. OAK in Kanto and PROF. BIRCH in Hoenn, once the POKéNAV can take calls. It is for those who play with Advance Movesets and its NEW MOVES on, and in a save with more badges he calls too, once.
