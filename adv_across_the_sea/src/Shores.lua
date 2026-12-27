@@ -118,7 +118,7 @@ return {
       name = "near PETALBURG CITY",
       lands = { x = 16, y = 57, facing = "up" },
       captain = { x = 15, y = 57, facing = "right" },
-      boat = { x = 11, y = 58 },
+      boat = { x = 13, y = 59, facing = "down" },
       professor = { x = 16, y = 56, facing = "down", sprite = "OBJ_EVENT_GFX_PROF_BIRCH" },
     },
     welcome = {
