@@ -1,5 +1,6 @@
 -- What is on the air in Johto, from Goldenrod City's RADIO TOWER, and what
--- TEAM ROCKET says on every station while the TOWER is theirs.
+-- TEAM ROCKET says on every station while the TOWER is theirs.  Where there is
+-- an odd signal (src/RadioSignals.lua) nothing else is heard.
 local RadioJohto = {}
 
 local TALK, LUCKY, BUENA = 4.5, 8.5, 10.5
@@ -92,14 +93,22 @@ function RadioJohto.takeover(picture)
 end
 
 -- `own`: as the two above ask, with isTaken() and rocket, the picture of who
--- speaks for TEAM ROCKET; lucky and buena.
+-- speaks for TEAM ROCKET; lucky and buena; signal(), the odd one that covers
+-- the others here, or nil.
 function RadioJohto.stations(own)
   local show, talk, rockets = RadioJohto.pokedexShow(own), RadioJohto.oaksTalk(own), RadioJohto.takeover(own.rocket)
-  local list, taken = { { at = TALK, programs = { show, talk } },
+  local list = { { at = TALK, programs = { show, talk } },
     { at = LUCKY, programs = { RadioJohto.luckyShow(own.lucky) } },
-    { at = BUENA, programs = { RadioJohto.buenasShow(own.buena) } } }, {}
-  for i, station in ipairs(list) do taken[i] = { at = station.at, programs = { rockets } } end
-  return function() return own.isTaken() and taken or list end
+    { at = BUENA, programs = { RadioJohto.buenasShow(own.buena) } } }
+  local function everywhere(program)
+    local out = {}
+    for i, station in ipairs(list) do out[i] = { at = station.at, programs = { program } } end
+    return out
+  end
+  return function()
+    local program = own.signal() or own.isTaken() and rockets
+    return program and everywhere(program) or list
+  end
 end
 
 RadioJohto.WORDS = { MARY, OPENING, ROCKETS } -- for the suites

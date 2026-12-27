@@ -50,19 +50,23 @@ scenes, after the flag of what is given there.
 
 | Hoenn | |
 | --- | --- |
-| 5.5 | HOENN ON AIR, with GABBY and TY: the outbreak, the sale, the tide |
+| 5.5 | HOENN ON AIR, with GABBY and TY: the outbreak, the sales, the tide, MIRAGE ISLAND, what DEWFORD TOWN talks about and the player |
 | 9.0 | PROF. BIRCH's FIELD NOTES: where the wild ones are |
 | 11.5 | CHILL MUSIC |
-| 14.0 | CONTEST HOUR |
+| 14.0 | CONTEST HOUR, with the CONTEST LADY: POKéBLOCKs, BERRIES and moves for a kind of CONTEST at a time |
 | 17.0 | HOENN SOUND: the march by day, the lullaby by night |
 | 19.5 | BATTLE MUSIC |
 
 The WARDEN is only understood once he has his GOLD TEETH back: until then a
 helper repeats what he says. BILL has no show until somebody helps him out of
-his machine. What LILY tells is true of the place, and grows with the BADGES.
+his machine. What LILY tells is true of the place, and grows with the BADGES. A sale of Hoenn only begins
+once it is seen on television, as in Emerald, so GABBY says to turn one on.
 
 CHILL MUSIC and BATTLE MUSIC play songs of the region one after another, each
-two times round, and do not change how many wild ones there are.
+two times round, and do not change how many wild ones there are. The music goes
+on from map to map, on the BICYCLE and over the water, with the page closed and
+after CONTINUE. A battle or a scene has its own, and after it the RADIO's song
+begins again. It ends with SELECT, on a station of talk, and in another region.
 
 TEAM ROCKET is on every station while the RADIO TOWER is theirs. An odd signal
 covers the others round MAHOGANY TOWN until the hideout is empty, and in the
@@ -83,20 +87,32 @@ RUINS OF ALPH, where it brings the UNOWN that are still missing.
 ## Steps
 
 1. The page, the questions, what is on at 4.5 and TEAM ROCKET on the air.
-2. Songs that go on, march and lullaby, CHILL MUSIC and BATTLE MUSIC of Johto,
-   the two odd signals. After Crystal's songs are in.
+2. Songs that go on, march and lullaby, with the stations of Kanto and Hoenn,
+   whose songs are the games' own; then those of Johto, once Crystal's songs
+   are in, and the two odd signals.
 3. LUCKY NUMBER, BUENA, and both on TODAY.
-4. What is said in Kanto. 5. What is said in Hoenn. The music stations of
-   both, LET'S ALL SING! and HOENN SOUND go with step 2, which makes songs go on.
-6. A run through the three regions with it, and the public text.
+4. What is said in Kanto.
+5. What is said in Hoenn.
+6. A run through the three regions with it, and the public text (`docs/guide.md`,
+   and the lines of `johto-changes.md`).
 
 ## Where things are
 
 `src/Radio.lua` is the layer, `src/RadioDial.lua` the dial with its programs
 (pure Lua; a station is described there), `src/RadioTalk.lua` cuts what is said
 in pages, `src/RadioScreen.lua` and `src/RadioPainter.lua` draw it,
-`src/RadioJohto.lua` and `src/RadioKanto.lua` have the stations, with
-`src/RadioQuiz.lua` for BILL's and `src/LilysNotes.lua` for LILY's, and `src/WildNews.lua` tells where a
+`src/RadioJohto.lua`, `src/RadioKanto.lua` and `src/RadioHoenn.lua` have the
+stations, with `src/RadioQuiz.lua` for BILL's, `src/LilysNotes.lua` for LILY's,
+`src/HoennNews.lua` for GABBY and TY's and `src/ContestHour.lua`, and `src/WildNews.lua` tells where a
 wild POKéMON is. `src/LuckyNumber.lua` and `src/BuenaShow.lua` are the two shows
 with prizes, by the days of `src/RadioDays.lua`, and `src/RadioPrizes.lua` what
 is said of them in the TOWER.
+
+`src/RadioMusic.lua` is what plays (pure Lua): the station, its songs in a new
+order each time round, and when one ends. `src/RadioSongs.lua` has the lists and
+`src/RadioStations.lua` makes them programs. `src/RadioWaves.lua` is the only
+one that touches the engine: it answers for the song of a map in Emerald's rules
+(`audio_policy_rse`), keeps the rides from changing it, and raises or lowers the
+rate of the wild ones. `src/RadioDisc.lua` draws the record. `src/RadioSignals.lua` has the
+two odd signals; the one of the ruins is a song, so it goes on in the hall of
+the UNOWN, and `src/RuinSecrets.lua` asks whether it sounds.

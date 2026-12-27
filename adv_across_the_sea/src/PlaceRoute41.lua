@@ -6,6 +6,12 @@ local function swimmer(who, x, y, facing, name, says)
     talk = { { "say", says } } }
 end
 
+-- One of two who are one trainer.
+local function both(who, x, y, name, fight, says)
+  return { "OBJ_EVENT_GFX_" .. who .. "_WATER", x, y, "down", name = name, trainer = fight, sight = 3,
+    talk = { { "say", says } } }
+end
+
 local function sign(x, y) return { x, y, "WHIRL ISLANDS\nIt is dark inside. Bring a light." } end
 
 return {
@@ -93,11 +99,13 @@ return {
       .. "feathers of silver fell from it."),
     swimmer("M", 32, 30, "right", "kirk", "The current won't let me get to that\nisland. I've tried all day."),
     swimmer("M", 19, 46, "left", "mathew", "One secret of the islands: inside\nit's as black as night!"),
-    swimmer("F", 17, 4, "right", "kaylee",
+    swimmer("F", 28, 8, "right", "kaylee",
       "They say there's a great POKéMON deep\nunder the islands. What could it be?"),
+    both("SWIMMER_F", 14, 4, "nel", "nelsam", "NEL: My brother can swim to CIANWOOD\nand back. He says so, at least."),
+    both("TUBER_M", 15, 4, "sam", "nelsam", "SAM: This isn't a float. It's my\nPOKéMON's bed!"),
     swimmer("F", 23, 19, "left", "susie", "Wasn't there a song about somebody who\nrides on a LAPRAS?"),
     swimmer("F", 27, 34, "left", "denise", "The sun is bad for the skin, but I put\nnothing on. It dirties the sea."),
-    swimmer("F", 44, 28, "right", "kara", "I heard roars from inside the islands.\nIt gave me the chills!"),
+    swimmer("F", 37, 30, "left", "kara", "I heard roars from inside the islands.\nIt gave me the chills!"),
     swimmer("F", 9, 50, "down", "wendy", "When they all shine at once it's so\nlovely that it's frightening."),
   },
   buried = { { 9, 35, "ITEM_MAX_ETHER", hidden = "ROUTE_41_HIDDEN_ETHER" } },

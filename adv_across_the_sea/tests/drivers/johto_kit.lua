@@ -56,7 +56,10 @@ function JohtoKit.meet(id, name)
 end
 
 -- Up to somebody who is a trainer, and beaten.  `away`: where that ends.
+-- TWINS want two POKéMON.
 function JohtoKit.beat(id, name, away)
+  local fight = require(SOURCE .. "OwnTrainers").named({ region = region() }, name)
+  if fight.few and #M.Session.party < 2 then M.Party.giveMonToPlayer(M.Session, TYPHLOSION, LEVEL) end
   JohtoKit.meet(id, name)
   Kit.shot(name)
   Kit.tap("a", 20)

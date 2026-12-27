@@ -147,7 +147,7 @@ return {
       "I'm a great angler and a terrible\nTRAINER…"),
     trainer("OBJ_EVENT_GFX_FISHER", "raymond", 24, 28, "down", 2,
       "Why don't I ever get a good one?"),
-    trainer("OBJ_EVENT_GFX_COOLTRAINER_M", "aaron", 4, 17, "left", 4,
+    trainer("OBJ_EVENT_GFX_COOLTRAINER_M", "aaron", 38, 13, "up", 4,
       "You and your POKéMON grow by\nbattling, over and over."),
     trainer("OBJ_EVENT_GFX_COOLTRAINER_F", "lois", 36, 9, "down", 4,
       "Now that I think of it, I once saw a\npink BUTTERFREE."),

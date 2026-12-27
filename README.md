@@ -21,6 +21,7 @@ This is a beta. The three regions can be played from start to end, but there may
 - **Start with any of nine Pokemon**, from Kanto, Johto or Hoenn. When you reach each of the other regions, its professor gives you another one.
 - **Play as Red, Leaf, Ethan, Lyra, Brendan or May**, in any region.
 - **Start over in each region, if you want.** With [Fresh Start](#fresh-start) on, Pokemon above a region's maximum level cannot battle there.
+- **Fight more double battles.** In Kanto and Johto, many trainers fight in pairs: when one sees you, the other comes along. In Johto, LANCE battles beside you against TEAM ROCKET.
 - **Fill a passport.** The trainer card has room for the 24 badges and the three Leagues, and counts how many times you crossed the sea.
 - **Meet ATLAS**, a young mapmaker and your rival everywhere. After the three Leagues he has one last trip for you.
 

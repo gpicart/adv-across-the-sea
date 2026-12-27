@@ -1,7 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- Three more pairs fight together in Kanto: the two guards of GIOVANNI's door in the ROCKET HIDEOUT, two GRUNTS of POKéMON TOWER, and the two ADMINS of the ROCKET WAREHOUSE of FIVE ISLAND.
+
 ## 0.10.0 (2026-12-27)
 
+- Kanto has more double battles: 25 pairs of trainers now fight together, from the S.S. ANNE to SEVAULT CANYON. When one of them sees you, or you talk to one, the other comes along too. With only one POKéMON that can battle, or once one of them has lost, they fight one at a time as before.
 - When MR. STONE gives you the POKéNAV, the game says where it is in the POKéPAD: MAP and CONTESTS. On leaving DEVON, the scientist adds MATCH CALL to your PHONE in a few words, without the lesson about opening the POKéNAV. MENU on CLASSIC has both scenes as in Emerald.
 - The POKéPAD has a colour, teal, for the HELD ITEMS pocket that Advance Items adds to the BAG after its 1.1.0.
 - The people of the DAY-CAREs give you their number when you talk to them: ROUTE 5's and FOUR ISLAND's in Kanto, ROUTE 117's in Hoenn. Call them from the PHONE and they say how much each POKéMON has grown and how the two get along. When there is an EGG, the DAY-CARE calls you.
@@ -28,6 +33,7 @@
 - Once a region's pier is open for you, with three of its BADGES, the captain and the boat are no longer in the place where the first trip left you. They stay there while you have not been to the city of the pier yet, so nobody is left without a way back.
 - Before a trip to a region where you have fewer than three BADGES, the captain says in which town the boat will leave you, that its pier needs three BADGES of that region, and that you can come back any time. You can still stay.
 - The boat between the regions is the fast ferry you see while crossing, on every pier and shore, and nobody surfs through it. In VERMILION CITY it waits at the right end of the pier, with the captain, and in SLATEPORT CITY it lies in the open sea, along the pier by the shipyard. In PALLET TOWN, where there is no room for its side, it is seen from its bow. With SuperVoxel69 it has that mod's 3D model of the ferry, and so do the ferry of the SEVII ISLANDS and the S.S. ANNE theirs.
+- Fixed: on ROUTE 104, MR. BRINEY's boat sailed through the ferry of the first trip to Hoenn, leaving and coming back. The ferry lies along the beach now, beside its captain, and his boat has the way free.
 - Fixed: whoever came to Hoenn by boat found MOM outside in LITTLEROOT TOWN, in front of the door of the house on the left. She is inside now, also in a save where she was at the door.
 - OPTIONS has FRESH START in CHALLENGE, on OFF. It gives each region a maximum level, so that you need a new team there. A POKéMON over it cannot battle in that region: it stays in your team with a padlock, and can still use CUT, SURF or FLY. The maximum is five levels more than the strongest POKéMON of the region's next LEADER, and each BADGE you win there raises it. It begins with your first trip by boat. Nobody gains levels past it. The captain tells you the maximum before you sail, the game tells you when you arrive, and your team's screen shows it. If your whole team is over it, you can open the BOXES at once, and until you change your team no wild POKéMON appear and no trainer stops you. LEVELS is off while it is on. With Advance Scaling, trainers go by the POKéMON you can use, and never past the next LEADER.
 - When ATLAS heals your POKéMON, the music of the POKéMON CENTER plays.

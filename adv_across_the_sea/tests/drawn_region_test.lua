@@ -20,11 +20,12 @@ local function of(id)
   end
 end
 for _, id in ipairs({ "falkner", "jasmine", "clair", "will", "koga", "bruno", "karen", "lance", "red", "silver2",
-  "silver7", "petrel", "ariana" }) do
+  "silver7", "petrel", "ariana", "helper" }) do
   t.check(of(id).boss and not of(id).untouched, id .. " is a boss")
 end
 t.check(of("silver1").untouched, "SILVER's first battle is left as it is")
-t.check(not of("joey").boss and not of("li").boss and not of("rocket1").boss, "and the others are not")
+t.check(not of("joey").boss and not of("li").boss and not of("rocket1").boss
+  and not of("lanceBeside").boss, "and the others are not")
 t.check(not region.trainer(FIRST + 1000).boss, "nor a stronger team of somebody of the PHONE")
 t.equal(region.trainer(265), nil, "ROXANNE is not from here")
 t.equal(table.concat(region.aces, " "), "9 16 20 25 30 35 35 40 50", "the levels of the leaders, never down")

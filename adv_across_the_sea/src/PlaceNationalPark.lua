@@ -94,8 +94,14 @@ return {
     { "OBJ_EVENT_GFX_GENTLEMAN", 16, 4, "right", name = "william", trainer = "william", sight = 4, talk = {
       { "say", "I lost the battle, but for being\nlovely nobody beats mine." },
     } },
-    { "OBJ_EVENT_GFX_BEAUTY", 35, 24, "up", name = "beverly", trainer = "beverly", sight = 3, talk = {
+    { "OBJ_EVENT_GFX_BEAUTY", 21, 4, "left", name = "beverly", trainer = "beverly", sight = 3, talk = {
       { "say", "A friend of mine has a MARILL.\\pI'd love to have one that round!" },
+    } },
+    { "OBJ_EVENT_GFX_MAN", 19, 36, "down", name = "leo", trainer = "leofay", sight = 3, talk = {
+      { "say", "LEO: I wanted to show her how well I\nbattle. Well, she saw it." },
+    } },
+    { "OBJ_EVENT_GFX_BEAUTY", 20, 36, "down", name = "fay", trainer = "leofay", sight = 3, talk = {
+      { "say", "FAY: He was so nervous that he forgot\nwhich POKéMON was his!" },
     } },
     { "OBJ_EVENT_GFX_LITTLE_BOY", 9, 44, "right", name = "boy", talk = {
       { "say", "We're playing with cards of POKéMON.\nWhoever wins keeps the other's card!" },

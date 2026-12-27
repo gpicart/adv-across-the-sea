@@ -17,9 +17,14 @@
 --           the order is their number among the region's trainers, so new ones
 --           go last.  `party` is a row { species, level } for each POKéMON;
 --           `starter` is the one that beats the player's first, `grown` so
---           many times, or as many as `grown` says of its type
+--           many times, or as many as `grown` says of its type.  `few` is
+--           what TWINS say to who has not got two POKéMON for them; `beside`
+--           the battle of who fights together with this one, and `ally` who
+--           helps the player then (src/OwnDuos.lua)
 local folder = (...):gsub("[^.]+$", "")
+local CoupleFights = require(folder .. "CoupleFights")
 local DragonFights = require(folder .. "DragonFights")
+local DuoFights = require(folder .. "DuoFights")
 local HillFights = require(folder .. "HillFights")
 local LeagueFights = require(folder .. "LeagueFights")
 local LeagueRoadFights = require(folder .. "LeagueRoadFights")
@@ -496,6 +501,7 @@ JohtoStory.fights = {
   },
   {
     id = "amymay", name = "AMY & MAY", like = "TWINS", party = { { "SPINARAK", 10 }, { "LEDYBA", 10 } },
+    few = "AMY: You only have one POKéMON?\\pMAY: There are two of us!",
     texts = { intro = "AMY: You want to fight the LEADER?\\p"
       .. "MAY: We're first!",
       defeat = "AMY & MAY: Oh, no!" },
@@ -641,6 +647,7 @@ JohtoStory.fights = {
   },
   {
     id = "annanne", name = "ANN & ANNE", like = "TWINS", party = { { "CLEFAIRY", 16 }, { "JIGGLYPUFF", 16 } },
+    few = "ANN: We battle together.\\pANNE: So bring two POKéMON!",
     texts = { intro = "ANN: We do everything together!\\pANNE: Everything!",
       defeat = "ANN & ANNE: We lost\ntogether, too…" },
   },
@@ -729,7 +736,7 @@ JohtoStory.fights = {
 }
 
 for _, list in ipairs({ SeaFights, RocketFights, RadioFights, DragonFights, HillFights, LeagueRoadFights,
-  LeagueFights, RuinFights, MortarFights, SilverFights, SilverRematches }) do
+  LeagueFights, RuinFights, MortarFights, SilverFights, SilverRematches, DuoFights, CoupleFights }) do
   for _, fight in ipairs(list) do JohtoStory.fights[#JohtoStory.fights + 1] = fight end
 end
 

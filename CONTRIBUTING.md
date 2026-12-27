@@ -42,6 +42,7 @@ A driver plays the real game headless with the mod installed. It needs the playe
     DRIVER_SHARDS=4 DRIVER_SPEED=3 tools/driver.sh adv_across_the_sea/tests/drivers/starters.lua # the nine first Pokemon in the three regions, each with its rival
     DRIVER_SHARDS=4 DRIVER_SPEED=6 tools/driver.sh adv_across_the_sea/tests/drivers/rival.lua # the mapmaker, everywhere he waits, winning and losing
     DRIVER_SHARDS=4 DRIVER_SPEED=3 tools/driver.sh adv_across_the_sea/tests/drivers/boat.lua # the boat, both ways and back, and on to the first badge
+    tools/driver.sh adv_across_the_sea/tests/drivers/briney.lua # MR. BRINEY's four trips: his boat keeps clear of ours
     tools/driver.sh adv_across_the_sea/tests/drivers/levels.lua # the levels by badges, in battles of both regions
     tools/driver.sh adv_across_the_sea/tests/drivers/regionlock.lua # FRESH START: captain, team, battles, EXP. and scaling; PART=losing for one part
     DRIVER_SHARDS=4 DRIVER_SPEED=3 tools/driver.sh adv_across_the_sea/tests/drivers/characters.lua # Red, Leaf, Brendan and May, everywhere they are seen
@@ -69,6 +70,8 @@ A driver plays the real game headless with the mod installed. It needs the playe
     tools/driver.sh adv_across_the_sea/tests/drivers/devon.lua  # where the POKéNAV went: MR. STONE and the scientist outside, also with MENU on CLASSIC
     tools/driver.sh adv_across_the_sea/tests/drivers/summary.lua # the POKéPAD's summary of a POKéMON, every page
     tools/driver.sh adv_across_the_sea/tests/drivers/rematches.lua # Kanto's trainers in the PHONE: numbers, calls, rematches
+    DRIVER_SHARDS=4 tools/driver.sh adv_across_the_sea/tests/drivers/trainer_pairs.lua # Kanto's and Johto's trainers who fight together, each pair
+    tools/driver.sh adv_across_the_sea/tests/drivers/duos.lua # LANCE beside the player, and ARCHER with ARIANA
     DRIVER_SHARDS=4 DRIVER_SPEED=6 tools/driver.sh adv_across_the_sea/tests/drivers/finale.lua # his later meetings, the middle of the sea and the rematch
     tools/driver.sh adv_across_the_sea/tests/drivers/legendmap.lua # the SEA MAP: its marks, the BAG and SELECT
     DRIVER_SPEED=6 DRIVER_SHARDS=2 tools/driver.sh adv_across_the_sea/tests/drivers/weather.lua # the mapmaker keeps his weather up

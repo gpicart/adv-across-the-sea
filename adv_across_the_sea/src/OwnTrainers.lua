@@ -1,6 +1,8 @@
 -- The battles of a region written here, among the game's trainers: they are
 -- in its story (src/JohtoStory.lua, `fights`).
-local RegionRanges = require((...):gsub("[^.]+$", "") .. "RegionRanges")
+local folder = (...):gsub("[^.]+$", "")
+local OwnDuos = require(folder .. "OwnDuos")
+local RegionRanges = require(folder .. "RegionRanges")
 
 local OwnTrainers = {}
 OwnTrainers.__index = OwnTrainers
@@ -13,11 +15,15 @@ local SKILL = 12 -- how good their POKéMON are, of 31
 
 -- `firsts`: the species of the region's three by type (src/Starters.lua);
 -- `picture(name)` the number of a portrait; `host`: the region whose kinds of
--- trainers are found here too.
-function OwnTrainers.new(region, engine, firsts, picture, host)
+-- trainers are found here too; `backs` those of whoever fights beside the
+-- player (src/OwnDuos.lua).
+function OwnTrainers.new(region, engine, firsts, picture, host, backs)
   local names = engine.Constants.of(engine.GameVersion.get())
-  return setmetatable({ region = region, engine = engine, firsts = firsts, picture = picture, host = host, before = {},
-    classes = names.trainer_classes.byName, species = names.species.byName, moves = names.moves.byName }, OwnTrainers)
+  local self = setmetatable({ region = region, engine = engine, firsts = firsts, picture = picture, host = host,
+    before = {}, classes = names.trainer_classes.byName, species = names.species.byName, moves = names.moves.byName,
+  }, OwnTrainers)
+  self.duos = OwnDuos.new(self, engine, backs)
+  return self
 end
 
 function OwnTrainers:number(index) return self.region.trainers + index end
@@ -102,6 +108,7 @@ function OwnTrainers:row(fight)
     if fight.woman then out.gender = GIRL end
     out.aiFlags, out.partySize = fight.clever and CLEVER or PLAIN, #out.party
   end
+  out.doubleBattle = fight.few ~= nil -- two against two (src/OwnScripts.lua)
   if fight.title then
     out.className = fight.title
   end
@@ -136,20 +143,41 @@ function OwnTrainers:asBefore(fight)
   end
 end
 
+-- The party as it is today: it may go by the player's first POKéMON.
+function OwnTrainers:refresh(index)
+  self.engine.Trainers.pack().trainers[self:number(index)].party = self:party(self.region.story.fights[index])
+end
+
+-- What one says when beaten, and after beating the player.
+function OwnTrainers:words(fight)
+  local text, texts = self.engine.TextIR.fromAscii, fight.texts
+  return { defeatText = text(texts.defeat), victoryText = texts.victory and text(texts.victory) }
+end
+
+-- One battle against one; `losing`: how it is lost.
+function OwnTrainers:alone(fight, adapters, losing, done)
+  local _, index = self:named(fight.id)
+  local options = self:words(fight)
+  for name, value in pairs(losing) do options[name] = value end
+  options.trainerId = self:number(index)
+  self:refresh(index)
+  adapters.startTrainerBattle(self.engine.Trainers.foeFromId(options.trainerId), done, options)
+end
+
 -- From a script: RESULT is 1 when the player lost.
 function OwnTrainers:fight(index, ctx, adapters)
-  local engine, fight, number, over = self.engine, self.region.story.fights[index], self:number(index), false
-  local function text(words) return engine.TextIR.fromAscii(words) end
-  engine.Trainers.pack().trainers[number].party = self:party(fight)
+  local engine, fight, over = self.engine, self.region.story.fights[index], false
   engine.Natives.awaitState(ctx, function() return over end)
-  local options = ending(fight)
-  options.trainerId, options.defeatText = number, text(fight.texts.defeat)
-  options.victoryText = fight.texts.victory and text(fight.texts.victory)
-  adapters.startTrainerBattle(engine.Trainers.foeFromId(number), function(result)
+  local function done(result)
     if result ~= "win" then self:asBefore(fight) end
     engine.Flags.setVar(engine.Space.store, ctx, RESULT, result == "win" and 0 or 1)
     over = true
-  end, options)
+  end
+  if fight.beside then
+    self.duos:fight(fight, adapters, ending(fight), done)
+  else
+    self:alone(fight, adapters, ending(fight), done)
+  end
   return false
 end
 

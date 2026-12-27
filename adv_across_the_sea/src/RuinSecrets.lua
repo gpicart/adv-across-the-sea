@@ -26,9 +26,11 @@ local CHAMBERS = {
   { flag = "RUINS_SOLVED_HO_OH", species = HO_OH, from = 23, to = 25 },
 }
 
--- `scenes`: src/StarterScenes.lua, for its screens in the dark.
+-- `scenes`: src/StarterScenes.lua, for its screens in the dark.  `isCalling`
+-- is put later: whether the RADIO plays what the UNOWN answer.
 function RuinSecrets.new(region, engine, scenes)
-  return setmetatable({ region = region, engine = engine, scenes = scenes, left = {} }, RuinSecrets)
+  return setmetatable({ region = region, engine = engine, scenes = scenes, left = {},
+    isCalling = function() return false end }, RuinSecrets)
 end
 
 -- The letters that are free, as `solved(flag)` says.
@@ -42,6 +44,15 @@ function RuinSecrets.letters(solved)
   end
   if done == #CHAMBERS then out[#out + 1], out[#out + 2] = LETTERS - 2, LETTERS - 1 end
   return out
+end
+
+-- Those of `letters` that are not in `kinds`; all, when none is missing.
+function RuinSecrets.missing(letters, kinds)
+  local out = {}
+  for _, letter in ipairs(letters) do
+    if not kinds[letter] then out[#out + 1] = letter end
+  end
+  return #out > 0 and out or letters
 end
 
 -- A number of somebody whose shape is that letter: two bits of each of its
@@ -65,6 +76,7 @@ function RuinSecrets:install(hooks)
     if not found or where.mapId ~= HALL then return next(found, where) end
     local letters = RuinSecrets.letters(function(flag) return self:isSolved(flag) end)
     if #letters == 0 then return nil end
+    if self.isCalling() then letters = RuinSecrets.missing(letters, (self:kinds())) end
     found.personality = RuinSecrets.personality(letters[math.random(#letters)], math.random)
     return next(found, where)
   end)
@@ -79,6 +91,7 @@ local function eachMon(session, seen)
   end
 end
 
+-- The letters the player has, and how many they are.
 function RuinSecrets:kinds()
   local kinds, count = {}, 0
   eachMon(self.engine.Runtime.getSession(), function(mon)
@@ -86,7 +99,7 @@ function RuinSecrets:kinds()
     local letter = self.engine.Pokemon.unownLetter(mon.personality)
     if not kinds[letter] then kinds[letter], count = true, count + 1 end
   end)
-  return count
+  return kinds, count
 end
 
 function RuinSecrets:knows(wanted)
@@ -124,7 +137,7 @@ function RuinSecrets:handlers()
       return false
     end,
     unownKinds = function(ctx, adapters)
-      local count = self:kinds()
+      local _, count = self:kinds()
       if adapters and adapters.setStringVar then adapters.setStringVar(1, tostring(count)) end
       ctx.stringVars[1] = tostring(count)
       answer(ctx, count == 0 and 0 or count < LETTERS and 1 or 2)

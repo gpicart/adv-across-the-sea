@@ -10,7 +10,9 @@
 --                again
 --   ask()        what it asks when that ends, or nil: { names, cry(),
 --                answer(choice) }, the answer giving what is said to it
---   picture()    who is heard, as src/PhonePictures.lua takes it
+--   picture()    who is heard, as src/PhonePictures.lua takes it; or nil
+-- One of music has songs() instead of round(), and nothing is said
+-- (src/RadioMusic.lua).
 local RadioDial = {}
 RadioDial.__index = RadioDial
 
@@ -39,7 +41,7 @@ function RadioDial:programAt(station)
 end
 
 function RadioDial:read()
-  self.pages, self.page, self.age = self.own.pages(self.program.round()), 1, 0
+  self.pages, self.page, self.age = self.program.round and self.own.pages(self.program.round()) or {}, 1, 0
   self.picture = self.program.picture()
 end
 
@@ -91,7 +93,7 @@ end
 -- The program that is on may have ended meanwhile.
 function RadioDial:next()
   if self:programAt(self:station()) ~= self.program then return self:tuneIn() end
-  if not self.program then return end
+  if not self.program or self.program.songs then return end
   self.page, self.age = self.page + 1, 0
   if self.pages[self.page] then return end
   local question = self.program.ask and self.program.ask()

@@ -35,7 +35,7 @@ together. It works on the maps of both regions, played on 2026-12-27.
 - It is always on, as in Hoenn: there is no row for it in OPTIONS.
 
 A list in the mod names the pairs, by map and person. The way of who comes
-along is looked for on the map (nine steps at most), so a pair needs no
+along is looked for on the map (sixteen steps at most), so a pair needs no
 drawing of its own.
 
 ## Kanto: 26 pairs
@@ -86,7 +86,7 @@ the first routes, where the player may have one POKéMON; and every LEADER.
 | Cianwood GYM | BLACK BELTS YOSHI and LAO |
 | Route 43 | POKéMANIACS BEN and RON |
 | Route 46 | CAMPER TED and PICNICKER ERIN |
-| RADIO TOWER, 2F | the first two GRUNTS |
+| RADIO TOWER, 2F | two GRUNTS |
 | RADIO TOWER, 4F | a GRUNT and SCIENTIST RICH |
 | Goldenrod's switch room | two GRUNTS |
 | Route 27 | COOLTRAINER BRIAN and PSYCHIC GILBERT |
@@ -126,6 +126,77 @@ three each, all out of the teams already approved, with their levels:
 ARBOK's INTIMIDATE lowers both of the player's. KOFFING stays out: its
 SELFDESTRUCT would hit its own side.
 
+## Second batch
+
+After the first, gpicart asked for more: Kanto and Johto were still far behind
+Hoenn. The list was approved on 2026-12-27. With it, 64 of Kanto's trainers'
+battles are double, and 40 of Johto's.
+
+### Kanto: 23 more pairs
+
+| Place | Pair |
+| --- | --- |
+| Route 3 | BUG CATCHER COLTON and YOUNGSTER BEN |
+| MT. MOON, 1F | BUG CATCHER ROBBY and SUPER NERD JOVAN |
+| Route 25 | PICNICKER KELSEY and CAMPER FLINT |
+| Route 25 | YOUNGSTER CHAD and LASS HALEY |
+| S.S. ANNE, 1F | LASS ANN and YOUNGSTER TYLER |
+| S.S. ANNE, B1F | SAILORS DUNCAN and LEONARD |
+| S.S. ANNE, deck | SAILORS TREVOR and EDMOND |
+| Vermilion GYM | ENGINEER BAILY and GENTLEMAN TUCKER |
+| Route 11 | GAMER JASPER and ENGINEER BERNIE |
+| Route 10 | PICNICKER CAROL and HIKER CLARK |
+| ROCK TUNNEL, B1F | HIKER DUDLEY and PICNICKER SOFIA |
+| Celadon GYM | LASS KAY and BEAUTY TAMIA |
+| POKéMON TOWER, 3F | CHANNELERS PATRICIA and CARLY |
+| POKéMON TOWER, 4F | CHANNELERS LAUREL and JODY |
+| Route 13 | PICNICKER ALMA and BIRD KEEPER SEBASTIAN |
+| Route 14 | BIRD KEEPERS DONALD and BENNY |
+| Route 16 | CUE BALL LUKE and BIKER HIDEO |
+| Fuchsia GYM | JUGGLER SHAWN and TAMER PHIL |
+| BOND BRIDGE | AROMA LADY NIKKI and TUBER AMIRA |
+| PATTERN BUSH | BUG CATCHER GARRET and LASS JOANA |
+| PATTERN BUSH | POKéMON BREEDER BETHANY and YOUNGSTER CORDELL |
+| RUIN VALLEY | RUIN MANIACS STANLY and FOSTER |
+| TANOBY RUINS | PAINTER EDNA and GENTLEMAN CLIFFORD |
+
+### Johto: 17 more pairs
+
+Eight trainers move, to be near who fights beside them. In the DANCE THEATER
+and in the hideout each has a scene of their own after losing: both are played.
+
+| Place | Pair |
+| --- | --- |
+| Route 34 | YOUNGSTER IAN and POKéFAN BRANDON |
+| NATIONAL PARK | POKéFANS WILLIAM and BEVERLY (moved) |
+| DANCE THEATER | KIMONO GIRLS NAOKO and SAYO |
+| DANCE THEATER | KIMONO GIRLS KUNI and MIKI; ZUKI fights alone |
+| BURNED TOWER, 1F | FIREBREATHERS NED and DICK (moved) |
+| Olivine LIGHTHOUSE, 2F | SAILOR HUEY and GENTLEMAN ALFRED (moved) |
+| Route 40 | SWIMMERS ELAINE and PAULA |
+| Route 41 | SWIMMERS CHARLIE and KAYLEE (moved) |
+| Route 41 | SWIMMERS KIRK and KARA (moved) |
+| Route 42 | HIKER BENJAMIN and POKéMANIAC SHANE |
+| LAKE OF RAGE | COOLTRAINERS AARON (moved) and LOIS |
+| ROCKET HIDEOUT of Mahogany, B3F | a GRUNT and SCIENTIST MITCH |
+| Mahogany GYM | SKIER ROXANNE and BOARDER BRAD |
+| Mahogany GYM | SKIER CLARISSA and BOARDER RONALD |
+| RADIO TOWER, 3F | a GRUNT and SCIENTIST MARC |
+| Route 44 | COOLTRAINERS ALLEN and CYBIL (moved) |
+| Route 45 | COOLTRAINERS RYAN and KELLY (moved) |
+
+### Johto: five new duos
+
+One trainer with two people each, as the TWINS, of the kinds that FireRed has.
+
+| Place | Who |
+| --- | --- |
+| ILEX FOREST | TWINS TIA & LIZ |
+| NATIONAL PARK | YOUNG COUPLE LEO & FAY |
+| Route 41 | SIS AND BRO NEL & SAM |
+| MT. MORTAR, 1F | CRUSH KIN UMA & GUS |
+| VICTORY ROAD | COOL COUPLE MAX & ZOE |
+
 ## Pull requests
 
 | PR | What | Branch |
@@ -135,6 +206,8 @@ SELFDESTRUCT would hit its own side.
 | 3 | Johto's 13 pairs and the TWINS | `johto` |
 | 4 | ARCHER and ARIANA; ARIANA against the player and LANCE, with his back drawn | `johto` |
 | 5 | The duos' teams on HARD and ULTRA (adv-challenge) | `main` |
+| 6 | Kanto's second batch | `main` |
+| 7 | Johto's second batch, and its new duos | `johto` |
 
 Each one with its line in the CHANGELOG. PR 5 is simulated against the teams
 of today before it goes in.
