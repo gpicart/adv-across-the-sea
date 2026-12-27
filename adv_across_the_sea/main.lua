@@ -717,7 +717,7 @@ local function installCalls(m, engine, mod, region, known)
     hasSailed = function() return known.voyage:hasSailed() end,
     clock = function() return clockOf(mod) end, has = { newTMs = function() return hasNewTMs(mod) end } })
   calls:install()
-  mod.events:on("save.loading", function() calls:restart() end)
+  mod.events:on("save.loading", function() calls:open() end)
   return calls
 end
 
