@@ -68,7 +68,8 @@ Work.__index = Work
 function Work:loudness(role, instrument)
   local mix = MIXES[self.row.mix] or {}
   local own = instrument.isChip and VOLUME[role] * instrument.level * (mix.chip or 1)
-  return (own or mix[role] or VOLUME[role] * instrument.level) * (self.row.level or 1)
+  local mixed = mix[role] and mix[role] * (instrument.share or 1)
+  return (own or mixed or VOLUME[role] * instrument.level) * (self.row.level or 1)
 end
 
 -- `share`: how much of what its role has.

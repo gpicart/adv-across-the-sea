@@ -10,6 +10,8 @@
 --            goes there by octaves
 --   sweet    over this key it is played softer the higher it goes: held up
 --            there it is shrill
+--   share    how much of the others' volume it has in a mix, when the game's own
+--            songs play it lower than the rest
 --   isChip   it is one of the chip's voices, and takes none of the recordings'
 --   short    it dies by itself, so it neither trembles nor fades
 local SongChips = require((...):gsub("[^.]+$", "") .. "SongChips")
@@ -37,7 +39,7 @@ GscBand.INSTRUMENTS = {
   glock = from(58, 9, 1.5, { home = 84, low = 67, short = true }),
   marimba = from(100, 13, 1.1, { home = 83, low = 67, short = true }),
   organ = from(64, 17, 0.62, { home = 68, octave = -1 }),
-  accordion = from(95, 21, 0.72, { home = 74, low = 47 }),
+  accordion = from(95, 21, 0.72, { home = 74, low = 47, sweet = 76, share = 0.65 }),
   guitar = from(81, 24, 0.92, { home = 71, low = 60, high = 88, short = true }),
   steel = from(174, 25, 1.35, { home = 71, low = 60, high = 90, short = true }),
   rock = from(115, 29, 0.55, { home = 70, low = 40, high = 84 }),
