@@ -119,6 +119,7 @@ local names = { flags = setmetatable(numbered(Johto.story.flags, Johto.flags), {
     Kit.module("SilverWeek").NAMES),
   scriptOf = function(map, number) return map .. ":" .. number end,
   signOf = function(map, number) return map .. ":sign" .. number end,
+  obstacle = function(who) return Kit.module("OwnObstacles").KINDS[who] and "FR_" .. who end,
   comesBack = function(id) return backs[id] end,
   marts = {}, mapNumber = function(id) return Johto.mapGroups, RegionWarps.numberOf(Johto, id) end,
   gives = function(kind) return { { op = "gives", kind } } end }

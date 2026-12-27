@@ -5,6 +5,7 @@ local FruitTrees = require(folder .. "FruitTrees")
 local JohtoItems = require(folder .. "JohtoItems")
 local OwnCalendar = require(folder .. "OwnCalendar")
 local OwnEvents = require(folder .. "OwnEvents")
+local OwnObstacles = require(folder .. "OwnObstacles")
 local OwnScripts = require(folder .. "OwnScripts")
 local OwnVisits = require(folder .. "OwnVisits")
 local PhoneTrainers = require(folder .. "PhoneTrainers")
@@ -114,8 +115,9 @@ function OwnStory:marts()
 end
 
 -- Everything a step can name (src/OwnScripts.lua).
-function OwnStory:words(key, bundle)
+function OwnStory:words(key, bundle, out)
   local names, own = self.names, OwnCalendar.install(self.region, self.engine, self.others)
+  local obstacles = OwnObstacles.new(self.region, bundle, function(who) return self:sprite(who) end, out)
   return {
     flags = setmetatable({}, { __index = function(_, name) return self.flags[name] or names.flags.byName[name] end }),
     vars = self.vars, firstVar = self.region.vars, firstList = self.region.lists, fights = self.trainers:specials(),
@@ -125,6 +127,7 @@ function OwnStory:words(key, bundle)
     specials = names.specials.byName,
     mapNumber = function(id) return self.region.mapGroups, RegionWarps.numberOf(self.region, id) end,
     scriptOf = function(map, number) return bundle.events[map].objects[number].scriptKey end,
+    obstacle = function(who) return obstacles:scriptOf(who) end,
     signOf = function(map, number) return bundle.events[map].bgEvents[number].scriptKey end,
     comesBack = function(fight) return self.comesBack[fight] end,
     marts = self:marts(), own = own,
@@ -170,7 +173,7 @@ end
 
 function OwnStory:addAll(bundle)
   local key, out = self.region.id .. ":first:", { scripts = {}, texts = {} }
-  local specials, writer = self.names.specials.byName, OwnScripts.new(self:words(key, bundle), out)
+  local specials, writer = self.names.specials.byName, OwnScripts.new(self:words(key, bundle, out), out)
   for _, place in ipairs(self.region.places) do
     bundle.events[place.id] = self:eventsOf(place, bundle, writer)
   end
