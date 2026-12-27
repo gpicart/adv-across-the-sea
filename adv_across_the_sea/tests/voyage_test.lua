@@ -94,6 +94,28 @@ giveBadges(store, 0x867, 3)
 voyage:sail({}, KANTO, HOENN)
 t.equal(warped.map, "EM_SLATEPORT_CITY", "with three badges there, the pier")
 
+-- Once the pier is open and the player knows the way there, nobody waits on the landing.
+local space = { objectVisible = function(person) return not engine.Space.store.flags[person.flag] end }
+voyage:installMove(space)
+local function waits(shore) return space.objectVisible({ flag = shore.own.noBoat }) end
+t.check(waits(HOENN), "three badges, but Slateport City was never seen: the way back stays")
+store.flags[0x877] = true
+t.check(not waits(HOENN), "seen: the boat is at the pier only")
+t.check(voyage:hasSailed(), "and the trip is not forgotten")
+t.check(space.objectVisible({ flag = 0x2F12 }) and space.objectVisible({ flag = 0 }), "nobody else goes")
+store = newGame(0)
+voyage:sail({}, KANTO, JOHTO)
+giveBadges(store, JOHTO_FLAGS + 0x100, 3)
+t.check(waits(JOHTO), "in Johto the odd tree still closes the way to Olivine City")
+store.flags[story.flags.TREE_FELL] = true
+t.check(not waits(JOHTO), "until it falls")
+voyage:sail({}, JOHTO, KANTO)
+giveBadges(store, KANTO_FLAGS + 0x820, 2)
+store.flags[KANTO_FLAGS + 0x895] = true
+t.check(waits(KANTO), "Vermilion City was seen, with two badges")
+giveBadges(store, KANTO_FLAGS + 0x820, 3)
+t.check(not waits(KANTO), "with three the landing is empty")
+
 -- A girl: hers is the house next door.
 store = newGame(1)
 voyage:sail({}, KANTO, HOENN)
