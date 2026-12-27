@@ -58,6 +58,11 @@ t.check(not ghosts.blocksOn("FR_PALLET_TOWN", nil, 10, 19), "where there is a wa
 isThere = false
 t.check(not ghosts.blocksOn("FR_PALLET_TOWN", nil, 9, 19), "and all the way before it comes")
 
+-- MR. BRINEY leaves his pier on ROUTE 104, at 12,54, straight to the south.
+for y = 54, 78 do
+  t.check(not Hull.covers(Shores[2].landing.boat, 12, y), "his way is free at 12," .. y)
+end
+
 -- Who waits there does not stand in the water it takes.
 for _, shore in ipairs(Shores) do
   for _, place in ipairs({ shore.harbour, shore.landing }) do
