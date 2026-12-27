@@ -31,7 +31,7 @@
 --     flies (src/MapFlight.lua, src/FreeHm.lua, src/FreeHmRows.lua);
 --   * the other small helps of COMFORT (src/RepelAgain.lua, src/QuickHeal.lua,
 --     src/LowHpBeep.lua, src/DoubleMoney.lua, src/HalfPrices.lua,
---     src/AutoSave.lua, src/AutoSaveRow.lua);
+--     src/AutoSave.lua, src/AutoSaveRow.lua, src/RetryBosses.lua);
 --   * what is one for the whole adventure: the badges (src/RegionBadges.lua),
 --     the bag's items (src/RegionItems.lua, src/RegionLessons.lua), the
 --     Pokedex (src/RegionDex.lua, src/RegionDexTabs.lua, src/RegionDexArea.lua)
@@ -217,7 +217,8 @@ local MODULES = {
   "RegionMusic", "RegionFloor", "RegionWhiteout", "RegionSaves", "RegionRoamers", "RoamingPack", "JohtoRoamers",
   "OneOfEach", "SecondRegion",
   "RegionOptions", "RegionLevels", "FreeHm", "RepelAgain", "QuickHeal", "LowHpBeep",
-  "DoubleMoney", "HalfPrices", "AutoSave", "AutoSaveRow",
+  "DoubleMoney", "HalfPrices", "GameCopy", "AutoSave", "AutoSaveRow",
+  "RetryBosses",
   "RegionSafari", "RegionVsSeeker", "RegionFinds", "RegionLeague", "RegionTower", "RegionPlaces",
   "RegionTravel", "PadMap", "MapPictures", "RegionMapScreen", "RegionMapNav", "RegionTownMap",
   "RegionBadges", "RegionRows", "RegionItems", "RegionLessons", "RegionTutors", "RegionDex", "RegionDexArea",
@@ -284,6 +285,7 @@ local ENGINE = {
   Message = "ui.game3.message", Fade = "ui.game3.fade", Stack = "ui.game3.stack", Party = "core.game3.party",
   PalFade = "core.game3.pal_fade", Evolution = "core.game3.evolution",
   Kit = "ui.game3.rse.scene_kit", Runtime = "core.game3.runtime",
+  Vm = "core.game3.scripting.vm",
   Prize = "core.game3.battle.prize", PrizeCorner = "ui.game3.prize_corner", Profile = "core.game3.profile",
   Seagallop = "ui.game3.seagallop", Warp = "core.game3.warp",
   Semantics = "core.game3.field_semantics", Space = "core.game3.scripting.space", Tiles = "core.game3.tileset_native",
@@ -1078,7 +1080,9 @@ local function installComforts(m, engine, mod, options)
   half:install()
   -- For what another mod charges: `price(n)` is what the player pays.
   function mod.exports.price(amount) return half:price(amount) end
-  local autosave = m.AutoSave.new(engine, mod.storage, isOn("autosave"))
+  local gameCopy = m.GameCopy.new(engine)
+  m.RetryBosses.new(engine, gameCopy, isOn("retryBosses")):install(mod.hooks)
+  local autosave = m.AutoSave.new(engine, gameCopy, mod.storage, isOn("autosave"))
   autosave:install(mod.events, mod.hooks)
   m.AutoSaveRow.install(engine, autosave)
   local quickHeal = m.QuickHeal.new(engine, isOn("quickHeal"))

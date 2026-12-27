@@ -28,7 +28,7 @@ local game = { quickSaveAllowed = function() return isAllowed end,
   saveGame = function() return SaveData.save(now) end }
 now.options = "live"
 local listeners, step = {}, nil
-local auto = AutoSave.new(engine, storage, function() return isOn end)
+local auto = AutoSave.new(engine, Kit.module("GameCopy").new(engine), storage, function() return isOn end)
 auto:install({ on = function(_, name, run) listeners[name] = run end },
   { wrap = function(_, _, run) step = function() run(function() end, game) end end })
 
