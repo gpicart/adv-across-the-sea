@@ -99,12 +99,18 @@ end
 fits(PhoneWords.professor.count, "professor")
 for _, row in ipairs(PhoneWords.professor) do fits(row.says, "professor " .. row.from) end
 for key, row in pairs(PhoneWords.mapmaker) do fits(row.says, "mapmaker " .. key) end
+local care = PhoneWords.dayCare
+for _, key in ipairs({ "gives", "hello", "empty" }) do fits(care[key], "day care " .. key) end
+for _, key in ipairs({ "same", "one", "many" }) do fits(care[key]:format("WWWWWWWWWW", 99), "day care " .. key) end
+for _, row in ipairs(care.together) do fits(row.says, "day care " .. row.from) end
+fits(care.egg:format("FOUR ISLAND"), "day care egg")
 for _, meeting in ipairs(MapmakerRoad) do
   t.check(PhoneWords.mapmaker[meeting.id], "he says that he waits at " .. meeting.id)
 end
 
 -- Kanto's and Johto's contacts, on a save of our own.
 local kept, badges, champion, met, began, beaten = {}, 0, false, nil, true, {}
+local cared = {} -- the news of each DAY-CARE whose number is known
 local dex = { seen = {}, caught = {} }
 local engine = {
   Runtime = { getSession = function() return { dex = dex, name = "RED" } end },
@@ -119,6 +125,9 @@ end
 local contacts = PhoneContacts.new(engine, {
   save = { get = function(_, key) return kept[key] end, set = function(_, key, value) kept[key] = value end },
   progress = { kanto = progress("KANTO", 151), johto = progress("JOHTO", 251) },
+  dayCares = { says = function(_, region, person)
+    return cared[person.id] and { words = region, key = cared[person.id] }
+  end },
   mapmaker = function() return met end, trainers = { kanto = { contacts = function() return beaten end } },
 })
 local function names(region)
@@ -158,6 +167,18 @@ local screen = Kit.module("PhoneScreen").new({ measure = function(text) return #
 t.equal(screen:noteOf(ben), "Battle! ROUTE 3", "it says that he wants a battle")
 t.equal(screen:noteOf({ note = "Battle! SEVAULT CANYON", place = "SEVAULT CANYON" }), "SEVAULT CANYON",
   "or only where, when it is long")
+cared["kanto.dayCare"] = "egg7"
+local man = contacts:list("kanto")[4]
+t.equal(man.id .. " " .. man.mark, "kanto.dayCare news", "the DAY-CARE, before the trainers, with an EGG")
+t.check(contacts:hasNumber("kanto.dayCare") and not contacts:hasNumber("kanto.dayCareRoute5"), "each has its number")
+t.equal(contacts:eggCall("johto"), nil, "the other region's says nothing")
+local egg = contacts:eggCall("kanto")
+t.equal(egg.name .. " " .. egg.words, "DAY-CARE MAN kanto", "and it calls")
+egg.heard()
+t.equal(contacts:eggCall("kanto"), nil, "once for each EGG")
+t.equal(contacts:list("kanto")[4].mark, nil, "which is no news then")
+cared["kanto.dayCare"] = "egg8"
+t.check(contacts:eggCall("kanto"), "and again for the next")
 began = false
 t.equal(names("kanto"), "", "nobody before the region's story begins")
 t.check(not contacts:hasNumber("atlas"), "nor him")
@@ -197,23 +218,25 @@ local added, calls = false, {
 }
 local hoenn = PhoneHoenn.new({ MatchCall = calls, Rematch = { flag = function() return added end,
   entry = function() return { mapGroup = 0, mapNum = 17, trainers = { 318, 319 } } end },
-  Runtime = { getSession = function() return { gender = 1 } end } })
+  Runtime = { getSession = function() return { gender = 1 } end } },
+  function() return { { id = "hoenn.dayCare" } } end)
 t.equal(#hoenn:list(), 0, "nobody before Match Call")
 added = true
 local list = hoenn:list()
 t.equal(list[1].id .. " " .. list[1].note, "hoenn.6 LITTLEROOT TOWN", "her home")
 t.check(list[1].picture.home:find("MAYS"), "the house of a girl's mother")
-t.equal(list[2].id .. " " .. list[2].note, "hoenn.trainer34 Battle! ROUTE 102", "a trainer who wants to fight again")
-t.equal(list[2].picture.front, 53, "with their picture")
-t.equal(list[2].road .. " " .. list[2].spot.map .. " " .. list[2].spot.trainer, "ROUTE 102 EM_0_17 318", "and where")
+t.equal(list[2].id, "hoenn.dayCare", "the DAY-CARE")
+t.equal(list[3].id .. " " .. list[3].note, "hoenn.trainer34 Battle! ROUTE 102", "a trainer who wants to fight again")
+t.equal(list[3].picture.front, 53, "with their picture")
+t.equal(list[3].road .. " " .. list[3].spot.map .. " " .. list[3].spot.trainer, "ROUTE 102 EM_0_17 318", "and where")
 t.equal(list[1].road, nil, "a mother is not on a road")
 calls.buildList = function()
   return { { headerId = 34, mapSec = 7 }, { headerId = 35, mapSec = 2 }, { headerId = 36, mapSec = 7 },
     { headerId = 6, isSpecialTrainer = true, mapSec = 9 } }
 end
 local order = {}
-for index, one in ipairs(hoenn:list()) do order[index] = one.id:match("%d+$") end
-t.equal(table.concat(order, " "), "6 35 34 36", "the trainers go by their road, after the others")
+for index, one in ipairs(hoenn:list()) do order[index] = one.id:match("%d+$") or one.id:match("%a+$") end
+t.equal(table.concat(order, " "), "6 dayCare 35 34 36", "the trainers go by their road, after the others")
 
 -- Whether there is a PHONE at all.
 local nobody = { id = "a", name = "A", list = function() return {} end }

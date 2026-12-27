@@ -79,9 +79,11 @@
 --     src/PhoneContacts.lua, src/PhoneHoenn.lua, src/PhoneWords.lua,
 --     src/PhoneProgress.lua, src/PhoneScreen.lua, src/PhonePainter.lua,
 --     src/PhonePictures.lua, src/PhoneScene.lua, src/ListCursor.lua,
---     src/HeldArrows.lua), and the trainers in it, who
+--     src/HeldArrows.lua), with the DAY-CARE of each region, which has
+--     POKéMON of its own (src/DayCares.lua), and the trainers in it, who
 --     fight again (src/Rematches.lua, src/PhoneTrainers.lua,
---     src/PhoneJohto.lua, src/PhoneVoices.lua, src/OwnRematches.lua);
+--     src/PhoneJohto.lua, src/PhoneVoices.lua, src/PhoneNumber.lua,
+--     src/OwnRematches.lua);
 --   * its TODAY, what there is on each day of the week (src/Today.lua,
 --     src/TodayBook.lua, src/TodayWeek.lua, src/TodayJohto.lua,
 --     src/TodayHoenn.lua, src/TodayRematches.lua, src/TodayBeasts.lua,
@@ -226,7 +228,7 @@ local MODULES = {
   "RegionBadges", "RegionRows", "RegionItems", "RegionLessons", "RegionTutors", "RegionDex", "RegionDexArea",
   "PassLog", "PassPages", "Passport", "JohtoBadges", "Pokepad", "TextBoxes", "CallBox", "CallList", "Calls",
   "Today", "TodayBook", "TodayHoenn", "TodayJohto", "TodayPlaces", "TodayRematches", "TodayBeasts",
-  "Phone", "PhoneContacts", "PhoneHoenn", "PhonePictures", "PhoneProgress", "PhoneTrainers", "Rematches",
+  "DayCares", "Phone", "PhoneContacts", "PhoneHoenn", "PhonePictures", "PhoneProgress", "PhoneTrainers", "Rematches",
   "RegionRival", "RegionOpening", "RegionChoice", "ElmOpening", "NewGame",
   "Characters", "CharacterWalk", "CharacterPictures", "CharacterOpening", "CharacterChoice",
   "Starters", "StarterScenes", "ElmsTable",
@@ -245,6 +247,8 @@ local MODULES = {
 
 -- The engine's modules the steps below use, by the name they are given.
 local ENGINE = {
+  DayCare = "core.game3.daycare", DayCareNatives = "core.game3.scripting.natives_daycare",
+  Breeding = "core.game3.breeding",
   BerryTrees = "core.game3.rse.berry_trees",
   CacheFs = "import.CacheFs", GameVersion = "core.GameVersion", Versions = "import.gba.versions",
   ScriptCollision = "core.game3.scripting.collision",
@@ -720,17 +724,31 @@ local function installCalls(m, engine, mod, region, known)
 end
 
 -- Kanto's and Johto's contacts.  `row`: Kanto's, of src/RegionRows.lua.
--- `own`: trainers and mapmaker.
+-- `own`: trainers, mapmaker and dayCares.
 local function newContacts(m, engine, mod, kanto, row, johto, own)
   local progress = { johto = johto and johto.progress,
-    [row.id] = m.PhoneProgress.ofGame(engine, row, kanto.region, m.Shores[1].begun) }
+    [row.id] = m.PhoneProgress.ofGame(engine, row, kanto.region, m.Shores[1].begun),
+    [m.Starters.HOST.id] = { begun = function() return m.PhoneHoenn.isOn(engine) end } }
   return m.PhoneContacts.new(engine, { save = mod.save, progress = progress, trainers = own.trainers,
-    mapmaker = own.mapmaker })
+    mapmaker = own.mapmaker, dayCares = own.dayCares })
+end
+
+-- Each region's DAY-CARE.  `region(id)`: its row; `begun(id)`: whether it has
+-- a page in the PHONE.
+local function installDayCares(m, engine, mod, here, region, begun)
+  local host, flags, regions = m.Starters.HOST.id, {}, { "kanto", "hoenn", m.Johto.open and "johto" or nil }
+  for _, id in ipairs({ "kanto", "hoenn" }) do flags[id] = region(id).flag("FLAG_PENDING_DAYCARE_EGG") end
+  local dayCares = m.DayCares.new(engine, { host = host, here = here, regions = regions, eggFlags = flags,
+    hasPhone = begun, save = mod.save })
+  dayCares:install()
+  mod.events:on("save.loading", function() dayCares:restart() end)
+  return dayCares
 end
 
 -- The POKéPAD's PHONE.  `own`: contacts, call, and here(), the region's id.
 local function newPhone(m, engine, kanto, own)
-  local contacts, hoenn = own.contacts, m.PhoneHoenn.new(engine)
+  local contacts = own.contacts
+  local hoenn = m.PhoneHoenn.new(engine, function() return contacts:list(m.Starters.HOST.id) end)
   local function page(id, name)
     return { id = id, name = name, list = function() return contacts:list(id) end }
   end
@@ -1158,10 +1176,12 @@ return function(mod)
   local function region(id) return rowOf(list, johto, id) end
   local kanto = region(regions[1].region.id)
   local trainers = installRematches(m, engine, mod, kanto, johto)
-  local contacts = newContacts(m, engine, mod, regions[1], kanto, johto,
-    { trainers = trainers, mapmaker = function() return later:news() end })
-  local calls = installCalls(m, engine, mod, region, { contacts = contacts, trainers = trainers })
   local function here() return regionOf(engine.Map.current) or m.Starters.HOST.id end
+  local contacts
+  local dayCares = installDayCares(m, engine, mod, here, region, function(id) return contacts:isOn(id) end)
+  contacts = newContacts(m, engine, mod, regions[1], kanto, johto,
+    { trainers = trainers, mapmaker = function() return later:news() end, dayCares = dayCares })
+  local calls = installCalls(m, engine, mod, region, { contacts = contacts, trainers = trainers })
   installPokepad(m, engine, mod, options, { here = here, today = newToday(m, engine, mod, johto, here, trainers),
     phone = newPhone(m, engine, regions[1], { contacts = contacts, here = here,
       call = function(call) calls.box:start(call) end }) })
