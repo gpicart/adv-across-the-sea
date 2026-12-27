@@ -206,7 +206,9 @@
 -- (src/RegionRows.lua); Johto, which has no game, is not among them.
 -- `exports.badges.has(n)` is whether the player has badge `n` of the region
 -- they are in, and `exports.badges.count()` how many of all of them: Johto's
--- are in both.  `exports.today.add(event)` puts something of another
+-- are in both.  `exports.drawnRegions()` has it, with who its bosses are
+-- (src/DrawnRegion.lua), and `exports.nightLights(pair)` what shines on its
+-- maps at night (src/NightLights.lua).  `exports.today.add(event)` puts something of another
 -- mod on TODAY's list, from "game.ready" on; src/TodayBook.lua says what an
 -- event is.
 
@@ -232,7 +234,7 @@ local MODULES = {
   "Johto", "JohtoItems", "OwnBadges", "OwnImport", "OwnMaps", "OwnMapRow", "OwnPictures",
   "OwnStory", "OwnTrainers", "OwnWilds",
   "MapThings", "HostTiles", "BugContest", "OddWilds", "RuinSecrets", "LaprasSong", "Haircuts", "OwnLeague",
-  "SilverPass", "SilverWeek", "SaffronStation", "TrainRide",
+  "SilverPass", "SilverWeek", "DrawnRegion", "NightLights", "SaffronStation", "TrainRide",
   "Apricorns", "KurtBalls", "KurtBallPainter", "KurtsWork", "CornerPrizes", "CornerFlip", "JohtoTrades",
   "FruitTrees", "OwnCalendar", "Boulders", "OwnRematches", "NewBarkFriend", "TitleScreen", "TitlePainter",
   "MapLayouts", "RegionRules", "VoxelDiorama", "SuperVoxel",
@@ -985,7 +987,9 @@ local function installOwnRegion(m, engine, region, kanto, mod, scenes, looks)
   local numbers = story.trainers:numbers()
   local chart = installChart(m, engine, region, mod, { owns = owns, progress = progress, wilds = wilds })
   return { region = region, import = import, pictures = pictures, owns = owns, story = story, wilds = wilds,
-    again = again, progress = progress, chart = chart, trainer = function(name) return numbers[name] end,
+    again = again, progress = progress, chart = chart, lights = m.NightLights.new(region, import),
+    drawn = m.DrawnRegion.new(region, progress, function() return engine.Map.current end),
+    trainer = function(name) return numbers[name] end,
     daily = { contest = contest, haircuts = haircuts, silver = silver } }
 end
 
@@ -1057,8 +1061,10 @@ end
 
 -- What other mods can ask of a region (src/RegionRows.lua), and what a test
 -- can: `land` takes the player to a region as the boat does, `calls` is what
--- makes the POKéPAD ring.
-local function addRegionExports(mod, m, list, every, voyage, calls)
+-- makes the POKéPAD ring.  `johto`: its row, or nil while it is closed.
+local function addRegionExports(mod, m, list, every, voyage, calls, johto)
+  function mod.exports.drawnRegions() return johto and { johto.drawn } or {} end
+  function mod.exports.nightLights(pair) return johto and johto.lights(pair) or nil end
   function mod.exports.regions() return list:list() end
   mod.exports.badges = badgeExports(every)
   mod.exports.tests = { calls = calls, hasJohto = m.Johto.open }
@@ -1164,5 +1170,5 @@ return function(mod)
     fitMapViewers(m, engine, mod, event.game.data.maps, regions[1])
   end, LAST)
   addExports(mod, regionOf, dex, cast.characters, scenes.starters)
-  addRegionExports(mod, m, list, every, voyage, calls)
+  addRegionExports(mod, m, list, every, voyage, calls, johto)
 end

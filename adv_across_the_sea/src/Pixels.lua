@@ -29,6 +29,12 @@ function Pixels:dot(rgb, x, y)
   if rgb and x >= 0 and y >= 0 and x < self.width and y < self.height then self.put(x, y, rgb) end
 end
 
+-- Something here shines at night: `kind` is one of those of src/NightLights.lua.
+function Pixels:light(kind, x, y, w, h)
+  self.lights = self.lights or {}
+  self.lights[#self.lights + 1] = { kind = kind, x = x, y = y, w = w, h = h }
+end
+
 function Pixels:box(rgb, x, y, w, h)
   for line = y, y + h - 1 do
     for column = x, x + w - 1 do self:dot(rgb, column, line) end

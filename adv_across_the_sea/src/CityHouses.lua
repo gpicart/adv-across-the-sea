@@ -35,6 +35,7 @@ local function band(c, x, y, w, h, every)
   for column = every, w - 2, every do c:box(INK, x + column, y, 1, h) end
   for column = 2, w - 4, every do c:box(GLASS[1], x + column, y + h - 4, 2, 2) end
   c:box(STONE[1], x, y + h, w, 1)
+  c:light("wall", x + 1, y + 1, w - 2, h - 2)
 end
 
 -- Two sheets of glass that slide, under a small roof.
@@ -46,6 +47,7 @@ local function entrance(c, x, y, h)
   c:box(GLASS[1], x + 9, y + 2, 2, h - 6)
   c:box(GLASS[3], x + 1, y + h - 4, 6, 3)
   c:box(GLASS[3], x + 9, y + h - 4, 6, 3)
+  c:light("light", x + 1, y + 2, 14, h - 3)
 end
 
 local function canopy(c, tones, x, y, w)
@@ -165,6 +167,7 @@ local function roundRoof(c, y)
     local top = y + arch(column)
     for line = 0, ROOF.deep - 1 do c:dot(roofTone(column, line), column, top + line) end
   end
+  c:light("wall", 37, y + 14, 70, 17)
 end
 
 -- A train from the front, on its sign.

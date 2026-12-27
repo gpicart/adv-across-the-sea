@@ -143,6 +143,7 @@ local function porthole(c, x, y)
   c:box(GLASS[2], x + 1, y + 6, 7, 5)
   c:box(GLASS[1], x + 2, y + 7, 2, 3)
   c:box(TOWER[1], x, y + 13, 9, 1)
+  c:light("light", x + 1, y + 2, 7, 9)
 end
 
 local function rail(c, y, half)
@@ -160,6 +161,8 @@ local function lantern(c)
   c:box(LAMP[1], 49, 31, 6, 14)
   c:box(LAMP[1], 56, 31, 4, 14)
   c:box(LAMP[1], 44, 34, 3, 8)
+  c:light("small", 40, 26, 31, 26)
+  c:light("lamps", 48, 32, 16, 16)
 end
 
 local function cap(c)

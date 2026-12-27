@@ -215,7 +215,8 @@ function OldParts.wall(c, x, y, w, h, posts)
 end
 
 -- A window in its red frame, with as many panes as it has room for.
-function OldParts.window(c, x, y, w, h)
+-- `kind`: how it shines at night, if not as one of a house.
+function OldParts.window(c, x, y, w, h, kind)
   c:box(INK, x, y, w, h)
   c:box(FRAME, x + 1, y + 1, w - 2, h - 2)
   local count = math.max(1, math.floor((w - 2) / 7))
@@ -224,6 +225,7 @@ function OldParts.window(c, x, y, w, h)
   for i = 0, count - 1 do
     local left = first + i * (wide + 1)
     c:box(GLASS, left, y + 2, wide, h - 4)
+    c:light(kind or "light", left, y + 2, wide, h - 4)
     for line = 0, h - 5 do
       local shine = math.max(0, math.min(wide, wide - 1 - line))
       c:box(SHINE, left, y + 2 + line, shine, 1)
@@ -279,7 +281,7 @@ function OldParts.storey(c, x, y, w)
   c:box(GRAY, x + 1, y, w - 2, 2)
   local count = math.floor((w - 8) / 12)
   local first = x + math.floor((w - count * 12 + 3) / 2)
-  for i = 0, count - 1 do OldParts.window(c, first + i * 12, y + 3, 9, 6) end
+  for i = 0, count - 1 do OldParts.window(c, first + i * 12, y + 3, 9, 6, "small") end
   c:box(RED[3], x - 3, y + 9, w + 6, 1)
   c:box(RED[2], x - 3, y + 9 + RAIL - 1, w + 6, 1)
   for column = x - 3, x + w + 2, 5 do c:box(RED[2], column, y + 9, 1, RAIL) end
