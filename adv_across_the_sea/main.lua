@@ -288,7 +288,7 @@ local MODULES = {
   "Apricorns", "KurtBalls", "KurtBallPainter", "KurtsWork", "CornerPrizes", "CornerFlip", "JohtoTrades",
   "FruitTrees", "OwnCalendar", "Boulders", "OwnRematches", "NewBarkFriend", "TitleScreen", "TitlePainter",
   "MapLayouts", "RegionRules", "VoxelDiorama", "SuperVoxel", "DeepMaps", "SkyShaft", "GhostDeep", "CraterDeep",
-  "LakeDeep", "TreeDeep",
+  "LakeDeep", "TreeDeep", "FallDeep",
 }
 
 -- The engine's modules the steps below use, by the name they are given.
@@ -1327,7 +1327,7 @@ local function fitMapViewers(m, engine, mod, maps, kanto)
     return isRegions and kanto.import.game or nil
   end
   m.DeepMaps.install(engine, m.Johto.tag, { m.SkyShaft, m.GhostDeep, m.CraterDeep.BELOW, m.CraterDeep.ABOVE,
-    m.LakeDeep, m.TreeDeep })
+    m.LakeDeep, m.TreeDeep, m.FallDeep })
   if mod.find(m.VoxelDiorama.ID) then
     m.VoxelDiorama.install(engine, m.RegionRules.new(gameOf):answerFamily(engine.Family))
   end

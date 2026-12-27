@@ -1,5 +1,5 @@
 -- What we draw for the insides of the MOOMOO FARM and of Cianwood City's GYM:
--- straw, a trough, bags of straw to hit, and the waterfall CHUCK stands under.
+-- straw, a trough, and bags of straw to hit.
 local folder = (...):gsub("[^.]+$", "")
 local Parts = require(folder .. "HouseParts")
 local Picture = require(folder .. "Picture")
@@ -7,11 +7,9 @@ local Pixels = require(folder .. "Pixels")
 
 local FarmPieces = {}
 
-local INK, WHITE = Parts.INK, Parts.WHITE
+local INK = Parts.INK
 local STRAW = { { 255, 239, 156 }, { 247, 214, 107 }, { 222, 173, 66 }, { 173, 123, 49 } }
 local WOOD = { { 231, 181, 115 }, { 198, 140, 82 }, { 148, 99, 66 }, { 107, 66, 58 } }
-local WATER = { { 231, 247, 255 }, { 165, 222, 255 }, { 107, 181, 239 }, { 66, 132, 206 } }
-local ROCK = { { 198, 189, 181 }, { 156, 148, 148 }, { 115, 107, 123 }, { 74, 66, 90 } }
 
 local function straw(c, x, y, w, h)
   c:box(INK, x, y, w, h)
@@ -63,57 +61,11 @@ local function strawBag()
   end)
 end
 
-local function stone(c, x, y, w, h)
-  c:box(INK, x + 1, y, w - 2, h)
-  c:box(INK, x, y + 1, w, h - 2)
-  c:box(ROCK[2], x + 1, y + 1, w - 2, h - 2)
-  c:box(ROCK[1], x + 2, y + 1, math.floor(w * 0.5), 2)
-  c:box(ROCK[3], x + 2, y + h - 3, w - 3, 2)
-end
-
-local function pool(c, w)
-  for y = 40, 78 do
-    for x = 5, w - 6 do
-      local far = math.sqrt(((x - w / 2) / (w / 2 - 5)) ^ 2 + ((y - 58) / 21) ^ 2)
-      if far < 1 then
-        local ring = (math.sqrt((x - w / 2) ^ 2 + ((y - 44) * 1.8) ^ 2)) % 11
-        c:dot(ring < 2 and WATER[2] or ring < 3 and WATER[4] or WATER[3], x, y)
-      end
-    end
-  end
-end
-
--- Water that comes down the middle of the wall, into a pool of stones; five
--- cells wide and five high.
-local function waterfall()
-  return Picture.draw(80, 80, function(c)
-    pool(c, 80)
-    for i, at in ipairs({ { 2, 46 }, { 0, 56 }, { 5, 65 }, { 16, 71 }, { 29, 74 }, { 42, 74 }, { 55, 71 }, { 66, 65 },
-      { 70, 56 }, { 68, 46 } }) do stone(c, at[1], at[2], 10 + i % 3, 7 + i % 2) end
-    for _, x in ipairs({ 12, 56 }) do
-      for i = 0, 4 do stone(c, x + i % 2 * 2, i * 9, 12, 10) end
-    end
-    for x = 23, 56 do
-      local tone = 1 + math.floor(Pixels.chance(math.floor(x / 2), 1, 9) * 3)
-      for y = 0, 45 do
-        local speck = (y * 2 + math.floor(Pixels.chance(x, 2, 9) * 17)) % 17 < 5
-        c:dot(speck and WATER[math.max(1, tone - 1)] or WATER[tone], x, y)
-      end
-    end
-    for x = 19, 60 do
-      local high = 3 + math.floor(Pixels.chance(math.floor(x / 3), 3, 9) * 5)
-      c:box(WHITE, x, 47 - high, 1, high + 2)
-      c:dot(WATER[2], x, 49)
-    end
-  end)
-end
-
 -- `pieces`: those of src/Furniture.lua.
 function FarmPieces.add(pieces)
   pieces.straw = { draw = strawPile, high = 3, solid = { "....", "####", "####" } }
   pieces.trough = { draw = trough, high = 2, solid = { "...", "###" } }
   pieces.strawBag = { draw = strawBag, high = 2, solid = { ".", "#" } }
-  pieces.waterfall = { draw = waterfall, high = 5, flat = true, solid = { "", "", "#####", "#####", "#####" } }
   return pieces
 end
 
