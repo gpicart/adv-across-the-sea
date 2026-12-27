@@ -63,6 +63,13 @@ function RadioKit.whole(count)
   Kit.equal((M.Stack.top() or {}).id, RadioKit.LAYER, "it goes on and on")
 end
 
+-- The song under the program that is on; `name`, Emerald's.
+function RadioKit.sounds(name)
+  U.wait(70)
+  Kit.equal(require("src.core.game3.audio").currentMapMusic(), M.Constants.of("emerald").songs.byName[name],
+    "under it sounds " .. name)
+end
+
 -- To the station with that program.
 function RadioKit.tune(name)
   for _ = 1, STATIONS do
