@@ -110,4 +110,36 @@ end
 nurses.Ops.dispatch({}, { op = "call", target = "other" })
 t.equal(ran, "other", "other scripts stay")
 
+-- DOUBLE MONEY.
+local isDouble, prize = false, { rewardRse = function(id) return id * 10 end, calc = function() return 7 end }
+Kit.module("DoubleMoney").install(prize, function() return isDouble end)
+t.equal(prize.rewardRse(5) + prize.calc(), 57, "the game's sums")
+isDouble = true
+t.equal(prize.rewardRse(5) + prize.calc(), 114, "twice as much")
+
+-- HALF PRICES.
+local isHalf, seen = true, nil
+local shops = { ItemsData = { info = function(id) return id and { price = id, name = "A" } end },
+  DecorBox = { info = function(id) return { price = id } end } }
+shops.ShopSkin = { draw = function() seen = shops.ItemsData.info(301) end,
+  handleInput = function(_, input)
+    if input == "break" then error("broken") end
+    seen = shops.DecorBox.info(1000)
+  end }
+local half = Kit.module("HalfPrices").new(shops, function() return isHalf end)
+half:install()
+shops.ShopSkin.draw({ state = "list" })
+t.check(seen.price == 150 and seen.name == "A", "half, rounded down, and the rest as it was")
+shops.ShopSkin.handleInput({ state = "confirm" })
+t.equal(seen.price, 500, "decorations too")
+shops.ShopSkin.draw({ state = "sell" })
+t.equal(seen.price, 301, "selling pays the same")
+t.equal(shops.ItemsData.info(301).price, 301, "and nobody else sees it")
+t.equal(half:price(1) .. " " .. half:price(0), "1 0", "never for nothing, and nothing stays nothing")
+t.check(not pcall(shops.ShopSkin.handleInput, { state = "list" }, "break"), "what breaks is told")
+t.equal(shops.ItemsData.info(301).price, 301, "and leaves the prices alone")
+isHalf = false
+shops.ShopSkin.draw({ state = "list" })
+t.equal(seen.price, 301, "OFF")
+
 t.finish()

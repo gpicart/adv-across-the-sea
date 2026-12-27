@@ -30,7 +30,7 @@
 --     src/MapPainting.lua, src/MapMarks.lua; src/MapPictures.lua for others), from where FREE HM of OPTIONS
 --     flies (src/MapFlight.lua, src/FreeHm.lua, src/FreeHmRows.lua);
 --   * the other small helps of COMFORT (src/RepelAgain.lua, src/QuickHeal.lua,
---     src/LowHpBeep.lua);
+--     src/LowHpBeep.lua, src/DoubleMoney.lua, src/HalfPrices.lua);
 --   * what is one for the whole adventure: the badges (src/RegionBadges.lua),
 --     the bag's items (src/RegionItems.lua, src/RegionLessons.lua), the
 --     Pokedex (src/RegionDex.lua, src/RegionDexTabs.lua, src/RegionDexArea.lua)
@@ -216,6 +216,7 @@ local MODULES = {
   "RegionMusic", "RegionFloor", "RegionWhiteout", "RegionSaves", "RegionRoamers", "RoamingPack", "JohtoRoamers",
   "OneOfEach", "SecondRegion",
   "RegionOptions", "RegionLevels", "FreeHm", "RepelAgain", "QuickHeal", "LowHpBeep",
+  "DoubleMoney", "HalfPrices",
   "RegionSafari", "RegionVsSeeker", "RegionFinds", "RegionLeague", "RegionTower", "RegionPlaces",
   "RegionTravel", "PadMap", "MapPictures", "RegionMapScreen", "RegionMapNav", "RegionTownMap",
   "RegionBadges", "RegionRows", "RegionItems", "RegionLessons", "RegionTutors", "RegionDex", "RegionDexArea",
@@ -1070,6 +1071,11 @@ local function installComforts(m, engine, mod, options)
   m.FreeHm.new(engine, isOn("freeHm")):install(mod.hooks)
   m.RepelAgain.new(engine, mod.save, isOn("repelAgain")):install()
   m.LowHpBeep.new(function() return options:get("lowHpBeep") end, love.timer.getTime):install(mod.hooks)
+  m.DoubleMoney.install(engine.Prize, isOn("doubleMoney"))
+  local half = m.HalfPrices.new(engine, isOn("halfPrices"))
+  half:install()
+  -- For what another mod charges: `price(n)` is what the player pays.
+  function mod.exports.price(amount) return half:price(amount) end
   local quickHeal = m.QuickHeal.new(engine, isOn("quickHeal"))
   quickHeal:install()
   mod.events:on("game.ready", function() quickHeal:add(engine.Space.ensureBundle(nil)) end)
