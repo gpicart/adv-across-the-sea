@@ -77,7 +77,7 @@ t.check(WildNews.new({ Encounters = { tableFor = function() end } }, roads):pick
 
 -- What is on in Johto.
 local caught, isTaken = {}, false
-local wilds = { pick = function() return { species = 1, place = "ROUTE 35" } end }
+local wilds = { pick = function() return { species = 1, place = "on ROUTE 35" } end }
 local tower = { written = function() return "04217" end, password = function() return "HONEY", "a sweet one" end }
 local list = RadioJohto.stations({ lucky = tower, buena = tower, wilds = wilds,
   random = function() return 1 end, name = function() return "YANMA" end, entry = function() return "It sees." end,

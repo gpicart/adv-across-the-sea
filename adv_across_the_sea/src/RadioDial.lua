@@ -8,6 +8,8 @@
 --   from, to     its hours, from 0 to 24; without them, all day
 --   round()      what is said, a list of sentences; when it ends it is asked
 --                again
+--   ask()        what it asks when that ends, or nil: { names, cry(),
+--                answer(choice) }, the answer giving what is said to it
 --   picture()    who is heard, as src/PhonePictures.lua takes it
 local RadioDial = {}
 RadioDial.__index = RadioDial
@@ -43,7 +45,7 @@ end
 
 function RadioDial:tuneIn()
   self.program, self.pages, self.page, self.age = self:programAt(self:station()), nil, 1, 0
-  self.picture = nil
+  self.picture, self.question = nil, nil
   if self.program then self:read() end
 end
 
@@ -68,16 +70,37 @@ end
 function RadioDial:revealed() return math.floor(self.age * LETTERS) end
 function RadioDial:isSaid() return self:revealed() >= self:letters() end
 
+function RadioDial:ask(question)
+  self.question, self.choice, self.pages = question, 1, {}
+  question.cry()
+end
+
+-- To the next of the names it asks about; whether it asks.
+function RadioDial:choose(by)
+  if not self.question then return false end
+  self.choice = (self.choice - 1 + by) % #self.question.names + 1
+  return true
+end
+
+function RadioDial:answer()
+  local words = self.question.answer(self.choice)
+  self.question, self.pages, self.page, self.age = nil, self.own.pages(words), 1, 0
+  self.picture = self.program.picture()
+end
+
 -- The program that is on may have ended meanwhile.
 function RadioDial:next()
   if self:programAt(self:station()) ~= self.program then return self:tuneIn() end
   if not self.program then return end
   self.page, self.age = self.page + 1, 0
-  if not self.pages[self.page] then self:read() end
+  if self.pages[self.page] then return end
+  local question = self.program.ask and self.program.ask()
+  if question then self:ask(question) else self:read() end
 end
 
--- The whole page at once, or the next one.
+-- The whole page at once, or the next one; or the answer.
 function RadioDial:hurry()
+  if self.question then return self:answer() end
   if not self:isSaid() then
     self.age = self:letters() / LETTERS
   else
@@ -86,7 +109,7 @@ function RadioDial:hurry()
 end
 
 function RadioDial:tick(dt)
-  if not self.program then return end
+  if not self.program or self.question then return end
   self.age = self.age + dt
   if self.age > self:letters() / LETTERS + REST then self:next() end
 end

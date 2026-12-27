@@ -11,7 +11,7 @@ local Radio = {}
 Radio.__index = Radio
 
 local LAYER = "adv_radio"
-local TURNS = { l = -1, left = -1, r = 1, right = 1 }
+local TURNS, CHOICES = { l = -1, left = -1, r = 1, right = 1 }, { up = -1, down = 1 }
 
 -- `own`: facts(), as PadFrame asks; here(), the region's id; stations, a
 -- function by region that gives its list; pictures (src/PhonePictures.lua);
@@ -55,9 +55,23 @@ function Radio:tick(dt)
   self.dial:tick(dt)
 end
 
+-- Which name, and the cry once more; whether it was one of those.
+function Radio:handleQuestion(input)
+  for button, by in pairs(CHOICES) do
+    if input:wasPressed(button) and self.dial:choose(by) then
+      self:sound("SE_SELECT")
+      return true
+    end
+  end
+  if not input:wasPressed("select") then return false end
+  self.dial.question.cry()
+  return true
+end
+
 function Radio:handleInput(input)
   if input:wasPressed("b") or input:wasPressed("start") then return self:close() end
   if input:wasPressed("a") then return self.dial:hurry() end
+  if self.dial.question and self:handleQuestion(input) then return end
   for button, by in pairs(TURNS) do
     if input:wasPressed(button) and self.dial:turn(by) then return self:sound("SE_SELECT") end
   end

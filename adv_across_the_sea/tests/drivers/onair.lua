@@ -140,7 +140,7 @@ local function takeover()
 end
 
 local function noise()
-  Kit.go("FR_PALLET_TOWN", 8, 12)
+  Kit.go("EM_OLDALE_TOWN", 8, 9)
   open()
   shows("NO STATION")
   U.wait(20)

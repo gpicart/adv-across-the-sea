@@ -15,6 +15,8 @@ local DIAL, STUDIO, LIVE = RadioPainter.DIAL, RadioPainter.STUDIO, RadioPainter.
 local TEXT = { x = 94, name = 53, host = 85, line = 98, pitch = 13 }
 RadioScreen.WIDTH = 130 -- of a line of what is said
 local WAVE = { x = 95, foot = 83, bars = 32, pitch = 4, high = 10, low = 2 }
+local CHOICE = { x = 93, top = 86, width = 132, color = "f8dc82" }
+local ASKED = "Which one? SELECT: again."
 local SEEN = 58 -- how much of a picture is over the desk
 
 local INK = {
@@ -89,11 +91,24 @@ function RadioScreen:drawSaid(lines, revealed)
   end
 end
 
+-- The names to choose from, where the host and what is said are.
+function RadioScreen:drawQuestion(question, choice)
+  for number, name in ipairs(question.names) do
+    local y, isChosen = CHOICE.top + (number - 1) * TEXT.pitch, number == choice
+    if isChosen then
+      box(CHOICE.color, CHOICE.x, y, CHOICE.width, TEXT.pitch)
+      PadFrame.arrow(CHOICE.x + 3, y + 3)
+    end
+    self.font.draw(name, CHOICE.x + 11, y, isChosen and INK.name or INK.said)
+  end
+end
+
 function RadioScreen:drawProgram(dial, color, time)
   local program = dial.program
   self.font.draw(program and program.name or NOISE.name, TEXT.x, TEXT.name, INK.name)
+  drawWave(program and color or C.rule, time, not program or dial.question ~= nil or not dial:isSaid())
+  if dial.question then return self:drawQuestion(dial.question, dial.choice) end
   if program then self.font.draw(program.host, TEXT.x, TEXT.host, INK.host) end
-  drawWave(program and color or C.rule, time, not program or not dial:isSaid())
   self:drawSaid(program and dial:lines() or NOISE.lines, program and dial:revealed())
 end
 
@@ -106,8 +121,8 @@ function RadioScreen:draw(dial, region, picture, time)
     self:drawDial(dial, color)
     self:drawStudio(region, picture, dial.program ~= nil)
     self:drawProgram(dial, color, time)
-    local hint = #dial.stations > 1 and "A for more, L R to tune." or "A to hear more."
-    self.frame:drawWords(dial.program and hint or NOISE.foot)
+    self.frame:drawWords(dial.question and ASKED or not dial.program and NOISE.foot
+      or #dial.stations > 1 and "A for more, L R to tune." or "A to hear more.")
   end)
 end
 
