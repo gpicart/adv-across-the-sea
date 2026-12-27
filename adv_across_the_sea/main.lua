@@ -90,6 +90,9 @@
 --     src/TodayHoenn.lua, src/TodayRematches.lua, src/TodayBeasts.lua,
 --     src/TodayPlaces.lua, src/TodayScreen.lua, src/TodayPainter.lua,
 --     src/TodayIcons.lua);
+--   * its RADIO, with the stations of each region (src/Radio.lua,
+--     src/RadioDial.lua, src/RadioTalk.lua, src/RadioScreen.lua,
+--     src/RadioPainter.lua, src/RadioJohto.lua, src/WildNews.lua);
 --   * what other mods ask of each region (src/RegionRows.lua);
 --   * the boat between the regions, and the professor who waits on the other
 --     side (src/Shores.lua, src/Voyage.lua, src/VoyageScenes.lua,
@@ -241,6 +244,7 @@ local MODULES = {
   "RegionTravel", "PadMap", "MapPictures", "RegionMapScreen", "RegionMapNav", "RegionTownMap",
   "RegionBadges", "RegionRows", "RegionItems", "RegionLessons", "RegionTutors", "RegionDex", "RegionDexArea",
   "PassLog", "PassPages", "Passport", "JohtoBadges", "Pokepad", "TextBoxes", "CallBox", "CallList", "Calls",
+  "Radio", "RadioJohto", "WildNews",
   "Today", "TodayBook", "TodayHoenn", "TodayJohto", "TodayPlaces", "TodayRematches", "TodayBeasts",
   "DayCares", "Phone", "PhoneContacts", "PhoneHoenn", "PhonePictures", "PhoneProgress", "PhoneTrainers", "Rematches",
   "RegionRival", "RegionOpening", "RegionChoice", "ElmOpening", "NewGame",
@@ -715,8 +719,8 @@ local function installPokepad(m, engine, mod, options, own)
     return other and other.exports and other.exports.category and other.exports
   end
   local function isOn() return options:get("menu") == "pokepad" end
-  m.Pokepad.new(engine, { facts = facts, split = split, phone = own.phone, today = own.today, limit = own.limit,
-    hooks = mod.hooks,
+  m.Pokepad.new(engine, { facts = facts, split = split, phone = own.phone, today = own.today, radio = own.radio,
+    limit = own.limit, hooks = mod.hooks,
     isOn = isOn, hasScreens = function() return isOn() and options:get("screens") == "pokepad" end }):install()
 end
 
@@ -784,25 +788,66 @@ local function installDayCares(m, engine, mod, here, region, begun)
   return dayCares
 end
 
--- The POKéPAD's PHONE.  `own`: contacts, call, and here(), the region's id.
-local function newPhone(m, engine, kanto, own)
-  local contacts = own.contacts
-  local hoenn = m.PhoneHoenn.new(engine, function() return contacts:list(m.Starters.HOST.id) end)
-  local function page(id, name)
-    return { id = id, name = name, list = function() return contacts:list(id) end }
-  end
-  local pictures = m.PhonePictures.new(engine, {
+-- The pictures of who is on the PHONE or on the RADIO.
+local function newPictures(m, engine, kanto)
+  return m.PhonePictures.new(engine, {
     oak = function() return kanto.import:pixels("trainers/front/professor_oak.png") end,
     birch = function()
       local file = engine.Dataset.cache():read("data/generated/gba/birch/birch.png")
       return love.image.newImageData(love.filesystem.newFileData(file, "birch.png"))
     end,
   }, function() return engine.Field._game.data.maps end)
+end
+
+-- What Johto's stations ask of the game.  `johto`: main.lua's row.
+local function johtosAir(m, engine, johto)
+  local region, places = johto.region, johto.chart.places
+  local roads = m.WildNews.roads(region.wilds, function(map)
+    local place = places:of(map)
+    return place and place.name
+  end)
+  return {
+    wilds = m.WildNews.new(engine, roads), random = math.random, name = engine.Pokemon.name,
+    entry = function(species) return (engine.PokedexData.getEntry(species).description:gsub("%s+", " ")) end,
+    caught = function()
+      local out, dex = {}, engine.Runtime.getSession().dex
+      for species in pairs(dex.caught or {}) do
+        if engine.Dex.isCaught(dex, species) then out[#out + 1] = tonumber(species) end
+      end
+      return out
+    end,
+    isTaken = function()
+      return not engine.Flags.getFlag(engine.Space.store, nil, region.flags + region.story.flags.RADIO_ROCKETS_OFF)
+    end,
+    rocket = { front = region.sprites + johto.pictures.numbers.archer },
+  }
+end
+
+-- The POKéPAD's RADIO: it is given in Johto, so there is none while the
+-- region is closed.
+local function newRadio(m, engine, mod, johto, here, pictures)
+  if not johto then return end
+  local region = johto.region
+  return m.Radio.new(engine, { here = here, pictures = pictures, facts = function() return clockOf(mod) end,
+    stations = { [region.id] = m.RadioJohto.stations(johtosAir(m, engine, johto)) },
+    isHeld = function()
+      return engine.Flags.getFlag(engine.Space.store, nil, region.flags + region.story.flags.RADIO_GIVEN) == true
+    end })
+end
+
+-- The POKéPAD's PHONE.  `own`: contacts, call, pictures, and here(), the
+-- region's id.
+local function newPhone(m, engine, own)
+  local contacts = own.contacts
+  local hoenn = m.PhoneHoenn.new(engine, function() return contacts:list(m.Starters.HOST.id) end)
+  local function page(id, name)
+    return { id = id, name = name, list = function() return contacts:list(id) end }
+  end
   local pages = {
     page("kanto", "KANTO"), { id = m.Starters.HOST.id, name = "HOENN", list = function() return hoenn:list() end },
   }
   if m.Johto.open then pages[#pages + 1] = page("johto", "JOHTO") end
-  return m.Phone.new(engine, { here = own.here, call = own.call, pictures = pictures, regions = pages })
+  return m.Phone.new(engine, { here = own.here, call = own.call, pictures = own.pictures, regions = pages })
 end
 
 -- The shores the boat goes to: Johto's is there once the region is open.
@@ -1269,16 +1314,18 @@ return function(mod)
   contacts = newContacts(m, engine, mod, regions[1], kanto, johto,
     { trainers = trainers, mapmaker = function() return later:news() end, dayCares = dayCares })
   local calls = installCalls(m, engine, mod, region, { contacts = contacts, trainers = trainers, voyage = voyage })
+  local pictures = newPictures(m, engine, regions[1])
   installPokepad(m, engine, mod, options, { here = here, limit = lock.limit,
     today = newToday(m, engine, mod, johto, here, trainers),
-    phone = newPhone(m, engine, regions[1], { contacts = contacts, here = here,
+    radio = newRadio(m, engine, mod, johto, here, pictures),
+    phone = newPhone(m, engine, { contacts = contacts, here = here, pictures = pictures,
       call = function(call) calls.box:start(call) end }) })
   local look = m.PadMap.new(engine, dex.screen, function()
     return options:get("menu") == "pokepad" and options:get("screens") == "pokepad"
   end)
   dex.screen:wear(look)
-  local pictures = m.MapPictures.new(engine, look, dex.screen, m.Starters.HOST.id)
-  function mod.exports.regionMaps() return pictures:list() end
+  local maps = m.MapPictures.new(engine, look, dex.screen, m.Starters.HOST.id)
+  function mod.exports.regionMaps() return maps:list() end
   m.TextBoxes.new(engine, function() return options:get("boxes") == "paper" end):install()
   installComforts(m, engine, mod, options)
   installPassport(m, engine, regions, { here = here, save = mod.save, voyage = voyage, dex = dex, johto = johto })

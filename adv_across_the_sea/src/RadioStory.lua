@@ -28,20 +28,30 @@ RadioStory.LUCKY = byDay({ say("Is it for the LUCKY NUMBER SHOW? The\ndrum that 
   { say("The LUCKY NUMBER? I don't feel very\nlucky today…") },
   { say("The drum is broken, still. They sat on\nit, can you believe it?") })
 
+-- The three questions, and the RADIO for whoever gets them right.
+local GIVEN = {
+  say("Three out of three! For you, our\nprize…"),
+  { "got", "{PLAYER} received the RADIO!" },
+  { "set", "RADIO_GIVEN" },
+  say("It's in your POKéPAD now. PROF. OAK\ntalks at any hour of the day."),
+}
+
+local function wrong(words) return { say(words .. "\nCome and try again!") } end
+
+local QUESTIONS = {
+  { "ask", "The first one! Are there POKéMON that\nonly come out at night?", yes = {
+    { "ask", "Right! Now the second one. Is FALKNER\nthe LEADER of AZALEA TOWN?",
+      yes = wrong("Oh, no! He's in VIOLET CITY."), no = {
+        { "ask", "Very good! And the last one. Does KURT\nmake BALLS by hand?", yes = GIVEN,
+          no = wrong("But he does, one by one!") } } },
+  }, no = wrong("There are! Ever heard a HOOTHOOT?") },
+}
+
 RadioStory.QUIZ = {
   { "ifSet", "RADIO_ROCKETS_OFF", yes = {
-    { "ask", "Welcome! Every day we ask our visitors\nthree questions. Shall we?", yes = {
-      { "ask", "The first one! Are there POKéMON that\nonly come out at night?", yes = {
-        { "ask", "Right! Now the second one. Is FALKNER\nthe LEADER of AZALEA TOWN?", yes = {
-          say("Oh, no! He's in VIOLET CITY. Come and\ntry again!"),
-        }, no = {
-          { "ask", "Very good! And the last one. Does KURT\nmake BALLS by hand?", yes = {
-            say("Three out of three! We'll say your\nname on the air tonight.\\p"
-              .. "What a pity that you can't hear it on\nthe road. We're working on that!"),
-          }, no = { say("But he does, one by one! Come and try\nagain.") } },
-        } },
-      }, no = { say("There are! Haven't you heard HOOTHOOT?\nCome and try again.") } },
-    }, no = { say("Another day, then!") } },
+    { "ifSet", "RADIO_GIVEN", yes = { say("Do you like our programs? They're on\nthe air all day long!") }, no = {
+      { "ask", "Welcome! Three questions, and a RADIO\nif you know the answers. Shall we?",
+        yes = QUESTIONS, no = { say("Another day, then!") } } } },
   }, no = { say("No questions today. They're the ones\nwho ask…") } },
 }
 

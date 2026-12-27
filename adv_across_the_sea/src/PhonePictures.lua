@@ -1,6 +1,7 @@
 -- The picture in the window of a contact's card (src/PhoneScreen.lua):
 --
 --   { front = 53 }        a trainer's, by its number
+--   { mon = 25 }          a POKéMON's, by its number
 --   { file = "birch" }    one of `files`, which are functions that read it
 --   { home = "<map>", person = 1, facing = "left" }
 --                         somebody of a map, in the place they are
@@ -16,6 +17,7 @@ PhonePictures.__index = PhonePictures
 
 local WAYS = { up = true, down = true, left = true, right = true }
 local FRONT = "data/generated/gba/trainers/front/%d.rgba"
+local MON = "data/generated/gba/pokemon/front/%d.rgba"
 local SIZE = 64
 
 -- `files` by name; `maps()`: the game's.
@@ -74,6 +76,7 @@ function PhonePictures:make(picture)
   if picture.home then return { image = self:home(picture), whole = true } end
   if picture.spots then return { image = self:road(picture.spots), whole = true } end
   if picture.file then return { image = self:file(picture.file) } end
+  if picture.mon then return { image = self.engine.Kit.rgbaImage(MON:format(picture.mon), SIZE, SIZE) } end
   return { image = self.engine.Kit.rgbaImage(FRONT:format(picture.front), SIZE, SIZE) }
 end
 
