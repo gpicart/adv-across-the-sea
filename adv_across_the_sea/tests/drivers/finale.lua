@@ -23,13 +23,13 @@ local d = S.new("finale " .. SHARD, "/tmp")
 
 local KANTO = {
   starter = 0x20000 + 0x4031, badge = 0x2000 + 0x820, won = 0x2000 + 0x82C, babies = BABIES,
-  pier = { map = "FR_VERMILION_CITY", x = 27, y = 28 },
+  pier = { map = "FR_VERMILION_CITY", x = 36, y = 28 },
   { map = "FR_ROUTE_12", badges = 4, from = 3, cells = { { 11, 6 }, { 12, 6 } }, var = 0x2FF22, size = 5 },
   { map = "FR_ROUTE_23", badges = 8, from = 62, cells = { { 12, 59 }, { 13, 59 } }, var = 0x2FF24, size = 6 },
 }
 local HOENN = {
   starter = 0x4023, badge = 0x867, won = 0x864, babies = BABIES_HOENN,
-  pier = { map = "EM_SLATEPORT_CITY", x = 30, y = 44 },
+  pier = { map = "EM_SLATEPORT_CITY", x = 34, y = 40 },
   { map = "EM_ROUTE119", badges = 5, from = 29, cells = { { 27, 27 }, { 28, 27 } }, var = 0x2FF23, size = 5 },
   { map = "EM_EVER_GRANDE_CITY", badges = 8, from = 46, cells = { { 18, 42 }, { 18, 42 } }, var = 0x2FF25, size = 6 },
 }
