@@ -27,7 +27,13 @@
 --               first rival beaten.  `girl` is what changes for her.  In
 --               Johto, what its scenes write until Elm has the EGG.
 --
--- A place has the player's cell (`lands`), the captain's and the boat's.
+-- A place has the player's cell (`lands`), the captain's and the boat's: the
+-- ship is drawn around that one (FerryHull.lua says how far).  With `facing`
+-- "down" it is seen from its bow, and with `isMoored` too that cell is the edge
+-- of a pier on its left, with a cell of water between them: who surfs along the
+-- pier has a way.  `over` is the next map, where that ship lies on the water,
+-- and the boat's cell as that map counts.  `name` is what the captain calls the place,
+-- and on a landing it comes after "I'll leave you".
 return {
   {
     region = "kanto",
@@ -39,15 +45,17 @@ return {
     begun = { var = "VAR_MAP_SCENE_PALLET_TOWN_PROFESSOR_OAKS_LAB", from = 6 },
     harbour = {
       map = "FR_VERMILION_CITY",
-      lands = { x = 26, y = 29, facing = "down" },
-      captain = { x = 26, y = 30, facing = "up" },
-      boat = { x = 28, y = 31 },
+      name = "VERMILION CITY",
+      lands = { x = 35, y = 29, facing = "down" },
+      captain = { x = 35, y = 30, facing = "up" },
+      boat = { x = 35, y = 33 },
     },
     landing = {
       map = "FR_PALLET_TOWN",
+      name = "in PALLET TOWN",
       lands = { x = 9, y = 16, facing = "up" },
       captain = { x = 8, y = 16, facing = "right" },
-      boat = { x = 9, y = 18 },
+      boat = { x = 8, y = 19, facing = "down" },
       professor = { x = 9, y = 15, facing = "down", sprite = "OBJ_EVENT_GFX_PROF_OAK" },
     },
     welcome = {
@@ -93,15 +101,17 @@ return {
     begun = { var = "VAR_BIRCH_LAB_STATE", from = 5 },
     harbour = {
       map = "EM_SLATEPORT_CITY",
-      lands = { x = 30, y = 46, facing = "right" },
-      captain = { x = 31, y = 46, facing = "left" },
-      boat = { x = 33, y = 48 },
+      name = "SLATEPORT CITY",
+      lands = { x = 36, y = 40, facing = "right" },
+      captain = { x = 37, y = 40, facing = "left" },
+      boat = { x = 38, y = 39, facing = "down", isMoored = true, over = { map = "EM_ROUTE134", x = -2, y = 39 } },
     },
     landing = {
       map = "EM_ROUTE104",
+      name = "near PETALBURG CITY",
       lands = { x = 16, y = 57, facing = "up" },
       captain = { x = 15, y = 57, facing = "right" },
-      boat = { x = 12, y = 57 },
+      boat = { x = 11, y = 58 },
       professor = { x = 16, y = 56, facing = "down", sprite = "OBJ_EVENT_GFX_PROF_BIRCH" },
     },
     welcome = {
@@ -156,15 +166,17 @@ return {
     begun = { var = "ELM", from = 2 },
     harbour = {
       map = "JO_OLIVINE_CITY",
+      name = "OLIVINE CITY",
       lands = { x = 24, y = 24, facing = "right" },
       captain = { x = 25, y = 24, facing = "left" },
       boat = { x = 27, y = 22 },
     },
     landing = {
       map = "JO_NEW_BARK_TOWN",
+      name = "in NEW BARK TOWN",
       lands = { x = 32, y = 17, facing = "up" },
       captain = { x = 33, y = 17, facing = "left" },
-      boat = { x = 35, y = 17 },
+      boat = { x = 36, y = 17 },
       professor = { x = 32, y = 16, facing = "down", sprite = "elm" },
     },
     welcome = {
