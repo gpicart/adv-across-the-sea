@@ -33,7 +33,7 @@
 --     Pokedex (src/RegionDex.lua, src/RegionDexTabs.lua, src/RegionDexArea.lua)
 --     and the passport, which is the trainer card (src/Passport.lua,
 --     src/PassPages.lua, src/PassPostcard.lua, src/PassPainter.lua,
---     src/PassLog.lua);
+--     src/PassLog.lua, src/JohtoBadges.lua);
 --   * the POKéPAD, which is the START menu (src/Pokepad.lua, src/PadTiles.lua,
 --     src/PadPages.lua, src/PadFrame.lua, src/PadScreen.lua,
 --     src/PadPainter.lua, src/PadIcons.lua), with the short lists of some
@@ -218,7 +218,7 @@ local MODULES = {
   "RegionSafari", "RegionVsSeeker", "RegionFinds", "RegionLeague", "RegionTower", "RegionPlaces",
   "RegionTravel", "PadMap", "RegionMapScreen", "RegionMapNav", "RegionTownMap",
   "RegionBadges", "RegionRows", "RegionItems", "RegionLessons", "RegionTutors", "RegionDex", "RegionDexArea",
-  "PassLog", "PassPages", "Passport", "Pokepad", "TextBoxes", "CallBox", "CallList", "Calls",
+  "PassLog", "PassPages", "Passport", "JohtoBadges", "Pokepad", "TextBoxes", "CallBox", "CallList", "Calls",
   "Today", "TodayBook", "TodayHoenn", "TodayJohto", "TodayPlaces", "TodayRematches", "TodayBeasts",
   "Phone", "PhoneContacts", "PhoneHoenn", "PhonePictures", "PhoneProgress", "PhoneTrainers", "Rematches",
   "RegionRival", "RegionOpening", "RegionChoice", "ElmOpening", "NewGame",
@@ -604,7 +604,8 @@ local function installPassport(m, engine, rows, own)
   log:install(own.voyage)
   local badges = m.RegionBadges.new(engine, rows)
   badges:install()
-  m.Passport.new(engine, rows, { log = log, badges = badges, dex = own.dex }, m.PassPages):install()
+  local johto = own.johto and { row = own.johto.progress, badgeSheet = m.JohtoBadges.sheet }
+  m.Passport.new(engine, rows, { log = log, badges = badges, dex = own.dex, johto = johto }, m.PassPages):install()
 end
 
 -- RegionRows' list with Johto in it, whose badges count for the others and
@@ -1144,7 +1145,7 @@ return function(mod)
     return options:get("menu") == "pokepad" and options:get("screens") == "pokepad"
   end))
   m.TextBoxes.new(engine, function() return options:get("boxes") == "paper" end):install()
-  installPassport(m, engine, regions, { here = here, save = mod.save, voyage = voyage, dex = dex })
+  installPassport(m, engine, regions, { here = here, save = mod.save, voyage = voyage, dex = dex, johto = johto })
   m.RegionSaves.install(mod.id, engine.SaveData, regionOf, engine.HealLocations)
   mod.events:on("game.ready", function(event)
     for _, row in ipairs(regions) do addRegion(m, engine, row, event.game) end

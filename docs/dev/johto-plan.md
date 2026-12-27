@@ -215,6 +215,11 @@ credits do not run after it: the ending of the three regions is ATLAS's.
 teams. His battle at Kanto's MT. MOON is in the DRAGON'S DEN instead, as that
 cave is FireRed's here.
 
+**The passport** (7) shows the three regions while Johto is open, and two
+otherwise (`src/PassPages.lua`). Johto's BADGES are drawn in
+`src/JohtoBadges.lua`. Its POKéDEX star asks for 249 POKéMON: all 251 but MEW
+and CELEBI. The POKéDEX has no book of Johto yet.
+
 **High floors in the caves.** Crystal's caves have floors one climbs to by a
 stair. `src/PlateauBlocks.lua` draws them: `u` is the floor (`U` one more up),
 `E` the rock around it and `n` the stairs. The ICE PATH takes the Seafoam

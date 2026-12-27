@@ -42,6 +42,12 @@ local function fill()
   playedFor(24, 10)
   for number = 0, 7 do Kit.setFlag(KANTO_BADGE + number) end
   for number = 0, 3 do Kit.setFlag(HOENN_BADGE + number) end
+  if Kit.hasJohto() then
+    local johto = require("mods.adv_across_the_sea.src.Johto")
+    for _, name in ipairs({ "ZEPHYR", "HIVE", "PLAIN", "FOG", "STORM" }) do
+      Kit.setFlag(johto.flags + johto.story.flags[name .. "_BADGE"])
+    end
+  end
   session.party = {}
   for _, species in ipairs(TEAM) do Party.giveMon(session, species, 50) end
   for species = 1, 150 do session.dex.caught[species] = true end
@@ -66,4 +72,21 @@ local function full()
   check(not card().open, "A on the back closes it")
 end
 
-return Kit.run("passport", { empty, full })
+-- With everything won.
+local function whole()
+  if not Kit.hasJohto() then return end
+  local johto, session = require("mods.adv_across_the_sea.src.Johto"), Kit.session()
+  for _, name in ipairs({ "MINERAL", "GLACIER", "RISING" }) do
+    Kit.setFlag(johto.flags + johto.story.flags[name .. "_BADGE"])
+  end
+  for number = 4, 7 do Kit.setFlag(HOENN_BADGE + number) end
+  for species = 1, 251 do session.dex.caught[species] = true end
+  session.modData.adv_across_the_sea.leagues = { kanto = "24:10", hoenn = "58:42", johto = "131:07" }
+  open()
+  Kit.shot("passport-7-whole")
+  turn("a")
+  Kit.shot("passport-8-whole-back")
+  card().close()
+end
+
+return Kit.run("passport", { empty, full, whole })

@@ -152,6 +152,8 @@ local function champion()
   Kit.waitFor(function() return not M.Space.vm:isRunning() end, 600)
   Kit.shot("home")
   Kit.check(flag("CHAMPION"), "CHAMPION of Johto")
+  local stamps = M.Session.modData.adv_across_the_sea.leagues or {}
+  Kit.check(stamps.johto and not stamps.hoenn, "with its stamp on the passport")
   Kit.check(not Kit.flag(M.Constants.of("emerald").flags.byName.FLAG_SYS_GAME_CLEAR), "and not of Hoenn")
   Kit.check(not flag("WILL_BEATEN") and flag("WILL_WAITS") and J.var("LEAGUE_ROOM") == 0, "they all wait again")
 end

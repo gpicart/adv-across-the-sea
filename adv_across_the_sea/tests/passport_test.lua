@@ -63,6 +63,29 @@ t.check(facts.regions[1].badges[2] and facts.regions[1].league == "24:05" and fa
 t.check(facts.regions[2].badges[1] and not facts.regions[2].badges[2] and not facts.regions[2].dex, "Hoenn's page")
 t.equal(facts.journey[1][2] .. facts.journey[2][2] .. facts.journey[3][2] .. facts.journey[4][2], "23W2 L10",
   "crossings, trades, link and Battle Points")
+
+-- Johto, once it is open: read from no game, with a story of its own.
+local JohtoBadges = Kit.module("JohtoBadges")
+own.dex.hasAll = function(last) return last == 251 end
+passport.shown[3] = { id = "johto", name = "JOHTO",
+  own = { dex = 251, hasBadge = function(number) return number == 8 end } }
+kept.leagues.johto = "80:00"
+local third = passport:gather(gathered, session).regions[3]
+t.check(third.badges[8] and not third.badges[1] and third.league == "80:00" and third.dex, "Johto's page")
+passport.shown[3] = nil
+t.equal(#JohtoBadges.LIST, 8, "its badges")
+for _, badge in ipairs(JohtoBadges.LIST) do
+  t.equal(#badge.rows, JohtoBadges.SIZE, badge.name .. " is whole")
+  for y, line in ipairs(badge.rows) do
+    t.equal(#line, JohtoBadges.SIZE, badge.name .. " " .. y)
+    for letter in line:gmatch("[^.k]") do t.check(badge.colors[letter], badge.name .. " has its colour " .. letter) end
+  end
+end
+local RegionDex, caught = Kit.module("RegionDex"), {}
+for number = 1, 250 do caught[number] = number ~= 151 or nil end
+t.check(RegionDex.hasAll(251, { caught = caught }), "every POKéMON of Johto but the two given away")
+caught[152] = nil
+t.check(not RegionDex.hasAll(251, { caught = caught }), "and not without one")
 gathered.hasPokedex = false
 t.equal(passport:gather(gathered, session).caught, "-", "no Pokedex yet")
 

@@ -233,6 +233,18 @@ function RegionDex:isComplete(row, dex)
   return true
 end
 
+-- The same for a region without a book of its own, whose list is the first
+-- `last` of the national one: neither MEW nor the last one are needed.
+local MEW = 151
+function RegionDex.hasAll(last, dex)
+  local caught = dex and dex.caught or {}
+  for number = 1, last - GIVEN.region do
+    local on = caught[number]
+    if number ~= MEW and (not on or on == 0) then return false end
+  end
+  return true
+end
+
 -- The books as Advance Pokedex takes them, the player's region first (its
 -- src/dex/Books.lua says what each has).
 function RegionDex:exported(all)
