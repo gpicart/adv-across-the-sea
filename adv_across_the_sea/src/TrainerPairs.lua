@@ -3,7 +3,9 @@
 -- too, and it is the double battle Emerald has for two trainers who see the
 -- player at once.  With one POKéMON that can battle, with one of them beaten,
 -- or with no way to the player, each fights alone.
-local PairWalk = require((...):gsub("[^.]+$", "") .. "PairWalk")
+local folder = (...):gsub("[^.]+$", "")
+local PairWalk = require(folder .. "PairWalk")
+local PairEndings = require(folder .. "PairEndings")
 
 local TrainerPairs = {}
 TrainerPairs.__index = TrainerPairs
@@ -11,7 +13,7 @@ TrainerPairs.__index = TrainerPairs
 local STEP = { up = { 0, -1 }, down = { 0, 1 }, left = { -1, 0 }, right = { 1, 0 } }
 local WON = "win"
 
-function TrainerPairs.new(engine) return setmetatable({ engine = engine, partner = {} }, TrainerPairs) end
+function TrainerPairs.new(engine) return setmetatable({ engine = engine, partner = {}, ending = {} }, TrainerPairs) end
 
 -- `list`: rows like those of src/KantoPairs.lua; `id(number)`: a trainer's
 -- here from its game's.
@@ -19,6 +21,8 @@ function TrainerPairs:add(list, id)
   for _, row in ipairs(list) do
     local one, other = id(row[1]), id(row[2])
     self.partner[one], self.partner[other] = other, one
+    local ending = row.ending and { pieces = row.ending, id = id }
+    self.ending[one], self.ending[other] = ending, ending
   end
 end
 
@@ -55,15 +59,25 @@ function TrainerPairs:hasTwo()
   return party.monsStateToDoubles(session and session.party) == party.PLAYER_HAS_TWO_USABLE_MONS
 end
 
--- `taken`: the cell beside the player where the first one will be.
-function TrainerPairs:wayOf(person, taken)
-  local collision, player = self.engine.Collision, cellOf(self.engine.Player)
-  local start, height = cellOf(person), person.currentElevation
+-- Where `person` can walk, as src/PairWalk.lua asks it.
+function TrainerPairs:canStep(person)
+  local collision, start, height = self.engine.Collision, cellOf(person), person.currentElevation
   local swims = collision.isWater(start.x, start.y) == true
-  return PairWalk.find(start, player, taken, function(x, y, from, dir)
+  return function(x, y, from, dir)
     return (collision.canEnter(self.engine.Runtime._game, x, y,
       { fromX = from.x, fromY = from.y, dir = dir, elevation = height, surfing = swims }))
-  end)
+  end
+end
+
+-- `taken`: the cell beside the player where the first one will be.
+function TrainerPairs:wayOf(person, taken)
+  return PairWalk.find(cellOf(person), cellOf(self.engine.Player), taken, self:canStep(person))
+end
+
+-- To the door or the stairs they leave by.
+function TrainerPairs:wayOut(person)
+  local door = self.engine.Collision._mapDef.warps[1]
+  return PairWalk.to(cellOf(person), door, cellOf(self.engine.Player), self:canStep(person)) or {}
 end
 
 -- Both against the player, `first` from `dist` cells away.  False when it
@@ -133,6 +147,22 @@ function TrainerPairs:tellWon(ids)
   end
 end
 
+-- The engine plays the first one's scene after the battle: here, in its
+-- place, the one of both.
+function TrainerPairs:finish(ids, done, ...)
+  local space, ending = self.engine.Space, self.ending[ids[1]]
+  if not ending then return done(...) end
+  local start = space.startScript
+  function space.startScript()
+    local people = { self:personOf(ids[1]), self:personOf(ids[2]) }
+    local key = PairEndings.write(space.ensureBundle(), ending, people, function(who) return self:wayOut(who) end)
+    return start(key, people[1].localId)
+  end
+  local ok, why = pcall(done, ...)
+  space.startScript = start
+  if not ok then error(why, 0) end
+end
+
 function TrainerPairs:wrapBattles()
   local bridge = self.engine.BattleBridge
   local start = bridge.start
@@ -141,7 +171,7 @@ function TrainerPairs:wrapBattles()
     if other and self.partner[one] == other and opts.done then
       local done = opts.done
       function opts.done(result, ...)
-        done(result, ...)
+        self:finish({ one, other }, done, result, ...)
         if result == WON then self:tellWon({ one, other }) end
       end
     end

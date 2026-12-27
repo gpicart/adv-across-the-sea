@@ -87,7 +87,8 @@
 --     src/PhoneJohto.lua, src/PhoneVoices.lua, src/PhoneNumber.lua,
 --     src/OwnRematches.lua);
 --   * the trainers of a region who fight two against two
---     (src/TrainerPairs.lua, src/KantoPairs.lua, src/PairWalk.lua;
+--     (src/TrainerPairs.lua, src/KantoPairs.lua, src/PairWalk.lua,
+--     src/PairEndings.lua;
 --     docs/dev/double-battles-plan.md);
 --   * its TODAY, what there is on each day of the week (src/Today.lua,
 --     src/TodayBook.lua, src/TodayWeek.lua, src/TodayJohto.lua,

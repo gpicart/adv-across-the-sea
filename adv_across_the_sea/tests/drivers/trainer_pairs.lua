@@ -14,6 +14,9 @@ local TRAINERS = 8000 -- Kanto's numbers here start there (src/Regions.lua)
 local ONLY = os.getenv("PAIRS")
 local SHARD, SHARDS = (os.getenv("SHARD") or "0/1"):match("^(%d+)/(%d+)$")
 
+-- What the ROCKETS leave written when they go away.
+local HIDDEN = { 8286, 8323, 8328, 8365 }
+
 local STEP = { up = { 0, -1 }, down = { 0, 1 }, left = { -1, 0 }, right = { 1, 0 } }
 local WAYS = { "up", "down", "left", "right" }
 -- Where they look, by their way of standing; the others look everywhere.
@@ -34,6 +37,7 @@ end
 
 local function reset(pair, count)
   M.Objects._perm = {}
+  for _, id in ipairs(HIDDEN) do Kit.setFlag(id, false) end
   resetTeam(count or 2)
   eachOf(pair, function(id) Kit.setFlag(flagOf(id), false) end)
 end
@@ -124,13 +128,37 @@ local function checkBattle(name, pair, isDouble)
     Kit.check(one.cellX ~= other.cellX or one.cellY ~= other.cellY, name .. ": each on a cell of their own")
   end
   M.Bridge.finishPending("win")
+  if ONLY then
+    for i = 4, 24 do
+      U.wait(30)
+      picture(name, tostring(i))
+      Kit.tap("a")
+    end
+  end
   Kit.check(Kit.finish("a"), name .. ": and the player walks on")
 end
 
 local hasPhone = {}
 for _, row in ipairs(require("mods.adv_across_the_sea.src.PhoneTrainers").kanto) do hasPhone[row.trainer] = true end
 
+local function isGone(id)
+  local person = together:personOf(TRAINERS + id)
+  return not person or person.hidden or not person.visible
+end
+
+-- What is different on the map once both have lost.
+local AFTER = {
+  FR_ROCKET_HIDEOUT_B4F = { "GIOVANNI's door is open", function() return canStand(17, 13) and canStand(18, 13) end },
+  FR_POKEMON_TOWER_7F = { "both are gone", function(pair) return isGone(pair[1]) and isGone(pair[2]) end },
+  FR_FIVE_ISLAND_ROCKET_WAREHOUSE = { "every ROCKET is gone, and the way back is open", function(pair)
+    return pair[1] == 541 or isGone(541) and isGone(542) and isGone(543) and isGone(544)
+      and Kit.flag(8917) and Kit.flag(8328)
+  end },
+}
+
 local function checkBeaten(name, pair)
+  local after = AFTER[pair.map]
+  if after then Kit.check(after[2](pair), name .. ": " .. after[1]) end
   eachOf(pair, function(id)
     Kit.check(Kit.flag(flagOf(id)), name .. ": " .. id .. " has lost")
     if hasPhone[id - TRAINERS] then
