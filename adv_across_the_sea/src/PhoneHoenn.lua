@@ -16,8 +16,9 @@ local MOTHERS = {
   girl = { home = "EM_LITTLEROOT_TOWN_MAYS_HOUSE_1F", person = 1, facing = "left" },
 }
 
-function PhoneHoenn.new(engine)
-  return setmetatable({ engine = engine }, PhoneHoenn)
+-- `own()`: the contacts of this mod's, who come before the trainers.
+function PhoneHoenn.new(engine, own)
+  return setmetatable({ engine = engine, own = own }, PhoneHoenn)
 end
 
 function PhoneHoenn:picture(entry, session)
@@ -54,11 +55,22 @@ function PhoneHoenn:contact(entry, session)
 end
 
 -- Nobody until MR. STONE's people add Match Call to the POKéNAV.
+function PhoneHoenn.isOn(engine)
+  return engine.Rematch.flag(engine.Runtime.getSession(), MATCH_CALL) == true
+end
+
 function PhoneHoenn:list()
   local engine, out = self.engine, {}
+  if not PhoneHoenn.isOn(engine) then return out end
   local session = engine.Runtime.getSession()
-  if not engine.Rematch.flag(session, MATCH_CALL) then return out end
-  for _, entry in ipairs(engine.MatchCall.buildList(session)) do out[#out + 1] = self:contact(entry, session) end
+  local trainers = {}
+  for _, entry in ipairs(engine.MatchCall.buildList(session)) do
+    local rows = entry.isSpecialTrainer and out or trainers
+    rows[#rows + 1] = self:contact(entry, session)
+  end
+  for _, rows in ipairs({ self.own(), trainers }) do
+    for _, contact in ipairs(rows) do out[#out + 1] = contact end
+  end
   return out
 end
 

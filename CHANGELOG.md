@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- The people of the DAY-CAREs give you their number when you talk to them: ROUTE 5's and FOUR ISLAND's in Kanto, ROUTE 117's in Hoenn. Call them from the PHONE and they say how much each POKéMON has grown and how the two get along. When there is an EGG, the DAY-CARE calls you.
+- Each region's DAY-CARE has its own POKéMON now, and they grow wherever you are. The two you left on FOUR ISLAND were on ROUTE 117 too, and there was room for no more. In a save with somebody in there, they are in the first DAY-CARE where you talk to somebody.
+- Fixed: the man of FOUR ISLAND did not come out to meet you when he had an EGG.
 - In the BAG and in shops, the card of a TM says if its move is physical, special or status, with the mark Advance Split has in battle and the SUMMARY. The new TMs of Advance Movesets say what their move does, as the others do: they repeated its name, its type and its power. Long words about a TM are no longer cut in a shop.
 - Fixed: with Advance Fairy, the SUMMARY said COOL in place of FAIRY, for POKéMON and for moves, also when choosing which move to forget. FAIRY's badge looks like those of the other types now, in the BAG and in shops too.
 - PROF. OAK calls about the AIDE of ROUTE 2 who gives FLASH once the player has CUT, which the way to him needs. He did as soon as CERULEAN CITY's BADGE was won.

@@ -1,6 +1,7 @@
 -- Who can be called in Kanto and Johto, and what they say: those of the story
--- (src/PhoneWords.lua) and, after them, the trainers who were beaten
--- (src/Rematches.lua).  Hoenn's contacts are Emerald's (src/PhoneHoenn.lua).
+-- (src/PhoneWords.lua), the DAY-CAREs (src/DayCares.lua) and, after them, the
+-- trainers who were beaten (src/Rematches.lua).  Hoenn's contacts are Emerald's
+-- (src/PhoneHoenn.lua), which puts those of Hoenn here among them.
 --
 -- A contact, there and here, is
 --   id, name    "kanto.mom", "MOM"
@@ -18,12 +19,20 @@ local PhoneWords = require(folder .. "PhoneWords")
 local PhoneContacts = {}
 PhoneContacts.__index = PhoneContacts
 
+local DayCares = require(folder .. "DayCares")
+
 local HEARD = "phoneHeard" -- in the save: the last thing each one said
 
 local ATLAS = { id = "atlas", name = Mapmaker.NAME, place = "Drawing somewhere", kind = "mapmaker",
   picture = { front = MapmakerPictures.NUMBER } }
 
--- `home`: a person of a map, by their number there.
+local function dayCare(id, place, home, person, single)
+  return { id = id, name = DayCares.NAME, place = place, kind = "dayCare", single = single,
+    picture = { home = home, person = person, facing = "down" } }
+end
+
+-- `home`: a person of a map, by their number there.  `single`: a DAY-CARE for
+-- one POKéMON.
 PhoneContacts.PEOPLE = {
   kanto = {
     { id = "kanto.mom", name = "MOM", place = "PALLET TOWN", kind = "mother",
@@ -31,7 +40,10 @@ PhoneContacts.PEOPLE = {
     { id = "kanto.professor", name = "PROF. OAK", place = "PALLET TOWN", kind = "professor",
       picture = { file = "oak" } },
     ATLAS,
+    dayCare("kanto.dayCareRoute5", "ROUTE 5", "FR_ROUTE_5_POKEMON_DAY_CARE", 1, true),
+    dayCare("kanto.dayCare", "FOUR ISLAND", "FR_FOUR_ISLAND", 1),
   },
+  hoenn = { dayCare("hoenn.dayCare", "ROUTE 117", "EM_ROUTE117", 3) },
   johto = {
     { id = "johto.mom", name = "MOM", place = "NEW BARK TOWN", kind = "mother",
       picture = { home = "JO_PLAYERS_HOUSE_1F", person = 1, facing = "down" } },
@@ -42,8 +54,8 @@ PhoneContacts.PEOPLE = {
 }
 
 -- `own`: progress (src/PhoneProgress.lua, by region), trainers
--- (src/Rematches.lua, by region; not every one has them), save, and
--- mapmaker(), which says how far ATLAS is, or nil before he is met.
+-- (src/Rematches.lua, by region; not every one has them), save, dayCares
+-- (src/DayCares.lua), and mapmaker(), which says how far ATLAS is, or nil before he is met.
 function PhoneContacts.new(engine, own)
   return setmetatable({ engine = engine, own = own }, PhoneContacts)
 end
@@ -79,6 +91,8 @@ function SAYS.mapmaker(self)
   return row and { words = row.says, battle = row.battle }
 end
 
+function SAYS.dayCare(self, region, _, person) return self.own.dayCares:says(region, person) end
+
 function PhoneContacts:heard(id) return (self.own.save:get(HEARD) or {})[id] end
 
 function PhoneContacts:remember(id, key)
@@ -110,13 +124,19 @@ end
 
 function PhoneContacts:whereIsMapmaker() return self.own.mapmaker() end
 
--- The contacts of a region; nobody until its story begins, or while the
+-- Whether a region has a page: not until its story begins, nor while the
 -- region is closed.
+function PhoneContacts:isOn(region)
+  local progress = self.own.progress[region]
+  return progress ~= nil and progress.begun()
+end
+
+-- The contacts of a region.
 function PhoneContacts:list(region)
   local progress, out = self.own.progress[region], {}
-  if not (progress and progress.begun()) then return out end
+  if not self:isOn(region) then return out end
   for _, person in ipairs(PhoneContacts.PEOPLE[region]) do
-    local says = SAYS[person.kind](self, region, progress)
+    local says = SAYS[person.kind](self, region, progress, person)
     if says then out[#out + 1] = self:contact(person, says) end
   end
   local trainers = self.own.trainers[region]
@@ -124,6 +144,17 @@ function PhoneContacts:list(region)
     out[#out + 1] = self:contact(trainer, trainer)
   end
   return out
+end
+
+-- The DAY-CARE of a region calls when there is an EGG, unless the player has
+-- heard of it: a call as src/Calls.lua makes them.
+function PhoneContacts:eggCall(region)
+  for _, person in ipairs(PhoneContacts.PEOPLE[region]) do
+    local says = person.kind == "dayCare" and self.own.dayCares:says(region, person)
+    if says and says.key and self:heard(person.id) ~= says.key then
+      return { name = person.name, words = says.words, heard = function() self:remember(person.id, says.key) end }
+    end
+  end
 end
 
 -- Whether the player can call `id`, for who calls the player.

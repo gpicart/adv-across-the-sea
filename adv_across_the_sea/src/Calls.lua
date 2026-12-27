@@ -1,6 +1,6 @@
 -- When the POKéPAD rings: at the end of a step, outside, as Emerald's own
 -- calls do, and one at a time.  All of them, the story's (src/CallList.lua),
--- the trainers' (src/Rematches.lua) and Emerald's, share a gap of steps with
+-- the trainers' (src/Rematches.lua), the DAY-CAREs' (src/DayCares.lua) and Emerald's, share a gap of steps with
 -- no call.
 local folder = (...):gsub("[^.]+$", "")
 local OwnCalendar = require(folder .. "OwnCalendar")
@@ -14,6 +14,7 @@ Calls.GAP = 300
 Calls.TRAINERS_GAP = 900
 local EVERY, TRIES, LUCK = 10, 10, 3
 local KEY = "calls" -- in the mod's bucket: the day of the last time, by id
+local DAY_CARES = { "kanto", "hoenn", "johto" }
 local DAYS = { "sunday", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday" }
 
 -- `own`: box (src/CallBox.lua), list, save, clock() ({ weekday, 1 is Sunday,
@@ -97,7 +98,16 @@ function Calls:trainer()
   end
 end
 
+-- The DAY-CARE of the region the player is in, about an EGG.
+function Calls:egg()
+  for _, id in ipairs(DAY_CARES) do
+    local region = self.own.region(id)
+    if region and region.owns(self.engine.Map.current) then return self.own.contacts:eggCall(id) end
+  end
+end
+
 function Calls:remember(row)
+  if row.heard then return row.heard() end
   local kept = {}
   for id, day in pairs(self.own.save:get(KEY, nil) or {}) do kept[id] = day end
   kept[row.id] = OwnCalendar.today(os.time)
@@ -125,7 +135,7 @@ function Calls:install()
   function match.tryStartMatchCall(session, game)
     self.steps = self.steps + 1
     if not session or self.steps < Calls.GAP then return false end
-    local row = match.mapAllowsMatchCall(session) and (self:due() or self:trainer())
+    local row = match.mapAllowsMatchCall(session) and (self:egg() or self:due() or self:trainer())
     if not row then return own(session, game) end
     self:ring(row, session)
     return true
