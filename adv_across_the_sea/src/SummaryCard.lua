@@ -1,6 +1,7 @@
 -- The card of the POKéMON, on the left of the team and of every page of the
 -- summary: its picture in a window, its name, its level and its marks.
 local folder = (...):gsub("[^.]+$", "")
+local Padlock = require(folder .. "Padlock")
 local PadPainter = require(folder .. "PadPainter")
 local PassPainter = require(folder .. "PassPainter")
 
@@ -76,7 +77,10 @@ end
 -- Nothing of it out of the window, however high it jumps.
 function SummaryCard:drawWindow(menu, card)
   love.graphics.draw(self.art.window, WINDOW.x - 1, WINDOW.y - 1)
-  self.pieces.within(WINDOW.x, WINDOW.y, WINDOW.width, WINDOW.height, function() self:drawPicture(menu, card) end)
+  self.pieces.within(WINDOW.x, WINDOW.y, WINDOW.width, WINDOW.height, function()
+    self:drawPicture(menu, card)
+    if card.isLocked then Padlock.over(WINDOW.x, WINDOW.y, WINDOW.width, WINDOW.height) end
+  end)
 end
 
 function SummaryCard:drawFrameOf(sheet, frame, x, y)

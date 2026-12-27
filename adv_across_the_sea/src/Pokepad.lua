@@ -51,7 +51,8 @@ local LESSON = { id = "pokenav", words = "L and R turn to the POKéNAV." }
 
 -- `own`: isOn(), whether the player wants it; hasScreens(), whether the bag, the
 -- team, the summary, OPTIONS, shops and the PC go in it too; facts(), for the top bar; phone
--- (src/Phone.lua); today (src/Today.lua); split(), Advance Split's exports; hooks, the mod's.
+-- (src/Phone.lua); today (src/Today.lua); split(), Advance Split's exports; hooks, the mod's;
+-- limit (src/LevelLimit.lua).
 function Pokepad.new(engine, own)
   -- What the window shows of the map past the game's own screen; the engine
   -- forgets it at every frame.
@@ -65,7 +66,7 @@ function Pokepad.new(engine, own)
     nav = PadNav.new(engine, isPad, contests, own.hasScreens),
     list = PadListScreen.new(frame), save = PadSave.new(engine, frame, own.isOn),
     bag = PadBag.new(engine, frame, own.hasScreens, categories),
-    party = PadParty.new(engine, own.facts, darken, own.hasScreens),
+    party = PadParty.new(engine, own.facts, darken, own.hasScreens, own.limit),
     options = options, bindings = PadBindings.new(engine, frame, own.hasScreens),
     mods = PadMods.new(engine, frame, own.hasScreens),
     shaders = PadShaders.new(engine, frame, function() return options.isOurs end),
@@ -74,7 +75,7 @@ function Pokepad.new(engine, own)
     relearn = PadRelearn.new(engine, darken, own.hasScreens, categories),
     shop = PadShop.new(engine, frame, own.hasScreens, categories),
     pc = PadPc.new(engine, frame, own.hasScreens),
-    boxes = PadBoxes.new(engine, frame, own.hasScreens),
+    boxes = PadBoxes.new(engine, frame, own.hasScreens, own.limit),
     summary = PadSummary.new(engine, darken, own.hasScreens, categories, contests) }, Pokepad)
 end
 
