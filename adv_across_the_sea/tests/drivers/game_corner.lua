@@ -10,7 +10,7 @@ local U, M, check, equal = Kit.U, Kit.M, Kit.check, Kit.equal
 local CORNER, CITY = "JO_GOLDENROD_GAME_CORNER", "JO_GOLDENROD_CITY"
 local COIN_CASE, STILL = 260, 30
 local BETTING, SPINNING = 5, 12 -- what Emerald's machine is at
-local WOBBUFFET = 202
+local WOBBUFFET, PORYGON = 202, 137
 
 local function coins(count)
   if count then M.Bag.Coins.set(Kit.session(), count) end
@@ -221,8 +221,11 @@ local function prizes()
   local party = Kit.session().party
   equal(party[#party].species, WOBBUFFET, "WOBBUFFET")
   equal(coins(), 0, "for 1500")
+  coins(5555)
+  choose(18, 4, "prize-porygon")
+  equal(party[#party].species, PORYGON, "PORYGON")
   choose(18, 1, "prize-poor")
-  equal(#Kit.session().party, 2, "nothing comes for nothing")
+  equal(#Kit.session().party, 3, "nothing comes for nothing")
 end
 
 local function onDay(weekday, work)

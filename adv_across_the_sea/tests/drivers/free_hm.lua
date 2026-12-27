@@ -117,6 +117,7 @@ end
 local function clears(name, map, kind)
   local one, before = thing(map, kind)
   if not check(one, name .. " has where to be used") then return end
+  Kit.underRocks(map, false)
   three(name, before)
   Kit.finish("a")
   check(not M.Objects.at(one.x, one.y), name .. " clears the way")

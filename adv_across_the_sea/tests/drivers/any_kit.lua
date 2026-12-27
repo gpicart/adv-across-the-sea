@@ -8,6 +8,7 @@ local Rush = require("src.ui.game3.whiteout_rush")
 local TYPHLOSION, LEVEL = 157, 60
 local REPEL = 60000 -- steps
 local WALK = 300 -- steps to meet somebody wild
+local CASTS, CAST = 40, 6 -- of a rod: half of them bring nothing; and the frames until it is in the water
 local STILL = 30 -- frames for a picture to settle
 local QUIET = 60 -- and for nothing else to come
 local CALL = "rse_match_call_window"
@@ -28,6 +29,8 @@ function JohtoKit.has(item)
   return M.Bag.get(Kit.session().bag, number)
 end
 
+local function repel(steps) require("src.core.game3.field_semantics").setVar(M.Session, "repelSteps", steps) end
+
 -- In `place`, with Elm's errand done and one strong POKéMON.
 function JohtoKit.begin(place, x, y)
   M.Session = Kit.session()
@@ -38,7 +41,7 @@ function JohtoKit.begin(place, x, y)
   Kit.setFlag(constants().flags.byName.FLAG_SYS_POKEMON_GET)
   Kit.setFlag(constants().flags.byName.FLAG_SYS_POKEDEX_GET)
   -- Nothing wild comes out on a walk that is about something else.
-  require("src.core.game3.field_semantics").setVar(M.Session, "repelSteps", REPEL)
+  repel(REPEL)
 end
 
 -- A battle that is about to begin, won, with its picture and what is said
@@ -53,34 +56,83 @@ function JohtoKit.win(name)
   Story.setLevel(M.Session.party[1], LEVEL)
 end
 
-local function namesOf(wild)
+local function namesOf(...)
   local out, byName = {}, constants().species.byName
-  for _, part in ipairs({ "morning", "day", "night" }) do
-    for _, row in ipairs(wild[part]) do out[byName["SPECIES_" .. row[1]]] = row[1] end
+  for _, list in ipairs({ ... }) do
+    for _, row in ipairs(list) do out[byName["SPECIES_" .. row[1]]] = row[1] end
   end
   return out
 end
 
+-- The battle that has begun is with one of those names, and is won.
+local function meetsOneOf(names, place, name)
+  Kit.check(M.Battle.isActive(), place .. ": somebody wild comes out")
+  if not M.Battle.isActive() then return end
+  local species = M.Battle.getState().enemy.mon.species
+  Kit.check(names[species], place .. ": and lives there: " .. tostring(names[species] or species))
+  JohtoKit.win(name)
+end
+
 -- Up and down on two cells until somebody wild of that map comes out.
 function JohtoKit.wild(place, x, y, name)
-  local semantics = require("src.core.game3.field_semantics")
   Kit.go(place, x, y, "down")
   U.wait(STILL)
   Kit.shot(name)
-  semantics.setVar(M.Session, "repelSteps", 0)
+  repel(0)
   for i = 1, WALK do
     if M.Battle.isActive() then break end
     if (M.Stack.top() or {}).id == CALL then Kit.finish("a") end -- somebody may call
     Kit.step(i % 2 == 1 and "down" or "up")
   end
   Kit.waitFor(M.Battle.isActive, 300)
-  semantics.setVar(M.Session, "repelSteps", REPEL)
-  Kit.check(M.Battle.isActive(), place .. ": somebody wild comes out")
-  if not M.Battle.isActive() then return end
-  local species = M.Battle.getState().enemy.mon.species
-  local who = namesOf(region().wilds[place])[species]
-  Kit.check(who, place .. ": and lives there: " .. tostring(who or species))
-  JohtoKit.win(name)
+  repel(REPEL)
+  local wild = region().wilds[place]
+  meetsOneOf(namesOf(wild.morning, wild.day, wild.night), place, name)
+end
+
+-- Which rows of a list each rod takes out.
+local ROWS = { OLD = { 1, 2 }, GOOD = { 3, 5 }, SUPER = { 6, 10 } }
+local function fishOf(place, rod)
+  local rods, rows = region().wilds[place].fishing, {}
+  for _, list in pairs(rods) do
+    for i = ROWS[rod][1], ROWS[rod][2] do rows[#rows + 1] = list[i] end
+  end
+  return namesOf(rows)
+end
+
+-- One cast of a rod, until somebody bites or not.
+local function cast(rod, name)
+  local Field = require("src.core.game3.field")
+  local number = constants().items.byName["ITEM_" .. rod .. "_ROD"]
+  Kit.check(require("src.core.game3.item_use").useRod(M.Session, number), name .. ": one can fish there")
+  U.wait(CAST)
+  Kit.shot(name)
+  Kit.waitFor(function()
+    if M.Message.isOpen() then Kit.tap("a", 4) end
+    return not Field.isFishing()
+  end, 1500)
+  Kit.waitFor(M.Battle.isActive, 120) -- the curtain falls before it begins
+end
+
+-- With a rod in front of the water until somebody bites.
+function JohtoKit.fish(place, x, y, way, rod, name)
+  Kit.go(place, x, y, way)
+  U.wait(STILL)
+  for _ = 1, CASTS do
+    if M.Battle.isActive() then break end
+    cast(rod, name)
+  end
+  meetsOneOf(fishOf(place, rod), place, name)
+end
+
+-- Somebody comes out from under a rock.
+function JohtoKit.underRock(place, rock, name)
+  JohtoKit.meet(place, rock)
+  Kit.underRocks(place, true)
+  repel(0)
+  Kit.press("a", M.Battle.isActive, 100)
+  repel(REPEL)
+  meetsOneOf(namesOf(region().wilds[place].rocks), place, name)
 end
 
 -- Next to somebody, looking at them.

@@ -10,6 +10,7 @@ local U, M = Kit.U, Kit.M
 local ROAD_35, ROAD_36, ROAD_37 = "JO_ROUTE_35", "JO_ROUTE_36", "JO_ROUTE_37"
 local PARK, TOWN, GYM = "JO_NATIONAL_PARK", "JO_ECRUTEAK_CITY", "JO_ECRUTEAK_GYM"
 local THEATER, TOWER, CELLAR = "JO_DANCE_THEATER", "JO_BURNED_TOWER_1F", "JO_BURNED_TOWER_B1F"
+local EEVEE = 133
 local STILL = 30 -- frames for a picture to settle
 
 local function setUp() J.begin("JO_GOLDENROD_CITY", 31, 7) end
@@ -91,6 +92,7 @@ local function town()
     { 10, 27 }, { 42, 34 } }, "ecruteak")
   talkTo("JO_ECRUTEAK_CENTER", 9, 5, "right", "bill")
   Kit.check(flag("BILL_AWAY"), "BILL goes home")
+  Kit.equal(M.Session.party[#M.Session.party].species, EEVEE, "and leaves an EEVEE")
   talkTo("JO_ECRUTEAK_SEEKERS_HOUSE", 3, 4, "up", "seeker")
   Kit.equal(has("ITEM_ITEMFINDER"), 1, "an ITEMFINDER")
   talkTo("JO_ECRUTEAK_OLD_HOUSE", 2, 4, "up", "old-house")

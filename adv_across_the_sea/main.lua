@@ -205,7 +205,9 @@
 --     src/JohtoPortraits.lua, src/StoryPortraits.lua, src/LeagueCast.lua and
 --     src/LeaguePortraits.lua; who lives next door is in
 --     src/NewBarkFriend.lua; what
---     lives in its grass is in src/JohtoWilds.lua and src/OwnWilds.lua, and
+--     lives in its grass, its caves and its water is in src/JohtoGrass.lua,
+--     src/JohtoCaves.lua and src/JohtoWaters.lua, put together in
+--     src/JohtoWilds.lua, and by the hour in src/OwnWilds.lua, and
 --     what asks for the day in src/OwnCalendar.lua and
 --     src/FruitTrees.lua; its own KEY ITEMS are
 --     in src/JohtoItems.lua, KURT's BALLS in src/KurtBalls.lua and

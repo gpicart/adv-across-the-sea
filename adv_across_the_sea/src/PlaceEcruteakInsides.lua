@@ -51,16 +51,30 @@ local GUARD = {
   } },
 }
 
-return {
-  TownInsides.center("JO_ECRUTEAK_CENTER", TOWN, 1, 6, {
-    { "OBJ_EVENT_GFX_BILL", 10, 5, "left", name = "bill", hidden = "BILL_AWAY", talk = {
-      { "say", "Hi! I'm BILL. And you are…?\n{PLAYER}! You come at a good time.\\p"
-        .. "I've just finished with the machine\nthat links POKéMON of all regions.\\p"
+-- He goes home once somebody takes the EEVEE.
+local BILL = {
+  { "ask", "Hi! I'm BILL. And you are…?\n{PLAYER}! You come at a good time.\\p"
+    .. "I've just finished with the machine\nthat links POKéMON of all regions.\\p"
+    .. "While I tried it, an EEVEE came out,\nand nobody has asked for it back.\\p"
+    .. "I'm hardly ever outdoors, and it\nwants to run. Will you take it?", yes = {
+    { "mon", "EEVEE", 20, yes = {
+      { "got", "{PLAYER} received EEVEE!" },
+      { "say", "It can evolve in more ways than any\nother. I can't wait to see yours!\\p"
         .. "Now I'm going home to GOLDENROD. My\nfamily is waiting. See you!" },
       { "sound", "SE_EXIT" },
       { "leave", "bill" },
       { "set", "BILL_AWAY" },
+    }, no = {
+      { "say", "Oh, you've no room for it, not even\nin the PC. I'll wait here with it." },
     } },
+  }, no = {
+    { "say", "No? I'll stay a while, then, in case\nyou think again." },
+  } },
+}
+
+return {
+  TownInsides.center("JO_ECRUTEAK_CENTER", TOWN, 1, 6, {
+    { "OBJ_EVENT_GFX_BILL", 10, 5, "left", name = "bill", hidden = "BILL_AWAY", talk = BILL },
     { "OBJ_EVENT_GFX_COOLTRAINER_M", 4, 7, "right", name = "watcher", talk = {
       { "say", "The KIMONO GIRLS dance beautifully.\\p"
         .. "And they battle just as they dance.\nBe careful!" },

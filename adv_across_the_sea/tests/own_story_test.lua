@@ -353,10 +353,10 @@ local function landOf(map)
   for _, kind in pairs(tables.types[Johto.tag .. map]) do if kind == 1 then count = count + 1 end end
   return count
 end
-local NO_GRASS = { JO_LAKE_OF_RAGE = true } -- all bushes and water: its list waits for some
 for map, wild in pairs(Johto.wilds) do
   t.check(byId[map], map .. " is a map")
-  if wild.morning and not NO_GRASS[map] then t.check(landOf(map) > 0, map .. " has where to meet those of the land") end
+  if wild.morning then t.check(landOf(map) > 0, map .. " has where to meet those of the land") end
+  if wild.water then t.check(wild.fishing and wild.fishing.day and wild.fishing.night, map .. ": a rod works") end
   if wild.day then t.check(next(tables.types[Johto.tag .. map]), map .. " has where to meet them") end
   t.check(not wild.morning or wild.night, map .. " has somebody at night, too")
   -- Emerald looks at what is walked on: without this nobody comes out.
@@ -367,6 +367,14 @@ for map, wild in pairs(Johto.wilds) do
 end
 t.equal(tables._tables.JO_NATIONAL_PARK_CONTEST.land.slots[9].species, emerald.species.byName.SPECIES_SCYTHER,
   "twelve rows are the twelve slots")
+-- Whoever has a rod takes something out wherever there is water.
+local WET, unfished = 2, { JO_NATIONAL_PARK_CONTEST = true } -- there one only looks for bugs
+for _, place in ipairs(Johto.places) do
+  local isWet = false
+  for _, kind in pairs(tables.types[Johto.tag .. place.id] or {}) do isWet = isWet or kind == WET end
+  if isWet and not unfished[place.id] and not Johto.wilds[place.id].fishing then unfished[#unfished + 1] = place.id end
+end
+t.equal(table.concat(unfished, " "), "", "no water without fish")
 local _, tall = byId.JO_ROUTE_36.grid:gsub("g", "")
 t.equal(tall, 20, "Route 36 has its two patches of tall grass")
 t.finish()
