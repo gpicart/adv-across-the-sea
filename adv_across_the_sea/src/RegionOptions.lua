@@ -17,6 +17,10 @@ RegionOptions.ROWS = {
   { key = "boxes", label = "TEXT BOXES", values = { { "paper", "PAPER" }, { "classic", "CLASSIC" } } },
   { key = "levels", label = "LEVELS", values = { { "badges", "BY BADGES" }, { "original", "ORIGINAL" } } },
   { key = "freeHm", label = "FREE HM", isComfort = true, values = { { "off", "OFF" }, { "on", "ON" } } },
+  { key = "repelAgain", label = "REPEL AGAIN", isComfort = true, values = { { "on", "ON" }, { "off", "OFF" } } },
+  { key = "quickHeal", label = "QUICK HEAL", isComfort = true, values = { { "off", "OFF" }, { "on", "ON" } } },
+  { key = "lowHpBeep", label = "LOW HP BEEP", isComfort = true,
+    values = { { "short", "SHORT" }, { "always", "ALWAYS" }, { "off", "OFF" } } },
 }
 
 -- `isShown[key]()`: whether there is a use for that row; one that is not in
