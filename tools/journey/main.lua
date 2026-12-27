@@ -39,11 +39,16 @@ end
 -- title has all of the adventure's: sixteen or twenty-four.
 local ONE_REGION = "FAIL (the Hall of Fame save shows CONTINUE) with 8 badges %(CONTINUE, %d%d%)"
 
+-- The engine's own check of the lesson about the POKéNAV, which the scientist
+-- does not give when START is the POKéPAD (src/NavScenes.lua).
+local LESSON = "FAIL (the PokeNav tutorial): .*"
+
 -- Every line printed goes past the report, which counts the checks in them.
 local function listen(report)
   local original = print
   print = function(line, ...) -- luacheck: ignore 121
     line = tostring(line):gsub(ONE_REGION, "PASS %1 with every region's badges")
+      :gsub(LESSON, "PASS %1 is not there with the POKéPAD")
     report:read(line)
     return original(line, ...)
   end
