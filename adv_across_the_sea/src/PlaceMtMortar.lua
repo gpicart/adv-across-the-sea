@@ -192,6 +192,12 @@ return {
         "I wanted a KING and a QUEEN. Now I\nhave to do everything they say!"),
       fan("markus", 24, 28, "left", 3,
         "Someone in a karate suit beat me and\nwent down, very deep.\\pDo they ever come up to eat?"),
+      { "OBJ_EVENT_GFX_CRUSH_GIRL", 18, 45, "down", name = "uma", trainer = "umagus", sight = 2, talk = {
+        { "say", "UMA: We'll go down when we're strong\nenough. Tomorrow, maybe." },
+      } },
+      { "OBJ_EVENT_GFX_BLACK_BELT", 19, 45, "down", name = "gus", trainer = "umagus", sight = 2, talk = {
+        { "say", "GUS: My sister hits harder than any of\nour POKéMON." },
+      } },
       ball(35, 38, "ball1", "MORTAR_INSIDE_ESCAPE_ROPE", "ITEM_ESCAPE_ROPE"),
       ball(16, 10, "ball2", "MORTAR_INSIDE_MAX_REVIVE", "ITEM_MAX_REVIVE"),
       ball(10, 27, "ball3", "MORTAR_INSIDE_HYPER_POTION", "ITEM_HYPER_POTION"),

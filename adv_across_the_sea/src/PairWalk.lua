@@ -2,7 +2,7 @@
 -- one that a person on foot, or in the water, can walk.
 local PairWalk = {}
 
-PairWalk.STEPS = 12 -- at most, to the player
+PairWalk.STEPS = 16 -- at most, to the player
 local WAY_OUT = 40
 
 local WAYS = { { "down", 0, 1 }, { "up", 0, -1 }, { "left", -1, 0 }, { "right", 1, 0 } }

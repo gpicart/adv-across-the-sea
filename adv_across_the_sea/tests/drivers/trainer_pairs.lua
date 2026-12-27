@@ -59,9 +59,21 @@ local function bringBack(pair)
   end
 end
 
+-- What each of them leaves in Johto's story, played though they lose at once.
+local LEAVES = { naoko = "NAOKO_DANCED", sayo = "SAYO_DANCED", kuni = "KUNI_DANCED", miki = "MIKI_DANCED",
+  keeper1 = "FIRST_PASSWORD" }
+
+local function eachLeft(pair, act)
+  for who, flag in pairs(LEAVES) do
+    local number, johto = NUMBERS[who], require(SRC .. "Johto")
+    if number == pair[1] or number == pair[2] then act(who, johto.flags + johto.story.flags[flag]) end
+  end
+end
+
 local function reset(pair, count)
   M.Objects._perm = {}
   bringBack(pair)
+  eachLeft(pair, function(_, flag) Kit.setFlag(flag, false) end)
   resetTeam(count or 2)
   eachOf(pair, function(id) Kit.setFlag(flagOf(id), false) end)
 end
@@ -95,15 +107,19 @@ local function seenFrom(person)
   return out
 end
 
+-- Where there is no room for two beside the player: they fight one by one.
+local TIGHT = { FR_SSANNE_1F_ROOM2 = { ["5,5"] = true } }
+
 -- From how many of the cells the other one can come.
-local function checkWays(name, person, other)
-  local cells, open, player = seenFrom(person), 0, M.Player
+local function checkWays(name, map, person, other)
+  local cells, open, player, tight = seenFrom(person), 0, M.Player, TIGHT[map] or {}
   local x0, y0 = player.cellX, player.cellY
   local missing = {}
   for _, cell in ipairs(cells) do
     player.cellX, player.cellY = cell.x, cell.y
     local steps = together:wayOf(other, { x = cell.x - STEP[cell.dir][1], y = cell.y - STEP[cell.dir][2] })
     if steps then open, cell.steps = open + 1, #steps
+    elseif tight[cell.x .. "," .. cell.y] then open = open + 1
     else missing[#missing + 1] = cell.x .. "," .. cell.y end
   end
   player.cellX, player.cellY = x0, y0
@@ -180,6 +196,7 @@ local AFTER = {
 local function checkBeaten(name, pair)
   local after = AFTER[pair.map]
   if after then Kit.check(after[2](pair), name .. ": " .. after[1]) end
+  eachLeft(pair, function(who, flag) Kit.check(Kit.flag(flag), name .. ": the scene of " .. who) end)
   eachOf(pair, function(id)
     Kit.check(Kit.flag(flagOf(id)), name .. ": " .. id .. " has lost")
     if HAS_PHONE[id] then
@@ -189,12 +206,19 @@ local function checkBeaten(name, pair)
   end)
 end
 
+-- The one who sees, at the place from where that cell was seen: some of them
+-- walk about.
+local function putBack(person, cell)
+  M.Objects.setObjectXY(person.localId, cell.x - STEP[cell.dir][1] * cell.dist, cell.y - STEP[cell.dir][2] * cell.dist)
+  person.facing = cell.dir
+end
+
 -- Seen by the `i`th of them at a cell.
 local function playSeen(name, pair, i, cell, count, isDouble)
   arrive(pair, cell.x, cell.y)
   M.Player.currentElevation = together:personOf(pair[i]).currentElevation
   local person = together:personOf(pair[i])
-  person.facing = cell.dir
+  putBack(person, cell)
   Sight.isOff = false
   Sight.check(Kit.game, person)
   Sight.isOff = true
@@ -248,7 +272,7 @@ local function playPair(index, pair)
   for i = 1, 2 do people[i] = together:personOf(pair[i]) end
   if not Kit.check(people[1] and people[2], name .. ": both are there") then return end
   local cells = {}
-  for i = 1, 2 do cells[i] = checkWays(name .. " " .. i, people[i], people[3 - i]) end
+  for i = 1, 2 do cells[i] = checkWays(name .. " " .. i, pair.map, people[i], people[3 - i]) end
   for i = 1, 2 do
     if cells[i] then
       reset(pair)
@@ -278,7 +302,10 @@ end
 
 -- Two people on the map with one battle.
 local TWINS = { { map = "JO_AZALEA_GYM", id = "amymay" }, { map = "JO_ROUTE_37", id = "annanne" },
-  { map = "JO_DRAGONS_DEN_B1F", id = "leapia" } }
+  { map = "JO_DRAGONS_DEN_B1F", id = "leapia" },
+  { map = "JO_ILEX_FOREST", id = "tializ" }, { map = "JO_NATIONAL_PARK", id = "leofay" },
+  { map = "JO_ROUTE_41", id = "nelsam" }, { map = "JO_MT_MORTAR_1F_INSIDE", id = "umagus" },
+  { map = "JO_VICTORY_ROAD", id = "maxzoe" } }
 
 -- `act`, with the player where that one of them sees them.
 local function beforeTwin(twins, i, count, act)

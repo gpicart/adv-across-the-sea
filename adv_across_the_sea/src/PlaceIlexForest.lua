@@ -144,6 +144,12 @@ return {
     { "OBJ_EVENT_GFX_BUG_CATCHER", 16, 3, "up", name = "wayne", trainer = "wayne", talk = {
       { "say", "It fell out of a tree, and I had never\nseen one like it. It's gone now." },
     } },
+    { "OBJ_EVENT_GFX_LITTLE_GIRL", 12, 8, "down", name = "tia", trainer = "tializ", sight = 1, talk = {
+      { "say", "TIA: The way out is right there. I saw\nit first!" },
+    } },
+    { "OBJ_EVENT_GFX_LITTLE_GIRL", 13, 8, "down", name = "liz", trainer = "tializ", sight = 1, talk = {
+      { "say", "LIZ: It's so dark in the forest. But\nwe hold hands all the way." },
+    } },
     { "OBJ_EVENT_GFX_LASS", 15, 23, "left", talk = {
       { "say", "It's so quiet today… Has something\nhappened to the forest's guardian?" },
     } },

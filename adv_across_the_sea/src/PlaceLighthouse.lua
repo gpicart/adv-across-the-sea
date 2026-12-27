@@ -101,7 +101,7 @@ return {
       { "OBJ_EVENT_GFX_SAILOR", 7, 3, "right", name = "huey", trainer = "huey", sight = 4, talk = {
         { "say", "What strength! Wouldn't you like to\ncome to sea with me?" },
       } },
-      { "OBJ_EVENT_GFX_GENTLEMAN", 15, 8, "left", name = "alfred", trainer = "alfred", sight = 1, talk = {
+      { "OBJ_EVENT_GFX_GENTLEMAN", 12, 4, "up", name = "alfred", trainer = "alfred", sight = 1, talk = {
         { "say", "The POKéMON at the top keeps the light\nburning.\\p"
           .. "But I hear it's ill, and no ordinary\nmedicine will do." },
       } },
