@@ -15,7 +15,7 @@
       "source": "github",
       "repo": "gpicart/adv-challenge",
       "version": "1.1.0",
-      "sha256": "e807402ee577285ee8c7695fd8898fac4452938fb2ba026141d3b73f153483e2"
+      "sha256": "aa49c0bde759cc9276baf0bec1b0422a12daa8787e077cc9eed8973fa25156de"
     },
     {
       "id": "adv_day",
@@ -43,7 +43,7 @@
       "source": "github",
       "repo": "gpicart/adv-challenge",
       "version": "1.1.0",
-      "sha256": "62d90ac009e51316b0453614a045743e0fc3553e4f5cc985aca162ffe6da3039"
+      "sha256": "06ae2cb6c370e30673068f8c857e5d77e45dd83db7172684f3499498303b7e19"
     },
     {
       "id": "adv_items",
@@ -71,14 +71,14 @@
       "source": "github",
       "repo": "gpicart/adv-challenge",
       "version": "1.1.0",
-      "sha256": "abc29c4eff399349097c72f1306ef2cb926ce7f77850868ba1e87cad4644fa26"
+      "sha256": "66f0da3a8657690ce7e37cb0da5f39f303b2f18aa1c654bb54575a2a43987fa2"
     },
     {
       "id": "adv_difficulty",
       "source": "github",
       "repo": "gpicart/adv-challenge",
       "version": "1.1.0",
-      "sha256": "26488a53ae0c3128a253bd6b4f7b97a4b619bcf81c68abc3d2ffd7c3c243f6e5"
+      "sha256": "206beb97a800dbdf5775f45e40a5d5e623bc698df30e6bfd012e2c914d8b87bb"
     },
     {
       "id": "adv_evos",
