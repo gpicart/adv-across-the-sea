@@ -10,6 +10,8 @@ local NAMES = { "falkner", "bugsy", "whitney", "morty", "chuck", "jasmine", "pry
   "will", "karen", "archer", "ariana", "petrel", "proton", "eusine", "kimono", "sage", "kurt", "dragonMaster",
   "elm", "silver" }
 local THREE = { "koga", "bruno", "lance" }
+-- Lines that CHUCK's and JASMINE's hair stands over a head of the common height.
+local TUFT = { chuck = 1, jasmine = 2 }
 local COMMON, WIDE, HEIGHT, FRAMES, COLORS = 16, 32, 32, 9, 15
 
 local function widthOf(who) return who.wide and WIDE or COMMON end
@@ -33,7 +35,7 @@ local function checkDrawing(name, one)
   t.equal(#one.views, 3, name .. " has three views")
   for view, rows in ipairs(one.views) do
     checkRows(rows, one.colors, widthOf(one), name .. " view " .. view)
-    t.check(#rows >= 19 and #rows <= 20, name .. " is as tall as FireRed's people")
+    t.check(#rows >= 19 and #rows <= 20 + (TUFT[name] or 0), name .. " is as tall as FireRed's people")
   end
 end
 
@@ -99,13 +101,18 @@ local jasmine, frameSize = pictures:walk("jasmine"), WIDE * HEIGHT * 4
 t.check(jasmine:sub(-frameSize) ~= jasmine:sub(frameSize * 2 + 1, frameSize * 3),
   "JASMINE walks out of the lighthouse")
 
--- Those of the story in battle: whole, and in the colours of a GBA picture.
+-- The leaders and those of the story in battle: whole, and in the colours of a
+-- GBA picture.
 local Story, size = Kit.module("StoryPortraits"), 64
-for name, art in pairs(Story) do
-  t.check(Johto.drawn.portraits[name] == art, name .. " has a picture in battle")
+local function checkPortrait(name, art)
   t.check(count(art.colors) <= COLORS, name .. " has at most fifteen colours")
   checkRows(art.rows, art.colors, size - art.x, name)
   t.check(art.y + #art.rows <= size, name .. " fits the picture")
 end
+for name, art in pairs(Story) do
+  t.check(Johto.drawn.portraits[name] == art, name .. " has a picture in battle")
+  checkPortrait(name, art)
+end
+for i = 1, 8 do checkPortrait(NAMES[i], Johto.drawn.portraits[NAMES[i]]) end
 t.equal(count(Story), 9, "nine of them")
 t.finish()
