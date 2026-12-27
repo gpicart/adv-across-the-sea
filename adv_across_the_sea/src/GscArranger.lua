@@ -54,8 +54,8 @@ local PAN = { lead = 66, also = 84, second = 34, third = 94, bass = 64, tenor = 
 local MIXES = {
   battle = { lead = 80, second = 80, third = 80, bass = 80, tenor = 80, part = 89, drums = 80,
     pans = { lead = 70, second = 56, part = 50 } },
-  place = { lead = 80, second = 62, third = 62, bass = 86, tenor = 40, part = 46, drums = 70, lowest = 92, chip = 1.3,
-    pans = { lead = 64, second = 44, third = 82, part = 84 } },
+  place = { lead = 80, chorus = 56, second = 62, third = 62, bass = 86, tenor = 40, part = 46, drums = 70,
+    lowest = 92, chip = 1.3, pans = { lead = 64, chorus = 84, second = 44, third = 82, part = 84 } },
   jingle = { lead = 90, chorus = 76, second = 70, third = 70, bass = 80, part = 80, drums = 70, isDry = true,
     pans = { lead = 64, chorus = 34, second = 94, third = 94, also = 24 } },
 }
@@ -230,7 +230,7 @@ function Work:sing(role, who, share, shift, only, stays)
     local center, lift = middle(notes), self:lift(role, notes)
     local moved = stays and { { notes, 0 } } or self:octaves(role, name, track.instrument, notes, shift, only)
     for _, part in ipairs(moved) do
-      GscBand.sing(track.instrument, part[1], shift + part[2], function(note, key)
+      GscBand.sing(singer, part[1], shift + part[2], function(note, key)
         if role == "lead" and not self.layer and key < (self.row.floor or 0) then return end
         self:put(track, note.at, self:heard(note), key,
           force(note, note.number) * lift * (1 + RISE * (note.key - center)) * sweetened(singer, key))
