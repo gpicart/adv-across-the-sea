@@ -1,7 +1,8 @@
 -- RETRY BOSSES with the buttons: loses to a leader of each region, to one of
--- the Elite Four and to a rival, whose scene starts with a step.  YES goes back
--- to before the scene, where he can be fought again; NO and OFF are the
--- game's loss, and nobody asks after losing to ATLAS, who only says goodbye.
+-- the Elite Four, to two champions and to a rival, whose scene starts with a
+-- step.  YES goes back to before the scene, where he can be fought again; NO
+-- and OFF are the game's loss, and nobody asks after losing to ATLAS, who only
+-- says goodbye.
 --
 --   EMERALD_ROM=<path> FIRERED_ROM=<path> tools/driver.sh adv_across_the_sea/tests/drivers/retry.lua
 local Kit = dofile(debug.getinfo(1, "S").source:match("^@(.*/)") .. "kit.lua")
@@ -139,6 +140,29 @@ end
 
 local function johto() again(talk("JO_VIOLET_GYM", 5, 3), "johto") end
 local function league() again(sidney, "sidney") end
+
+-- A champion's scene starts by itself on the way in, so the player is back at
+-- the door and it plays again, up to the HALL OF FAME for whoever wins.
+local function champion(map, name)
+  return function()
+    setOption("on")
+    local door = Kit.game.data.maps[map].warps[1]
+    lose(talk(map, door.x, door.y), name)
+    if not check(isAsked(), name .. " won, and the game asks") then return end
+    Kit.tap("a", 5)
+    Kit.waitFor(function() return Kit.game.phase == "field" and not M.Battle.isActive() end, 900)
+    equal(place(), ("%s %s %s"):format(map, door.x, door.y), "YES goes back to the door")
+    equal(Kit.session().money, MONEY, "with the money")
+    if not check(Kit.press("a", M.Battle.isActive, 900), "the scene plays again, up to the battle") then return end
+    M.Bridge.finishPending("win")
+    local function isLeaving() return M.Map.current ~= map end
+    check(Kit.press("a", isLeaving, 3000), "and winning leads to " .. tostring(M.Map.current))
+    Kit.shot("retry-" .. name)
+  end
+end
+local wallace = champion("EM_EVER_GRANDE_CITY_CHAMPIONS_ROOM", "wallace")
+local champBlue = champion("FR_POKEMON_LEAGUE_CHAMPIONS_ROOM", "champion")
+
 local function rival()
   again(blue, "blue")
   Kit.step("left")
@@ -199,7 +223,8 @@ local function ordinary()
 end
 
 local PARTS = { leaders = leaders, league = league, rival = rival, mapmaker = mapmaker, no = no, off = off,
-  ordinary = ordinary, johto = johto }
+  ordinary = ordinary, johto = johto,
+  wallace = wallace, champion = champBlue }
 local only = PARTS[os.getenv("PART") or ""]
 return Kit.run("retry", only and { begin, only }
-  or { begin, no, off, leaders, Kit.inJohto(johto), league, rival, mapmaker, ordinary })
+  or { begin, no, off, leaders, Kit.inJohto(johto), league, wallace, champBlue, rival, mapmaker, ordinary })
