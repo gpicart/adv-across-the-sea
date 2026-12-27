@@ -22,9 +22,11 @@ local KEYS = {
 }
 local LEAVE = { { "A", "Back" } }
 
--- `engine`: ItemsData, Pokemon, RomText, Bag, DecorBox, BagChrome, Tv and Rse.
-function PadShopView.new(engine)
-  return setmetatable({ engine = engine, talk = PadBagTalk.new(engine), bag = PadBagView.new(engine) }, PadShopView)
+-- `engine`: ItemsData, Pokemon, SummaryData, RomText, Bag, DecorBox, BagChrome, Tv and Rse;
+-- `categories`: src/MoveCategory.lua.
+function PadShopView.new(engine, categories)
+  return setmetatable({ engine = engine, talk = PadBagTalk.new(engine),
+    bag = PadBagView.new(engine, categories) }, PadShopView)
 end
 
 function PadShopView.knows(shop) return KEYS[shop.state] ~= nil end
@@ -87,12 +89,13 @@ function PadShopView:card(shop, id)
     return { icon = self.engine.BagChrome.returnIconIndex(), text = self.talk:words("gText_QuitShopping") }
   end
   local isDecor = sellsDecor(shop)
-  local info = isDecor and self.engine.DecorBox.info(id)
+  local info, move = isDecor and self.engine.DecorBox.info(id), self:machine(shop, id)
   return {
     decor = isDecor and id or nil, icon = not isDecor and self.engine.ItemsData.toNumericId(id) or nil,
-    move = self:machine(shop, id), name = self:name(shop, id),
+    move = move, name = self:name(shop, id),
     label = isDecor and "OWNED" or "IN BAG", owned = "x" .. self:owned(shop, id),
-    text = PadBagTalk.flat(info and info.description or not isDecor and self.engine.ItemsData.description(id) or ""),
+    text = move and move.words
+      or PadBagTalk.flat(info and info.description or not isDecor and self.engine.ItemsData.description(id) or ""),
   }
 end
 

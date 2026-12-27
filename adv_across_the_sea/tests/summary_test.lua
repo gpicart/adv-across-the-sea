@@ -127,7 +127,7 @@ engine.Kit = { loadLua = function()
   return { moves = { [53] = { effect = 1, category = 1 }, [14] = { effect = 2, category = 0 } },
     effects = { { appeal = 40, jam = 0, words = "Very\nappealing." }, { appeal = 10, jam = 255, words = "Odd." } } }
 end }
-local said = SummaryMoves.new(engine, function(id) return id == 53 and "special" or nil end)
+local said = SummaryMoves.new(engine, { of = function(_, id) return id == 53 and "special" or nil end })
 local fighter = { moves = { { id = 53, pp = 3 }, 14, [4] = "FLAMETHROWER" }, pp = { 3, 7 }, maxPp = { 24, 30 } }
 local list = said:list(fighter)
 t.equal(list[1].name, "FLAMETHROWER", "a move by its number")

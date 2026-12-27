@@ -20,18 +20,16 @@ local INFO, STATS, MOVES, CONTEST = { name = "INFO" }, { name = "STATS" }, { nam
 local NO_HM = "gText_HMMovesCantBeForgotten2"
 local CANCEL = 4 -- the engine's row under the moves, counted from 0
 
--- `split()`: what Advance Split exports, if it is there; `contests`:
+-- `categories`: src/MoveCategory.lua; `contests`:
 -- src/PadContests.lua.
-function PadSummary.new(engine, darken, isOn, split, contests)
+function PadSummary.new(engine, darken, isOn, categories, contests)
   local skin = engine.SummarySkin
   local frame = PadFrame.new(engine.Font, nil, darken)
   local pieces = PadPieces.new(engine.Font, function(...) return engine.BagChrome.drawItemIcon(...) end)
-  local function category(move) return split() and split().category(move) end
-  local function drawCategory(...) split().Mark.draw(love.graphics, ...) end
   return setmetatable({ engine = engine, isOn = isOn, skin = skin, frame = frame, pieces = pieces,
     facts = SummaryFacts.new(engine), card = SummaryCard.new(engine, frame, pieces, skin),
-    pages = SummaryPages.new(engine, frame, pieces), moves = SummaryMoves.new(engine, category),
-    movesPage = SummaryMovesPage.new(engine, frame, pieces, drawCategory),
+    pages = SummaryPages.new(engine, frame, pieces), moves = SummaryMoves.new(engine, categories),
+    movesPage = SummaryMovesPage.new(engine, frame, pieces, categories),
     ribbons = PadRibbons.new(engine, contests) }, PadSummary)
 end
 

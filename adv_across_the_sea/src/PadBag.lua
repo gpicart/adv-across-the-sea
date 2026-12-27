@@ -18,9 +18,10 @@ local pressing = HeldArrows.pressing
 local WALKS = { list = true, move = true }
 local LAST_STEP = 15 -- of the engine's way out, which darkens Emerald's screen
 
-function PadBag.new(engine, frame, isOn)
-  return setmetatable({ engine = engine, frame = frame, isOn = isOn, view = PadBagView.new(engine),
-    arrows = HeldArrows.new(), screen = PadBagScreen.new(frame, engine) }, PadBag)
+-- `categories`: src/MoveCategory.lua.
+function PadBag.new(engine, frame, isOn, categories)
+  return setmetatable({ engine = engine, frame = frame, isOn = isOn, view = PadBagView.new(engine, categories),
+    arrows = HeldArrows.new(), screen = PadBagScreen.new(frame, engine, categories) }, PadBag)
 end
 
 -- Everywhere the engine opens its bag, but in a place it did not have when
