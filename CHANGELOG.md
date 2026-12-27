@@ -11,6 +11,8 @@
 - The three BADGES are for your first trip only: once you have sailed, the captain takes you to any region from every pier. Before, SLATEPORT CITY's and VERMILION CITY's asked again for three BADGES of their own region. When you have been to the city of a region's pier, the boat goes there and is no longer in the place where the first trip left you, whatever BADGES you have.
 - The first page of the POKéPAD has six tiles a line, with OPTIONS among them.
 - Hoenn's trainers ask for rematches from the second BADGE on, on their roads and in calls; they waited for the fifth. Each one does once their next team is no stronger than the next LEADER's best POKéMON: 3 of the 64 with two BADGES, 34 with three, 46 with four. From the fifth on it is as in Emerald.
+- Fixed: on the POKéPAD, the options of a mod, inside MODS, were a blank page.
+- A mod that adds a page of its own to the game's OPTIONS, as Vivid Worlds does, has it on the POKéPAD too, in OPTIONS, on MODS.
 
 ## 0.10.0 (2026-12-27)
 

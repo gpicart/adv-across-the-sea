@@ -61,12 +61,35 @@ local function pagesOf(sections, own)
   return PadPages.of({ page })
 end
 
+-- The rows that mods add to the engine's first page alone, where its pages
+-- are put together, such as the page of Vivid Worlds.
+function PadOptions:added(rows)
+  local pages, known, out = self.engine.OptionPages, {}, {}
+  for _, row in ipairs(rows) do known[row] = true end
+  for _, group in ipairs(pages.GROUPS) do known[group.id] = true end
+  local function openPage(title, members) self:openPage(title, members) end
+  for _, row in ipairs(pages.group(rows, openPage)) do
+    if not (known[row] or row.id and known[row.id]) then out[#out + 1] = row end
+  end
+  return out
+end
+
+function PadOptions:openPage(title, rows)
+  self.page, self.chosen = { title = title, rows = rows, from = self.chosen }, 1
+end
+
+function PadOptions:closePage()
+  self.page, self.chosen = nil, self.page.from
+end
+
 -- The menu that was just opened is ours until it closes, whatever is chosen
 -- in it.
 function PadOptions:take(menu)
   local pages = self.engine.OptionPages
   self.context = menu._st.ctx
-  self.sections = OptionSections.sort(self:cartWords(pages.build(self.context)), pages.GROUPS)
+  local rows = self:cartWords(pages.build(self.context))
+  for _, row in ipairs(self:added(rows)) do rows[#rows + 1] = row end
+  self.sections, self.page = OptionSections.sort(rows, pages.GROUPS), nil
   self.pages = pagesOf(self.sections, self.tiles)
   if not self.open or #self.sections[self.open] == 0 then self.open = next(self.pages.pages[1]) end
   self.isInside, self.chosen = false, 1
@@ -81,7 +104,10 @@ function PadOptions:shows() return self.isOurs and not self.engine.ShaderMenu.is
 
 function PadOptions:sound() self.engine.Kit.playSe("SE_SELECT") end
 
-function PadOptions:row() return self.sections[self.open][self.chosen] end
+-- The rows in sight: a mod's page, or the open section.
+function PadOptions:rows() return self.page and self.page.rows or self.sections[self.open] end
+
+function PadOptions:row() return self:rows()[self.chosen] end
 
 function PadOptions:textOf(row)
   if not row.value then return "" end
@@ -93,6 +119,7 @@ function PadOptions:change(row, by)
   self:sound()
   local game = self.context.game
   if row.step(self.context, by) and game and game.writeOptions then game:writeOptions() end
+  self.chosen = math.max(1, math.min(self.chosen, #self:rows())) -- a row can hide others
 end
 
 -- To the section beside that has rows.
@@ -131,7 +158,8 @@ function PadOptions:press(row)
 end
 
 function PadOptions:walk(by, isHeld)
-  local count = #self.sections[self.open]
+  local count = #self:rows()
+  if count == 0 then return end
   self.chosen = (self.chosen - 1 + by) % count + 1
   if count > 1 and not isHeld then self:sound() end
 end
@@ -139,15 +167,15 @@ end
 function PadOptions:onPage(input)
   local row = self:row()
   if input:wasPressed("b") or input:wasPressed("start") then
-    self.isInside = false
+    if self.page then self:closePage() else self.isInside = false end
     return self:sound()
   end
-  if input:wasPressed("a") then return self:press(row) end
+  if input:wasPressed("a") then return row and self:press(row) end
   for button, by in pairs(TURNS) do
-    if input:wasPressed(button) then return self:turn(by) end
+    if input:wasPressed(button) then return not self.page and self:turn(by) end
   end
   for button, by in pairs(STEPS) do
-    if input:wasPressed(button) then return row.step and self:change(row, by) end
+    if input:wasPressed(button) then return row and row.step and self:change(row, by) end
   end
   local by, isHeld = self.arrows:asked(input)
   if by then self:walk(by, isHeld) end
@@ -160,7 +188,7 @@ end
 
 function PadOptions:draw()
   if not self.isInside then return self.cover:draw({ pages = self.pages, entry = self.open, title = TITLE }) end
-  self.screen:draw({ sections = self.sections, open = self.open, chosen = self.chosen,
+  self.screen:draw({ page = self.page, sections = self.sections, open = self.open, chosen = self.chosen,
     textOf = function(row) return self:textOf(row) end })
 end
 
