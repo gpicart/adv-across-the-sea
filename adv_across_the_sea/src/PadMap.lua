@@ -138,7 +138,7 @@ function PadMap:drawAll(state, page)
   love.graphics.draw(self.cover, 0, 0)
   self:drawMap(state, page)
   self:drawCursor(state)
-  shifted(TITLE_AT, function() self.pieces:drawTitle(TITLE[state.mode]) end)
+  shifted(TITLE_AT, function() self.pieces:drawTitle(state.title or TITLE[state.mode]) end)
   shifted(TABS_AT, function() self.pieces:drawTabs(PadMap.tabs(state.turns, page)) end)
   self:drawFoot(state)
 end

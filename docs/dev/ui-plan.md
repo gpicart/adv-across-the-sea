@@ -24,7 +24,7 @@ The ten sections, and the rows each one takes, by their ids in the engine:
 
 | Tile | Rows |
 | --- | --- |
-| SPEED | text, overworld, battle and menu speed |
+| COMFORT | FREE HM ([plan](comfort-plan.md)), and text, overworld, battle and menu speed |
 | SOUND | music and effects volume, mono or stereo, music filter, audio mode |
 | SCREEN | menu, bag and summary, text boxes, zoom, tilt, video, layout, shaders, frames per second |
 | BUTTONS | controls, button mode; on a phone, its touch rows |
