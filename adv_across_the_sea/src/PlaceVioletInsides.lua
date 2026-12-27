@@ -1,27 +1,9 @@
 -- The insides of Violet City, but the tower.
 local folder = (...):gsub("[^.]+$", "")
 local JohtoTrades = require(folder .. "JohtoTrades")
-local RoomLetters = require(folder .. "RoomLetters")
+local SkyGym = require(folder .. "SkyGym")
 local TownInsides = require(folder .. "TownInsides")
 local TOWN = "JO_VIOLET_CITY"
-
--- The GYM's wind machines and statues (src/RoomLetters.lua).
-local GYM = {
-  "..........",
-  "..WW..WW..",
-  "..........",
-  "..........",
-  "..........",
-  "..........",
-  "..........",
-  "..........",
-  "..........",
-  "..........",
-  "..........",
-  "WW......WW",
-  "...S..S...",
-  "WW......WW",
-}
 
 -- Elm's aide, who comes when FALKNER has been beaten: the EGG has to be
 -- carried by somebody.
@@ -173,17 +155,11 @@ return {
     id = "JO_VIOLET_GYM",
     mapType = 8,
     song = "MUS_RG_GYM",
-    room = { walls = "dojo", width = 10, height = 17 },
-    things = RoomLetters.of(GYM, 2, "logs", {
-      { "fan", 0, 0 }, { "scroll", 3, 0 }, { "scroll", 6, 0 }, { "fan", 8, 0 },
-      { "skyFloor", 0, 2 }, { "gymMat", 4, 16 },
-    }),
-    doors = {
-      { 4, 16, "down", to = TOWN, at = 3 },
-      { 5, 16, "down", to = TOWN, at = 3, aside = true },
-    },
+    room = { open = SkyGym.HOLE, width = 23, height = 26 },
+    things = { { "skyWalks", 0, 0 }, { "lowStatue", 9, 18 }, { "lowStatue", 13, 18 } },
+    doors = { { 11, 21, "down", to = TOWN, at = 3 } },
     people = {
-      { "falkner", 5, 2, "down", trainer = "falkner", won = {
+      { "falkner", 11, 4, "down", trainer = "falkner", won = {
         { "say", "FALKNER: Father's beloved birds…\\p"
           .. "All right. Take this. It's the\nZEPHYRBADGE of the LEAGUE." },
         { "got", "{PLAYER} received the\nZEPHYRBADGE!", "MUS_OBTAIN_BADGE" },
@@ -202,13 +178,13 @@ return {
         { "say", "FALKNER: There are GYMS in other\ncities. Try yourself there!\\p"
           .. "I'll train harder. One day I'll be\nthe greatest master of the birds!" },
       } },
-      { "OBJ_EVENT_GFX_CAMPER", 2, 11, "right", name = "abe", trainer = "abe", sight = 3, talk = {
+      { "OBJ_EVENT_GFX_CAMPER", 8, 16, "right", name = "abe", trainer = "abe", sight = 3, talk = {
         { "say", "Losing to somebody who has just\nstarted… I have to train!" },
       } },
-      { "OBJ_EVENT_GFX_CAMPER", 7, 7, "left", name = "rod", trainer = "rod", sight = 3, talk = {
+      { "OBJ_EVENT_GFX_CAMPER", 14, 10, "left", name = "rod", trainer = "rod", sight = 3, talk = {
         { "say", "FALKNER is the real thing!\nDon't think it's done with me." },
       } },
-      { "OBJ_EVENT_GFX_GYM_GUY", 7, 14, "down", name = "guide", talk = {
+      { "OBJ_EVENT_GFX_GYM_GUY", 13, 20, "left", name = "guide", talk = {
         { "ifSet", "ZEPHYR_BADGE", yes = {
           { "say", "What a battle! Keep it up, and you'll\nbe the CHAMPION in no time.\\p"
             .. "By the way, a man with glasses is\nlooking for you at the CENTER." },
@@ -220,10 +196,9 @@ return {
       } },
     },
     signs = {
-      { 3, 14, "VIOLET CITY POKéMON GYM\nLEADER: FALKNER" },
-      { 6, 14, "VIOLET CITY POKéMON GYM\nLEADER: FALKNER" },
-      { 3, 1, "“The wind has no master.”" },
-      { 6, 1, "“Who looks up falls less.”" },
+      { 9, 19, "VIOLET CITY POKéMON GYM\nLEADER: FALKNER" },
+      { 13, 19, "VIOLET CITY POKéMON GYM\nLEADER: FALKNER" },
+      { 11, 2, "“The wind has no master.”" },
     },
   },
 }
