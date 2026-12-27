@@ -1,6 +1,6 @@
 # The RADIO
 
-A page of the POKéPAD. Each region has six stations of its own, and only those
+A page of the POKéPAD, with its tile on the first page. Each region has six stations of its own, and only those
 of the region the player is in are heard. gpicart, 2026-12-27.
 
 ## Rules
