@@ -97,7 +97,7 @@ local TOWNS = {
 }
 
 local ROADS = {
-  Route29 = { lead = { "trumpet", "strings" }, second = "guitar", bass = "finger", drums = "march",
+  Route29 = { lead = { "flute", "trumpet" }, second = "guitar", bass = "finger", drums = "march",
     parts = { held("strings", 0.75) } },
   Route30 = { lead = { "trumpet", "flute" }, second = "horn", bass = "finger", drums = "march",
     parts = { held("strings", 0.75) } },
@@ -318,7 +318,7 @@ local LEVELS = {
   PokemonCenter = 1.07, PokemonChannel = 1.21, PokemonLullaby = 1.19, PokemonMarch = 1.04, PostCredits = 1.25,
   Printer = 2.34, ProfOak = 0.86, ProfOaksPokemonTalk = 1.05, RivalBattle = 1.04, RocketBattle = 1.25,
   RocketHideout = 1.1, RocketTheme = 1.37, Route1 = 1.09, Route12 = 1.03, Route2 = 1.03, Route26 = 0.94,
-  Route29 = 1.01, Route3 = 1.01, Route30 = 0.91, Route36 = 0.92, Route37 = 0.94, RuinsOfAlphInterior = 1.02,
+  Route29 = 0.98, Route3 = 1.01, Route30 = 0.91, Route36 = 0.92, Route37 = 0.94, RuinsOfAlphInterior = 1.02,
   RuinsOfAlphRadio = 2.06, SSAqua = 1.3, Sfx_CaughtMon = 1.18, Sfx_GetBadge = 1.25, Sfx_GetTm = 1.33,
   Sfx_Item = 1.47, Sfx_KeyItem = 1.16, Sfx_LevelUp = 1.15, Sfx_RegisterPhoneNumber = 1.25, ShowMeAround = 1.23,
   SproutTower = 0.97, SuccessfulCapture = 1.33, SuicuneBattle = 1.04, Surf = 1, TinTower = 0.86, TitleScreen = 0.94,
