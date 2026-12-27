@@ -14,6 +14,8 @@
 --   second, bass, tenor   who goes along, who has the bass, and who plays the
 --            bass where it was written, over it
 --   roles    which channel is each, when it is not found right by itself
+--   floor    the lowest key of a recording that sings: what is under it is only
+--            for the square that sings along
 --   chorus   who sings under the tune, in its chord
 --   parts    what is added: { who, pattern, floor =, notes =, level = }.  A
 --            pattern is a bar in sixteenths: a number is that note of the
@@ -229,6 +231,7 @@ function Work:sing(role, who, share, shift, only, stays)
     local moved = stays and { { notes, 0 } } or self:octaves(role, name, track.instrument, notes, shift, only)
     for _, part in ipairs(moved) do
       GscBand.sing(track.instrument, part[1], shift + part[2], function(note, key)
+        if role == "lead" and not self.layer and key < (self.row.floor or 0) then return end
         self:put(track, note.at, self:heard(note), key,
           force(note, note.number) * lift * (1 + RISE * (note.key - center)) * sweetened(singer, key))
       end)

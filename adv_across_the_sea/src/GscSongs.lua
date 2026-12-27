@@ -243,8 +243,8 @@ end
 local JINGLES = {
   Sfx_Item = jingle("harp"), Sfx_KeyItem = jingle("harp"), Sfx_LevelUp = jingle("harp"),
   Sfx_GetTm = jingle("flute"),
-  Sfx_GetBadge = jingle("trumpet", "square", { parts = { drummed("r...r...r...r...", 0.8) } }),
-  Sfx_CaughtMon = jingle("trumpet", "horn"), Sfx_RegisterPhoneNumber = jingle("flute", "piano"),
+  Sfx_GetBadge = jingle("trumpet", "square", { floor = 60, parts = { drummed("r...r...r...r...", 0.8) } }),
+  Sfx_CaughtMon = jingle("harp"), Sfx_RegisterPhoneNumber = jingle("flute", "piano"),
 }
 
 -- Kanto's, as Crystal has them.
@@ -325,7 +325,7 @@ local LEVELS = {
   ProfOaksPokemonTalk = 1.06, RivalBattle = 1.04, RocketBattle = 1.25, RocketHideout = 1.1, RocketTheme = 1.37,
   Route1 = 1.11, Route12 = 1.03, Route2 = 1.04, Route26 = 0.94, Route29 = 1.02, Route3 = 1.01, Route30 = 0.91,
   Route36 = 0.93, Route37 = 1.02, RuinsOfAlphInterior = 1.02, RuinsOfAlphRadio = 2.06, SSAqua = 1.45,
-  Sfx_CaughtMon = 1.19, Sfx_GetBadge = 1.54, Sfx_GetTm = 1.47, Sfx_Item = 1.79, Sfx_KeyItem = 1.28,
+  Sfx_CaughtMon = 1.55, Sfx_GetBadge = 1.59, Sfx_GetTm = 1.47, Sfx_Item = 1.79, Sfx_KeyItem = 1.28,
   Sfx_LevelUp = 1.25, Sfx_RegisterPhoneNumber = 1, ShowMeAround = 1.31, SproutTower = 0.98, SuccessfulCapture = 1.35,
   SuicuneBattle = 1.04, Surf = 1.02, TinTower = 0.87, TitleScreen = 0.94, TrainerVictory = 1.14, UnionCave = 0.9,
   VermilionCity = 1.05, VictoryRoad = 0.94, VioletCity = 0.98, ViridianCity = 1.05, WildPokemonVictory = 1.36,

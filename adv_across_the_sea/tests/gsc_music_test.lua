@@ -198,6 +198,10 @@ t.equal(Chorus.under({ at = 24, length = 24, key = 81 }, CHORD, 0), 72, "another
 t.equal(Chorus.under({ at = 0, length = 24, key = 83 }, CHORD, 2), 79, "all of it moved, too")
 t.equal(Chorus.under({ at = 48, length = 24, key = 81 }, CHORD, 0), nil, "alone, nobody")
 
+-- Under its floor a trumpet leaves the tune to the square.
+local floored = layered({ turn = 1, enters = 0, lead = "trumpet", floor = 200, also = { "soft", 0, 1, "trumpet" } })
+t.check(not floored.leadtrumpet and #floored.leadalsosoft > 0, "only the square is heard")
+
 -- One that ends does.
 score.channels = { score.channels[1] }
 score.channels[1].loop = nil
