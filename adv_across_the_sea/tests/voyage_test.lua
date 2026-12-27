@@ -74,7 +74,9 @@ t.check(voyage:canSail(KANTO, KANTO.landing) and voyage:canSail(HOENN, HOENN.lan
 
 -- From Kanto to Hoenn.
 t.check(store.flags[0x2F11] and store.flags[0x2F12], "nobody waits in Hoenn before the first trip")
+t.check(not voyage:hasSailed(), "and it was not made")
 voyage:sail({}, KANTO, HOENN)
+t.check(voyage:hasSailed(), "it was")
 t.check(warped.map == "EM_ROUTE104" and warped.from == 0 and warped.to == 8, "west, to Route 104")
 t.check(store.vars[0x4084] == 5 and store.vars[0x4050] == 4 and store.flags[0x861] == nil,
   "Hoenn's story after its opening")
