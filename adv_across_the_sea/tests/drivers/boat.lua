@@ -105,7 +105,7 @@ end
 -- Whether, since `spoken` boxes, the captain told that the boat stops elsewhere.
 local function wasWarned(spoken)
   for i = spoken + 1, #Play.said do
-    if Play.said[i]:find("The boat can't go to", 1, true) then return true end
+    if Play.said[i]:find("I'll leave you", 1, true) then return true end
   end
   return false
 end
@@ -321,14 +321,15 @@ local AT_LANDING = {
   FR_PALLET_TOWN = { 9, 16 }, EM_ROUTE104 = { 16, 57 }, JO_NEW_BARK_TOWN = { 32, 17 },
 }
 
+-- Until the tree on Route 36 falls, nobody gets to Olivine City by land.
+local function fellTree(game)
+  warp(game, JOHTO.landing, unpack(AT_LANDING[JOHTO.landing]))
+  d.check(isHere(CAPTAIN) and isHere(BOAT), "with the tree on Route 36 the way back stays")
+  M.Space.store.flags[TREE_FELL] = true
+end
+
 -- With the pier open nobody waits where the first trip ended.
 local function landingIsEmpty(game, to)
-  if to == JOHTO then
-    warp(game, to.landing, unpack(AT_LANDING[to.landing]))
-    d.check(isHere(CAPTAIN) and isHere(BOAT), "with the tree on Route 36 the way back stays")
-    M.Space.store.flags[TREE_FELL] = true
-    warp(game, unpack(to.pier))
-  end
   warp(game, to.landing, unpack(AT_LANDING[to.landing]))
   d.check(not isHere(CAPTAIN) and not isHere(BOAT), "nobody waits on the landing any more")
   d.shot(game, "boat_gone_" .. to.name .. SHARD)
@@ -338,12 +339,19 @@ local function landingIsEmpty(game, to)
   d.check(isHere(CAPTAIN), "the captain is at the pier")
 end
 
+local function countBadges(region)
+  local count = 0
+  for i = 0, 7 do count = count + (M.Space.store.flags[region.flags + region.badge + i] and 1 or 0) end
+  return count
+end
+
 local function piers(game, from, to)
-  badges(to, 3)
+  if to == JOHTO then fellTree(game) end
+  d.check(countBadges(to) < 3, "fewer than three badges there: " .. countBadges(to))
   warp(game, unpack(to.pier))
   sail(game, from, from.pier[1])
   sail(game, to, to.pier[1])
-  d.check(isHere(CAPTAIN), "from pier to pier, with three badges in both")
+  d.check(isHere(CAPTAIN), "from pier to pier, whatever badges there are")
   landingIsEmpty(game, to)
   Play.continue(game)
 end

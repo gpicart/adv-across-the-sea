@@ -77,6 +77,9 @@ t.check(store.flags[0x2F11] and store.flags[0x2F12], "nobody waits in Hoenn befo
 t.check(not voyage:hasSailed(), "and it was not made")
 voyage:sail({}, KANTO, HOENN)
 t.check(voyage:hasSailed(), "it was")
+for _, shore in ipairs(Shores) do
+  t.check(voyage:badges(shore) == 0 and voyage:canSail(shore, shore.harbour), "from any pier: " .. shore.name)
+end
 t.check(warped.map == "EM_ROUTE104" and warped.from == 0 and warped.to == 8, "west, to Route 104")
 t.check(store.vars[0x4084] == 5 and store.vars[0x4050] == 4 and store.flags[0x861] == nil,
   "Hoenn's story after its opening")
@@ -104,17 +107,22 @@ t.check(not waits(HOENN), "seen: the boat is at the pier only")
 t.check(voyage:hasSailed(), "and the trip is not forgotten")
 t.check(space.objectVisible({ flag = 0x2F12 }) and space.objectVisible({ flag = 0 }), "nobody else goes")
 store = newGame(0)
+voyage:sail({}, KANTO, HOENN)
+t.check(waits(HOENN), "with no badges the boat waits on the landing")
+store.flags[0x877] = true
+t.check(not waits(HOENN), "and once Slateport City is seen, only at its pier")
+voyage:sail({}, KANTO, HOENN)
+t.equal(warped.map, "EM_SLATEPORT_CITY", "where it goes then, with no badges")
+store = newGame(0)
 voyage:sail({}, KANTO, JOHTO)
 giveBadges(store, JOHTO_FLAGS + 0x100, 3)
 t.check(waits(JOHTO), "in Johto the odd tree still closes the way to Olivine City")
 store.flags[story.flags.TREE_FELL] = true
 t.check(not waits(JOHTO), "until it falls")
 voyage:sail({}, JOHTO, KANTO)
-giveBadges(store, KANTO_FLAGS + 0x820, 2)
+t.check(waits(KANTO), "Vermilion City was not seen yet")
 store.flags[KANTO_FLAGS + 0x895] = true
-t.check(waits(KANTO), "Vermilion City was seen, with two badges")
-giveBadges(store, KANTO_FLAGS + 0x820, 3)
-t.check(not waits(KANTO), "with three the landing is empty")
+t.check(not waits(KANTO), "once it is, the landing is empty")
 
 -- A girl: hers is the house next door.
 store = newGame(1)
