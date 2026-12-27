@@ -8,11 +8,21 @@ What to know about saves and other mods. What the adventure is about is in [the 
 - **The complete cartridge** (`across_the_sea_complete-<version>.g1rcart`) also installs Advance Dex, Advance Challenge, Advance Moves and Advance Day, and has saves of its own too.
 - **The mod alone** (`adv_across_the_sea-<version>.zip`) plays on your Emerald saves.
 
-A save made in Kanto needs the mod. Without it, it opens with you at home in Hoenn: do not save there, turn the mod on again and you are back in Kanto.
+A save made in Kanto or Johto needs the mod. Without it, it opens with you at home in Hoenn: do not save there, turn the mod on again and you are back where you were.
 
 ## The levels
 
-The other region's trainers and wild POKéMON are stronger the more badges you bring from across the sea, so either order works. OPTIONS has it in CHALLENGE: LEVELS, BY BADGES or ORIGINAL.
+A region's trainers and wild POKéMON are stronger the more badges you bring from the others, so any order works. OPTIONS has it in CHALLENGE: LEVELS, BY BADGES or ORIGINAL.
+
+**REGION LOCK**, in CHALLENGE too, starts on OFF. It is for those who want to begin again in each region: once you have been on the boat, the POKéMON over a region's limit cannot battle there. The limit is five levels over the strongest POKéMON of the region's next LEADER, and after the eight BADGES, of its CHAMPION:
+
+| BADGES of the region | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
+|---|---|---|---|---|---|---|---|---|---|
+| Kanto | 19 | 26 | 29 | 34 | 48 | 48 | 52 | 55 | 68 |
+| Johto | 14 | 21 | 25 | 30 | 35 | 40 | 40 | 45 | 55 |
+| Hoenn | 20 | 24 | 29 | 34 | 36 | 38 | 47 | 51 | 63 |
+
+The team shows the limit, and a padlock on who is over it. Those can still use their moves outside battles and are back as soon as a BADGE lifts the limit or you sail to a region where they fit. Nobody gains EXP. past it, nor levels with a RARE CANDY. If nobody in the team fits, the game offers to open the BOXES, and until then no wild POKéMON come out and trainers let you pass. LEVELS is not on the list while it is on, since the limit already does its work.
 
 ## The POKéPAD
 
@@ -42,37 +52,39 @@ To have the game's own screens back, look in SCREEN:
 
 On the game's own OPTION the three are on the page REGIONS.
 
-TODAY is what there is each day in both regions: Hoenn's lottery, tides, berries and outbreaks, and the trainers of Kanto who want a rematch. Left and right go to another day. Something is on the list once you have been to its place.
+TODAY is what there is each day in every region: Hoenn's lottery, tides, berries and outbreaks; Johto's BUG-CATCHING CONTEST, haircuts, fruit trees and who gives a present that day of the week; and the trainers who want a rematch. Left and right go to another day. Something is on the list once you have been to its place.
 
 ## With our other mods
 
 It needs none of them, and it knows what to do when they are installed.
 
-With [Advance Pokedex](https://github.com/gpicart/adv-dex/blob/main/adv_pokedex/README.md), the Pokedex is that one, with a book for each region. Without it, it is Emerald's, with both regions too.
+With [Advance Pokedex](https://github.com/gpicart/adv-dex/blob/main/adv_pokedex/README.md), the Pokedex is that one, with a book for each region. Without it, it is Emerald's, with a book for each region too.
 
-With [Advance Scaling](https://github.com/gpicart/adv-challenge), the levels are that mod's business instead of the badges'. Arriving in the second region for the first time turns on its LEVEL SCALING and WILD SCALING, and both can be changed in OPTIONS, on the CHALLENGE page.
+With [Advance Scaling](https://github.com/gpicart/adv-challenge), the levels are that mod's business instead of the badges'. Arriving in another region for the first time turns on its LEVEL SCALING and WILD SCALING, and both can be changed in OPTIONS, on the CHALLENGE page.
 
-With [Advance DexNav](https://github.com/gpicart/adv-dex/blob/main/adv_dexnav/README.md), the POKéPAD has a DEXNAV tile, in both regions.
+With [Advance DexNav](https://github.com/gpicart/adv-dex/blob/main/adv_dexnav/README.md), the POKéPAD has a DEXNAV tile, in every region.
 
-Advance Wild, Advance DexNav, Advance Evolutions, Advance Difficulty, Advance Exp, Advance Moves and Advance Day work in both regions too; each one's page says how.
+Advance Wild, Advance DexNav, Advance Evolutions, Advance Difficulty, Advance Exp, Advance Moves and Advance Day work in every region too; each one's page says how.
 
 ## In 3D
 
-[Voxel Diorama](https://github.com/Tooandorisu/Voxel-Diorama) and [SuperVoxel69](https://github.com/bryanthaboi/supervoxel69), made by others, show the map in 3D, and work in both regions; use only one of them. Kanto's houses, rocks and signs look as they do in FireRed. SuperVoxel69 prepares every map of the game the first time, and with two regions that takes longer. With Voxel Diorama's DAY/NIGHT on GAME CLOCK, Kanto goes by the clock of your computer, as FireRed does.
+[Voxel Diorama](https://github.com/Tooandorisu/Voxel-Diorama) and [SuperVoxel69](https://github.com/bryanthaboi/supervoxel69), made by others, show the map in 3D, and work in every region; use only one of them. Kanto's houses, rocks and signs look as they do in FireRed, and Johto is built like them. SuperVoxel69 prepares every map of the game the first time, and with three regions that takes longer. With Voxel Diorama's DAY/NIGHT on GAME CLOCK, Kanto goes by the clock of your computer, as FireRed does.
 
 ## For other mods
 
     local sea = mod.find("adv_across_the_sea")
     if sea then
-      sea.exports.regionOf(mapId)   -- "kanto"; nil on Emerald's own maps
+      sea.exports.regionOf(mapId)   -- "kanto" or "johto"; nil on Emerald's own maps
       sea.exports.character()       -- "red", "leaf", "ethan", "lyra", "brendan" or "may"; nil in a save from before the choice
-      sea.exports.trio("kanto")     -- the first POKéMON's generation there, or in "hoenn": "kanto", "johto" or "hoenn"; nil until it is chosen
+      sea.exports.trio("kanto")     -- the first POKéMON's generation there, or in "johto" or "hoenn": "kanto", "johto" or "hoenn"; nil until it is chosen
       sea.exports.pokedexBooks()    -- the regional Pokedexes to show, the player's region first; (true) for all
-      sea.exports.regions()         -- a row for each region, the player's first
+      sea.exports.regions()         -- a row for each region with a game, the player's first
+      sea.exports.drawnRegions()    -- a row for Johto, which is read from no game (src/DrawnRegion.lua)
+      sea.exports.nightLights(pair) -- the lights of one of Johto's maps, for the night (src/NightLights.lua)
       sea.exports.regionMaps()      -- the pages of the map: a picture of each, and the squares of its places (src/MapPictures.lua)
       sea.exports.today.add(event)  -- something of yours in the POKéPAD's TODAY, from "game.ready" on; src/TodayBook.lua says what an event is
     end
 
-A row of `regions()` has `id` ("kanto", "hoenn"), `name`, `game` ("firered", "leafgreen", "emerald"), `family` ("frlg", "rse") and `owns(mapId)`. `flag(name)`, `var(name)`, `trainer(id)`, `trainerClass(name)` and `sprite(id)` turn what the region's own game uses into the number it has here, and `ownTrainer(id)` turns a trainer back (nil for another region's). `badges()`, `hasBadge(n)`, `setBadge(n, on)` and `league()` are about the save being played. Ask for them from `game.ready` on. Nothing here changes when the mod is off: `mod.find` answers nil.
+A row of `regions()` has `id` ("kanto", "hoenn"), `name`, `game` ("firered", "leafgreen", "emerald"), `family` ("frlg", "rse") and `owns(mapId)`. `flag(name)`, `var(name)`, `trainer(id)`, `trainerClass(name)` and `sprite(id)` turn what the region's own game uses into the number it has here, and `ownTrainer(id)` turns a trainer back (nil for another region's). `badges()`, `hasBadge(n)`, `setBadge(n, on)` and `league()` are about the save being played. Johto has no game to take names from, so its row is not there: the one of `drawnRegions()` has `id`, `name`, `owns(mapId)`, `badges()`, `hasBadge(n)`, `league()`, `here()`, `aces`, the level of each LEADER's best POKéMON, and `trainer(id)`, which says whether one of its trainers is a boss. Ask for all of them from `game.ready` on. Nothing here changes when the mod is off: `mod.find` answers nil.
 
 A mod that puts Pokemon on Kanto's maps can export `mapsOf(species)`, a list of map ids; the Pokedex's AREA asks Advance Wild for it.

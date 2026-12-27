@@ -1,8 +1,9 @@
--- The mapmaker's sheet when it is finished: Kanto and Hoenn drawn with ink and
--- a few washes of colour, and the sea in between.  The shape of the land is
+-- The mapmaker's sheet when it is finished: the regions drawn with ink and a
+-- few washes of colour, and the sea in between.  The shape of the land is
 -- read from each game's own map, which the player's imports have; how it is
 -- drawn is ours.
-local Pixels = require((...):gsub("[^.]+$", "") .. "Pixels")
+local folder = (...):gsub("[^.]+$", "")
+local Pixels = require(folder .. "Pixels")
 
 local SeaChart = { WIDTH = 240, HEIGHT = 160 }
 
@@ -15,44 +16,19 @@ local INK, FADED = hex("4a3428"), hex("8a6a50")
 local PAPER, PALE, STAIN = hex("f0e0b8"), hex("f8ecd0"), hex("dcc490")
 local SEA, SHOAL, WAVE = hex("b8d4cc"), hex("98c0c0"), hex("a4c8c4")
 local LAND = { hex("88a868"), hex("a0bc78"), hex("bccc8c"), hex("d8d8a4") } -- the higher, the lighter
+-- The same for a region that has one of its own, `wash` in its layout.
+local WASHES = {
+  autumn = { hex("b89850"), hex("ccb068"), hex("dcc888"), hex("ecdcac") },
+  tropic = { hex("60a088"), hex("7cb49c"), hex("9cc8b0"), hex("c0dcc4") },
+}
 local ROAD, TOWN, SEAL = hex("e0a860"), hex("c84830"), hex("f8e8c8")
 
--- Where the paper ends and the frame starts, and each region on it.  A region
--- is `scale` times smaller than its game's map; `towns` are cells of 8 there.
+-- Where the paper ends and the frame starts.
 local FRAME = 6
 local SCALE = 2
-SeaChart.REGIONS = {
-  {
-    id = "hoenn", x = 9, y = 78, left = 0, top = 0, width = 250, height = 150,
-    towns = {
-      { 5, 13 }, { 5, 11 }, { 2, 11 }, { 5, 8 }, { 3, 16 }, { 1, 7, 1, 2 }, { 9, 12, 1, 2 }, { 9, 8, 2, 1 }, { 6, 5 },
-      { 4, 2 }, { 13, 2 }, { 19, 5, 2, 1 }, { 25, 7, 2, 1 }, { 22, 9 }, { 28, 10, 1, 2 }, { 18, 12 },
-    },
-  },
-  {
-    id = "kanto", x = 136, y = 6, left = 24, top = 16, width = 192, height = 143,
-    fades = 13, -- its west goes on into a country that nobody has drawn yet
-    button = { x = 192, y = 128 }, -- what its game draws on the sea, down to the corner
-    towns = {
-      { 8, 15 }, { 8, 12 }, { 8, 8 }, { 18, 7 }, { 18, 13 }, { 18, 10 }, { 15, 10 }, { 22, 10 }, { 16, 16 }, { 8, 18 },
-      { 6, 7 },
-    },
-  },
-}
--- What lies beyond KANTO's own map: a little isle with a volcano, for the
--- SEVII ISLANDS.  A digit is how high the land is.
-SeaChart.ISLES = {
-  sevii = { x = 204, y = 88, spot = { 4, 4 }, rows = {
-    ".......11111......", ".....112222111....", "...1112233322111..", "..11222333322211..", ".112223333332221..",
-    ".1122222332222211.", "..11222222222211..", "...111122221111...", "......11111.......",
-  } },
-}
--- From pier to pier, around the islands; the first and the last only bend it.
-SeaChart.COURSE = {
-  { 40, 126 }, { 51, 132 }, { 63, 138 }, { 74, 145 }, { 98, 149 }, { 126, 148 }, { 150, 126 }, { 163, 98 },
-  { 165, 74 }, { 176, 59 }, { 192, 53 }, { 200, 50 },
-}
-SeaChart.MIDWAY = 5 / 9 -- the share of it at { 150, 126 }
+-- What is on the sheet and where: SeaLayoutTwo.lua, or SeaLayoutThree.lua
+-- once Johto is open.
+SeaChart.layout = require(folder .. "SeaLayoutTwo")
 
 local BLANK, WATER, ROUTE = 0, -1, 5
 
@@ -119,7 +95,7 @@ local function thin(kinds)
 end
 
 local function addIsles(kinds)
-  for _, isle in pairs(SeaChart.ISLES) do
+  for _, isle in pairs(SeaChart.layout.isles) do
     for line, row in ipairs(isle.rows) do
       for column = 1, #row do
         local kind = tonumber(row:sub(column, column))
@@ -129,24 +105,42 @@ local function addIsles(kinds)
   end
 end
 
--- The kinds of the whole sheet by place, WATER where no region is.
+-- Where two regions meet: the line between them is not a straight one.
+local function isWest(region, x, y)
+  return region.joins ~= nil and x < region.joins * (0.6 + 0.6 * Pixels.rough(y, 3, 9))
+end
+
+local function isJoined(region, there, x, y)
+  if not region.joins or there == WATER then return false end
+  return there == ROUTE or isWest(region, x, y)
+end
+
+-- The kinds of the whole sheet by place, WATER where no region is, and the
+-- region of each.
 function SeaChart.survey(maps)
-  local kinds = {}
+  local kinds, lands = {}, {}
   for i = 0, SeaChart.WIDTH * SeaChart.HEIGHT - 1 do kinds[i] = WATER end
-  for _, region in ipairs(SeaChart.REGIONS) do
+  for number, region in ipairs(SeaChart.layout.regions) do
+    local before = SeaChart.layout.regions[number - 1] -- the one to the west of who `joins`
     for y = 0, math.floor(region.height / SCALE) - 1 do
       for x = 0, math.floor(region.width / SCALE) - 1 do
-        local kind = commonest(region, maps[region.id], x, y)
-        if kind ~= WATER then kinds[(region.y + y) * SeaChart.WIDTH + region.x + x] = kind end
+        local kind, i = commonest(region, maps[region.id], x, y), (region.y + y) * SeaChart.WIDTH + region.x + x
+        if kind ~= WATER and not isJoined(region, kinds[i], x, y) then
+          kinds[i] = kind
+        end
+        lands[i] = isWest(region, x, y) and before or kind ~= WATER and region or lands[i]
       end
     end
   end
   thin(kinds)
-  for _, region in ipairs(SeaChart.REGIONS) do
+  for _, region in ipairs(SeaChart.layout.regions) do
     if region.fades then fade(kinds, region) end
   end
   addIsles(kinds)
-  return function(x, y) return kinds[y * SeaChart.WIDTH + x] or WATER end
+  return function(x, y)
+    local i = y * SeaChart.WIDTH + x
+    return kinds[i] or WATER, lands[i]
+  end
 end
 
 -- How far the nearest land is, up to `most`.
@@ -171,19 +165,29 @@ local function seaColor(at, x, y)
 end
 
 local function mistColor(x, y)
-  local region = SeaChart.REGIONS[2]
+  local region = SeaChart.layout.regions[2]
   local share = (x - region.x + MIST.width) / (MIST.width + region.fades)
   local lower = math.min(1, (MIST.bottom - y) / MIST.height)
   return Pixels.tone({ SEA, PAPER, PAPER }, math.min(share * 1.4, 1) * lower, x, y, 1.2)
 end
 
+local function washOf(region) return region and WASHES[region.wash] or LAND end
+
+-- Whether a country ends here: a dash of the pen on three rows of every five.
+local function isBorder(at, x, y, region)
+  local kind, beside = at(x + 1, y)
+  return kind > 0 and region ~= nil and beside ~= nil and beside ~= region and y % 5 < 3
+end
+
 local function landColor(at, x, y)
-  local kind = at(x, y)
+  local kind, region = at(x, y)
+  local wash = washOf(region)
   if kind == BLANK then return mistColor(x, y) end
   if kind == ROUTE then return ROAD end
+  if isBorder(at, x, y, region) then return INK end
   -- The side in the shade of a higher one.
-  if at(x - 1, y - 1) > kind and at(x - 1, y - 1) < ROUTE then return LAND[math.max(1, kind - 1)] end
-  return LAND[kind]
+  if at(x - 1, y - 1) > kind and at(x - 1, y - 1) < ROUTE then return wash[math.max(1, kind - 1)] end
+  return wash[kind]
 end
 
 local function paper(pixels)
@@ -236,7 +240,11 @@ local function relief(pixels, at)
   for y = FRAME + 1, SeaChart.HEIGHT - FRAME - 4, 5 do
     for x = FRAME + 2 + y % 2 * 4, SeaChart.WIDTH - FRAME - 6, 8 do
       if free(x, y, 3) then pixels:stamp(PEAK, colors, x, y)
-      elseif free(x, y, 1) then pixels:stamp(TREE, colors, x + 1, y) end
+      elseif free(x, y, 1) then
+        local _, region = at(x + 1, y)
+        colors.t = washOf(region)[2]
+        pixels:stamp(TREE, colors, x + 1, y)
+      end
     end
   end
 end
@@ -247,11 +255,19 @@ local function cornerOf(region, column, row)
     region.y + math.floor((row * CELL - region.top) / SCALE)
 end
 
+-- Whether a region is on the sheet.
+function SeaChart.has(regionId)
+  for _, region in ipairs(SeaChart.layout.regions) do
+    if region.id == regionId then return true end
+  end
+  return false
+end
+
 -- The middle of a cell of a region's map, or an isle's own spot.
 function SeaChart.spot(regionId, at)
-  local isle = SeaChart.ISLES[at]
+  local isle = SeaChart.layout.isles[at]
   if isle then return isle.x + isle.spot[1], isle.y + isle.spot[2] end
-  for _, region in ipairs(SeaChart.REGIONS) do
+  for _, region in ipairs(SeaChart.layout.regions) do
     if region.id == regionId then
       local x, y = cornerOf(region, at[1], at[2])
       return x + CELL / SCALE / 2, y + CELL / SCALE / 2
@@ -260,7 +276,7 @@ function SeaChart.spot(regionId, at)
 end
 
 local function towns(pixels)
-  for _, region in ipairs(SeaChart.REGIONS) do
+  for _, region in ipairs(SeaChart.layout.regions) do
     for _, town in ipairs(region.towns) do
       local x, y = cornerOf(region, town[1], town[2])
       local w, h = (town[3] or 1) * 4, (town[4] or 1) * 4
@@ -314,30 +330,35 @@ local function ribbon(pixels, x, y, width)
   pixels:box(STAIN, x + 2, y + 13, width - 4, 1)
 end
 
-SeaChart.TITLE = { x = 19, y = 14, width = 96 }
-SeaChart.SIGNED = { x = 19, y = 38, width = 96 }
+-- What a country's name is written on.
+local function tag(pixels, name)
+  pixels:box(INK, name.x, name.y, name.width, name.height)
+  pixels:box(PALE, name.x + 1, name.y + 1, name.width - 2, name.height - 2)
+  pixels:box(STAIN, name.x + 1, name.y + name.height - 2, name.width - 2, 1)
+end
 
 local VOLCANO = { "...rr...", "..iffi..", ".illffi.", "illfffdi" }
 
 -- The sheet before the last line is drawn.  `maps[region](x, y)`: the red,
 -- green and blue, up to 255, of a region's own map.
 function SeaChart.paint(pixels, maps)
-  local at = SeaChart.survey(maps)
+  local at, layout = SeaChart.survey(maps), SeaChart.layout
   paper(pixels)
   frame(pixels)
   countries(pixels, at)
   relief(pixels, at)
   towns(pixels)
-  local isle = SeaChart.ISLES.sevii
+  local isle = SeaChart.layout.isles.sevii
   pixels:stamp(VOLCANO, { i = INK, l = PALE, f = FADED, d = STAIN, r = TOWN }, isle.x + 6, isle.y + 1)
-  rose(pixels, 209, 126)
-  pixels:stamp(SHIP, { i = INK, s = PALE, a = STAIN, t = ROAD, r = TOWN, d = SHOAL }, 92, 54)
-  ribbon(pixels, SeaChart.TITLE.x, SeaChart.TITLE.y, SeaChart.TITLE.width)
+  rose(pixels, layout.rose.x, layout.rose.y)
+  pixels:stamp(SHIP, { i = INK, s = PALE, a = STAIN, t = ROAD, r = TOWN, d = SHOAL }, layout.ship.x, layout.ship.y)
+  for _, name in ipairs(layout.names or {}) do tag(pixels, name) end
+  ribbon(pixels, layout.title.x, layout.title.y, layout.title.width)
 end
 
--- A place of the course, from 0 to 1.
-function SeaChart.along(share)
-  local points = SeaChart.COURSE
+-- A place of a line of the course, from its pier (0) to the middle of the
+-- sea (1).  The first and the last of its points only bend it.
+function SeaChart.along(points, share)
   local at = share * (#points - 3)
   local first = math.min(#points - 4, math.floor(at))
   local t = at - first

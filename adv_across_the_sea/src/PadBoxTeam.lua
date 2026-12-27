@@ -50,6 +50,7 @@ function PadBoxTeam:draw(view)
       local x, y = PadBoxTeam.middleOf(slot)
       local isUp = slot == team.cursor and view.isBouncing and not view.holding
       screen:drawMon(mon, x, y - (isUp and 1 or 0), { isUp = isUp, alpha = screen.alphaOf(view, mon) })
+      screen.drawLock(view, mon, x - ROW.wide / 2 + 1, ROW.y + ROW.high - 2)
       if view.isItems then screen:drawItemMark(view, mon, x + ROW.wide / 2 - 1, ROW.y + ROW.high - 1) end
     end
   end

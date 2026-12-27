@@ -131,7 +131,7 @@ return {
     { "OBJ_EVENT_GFX_CUT_TREE", 12, 27, "down", name = "cut1" },
     { "OBJ_EVENT_GFX_YOUNGSTER", 11, 30, "left", name = "apprentice", talk = APPRENTICE },
     { "OBJ_EVENT_GFX_BLACK_BELT", 9, 30, "right", name = "collier", hidden = "COLLIER_AWAY", talk = COLLIER },
-    { "farfetchd", 10, 31, "left", name = "home", hidden = "DUCK_HOME_GONE", talk = {
+    { "farfetchd", 8, 30, "right", name = "home", hidden = "DUCK_HOME_GONE", talk = {
       { "say", "FARFETCH'D: Kwaa?" },
     } },
     { "farfetchd", 18, 33, "left", name = "duck1", hidden = "DUCK_1_GONE",
@@ -144,7 +144,7 @@ return {
     { "OBJ_EVENT_GFX_BUG_CATCHER", 16, 3, "up", name = "wayne", trainer = "wayne", talk = {
       { "say", "It fell out of a tree, and I had never\nseen one like it. It's gone now." },
     } },
-    { "OBJ_EVENT_GFX_LASS", 7, 26, "up", talk = {
+    { "OBJ_EVENT_GFX_LASS", 15, 23, "left", talk = {
       { "say", "It's so quiet today… Has something\nhappened to the forest's guardian?" },
     } },
     { "OBJ_EVENT_GFX_ROCKER", 19, 16, "up", talk = {

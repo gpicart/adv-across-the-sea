@@ -2,7 +2,9 @@
 -- boat, on either pier, and sails with him to the middle of the sea, the only
 -- spot that his map lacks.  Afterwards he waits there for a rematch.
 --
---   own     `state` is 2 once his map is finished, `scene` 1 on the deck,
+--   done    what `state` is once his map is finished: 2, and 3 with Johto on it
+--   news    what the PHONE says while he waits (src/PhoneWords.lua)
+--   own     `state` as above, `scene` 1 on the deck,
 --           `from` the pier they left (its place in `piers`), `tired` 1 after
 --           a battle until the map is left; the flags `hidden` and `gave`
 --   piers   where he stands beside the captain, and the battle with the party
@@ -17,6 +19,7 @@ local FIGHT = {
 }
 
 return {
+  done = 2, news = "pier",
   own = { state = 0x2FF26, scene = 0x2FF27, from = 0x2FF28, tired = 0x2FF29, hidden = 0x2F28, gave = 0x2F29 },
   person = 113,
   piers = {

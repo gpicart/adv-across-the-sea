@@ -19,11 +19,17 @@ Johto is in the code but closed (`open` in `adv_across_the_sea/src/Johto.lua`): 
 - The PHONE has a page for Johto, with MOM, PROF. ELM, ATLAS and the trainers who gave their number: the 32 who already called in Crystal or in HeartGold and SoulSilver, JOEY among them.
 - There is one of each of RAIKOU, ENTEI, SUICUNE, LUGIA and HO-OH: once one is caught, the ones of the other regions are gone.
 - Johto is in 3D with SuperVoxel69 and with Voxel Diorama.
+- ATLAS is in Johto, too, with words and battles that he has nowhere else: on Routes 30, 34, 39 and 26, and where the boat stops in NEW BARK TOWN. He draws three regions now, and says so in all of them, on the PHONE too.
+- ATLAS's last battle is for the CHAMPION of the three regions, from the pier of VERMILION, SLATEPORT or OLIVINE. His finished map has Johto and Kanto side by side, with HOENN to the south, each with its colour and its name.
+- Whoever finished ATLAS's map before Johto opened still finds him by the boat. After winning Johto's LEAGUE he adds the region to it.
+- The SEA MAP marks LUGIA, HO-OH, SUICUNE, RAIKOU and ENTEI of Johto, too.
+- PROF. OAK and PROF. BIRCH no longer take for granted from which region the player comes.
 - MT. SILVER opens to the CHAMPION of the three regions, past the west door of the gate of Johto's LEAGUE: Route 28, a POKéMON CENTER and a cave of four floors, with RED at the top, or LEAF for whoever plays as him.
 - Johto has its page on the MAP, with its towns, roads and caves by their names: on the wall, in the TOWN MAP, for FLY, which lands in the ten towns, at the League and at MT. SILVER once you have been there, and in the POKéDEX's AREA. ECRUTEAK CITY is its tower among maples there, VIOLET CITY its SPROUT TOWER, and the region has a tab beside the others. A save and the SUMMARY of a POKéMON say where it was.
 - SILVER is waiting in the DRAGON'S DEN for the CHAMPION, with what he learned. After that battle he trains there on TUESDAYS and THURSDAYS, and on MONDAYS and WEDNESDAYS he is at INDIGO PLATEAU for one battle a day; TODAY tells it.
 - The passport has Johto between Kanto and Hoenn, with its eight BADGES in colour, its two stars and the stamp of its LEAGUE.
 - The POKéDEX has a book of Johto, with its own order and a golden cover.
 - At night, with Advance Day & Night, the windows and lamps of Johto light up: its homes, POKéMON CENTERS and MARTS, Goldenrod's street lamps, the RADIO TOWER, TIN TOWER and Olivine's lighthouse.
+- REGION LOCK has its limits in Johto, by the BADGES won there: 14, 21, 25, 30, 35, 40, 40, 45, and 55 with the eight.
 - With Advance Exp's LEVEL CAP on, the leaders of Johto set the cap there, and with Advance Difficulty and Advance Scaling they, the LEAGUE and TEAM ROCKET's EXECUTIVES are bosses, as those of the other regions.
 - Johto has the music of Crystal, arranged for this console with instruments, bass, chords and drums, in its towns, roads, caves, battles and jingles. It needs Crystal, Gold or Silver imported; without them the music is what it was.

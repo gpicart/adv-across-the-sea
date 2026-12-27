@@ -9,6 +9,8 @@ local PadPartyKeys = require(folder .. "PadPartyKeys")
 local PadPartyScreen = require(folder .. "PadPartyScreen")
 local PadPartyView = require(folder .. "PadPartyView")
 
+local Padlock = require(folder .. "Padlock")
+
 local PadParty = {}
 PadParty.__index = PadParty
 
@@ -17,9 +19,10 @@ local STEPS = { up = -1, down = 1 }
 local ARROWS = { up = true, down = true, left = true, right = true }
 local SPRITES = { "mon", "ball", "status", "item" }
 
-function PadParty.new(engine, facts, darken, isOn)
+function PadParty.new(engine, facts, darken, isOn, limit)
   local frame = PadFrame.new(engine.Font, facts, darken)
-  return setmetatable({ engine = engine, frame = frame, isOn = isOn, view = PadPartyView.new(engine),
+  return setmetatable({ engine = engine, frame = frame, isOn = isOn, limit = limit,
+    view = PadPartyView.new(engine, limit),
     screen = PadPartyScreen.new(frame, engine) }, PadParty)
 end
 
@@ -97,7 +100,8 @@ function PadParty:install()
   function menu.draw(...)
     if self:shows(menu) then return self:draw(menu) end
     if self.isOurs then self:hideSprites(menu, false) end
-    return draw(...)
+    draw(...)
+    if self.limit and menu.open then Padlock.onTeam(menu._party or {}, self.limit) end
   end
   function menu.handleInput(input, ...)
     return handle(self:shows(menu) and self:translated(menu, input) or input, ...)

@@ -12,7 +12,8 @@ local STEPS = { { 0, -1 }, { 0, 1 }, { -1, 0 }, { 1, 0 } }
 local function at(x, y) return y * 100 + x end
 local function cellOf(key) return key % 100, math.floor(key / 100) end
 
--- The cells of a place that are walked, and what is on them.
+-- The cells of a place that are walked, and what is on them; those who battle
+-- stay where they are.
 local function read(place, isOpen)
   local out = { open = {}, holes = {}, boulders = {}, ladders = {} }
   for _, person in ipairs(place.people) do
@@ -24,6 +25,9 @@ local function read(place, isOpen)
   end
   for y = 0, 40 do
     for x = 0, 40 do out.open[at(x, y)] = isOpen(x, y) or nil end
+  end
+  for _, person in ipairs(place.people) do
+    if person.trainer then out.open[at(person[2], person[3])] = nil end
   end
   return out
 end
@@ -71,7 +75,7 @@ solve("the ICE PATH", read(Cave[2], isPlain(Cave[2])), 1, { { 3, 5 }, { 2, 4 }, 
 local room = RoomBlocks.new(Gym[2])
 solve("the GYM", read(Gym[2], function(x, y)
   return x < room.grid.width and y < room.grid.height and room:cell(x, y).coll == 0
-end), 1, { { 2, 3 }, { 5, x = 9, y = 2 }, { 1, 5 }, { 6, x = 8, y = 18 }, { 3, 4 } })
+end), 1, { { 4, x = 3, y = 2 }, { 2, 3 } })
 
 -- On the ice one goes on until something is in the way.
 local function slide(grid, stones, x, y, step)

@@ -18,10 +18,11 @@ t.equal(table.concat(pages.ORDER, " "),
   "group.speed group.adv_across_the_sea_comfort group.battle group.adv_across_the_sea group.other",
   "where the pages go")
 t.equal(wrapped.name, "ui.options.rows", "the engine's hook")
-local pad, screens, boxes, row, free = rows()[2], rows()[3], rows()[4], rows()[5], rows()[6]
-t.equal(table.concat(pages.GROUPS[3].members, " "), table.concat({ pad.id, screens.id, boxes.id, row.id }, " "),
-  "the page has the rows")
+local pad, screens, boxes, row, lock, free = unpack(rows(), 2, 7)
+t.equal(table.concat(pages.GROUPS[3].members, " "),
+  table.concat({ pad.id, screens.id, boxes.id, row.id, lock.id }, " "), "the page has the rows")
 t.equal(pages.GROUPS[4].members[1], free.id, "and COMFORT its own")
+t.equal(lock.label .. " " .. lock.value(), "REGION LOCK OFF", "nobody is locked unless the player asks")
 t.equal(#pages.GROUPS[3].members + #pages.GROUPS[4].members, #rows() - 1, "each row is on one")
 t.equal(free.label .. " " .. free.value(), "FREE HM ON", "nobody has to know an HM unless the player says so")
 kept["option.freeHm"] = "off"

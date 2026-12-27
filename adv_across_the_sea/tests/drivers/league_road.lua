@@ -38,7 +38,10 @@ local function sea()
   U.wait(STILL)
   dive("surf")
   Kit.check(M.Player.surfing, "swimming")
-  for _ = 1, 14 do Kit.step("right") end
+  for _ = 1, 20 do
+    if Kit.busy() then Kit.finish("a") end -- PROF. ELM calls about the eighth BADGE
+    if M.Map.current == TOWN then Kit.step("right") end
+  end
   Kit.equal(M.Map.current, SHORE, "over the sea to " .. Kit.where())
 end
 

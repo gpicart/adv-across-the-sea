@@ -12,15 +12,17 @@ PadPartyView.__index = PadPartyView
 
 local FAINTED, GERM = 7, 6 -- the engine's numbers of a state; a germ has no badge here
 local OWN = { list = true, switch = true, action = true, item_action = true }
+-- Where a locked one says so in the place of its HP.
+local WHOLE = { list = true, switch = true, choose = true, choose_multi = true }
 local TITLES = { battle_switch = "CHOOSE A POKéMON", battle_faint = "CHOOSE A POKéMON", choose = "CHOOSE A POKéMON",
   softboiled = "GIVE HP TO", use = "USE", give = "GIVE", move_tutor = "TEACH" }
 local STATS = { { "HP", "maxHp" }, { "ATTACK", "atk" }, { "DEFENSE", "def" }, { "SP. ATK", "spa" },
   { "SP. DEF", "spd" }, { "SPEED", "spe" } }
 
 -- `engine`: PartyMenu, Pokemon, ItemsData, MoveLearn, RomText and what
--- src/SummaryFacts.lua asks for.
-function PadPartyView.new(engine)
-  return setmetatable({ engine = engine, facts = SummaryFacts.new(engine) }, PadPartyView)
+-- src/SummaryFacts.lua asks for; `limit`: src/LevelLimit.lua.
+function PadPartyView.new(engine, limit)
+  return setmetatable({ engine = engine, limit = limit, facts = SummaryFacts.new(engine) }, PadPartyView)
 end
 
 function PadPartyView:isMachine(menu)
@@ -40,7 +42,10 @@ function PadPartyView:inHand(menu, purpose)
     icon = menu._item }
 end
 
--- { text, held, count }; with no text the bar says POKéMON and the time.
+function PadPartyView:locks(mon) return self.limit ~= nil and self.limit:locks(mon) end
+
+-- { text, held, count }; with no text the bar says POKéMON and the time, and
+-- `limit`, the level up to which they can battle here.
 function PadPartyView:title(menu)
   local purpose = PadPartyKeys.purpose(menu)
   if purpose == "choose_multi" then
@@ -48,7 +53,8 @@ function PadPartyView:title(menu)
   end
   if purpose == "choose" and menu._promptMode == "give" then return { text = "GIVE IT TO" } end
   local isLesson = purpose == "use" and self:isMachine(menu)
-  return { text = isLesson and TITLES.move_tutor or TITLES[purpose], held = self:inHand(menu, purpose) }
+  return { text = isLesson and TITLES.move_tutor or TITLES[purpose], held = self:inHand(menu, purpose),
+    limit = self.limit and self.limit:now() }
 end
 
 -- The engine's words on a place, "ABLE!" or "LEARNED".  It keeps them to
@@ -83,6 +89,7 @@ function PadPartyView:row(menu, place, mon)
     hp = math.floor(filling and filling.slot == place and filling.current or tonumber(mon.hp) or 0),
     most = tonumber(mon.maxHp) or 1, order = orderOf(menu, place), mark = markOf(menu, place),
     isChosen = menu.cursor == place, isMoving = donorOf(menu) == place,
+    isLocked = WHOLE[PadPartyKeys.purpose(menu)] ~= nil and self:locks(mon),
   }
 end
 
@@ -152,8 +159,10 @@ end
 
 function PadPartyView:of(menu)
   local mon = shown(menu)
+  local card = self.facts:card(mon, { _playerState = menu._session })
+  card.isLocked = self:locks(mon)
   return {
-    title = self:title(menu), card = self.facts:card(mon, { _playerState = menu._session }), rows = self:rows(menu),
+    title = self:title(menu), card = card, rows = self:rows(menu),
     actions = actionsOf(menu), growth = growthOf(menu), said = self:said(menu), held = self:heldBy(menu, mon),
     isReady = menu.mode == "choose_multi" and menu.cursor == PadPartyKeys.READY,
     keys = PadPartyKeys.of(menu, self:isMachine(menu)),

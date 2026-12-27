@@ -181,6 +181,14 @@ came later too: the engine takes a new kind of Ball as it does its own
 badge, and Routes 45 and 46 with the DARK CAVE. Every map follows the plan of
 the Game Boy's Johto.
 
+`JOURNEY=johto tools/journey/run.sh` plays Johto by itself, from NEW GAME to
+the HALL OF FAME, in about six minutes. The first time it found who and what
+shut the player in; `tests/trainer_ways_test.lua` and
+`tests/standing_people_test.lua` look for the same in every map.
+`JOURNEY=all` goes on by boat to Kanto and to Hoenn, up to the mapmaker's last
+battle, in about half an hour. It found that who won Johto's LEAGUE and played
+on was taken back to NEW BARK TOWN by the first CONTINUE.
+
 The DARK CAVE's ledges lead from Route 45 to Route 31 and not back, as there:
 `tests/hills_test.lua` walks both halves.
 
@@ -210,6 +218,13 @@ guard lets through the CHAMPION of the three regions (`src/SilverPass.lua`).
 RED has Crystal's team, from Lv 73 to 81, and says nothing; whoever plays as
 him meets LEAF. Who was beaten is back when Johto's LEAGUE is won again. The
 credits do not run after it: the ending of the three regions is ATLAS's.
+
+**ATLAS** (15) has two meetings by his story and two by Johto's BADGES, and a
+pier in OLIVINE CITY (`src/MapmakerJohto.lua`). gpicart chose one ending, after
+the three LEAGUES; a map of two regions that was finished before gets Johto
+added on the pier. The sheet has a layout for each number of regions
+(`src/SeaLayoutTwo.lua`, `src/SeaLayoutThree.lua`), and none of this is there
+while Johto is closed.
 
 **Silver after the LEAGUE** (`src/SilverWeek.lua`) has Crystal's days and
 teams. His battle at Kanto's MT. MOON is in the DRAGON'S DEN instead, as that
@@ -293,6 +308,17 @@ New, in `tools/` and the unit tests, for what no ROM vouches for:
 - painting is the same twice, and every colour table fits the engine's.
 
 And the story bot plays each stretch from the save of the one before.
+
+## Opening it
+
+This branch has the text that the player reads with the three regions: the
+README, the guide, the pages of the cartridges and of the index. Merging it
+into `main` opens Johto. Before a Release:
+
+- the lines of `johto-changes.md` go to the CHANGELOG;
+- the complete cartridge pins other mods by their Releases: Johto needs new
+  ones of Advance Challenge (LEVEL CAP, the bosses) and Advance Day (the
+  lights), and their numbers in `cart-template.json`.
 
 ## Not known yet
 

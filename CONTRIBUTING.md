@@ -17,7 +17,7 @@ A Tale Across the Sea is developed here: every change is a pull request to `main
 ## Layout
 
 - `adv_across_the_sea/`: the mod (`manifest.json`, `main.lua`, `src/`, `tests/`). Its tests are `adv_across_the_sea/tests/*_test.lua`; they run on LuaJIT from the repository's root, with gen1recomp's modules taken from `.upstream/`.
-- `tools/`: the engine pin (`upstream.sh`), the game driver (`driver.sh`), the long run through both regions (`journey/`), the Release's zip and cartridges (`release.sh`, `pins.py`), the public and identity checks. `upstream.sh` is shared as it is with gpicart/adv-day and the other Advance mods: a change to one goes to all.
+- `tools/`: the engine pin (`upstream.sh`), the game driver (`driver.sh`), the long run through the regions (`journey/`), the Release's zip and cartridges (`release.sh`, `pins.py`), the public and identity checks. `upstream.sh` is shared as it is with gpicart/adv-day and the other Advance mods: a change to one goes to all.
 - `tools/porymap/`: Johto's outside maps to and from Porymap, a map editor ([porymap.md](docs/dev/porymap.md)).
 - `carts/`: the cartridges ([carts/README.md](carts/README.md)).
 - `docs/dev/`: plans, how to release ([releasing.md](docs/dev/releasing.md)), the mod index entry.
@@ -43,6 +43,7 @@ A driver plays the real game headless with the mod installed. It needs the playe
     DRIVER_SHARDS=4 DRIVER_SPEED=6 tools/driver.sh adv_across_the_sea/tests/drivers/rival.lua # the mapmaker, everywhere he waits, winning and losing
     DRIVER_SHARDS=4 DRIVER_SPEED=3 tools/driver.sh adv_across_the_sea/tests/drivers/boat.lua # the boat, both ways and back, and on to the first badge
     tools/driver.sh adv_across_the_sea/tests/drivers/levels.lua # the levels by badges, in battles of both regions
+    tools/driver.sh adv_across_the_sea/tests/drivers/regionlock.lua # REGION LOCK: captain, team, battles, EXP. and scaling; PART=losing for one part
     DRIVER_SHARDS=4 DRIVER_SPEED=3 tools/driver.sh adv_across_the_sea/tests/drivers/characters.lua # Red, Leaf, Brendan and May, everywhere they are seen
     tools/driver.sh adv_across_the_sea/tests/drivers/saves.lua  # save, close, continue, lose, both regions
     tools/driver.sh adv_across_the_sea/tests/drivers/map.lua    # wall map, TOWN MAP, PokeNav, Pokedex, both regions
@@ -83,9 +84,9 @@ A driver plays the real game headless with the mod installed. It needs the playe
     tools/maps.sh                                               # every map of Kanto against FireRed
     tools/events.sh                                             # every event of Kanto against FireRed (7 min; LATE=1 after the League)
 
-The long run plays the whole story, both regions in one game, with the story bot of [adv-dex](https://github.com/gpicart/adv-dex). It takes about half an hour with our other mods, and leaves a save at every stop, so it can go on from any of them. `tools/journey/run.sh` says the rest at its top:
+The long run plays the whole story, the regions in one game, with the story bot of [adv-dex](https://github.com/gpicart/adv-dex). It takes about half an hour with our other mods, and leaves a save at every stop, so it can go on from any of them. `tools/journey/run.sh` says the rest at its top:
 
-    JOURNEY=hoenn STORY_BOT=../adv-dex tools/journey/run.sh ../adv-*/adv_*   # or JOURNEY=kanto
+    JOURNEY=hoenn STORY_BOT=../adv-dex tools/journey/run.sh ../adv-*/adv_*   # or JOURNEY=kanto, or JOURNEY=johto, from its NEW GAME to its HALL OF FAME, or JOURNEY=all, the three regions in one game
 
 With LeafGreen: `REGION_GAMES=leafgreen LEAFGREEN_ROM=<path>` for the first eight, `GAME=leafgreen` for the others. `without.lua` (a save opened without the mod) and `cart.lua` (the cartridge) say at their top how to run them.
 

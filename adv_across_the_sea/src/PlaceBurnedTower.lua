@@ -117,7 +117,7 @@ return {
       { "OBJ_EVENT_GFX_FAT_MAN", 15, 9, "left", name = "ned", trainer = "ned", sight = 3, talk = {
         { "say", "It wasn't me who burned it! It was\nlike this when I came." },
       } },
-      { "OBJ_EVENT_GFX_FAT_MAN", 0, 6, "right", name = "dick", trainer = "dick", sight = 3, talk = {
+      { "OBJ_EVENT_GFX_FAT_MAN", 0, 6, "right", name = "dick", trainer = "dick", sight = 1, talk = {
         { "say", "Who'd breathe fire in here? Me!\nThere's nothing left to burn." },
       } },
       { "OBJ_EVENT_GFX_ITEM_BALL", 12, 3, "down", hidden = "BURNED_HP_UP", found = "ITEM_HP_UP" },
@@ -155,7 +155,7 @@ return {
       ########****ccc**ccccc######
       ########**cccccccccc**######
       ##########cccccc############
-      ##########cc**c*############
+      ##########ccc*c*############
       ############################
       ############################
       ############################
