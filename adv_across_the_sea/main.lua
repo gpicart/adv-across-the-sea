@@ -85,7 +85,7 @@
 --     POKéMON of its own (src/DayCares.lua), and the trainers in it, who
 --     fight again (src/Rematches.lua, src/PhoneTrainers.lua,
 --     src/PhoneJohto.lua, src/PhoneVoices.lua, src/PhoneNumber.lua,
---     src/OwnRematches.lua);
+--     src/OwnRematches.lua, src/HoennRematches.lua);
 --   * the trainers of a region who fight two against two
 --     (src/TrainerPairs.lua, src/KantoPairs.lua, src/JohtoPairs.lua,
 --     src/PairWalk.lua, src/PairEndings.lua;
@@ -264,7 +264,7 @@ local MODULES = {
   "RadioGivers", "WildNews", "RadioDays", "LuckyNumber", "BuenaShow",
   "Today", "TodayBook", "TodayHoenn", "TodayJohto", "TodayPlaces", "TodayRematches", "TodayBeasts",
   "DayCares", "Phone", "PhoneContacts", "PhoneHoenn", "PhonePictures", "PhoneProgress", "PhoneTrainers", "Rematches",
-  "TrainerPairs", "KantoPairs", "JohtoPairs", "HoennNumbers",
+  "TrainerPairs", "KantoPairs", "JohtoPairs", "HoennNumbers", "HoennRematches",
   "RegionRival", "RegionOpening", "RegionChoice", "ElmOpening", "NewGame",
   "Characters", "CharacterWalk", "CharacterPictures", "CharacterOpening", "CharacterChoice",
   "Starters", "StarterScenes", "ElmsTable",
@@ -775,6 +775,11 @@ local function installRematches(m, engine, mod, row, johto)
     out[id]:install()
   end
   return out
+end
+
+-- Hoenn's trainers.  `hoenn`: its row of RegionRows.
+local function installHoennRematches(m, engine, hoenn, limit)
+  m.HoennRematches.new(engine, hoenn.badges, function() return limit:ace(hoenn) end):install()
 end
 
 -- The trainers of `kanto` (a row of RegionRows) and of `johto`, if it is
@@ -1425,6 +1430,7 @@ return function(mod)
   local function region(id) return rowOf(list, johto, id) end
   local kanto = region(regions[1].region.id)
   local trainers = installRematches(m, engine, mod, kanto, johto)
+  installHoennRematches(m, engine, region(m.Starters.HOST.id), lock.limit)
   local together = installPairs(m, engine, mod, kanto, johto)
   local function here() return regionOf(engine.Map.current) or m.Starters.HOST.id end
   local contacts
