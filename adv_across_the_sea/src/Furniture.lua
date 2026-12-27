@@ -32,14 +32,15 @@ local CasinoPieces = require(folder .. "CasinoPieces")
 local DragonHall = require(folder .. "DragonHall")
 local CraterFloor = require(folder .. "CraterFloor")
 local DojoFloor = require(folder .. "DojoFloor")
+local FoundryFloor = require(folder .. "FoundryFloor")
 local DragonFloor = require(folder .. "DragonFloor")
 local FarmPieces = require(folder .. "FarmPieces")
 local FlowerStand = require(folder .. "FlowerStand")
 local FrostPieces = require(folder .. "FrostPieces")
 local TreeFloor = require(folder .. "TreeFloor")
 local GhostFloor = require(folder .. "GhostFloor")
+local GreenhouseFloor = require(folder .. "GreenhouseFloor")
 local GymPieces = require(folder .. "GymPieces")
-local HeartPicture = require(folder .. "HeartPicture")
 local HideoutPieces = require(folder .. "HideoutPieces")
 local IceFloor = require(folder .. "IceFloor")
 local LeagueRooms = require(folder .. "LeagueRooms")
@@ -48,7 +49,6 @@ local RocketMachine = require(folder .. "RocketMachine")
 local RuinPieces = require(folder .. "RuinPieces")
 local SkyGym = require(folder .. "SkyGym")
 local SproutPillar = require(folder .. "SproutPillar")
-local SteelFloor = require(folder .. "SteelFloor")
 local TheatreStage = require(folder .. "TheatreStage")
 local TinPieces = require(folder .. "TinPieces")
 local TinRoof = require(folder .. "TinRoof")
@@ -146,7 +146,6 @@ Furniture.pieces = {
   seat = { draw = TheatreStage.seat, high = 1, flat = true },
   smallPit = { draw = BurnedFloor.smallPit, high = 1, flat = true },
   ladderHole = { draw = BurnedFloor.ladder, high = 1, flat = true },
-  heartPicture = { draw = HeartPicture.draw, high = 2, flat = true },
   dragonShrine = { draw = DragonHall.inside, high = 10, flat = true, solid = DragonHall.SOLID },
   -- On the floor.
   statue = { pair = DOJO, whole = true, solid = { "..", "#.", ".." },
@@ -203,9 +202,9 @@ Furniture.pieces = {
   stairsDown = { whole = true, solid = { "###", "##.", "##." },
     rows = { { 0x015, 0x028, 0x028 }, { 0x005, 0x006, 0x007 }, { 0x00D, 0x00E, 0x00F } } },
 }
-for _, more in ipairs({ FarmPieces, HideoutPieces, SteelFloor, TowerFloor, IceFloor, RocketMachine, GymPieces,
+for _, more in ipairs({ FarmPieces, HideoutPieces, TowerFloor, IceFloor, RocketMachine, GymPieces,
   TowerRails, TowerStairs, RadioPieces, UndergroundPieces, DragonFloor, CasinoPieces,
   LeagueRooms, TinPieces, TinRoof, RuinPieces, SkyGym, GhostFloor,
-  CraterFloor, FrostPieces, TreeFloor, DojoFloor }) do more.add(Furniture.pieces) end
+  CraterFloor, FrostPieces, TreeFloor, DojoFloor, FoundryFloor, GreenhouseFloor }) do more.add(Furniture.pieces) end
 
 return Furniture

@@ -4,7 +4,6 @@
 --   %  a heap of what a fire left     o  slats over the dark, not walked
 --   U  steps up, in a box             D  steps down
 --   S  a GYM's or a tower's statue    B  a bag of straw to hit
---   F  a box of flowers or leaves
 --   <  >  v  a gap to hop over, that way only
 --   @  a plate that leads away        p  boards that go away from us
 local folder = (...):gsub("[^.]+$", "")
@@ -21,11 +20,9 @@ local LETTERS = {
 }
 local DARK = { o = true, ["<"] = true, [">"] = true, v = true } -- where there is no floor
 local COAL = { ["="] = { "coalAcross", 1 }, ["|"] = { "coalDown", 0 } }
-local PLANTERS = 3
 
 local function pieceOf(letter, wood, x, y)
   if letter == "%" then return "heap" .. (x * 5 + y * 3) % TowerRails.HEAPS + 1, 1 end
-  if letter == "F" then return "planter" .. (x * 2 + y * 5) % PLANTERS + 1, 1 end
   local piece = wood == "coal" and COAL[letter] or LETTERS[letter]
   if piece then return piece[1], piece[2] end
 end
