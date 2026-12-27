@@ -23,7 +23,10 @@ t.equal(table.concat(pages.GROUPS[3].members, " "), table.concat({ pad.id, scree
   "the page has the rows")
 t.equal(pages.GROUPS[4].members[1], free.id, "and COMFORT its own")
 t.equal(#pages.GROUPS[3].members + #pages.GROUPS[4].members, #rows() - 1, "each row is on one")
-t.equal(free.label .. " " .. free.value(), "FREE HM OFF", "HMs are the game's unless the player says so")
+t.equal(free.label .. " " .. free.value(), "FREE HM ON", "nobody has to know an HM unless the player says so")
+kept["option.freeHm"] = "off"
+t.equal(free.value(), "OFF", "a save where the player chose OFF keeps it")
+kept["option.freeHm"] = nil
 t.equal(pad.label .. " " .. pad.value(), "MENU POKéPAD", "START is the POKéPAD unless the player says so")
 t.equal(screens.label .. " " .. screens.value(), "SCREENS POKéPAD", "and so are the bag and the rest")
 t.equal(boxes.label .. " " .. boxes.value(), "TEXT BOXES PAPER", "boxes are paper")

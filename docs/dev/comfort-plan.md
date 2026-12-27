@@ -20,7 +20,7 @@ kept per save, like the other options.
 
 | Row | Values | Default | What it does |
 | --- | --- | --- | --- |
-| FREE HM | OFF / ON | OFF | The HM in the bag and its badge are enough |
+| FREE HM | OFF / ON | ON | The HM in the bag and its badge are enough |
 | REPEL AGAIN | OFF / ON | ON | When a Repel ends, asks to use another one |
 | QUICK HEAL | OFF / ON | OFF | The nurse heals at once, with one line |
 | AUTOSAVE | OFF / ON | ON | Saves by itself, apart from your save |
@@ -30,7 +30,8 @@ kept per save, like the other options.
 | HALF PRICES | OFF / ON | OFF | Shops charge half |
 
 What changes the game's difficulty starts OFF. The defaults of the first six
-are Gleaming Comforts'.
+are Gleaming Comforts', but for FREE HM, which gpicart turned ON on 2026-12-27.
+A save where nobody touched a row takes its default, whatever it was before.
 
 ### FREE HM
 
