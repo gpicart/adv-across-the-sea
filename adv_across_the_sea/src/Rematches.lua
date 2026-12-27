@@ -138,20 +138,21 @@ end
 
 function Rematches:nameOf(person) return self.engine.Trainers.get(person.id).name end
 
--- Those of the PHONE, as src/PhoneContacts.lua describes a person: the ones
--- who wait for a battle first.
+function Rematches:contact(person)
+  local isReady = self:isReady(person)
+  return { id = person.contact, name = self:nameOf(person), place = person.place, road = person.place,
+    spot = { map = person.map, trainer = person.id }, picture = { front = self.engine.Trainers.get(person.id).pic },
+    battle = isReady and person.place or nil, asks = not isReady and self:wantsBattle(person),
+    speak = function() return self:speak(person) end }
+end
+
+-- Those of the PHONE, as src/PhoneContacts.lua describes a person, in the
+-- order of the road.
 function Rematches:contacts()
-  local out, others = {}, {}
+  local out = {}
   for _, person in ipairs(self.people) do
-    if self:hasNumber(person) then
-      local isReady = self:isReady(person)
-      local list = isReady and out or others
-      list[#list + 1] = { id = person.contact, name = self:nameOf(person), place = person.place,
-        picture = { front = self.engine.Trainers.get(person.id).pic }, battle = isReady and person.place or nil,
-        speak = function() return self:speak(person) end }
-    end
+    if self:hasNumber(person) then out[#out + 1] = self:contact(person) end
   end
-  for _, contact in ipairs(others) do out[#out + 1] = contact end
   return out
 end
 
