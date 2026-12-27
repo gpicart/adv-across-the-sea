@@ -70,7 +70,7 @@
 --     src/FeedScreen.lua), the sign with the name of a place
 --     (src/PlaceSign.lua, src/PlaceSignPainter.lua), the pieces they share
 --     (src/PadPieces.lua, src/PadTypes.lua), what is left of the POKéNAV
---     (src/PadNav.lua), and the calls that come in (src/Calls.lua,
+--     (src/PadNav.lua, src/NavScenes.lua), and the calls that come in (src/Calls.lua,
 --     src/CallList.lua, src/CallBox.lua, src/CallPainter.lua,
 --     src/CallWords.lua);
 --   * the paper of the boxes people talk in and of every menu
@@ -245,8 +245,8 @@ local MODULES = {
   "RegionSafari", "RegionVsSeeker", "RegionFinds", "RegionLeague", "RegionTower", "RegionPlaces",
   "RegionTravel", "PadMap", "MapPictures", "RegionMapScreen", "RegionMapNav", "RegionTownMap",
   "RegionBadges", "RegionRows", "RegionItems", "RegionLessons", "RegionTutors", "RegionDex", "RegionDexArea",
-  "PassLog", "PassPages", "Passport", "JohtoBadges", "Pokepad", "TextBoxes", "CallBox", "CallList", "Calls",
-  "Radio", "RadioJohto", "RadioGivers", "WildNews", "RadioDays", "LuckyNumber", "BuenaShow",
+  "PassLog", "PassPages", "Passport", "JohtoBadges", "Pokepad", "NavScenes", "TextBoxes", "CallBox", "CallList",
+  "Calls", "Radio", "RadioJohto", "RadioGivers", "WildNews", "RadioDays", "LuckyNumber", "BuenaShow",
   "Today", "TodayBook", "TodayHoenn", "TodayJohto", "TodayPlaces", "TodayRematches", "TodayBeasts",
   "DayCares", "Phone", "PhoneContacts", "PhoneHoenn", "PhonePictures", "PhoneProgress", "PhoneTrainers", "Rematches",
   "RegionRival", "RegionOpening", "RegionChoice", "ElmOpening", "NewGame",
@@ -1358,6 +1358,9 @@ return function(mod)
     local specials = regions[1].numbers.to.specials.byName
     mapmaker:addAll(specials, event.game.data.maps)
     later:addAll(specials, event.game.data.maps)
+    m.NavScenes.install(engine, engine.Space.ensureBundle(nil),
+      { flags = regions[1].numbers.to.flags.byName, specials = specials },
+      function() return options:get("menu") == "pokepad" end)
     useSharedCache(engine)
   end)
   -- After the other mods' own, which is when they change the engine.
