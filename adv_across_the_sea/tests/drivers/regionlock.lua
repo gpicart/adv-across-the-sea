@@ -128,10 +128,10 @@ local function captain()
   Story.talkTo(Kit.game, Story.object(CAPTAIN))
   Kit.press("a", M.Boxes.isOpen, 60)
   Kit.tap("a", 4)
-  settle({ ["They have rules"] = "1-captain", ["are over it"] = "2-captain-count" },
+  settle({ ["can't battle there"] = "1-captain", ["in your team are over it"] = "2-captain-count" },
     function() return M.Map.current == "EM_ROUTE104" end)
-  check(wasTold("nobody over Lv. 20 battles"), "the captain says the limit")
-  check(wasTold("5 of yours are over it") or wasTold("4 of yours are over it"), "and how many are over it")
+  check(wasTold("The maximum level in HOENN is 20"), "the captain says the limit")
+  check(wasTold("4 in your team are over it"), "and how many are over it")
   Kit.waitFor(function() return M.Map.current == "EM_ROUTE104" and not M.Warp._busy end, 3000)
   equal(M.Map.current, "EM_ROUTE104", "the boat arrives")
 end
@@ -139,13 +139,16 @@ end
 -- The professor and the first one there, and then the notice.
 local function arrive()
   for _ = 1, 1500 do
-    if wasTold("can't battle for now") then break end
+    if wasTold("Each BADGE you win here raises it") then break end
     Kit.tap("a", 6)
   end
-  check(wasTold("In HOENN, POKéMON over Lv. 20"), "the notice of the region")
+  check(wasTold("The maximum level in HOENN is 20. POKéMON over it can't battle here"), "the notice of the region")
   Kit.waitFor(M.Message.isWaiting)
   Kit.shot("regionlock-3-notice")
-  Kit.press("a", function() return M.Message.currentPage():find("locked") end, 30)
+  Kit.press("a", function() return M.Message.currentPage():find("raises it") end, 30)
+  Kit.waitFor(M.Message.isWaiting)
+  Kit.shot("regionlock-3b-notice-badges")
+  Kit.press("a", function() return M.Message.currentPage():find("in your team") end, 30)
   Kit.waitFor(M.Message.isWaiting)
   Kit.shot("regionlock-4-notice-count")
   Kit.press("a", M.Boxes.isOpen, 30)
@@ -230,6 +233,15 @@ local function growing()
   end
   equal(cat.level, 20, "at the limit nobody grows")
   equal(team()[6].level, 20, "and others stop there")
+  local exp = Kit.game.mods.exports.adv_exp
+  if exp then -- whoever stays out gets EXP. too, and no more
+    exp.setOption("expShare", "gen6")
+    st.playerParty = team()
+    st.playerParty[6].level, st.playerParty[6].exp = 9, nil
+    local were = levelsOf(team())
+    for _ = 1, 9 do Experience.awardFoe(st, { species = 242, level = 100, participants = { [4] = true } }, {}) end
+    equal(levelsOf(team()), were:gsub(" 9$", " 20"), "with EXP SHARE, the same")
+  end
   local ok = ItemUse.useRareCandy(Kit.session(), cat)
   check(not ok, "a RARE CANDY has no effect")
 end
@@ -298,7 +310,7 @@ local function nobody()
     if team()[i].level <= 20 then kept[#kept + 1] = table.remove(team(), i) end
   end
   U.wait(60)
-  check(wasTold("Nobody in your team can battle now"), "left with nobody, the game says so")
+  check(wasTold("Nobody in your team can battle here"), "left with nobody, the game says so")
   Kit.finish()
   local Encounters, Sight = require("src.core.game3.encounters"), require("src.core.game3.trainer_sight")
   Kit.go("EM_ROUTE102", 25, 14)
@@ -323,7 +335,7 @@ local function rises()
   told = {}
   badges("hoenn", 1)
   U.wait(60)
-  check(wasTold("In HOENN, POKéMON up to Lv. 24"), "a BADGE raises it")
+  check(wasTold("in HOENN is 24 now"), "a BADGE raises it")
   Kit.waitFor(M.Message.isWaiting)
   Kit.shot("regionlock-14-rises")
   Kit.finish()
@@ -334,8 +346,8 @@ local function back()
   told = {}
   Kit.go("FR_VERMILION_CITY", 34, 28)
   U.wait(60)
-  check(wasTold("In KANTO, POKéMON over Lv. 34"), "Kanto has its own")
-  check(not wasTold("locked"), "where all of them fit")
+  check(wasTold("The maximum level in KANTO is 34"), "Kanto has its own")
+  check(not wasTold("in your team"), "where all of them fit")
   Kit.finish()
   openTeam()
   Kit.shot("regionlock-15-kanto-team")
@@ -368,7 +380,7 @@ local function johto()
   told = {}
   Kit.go("JO_NEW_BARK_TOWN", 30, 17)
   U.wait(60)
-  check(wasTold("In JOHTO, POKéMON over Lv. 14"), "Johto's limit, FALKNER's 9 and five more")
+  check(wasTold("The maximum level in JOHTO is 14"), "Johto's limit, FALKNER's 9 and five more")
   Kit.finish()
   openTeam()
   Kit.shot("regionlock-18-johto-team")
@@ -376,7 +388,7 @@ local function johto()
   told = {}
   Kit.setFlag(badge)
   U.wait(60)
-  check(wasTold("up to Lv. 21"), "it rises with the ZEPHYRBADGE")
+  check(wasTold("in JOHTO is 21 now"), "it rises with the ZEPHYRBADGE")
   Kit.finish()
   Kit.setFlag(badge, false)
 end
@@ -442,7 +454,7 @@ local function saved()
   Kit.saveAndContinue()
   U.wait(120)
   U.wait(60)
-  check(not wasTold("can't battle for now"), "after CONTINUE it is not said again")
+  check(not wasTold("Each BADGE you win here raises it"), "after CONTINUE it is not said again")
 end
 
 local PARTS = { screens = screens, battles = battles, growing = growing, evolving = evolving, losing = losing,

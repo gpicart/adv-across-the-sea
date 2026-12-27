@@ -65,10 +65,10 @@ end
 
 t.equal(#checkCart("across_the_sea").mods, 1, "across_the_sea has this mod alone")
 
--- The mods of the four packs; the packs themselves have no code.
+-- The mods of the four repositories; the packs themselves have no code.
 local PACKS = {
   ["gpicart/adv-dex"] = { "adv_wild", "adv_dexnav", "adv_pokedex", "adv_shiny", "adv_evos" },
-  ["gpicart/adv-challenge"] = { "adv_difficulty", "adv_scaling", "adv_exp" },
+  ["gpicart/adv-challenge"] = { "adv_difficulty", "adv_scaling", "adv_exp", "adv_battle" },
   ["gpicart/adv-moves"] = { "adv_fairy", "adv_movesets", "adv_items", "adv_split", "adv_learn" },
   ["gpicart/adv-day"] = { "adv_day" },
 }
