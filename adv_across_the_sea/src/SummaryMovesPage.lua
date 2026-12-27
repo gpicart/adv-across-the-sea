@@ -54,6 +54,7 @@ function SummaryMovesPage:hearts(kind, count, x, y)
 end
 
 function SummaryMovesPage:drawBadge(move, y)
+  if move.type then return PadTypes.drawBadge(self.engine, self.frame, move.type, INSIDE.left, y) end
   if move.badge then PadTypes.draw(self.engine, move.badge, INSIDE.left, y) end
 end
 

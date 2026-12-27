@@ -26,7 +26,7 @@ local function oneLine(text) return (tostring(text):gsub("%s*\n%s*", " ")) end
 
 function SummaryMoves:inBattle(move, rec)
   local power, accuracy = tonumber(rec.power) or 0, tonumber(rec.accuracy) or 0
-  move.badge = tonumber(rec.type) or 0
+  move.type = tonumber(rec.type) or 0
   move.power = power >= HAS_NO_POWER and tostring(power) or "---"
   move.accuracy = accuracy > 0 and tostring(accuracy) or "---"
   move.category = self.categories:of(move.id)
