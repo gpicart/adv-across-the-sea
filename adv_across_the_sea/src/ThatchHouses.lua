@@ -5,55 +5,78 @@ local folder = (...):gsub("[^.]+$", "")
 local OldParts = require(folder .. "OldParts")
 local Parts = require(folder .. "HouseParts")
 local Picture = require(folder .. "Picture")
-local Pixels = require(folder .. "Pixels")
+local SolidParts = require(folder .. "SolidParts")
 
 local ThatchHouses = {}
 
 local INK, GRAY, WHITE = Parts.INK, Parts.GRAY, Parts.WHITE
-local STRAW = { { 247, 222, 123 }, { 222, 181, 82 }, { 189, 140, 57 }, { 148, 99, 49 }, { 107, 66, 41 } }
 local STONE, TIMBER, RED = OldParts.STONE, OldParts.TIMBER, OldParts.RED
-local LOG = { 90, 66, 74 }
 
 local WIDE = 80
 
--- A bundle of straw is a short stroke, lighter or darker than those around
--- it.  `slant` is how much a stroke goes down by column.
-local function straw(column, line, slant, base)
-  local along = line - math.floor(column * slant)
-  local strand = Pixels.chance(math.floor(column / 6 + along % 5 * 0.4), along, 11)
-  local tone = base + (strand > 0.84 and -1 or strand < 0.2 and 1 or 0)
-  return STRAW[math.max(1, math.min(4, tone))]
-end
+local THATCH = { { 255, 239, 148 }, { 239, 206, 107 }, { 214, 173, 74 }, { 181, 132, 57 }, { 132, 90, 49 },
+  { 99, 66, 49 } }
+local STONES = { { 222, 222, 231 }, { 181, 181, 198 }, { 132, 132, 156 }, { 107, 107, 132 } }
+local SOOT = { 41, 33, 49 }
 
-local GABLE = { high = 19, deep = 32, eave = 6 }
+-- The walls' colours, by face: left, front and right.
+local SKINS = {
+  plaster = { { 247, 247, 222 }, { 222, 231, 198 }, { 165, 181, 165 } },
+  rail = { { 214, 173, 115 }, { 173, 132, 90 }, { 115, 82, 66 } },
+  boards = { { 165, 123, 82 }, { 132, 99, 66 }, { 90, 66, 57 }, { 82, 57, 49 } },
+  shade = { { 148, 165, 156 }, { 107, 115, 132 }, { 181, 198, 173 } },
+}
 
--- Both slopes of a roof whose end is seen, from its ridge to the eaves.
-local function slopes(c, y)
-  local middle = (WIDE - 1) / 2
-  for column = 0, WIDE - 1 do
-    local away = math.abs(column - middle)
-    local top = y + math.floor(GABLE.high * away / middle + 0.5)
-    for line = 0, GABLE.deep - 1 do
-      local left = GABLE.deep - 1 - line
-      local tone = straw(away, line + 40, 0.45, column < middle and 3 or 2)
-      if left < GABLE.eave then tone = STRAW[left < 2 and 5 or 4] end
-      if left == GABLE.eave then tone = STRAW[1] end
-      if line == 0 or left == 0 or column == 0 or column == WIDE - 1 then tone = INK end
-      c:dot(tone, column, top + line)
+-- KURT's: its ridge comes towards us, and the gable is deep in the shadow of
+-- the straw.
+local GABLE = { x = 0, w = WIDE, y = 5, high = 19, deep = 36, thick = 8, back = 5 }
+local GABLE_WALL = { x = 6, w = 67, top = 54, foot = 78, side = 7, rise = 4, skirt = 8, shadow = 4 }
+
+-- The wall up to the straw, with its posts and what the roof darkens of it.
+local function gableEnd(c)
+  for column = 8, WIDE - 10 do
+    local top = GABLE.y + SolidParts.gableFall(GABLE, column) + GABLE.deep
+    for line = top, 53 do
+      local deep = line - top
+      c:dot(SKINS.shade[deep < 3 and 2 or deep < 7 and 1 or 3], column, line)
     end
   end
+  for _, x in ipairs({ 22, 37, 52 }) do
+    local top = GABLE.y + SolidParts.gableFall(GABLE, x + 2) + GABLE.deep - 2
+    SolidParts.post(c, TIMBER, x, top, 5, 54 - top)
+  end
+  c:box(INK, 5, 51, 69, 6)
+  c:box(TIMBER[1], 6, 52, 67, 1)
+  c:box(TIMBER[2], 6, 53, 60, 3)
+  c:box(TIMBER[3], 66, 53, 7, 3)
 end
 
--- Logs crossed over the ridge, one pair after another.
+-- A roll of straw along the ridge, as light as it is round, and its end.
+local function roll(c, x, y, h)
+  local tones = { 3, 1, 1, 2, 2, 3, 3, 4, 5 }
+  c:box(THATCH[6], x + 11, y + 4, 2, h - 6)
+  c:box(INK, x, y + 1, 11, h)
+  c:box(INK, x + 1, y, 9, h + 2)
+  for i, tone in ipairs(tones) do c:box(THATCH[tone], x + i, y + 1, 1, h) end
+  c:box(INK, x + 1, y + h - 8, 9, 1)
+  c:box(THATCH[4], x + 1, y + h - 7, 9, 7)
+  c:box(THATCH[3], x + 2, y + h - 6, 6, 5)
+  c:box(THATCH[5], x + 4, y + h - 4, 3, 2)
+end
+
+-- Logs laid across the ridge, one after another, with their cut ends in sight
+-- and the shadow of each on the straw.
 local function crossed(c, x, y, count)
   for i = 0, count - 1 do
-    local top = y + i * 7
-    c:box(INK, x + 3, top, 6, 7)
-    c:box(LOG, x + 4, top + 1, 4, 5)
-    c:box(INK, x, top + 1, 4, 3)
-    c:box(INK, x + 8, top + 1, 4, 3)
-    c:box(LOG, x + 1, top + 2, 2, 1)
-    c:box(LOG, x + 9, top + 2, 2, 1)
+    local top = y + i * 8
+    if i > 0 then c:box(THATCH[6], x + 3, top + 5, 15, 2) end
+    c:box(INK, x, top + 1, 17, 5)
+    c:box(INK, x + 3, top, 11, 5)
+    c:box(TIMBER[1], x + 4, top + 1, 9, 1)
+    c:box(TIMBER[2], x + 1, top + 2, 15, 2)
+    c:box(TIMBER[3], x + 1, top + 4, 15, 1)
+    c:box(OldParts.OAK[1], x + 1, top + 2, 2, 2)
+    c:box(TIMBER[3], x + 14, top + 2, 2, 2)
   end
 end
 
@@ -65,74 +88,73 @@ local function ball(c, x, y)
   c:box(WHITE, x + 3, y + 3, 2, 2)
 end
 
-local function front(c, leaf)
-  OldParts.wall(c, 7, 50, 65, 28, {})
-  OldParts.window(c, 41, 58, 23, 11)
-  OldParts.door(c, leaf, 17, 60, 18)
+-- The door, set back between its posts under a small lintel, and a window that
+-- stands out of the wall over its own shadow.
+local function solidFront(c)
+  for _, x in ipairs({ 12, 34, 64 }) do SolidParts.post(c, TIMBER, x, 52, 5, 27) end
+  c:box(INK, 16, 59, 18, 20)
+  OldParts.door(c, OldParts.OAK, 17, 61, 18)
+  c:box(SKINS.shade[2], 18, 61, 14, 2)
+  OldParts.window(c, 41, 58, 21, 11)
+  c:box(INK, 40, 68, 23, 3)
+  c:box(TIMBER[1], 41, 69, 21, 1)
+  c:box(STONE[1], 15, 77, 19, 1)
+  c:box(STONE[2], 15, 78, 19, 1)
 end
 
 function ThatchHouses.kurts()
   return Picture.draw(WIDE, 80, function(c)
-    front(c, OldParts.OAK)
-    OldParts.gableWall(c, 0, 4, { w = WIDE, high = GABLE.high, deep = GABLE.deep }, 52)
-    c:box(INK, 7, 52, 65, 4)
-    c:box(TIMBER[1], 8, 53, 63, 2)
-    slopes(c, 4)
-    crossed(c, 34, 0, 5)
-    ball(c, 36, 43)
+    SolidParts.wall(c, SKINS, GABLE_WALL)
+    solidFront(c)
+    gableEnd(c)
+    SolidParts.gabled(c, THATCH, GABLE)
+    roll(c, 34, 1, 39)
+    crossed(c, 31, 2, 4)
+    ball(c, 36, 47)
   end)
 end
 
-local HIP = { top = 13, h = 41, cut = 11, crest = 28 }
-
-local function hipCut(line)
-  local edge = math.min(line, HIP.h - 1 - line)
-  return math.max(0, HIP.cut - edge)
-end
-
-local function hipped(c)
-  for line = 0, HIP.h - 1 do
-    local cut = hipCut(line)
-    for column = cut, WIDE - 1 - cut do
-      local side = math.min(column, WIDE - 1 - column) - cut
-      local base = side < 8 and 3 or line < HIP.h * 0.55 and 2 or 3
-      local tone = straw(line, column, 0.2, base)
-      if HIP.h - 1 - line < 5 then tone = STRAW[4] end
-      if side == 0 or line == 0 or line == HIP.h - 1 then tone = INK end
-      c:dot(tone, column, HIP.top + line)
-    end
-  end
-end
+-- The charcoal makers': its ridge from side to side, straw in three layers on
+-- its four slopes, and walls that turn away at both ends.
+local KILN = { x = 0, w = 80, ridge = 11, eave = 57, side = 14, rise = 9, top = 22, thick = 7, layers = 3 }
+local KILN_WALL = { x = 6, w = 67, top = 51, foot = 78, side = 7, rise = 4, skirt = 8, shadow = 11 }
 
 -- The straw is thicker along its ridge, and three logs hold it down.
 local function crest(c)
-  local x, y = (WIDE - HIP.crest) / 2, HIP.top - 4
-  c:box(INK, x, y, HIP.crest, 11)
-  c:box(STRAW[1], x + 1, y + 1, HIP.crest - 2, 3)
-  c:box(STRAW[2], x + 1, y + 4, HIP.crest - 2, 4)
-  c:box(STRAW[4], x + 1, y + 8, HIP.crest - 2, 2)
-  for i = 0, 2 do
-    c:box(INK, x + 3 + i * 9, y - 3, 5, 11)
-    c:box(RED[3], x + 4 + i * 9, y - 2, 3, 9)
-    c:box(RED[2], x + 4 + i * 9, y - 2, 1, 9)
+  local x, y, w = 18, 5, 44
+  c:box(THATCH[5], x + 4, y + 11, w - 8, 3)
+  c:box(INK, x, y + 1, w, 10)
+  c:box(INK, x + 1, y, w - 2, 12)
+  c:box(THATCH[1], x + 1, y + 1, w - 2, 3)
+  c:box(THATCH[2], x + 1, y + 4, w - 2, 3)
+  c:box(THATCH[4], x + 1, y + 7, w - 2, 3)
+  c:box(THATCH[5], x + 1, y + 10, w - 2, 1)
+  for column = x + 3, x + w - 4, 4 do c:box(THATCH[3], column, y + 2, 1, 4) end
+  for _, at in ipairs({ x + 4, x + 17, x + 30 }) do
+    c:box(THATCH[5], at + 6, y + 2, 2, 9)
+    c:box(INK, at, y - 3, 6, 15)
+    c:box(RED[2], at + 1, y - 2, 4, 5)
+    c:box(RED[1], at + 1, y - 2, 4, 1)
+    c:box(RED[1], at + 1, y - 2, 1, 12)
+    c:box(RED[3], at + 2, y + 3, 3, 8)
   end
 end
 
+-- It stands on the slope towards us, which its shadow darkens.
 local function chimney(c)
-  c:box(INK, 60, 0, 12, 10)
-  c:box(STONE[1], 61, 1, 10, 8)
-  c:box(STONE[2], 66, 1, 5, 8)
-  c:box(GRAY, 62, 2, 8, 2)
-  c:box(INK, 62, 9, 8, 8)
-  c:box(STONE[2], 63, 9, 6, 8)
+  for line = 0, 3 do c:box(THATCH[6], 58 + line, 28 + line, 9 - line, 1) end
+  SolidParts.block(c, STONES, { x = 57, y = 3, w = 6, h = 21, top = 5, side = 4 })
+  c:box(SOOT, 59, 5, 6, 2)
+  for line = 12, 22, 5 do c:box(STONES[4], 58, line, 8, 1) end
 end
 
 function ThatchHouses.kiln()
   return Picture.draw(WIDE, 80, function(c)
-    front(c, OldParts.OAK)
-    chimney(c)
-    hipped(c)
+    SolidParts.wall(c, SKINS, KILN_WALL)
+    solidFront(c)
+    SolidParts.hipped(c, THATCH, KILN)
     crest(c)
+    chimney(c)
   end)
 end
 
