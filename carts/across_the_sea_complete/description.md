@@ -8,7 +8,7 @@ The cartridge installs:
 
 - A Tale Across the Sea: both regions, and the boat between them.
 - [Advance Dex](https://github.com/gpicart/adv-dex): all 386 Pokemon can be caught without trading. It adds a DexNav and a new Pokedex.
-- [Advance Challenge](https://github.com/gpicart/adv-challenge): better trainer AI. Hard and Ultra modes, level scaling and rematches are in OPTIONS.
+- [Advance Challenge](https://github.com/gpicart/adv-challenge): better trainer AI. Hard and Ultra modes, level scaling and rematches are in OPTIONS. It comes with Advance Battle, a new battle screen that throws your last ball with SELECT.
 - [Advance Moves](https://github.com/gpicart/adv-moves): the physical/special split, the Fairy type, 75 newer moves and held items.
 - [Advance Day](https://github.com/gpicart/adv-day): day and night.
 
