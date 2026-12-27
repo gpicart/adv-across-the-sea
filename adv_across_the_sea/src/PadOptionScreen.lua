@@ -15,6 +15,9 @@ PadOptionScreen.__index = PadOptionScreen
 
 local S, C, ink = PadPainter.SCREEN, PadPainter.COLORS, PadPainter.ink
 local LIST = { x = 17, y = 33, width = 206, pitch = 16, seen = PadOptionScreen.SEEN }
+-- The list while the help of the row has two lines, which take the last one.
+local SHORT = { x = LIST.x, y = LIST.y, width = LIST.width, pitch = LIST.pitch, seen = LIST.seen - 1 }
+local HELP_Y = PadFrame.FOOT - PadFrame.LINE - 1 -- the first of the two
 local STRIP = { right = S.x + S.width - 4, y = S.y + 1, pitch = 15 }
 local DULL = { 0.62, 0.64, 0.74, 1 } -- the light on the icons of the other sections
 local SWITCH = { width = 28, height = 12, knob = 10 }
@@ -115,22 +118,29 @@ function PadOptionScreen:drawRow(row, text, y, right, isChosen)
   if isChosen and row.step then PadPieces.drawBefore(x - width - 8, y + 4) end
 end
 
-function PadOptionScreen:drawList(rows, chosen, textOf)
-  self.pieces:drawList(LIST, #rows, chosen, function(index, y, right, isChosen)
+function PadOptionScreen:drawList(box, rows, chosen, textOf)
+  self.pieces:drawList(box, #rows, chosen, function(index, y, right, isChosen)
     self:drawRow(rows[index], textOf(rows[index]), y, right, isChosen)
   end)
+end
+
+function PadOptionScreen:drawHelp(help, isLong)
+  if not isLong then return self.frame:drawWords(help) end
+  self.frame.font.draw(help, S.x + 6, HELP_Y, { colors = INK.word.colors, linePitch = PadFrame.LINE })
 end
 
 -- `view`: sections, the rows of each; open, the number of the one shown;
 -- chosen, the row under the cursor; textOf(row), its value.
 function PadOptionScreen:draw(view)
   local section, rows = OptionSections.LIST[view.open], view.sections[view.open]
+  local help = OptionWords.HELP[rows[view.chosen].id] or section.hint
+  local isLong = help:find("\n", 1, true) ~= nil
   self.frame:draw(function()
     self.pieces:drawTitle(section.name)
     self:drawStrip(view.sections, view.open)
-    self:drawList(rows, view.chosen, view.textOf)
-    self.frame:drawWords(OptionWords.HELP[rows[view.chosen].id] or section.hint)
-  end)
+    self:drawList(isLong and SHORT or LIST, rows, view.chosen, view.textOf)
+    self:drawHelp(help, isLong)
+  end, isLong and 2 or 1)
 end
 
 return PadOptionScreen

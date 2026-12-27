@@ -80,7 +80,12 @@ end
 
 local function help()
   local function fits(text, what)
-    check(width(text) <= ROOM, ("%s: %d pixels, \"%s\""):format(what, width(text), text))
+    local lines = 0
+    for line in text:gmatch("[^\n]+") do
+      lines = lines + 1
+      check(width(line) <= ROOM, ("%s: %d pixels, \"%s\""):format(what, width(line), line))
+    end
+    check(lines <= 2, what .. " has two lines at most")
   end
   for id, text in pairs(Words.HELP) do fits(text, id) end
   for _, section in ipairs(Sections.LIST) do fits(section.hint, section.id) end
@@ -136,6 +141,7 @@ local function page(number)
   if not ours then return end
   for at = 1, #list do
     equal(ours.chosen, at, "the cursor of " .. name .. " is on")
+    if (Words.HELP[list[at].id] or ""):find("\n") then shot("help-" .. list[at].id:gsub("%.", "-")) end
     change(list[at])
     if at == #list and at > Screen.SEEN then shot("page-" .. name .. "-end") end
     Kit.tap("down", 3)

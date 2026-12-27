@@ -14,7 +14,9 @@ A save made in Kanto or Johto needs the mod. Without it, it opens with you at ho
 
 A region's trainers and wild POKéMON are stronger the more badges you bring from the others, so any order works. OPTIONS has it in CHALLENGE: LEVELS, BY BADGES or ORIGINAL.
 
-**REGION LOCK**, in CHALLENGE too, starts on OFF. It is for those who want to begin again in each region: once you have been on the boat, the POKéMON over a region's limit cannot battle there. The limit is five levels over the strongest POKéMON of the region's next LEADER, and after the eight BADGES, of its CHAMPION:
+**REGION LOCK**, in CHALLENGE too, starts on OFF. It gives each region a maximum level, so that you need a new team when you get to one. A POKéMON over it cannot battle in that region. For example, with no BADGES of Hoenn the maximum there is Lv. 20: a CHARIZARD of Lv. 33 can come with you, but it does not battle until Hoenn's maximum goes up to 33 or more.
+
+It begins with your first trip by boat, and from then on every region has its maximum, the first one too. Each BADGE you win in a region raises it there, and winning its LEAGUE ends it. It is five levels more than the strongest POKéMON of the next LEADER, or of the CHAMPION once you have the eight:
 
 | BADGES of the region | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
 |---|---|---|---|---|---|---|---|---|---|
@@ -22,7 +24,7 @@ A region's trainers and wild POKéMON are stronger the more badges you bring fro
 | Johto | 14 | 21 | 25 | 30 | 35 | 40 | 40 | 45 | 55 |
 | Hoenn | 20 | 24 | 29 | 34 | 36 | 38 | 47 | 51 | 63 |
 
-The team shows the limit, and a padlock on who is over it. Those can still use their moves outside battles and are back as soon as a BADGE lifts the limit or you sail to a region where they fit. Nobody gains EXP. past it, nor levels with a RARE CANDY. If nobody in the team fits, the game offers to open the BOXES, and until then no wild POKéMON come out and trainers let you pass. LEVELS is not on the list while it is on, since the limit already does its work.
+Your team's screen shows the maximum on top, and a padlock on each POKéMON over it. Those can still use CUT, SURF, FLY and the like. Nobody gains levels past it, by EXP. or by RARE CANDY. If your whole team is over it, the game offers to open the BOXES, and until you change your team no wild POKéMON appear and no trainer stops you. LEVELS is not on the list while REGION LOCK is on.
 
 ## The POKéPAD
 

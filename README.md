@@ -2,27 +2,65 @@
 
 A mod for gen1recomp. Based on the Pokemon Gen 1 Recompilation Project by BOIS CLUB GAMES, LLC (https://github.com/bryanthaboi/gen1recomp).
 
-Play Kanto, Johto and Hoenn in the same save. Pick the region you want to start in, and once you have three badges you can take a boat to the other two. After that you can go back and forth whenever you want.
+![The cartridge's label](carts/across_the_sea/label.png)
+
+Play Kanto, Johto and Hoenn in the same save, with the same team. Start in the region you want. With three badges you can take a boat to the other two, and from then on you go back and forth whenever you like.
+
+That is 24 gyms, three Leagues, the Sevii Islands and the Battle Frontier on one trainer card.
+
+**[Download](https://github.com/gpicart/adv-across-the-sea/releases/latest)** · **[How to install](#installing)** · **[Pictures](https://github.com/gpicart/adv-across-the-sea/releases/latest/download/across-the-sea-pictures.png)** · **[Guide](docs/guide.md)** · **[Changelog](CHANGELOG.md)**
 
 This is a beta. The three regions can be played from start to end, but there may be bugs. If you find one, open an [issue](https://github.com/gpicart/adv-across-the-sea/issues).
 
-[Pictures](https://github.com/gpicart/adv-across-the-sea/releases/latest/download/across-the-sea-pictures.png)
+## What you can do
 
-## Features
-
-- The three regions are complete, with their stories, gyms and Leagues. The Sevii Islands are in too.
-- Johto is Gold, Silver and Crystal's, drawn again in the style of the other two. It needs no ROM of its own.
-- You keep your team and your bag when you cross.
-- You can do the regions in any order. Trainers and wild Pokemon get stronger with the badges you bring from the others.
-- You can play as Red, Leaf, Ethan, Lyra, Brendan or May.
-- You can start with a Pokemon from Kanto, Johto or Hoenn, and you get another one when you reach each of the others.
-- START opens the POKéPAD, a new menu that is the same in every region. It has the bag, the team, the map, the phone, and a page with what there is to do each day.
-- Each region's DAY-CARE raises its own POKéMON. They give you their number too, and call you when there is an EGG.
-- Some trainers you beat in Kanto and Johto give you their number, and some call you for a rematch.
-- The trainer card is a passport with room for the 24 badges and the three Leagues.
-- ATLAS, a young mapmaker, is your rival everywhere. After the three Leagues he has one last trip for you.
+- **Play three whole games as one.** Every story, every gym, the Safari Zones, the Game Corners and the Trainer Tower. Each region remembers how far you got.
+- **See Johto drawn again.** It is Gold, Silver and Crystal's, in the style of the other two. It needs no ROM of its own.
+- **Take everything with you.** Your team, your bag, your money and your boxes cross with you.
+- **Choose the order.** A region gets stronger with the badges you bring from the others.
+- **Start with any of nine Pokemon**, from Kanto, Johto or Hoenn. When you reach each of the other regions, its professor gives you another one.
+- **Play as Red, Leaf, Ethan, Lyra, Brendan or May**, in any region.
+- **Start over in each region, if you want.** With [Region Lock](#region-lock) on, Pokemon above a region's maximum level cannot battle there.
+- **Fill a passport.** The trainer card has room for the 24 badges and the three Leagues, and counts how many times you crossed the sea.
+- **Meet ATLAS**, a young mapmaker and your rival everywhere. After the three Leagues he has one last trip for you.
 
 You do not need any other mod.
+
+## Region Lock
+
+An option for starting over in each region, so you don't cross the sea with a team that beats everybody.
+
+With it on, each region has a maximum level. A Pokemon above it cannot battle there. The badges you win in that region raise the maximum:
+
+| Badges in the region | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Kanto | 19 | 26 | 29 | 34 | 48 | 48 | 52 | 55 | 68 |
+| Johto | 14 | 21 | 25 | 30 | 35 | 40 | 40 | 45 | 55 |
+| Hoenn | 20 | 24 | 29 | 34 | 36 | 38 | 47 | 51 | 63 |
+
+For example, you arrive in Hoenn with a level 40 Charizard and no Hoenn badges. The maximum is 20, so Charizard cannot battle and you need other Pokemon. With your sixth Hoenn badge the maximum is 47, and Charizard can battle again.
+
+- You can still travel with a locked Pokemon. It has a padlock on it, and it can Cut, Surf and Fly.
+- Pokemon stop gaining experience at the maximum, and Rare Candies do not take them past it.
+- It starts with your first boat trip and works in every region, each with its own badges. A region whose League you have won has no maximum.
+- The captain tells you the maximum before you sail, and you can change your team from the boxes when you arrive.
+- With [Advance Scaling](https://github.com/gpicart/adv-challenge/blob/main/adv_scaling/README.md), trainers go by the Pokemon you can use, not by the locked ones.
+
+It is off by default. Turn it on in OPTIONS, under CHALLENGE.
+
+## The POKéPAD
+
+START opens a new menu, the same in every region, with new screens for the bag, the team, the boxes, the map, the shops and the options. You can go back to the original ones in OPTIONS.
+
+- **Boxes** anywhere, without looking for a PC.
+- **A phone.** 53 trainers in Kanto and 32 in Johto can give you their number and ask for a rematch, and each Day Care calls you when there is an Egg.
+- **Today**, a page with what there is to do each day in every region.
+
+## Comfort
+
+- Use HMs without teaching them: having the HM and its badge is enough.
+- An autosave that does not touch your own save, and the option to retry a boss you lost to.
+- Smaller options: use another Repel when one ends, faster healing, double money and half prices.
 
 ## What you need
 
@@ -47,7 +85,7 @@ These are optional and work in every region. The complete cartridge has them all
 
 With a mod that shows the map in 3D, [Voxel Diorama](https://github.com/Tooandorisu/Voxel-Diorama) or [SuperVoxel69](https://github.com/bryanthaboi/supervoxel69), Kanto and Johto are in 3D too. Use only one of them.
 
-What changed: [CHANGELOG.md](CHANGELOG.md). How to work on it: [CONTRIBUTING.md](CONTRIBUTING.md).
+How to work on it: [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Credits
 
