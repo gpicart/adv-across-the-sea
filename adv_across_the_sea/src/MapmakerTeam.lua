@@ -19,7 +19,7 @@ local CLEVER = 7 -- the AI of the games' rivals: no useless moves, and the best 
 function MapmakerTeam.new(engine, story, starters, starterVars, looks)
   local names = engine.Constants.of(engine.GameVersion.get())
   return setmetatable({ engine = engine, story = story, starters = starters, starterVars = starterVars,
-    picture = looks.picture, difficulty = looks.difficulty, layers = looks.layers,
+    picture = looks.picture, difficulty = looks.difficulty, layers = looks.layers, able = looks.able,
     moves = names.moves.byName, items = names.items.byName,
     species = names.species.byName, class = names.trainer_classes.byName[CLASS] }, MapmakerTeam)
 end
@@ -51,7 +51,8 @@ end
 function MapmakerTeam:level(meeting)
   local best, session = 0, self.engine.Runtime.getSession()
   if not meeting.part then return meeting.level end
-  for _, mon in ipairs(session and session.party or {}) do best = math.max(best, tonumber(mon.level) or 0) end
+  local team = session and self.able(session.party) or {}
+  for _, mon in ipairs(team) do best = math.max(best, tonumber(mon.level) or 0) end
   return math.min(TOP - AHEAD, math.max(meeting.level, best - AHEAD))
 end
 

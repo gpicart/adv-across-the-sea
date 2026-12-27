@@ -4,6 +4,7 @@
 local folder = (...):gsub("[^.]+$", "")
 local BoxItems = require(folder .. "BoxItems")
 local PadBoxPicker = require(folder .. "PadBoxPicker")
+local Padlock = require(folder .. "Padlock")
 local PadBoxTeam = require(folder .. "PadBoxTeam")
 local PadFrame = require(folder .. "PadFrame")
 local PadPainter = require(folder .. "PadPainter")
@@ -97,6 +98,12 @@ function PadBoxScreen:drawItemMark(view, mon, right, bottom)
   love.graphics.draw(image, right - image:getWidth(), bottom - image:getHeight())
 end
 
+-- Who cannot battle in this region has a padlock, by the left corner below.
+function PadBoxScreen.drawLock(view, mon, left, bottom)
+  if view.lifted and view.lifted.mon == mon or not view.locks(mon) then return end
+  love.graphics.draw(Padlock.small(), left, bottom - Padlock.small():getHeight())
+end
+
 -- The places first, so that no POKéMON is cut by the one beside it.
 function PadBoxScreen:drawMons(view, box, id)
   local group = view.group
@@ -113,6 +120,7 @@ function PadBoxScreen:drawMons(view, box, id)
       local isUp = isHere and view.cursor == slot and view.isBouncing and not view.holding
       self:drawMon(mon, x, y - (isUp and 1 or 0),
         { isUp = isUp, alpha = alphaOf(view, mon, group and group:indexOf(id, slot)) })
+      PadBoxScreen.drawLock(view, mon, x - GRID.wide / 2 + 1, y + ICON.up - ICON.half + GRID.high - 2)
       if view.isItems then
         self:drawItemMark(view, mon, x + GRID.wide / 2 - 2, y + ICON.up - ICON.half + GRID.high - 2)
       end

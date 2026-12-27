@@ -3,7 +3,8 @@
 -- by boat for the first time gets them on, and is told so by the professor
 -- (VoyagePeople.levelsScript).  The player can turn them off again.  Without
 -- that mod the badges say how strong the region is (RegionLevels.lua), and the
--- professor says that.
+-- professor says that.  With REGION LOCK the region is as its game made it,
+-- and there is nothing to mend or to say.
 local SecondRegion = {}
 
 local MOD = "adv_scaling"
@@ -26,6 +27,7 @@ end
 
 -- What the professor has to say: "levels", "badges", or nil for nothing.
 function SecondRegion.news(find, levels)
+  if levels:isLocked() then return nil end
   if SecondRegion.keepUp(find) then return "levels" end
   return levels:isRaised() and "badges" or nil
 end
