@@ -110,7 +110,7 @@ function PadBagScreen:nameOf(name)
 end
 
 function PadBagScreen:drawMachine(move)
-  PadTypes.drawBadge(self.engine, self.frame, self.pieces, move.type, MACHINE.badge, NAME.y - 1)
+  PadTypes.drawBadge(self.engine, self.frame, move.type, MACHINE.badge, NAME.y - 1)
   self.font.draw(self.frame:fitted(move.name, NAME.width, INK.word), NAME.x, NAME.y + NAME.pitch + 1, INK.word)
 end
 

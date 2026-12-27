@@ -83,7 +83,7 @@ function PadShopScreen:drawHead(card)
   end
   if card.move then
     self.font.draw(card.name, HEAD.beside, y, INK.word)
-    PadTypes.drawBadge(self.engine, self.frame, self.pieces, card.move.type, HEAD.beside, y + HEAD.second - 1)
+    PadTypes.drawBadge(self.engine, self.frame, card.move.type, HEAD.beside, y + HEAD.second - 1)
   elseif card.owned then
     self.font.draw(card.label, HEAD.beside, y, INK.note)
     self.font.draw(card.owned, HEAD.beside, y + HEAD.second - 2, INK.word)
