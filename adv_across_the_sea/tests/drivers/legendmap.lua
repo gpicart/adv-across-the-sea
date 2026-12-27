@@ -1,6 +1,8 @@
 -- The mapmaker's map as a KEY ITEM: from the BAG and with SELECT, and what
 -- its marks say of each legendary POKéMON as things change.
 --
+-- It reads what is drawn: with a DRIVER_SPEED over 10 it misses lines.
+--
 --   EMERALD_ROM=<path> FIRERED_ROM=<path> tools/driver.sh adv_across_the_sea/tests/drivers/legendmap.lua
 local Kit = dofile(debug.getinfo(1, "S").source:match("^@(.*/)") .. "kit.lua")
 local M, check, equal = Kit.M, Kit.check, Kit.equal

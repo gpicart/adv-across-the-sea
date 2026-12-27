@@ -16,7 +16,7 @@ local SKILL = 12 -- how good their POKéMON are, of 31
 -- trainers are found here too.
 function OwnTrainers.new(region, engine, firsts, picture, host)
   local names = engine.Constants.of(engine.GameVersion.get())
-  return setmetatable({ region = region, engine = engine, firsts = firsts, picture = picture, host = host,
+  return setmetatable({ region = region, engine = engine, firsts = firsts, picture = picture, host = host, before = {},
     classes = names.trainer_classes.byName, species = names.species.byName, moves = names.moves.byName }, OwnTrainers)
 end
 
@@ -116,14 +116,27 @@ function OwnTrainers:install()
   for i, fight in ipairs(self.region.story.fights) do trainers[self:number(i)] = self:row(fight) end
 end
 
--- How a battle ends when it is lost: what FireRed's first rival asks for,
--- heal, and no way back to a CENTER; in the LEAGUE there is one.
+-- How a battle is lost, as FireRed's rival has it: with his words and, if it
+-- `goesOn`, healed on the spot; the others end at the last CENTER.
 local function ending(fight)
-  if fight.league then return {} end
-  return { earlyRival = true, rivalFlags = 1, noWhiteout = true }
+  return { earlyRival = true, rivalFlags = fight.goesOn and 1 or 0, noWhiteout = fight.goesOn }
 end
 
--- From a script: RESULT is 1 when the player lost.  The story goes on.
+-- How a flag is before the battle begins: who loses and wakes up at a CENTER
+-- finds whoever had come out for it hidden again.
+function OwnTrainers:takesBack(id, flag, was)
+  self.before[id] = self.before[id] or {}
+  self.before[id][flag] = was
+end
+
+function OwnTrainers:asBefore(fight)
+  if fight.goesOn then return end
+  for flag, was in pairs(self.before[fight.id] or {}) do
+    self.engine.Flags.setFlag(self.engine.Space.store, nil, flag, was)
+  end
+end
+
+-- From a script: RESULT is 1 when the player lost.
 function OwnTrainers:fight(index, ctx, adapters)
   local engine, fight, number, over = self.engine, self.region.story.fights[index], self:number(index), false
   local function text(words) return engine.TextIR.fromAscii(words) end
@@ -133,6 +146,7 @@ function OwnTrainers:fight(index, ctx, adapters)
   options.trainerId, options.defeatText = number, text(fight.texts.defeat)
   options.victoryText = fight.texts.victory and text(fight.texts.victory)
   adapters.startTrainerBattle(engine.Trainers.foeFromId(number), function(result)
+    if result ~= "win" then self:asBefore(fight) end
     engine.Flags.setVar(engine.Space.store, ctx, RESULT, result == "win" and 0 or 1)
     over = true
   end, options)

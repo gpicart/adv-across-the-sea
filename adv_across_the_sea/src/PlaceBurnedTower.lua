@@ -18,7 +18,7 @@ local MEETING = {
     .. "They say that POKéMON of legend sleep\nhere. I came for them.\\p"
     .. "And there's nothing! All this way to\nan old ruin for nothing!\\p"
     .. "It's your fault. You bring bad luck!" },
-  { "fight", "silver3", won = SCORN, lost = SCORN },
+  { "fight", "silver3", won = SCORN },
   { "sound", "SE_WARP_IN" },
   { "leave", "silver" },
   { "set", "SILVER_LEFT_BURNED" },

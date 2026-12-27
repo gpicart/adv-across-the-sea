@@ -102,6 +102,7 @@ local function numbersOf(...)
   end
   return out
 end
+local takesBack
 local backs = {}
 for _, person in ipairs(Kit.module("PhoneTrainers").johto) do backs[person.trainer] = true end
 local names = { flags = setmetatable(numbered(Johto.story.flags, Johto.flags), { __index = emerald.flags.byName }),
@@ -121,9 +122,12 @@ local names = { flags = setmetatable(numbered(Johto.story.flags, Johto.flags), {
   signOf = function(map, number) return map .. ":sign" .. number end,
   obstacle = function(who) return Kit.module("OwnObstacles").KINDS[who] and "FR_" .. who end,
   comesBack = function(id) return backs[id] end,
+  takesBack = function(...) return takesBack(...) end,
   marts = {}, mapNumber = function(id) return Johto.mapGroups, RegionWarps.numberOf(Johto, id) end,
   gives = function(kind) return { { op = "gives", kind } } end }
 function names.fightOf(id) return Johto.story.fights[numbers(Johto.story.fights)[id]] end
+local before = {}
+function takesBack(id, flag, was) before[id .. " " .. flag] = was end
 for name in pairs(Johto.story.marts) do names.marts[name] = "johto:mart:" .. name end
 local out = { scripts = {}, texts = {} }
 local writer = OwnScripts.new(names, out)
@@ -237,6 +241,22 @@ for kind, against in pairs({ [0] = 155, 158, 152 }) do
 end
 local _, second = trainers:named("silver2")
 t.equal(pack.trainers[Johto.trainers + second].party[3].species, 156, "Silver's has grown when he is met again")
+
+-- Losing: only the first battle with Silver goes on.
+local AZALEA = Johto.flags + Johto.story.flags.SILVER_OFF_AZALEA
+t.equal(before["silver2 " .. AZALEA], true, "Silver is not in AZALEA TOWN before he comes")
+local lost
+engine.TextIR = { fromAscii = function(words) return words end }
+engine.Natives.awaitState = function() end
+engine.Trainers.foeFromId = function(id) return id end
+engine.Flags = { setVar = function() end, setFlag = function(_, _, flag, on) store.flags[flag] = on or nil end }
+local adapters = { startTrainerBattle = function(_, done, options) lost = options; done("lose") end }
+trainers:takesBack("silver2", AZALEA, true)
+trainers:fight(second, {}, adapters)
+t.check(not lost.noWhiteout and lost.rivalFlags == 0 and store.flags[AZALEA], "he is hidden again, and waits")
+trainers:fight(1, {}, adapters)
+t.check(lost.noWhiteout and lost.rivalFlags == 1, "the first one goes on")
+store.flags[AZALEA] = nil
 
 -- A step to another place, by numbers that lead back to it.
 local catalog = { mapIdFor = function() return "elsewhere" end }

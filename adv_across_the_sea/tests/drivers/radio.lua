@@ -172,6 +172,8 @@ end
 local function archer()
   taken(4)
   beat(floor(5), "ariana2")
+  -- A HOUNDOOM takes no harm from the only one here, which is of fire.
+  require("tests.drivers.em_story_util").setLevel(M.Session.party[1], 100)
   into(floor(5), 17, 5, "down", "archer")
   J.win("archer")
   Kit.shot("archer-after")
