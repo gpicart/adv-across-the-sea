@@ -62,7 +62,24 @@ local function top()
   Kit.equal(has("ITEM_HM05"), 1, "only once")
 end
 
+-- Off the walk, and back up in the lift.
+local function fall()
+  Kit.go(GYM, 11, 17, "up")
+  Kit.press("right", function() return M.Player.cellX == 12 end, 60)
+  for shot = 1, 6 do
+    U.wait(8)
+    Kit.shot("fall" .. shot)
+  end
+  Kit.waitFor(function() return M.Player.cellY == 20 and M.Player.isVisible() end, 300)
+  U.wait(STILL)
+  Kit.equal(Kit.where(), GYM .. " 11,20", "the lift brings back who falls")
+  Kit.step("up")
+  Kit.check(M.Player.cellY < 20, "and one can walk on")
+  Kit.shot("lift")
+end
+
 local function gym()
+  fall()
   beat(GYM, "abe")
   beat(GYM, "rod")
   beat(GYM, "falkner")
@@ -99,6 +116,6 @@ local function city()
   end
 end
 
-local PARTS = { road = road, tower = tower, top = top, gym = gym, egg = egg, city = city }
+local PARTS = { road = road, tower = tower, top = top, gym = gym, fall = fall, egg = egg, city = city }
 local only = PARTS[os.getenv("PART") or ""]
 return Kit.run("violet", only and { setUp, only } or { setUp, road, tower, top, gym, egg, city })

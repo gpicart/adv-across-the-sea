@@ -156,7 +156,7 @@ local function leaders()
   again(brock, "kanto")
 end
 
-local function johto() again(talk("JO_VIOLET_GYM", 5, 3), "johto") end
+local function johto() again(talk("JO_VIOLET_GYM", 11, 5), "johto") end
 local function league() again(sidney, "sidney") end
 
 -- A champion's scene starts by itself on the way in, so the player is back at

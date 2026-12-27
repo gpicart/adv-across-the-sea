@@ -1,6 +1,7 @@
 -- The insides of Violet City, but the tower.
 local folder = (...):gsub("[^.]+$", "")
 local JohtoTrades = require(folder .. "JohtoTrades")
+local SkyFall = require(folder .. "SkyFall")
 local SkyGym = require(folder .. "SkyGym")
 local TownInsides = require(folder .. "TownInsides")
 local TOWN = "JO_VIOLET_CITY"
@@ -158,6 +159,7 @@ return {
     room = { open = SkyGym.HOLE, width = 23, height = 26 },
     things = { { "skyWalks", 0, 0 }, { "lowStatue", 9, 18 }, { "lowStatue", 13, 18 } },
     doors = { { 11, 21, "down", to = TOWN, at = 3 } },
+    scenes = { { cells = SkyGym.falls(), var = "GYM_FLOOR", is = 0, steps = SkyFall.STEPS } },
     people = {
       { "falkner", 11, 4, "down", trainer = "falkner", won = {
         { "say", "FALKNER: Father's beloved birds…\\p"

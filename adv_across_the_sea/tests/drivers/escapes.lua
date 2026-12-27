@@ -54,7 +54,7 @@ local function forest()
 end
 
 local function gym()
-  Kit.go("JO_VIOLET_GYM", 7, 12, "up")
+  Kit.go("JO_VIOLET_GYM", 11, 18, "up")
   check(not canDig(), "no DIG in a GYM")
   check(not rope(), "nor an ESCAPE ROPE")
   Kit.finish("a")

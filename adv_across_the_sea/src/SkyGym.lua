@@ -54,12 +54,15 @@ local BLUE = { { 123, 198, 206 }, { 82, 148, 189 }, { 57, 99, 148 } }
 local GOLD = { { 255, 239, 156 }, { 239, 198, 90 }, { 181, 132, 57 } }
 local THICK = 13 -- how many lines of the edge of a walk are seen
 
-local function at(x, y)
+function SkyGym.letter(x, y)
   local row = SkyGym.ROWS[y + 1]
   return row and x >= 0 and row:sub(x + 1, x + 1) or ""
 end
 
-function SkyGym.isWalk(x, y) return at(x, y) == "." or at(x, y) == "x" end
+function SkyGym.isWalk(x, y)
+  local letter = SkyGym.letter(x, y)
+  return letter == "." or letter == "x"
+end
 
 local function isLift(y) return y >= 19 and y <= 21 end
 
@@ -133,7 +136,8 @@ local function mat(c)
   c:box(INK, x, y, w, h)
   c:box(BLUE[1], x + 1, y + 1, w - 2, h - 2)
   c:box(GREEN[1], x + 1, y + 1, w - 2, 1)
-  for _, corner in ipairs({ { x + 1, y + 1 }, { x + w - 13, y + 1 }, { x + 1, y + h - 9 }, { x + w - 13, y + h - 9 } }) do
+  local right, bottom = x + w - 13, y + h - 9
+  for _, corner in ipairs({ { x + 1, y + 1 }, { right, y + 1 }, { x + 1, bottom }, { right, bottom } }) do
     c:box(BLUE[2], corner[1], corner[2], 12, 8)
   end
   c:box(GREEN[3], x + 9, y + 6, w - 18, h - 12)
@@ -144,7 +148,8 @@ end
 -- The plate of the lift.
 local function plate(c)
   local x, y = 11 * CELL + 8, 20 * CELL + 8
-  local rings = { { 15, INK }, { 14, PALE[4] }, { 12, PALE[1] }, { 9, RED[3] }, { 8, RED[1] }, { 5, INK }, { 4, PALE[1] } }
+  local rings = { { 15, INK }, { 14, PALE[4] }, { 12, PALE[1] }, { 9, RED[3] }, { 8, RED[1] }, { 5, INK },
+    { 4, PALE[1] } }
   for line = -15, 15 do
     for column = -15, 15 do
       local far, tone = math.sqrt(column * column + line * line * 1.7), nil
@@ -159,7 +164,8 @@ end
 local function column(c, x, w)
   c:box(INK, x, 0, w, 48)
   for line = 0, w - 3 do
-    local tone = line < 2 and RED[2] or line < 5 and RED[1] or line < w * 0.55 and RED[2] or line < w - 5 and RED[3] or RED[4]
+    local tone = line < 2 and RED[2] or line < 5 and RED[1] or line < w * 0.55 and RED[2]
+      or line < w - 5 and RED[3] or RED[4]
     c:box(tone, x + 1 + line, 0, 1, 48)
   end
   for _, band in ipairs({ { 0, 5 }, { 30, 18 } }) do
@@ -193,8 +199,8 @@ local function window(c, x, y, w, h)
 end
 
 -- A pair of wings, half of it.
-local WING = { "........kkkk", "...kkkkkgggk", ".kkgggggGGgk", "kggGGGGGGkgk", ".kkkGGGGkGgk", "..kggkkkGGgk", "...kkGGGGkgk",
-  "....kkkkGGgk", "......kggkgk", ".......kkkgk", ".........kgk", "..........kk" }
+local WING = { "........kkkk", "...kkkkkgggk", ".kkgggggGGgk", "kggGGGGGGkgk", ".kkkGGGGkGgk", "..kggkkkGGgk",
+  "...kkGGGGkgk", "....kkkkGGgk", "......kggkgk", ".......kkkgk", ".........kgk", "..........kk" }
 
 local function emblem(c, x, y)
   for line = -17, 17 do
@@ -277,9 +283,36 @@ local function draw()
   return picture
 end
 
+local DOOR = "11,22" -- what is past the door is the way out
+local NEAR = { { 0, -1 }, { 0, 1 }, { -1, 0 }, { 1, 0 } }
+
+local function isOpen(x, y)
+  if SkyGym.letter(x, y) ~= "o" or x .. "," .. y == DOOR then return false end
+  for _, way in ipairs(NEAR) do
+    if SkyGym.letter(x + way[1], y + way[2]) == "." then return true end
+  end
+  return false
+end
+
+-- Every cell with nothing that is one step from a walk: there the player falls.
+function SkyGym.falls()
+  local out = {}
+  for y = 0, #SkyGym.ROWS - 1 do
+    for x = 0, #SkyGym.ROWS[1] - 1 do
+      if isOpen(x, y) then out[#out + 1] = { x, y } end
+    end
+  end
+  return out
+end
+
+-- One can step where one falls (src/SkyFall.lua).
 local function solids()
   local out = {}
   for i, row in ipairs(SkyGym.ROWS) do out[i] = (row:gsub("[oWx]", "#")) end
+  for _, cell in ipairs(SkyGym.falls()) do
+    local row = out[cell[2] + 1]
+    out[cell[2] + 1] = row:sub(1, cell[1]) .. "." .. row:sub(cell[1] + 2)
+  end
   return out
 end
 

@@ -4,6 +4,7 @@
 -- walls, posts and floors move against each other as one walks.
 local folder = (...):gsub("[^.]+$", "")
 local Pixels = require(folder .. "Pixels")
+local SkyFall = require(folder .. "SkyFall")
 local SkyGym = require(folder .. "SkyGym")
 
 local SkyShaft = { MAP = "JO_VIOLET_GYM" }
@@ -25,17 +26,29 @@ local IRON = { { 107, 107, 132 }, { 74, 74, 99 }, { 49, 49, 74 } }
 
 local BAY = 64 -- from one post of a wall to the next
 
+-- The beam at the head of a storey, and a post.
+local function beamTone(down) return (down < 2 or down > 9) and INK or RED[down < 5 and 1 or 3] end
+local function postTone(bay) return (bay < 2 or bay > 9) and INK or RED[bay < 5 and 2 or 3] end
+
+local function panelTone(bay, down)
+  if down < 103 or bay % 16 < 2 then return INK end
+  return WOOD[down < 108 and 2 or 3]
+end
+
+local function windowTone(across, line)
+  local isFrame = across < 3 or across > 28 or line < 3 or line > 42
+  if isFrame or across % 10 < 2 then return INK end
+  return GLOW[line < 18 and 1 or 2]
+end
+
 -- The colour of a wall, `along` it and `down` a storey.
 local function wallTone(along, down)
   local bay = along % BAY
-  if down < 12 then return (down < 2 or down > 9) and INK or RED[down < 5 and 1 or 3] end
-  if down > 100 then return down < 103 and INK or bay % 16 < 2 and INK or WOOD[down < 108 and 2 or 3] end
-  if bay < 12 then return (bay < 2 or bay > 9) and INK or RED[bay < 5 and 2 or 3] end
+  if down < 12 then return beamTone(down) end
+  if down > 100 then return panelTone(bay, down) end
+  if bay < 12 then return postTone(bay) end
   local across, line = bay - 22, down - 34
-  if across >= 0 and across < 32 and line >= 0 and line < 46 then
-    local isBar = across < 3 or across > 28 or line < 3 or line > 42 or across % 10 < 2 and line > 3
-    return isBar and INK or GLOW[line < 18 and 1 or 2]
-  end
+  if across >= 0 and across < 32 and line >= 0 and line < 46 then return windowTone(across, line) end
   return LIME[down < 20 and 3 or down < 70 and 1 or 2]
 end
 
@@ -237,19 +250,31 @@ local function drawAround(view)
   love.graphics.rectangle("fill", right, 0, math.max(0, view.w - right), view.h)
 end
 
--- `view`: w and h of the screen, x and y the point of the map in its middle.
+-- Who falls, over the slices that are deeper.
+local function drawFaller(view)
+  view.fall:draw(view.game, EYE / (EYE + view.fall:depth()),
+    function(size, x, y) return seen(view, size, x, y) end, shade)
+end
+
+-- `view`: w and h of the screen, x and y the point of the map in its middle;
+-- `fall` is src/SkyFall.lua's.
 function SkyShaft.draw(view)
   if not art then load() end
   local g = love.graphics
   g.push("all")
   g.setColor(0, 0, 0, 1)
   g.rectangle("fill", 0, 0, view.w, view.h)
-  local from = SEEN
+  local from, deep = SEEN, view.fall:depth()
   for i = SEEN, #slices do
     local beam = beamAt(i)
     if beam and not beamAt(i - 1) then
       drawPosts(view, from, i - 1)
       from = i
+    end
+    if deep and slices[i].deep <= deep then
+      drawPosts(view, from, i - 1)
+      drawFaller(view)
+      from, deep = i, nil
     end
     drawWalls(view, slices[i], STOREY - 1 - (DEEPEST - slices[i].deep) % STOREY)
     if beam then
@@ -258,6 +283,7 @@ function SkyShaft.draw(view)
     end
   end
   drawPosts(view, from, #slices)
+  if deep then drawFaller(view) end
   drawAround(view)
   g.pop()
 end
@@ -288,13 +314,14 @@ local function overShaft(behind, drawMap)
   if not isDone then error(problem, 0) end
 end
 
--- `engine`: FieldView, Map, Player and Tiles; `pair` is the name of the map's
--- blocks.
+-- `engine`: FieldView, Map, OwSprites, Player, Task and Tiles; `pair` is the
+-- name of the map's blocks.
 function SkyShaft.install(engine, pair)
   local field, view = engine.FieldView.draw, engine.FieldView
-  local function look(w, h)
+  local fall = SkyFall.new(engine, SkyShaft.MAP)
+  local function look(game, w, h)
     local player = engine.Player
-    return { w = w, h = h,
+    return { game = game, fall = fall, w = w, h = h,
       x = math.floor(player.px + 8 - w / 2) + (view.cameraPanX or 0) + w / 2,
       y = math.floor(player.py + 8 - h / 2) + (view.cameraPanY or 0) + h / 2 }
   end
@@ -302,7 +329,8 @@ function SkyShaft.install(engine, pair)
     local isGround = not (opts and (opts.prepareOnly or opts.actorsOnly))
     if not (isGround and w and engine.Map.current == SkyShaft.MAP) then return field(game, w, h, opts) end
     open(engine.Tiles.get(pair))
-    overShaft(function() SkyShaft.draw(look(w, h)) end, function() field(game, w, h, opts) end)
+    fall:look()
+    overShaft(function() SkyShaft.draw(look(game, w, h)) end, function() field(game, w, h, opts) end)
   end
 end
 
