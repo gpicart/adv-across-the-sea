@@ -12,23 +12,22 @@ That is 16 gyms, two Leagues, the Sevii Islands and the Battle Frontier on one t
 
 This is a beta. Both regions can be played from start to end, but there may be bugs. If you find one, open an [issue](https://github.com/gpicart/adv-across-the-sea/issues).
 
+> This page is about version 0.10.0. While the latest Release is still the 0.9.0 beta, the download does not have Region Lock, Ethan and Lyra, the POKéPAD, the options under [Comfort](#comfort) or Kanto in 3D.
+
 ## What you can do
 
 - **Play two whole games as one.** Both stories, every gym, the Safari Zones, both Game Corners and the Trainer Tower. Each region remembers how far you got.
 - **Take everything with you.** Your team, your bag, your money and your boxes cross with you.
 - **Choose the order.** The second region gets stronger with the badges you bring. Arrive in Hoenn with three from Kanto and the first trainers are at level 22. Arrive as Kanto's champion and they are at 54.
 - **Start with any of nine Pokemon**, from Kanto, Johto or Hoenn. When you reach the second region, its professor gives you another one.
-- **Play as Red, Leaf, Brendan or May**, in either region.
+- **Play as Red, Leaf, Ethan, Lyra, Brendan or May**, in either region.
+- **Begin again in each region, if you want.** With [Region Lock](#region-lock) on, a team that is too strong for a region cannot battle there.
 - **Fill a passport.** The trainer card has room for the 16 badges and both Leagues, and counts how many times you crossed the sea.
 - **Look for the legendaries of both.** Latias or Latios roams Hoenn while Raikou, Entei or Suicune roams Kanto.
 
 You do not need any other mod.
 
-## In the next version
-
-This is finished and already in the code here, but **the Release you download today (0.9.0 beta) does not have it yet**.
-
-### Region Lock
+## Region Lock
 
 The first time you cross, your team is usually too strong for the place you arrive in. With REGION LOCK on, you have to build a team for each region.
 
@@ -47,7 +46,7 @@ From your first boat trip on, a Pokemon over a region's limit cannot battle ther
 
 It is off by default. Turn it on in OPTIONS, under CHALLENGE.
 
-### The POKéPAD
+## The POKéPAD
 
 START opens a new menu, the same in both regions, with new screens for the bag, the team, the boxes, the map, the shops and the options. You can go back to the original ones in OPTIONS.
 
@@ -55,15 +54,15 @@ START opens a new menu, the same in both regions, with new screens for the bag, 
 - **A phone.** 53 trainers in Kanto can give you their number and ask for a rematch, and each Day Care calls you when there is an Egg.
 - **Today**, a page with what there is to do each day in both regions.
 
-### Also
+## Comfort
 
-- Play as Ethan or Lyra.
 - Use HMs without teaching them: having the HM and its badge is enough.
 - An autosave that does not touch your own save, and the option to retry a boss you lost to.
 - Smaller options: use another Repel when one ends, faster healing, double money and half prices.
-- Kanto in 3D too, with a 3D mod (see [Works with](#works-with)).
 
-**Johto** is on the way as a third region. You cannot go there yet, and it is not in the next version either.
+## Johto
+
+It is on the way as a third region. You cannot go there yet, and 0.10.0 does not have it.
 
 ## What you need
 
@@ -86,7 +85,7 @@ It does the same as `two_shores` and `kanto_hoenn`: use only one of them.
 
 These are optional and work in both regions. The complete cartridge has them all: [Advance Dex](https://github.com/gpicart/adv-dex), [Advance Moves](https://github.com/gpicart/adv-moves), [Advance Challenge](https://github.com/gpicart/adv-challenge) and [Advance Day](https://github.com/gpicart/adv-day).
 
-With a mod that shows the map in 3D, [Voxel Diorama](https://github.com/Tooandorisu/Voxel-Diorama) or [SuperVoxel69](https://github.com/bryanthaboi/supervoxel69), Kanto is in 3D too from the next version on. Use only one of them.
+With a mod that shows the map in 3D, [Voxel Diorama](https://github.com/Tooandorisu/Voxel-Diorama) or [SuperVoxel69](https://github.com/bryanthaboi/supervoxel69), Kanto is in 3D too, from 0.10.0 on. Use only one of them.
 
 How to work on it: [CONTRIBUTING.md](CONTRIBUTING.md).
 
