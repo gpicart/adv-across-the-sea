@@ -1,7 +1,8 @@
 -- Advance Pokedex beside this mod: a book for each region, and WHERE by
 -- region.
 --
---   EMERALD_ROM=<path> FIRERED_ROM=<path> tools/driver.sh adv_across_the_sea/tests/drivers/advdex.lua <adv_pokedex 1.1.0 or later>
+--   EMERALD_ROM=<path> FIRERED_ROM=<path> \
+--     tools/driver.sh adv_across_the_sea/tests/drivers/advdex.lua <adv_pokedex, 1.1.0 or later>
 local Kit = dofile(debug.getinfo(1, "S").source:match("^@(.*/)") .. "kit.lua")
 local M, check, equal = Kit.M, Kit.check, Kit.equal
 
