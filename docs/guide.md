@@ -14,7 +14,7 @@ A save made in Kanto needs the mod. Without it, it opens with you at home in Hoe
 
 The other region's trainers and wild POKéMON are stronger the more badges you bring from across the sea, so either order works. OPTIONS has it in CHALLENGE: LEVELS, BY BADGES or ORIGINAL.
 
-**REGION LOCK**, in CHALLENGE too, starts on OFF. It gives each region a maximum level, so that you need a new team when you get to one. A POKéMON over it cannot battle in that region. For example, with no BADGES of Hoenn the maximum there is Lv. 20: a CHARIZARD of Lv. 33 can come with you, but it does not battle until Hoenn's maximum goes up to 33 or more.
+**FRESH START**, in CHALLENGE too, starts on OFF. It gives each region a maximum level, so that you need a new team when you get to one. A POKéMON over it cannot battle in that region. For example, with no BADGES of Hoenn the maximum there is Lv. 20: a CHARIZARD of Lv. 33 can come with you, but it does not battle until Hoenn's maximum goes up to 33 or more.
 
 It begins with your first trip by boat, and from then on every region has its maximum, the first one too. Each BADGE you win in a region raises it there, and winning its LEAGUE ends it. It is five levels more than the strongest POKéMON of the next LEADER, or of the CHAMPION once you have the eight:
 
@@ -23,7 +23,7 @@ It begins with your first trip by boat, and from then on every region has its ma
 | Kanto | 19 | 26 | 29 | 34 | 48 | 48 | 52 | 55 | 68 |
 | Hoenn | 20 | 24 | 29 | 34 | 36 | 38 | 47 | 51 | 63 |
 
-Your team's screen shows the maximum on top, and a padlock on each POKéMON over it. Those can still use CUT, SURF, FLY and the like. Nobody gains levels past it, by EXP. or by RARE CANDY. If your whole team is over it, the game offers to open the BOXES, and until you change your team no wild POKéMON appear and no trainer stops you. LEVELS is not on the list while REGION LOCK is on.
+Your team's screen shows the maximum on top, and a padlock on each POKéMON over it. Those can still use CUT, SURF, FLY and the like. Nobody gains levels past it, by EXP. or by RARE CANDY. If your whole team is over it, the game offers to open the BOXES, and until you change your team no wild POKéMON appear and no trainer stops you. LEVELS is not on the list while FRESH START is on.
 
 ## The POKéPAD
 
