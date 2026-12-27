@@ -7,6 +7,9 @@
 --              caught: the last row whose `from` (a share) is reached
 --   mapmaker   by the meeting he waits at (src/MapmakerRoad.lua), or by how
 --              far his map is; `battle` is where he can be fought
+--   dayCare    whoever has the player's POKéMON: how each has grown, how two of
+--              them get along (the last row whose `from`, a score of the
+--              game's, is reached), and `gives`, with their number
 local PhoneWords = {}
 
 PhoneWords.mother = {
@@ -62,6 +65,23 @@ PhoneWords.mapmaker = {
     .. "I'm by the boat. There's one spot\nleft on my map. Will you help me?" },
   finished = { battle = "the boat", says = "{PLAYER}! I look at our map\nevery morning.\\p"
     .. "I'm by the boat, if you want a\nbattle. Any day, any weather!" },
+}
+
+PhoneWords.dayCare = {
+  gives = "Take our number, too! Call us, and\nwe'll tell you how they are doing.",
+  hello = "Hello, {PLAYER}! This is the\nDAY-CARE.",
+  empty = "Hello, {PLAYER}! This is the\nDAY-CARE.\\pNobody of yours is here now. Bring\nus somebody to raise!",
+  same = "%s is doing fine!\nIt hasn't grown a level yet.",
+  one = "%s is doing fine!\nIt has grown by 1 level.",
+  many = "%s is doing fine!\nIt has grown by %d levels.",
+  together = {
+    { from = 0, says = "They'd rather play with others than\nwith each other." },
+    { from = 1, says = "They don't seem to like each other\nmuch." },
+    { from = 50, says = "The two of them get along." },
+    { from = 70, says = "The two of them get along very well!" },
+  },
+  egg = "{PLAYER}! It's the DAY-CARE!\nYour POKéMON had an EGG!\\p"
+    .. "We don't know how it got there.\\pCome and pick it up!\nWe are at %s.",
 }
 
 return PhoneWords
