@@ -80,6 +80,37 @@ function SuperVoxel:installSources(tex)
   end
 end
 
+-- Its models of ships, shown for Emerald's numbers only: a region's ship is
+-- given to it with the number of one of those, and gets its own model before
+-- it is put on the water.  `ships`: by the picture's number, the `kind` of
+-- model, Emerald's number `as`, and the `paint`: whose colors it has.
+function SuperVoxel:installShips(sprites, ships)
+  local found, fleet = pcall(self.lib.require, "Ships")
+  if not found or type(fleet) ~= "table" or type(fleet.place) ~= "function" then return end
+  local draw, getDraw, models = sprites.draw, sprites.getDraw, {}
+  local function own(id, ...)
+    local ship = ships[tonumber(id)]
+    if not ship then return draw(id, ...) end
+    local picture, paint = getDraw(id), getDraw(ship.paint)
+    if not (picture and paint) or sprites.draw == self.drawShip then return draw(id, ...) end
+    models[picture.image] = { kind = ship.kind, texture = paint.image }
+    sprites.getDraw = function() return picture end
+    local ok, drawn = pcall(sprites.draw, ship.as, ...)
+    sprites.getDraw = getDraw
+    if not ok then error(drawn, 0) end
+    return drawn
+  end
+  self.drawShip, sprites.draw = own, own
+  local place = fleet.place
+  function fleet.place(vessels, ...)
+    for _, boat in ipairs(vessels) do
+      local model = models[boat.texture]
+      if model then boat.kind, boat.texture = model.kind, model.texture end
+    end
+    return place(vessels, ...)
+  end
+end
+
 -- `rules` is src/RegionRules.lua.  False when the mod is not as expected.
 function SuperVoxel:install(rules)
   local ok, known = pcall(hasAll, self.lib)
