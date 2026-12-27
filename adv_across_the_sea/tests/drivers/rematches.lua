@@ -11,7 +11,7 @@ local LAB = "VAR_MAP_SCENE_PALLET_TOWN_PROFESSOR_OAKS_LAB"
 local ROUTE, MEGAN, MEGAN_AGAIN = "FR_ROUTE_8", 8130, 8648
 local OPEN = { 0x2292, 0x2896, 0x2897 } -- the VS. SEEKER, CELADON and FUCHSIA CITY
 local POKEDEX, POKEMON = 0x861, 0x860
-local BOX, CARD = 208, 101 -- pixels: a line of the call box, and the card's small line
+local BOX, CARD, NAME = 208, 101, 72 -- pixels: a line of the call box, the card's small line and a road's name
 local kanto, calls, trainers, Seeker, Trainers, Sight
 
 local function call() return require("src.ui.game3.rse.pokenav.call_window").active() end
@@ -146,10 +146,14 @@ end
 
 local function phoneList()
   openPhone()
-  for _ = 1, 2 do Kit.tap("down", 10) end
+  Kit.tap("left", 10)
+  Kit.shot("rematches-2-roads")
+  Kit.tap("a", 10)
   Kit.shot("rematches-2-list")
   Kit.tap("a", 4)
   listen(trainers:contacts()[1].name, "rematches-3-talks")
+  Kit.tap("b", 20)
+  equal(layer(), "adv_phone", "B closes the road first")
   Kit.tap("b", 20)
   Kit.tap("b", 20)
 end
@@ -177,7 +181,7 @@ local function sheCalls()
   Kit.saveAndContinue()
   check(trainers:isReady(trainers.byId[MEGAN]), "after CONTINUE too")
   openPhone()
-  for _ = 1, 2 do Kit.tap("down", 10) end
+  Kit.tap("right", 10)
   Kit.shot("rematches-5-ready")
   Kit.tap("a", 4)
   listen("MEGAN", "rematches-6-waits")
@@ -201,13 +205,23 @@ local function again()
   check(not M.Battle.isActive(), "she only talks")
 end
 
+-- Every road, with its picture, and the longest names.
 local function everybody()
+  local Font, roads, names = require("src.ui.game3.frlg_font"), 0, {}
   for _, person in ipairs(trainers.people) do Kit.setFlag(M.Flags.trainerFlagId(person.id)) end
+  for _, person in ipairs(trainers.people) do
+    if not names[person.place] then roads, names[person.place] = roads + 1, true end
+    check(Font.measure(person.place, { small = true }) <= NAME, person.place .. " fits in a row")
+  end
   openPhone()
-  for number = 1, 88 do
-    if number % 9 == 0 then Kit.shot(("rematches-8-all-%02d"):format(number)) end
+  Kit.tap("right", 10)
+  Kit.shot("rematches-8-battle")
+  Kit.tap("right", 10)
+  for number = 1, roads do
+    if number % 3 == 0 then Kit.shot(("rematches-8-road-%02d"):format(number)) end
     Kit.tap("down", 4)
   end
+  Kit.shot("rematches-8-road-01")
   Kit.tap("b", 20)
   Kit.tap("b", 20)
 end

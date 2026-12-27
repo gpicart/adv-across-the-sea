@@ -73,6 +73,7 @@
 --   * the paper of the boxes people talk in and of every menu
 --     (src/TextBoxes.lua, src/BoxPainter.lua);
 --   * its PHONE, to call somebody (src/Phone.lua, src/PhoneBook.lua,
+--     src/PhoneTabs.lua, src/PhoneIcons.lua,
 --     src/PhoneContacts.lua, src/PhoneHoenn.lua, src/PhoneWords.lua,
 --     src/PhoneProgress.lua, src/PhoneScreen.lua, src/PhonePainter.lua,
 --     src/PhonePictures.lua, src/PhoneScene.lua, src/ListCursor.lua,

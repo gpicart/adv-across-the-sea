@@ -132,8 +132,11 @@ t.equal(rematches:fill("{MON}", ben), "RATICATE", "he talks of his new team")
 dayWhen(true)
 t.check(rematches:wantsBattle(ben), "until another day")
 
--- Waiting ones go first.
+-- What the PHONE needs to put them in its tabs.
 rematches:keep("ready", meg, true)
-t.equal(rematches:contacts()[1].name, "MEG", "who waits for a battle is first in the list")
+local one, two = rematches:contacts()[1], rematches:contacts()[2]
+t.equal(one.name .. two.name, "BENMEG", "the order does not change with who waits")
+t.check(one.asks and not one.battle and two.battle and not two.asks, "who will ask, and who waits")
+t.equal(one.road .. " " .. one.spot.map .. " " .. one.spot.trainer, "ROUTE 3 FR_ROUTE_3 " .. BEN, "where he is")
 
 t.finish()

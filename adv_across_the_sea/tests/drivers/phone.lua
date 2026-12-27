@@ -83,7 +83,10 @@ local function kanto()
   Kit.shot("phone-3-kanto-atlas")
   talk("ATLAS", "phone-3-kanto-atlas-talks")
   Kit.tap("r", 10)
+  Kit.tap("right", 10)
   Kit.shot("phone-3-kanto-alone")
+  Kit.tap("a", 10)
+  check(not call(), "in a tab with nobody A does nothing")
   closePhone()
 end
 
@@ -111,16 +114,22 @@ local function hoenn()
     Kit.shot(("phone-4-hoenn-%d"):format(number))
     Kit.tap("down", 10)
   end
-  for _ = 1, 7 do Kit.tap("up", 6) end
-  Kit.tap("down", 10)
-  talk("PROF. BIRCH", "phone-5-hoenn-birch-talks")
-  Kit.tap("up", 6)
+  Kit.tap("left", 10)
+  for number = 1, 6 do
+    Kit.shot(("phone-5-hoenn-road-%d"):format(number))
+    Kit.tap("down", 10)
+  end
+  U.hold(Kit.game, "down", 60)
+  U.wait(6)
+  Kit.shot("phone-5-hoenn-held")
+  Kit.tap("a", 10)
+  Kit.shot("phone-5-hoenn-open")
+  Kit.tap("left", 10)
+  Kit.shot("phone-6-hoenn-battle")
+  talk("CALVIN", "phone-6-hoenn-calvin-talks")
+  Kit.tap("left", 10)
   Kit.tap("up", 10)
   Kit.shot("phone-6-hoenn-last")
-  talk("CALVIN", "phone-6-hoenn-calvin-talks")
-  U.hold(Kit.game, "up", 60)
-  U.wait(6)
-  Kit.shot("phone-6-hoenn-held")
   closePhone()
 end
 
