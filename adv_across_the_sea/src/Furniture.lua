@@ -3,7 +3,8 @@
 -- import (src/HostSheet.lua).
 --
 --   walls   by style: the three rows of the wall, the floor, and the floor in
---           the shade of the left side
+--           the shade of the left side; or `draw`, which gives the picture of
+--           a whole room (src/OldRoomWalls.lua)
 --   plans   those of an inside of several rooms, by style (src/PlanWalls.lua)
 --   pieces  by name: `rows` of blocks, of which only what stands on the floor
 --           is taken; `solid`, a row of letters for each, "#" where nobody
@@ -44,6 +45,11 @@ local GymPieces = require(folder .. "GymPieces")
 local HideoutPieces = require(folder .. "HideoutPieces")
 local IceFloor = require(folder .. "IceFloor")
 local LeagueRooms = require(folder .. "LeagueRooms")
+local OldFloorThings = require(folder .. "OldFloorThings")
+local OldHearth = require(folder .. "OldHearth")
+local OldRoomWalls = require(folder .. "OldRoomWalls")
+local OldShelves = require(folder .. "OldShelves")
+local OldWallThings = require(folder .. "OldWallThings")
 local RadioPieces = require(folder .. "RadioPieces")
 local RocketMachine = require(folder .. "RocketMachine")
 local RuinPieces = require(folder .. "RuinPieces")
@@ -70,6 +76,8 @@ Furniture.walls = {
   casino = CasinoPieces.wall,
   ruins = { pair = RuinPieces.PAIR, rows = { 0x284, 0x287, 0x2DC }, floor = 0x288, shade = 0x290 },
 }
+
+OldRoomWalls.add(Furniture.walls)
 
 Furniture.plans = {
   hideout = { pair = "building__silph_co", floor = 0x281, shade = 0x282, last = 0x29A, lastShade = 0x299,
@@ -205,6 +213,7 @@ Furniture.pieces = {
 for _, more in ipairs({ FarmPieces, HideoutPieces, TowerFloor, IceFloor, RocketMachine, GymPieces,
   TowerRails, TowerStairs, RadioPieces, UndergroundPieces, DragonFloor, CasinoPieces,
   LeagueRooms, TinPieces, TinRoof, RuinPieces, SkyGym, GhostFloor,
-  CraterFloor, FrostPieces, TreeFloor, DojoFloor, FoundryFloor, GreenhouseFloor }) do more.add(Furniture.pieces) end
+  CraterFloor, FrostPieces, TreeFloor, DojoFloor, FoundryFloor, GreenhouseFloor,
+  OldShelves, OldWallThings, OldHearth, OldFloorThings }) do more.add(Furniture.pieces) end
 
 return Furniture

@@ -33,9 +33,9 @@ local SEEKER = {
   } },
 }
 
-local function home(id, at, things, people, signs)
+local function home(id, at, things, people, signs, room)
   return { id = id, mapType = INSIDE, song = "MUS_RG_LAVENDER", things = things, people = people, signs = signs,
-    room = { walls = "wooden", width = 10, height = 8 }, doors = { { 4, 7, "down", to = TOWN, at = at } } }
+    room = room or { walls = "wooden", width = 10, height = 8 }, doors = { { 4, 7, "down", to = TOWN, at = at } } }
 end
 
 -- One of the sages who keep the way to the tower, by the BADGE that opens it.
@@ -93,18 +93,19 @@ return {
     } },
   }),
   home("JO_ECRUTEAK_OLD_HOUSE", 7, {
-    { "woodenCupboard", 0, 0 }, { "woodenWindow", 3, 0 }, { "painting", 6, 0 }, { "woodenSink", 8, 0 },
-    { "woodenTable", 3, 3 }, { "plant", 9, 6 }, { "mat", 3, 7 },
+    { "stairChest", 0, 0 }, { "roundWindow", 4, 0 }, { "towerScroll", 6, 0 }, { "alcove", 7, 0 },
+    { "hearth", 3, 2 }, { "goldScreen", 7, 5 }, { "smallPine", 0, 6 }, { "entrance", 3, 7 },
   }, {
-    { "OBJ_EVENT_GFX_OLD_MAN_1", 2, 3, "right", talk = {
+    { "OBJ_EVENT_GFX_OLD_MAN_1", 2, 4, "right", talk = {
       { "say", "It happened when I was young. The sky\nturned black all of a sudden.\\p"
         .. "It was a POKéMON! It flew so low that\nit covered the sun.\\p"
         .. "It looked like a bird, and like a\ndragon, too." },
     } },
-    { "OBJ_EVENT_GFX_YOUNGSTER", 7, 5, "left", talk = {
+    { "OBJ_EVENT_GFX_YOUNGSTER", 5, 4, "left", talk = {
       { "say", "Can a POKéMON be that big? Then it\nmust be very strong!" },
     } },
-  }, { { 6, 1, "Two towers under the moon.\nOn each one, a great bird." } }),
+  }, { { 6, 1, "Two towers under the moon.\nOn each one, a great bird." } },
+    { walls = "oldRed", width = 10, height = 8, mats = { 1, 3, 6, 3 } }),
   home("JO_ECRUTEAK_SEEKERS_HOUSE", 8, {
     { "woodenBookcase", 0, 0 }, { "map", 3, 0 }, { "woodenWindow", 6, 0 }, { "stove", 9, 0 },
     { "woodenTable", 4, 4 }, { "plant", 0, 6 }, { "mat", 3, 7 },

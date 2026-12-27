@@ -3,9 +3,9 @@ local TownInsides = require((...):gsub("[^.]+$", "") .. "TownInsides")
 local TOWN = "JO_CIANWOOD_CITY"
 local INSIDE = 8
 
-local function home(id, at, things, people, signs)
+local function home(id, at, things, people, signs, room)
   return { id = id, mapType = INSIDE, song = "MUS_RG_CINNABAR", things = things, people = people, signs = signs,
-    room = { walls = "wooden", width = 10, height = 8 }, doors = { { 4, 7, "down", to = TOWN, at = at } } }
+    room = room or { walls = "wooden", width = 10, height = 8 }, doors = { { 4, 7, "down", to = TOWN, at = at } } }
 end
 
 -- He only gives his medicine to who has been asked for it.
@@ -118,10 +118,10 @@ return {
   }, { { 1, 1, "A TRAINER with six MAGIKARP." }, { 3, 1, "A girl on a TAUROS." },
     { 5, 1, "CHUCK under the waterfall." } }),
   home("JO_CIANWOOD_TALES_HOUSE", 6, {
-    { "woodenSink", 0, 0 }, { "stove", 2, 0 }, { "woodenWindow", 4, 0 }, { "woodenBookcase", 8, 0 },
-    { "woodenTable", 3, 3 }, { "plant", 9, 6 }, { "mat", 3, 7 },
+    { "waterTub", 0, 0 }, { "clayStove", 1, 0 }, { "paperWindow", 4, 0 }, { "waveScroll", 7, 0 },
+    { "oldBooks", 8, 0 }, { "lowTable", 3, 3 }, { "smallPine", 9, 6 }, { "entrance", 3, 7 },
   }, {
-    { "OBJ_EVENT_GFX_WOMAN_2", 2, 4, "right", name = "mother", talk = {
+    { "OBJ_EVENT_GFX_WOMAN_2", 3, 4, "right", name = "mother", talk = {
       { "say", "Did you come from OLIVINE? Then you\npassed four islands.\\p"
         .. "They say a creature of the sea hides\nin them." },
     } },
@@ -131,7 +131,8 @@ return {
     { "OBJ_EVENT_GFX_LITTLE_BOY", 1, 6, "up", name = "boy", talk = {
       { "say", "And it makes the whirlpools! You need\na special move to get past them." },
     } },
-  }, { { 8, 1, "Tales of sailors, and a few of them\nare true." } }),
+  }, { { 8, 1, "Tales of sailors, and a few of them\nare true." } },
+    { walls = "oldSea", width = 10, height = 8, mats = { 2, 3, 6, 3 } }),
   home("JO_SEERS_HOUSE", 7, {
     { "woodenBookcase", 0, 0 }, { "painting", 4, 0 }, { "woodenWindow", 6, 0 }, { "shelf", 9, 0 },
     { "plant", 0, 6 }, { "plant", 9, 6 }, { "mat", 3, 7 },

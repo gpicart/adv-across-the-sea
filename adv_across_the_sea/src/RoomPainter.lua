@@ -3,6 +3,7 @@
 -- Kanto's (src/Furniture.lua).
 local folder = (...):gsub("[^.]+$", "")
 local Furniture = require(folder .. "Furniture")
+local Picture = require(folder .. "Picture")
 local PlanWalls = require(folder .. "PlanWalls")
 local ThinWalls = require(folder .. "ThinWalls")
 
@@ -65,15 +66,18 @@ function RoomPainter:furnish(things, worn)
   end
 end
 
--- Puts the pixels of a layer with their corner at (left, top).
-function RoomPainter:put(into, layer, left, top)
+-- Puts the pixels of a layer with their corner at (left, top); `wide` is that
+-- of the layer, if it is not a block's.
+function RoomPainter:put(into, layer, left, top, wide)
+  wide = wide or CELL
   for at, color in pairs(layer) do
-    local x, y = left + at % CELL, top + math.floor(at / CELL)
+    local x, y = left + at % wide, top + math.floor(at / wide)
     if x >= 0 and x < self.width and y >= 0 and y < self.height then into[y * self.width + x] = color end
   end
 end
 
 function RoomPainter:walls(style)
+  if style.draw then return self:put(self.under, style.draw(self.room).pixels, 0, 0, self.width) end
   local sheet = self.tiles:sheet(style.pair or Furniture.PAIR)
   for y = 0, self.room.height - 1 do
     for x = 0, self.room.width - 1 do
@@ -170,16 +174,21 @@ function RoomPainter:barePiece(piece, sheet, left, top)
   self:put(self.over, rest, left, top)
 end
 
+-- A colour a tone darker.
+local function shaded(color)
+  local out = 0
+  for _, tone in ipairs({ 1, 32, 1024 }) do
+    out = out + math.floor(math.floor(color / tone) % 32 * 0.86) * tone
+  end
+  return out
+end
+
 -- The lines of floor below a piece, a tone darker.
 function RoomPainter:darken(left, top, wide, high)
   for y = top, top + high - 1 do
     for x = left, left + wide - 1 do
       local at = y * self.width + x
-      local color, out = self.under[at] or 0, 0
-      for _, tone in ipairs({ 1, 32, 1024 }) do
-        out = out + math.floor(math.floor(color / tone) % 32 * 0.86) * tone
-      end
-      self.under[at] = out
+      self.under[at] = shaded(self.under[at] or 0)
     end
   end
 end
@@ -217,11 +226,15 @@ end
 function RoomPainter:drawn(piece, left, top)
   if piece.frames then return self:sway(piece, left, top) end
   local picture = piece.draw()
-  local foot = (piece.high - 1) * CELL
+  local foot, shadow = (piece.high - 1) * CELL, Picture.color(Picture.SHADOW)
   for at, color in pairs(picture.pixels) do
     local x, y = at % picture.width, math.floor(at / picture.width)
-    local into = (y >= foot or piece.flat) and self.under or self.over
-    into[(top + y) * self.width + left + x] = color
+    local into, to = (y >= foot or piece.flat) and self.under or self.over, (top + y) * self.width + left + x
+    if color ~= shadow then
+      into[to] = color
+    elseif self.under[to] and left + x < self.width then
+      self.under[to] = shaded(self.under[to])
+    end
   end
 end
 

@@ -94,20 +94,21 @@ return {
     id = "JO_VIOLET_NAMES_HOUSE",
     mapType = 8,
     song = "MUS_RG_CELADON",
-    room = { walls = "wooden", width = 10, height = 8 },
+    room = { walls = "old", width = 10, height = 8, mats = { 2, 3, 6, 3 } },
     things = {
-      { "woodenCupboard", 0, 0 },
-      { "woodenWindow", 3, 0 },
-      { "painting", 6, 0 },
-      { "woodenSink", 8, 0 },
-      { "woodenTable", 3, 3 },
-      { "plant", 0, 6 },
-      { "plant", 9, 6 },
-      { "mat", 3, 7 },
+      { "chinaCupboard", 0, 0 },
+      { "paperWindow", 3, 0 },
+      { "towerScroll", 6, 0 },
+      { "clayStove", 7, 0 },
+      { "waterTub", 9, 0 },
+      { "lowTable", 3, 3 },
+      { "smallPine", 0, 6 },
+      { "paperLamp", 9, 6 },
+      { "entrance", 3, 7 },
     },
     doors = { { 4, 7, "down", to = TOWN, at = 6 } },
     people = {
-      { "OBJ_EVENT_GFX_OLD_MAN_2", 2, 3, "right", talk = {
+      { "OBJ_EVENT_GFX_OLD_MAN_2", 3, 3, "right", talk = {
         { "say", "My daughter calls her PIDGEY after\nwhat she likes to eat.\\p"
           .. "Better not to ask about the others." },
       } },
