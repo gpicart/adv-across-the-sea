@@ -70,14 +70,15 @@
 --     src/FeedScreen.lua), the sign with the name of a place
 --     (src/PlaceSign.lua, src/PlaceSignPainter.lua), the pieces they share
 --     (src/PadPieces.lua, src/PadTypes.lua), what is left of the POKéNAV
---     (src/PadNav.lua), and the calls that come in (src/Calls.lua,
+--     (src/PadNav.lua, src/NavScenes.lua), and the calls that come in (src/Calls.lua,
 --     src/CallList.lua, src/CallBox.lua, src/CallPainter.lua,
 --     src/CallWords.lua);
 --   * the paper of the boxes people talk in and of every menu
 --     (src/TextBoxes.lua, src/BoxPainter.lua);
 --   * its PHONE, to call somebody (src/Phone.lua, src/PhoneBook.lua,
 --     src/PhoneTabs.lua, src/PhoneIcons.lua,
---     src/PhoneContacts.lua, src/PhoneHoenn.lua, src/PhoneWords.lua,
+--     src/PhoneContacts.lua, src/PhoneHoenn.lua, src/HoennNumbers.lua,
+--     src/PhoneWords.lua,
 --     src/PhoneProgress.lua, src/PhoneScreen.lua, src/PhonePainter.lua,
 --     src/PhonePictures.lua, src/PhoneScene.lua, src/ListCursor.lua,
 --     src/HeldArrows.lua), with the DAY-CARE of each region, which has
@@ -232,10 +233,10 @@ local MODULES = {
   "RegionSafari", "RegionVsSeeker", "RegionFinds", "RegionLeague", "RegionTower", "RegionPlaces",
   "RegionTravel", "PadMap", "MapPictures", "RegionMapScreen", "RegionMapNav", "RegionTownMap",
   "RegionBadges", "RegionRows", "RegionItems", "RegionLessons", "RegionTutors", "RegionDex", "RegionDexArea",
-  "PassLog", "PassPages", "Passport", "Pokepad", "TextBoxes", "CallBox", "CallList", "Calls",
+  "PassLog", "PassPages", "Passport", "Pokepad", "NavScenes", "TextBoxes", "CallBox", "CallList", "Calls",
   "Today", "TodayBook", "TodayHoenn", "TodayJohto", "TodayPlaces", "TodayRematches", "TodayBeasts",
   "DayCares", "Phone", "PhoneContacts", "PhoneHoenn", "PhonePictures", "PhoneProgress", "PhoneTrainers", "Rematches",
-  "TrainerPairs", "KantoPairs",
+  "TrainerPairs", "KantoPairs", "HoennNumbers",
   "RegionRival", "RegionOpening", "RegionChoice", "ElmOpening", "NewGame",
   "Characters", "CharacterWalk", "CharacterPictures", "CharacterOpening", "CharacterChoice",
   "Starters", "StarterScenes", "ElmsTable",
@@ -1229,6 +1230,7 @@ return function(mod)
     today = newToday(m, engine, mod, johto, here, trainers),
     phone = newPhone(m, engine, regions[1], { contacts = contacts, here = here,
       call = function(call) calls.box:start(call) end }) })
+  m.HoennNumbers.new(engine, mod.save, function() return options:get("menu") == "pokepad" end):install(mod.hooks)
   local look = m.PadMap.new(engine, dex.screen, function()
     return options:get("menu") == "pokepad" and options:get("screens") == "pokepad"
   end)
@@ -1247,6 +1249,9 @@ return function(mod)
     local specials = regions[1].numbers.to.specials.byName
     mapmaker:addAll(specials, event.game.data.maps)
     later:addAll(specials, event.game.data.maps)
+    m.NavScenes.install(engine, engine.Space.ensureBundle(nil),
+      { flags = regions[1].numbers.to.flags.byName, specials = specials },
+      function() return options:get("menu") == "pokepad" end)
     useSharedCache(engine)
   end)
   -- After the other mods' own, which is when they change the engine.
