@@ -44,6 +44,18 @@ function VoyageScenes:add(scripts, texts)
   for key, text in pairs(texts) do self.bundle.text[key] = self.engine.TextIR.fromAscii(text) end
 end
 
+-- The captain says how high the levels go in a region, when that matters:
+-- the words are of this moment.
+function VoyageScenes:limits(shore, key)
+  self:add({}, { [key] = "" })
+  return self.special(function()
+    local words = self.foretell(shore)
+    if not words then return false, 0 end
+    self:add({}, { [key] = words })
+    return false, 1
+  end)
+end
+
 function VoyageScenes:addCaptain(shore, place, key)
   local voyage = self.voyage
   local ask = self.special(function() return false, voyage:canSail(shore, place) and 1 or 0 end)
@@ -53,7 +65,8 @@ function VoyageScenes:addCaptain(shore, place, key)
     ends[i] = { name = other.name, sail = self.special(function(ctx)
       voyage:sail(ctx, shore, other)
       return false
-    end), warns = self.special(function() return false, voyage:destination(other) == other.landing and 1 or 0 end) }
+    end), warns = self.special(function() return false, voyage:destination(other) == other.landing and 1 or 0 end),
+      limits = self:limits(other, key .. "limit:" .. other.name) }
   end
   self:add(VoyagePeople.captainScripts(key, ask, ends, self:addList(names)),
     VoyagePeople.captainTexts(key, shore.name, voyage:across(shore)))
@@ -104,12 +117,14 @@ end
 
 -- `maps`: the game's; `captainOf` is the region whose game has the captain
 -- and his boat;
--- `gift(shore)` names the script that gives the first POKéMON there.
-function VoyageScenes.install(engine, voyage, captainOf, maps, gift)
+-- `gift(shore)` names the script that gives the first POKéMON there, and
+-- `foretell(shore)` is what the captain says of its levels, or nil.
+function VoyageScenes.install(engine, voyage, captainOf, maps, gift, foretell)
   local self = setmetatable({
     engine = engine, voyage = voyage, bundle = engine.Space.ensureBundle(nil), special = newSpecials(engine.Natives),
     captain = { id = voyage.ids[captainOf].sprite(CAPTAIN), region = captainOf.region },
     boat = { id = voyage.ids[captainOf].sprite(BOAT), region = captainOf.region }, gift = gift,
+    foretell = foretell,
     bow = { id = FerryPicture.NUMBER, region = captainOf.region }, -- of a region: Emerald has not got it
     moored = { id = FerryPicture.MOORED, region = captainOf.region },
   }, VoyageScenes)

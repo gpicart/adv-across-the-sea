@@ -97,7 +97,10 @@
 --     src/FerryArt.lua, src/FerryHull.lua), who has a word about the
 --     levels there: Advance Scaling's (src/SecondRegion.lua), or without it
 --     the ones the badges of the other regions make (src/RegionLevels.lua,
---     src/BadgeLevels.lua), in OPTIONS (src/RegionOptions.lua);
+--     src/BadgeLevels.lua), in OPTIONS (src/RegionOptions.lua), and
+--     REGION LOCK (docs/dev/region-lock-plan.md): how high a POKéMON may be to
+--     battle there (src/LevelLimit.lua, src/RegionLock.lua,
+--     src/LockedFoes.lua, src/LimitNotice.lua, src/Padlock.lua);
 --   * doors that open, tiles that move and floors that push
 --     (src/RegionDoors.lua, src/RegionTiles.lua, src/RegionFloor.lua);
 --   * the first POKéMON, of any generation (src/Starters.lua,
@@ -212,12 +215,15 @@
 -- mod on TODAY's list, from "game.ready" on; src/TodayBook.lua says what an
 -- event is.
 
+local LAST = -1000 -- after whatever else is done at an event
+
 local MODULES = {
   "Regions", "RegionImport", "AsGame", "RegionCache", "RegionNumbers", "RegionMaps", "RegionPeople", "RegionDoors",
   "RegionTiles", "RegionStory", "RegionBundle", "RegionSpecials", "RegionWarps", "RegionTrainers", "RegionWilds",
   "RegionMusic", "RegionFloor", "RegionWhiteout", "RegionSaves", "RegionRoamers", "RoamingPack", "JohtoRoamers",
   "OneOfEach", "SecondRegion",
-  "RegionOptions", "RegionLevels", "FreeHm", "RepelAgain", "QuickHeal", "LowHpBeep",
+  "RegionOptions", "RegionLevels", "LevelLimit", "RegionLock", "LockedFoes", "LimitNotice",
+  "FreeHm", "RepelAgain", "QuickHeal", "LowHpBeep",
   "DoubleMoney", "HalfPrices", "GameCopy", "AutoSave", "AutoSaveRow",
   "RetryBosses",
   "RegionSafari", "RegionVsSeeker", "RegionFinds", "RegionLeague", "RegionTower", "RegionPlaces",
@@ -251,6 +257,7 @@ local ENGINE = {
   ScriptCollision = "core.game3.scripting.collision",
   MapCatalog = "import.gba.map_catalog", Audio = "core.game3.audio", M4aPlayer = "core.game3.m4a_player",
   AudioPolicy = "core.game3.audio_policy_rse",
+  Experience = "core.game3.battle.experience",
   BattleBridge = "core.game3.battle_bridge", BattleProfile = "core.game3.battle.profile",
   Constants = "core.game3.constants", Ctx = "core.game3.scripting.ctx", Dataset = "core.game3.dataset",
   Doors = "core.game3.doors", Encounters = "core.game3.encounters", Field = "core.game3.field",
@@ -633,9 +640,27 @@ end
 -- How strong a region is for who comes from another one.
 local function installLevels(m, engine, list, mod)
   local levels = m.RegionLevels.new(engine, list, mod.find)
-  local options = m.RegionOptions.new(mod.save, { levels = function() return levels:isOurs() end })
+  local options = m.RegionOptions.new(mod.save,
+    { levels = function() return levels:isOurs() and not levels:isLocked() end })
   levels:install(options, engine.OptionPages, mod.hooks)
   return levels, options
+end
+
+-- REGION LOCK: how strong the player may be.  `lock` has its limit, for the
+-- screens, and what is said of it.
+local function installLock(m, engine, list, mod, options, voyage)
+  local limit = m.LevelLimit.new(engine, list, function() return options:get("regionLock") == "on" end,
+    function() return voyage:hasSailed() end)
+  m.RegionLock.new(engine, limit):install()
+  local notice, foes = m.LimitNotice.new(engine, limit, mod.save), m.LockedFoes.new(engine, limit)
+  notice:install(mod.hooks)
+  mod.events:on("game.ready", function() foes:install(mod.find) end, LAST)
+  local function foretell(shore)
+    for _, region in ipairs(list:list()) do
+      if region.id == (shore.region or m.Starters.HOST.id) then return notice:foretell(region) end
+    end
+  end
+  return { limit = limit, foretell = foretell }
 end
 
 -- The day of the week and the time.  The hour is the sky's, when the day and
@@ -678,7 +703,8 @@ local function installPokepad(m, engine, mod, options, own)
     return other and other.exports and other.exports.category and other.exports
   end
   local function isOn() return options:get("menu") == "pokepad" end
-  m.Pokepad.new(engine, { facts = facts, split = split, phone = own.phone, today = own.today, hooks = mod.hooks,
+  m.Pokepad.new(engine, { facts = facts, split = split, phone = own.phone, today = own.today, limit = own.limit,
+    hooks = mod.hooks,
     isOn = isOn, hasScreens = function() return isOn() and options:get("screens") == "pokepad" end }):install()
 end
 
@@ -784,14 +810,14 @@ local function installVoyage(m, engine, rows, find, levels)
 end
 
 -- Its people and scenes.  Whoever arrives gets a first POKéMON there too.
-local function addVoyage(m, engine, voyage, scenes, maps)
+local function addVoyage(m, engine, voyage, scenes, maps, foretell)
   local bundle = engine.Space.ensureBundle(nil)
   m.FerryPicture.install(engine.Dataset.cache(), engine.OwExtract)
   m.FerryHull.install(engine, voyage.shores, m.VoyageScenes.BOAT)
   m.VoyageScenes.install(engine, voyage, m.Shores[1], maps, function(shore)
     return scenes:addGift(shore.region or m.Starters.HOST.id, voyage.ids[shore].var(shore.starter),
       voyage.rows[1].numbers, bundle, function(kind) voyage:chosen(shore, kind) end)
-  end)
+  end, foretell)
 end
 
 -- Each region's own map, as its game draws it.
@@ -818,7 +844,7 @@ local function newHunt(m, engine, rows, mod, parts)
 end
 
 -- The rival who is in both regions.
-local function installMapmaker(m, engine, voyage, starters, mod, hunt)
+local function installMapmaker(m, engine, voyage, starters, mod, hunt, limit)
   local picture, starterVars = m.MapmakerPictures.NUMBER, {}
   m.MapmakerPictures.install(engine.Dataset.cache(), engine.OwExtract)
   for shore, ids in pairs(voyage.ids) do
@@ -830,7 +856,8 @@ local function installMapmaker(m, engine, voyage, starters, mod, hunt)
     return option and option("difficulty")
   end
   local team = m.MapmakerTeam.new(engine, m.Mapmaker, starters, starterVars,
-    { picture = picture, difficulty = difficulty, layers = { m.MapmakerWeather.ID } })
+    { picture = picture, difficulty = difficulty, layers = { m.MapmakerWeather.ID },
+      able = function(party) return limit:able(party) end })
   m.MapmakerWeather.new(engine, function(trainer) return team:owns(trainer) end):install(mod)
   m.SongDeck.new(engine.Audio, engine.M4aPlayer, m.MapmakerSongs.byNumber):install()
   m.MapmakerSongs.install(engine.BattleBridge, function(trainer) return team:songOf(trainer) end)
@@ -1017,8 +1044,6 @@ local function addOwnRegion(m, engine, row, game, kanto)
   row.wilds:install(row.import.blocks)
 end
 
-local LAST = -1000 -- after whatever else is done at an event
-
 -- The engine gives its tiles and sprites a cache of their own when it loads;
 -- they are given the one that has the regions.
 local function useSharedCache(engine)
@@ -1169,11 +1194,13 @@ return function(mod)
   local dex = installMaps(m, engine, regions, mod, roamers, johto and johto.chart)
   local list = m.RegionRows.new(engine, regions, { id = m.Starters.HOST.id, name = "HOENN",
     owns = function(mapId) return regionOf(mapId) == nil end })
-  local levels, options = installLevels(m, engine, withOwnRegion(engine, list, johto and johto.progress), mod)
+  local everywhere = withOwnRegion(engine, list, johto and johto.progress)
+  local levels, options = installLevels(m, engine, everywhere, mod)
   local voyage = installVoyage(m, engine, walked, mod.find, levels)
+  local lock = installLock(m, engine, everywhere, mod, options, voyage)
   installStarters(scenes, engine, regions)
   local mapmaker, later = installMapmaker(m, engine, voyage, scenes.starters, mod,
-    newHunt(m, engine, regions, mod, { roamers = roamers, screen = dex.screen }))
+    newHunt(m, engine, regions, mod, { roamers = roamers, screen = dex.screen }), lock.limit)
   if johto then installJohtoItems(m, engine, mod) end
   local function region(id) return rowOf(list, johto, id) end
   local kanto = region(regions[1].region.id)
@@ -1184,7 +1211,8 @@ return function(mod)
   contacts = newContacts(m, engine, mod, regions[1], kanto, johto,
     { trainers = trainers, mapmaker = function() return later:news() end, dayCares = dayCares })
   local calls = installCalls(m, engine, mod, region, { contacts = contacts, trainers = trainers, voyage = voyage })
-  installPokepad(m, engine, mod, options, { here = here, today = newToday(m, engine, mod, johto, here, trainers),
+  installPokepad(m, engine, mod, options, { here = here, limit = lock.limit,
+    today = newToday(m, engine, mod, johto, here, trainers),
     phone = newPhone(m, engine, regions[1], { contacts = contacts, here = here,
       call = function(call) calls.box:start(call) end }) })
   local look = m.PadMap.new(engine, dex.screen, function()
@@ -1201,7 +1229,7 @@ return function(mod)
     for _, row in ipairs(regions) do addRegion(m, engine, row, event.game) end
     if johto then addOwnRegion(m, engine, johto, event.game, regions[1]) end
     addStarters(scenes, engine, regions)
-    addVoyage(m, engine, voyage, scenes, event.game.data.maps)
+    addVoyage(m, engine, voyage, scenes, event.game.data.maps, lock.foretell)
     local specials = regions[1].numbers.to.specials.byName
     mapmaker:addAll(specials, event.game.data.maps)
     later:addAll(specials, event.game.data.maps)

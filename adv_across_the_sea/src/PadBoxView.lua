@@ -24,9 +24,9 @@ local FRIENDS = 22 -- the wallpaper a friend gives; the others go after it
 PadBoxView.BOX_ROWS = { "SWITCH BOX", "WALLPAPER", "NAME", "CANCEL" }
 
 -- `engine`: RomText, Storage, PcChrome, ReleaseSeq and what
--- src/SummaryFacts.lua asks for.
-function PadBoxView.new(engine)
-  return setmetatable({ engine = engine, facts = SummaryFacts.new(engine) }, PadBoxView)
+-- src/SummaryFacts.lua asks for; `limit`: src/LevelLimit.lua.
+function PadBoxView.new(engine, limit)
+  return setmetatable({ engine = engine, limit = limit, facts = SummaryFacts.new(engine) }, PadBoxView)
 end
 
 function PadBoxView.knows(menu) return MODES[menu.mode] ~= nil end
@@ -135,7 +135,9 @@ function PadBoxView:of(menu, own)
   local storage = self.engine.Storage.ensure(menu._session)
   local box, under = storage.boxes[storage.currentBox], PadBoxView.under(menu)
   local mon, picker = self:shown(menu, own), self:picker(menu, storage.boxes)
-  local list = lists(self, menu, own)
+  local list, limit = lists(self, menu, own), self.limit and self.limit:now()
+  local card = mon and self.facts:card(mon, { _playerState = menu._session }, "party") or nil
+  if card then card.isLocked = limit and self.limit:locks(mon, limit) end
   local said, leaving = self:said(menu)
   local onTeam = isOnTeam(menu)
   return {
@@ -145,7 +147,7 @@ function PadBoxView:of(menu, own)
     cursor = not onTeam and menu.cursorSlot or nil, isBouncing = menu.hoverFrame == 1,
     onTitle = not onTeam and menu.cursorSlot == TITLE,
     team = { mons = menu._session.party, cursor = onTeam and menu.partyCursor or nil },
-    card = mon and self.facts:card(mon, { _playerState = menu._session }, "party") or nil,
+    card = card, locks = function(one) return limit and self.limit:locks(one, limit) end,
     holding = menu.holdingMon, group = own.group, lifted = own.lifted, isItems = menu.subMode == "move_items",
     item = self:itemOf(menu, own, under), actions = list.actions, side = list.side, picker = picker,
     said = said, leaving = leaving, keys = keysOf(menu, own, under, picker),
