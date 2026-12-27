@@ -693,12 +693,20 @@ local function installRematches(m, engine, mod, row, johto)
   return out
 end
 
+-- Whether Advance Movesets is there with its NEW MOVES on: their TMs are in
+-- the MARTS.
+local function hasNewTMs(mod)
+  local other = mod.find("adv_movesets")
+  local isOn = other and other.exports and other.exports.newMoves
+  return isOn ~= nil and isOn() == true
+end
+
 -- The calls that come in.  `region(id)`: its row; `known`: contacts and
 -- trainers.
 local function installCalls(m, engine, mod, region, known)
   local calls = m.Calls.new(engine, { box = m.CallBox.new(engine), list = m.CallList, save = mod.save, region = region,
     contacts = known.contacts, trainers = known.trainers, random = math.random,
-    clock = function() return clockOf(mod) end })
+    clock = function() return clockOf(mod) end, has = { newTMs = function() return hasNewTMs(mod) end } })
   calls:install()
   mod.events:on("save.loading", function() calls:restart() end)
   return calls
@@ -962,7 +970,8 @@ local function installOwnRegion(m, engine, region, kanto, mod, scenes, looks)
   local silver = m.SilverWeek.new(region, engine)
   local story = newOwnStory(m, engine, region, pictures, kanto,
     { contest, league, m.OddWilds.new(engine), haircuts, trees, m.ElmsTable.new(region, scenes), friend,
-      ruins, m.LaprasSong.new(region, engine), m.KurtsWork.new(region, engine), m.CornerPrizes.new(region, engine),
+      ruins, m.LaprasSong.new(region, engine), m.KurtsWork.new(region, engine),
+      m.CornerPrizes.new(region, engine, mod.find),
       m.CornerFlip.new(region, engine, scenes), trades, newTrain(m, engine, mod), pass, silver })
   story:install({ friend = function() return friend:name() end, peak = function() return pass:name() end })
   m.Boulders.install(region, engine.Field, story.flags, function() return engine.Map.current end)
