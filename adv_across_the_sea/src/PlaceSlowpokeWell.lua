@@ -2,12 +2,13 @@
 -- water is the way down to src/PlaceWellDeep.lua.
 local TOWN = "JO_AZALEA_TOWN"
 
--- The last of them has lost: KURT comes to, and takes the player home.
+-- PROTON, who gives the orders here, has lost: KURT comes to, and takes the
+-- player home.
 local OVER = {
-  { "say", "TEAM ROCKET broke up in KANTO, yes.\nBut some of us never went home.\\p"
-    .. "We'll be back, you'll see.\nAnd not to sell tails!" },
+  { "say", "PROTON: TEAM ROCKET broke up in KANTO,\nyes. But some of us never went home.\\p"
+    .. "We'll be back, and not to sell tails!\nI won't forget your face." },
   { "sound", "SE_EXIT" },
-  { "leave", "rocket1" }, { "leave", "rocket2" }, { "leave", "rocket3" }, { "leave", "rocket4" },
+  { "leave", "rocket1" }, { "leave", "rocket2" }, { "leave", "rocket3" }, { "leave", "protonWell" },
   { "set", "ROCKETS_GONE" },
   { "clear", "SLOWPOKE_AWAY" },
   { "var", "AZALEA", 1 },
@@ -70,8 +71,8 @@ return {
       sight = 2, talk = { { "say", "Leave the tails alone? And what do we\nlive on, then?" } } },
     { "OBJ_EVENT_GFX_ROCKET_F", 14, 8, "right", name = "rocket3", hidden = "ROCKETS_GONE", trainer = "rocket3",
       sight = 1, talk = { { "say", "They grow back in no time!\nWhat's wrong with that?" } } },
-    { "OBJ_EVENT_GFX_ROCKET_M", 9, 6, "down", name = "rocket4", hidden = "ROCKETS_GONE", trainer = "rocket4",
-      won = OVER, talk = { { "say", "We'll be back…" } } },
+    { "proton", 9, 6, "down", name = "protonWell", hidden = "ROCKETS_GONE", trainer = "protonWell",
+      won = OVER, talk = { { "say", "PROTON: We'll be back…" } } },
     { "OBJ_EVENT_GFX_SLOWPOKE", 10, 6, "down", name = "slowpoke1", hidden = "ROCKETS_GONE", talk = {
       { "say", "It's a SLOWPOKE without a tail.\nIt doesn't seem to have noticed." },
     } },

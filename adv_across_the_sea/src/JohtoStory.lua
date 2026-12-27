@@ -482,8 +482,12 @@ JohtoStory.fights = {
       defeat = "You little pest!" },
   },
   {
-    id = "rocket4", name = "GRUNT", like = "TEAM ROCKET", party = { { "KOFFING", 14 } },
-    texts = { intro = "What do you want here? Whoever gets in\nthe way of business is sorry for it.",
+    -- In HeartGold's place, with its POKéMON; Crystal has a GRUNT's KOFFING.
+    id = "protonWell", name = "PROTON", like = "TEAM ROCKET", title = "EXECUTIVE", front = "proton", clever = true,
+    party = { { "ZUBAT", 12 }, { "KOFFING", 14 } },
+    texts = { intro = "What do you want here? I'm PROTON, an\nEXECUTIVE of TEAM ROCKET.\\p"
+      .. "They say I'm the cruelest of us all.\nGet in the way of our business…\\p"
+      .. "…and you'll find out why!",
       defeat = "For today, you win." },
   },
   {

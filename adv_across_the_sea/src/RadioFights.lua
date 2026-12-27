@@ -45,8 +45,9 @@ return {
   fight("rich", "SCIENTIST", { { "PORYGON", 30 } },
     "With this TOWER our signal will reach\nevery POKéMON in the country!", "An error in my sums!"),
   chief("proton", "PROTON", { { "GOLBAT", 36 } }, {
-    intro = "Stop! They call me the hardest one of\nTEAM ROCKET.\\pI won't let you take another step!",
-    defeat = "Humph. You're good,\nfor a kid." }),
+    intro = "You! The one from the SLOWPOKE WELL!\nI told you I wouldn't forget.\\p"
+      .. "There's no KURT to help you here. You\nwon't take another step!",
+    defeat = "Humph. Twice…\nand by a kid!" }),
   chief("petrel2", "PETREL", { { "KOFFING", 30 }, { "KOFFING", 30 }, { "KOFFING", 30 }, { "WEEZING", 32 },
     { "KOFFING", 30 }, { "KOFFING", 30 } }, {
     defeat = "I… I got lost\nin my part!", victory = "What a performance!\nBravo, me!" }),
