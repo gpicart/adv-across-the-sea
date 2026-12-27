@@ -1,6 +1,6 @@
 -- A small picture in memory: `width`, `height` and `pixels`, a colour as a
 -- Game Boy Advance keeps it (0 to 0x7FFF) by y * width + x, nil where it is
--- see-through.
+-- see-through.  `lights` is what shines on it at night (Pixels:light).
 local Pixels = require((...):gsub("[^.]+$", "") .. "Pixels")
 
 local Picture = {}
@@ -26,8 +26,9 @@ end
 -- `draw` gets a canvas of src/Pixels.lua.
 function Picture.draw(width, height, draw)
   local pixels = {}
-  draw(Pixels.new(width, height, function(x, y, rgb) pixels[y * width + x] = Picture.color(rgb) end))
-  return { width = width, height = height, pixels = pixels }
+  local canvas = Pixels.new(width, height, function(x, y, rgb) pixels[y * width + x] = Picture.color(rgb) end)
+  draw(canvas)
+  return { width = width, height = height, pixels = pixels, lights = canvas.lights }
 end
 
 return Picture

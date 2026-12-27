@@ -31,6 +31,7 @@ local function lantern(c, x, y)
   c:box(RED[1], x + 1, y + 2, 1, 5)
   c:box(GOLD[1], x + 1, y + 1, 4, 1)
   c:box(GOLD[1], x + 1, y + 8, 4, 1)
+  c:light("small", x + 1, y + 1, 4, 8)
 end
 
 -- Four cells wide, with its door on the second one.

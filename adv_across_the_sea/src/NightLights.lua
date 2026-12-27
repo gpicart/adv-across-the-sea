@@ -1,0 +1,76 @@
+-- What shines at night on the maps of a region read from no game, for the mod
+-- that lights the windows (adv_day): it knows the blocks of the player's
+-- games, and not the numbers and pictures of ours.
+--
+-- A picture says where it shines while it is drawn (Pixels:light), by kind:
+--
+--   light       the glass of a window
+--   small       of a small one, among others
+--   smallDark   what is dark on it by day, as the hollow of a stone lamp
+--   wall        a front that is all glass
+--   lamps       a street lamp
+local folder = (...):gsub("[^.]+$", "")
+local HostTiles = require(folder .. "HostTiles")
+local TreeTips = require(folder .. "TreeTips")
+
+local NightLights = {}
+
+local CELL, INSIDE = 16, 8 -- pixels, and constants/map_types.h
+
+-- What of a light falls on a cell of a picture: "x,y,w,h", or nil.
+local function cut(light, left, top)
+  local x, y = math.max(light.x, left), math.max(light.y, top)
+  local right, bottom = math.min(light.x + light.w, left + CELL), math.min(light.y + light.h, top + CELL)
+  if right <= x or bottom <= y then return nil end
+  return ("%d,%d,%d,%d"):format(x - left, y - top, right - x, bottom - y)
+end
+
+-- The boxes on a cell, by kind; nothing when a picture has no light there.
+local function boxesOf(cell, pictures)
+  local out = {}
+  for _, thing in ipairs(cell.things) do
+    local picture = pictures(thing.name)
+    local left, top = (cell.x - thing.x) * CELL, picture.height - (thing.y + 1 - cell.y) * CELL
+    for _, light in ipairs(picture.lights or {}) do
+      local box = cut(light, left, top)
+      if box then out[light.kind] = out[light.kind] and out[light.kind] .. " " .. box or box end
+    end
+  end
+  return next(out) and out
+end
+
+-- The blocks of the player's game that a block is made of.
+local function likeOf(block)
+  local under, over = TreeTips.split(block.ground)
+  local out = {}
+  for _, number in ipairs({ under, over }) do out[#out + 1] = { HostTiles.nameOf(number) } end
+  return out
+end
+
+-- By number of a map's blocks: { like = { { <pair of tilesets>, <block> } },
+-- boxes = { <kind> = "x,y,w,h x,y,w,h" } }.  `boxes` is nil where no picture
+-- of ours shines.  `pictures(name)` as src/MapBlocks.lua has it.
+function NightLights.of(blocks, pictures)
+  local out = {}
+  for number, block in ipairs(blocks.list) do
+    out[number] = { like = likeOf(block), boxes = block.cell and boxesOf(block.cell, pictures) or nil }
+  end
+  return out
+end
+
+-- `import`: src/OwnImport.lua.  Answers for a map's pair of tilesets; nil for
+-- those of the games, and for an inside.
+function NightLights.new(region, import)
+  local outside = {}
+  for _, place in ipairs(region.places) do
+    if import.blocks[place.id] and place.mapType ~= INSIDE and not place.room then
+      outside[region.tag .. place.id] = place.id
+    end
+  end
+  return function(pair)
+    local id = outside[pair]
+    return id and NightLights.of(import.blocks[id], function(name) return import:picture(name) end) or nil
+  end
+end
+
+return NightLights

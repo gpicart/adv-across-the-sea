@@ -86,8 +86,13 @@ function HostTiles:load()
   self.moving = moving(assert(load(source, "@anim_manifest.lua", "t", {}))())
 end
 
+-- A block as Kanto's game has it: the pair of tilesets it is in, and its
+-- number there.
+function HostTiles.nameOf(block) return PAIRS[math.floor(block / STEP)] or HostTiles.PAIR, block % STEP end
+
 function HostTiles:sheetOf(block)
-  return self:sheet(PAIRS[math.floor(block / STEP)] or HostTiles.PAIR), block % STEP
+  local pair, own = HostTiles.nameOf(block)
+  return self:sheet(pair), own
 end
 
 -- Water has grass at its corners: in a cave there is floor instead.

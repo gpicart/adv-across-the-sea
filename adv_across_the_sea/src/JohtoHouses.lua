@@ -79,6 +79,7 @@ local function shopFront(c)
     c:box(INK, x, 51, 5, 8)
     c:box(RED[2], x + 1, 52, 3, 6)
     c:box(RED[1], x + 1, 53, 1, 4)
+    c:light("small", x + 1, 52, 3, 6)
   end
 end
 

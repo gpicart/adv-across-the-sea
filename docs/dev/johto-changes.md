@@ -23,3 +23,5 @@ Johto is in the code but closed (`open` in `adv_across_the_sea/src/Johto.lua`): 
 - SILVER is waiting in the DRAGON'S DEN for the CHAMPION, with what he learned. After that battle he trains there on TUESDAYS and THURSDAYS, and on MONDAYS and WEDNESDAYS he is at INDIGO PLATEAU for one battle a day; TODAY tells it.
 - The passport has Johto between Kanto and Hoenn, with its eight BADGES in colour, its two stars and the stamp of its LEAGUE.
 - The POKéDEX has a book of Johto, with its own order and a golden cover.
+- At night, with Advance Day & Night, the windows and lamps of Johto light up: its homes, POKéMON CENTERS and MARTS, Goldenrod's street lamps, the RADIO TOWER, TIN TOWER and Olivine's lighthouse.
+- With Advance Exp's LEVEL CAP on, the leaders of Johto set the cap there, and with Advance Difficulty and Advance Scaling they, the LEAGUE and TEAM ROCKET's EXECUTIVES are bosses, as those of the other regions.
