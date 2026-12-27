@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Three more pairs fight together in Kanto: the two guards of GIOVANNI's door in the ROCKET HIDEOUT, two GRUNTS of POKéMON TOWER, and the two ADMINS of the ROCKET WAREHOUSE of FIVE ISLAND.
+
 ## 0.10.0 (2026-12-27)
 
 - Kanto has more double battles: 25 pairs of trainers now fight together, from the S.S. ANNE to SEVAULT CANYON. When one of them sees you, or you talk to one, the other comes along too. With only one POKéMON that can battle, or once one of them has lost, they fight one at a time as before.

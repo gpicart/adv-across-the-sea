@@ -114,4 +114,35 @@ t.equal(happened(battle(OTHER, "lose")), "lose", "not after losing")
 t.equal(happened(battle(ALONE, "win")), "win", "nor two of no pair")
 t.equal(happened(battle(nil, "win")), "win", "nor one alone")
 
+-- One scene for both, out of the two the game has.
+people[1].scriptKey, people[2].scriptKey = "talk1", "talk2"
+people[1].cellX, people[1].cellY, people[2].cellX, people[2].cellY = 3, 1, 1, 1
+player.cellX, player.cellY = 5, 5
+local scripts = { talk1 = { { op = "trainerbattle", trainer = ONE, eventScript = "end1" } },
+  talk2 = { { op = "lock" }, { op = "trainerbattle", trainer = OTHER, eventScript = "end2" } },
+  end1 = { { op = "a1" }, { op = "a2" }, { op = "a3" } }, end2 = { { op = "b1" }, { op = "b2" } } }
+engine.Space.ensureBundle = function() return { scripts = scripts } end
+engine.Collision._mapDef = { warps = { { x = 3, y = 3 } } }
+engine.Space.startScript = function(key, who)
+  local said = {}
+  for i, row in ipairs(scripts[key]) do
+    said[i] = row.op .. (row.movement and #row.movement or "") .. (row.localId or row[1] or "")
+  end
+  note(who, table.concat(said, " "))
+end
+local started = engine.Space.startScript
+local function endWith(ending)
+  together:add({ { 1, 2, ending = ending } }, function(id) return id + 8000 end)
+  return happened(function()
+    bridge.start({}, {}, {}, { trainerId = ONE, trainerIdB = OTHER, result = "win",
+      done = function() engine.Space.startScript("end1", 1) end })
+  end)
+end
+local NUMBERS = ", last 1, won 8001, last 2, won 8002"
+t.equal(endWith({ { 1, 2, 3 }, { 2, 1, 1 } }), "1 a2 a3 b1" .. NUMBERS, "pieces of both")
+t.equal(endWith({ "leave" }), "1 applymovement31 applymovement62 waitmovement1 removeobject1 waitmovement2 "
+  .. "removeobject2 release end" .. NUMBERS, "both leave, the nearer one first")
+t.equal(endWith(nil), "1 a1 a2 a3" .. NUMBERS, "the first one's alone")
+t.check(engine.Space.startScript == started, "and scripts start as before")
+
 t.finish()
