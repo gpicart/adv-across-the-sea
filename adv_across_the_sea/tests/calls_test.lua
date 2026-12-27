@@ -99,11 +99,12 @@ local kanto = {
   badges = function() return won.badges end, league = function() return won.league end,
 }
 local list, known, mapmaker, caller, luck = {}, {}, nil, nil, 1
-local hasTMs, eggs = false, {}
+local hasTMs, hasSailed, eggs = false, false, {}
 local calls = Calls.new(engine, {
   contacts = { eggCall = function(_, id) return eggs[id] end, hasNumber = function(_, id) return known[id] == true end,
     whereIsMapmaker = function() return mapmaker end },
   trainers = { kanto = { caller = function(_, isTime) return caller and isTime(caller) and caller or nil end } },
+  hasSailed = function() return hasSailed end,
   random = function() return luck end, has = { newTMs = function() return hasTMs end },
   box = { install = function() end, start = function(_, opts) queued.started = opts end }, list = list,
   save = { get = function(_, key) return bucket[key] end, set = function(_, key, value) bucket[key] = value end },
@@ -147,11 +148,16 @@ t.equal(only({ contact = "kanto.mom" }), 0, "a number that the player has not")
 known["kanto.mom"] = true
 t.equal(only({ contact = "kanto.mom" }), 1, "and has")
 t.equal(only({ waits = "route12" }), 0, "ATLAS is not there")
+t.equal(only({ met = true }) .. only({ met = false }), "01", "nor has the player met him")
 mapmaker = "route12"
+t.equal(only({ met = true }) .. only({ met = false }), "10", "and has")
 t.equal(only({ waits = "route12" }), 1, "and is")
 t.equal(only({ needs = "newTMs" }), 0, "of another mod, which is not there")
 hasTMs = true
 t.equal(only({ needs = "newTMs" }), 1, "and is, whatever the badges since")
+t.equal(only({ ashore = true }), 1, "about the boat, to who has not taken it")
+hasSailed = true
+t.equal(only({ ashore = true }), 0, "and to nobody else")
 t.equal(only({ days = { "monday" } }) .. only({ days = { "monday", "tuesday" } }), "01", "its days")
 t.equal(only({ hours = { 6, 12 } }) .. only({ hours = { 12, 13 } }), "01", "its hours")
 clock.hour = 2

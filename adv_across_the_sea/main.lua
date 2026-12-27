@@ -719,11 +719,12 @@ local function hasNewTMs(mod)
   return isOn ~= nil and isOn() == true
 end
 
--- The calls that come in.  `region(id)`: its row; `known`: contacts and
--- trainers.
+-- The calls that come in.  `region(id)`: its row; `known`: contacts, trainers
+-- and voyage.
 local function installCalls(m, engine, mod, region, known)
   local calls = m.Calls.new(engine, { box = m.CallBox.new(engine), list = m.CallList, save = mod.save, region = region,
     contacts = known.contacts, trainers = known.trainers, random = math.random,
+    hasSailed = function() return known.voyage:hasSailed() end,
     clock = function() return clockOf(mod) end, has = { newTMs = function() return hasNewTMs(mod) end } })
   calls:install()
   mod.events:on("save.loading", function() calls:restart() end)
@@ -1199,7 +1200,7 @@ return function(mod)
   local dayCares = installDayCares(m, engine, mod, here, region, function(id) return contacts:isOn(id) end)
   contacts = newContacts(m, engine, mod, regions[1], kanto, johto,
     { trainers = trainers, mapmaker = function() return later:news() end, dayCares = dayCares })
-  local calls = installCalls(m, engine, mod, region, { contacts = contacts, trainers = trainers })
+  local calls = installCalls(m, engine, mod, region, { contacts = contacts, trainers = trainers, voyage = voyage })
   installPokepad(m, engine, mod, options, { here = here, today = newToday(m, engine, mod, johto, here, trainers),
     phone = newPhone(m, engine, regions[1], { contacts = contacts, here = here,
       call = function(call) calls.box:start(call) end }) })
