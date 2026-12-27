@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- The BADGES of Kanto and Hoenn on the TRAINER PASS are in several colours each, like those of Johto. Each had a single colour before, and Hoenn's first two looked almost the same.
 - Three more pairs fight together in Kanto: the two guards of GIOVANNI's door in the ROCKET HIDEOUT, two GRUNTS of POKéMON TOWER, and the two ADMINS of the ROCKET WAREHOUSE of FIVE ISLAND.
 - 23 more pairs of trainers fight together in Kanto, from ROUTE 3 and MT. MOON to the TANOBY RUINS: on the S.S. ANNE, in ROCK TUNNEL, in POKéMON TOWER, and in the GYMS of VERMILION, CELADON and FUCHSIA too.
 - Fixed: the big POKé BALL that comes before some trainers' battles in caves was cut into strips, one under the other. It is one, whole, in the middle of the screen.

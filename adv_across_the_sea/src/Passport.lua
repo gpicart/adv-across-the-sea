@@ -2,7 +2,9 @@
 -- the regions (src/PassPages.lua draws it).  Emerald's screen is still the one
 -- that opens, takes the buttons and turns; another player's card, in a link,
 -- is left as it is.
-local PassLog = require((...):gsub("[^.]+$", "") .. "PassLog")
+local folder = (...):gsub("[^.]+$", "")
+local BadgePaints = require(folder .. "BadgePaints")
+local PassLog = require(folder .. "PassLog")
 
 local Passport = {}
 Passport.__index = Passport
@@ -21,7 +23,7 @@ function Passport.new(engine, rows, own, pages)
   return setmetatable({ engine = engine, rows = rows, own = own, Pages = pages }, Passport)
 end
 
--- FireRed's import keeps the badges as raw pixels.
+-- FireRed's import keeps the badges as raw pixels, in grey as Emerald's.
 local function sheetOf(import)
   local bytes = assert(import:read(BADGE_SHEET), "no badges in the import: import it again")
   local image = love.graphics.newImage(love.image.newImageData(BADGES * BADGE, BADGE, "rgba8", bytes))
@@ -38,8 +40,8 @@ function Passport:load()
   end
   self.shown = {}
   for i, row in ipairs(self.rows) do
-    self.shown[i] = { id = row.region.id, name = row.region.name:upper(), row = row, image = sheetOf(row.import),
-      quads = quads }
+    self.shown[i] = { id = row.region.id, name = row.region.name:upper(), row = row, quads = quads,
+      image = BadgePaints.paint(row.region.id, sheetOf(row.import)) }
   end
   local johto = self.own.johto
   if johto then
@@ -47,7 +49,7 @@ function Passport:load()
       quads = quads, image = johto.badgeSheet() }
   end
   self.shown[#self.shown + 1] = { id = PassLog.HOST, name = PassLog.HOST:upper(), quads = quads,
-    image = kit.image(kit.manifest("rse/trainer_card").badges.png) }
+    image = BadgePaints.paint(PassLog.HOST, kit.image(kit.manifest("rse/trainer_card").badges.png)) }
   self.pages = self.Pages.new(self.engine, #self.shown)
 end
 

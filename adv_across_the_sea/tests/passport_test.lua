@@ -80,6 +80,32 @@ for _, badge in ipairs(JohtoBadges.LIST) do
     for letter in line:gmatch("[^.k]") do t.check(badge.colors[letter], badge.name .. " has its colour " .. letter) end
   end
 end
+
+-- Kanto's and Hoenn's: the games' greys, each part in its paint.
+local BadgePaints = Kit.module("BadgePaints")
+local GREYS = { 123 / 255, 181 / 255, 214 / 255, 1 }
+for region, list in pairs(BadgePaints.LISTS) do
+  t.equal(#list, 8, region .. "'s badges")
+  for _, badge in ipairs(list) do
+    local colors, count = {}, 0
+    for y = 0, BadgePaints.SIZE - 1 do
+      for x = 0, BadgePaints.SIZE - 1 do
+        for _, grey in ipairs(GREYS) do
+          local hex = BadgePaints.at(badge, x, y, grey)
+          t.check(type(hex) == "string" and hex:match("^%x%x%x%x%x%x$"), ("%s at %d, %d"):format(badge.name, x, y))
+          if not colors[hex] then colors[hex], count = true, count + 1 end
+        end
+      end
+    end
+    t.check(count >= 4, badge.name .. " has several colours")
+  end
+end
+local mind = BadgePaints.LISTS.hoenn[7]
+t.equal(BadgePaints.at(mind, 0, 0, nil), nil, "what is clear stays so")
+t.check(BadgePaints.at(mind, 8, 6, nil), "but for the MIND BADGE's gem")
+t.check(BadgePaints.at(mind, 4, 3, 1) ~= BadgePaints.at(mind, 4, 11, 1), "pink above and yellow below")
+t.equal(BadgePaints.at(mind, 4, 3, 0), BadgePaints.at(mind, 4, 11, 0), "with the same line around")
+
 gathered.hasPokedex = false
 t.equal(passport:gather(gathered, session).caught, "-", "no Pokedex yet")
 
