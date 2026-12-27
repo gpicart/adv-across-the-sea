@@ -29,6 +29,10 @@ return {
     scholar(2, 5, "down", "digger", {
       { "say", "The walls of the chambers sound empty\nbehind the panels.\\p"
         .. "There's something written up there.\nMaybe it says how to come in." },
+      { "ifSet", "RADIO_GIVEN", yes = {
+        { "say", "Is that a RADIO? Here it only picks up\none odd signal, on every station.\\p"
+          .. "I left mine on in the hall once.\nThe UNOWN I had never seen came out!" },
+      } },
     }),
   },
   signs = {

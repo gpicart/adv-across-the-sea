@@ -3,14 +3,13 @@
 -- LILY by the BADGES.  Every page fits beside the studio.
 --
 --   EMERALD_ROM=<path> FIRERED_ROM=<path> tools/driver.sh adv_across_the_sea/tests/drivers/kantoair.lua
-local J = dofile(debug.getinfo(1, "S").source:match("^@(.*/)") .. "johto_kit.lua")
-local Kit = J.Kit
-local M, U, check, equal = Kit.M, Kit.U, Kit.check, Kit.equal
+local RadioKit = dofile(debug.getinfo(1, "S").source:match("^@(.*/)") .. "radio_kit.lua")
+local J, Kit = RadioKit.J, RadioKit.Kit
+local M, check, equal = Kit.M, Kit.check, Kit.equal
 local function own(name) return require("mods.adv_across_the_sea.src." .. name) end
 
-local TOWN, LAYER = "FR_PALLET_TOWN", "adv_radio"
-local SPOKEN, STILL, RIGHT_EDGE = 110, 20, 226 -- frames of a page, and of a picture; where the page ends
-
+local TOWN = "FR_PALLET_TOWN"
+local STILL, open, close, whole, tune = RadioKit.STILL, RadioKit.open, RadioKit.close, RadioKit.whole, RadioKit.tune
 local kanto, quiz
 
 local function setUp()
@@ -23,56 +22,7 @@ local function setUp()
   Kit.go(TOWN, 8, 12)
 end
 
-local function menu() return require("src.ui.game3.start_menu") end
-local function open(id)
-  Kit.finish()
-  Kit.tap("start", 30)
-  for index, entry in ipairs(menu().ENTRIES) do
-    if entry.id == id then menu().cursor = index end
-  end
-  U.wait(4)
-  Kit.tap("a", STILL)
-end
-
-local function close()
-  for _ = 1, 3 do Kit.tap("b", STILL) end
-end
-
--- The words that are on the screen; none goes past the page.
-local function read()
-  local font, out = require("src.ui.game3.frlg_font"), {}
-  local draw = font.draw
-  function font.draw(text, x, y, look)
-    out[#out + 1] = text
-    if x + font.measure(text, look) > RIGHT_EDGE then check(false, "it is cut: " .. text) end
-    return draw(text, x, y, look)
-  end
-  M.Stack.top().mod.draw()
-  font.draw = draw
-  return table.concat(out, " ")
-end
-
-local function hears(text, shot)
-  local words
-  for _ = 1, 60 do
-    words = read()
-    if words:find(text, 1, true) then break end
-    Kit.tap("a", 2)
-  end
-  check(words:find(text, 1, true) ~= nil, "it is heard: " .. text)
-  if shot then
-    U.wait(SPOKEN)
-    Kit.shot("kantoair-" .. shot)
-  end
-end
-
-local function whole(count)
-  for _ = 1, count do
-    read()
-    Kit.tap("a", 2)
-  end
-  equal((M.Stack.top() or {}).id, LAYER, "it goes on and on")
-end
+local function hears(text, shot) RadioKit.hears(text, "kantoair", shot) end
 
 local function warden()
   Kit.setFlag(kanto.flag("FLAG_GOT_HM04"), false)
@@ -103,7 +53,7 @@ end
 local function bill()
   Kit.setFlag(kanto.flag("FLAG_HELPED_BILL_IN_SEA_COTTAGE"), false)
   open("radio")
-  Kit.tap("r", 4)
+  tune("WHO'S THAT")
   hears("Hiya!", "2-trouble")
   close()
   Kit.setFlag(kanto.flag("FLAG_HELPED_BILL_IN_SEA_COTTAGE"))
@@ -129,14 +79,14 @@ local function prize()
   end
   check(found, "a RARE CANDY in the PC")
   open("today")
-  check(read():find("WHO'S THAT?", 1, true) ~= nil, "it is on TODAY")
+  check(RadioKit.read():find("WHO'S THAT?", 1, true) ~= nil, "it is on TODAY")
   Kit.shot("kantoair-4-today")
   close()
 end
 
 local function lily()
   open("radio")
-  Kit.tap("r", 4)
+  tune("PLACES AND PEOPLE")
   hears("PLACES AND PEOPLE", "5-lily")
   whole(80)
   close()

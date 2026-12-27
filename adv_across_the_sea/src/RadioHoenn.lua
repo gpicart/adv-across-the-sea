@@ -1,9 +1,12 @@
 -- What is on the air in Hoenn: GABBY and TY's HOENN ON AIR
--- (src/HoennNews.lua), PROF. BIRCH's FIELD NOTES and CONTEST HOUR
--- (src/ContestHour.lua).
+-- (src/HoennNews.lua), PROF. BIRCH's FIELD NOTES, CONTEST HOUR
+-- (src/ContestHour.lua) and three of music (src/RadioStations.lua).
+local RadioStations = require((...):gsub("[^.]+$", "") .. "RadioStations")
+
 local RadioHoenn = {}
 
-local NEWS, NOTES, CONTESTS = 5.5, 9.0, 14.0
+local NEWS, NOTES, CHILL, CONTESTS, SOUND, BATTLE = 5.5, 9.0, 11.5, 14.0, 17.0, 19.5
+local DAWN, DUSK = 6, 18
 local SEEN = 3 -- how many POKéMON PROF. BIRCH tells of before he begins again
 local GABBY_AND_TY, LADY = 17, 22 -- their pictures, among Emerald's
 local FIRST, LAST = 101, 134 -- Hoenn's roads
@@ -62,11 +65,23 @@ function RadioHoenn.contestHour(contest)
     picture = function() return { front = LADY } end }
 end
 
--- `own`: as the three above ask, and contest.
+-- The march by day and the lullaby by night.
+local function hoennSound(songs)
+  local march, lullaby = RadioStations.marchAndLullaby("hoenn", songs,
+    { name = "HOENN SOUND", host = "By day and by night" })
+  march.from, march.to = DAWN, DUSK
+  return { march, lullaby }
+end
+
+-- `own`: as the three above ask, contest, and songs, the engine's numbers by
+-- name.
 function RadioHoenn.stations(own)
   local list = { { at = NEWS, programs = { RadioHoenn.onAir(own) } },
     { at = NOTES, programs = { RadioHoenn.fieldNotes(own) } },
-    { at = CONTESTS, programs = { RadioHoenn.contestHour(own.contest) } } }
+    { at = CHILL, programs = { RadioStations.chill("hoenn", "HOENN", own.songs) } },
+    { at = CONTESTS, programs = { RadioHoenn.contestHour(own.contest) } },
+    { at = SOUND, programs = hoennSound(own.songs) },
+    { at = BATTLE, programs = { RadioStations.battle("hoenn", "HOENN", own.songs) } } }
   return function() return list end
 end
 

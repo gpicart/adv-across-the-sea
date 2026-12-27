@@ -1,13 +1,16 @@
 -- What is on the air in Kanto: the SAFARI REPORT, BILL's WHO'S THAT POKéMON?
--- (src/RadioQuiz.lua) and PLACES AND PEOPLE (src/LilysNotes.lua).
+-- (src/RadioQuiz.lua), PLACES AND PEOPLE (src/LilysNotes.lua) and three of
+-- music (src/RadioStations.lua).
 local folder = (...):gsub("[^.]+$", "")
 local LilysNotes = require(folder .. "LilysNotes")
+local RadioStations = require(folder .. "RadioStations")
 
 local RadioKanto = {}
 
-local SAFARI, QUIZ, PLACES = 6.0, 12.5, 16.5
+local SAFARI, CHILL, QUIZ, BATTLE, PLACES, SING = 6.0, 9.0, 12.5, 14.5, 16.5, 18.5
 local REPORTS, NOTES = 3, 3 -- how many each one tells before beginning again
 local WARDEN, LILY = 145, 146 -- their pictures, among FireRed's
+local FERN = 27 -- among Emerald's
 local CLEFAIRY = 35
 local BILL, COTTAGE = 73, "FR_ROUTE_25_SEA_COTTAGE" -- his picture on the map
 
@@ -109,13 +112,24 @@ function RadioKanto.placesAndPeople(own)
     picture = function() return { front = own.fronts + LILY } end }
 end
 
--- `own`: as the three above ask.
+-- The march on MONDAY, WEDNESDAY and FRIDAY, and the lullaby on the others.
+-- `own`: songs, the engine's numbers by name; weekday(), 1 is Sunday.
+function RadioKanto.singAlong(own)
+  local march, lullaby = RadioStations.marchAndLullaby("kanto", own.songs,
+    { name = "LET'S ALL SING!", host = "With FERN", picture = { front = FERN } })
+  return function() return own.weekday() % 2 == 0 and march or lullaby end
+end
+
+-- `own`: as the four above ask.
 function RadioKanto.stations(own)
-  local whosThat = RadioKanto.whosThat(own)
+  local whosThat, sing = RadioKanto.whosThat(own), RadioKanto.singAlong(own)
+  local chill = RadioStations.chill("kanto", "KANTO", own.songs)
+  local battle = RadioStations.battle("kanto", "KANTO", own.songs)
   local safari, places = RadioKanto.safariReport(own), RadioKanto.placesAndPeople(own)
   return function()
-    return { { at = SAFARI, programs = { safari } }, { at = QUIZ, programs = { whosThat() } },
-      { at = PLACES, programs = { places } } }
+    return { { at = SAFARI, programs = { safari } }, { at = CHILL, programs = { chill } },
+      { at = QUIZ, programs = { whosThat() } }, { at = BATTLE, programs = { battle } },
+      { at = PLACES, programs = { places } }, { at = SING, programs = { sing() } } }
   end
 end
 

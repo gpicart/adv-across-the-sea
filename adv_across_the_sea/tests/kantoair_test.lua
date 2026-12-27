@@ -51,11 +51,21 @@ local engine = { Space = {}, Pokemon = { name = function(species) return "MON" .
     return not isFull
   end } }
 local quiz = RadioQuiz.new(Johto, engine, { day = function() return day end })
-local kantos = RadioKanto.stations({ fronts = 10000, quiz = quiz, random = function() return 1 end, wilds = wilds,
+local weekday = 1
+local kantos = RadioKanto.stations({ songs = names, weekday = function() return weekday end,
+  fronts = 10000, quiz = quiz, random = function() return 1 end, wilds = wilds,
   name = function() return "ABRA" end, hasTeeth = function() return hasTeeth end,
   hasMetBill = function() return metBill end,
   badges = function() return badges end, isChampion = function() return badges > 8 end,
   player = function() return "RED" end })
+local function sings()
+  for _, station in ipairs(kantos()) do
+    if station.at == 18.5 then return station.programs[1].note end
+  end
+end
+t.equal(sings(), "Fewer wild POKéMON!", "FERN's lullaby on SUNDAY")
+weekday = 2
+t.equal(sings(), "More wild POKéMON!", "and the march on MONDAY")
 local function heard(at)
   for _, station in ipairs(kantos()) do
     if station.at == at then return table.concat(station.programs[1].round(), " "), station.programs[1] end
