@@ -59,9 +59,7 @@ local ANSWER = {
     .. "Here's our answer. Take a good look!" },
   { "fight", "silver6",
     won = { { "say", "SILVER: …You won, and there's nothing\nto say against it.\\p"
-      .. "But look at them. They're still up for\nmore, and they do it because they want\\lto." } },
-    lost = { { "say", "SILVER: …We did it?\\p"
-      .. "I should be shouting. All I want is to\ntell them how good they were." } } },
+      .. "But look at them. They're still up for\nmore, and they do it because they want\\lto." } } },
   { "set", "SILVER_ANSWERED" },
   { "say", "SILVER: This isn't the end. We train\nhere on TUESDAYS and THURSDAYS.\\p"
     .. "MONDAYS and WEDNESDAYS we're at INDIGO\nPLATEAU. Come, if you dare!" },
@@ -93,8 +91,7 @@ local CHALLENGE = {
     .. "{PLAYER}! I challenge you!" },
   { "fight", "silver7",
     won = { { "say", "SILVER: …Still not enough. I have to\nthink about them some more.\\p"
-      .. "Humph! Try not to lose in there!" } },
-    lost = { { "say", "SILVER: …Whew.\\pWith these partners I'm going to be\nthe CHAMPION. Wait and see!" } } },
+      .. "Humph! Try not to lose in there!" } } },
   { "call", "silverFought" },
   { "var", "SILVER_WAITS", 0 },
 }

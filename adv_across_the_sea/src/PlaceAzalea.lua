@@ -30,8 +30,7 @@ local function silver(y)
       .. "They say TEAM ROCKET is back, and\nthat you beat them. You!\\p"
       .. "I don't believe a word of it.\nShow me!" },
     { "fight", "silver2", won = { { "say", "SILVER: …Humph! Useless POKéMON.\\p"
-      .. "You won because they're weak. That's\nall there is to it." } },
-      lost = { { "say", "SILVER: …Humph! I knew it was a lie." } } },
+      .. "You won because they're weak. That's\nall there is to it." } } },
     { "say", "SILVER: I can't stand the weak.\nPeople, POKéMON, all the same.\\p"
       .. "And TEAM ROCKET is the worst! So big\nwhen they're many, and alone…\\p"
       .. "I'll finish them myself.\nKeep out of my way." },

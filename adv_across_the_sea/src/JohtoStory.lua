@@ -288,7 +288,7 @@ JohtoStory.TYPES = { [0] = "grass", "fire", "water" }
 
 JohtoStory.fights = {
   {
-    id = "silver1", name = "???", class = "TRAINER_CLASS_RIVAL", front = "silver",
+    id = "silver1", name = "???", class = "TRAINER_CLASS_RIVAL", front = "silver", goesOn = true,
     texts = {
       defeat = "Tch… You were lucky.\nThat's all it was.",
       victory = "Just as I thought.\nA waste of time.",

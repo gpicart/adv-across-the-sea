@@ -24,8 +24,7 @@ local function silver(x)
       .. "Nobody can beat me now. {PLAYER}!\nI'll show you!" },
     { "fight", "silver5", won = { { "say", "SILVER: I gave it all I had, and I\nstill couldn't…\\p"
       .. "There's something you have, and I\ndon't.\\p"
-      .. "That man with the dragons told me so.\nI think I begin to see it." } },
-      lost = { { "say", "SILVER: Humph! In the end only the\nstrong count.\\pI don't need anything else." } } },
+      .. "That man with the dragons told me so.\nI think I begin to see it." } } },
     { "say", "SILVER: I'm not giving up. I'll be the\nstrongest of all.\\p"
       .. "I'll find out why I lose, and then\nI'll look for you.\\p"
       .. "Don't you dare lose to anybody else\nuntil then!" },
