@@ -18,7 +18,10 @@ local SHOTS = NAME:lower() .. "_"
 local d = S.new("opening " .. NAME, os.getenv("SHOT_DIR") or "/tmp")
 
 local function hoennBadge(game)
-  Play.go(game, "EM_ROUTE101", "EM_OLDALE_TOWN", "EM_ROUTE102", "EM_PETALBURG_CITY")
+  Play.go(game, "EM_ROUTE101")
+  d.check(Play.wasSaid("RUNNING SHOES") and S.flag("FLAG_RECEIVED_RUNNING_SHOES"),
+    "MOM waits outside with the RUNNING SHOES")
+  Play.go(game, "EM_OLDALE_TOWN", "EM_ROUTE102", "EM_PETALBURG_CITY")
   Play.hoennBadge(game)
 end
 
