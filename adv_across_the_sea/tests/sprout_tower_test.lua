@@ -1,5 +1,5 @@
 -- SPROUT TOWER: its stairs are got to from one another with everybody in
--- their place, and its pillar sways over the people without moving its foot.
+-- their place, and its pillar moves a little, all of it, within its hole.
 local Kit = dofile("adv_across_the_sea/tests/kit.lua")
 local Reach = dofile("adv_across_the_sea/tests/reach.lua")
 local t = Kit.new()
@@ -18,21 +18,31 @@ local function edges(picture, y)
   return first, last
 end
 
-local function leans(draw, y, frame)
-  local straight, wide = edges(draw(0), y)
-  local first, last = edges(draw(frame), y)
-  t.equal(last - first, wide - straight, "it is as thick as when it stands straight")
-  return first - straight
+-- How far to the right it is in a picture, which is the same at every line.
+local function away(draw, frame)
+  local straight, picture, first = draw(0), draw(frame), nil
+  for y = 0, straight.height - 1 do
+    local from, wide = edges(straight, y)
+    local left, right = edges(picture, y)
+    if from then
+      first = first or left - from
+      if left - from ~= first or right - wide ~= first then return nil end
+    end
+  end
+  return first
 end
 
+local hole = Pillar.hole()
 for name, draw in pairs({ pillar = Pillar.pillar, top = Pillar.top }) do
   local quarter = Pillar.FRAMES / 4
-  local right, left = leans(draw, 8, quarter), leans(draw, 8, 3 * quarter)
-  t.check(right >= 3 and left == -right, ("%s: %d pixels to each side"):format(name, right))
-  t.equal(leans(draw, draw(0).height - 8, quarter), 0, name .. ": its stone stays")
+  t.equal(away(draw, quarter), 2, name .. ": to the right, a little")
+  t.equal(away(draw, 3 * quarter), -2, name .. ": and as much to the left")
   for frame = 1, Pillar.FRAMES do
-    local step = leans(draw, 8, frame % Pillar.FRAMES) - leans(draw, 8, frame - 1)
-    t.check(math.abs(step) <= 3, name .. ": no jump in picture " .. frame)
+    local now, before = away(draw, frame % Pillar.FRAMES), away(draw, frame - 1)
+    t.check(now and before and math.abs(now - before) <= 1, name .. ": all of it, no jump in picture " .. frame)
+    local first, last = edges(draw(frame), draw(0).height - 20)
+    local left, right = edges(hole, hole.height - 20)
+    t.check(first > left + 3 and last < right - 3, name .. ": within its hole in picture " .. frame)
   end
 end
 
@@ -42,15 +52,19 @@ local tiles = { MOVING = {}, sheet = function() return { layer = function() retu
 for _, place in ipairs(floors) do
   local blocks = RoomBlocks.new(place)
   local files = BlockFiles.of(blocks, tiles)
-  local bank = assert(loadstring(files["anim_manifest.lua"]))().banks[1]
-  t.equal(#bank.mids .. " " .. bank.frames, "0 " .. Pillar.FRAMES, place.id .. ": only what is over the people sways")
-  t.equal(#files["anim_sway.idx"], #bank.overMids * bank.frames * SIZE, "each in each picture")
-  local over = NativePack.decodeIdx(files["mids_over.idx"])
-  local first, same = files["anim_sway.idx"]:sub(1, #bank.overMids * SIZE), true
-  for i, mid in ipairs(bank.overMids) do
-    for at = 1, SIZE do same = same and over.pixels[mid * SIZE + at] == first:byte((i - 1) * SIZE + at) end
+  local banks = assert(loadstring(files["anim_manifest.lua"]))().banks
+  t.equal(#banks, 2, place.id .. ": it sways under the people and over them")
+  for _, bank in ipairs(banks) do
+    local isOver = bank.overFile ~= nil
+    local mids, file = isOver and bank.overMids or bank.mids, files[bank.overFile or bank.file]
+    t.equal(#file, #mids * bank.frames * SIZE, "each in each picture")
+    local still = NativePack.decodeIdx(files[isOver and "mids_over.idx" or "mids.idx"])
+    local same = #mids > 0
+    for i, mid in ipairs(mids) do
+      for at = 1, SIZE do same = same and still.pixels[mid * SIZE + at] == file:byte((i - 1) * SIZE + at) end
+    end
+    t.check(same, place.id .. ": and begins as it is painted")
   end
-  t.check(same, place.id .. ": and begins as it is painted")
 end
 
 -- The way through, past the people.

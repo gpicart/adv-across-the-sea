@@ -11,6 +11,7 @@ RoomPainter.__index = RoomPainter
 
 local CELL, SIZE = 16, 256
 local BLACK = 0
+local STILL = { under = {}, over = {} } -- where nothing sways
 local WALL = 3 -- rows of cells, the last one walked
 
 -- What becomes of the walls and the floor of a room that has a `tint`: how
@@ -181,42 +182,44 @@ function RoomPainter:darken(left, top, wide, high)
   end
 end
 
--- One that sways: what moves is kept apart, by picture and pixel of the room,
--- with the cells it is ever seen in.
+-- One that sways, of which nothing stays still: it is kept apart, by picture,
+-- layer and pixel of the room, with the cells it is ever seen in.  Its foot is
+-- under the people.
 function RoomPainter:sway(piece, left, top)
   local foot = (piece.high - 1) * CELL
-  self.poses, self.swept = self.poses or {}, self.swept or {}
+  self.poses, self.swept = self.poses or {}, self.swept or { under = {}, over = {} }
   for frame = 0, piece.frames - 1 do
-    local picture, pose = piece.draw(frame), self.poses[frame] or {}
+    local picture, pose = piece.draw(frame), self.poses[frame] or { under = {}, over = {} }
     self.poses[frame] = pose
     for at, color in pairs(picture.pixels) do
       local x, y = left + at % picture.width, top + math.floor(at / picture.width)
-      if y - top < foot and y >= 0 then
-        pose[y * self.width + x] = color
-        self.swept[math.floor(y / CELL) * self.width / CELL + math.floor(x / CELL)] = true
+      local layer = y - top < foot and "over" or "under"
+      if y >= 0 then
+        pose[layer][y * self.width + x] = color
+        self.swept[layer][math.floor(y / CELL) * self.width / CELL + math.floor(x / CELL)] = true
       end
     end
   end
 end
 
 -- How many pictures the room has of what sways in it, and whether that is
--- seen in a block.
+-- seen in a layer of a block, "under" or "over".
 function RoomPainter:frames() return self.poses and #self.poses + 1 or 0 end
 
-function RoomPainter:sways(block)
+function RoomPainter:sways(block, layer)
   local cell = block.cell
-  return cell and self.swept and self.swept[cell.y * self.width / CELL + cell.x] or false
+  return cell and self.swept and self.swept[layer][cell.y * self.width / CELL + cell.x] or false
 end
 
 -- A piece of ours.
 function RoomPainter:drawn(piece, left, top)
+  if piece.frames then return self:sway(piece, left, top) end
   local picture = piece.draw()
   local foot = (piece.high - 1) * CELL
-  if piece.frames then self:sway(piece, left, top) end
   for at, color in pairs(picture.pixels) do
     local x, y = at % picture.width, math.floor(at / picture.width)
-    local into = (y >= foot or piece.flat) and self.under or not piece.frames and self.over
-    if into then into[(top + y) * self.width + left + x] = color end
+    local into = (y >= foot or piece.flat) and self.under or self.over
+    into[(top + y) * self.width + left + x] = color
   end
 end
 
@@ -252,7 +255,7 @@ end
 -- which picture of what sways, from 0.
 function RoomPainter:paint(block, frame)
   local under, over = {}, {}
-  local pose = self:sways(block) and self.poses[frame or 0] or {}
+  local pose = self.poses and self.poses[frame or 0] or STILL
   local below, above = block.shut and self.shutUnder or self.under, block.shut and self.shutOver or self.over
   if not block.cell then
     for at = 0, SIZE - 1 do under[at] = BLACK end
@@ -260,7 +263,7 @@ function RoomPainter:paint(block, frame)
   end
   for at = 0, SIZE - 1 do
     local from = (block.cell.y * CELL + math.floor(at / CELL)) * self.width + block.cell.x * CELL + at % CELL
-    under[at], over[at] = below[from] or BLACK, pose[from] or above[from]
+    under[at], over[at] = pose.under[from] or below[from] or BLACK, pose.over[from] or above[from]
   end
   return under, over
 end

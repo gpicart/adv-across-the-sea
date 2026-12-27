@@ -282,7 +282,10 @@ local function visit(place, import)
     if place.grid:find("[~w]") then moves(place, "imageData", "sea") end -- Kanto's ponds are still
     memory(place, x, y)
   end
-  if sways(place) then moves(place, "overImageData", "pillar") end
+  if sways(place) then
+    moves(place, "overImageData", "pillar")
+    moves(place, "imageData", "pillar's foot")
+  end
   stairs(place, blocks)
   shots(place, blocks, x, y)
   doors(place, blocks)

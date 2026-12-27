@@ -157,6 +157,7 @@ Furniture.pieces = {
   nightMat = { pair = DOJO, whole = true, rows = { { 0x2E0, 0x2E1, 0x2E2 }, { 0x01A, 0x01B, 0x01C } } },
   pillar = { draw = SproutPillar.pillar, high = 11, frames = SproutPillar.FRAMES,
     solid = { "", "", "", "", "", "", "", "", ".##.", ".##.", ".##." } },
+  pillarHole = { draw = SproutPillar.hole, high = 3, flat = true },
   stepsUp = { draw = SproutPillar.stepsUp, high = 2, flat = true },
   pillarTop = { draw = SproutPillar.top, high = 5, frames = SproutPillar.FRAMES,
     solid = { "", "", ".##.", ".##.", ".##." } },

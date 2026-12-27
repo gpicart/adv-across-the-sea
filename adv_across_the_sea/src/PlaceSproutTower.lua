@@ -14,6 +14,7 @@ local function floor(place, rows, pillar)
   place.room = { walls = "dojo", width = 16, height = place.height or 17 }
   place.things = RoomLetters.of(rows, 2, "logs", place.things)
   for _, stairs in ipairs(place.stairs) do place.things[#place.things + 1] = stairs end
+  place.things[#place.things + 1] = { "pillarHole", 6, 7 }
   place.things[#place.things + 1] = pillar
   return place
 end

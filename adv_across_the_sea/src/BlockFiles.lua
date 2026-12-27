@@ -1,7 +1,7 @@
 -- A painted map of ours as the files the engine reads a tileset from:
 -- palettes.bin, mids.idx (under the people), mids_over.idx (over them),
 -- anim_manifest.lua and an anim_<name>.idx for each kind of block that moves,
--- one of them for what sways in a room (src/RoomPainter.lua).
+-- two of them for what sways in a room (src/RoomPainter.lua).
 local BlockFiles = {}
 BlockFiles.__index = BlockFiles
 
@@ -64,19 +64,20 @@ function BlockFiles:moving(kind, blocks, tiles)
   return { kind = kind, ids = ids, frames = frames, file = table.concat(out) }
 end
 
--- The same for what sways, which is over the people.
-function BlockFiles:swaying(blocks, painter)
+-- The same for what sways in a layer, "under" or "over" the people.
+function BlockFiles:swaying(blocks, painter, layer)
   local ids, out, frames = {}, {}, painter.frames and painter:frames() or 0
   for id, block in ipairs(blocks.list) do
-    if frames > 0 and painter:sways(block) then ids[#ids + 1] = id end
+    if frames > 0 and painter:sways(block, layer) then ids[#ids + 1] = id end
   end
   for frame = 0, frames - 1 do
     for _, id in ipairs(ids) do
-      local _, over = painter:paint(blocks.list[id], frame)
-      out[#out + 1] = self:block(over)
+      local under, over = painter:paint(blocks.list[id], frame)
+      out[#out + 1] = self:block(layer == "over" and over or under)
     end
   end
-  return { kind = "sway", ids = ids, frames = frames, file = table.concat(out), over = true, period = SWAY }
+  return { kind = "sway_" .. layer, ids = ids, frames = frames, file = table.concat(out), over = layer == "over",
+    period = SWAY }
 end
 
 local MANIFEST = [[return { anim_version = 1, family = "rse",
@@ -86,8 +87,8 @@ local BANK = [[{ name = %q, kind = "tiles", fn = "mod", counter = "primary", per
 local OVER = [[{ name = %q, kind = "tiles", fn = "mod", counter = "primary", period = %d, phase = 0,
     frames = %d, overFile = "anim_%s.idx", overMids = { %s }, mids = {} }]]
 
--- `rows`: what `moving` gives.  The clock starts again when all are back at
--- their first frame.
+-- `rows`: what `moving` and `swaying` give.  The clock starts again when all
+-- are back at their first frame.
 local function manifest(rows)
   local banks, turn = {}, PERIOD
   for _, row in ipairs(rows) do
@@ -125,7 +126,8 @@ function BlockFiles.of(blocks, tiles, pictures)
   for i, kind in ipairs(tiles.MOVING) do
     rows[i] = self:moving(kind, blocks, tiles)
   end
-  rows[#rows + 1] = self:swaying(blocks, painter)
+  rows[#rows + 1] = self:swaying(blocks, painter, "under")
+  rows[#rows + 1] = self:swaying(blocks, painter, "over")
   for _, row in ipairs(rows) do files["anim_" .. row.kind .. ".idx"] = row.file end
   files["mids.idx"], files["mids_over.idx"] = sheet(under, #blocks.list + 1), sheet(over, #blocks.list + 1)
   files["anim_manifest.lua"], files["palettes.bin"] = manifest(rows), self:paletteFile()
