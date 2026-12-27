@@ -28,7 +28,9 @@ function RoomPainter.new(blocks, tiles)
   local room = blocks.place.room
   local self = setmetatable({ room = room, tiles = tiles, width = blocks.grid.width * CELL,
     height = blocks.grid.height * CELL, under = {}, over = {} }, RoomPainter)
-  if room.plan then
+  if room.open then
+    self.around = room.open -- its one piece draws all of the room
+  elseif room.plan then
     self:planned(assert(Furniture.plans[room.walls], room.walls))
   else
     self:walls(assert(Furniture.walls[room.walls], room.walls))
@@ -258,7 +260,7 @@ function RoomPainter:paint(block, frame)
   local pose = self.poses and self.poses[frame or 0] or STILL
   local below, above = block.shut and self.shutUnder or self.under, block.shut and self.shutOver or self.over
   if not block.cell then
-    for at = 0, SIZE - 1 do under[at] = BLACK end
+    for at = 0, SIZE - 1 do under[at] = self.around or BLACK end
     return under, over
   end
   for at = 0, SIZE - 1 do

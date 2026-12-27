@@ -287,7 +287,7 @@ local MODULES = {
   "SilverPass", "SilverWeek", "DrawnRegion", "NightLights", "SaffronStation", "TrainRide",
   "Apricorns", "KurtBalls", "KurtBallPainter", "KurtsWork", "CornerPrizes", "CornerFlip", "JohtoTrades",
   "FruitTrees", "OwnCalendar", "Boulders", "OwnRematches", "NewBarkFriend", "TitleScreen", "TitlePainter",
-  "MapLayouts", "RegionRules", "VoxelDiorama", "SuperVoxel",
+  "MapLayouts", "RegionRules", "VoxelDiorama", "SuperVoxel", "SkyShaft",
 }
 
 -- The engine's modules the steps below use, by the name they are given.
@@ -1325,6 +1325,7 @@ local function fitMapViewers(m, engine, mod, maps, kanto)
     local isRegions = pair:find(kanto.region.tag, 1, true) == 1 or pair:find(m.Johto.tag, 1, true) == 1
     return isRegions and kanto.import.game or nil
   end
+  m.SkyShaft.install(engine, m.Johto.tag .. m.SkyShaft.MAP)
   if mod.find(m.VoxelDiorama.ID) then
     m.VoxelDiorama.install(engine, m.RegionRules.new(gameOf):answerFamily(engine.Family))
   end
