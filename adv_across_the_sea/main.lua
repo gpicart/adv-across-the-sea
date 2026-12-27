@@ -77,7 +77,8 @@
 --     (src/TextBoxes.lua, src/BoxPainter.lua);
 --   * its PHONE, to call somebody (src/Phone.lua, src/PhoneBook.lua,
 --     src/PhoneTabs.lua, src/PhoneIcons.lua,
---     src/PhoneContacts.lua, src/PhoneHoenn.lua, src/PhoneWords.lua,
+--     src/PhoneContacts.lua, src/PhoneHoenn.lua, src/HoennNumbers.lua,
+--     src/PhoneWords.lua,
 --     src/PhoneProgress.lua, src/PhoneScreen.lua, src/PhonePainter.lua,
 --     src/PhonePictures.lua, src/PhoneScene.lua, src/ListCursor.lua,
 --     src/HeldArrows.lua), with the DAY-CARE of each region, which has
@@ -232,6 +233,7 @@ local MODULES = {
   "PassLog", "PassPages", "Passport", "Pokepad", "NavScenes", "TextBoxes", "CallBox", "CallList", "Calls",
   "Today", "TodayBook", "TodayHoenn", "TodayJohto", "TodayPlaces", "TodayRematches", "TodayBeasts",
   "DayCares", "Phone", "PhoneContacts", "PhoneHoenn", "PhonePictures", "PhoneProgress", "PhoneTrainers", "Rematches",
+  "HoennNumbers",
   "RegionRival", "RegionOpening", "RegionChoice", "ElmOpening", "NewGame",
   "Characters", "CharacterWalk", "CharacterPictures", "CharacterOpening", "CharacterChoice",
   "Starters", "StarterScenes", "ElmsTable",
@@ -1215,6 +1217,7 @@ return function(mod)
     today = newToday(m, engine, mod, johto, here, trainers),
     phone = newPhone(m, engine, regions[1], { contacts = contacts, here = here,
       call = function(call) calls.box:start(call) end }) })
+  m.HoennNumbers.new(engine, mod.save, function() return options:get("menu") == "pokepad" end):install(mod.hooks)
   local look = m.PadMap.new(engine, dex.screen, function()
     return options:get("menu") == "pokepad" and options:get("screens") == "pokepad"
   end)
