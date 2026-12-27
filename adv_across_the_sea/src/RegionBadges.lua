@@ -10,9 +10,10 @@ RegionBadges.__index = RegionBadges
 
 RegionBadges.EACH = 8
 
--- `rows` as main.lua makes them: region, numbers, here.
-function RegionBadges.new(engine, rows)
-  local self = setmetatable({ engine = engine, rows = rows }, RegionBadges)
+-- `rows` as main.lua makes them: region, numbers, here.  `drawn`: the flags of
+-- the badges of a region read from no game, which are only counted.
+function RegionBadges.new(engine, rows, drawn)
+  local self = setmetatable({ engine = engine, rows = rows, drawn = drawn or {} }, RegionBadges)
   for _, row in ipairs(rows) do
     row.firstBadge = row.numbers:flag(row.numbers.from.flags.byName.FLAG_BADGE01_GET)
   end
@@ -35,6 +36,9 @@ end
 function RegionBadges:abroad(store)
   local count = 0
   for _, row in ipairs(self.rows) do count = count + self:countOf(row, store) end
+  for _, flag in ipairs(self.drawn) do
+    if self.engine.Flags.getFlag(store, nil, flag) == true then count = count + 1 end
+  end
   return count
 end
 

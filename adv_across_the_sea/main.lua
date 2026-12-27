@@ -631,7 +631,7 @@ end
 local function installPassport(m, engine, rows, own)
   local log = m.PassLog.new(engine, own.here, own.save)
   log:install(own.voyage)
-  local badges = m.RegionBadges.new(engine, rows)
+  local badges = m.RegionBadges.new(engine, rows, own.johto and own.johto.progress.badgeFlags)
   badges:install()
   local johto = own.johto and { row = own.johto.progress, chart = own.johto.chart, badgeSheet = m.JohtoBadges.sheet }
   m.Passport.new(engine, rows, { log = log, badges = badges, dex = own.dex, johto = johto }, m.PassPages):install()
