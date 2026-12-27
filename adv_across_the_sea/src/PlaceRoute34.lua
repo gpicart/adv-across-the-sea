@@ -1,5 +1,5 @@
 -- Route 34, along the sea from Ilex Forest to Goldenrod City, with the
--- DAY-CARE halfway.  The beach in the south is closed for now.
+-- DAY-CARE halfway.  The beach in the south is only got to over the water.
 local DAY_CARE = "FR_FOUR_ISLAND_POKEMON_DAY_CARE"
 
 return {
@@ -53,14 +53,14 @@ return {
     wwwwwwww~~~~~~tttt,,,,,,,,tttt
     wwwwwwww~~~~~~yytt,,,,,,,,tttt
     wwwwwwww~~~~~~yytt,,,,,,,,tttt
-    wwwwwwwwtttt^^yytt,,,,,,,,tttt
-    wwwwwwwwtttt^^yytt,,,,,,,,tttt
+    wwwwwwwwttttttyytt,,,,,,,,tttt
+    wwwwwwwwttttttyytt,,,,,,,,tttt
     ttttttttttttttyytttttttttttttt
     ttttttttttttttyytttttttttttttt
-    ttttttttttyyyyyyyyyy^^tttttttt
-    ttttttttttyyyyyyyyyy^^tttttttt
-    ttttttttttttyyyy^^tttttttttttt
-    ttttttttttttyyyy^^tttttttttttt
+    ttttttttttyyyyyyyyyytttttttttt
+    ttttttttttyyyyyyyyyytttttttttt
+    ttttttttttttyyyytttttttttttttt
+    ttttttttttttyyyytttttttttttttt
     tttttttttttttttttttttttttttttt
     tttttttttttttttttttttttttttttt
     tttttttttttttttttttttttttttttt
@@ -106,6 +106,22 @@ return {
       { "OBJ_EVENT_GFX_POLICEMAN", 17, 11, "right", name = "officer", talk = {
         { "say", "All quiet today. Behave yourself, and\nit will stay that way.\\p"
           .. "If you see anybody dressed in black,\ncall me." },
+      } },
+      { "OBJ_EVENT_GFX_COOLTRAINER_F", 19, 48, "left", name = "irene", trainer = "irene", sight = 5, talk = {
+        { "say", "This beach is our secret. Isn't it\nlovely? Don't tell anybody!" },
+      } },
+      { "OBJ_EVENT_GFX_COOLTRAINER_F", 11, 48, "right", name = "jenn", trainer = "jenn", sight = 3, talk = {
+        { "say", "A little sun every day, and you grow\nstronger. It works on POKéMON, too." },
+      } },
+      { "OBJ_EVENT_GFX_COOLTRAINER_F", 14, 51, "up", name = "kate", trainer = "kate", sight = 2, talk = {
+        { "ifSet", "SOFT_SAND_GIVEN", no = {
+          { "say", "There was nothing I could do. You're\nreally good!\\pTake this. You've earned it." },
+          { "item", "ITEM_SOFT_SAND" },
+          { "set", "SOFT_SAND_GIVEN" },
+          { "say", "It makes GROUND-type moves stronger." },
+        }, yes = {
+          { "say", "Sorry that we jumped on you like that.\nNobody had ever found us here!" },
+        } },
       } },
       { "OBJ_EVENT_GFX_ITEM_BALL", 15, 30, "down", name = "ball1", hidden = "ROUTE_34_NUGGET", found = "ITEM_NUGGET" },
     },
