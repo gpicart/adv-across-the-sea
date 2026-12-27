@@ -40,18 +40,37 @@ function PhoneHoenn:message(entry, session)
   return (calls.entryMessage(session, entry))
 end
 
+-- Where a trainer is, to paint their road.
+function PhoneHoenn:spot(entry, session)
+  local engine = self.engine
+  local row = engine.Rematch.entry(entry.headerId)
+  return { map = engine.MatchCall.mapIdFor(session, row.mapGroup, row.mapNum), trainer = row.trainers[1] }
+end
+
 function PhoneHoenn:contact(entry, session)
   local calls = self.engine.MatchCall
   local _, name = calls.entryNameAndDesc(entry)
   local known = entry.mapSec and entry.mapSec ~= calls.mapsecNone()
   local place = known and calls.mapName(entry.mapSec) or ROAMING
-  local ready = calls.showRematchIcon(session, entry)
+  local ready, isTrainer = calls.showRematchIcon(session, entry), not entry.isSpecialTrainer
   return {
-    id = ("hoenn.%s%d"):format(entry.isSpecialTrainer and "" or "trainer", entry.headerId),
+    id = ("hoenn.%s%d"):format(isTrainer and "trainer" or "", entry.headerId),
     name = name, note = ready and "Battle! " .. place or place, mark = ready and "ready" or nil,
     picture = self:picture(entry, session),
+    road = isTrainer and place or nil, spot = isTrainer and self:spot(entry, session) or nil,
     call = function() return self:message(entry, session) end,
   }
+end
+
+-- The trainers go by their road, in the order of the map, after the others,
+-- who stay as Emerald has them.
+local function byRoad(entries)
+  local order = {}
+  for index, entry in ipairs(entries) do
+    order[entry] = (entry.isSpecialTrainer and 0 or 1 + (entry.mapSec or 0)) * #entries + index
+  end
+  table.sort(entries, function(one, other) return order[one] < order[other] end)
+  return entries
 end
 
 -- Nobody until MR. STONE's people add Match Call to the POKéNAV.
@@ -64,7 +83,7 @@ function PhoneHoenn:list()
   if not PhoneHoenn.isOn(engine) then return out end
   local session = engine.Runtime.getSession()
   local trainers = {}
-  for _, entry in ipairs(engine.MatchCall.buildList(session)) do
+  for _, entry in ipairs(byRoad(engine.MatchCall.buildList(session))) do
     local rows = entry.isSpecialTrainer and out or trainers
     rows[#rows + 1] = self:contact(entry, session)
   end

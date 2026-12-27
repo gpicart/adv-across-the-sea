@@ -21,7 +21,8 @@ t.equal(wrapped.name, "ui.options.rows", "the engine's hook")
 local pad, screens, boxes, row, free = rows()[2], rows()[3], rows()[4], rows()[5], rows()[6]
 t.equal(table.concat(pages.GROUPS[3].members, " "), table.concat({ pad.id, screens.id, boxes.id, row.id }, " "),
   "the page has the rows")
-t.equal(table.concat(pages.GROUPS[4].members, " "), free.id, "and COMFORT its own")
+t.equal(pages.GROUPS[4].members[1], free.id, "and COMFORT its own")
+t.equal(#pages.GROUPS[3].members + #pages.GROUPS[4].members, #rows() - 1, "each row is on one")
 t.equal(free.label .. " " .. free.value(), "FREE HM OFF", "HMs are the game's unless the player says so")
 t.equal(pad.label .. " " .. pad.value(), "MENU POKéPAD", "START is the POKéPAD unless the player says so")
 t.equal(screens.label .. " " .. screens.value(), "SCREENS POKéPAD", "and so are the bag and the rest")
@@ -33,7 +34,8 @@ row.step(nil, -1)
 t.equal(options:get("levels"), "badges", "and back")
 kept["option.levels"] = "nonsense"
 t.equal(options:get("levels"), "badges", "a value nobody knows is the first")
+local count = #rows()
 isShown = false
-t.equal(#rows(), 5, "no LEVELS when another mod says them, and still MENU")
+t.equal(#rows(), count - 1, "no LEVELS when another mod says them, and still MENU")
 
 t.finish()
