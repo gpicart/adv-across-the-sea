@@ -109,9 +109,9 @@ local function cast(rod, name)
   Kit.shot(name)
   Kit.waitFor(function()
     if M.Message.isOpen() then Kit.tap("a", 4) end
-    return M.Battle.isActive() or not Field.isFishing()
+    return not Field.isFishing()
   end, 1500)
-  U.wait(QUIET)
+  Kit.waitFor(M.Battle.isActive, 120) -- the curtain falls before it begins
 end
 
 -- With a rod in front of the water until somebody bites.
