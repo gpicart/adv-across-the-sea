@@ -190,6 +190,14 @@ local sung, square = top(high.leadflute), top(high.leadalsosoft)
 t.check(sung.key > 82 and sung.level < top(plain.leadstrings).level, "the highest one is not shrill")
 t.check(square.level <= sung.level + 1, "nor its square")
 
+-- Who goes under a tune in a jingle takes its key from what the others play.
+local Chorus = Kit.module("GscChorus")
+local CHORD = { { { at = 0, length = 24, key = 41 } }, { { at = 24, length = 24, key = 60 } } }
+t.equal(Chorus.under({ at = 0, length = 24, key = 81 }, CHORD, 0), 77, "the nearest one that is heard then")
+t.equal(Chorus.under({ at = 24, length = 24, key = 81 }, CHORD, 0), 72, "another when it changes")
+t.equal(Chorus.under({ at = 0, length = 24, key = 83 }, CHORD, 2), 79, "all of it moved, too")
+t.equal(Chorus.under({ at = 48, length = 24, key = 81 }, CHORD, 0), nil, "alone, nobody")
+
 -- One that ends does.
 score.channels = { score.channels[1] }
 score.channels[1].loop = nil

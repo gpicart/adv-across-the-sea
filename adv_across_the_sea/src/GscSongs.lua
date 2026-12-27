@@ -199,8 +199,8 @@ local MOMENTS = {
   SuccessfulCapture = won(),
   Evolution = { lead = "strings", second = "harp", bass = "tuba", drums = "light",
     parts = { rolled("celesta", 0.5, ROCK, { floor = 72 }) } },
-  HealPokemon = { roles = { lead = 2, second = 1, bass = 3 }, lead = "harp",
-    also = { "soft", 0, 0.5 }, second = "harp", seconds = 0.6, bass = "low" },
+  HealPokemon = { roles = { lead = 2, second = 1, bass = 3 }, mix = "jingle", lead = "harp",
+    also = { "soft", 0, 0.4, "harp" }, second = "harp", bass = "fretless", low = 0.6 },
   HallOfFame = { lead = { "trumpet", "horn" }, second = "harp", bass = "tuba", drums = "march",
     parts = { held("strings", 0.85) } },
   Credits = { lead = { "trumpet", "flute", "horn" }, second = "guitar", bass = "finger", drums = "pop", crash = true,
@@ -232,12 +232,18 @@ local MOMENTS = {
 }
 
 -- The short ones.  Crystal has them among its sounds.
-local function jingle(lead, second)
-  return { lead = lead, second = second, bass = "tuba", turn = 4, enters = 0, parts = { held("strings", 0.8) } }
+-- As the game's own: a chord of one instrument that
+-- strikes together, a square, a bass, and nothing held under them.
+local function jingle(who, second, more)
+  local row = more or {}
+  row.lead, row.chorus, row.second, row.mix = who, who, second or who, "jingle"
+  row.also, row.bass, row.turn, row.enters = { "soft", 0, 0.5, who }, row.bass or "tuba", 4, 0
+  return row
 end
 local JINGLES = {
-  Sfx_Item = jingle("trumpet", "horn"), Sfx_KeyItem = jingle("trumpet", "horn"), Sfx_GetTm = jingle("trumpet", "horn"),
-  Sfx_GetBadge = jingle("trumpet", "horn"), Sfx_LevelUp = jingle("trumpet", "horn"),
+  Sfx_Item = jingle("harp"), Sfx_KeyItem = jingle("harp"), Sfx_LevelUp = jingle("harp"),
+  Sfx_GetTm = jingle("flute"),
+  Sfx_GetBadge = jingle("trumpet", "square", { parts = { drummed("r...r...r...r...", 0.8) } }),
   Sfx_CaughtMon = jingle("trumpet", "horn"), Sfx_RegisterPhoneNumber = jingle("flute", "piano"),
 }
 
@@ -307,7 +313,7 @@ local LEVELS = {
   CherrygroveCity = 0.92, Clair = 1.05, ContestResults = 1.42, Credits = 1.02, CrystalOpening = 0.89,
   DancingHall = 1.28, DarkCave = 0.91, DragonsDen = 0.91, EcruteakCity = 1.28, ElmsLab = 0.99, Evolution = 1.07,
   GameCorner = 1.12, GoldSilverOpening = 1.55, GoldSilverOpening2 = 0.94, GoldenrodCity = 1.2, Gym = 0.94,
-  GymLeaderVictory = 1.01, HallOfFame = 1.26, HealPokemon = 1.61, IndigoPlateau = 1.1, JohtoGymBattle = 1.07,
+  GymLeaderVictory = 1.01, HallOfFame = 1.26, HealPokemon = 1.84, IndigoPlateau = 1.1, JohtoGymBattle = 1.07,
   JohtoTrainerBattle = 1.07, JohtoWildBattle = 1.07, JohtoWildBattleNight = 1.05, KantoGymBattle = 1.09,
   KantoTrainerBattle = 1.16, KantoWildBattle = 1.18, LakeOfRage = 0.88, LakeOfRageRocketRadio = 1.38,
   LavenderTown = 0.88, Lighthouse = 0.93, LookBeauty = 1.29, LookHiker = 1.04, LookKimonoGirl = 1.33,
@@ -319,11 +325,10 @@ local LEVELS = {
   ProfOaksPokemonTalk = 1.06, RivalBattle = 1.04, RocketBattle = 1.25, RocketHideout = 1.1, RocketTheme = 1.37,
   Route1 = 1.11, Route12 = 1.03, Route2 = 1.04, Route26 = 0.94, Route29 = 1.02, Route3 = 1.01, Route30 = 0.91,
   Route36 = 0.93, Route37 = 1.02, RuinsOfAlphInterior = 1.02, RuinsOfAlphRadio = 2.06, SSAqua = 1.45,
-  Sfx_CaughtMon = 1.18, Sfx_GetBadge = 1.25, Sfx_GetTm = 1.33, Sfx_Item = 1.47, Sfx_KeyItem = 1.16,
-  Sfx_LevelUp = 1.15, Sfx_RegisterPhoneNumber = 1.28, ShowMeAround = 1.31, SproutTower = 0.98,
-  SuccessfulCapture = 1.35, SuicuneBattle = 1.04, Surf = 1.02, TinTower = 0.87, TitleScreen = 0.94,
-  TrainerVictory = 1.14, UnionCave = 0.9, VermilionCity = 1.05, VictoryRoad = 0.94, VioletCity = 0.98,
-  ViridianCity = 1.05, WildPokemonVictory = 1.36,
+  Sfx_CaughtMon = 1.19, Sfx_GetBadge = 1.54, Sfx_GetTm = 1.47, Sfx_Item = 1.79, Sfx_KeyItem = 1.28,
+  Sfx_LevelUp = 1.25, Sfx_RegisterPhoneNumber = 1, ShowMeAround = 1.31, SproutTower = 0.98, SuccessfulCapture = 1.35,
+  SuicuneBattle = 1.04, Surf = 1.02, TinTower = 0.87, TitleScreen = 0.94, TrainerVictory = 1.14, UnionCave = 0.9,
+  VermilionCity = 1.05, VictoryRoad = 0.94, VioletCity = 0.98, ViridianCity = 1.05, WildPokemonVictory = 1.36,
 }
 
 GscSongs.byName = {}

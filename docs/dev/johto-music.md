@@ -14,6 +14,7 @@ Johto sounds with the songs of Crystal, arranged for this console: Emerald's ins
 | The instruments, with where each one is at home and how loud it is | `src/GscBand.lua` |
 | The arrangement: a row of `src/GscSongs.lua` and the notes become a song for this console | `src/GscArranger.lua` |
 | The octave of each one, with the tune over the rest | `src/GscOctaves.lua` |
+| Who sings under the tune of a jingle, in its chord | `src/GscChorus.lua` |
 | Which strokes of the drums have a voice left | `src/GscRoom.lua` |
 | How a held note trembles and dies away | `src/SongBreath.lua` |
 | Its bytes, and the engine playing them | `src/SongBytes.lua`, `src/SongDeck.lua` |
@@ -43,6 +44,8 @@ All the songs of Crystal have their row. Kanto's are not placed anywhere, becaus
 `mix` is how loud each one is and where, as measured in the game's own songs. A battle has: every recording at the same volume and near the middle, two voices that change instrument every four bars, a bass, kettledrums and a snare. The chip only sings along in some turns. An earlier version had a square, a wave, held strings, a kick and hats all the time, and the instruments could not be told apart.
 
 Everything else is a `place`: the tune and the bass are as loud as each other, who goes along is lower and to one side, and there are about three recordings and one voice of the chip at a time, no more. What is added takes turns of four bars (`on`): the held strings in one, a few notes of a square to one side in the next. A square goes along only with the flute. Before, the strings, two squares and a second voice sounded all the time under a tune that was much louder than the bass, and everything was mud. When a tune changes who sings, look again at whether it is still over the second voice.
+
+A `jingle` has its own mix. The game's are a chord of one instrument that strikes together (three harps for an item, two flutes for a TM, two trumpets for a badge), a square and a bass, with nothing held under them. A trumpet alone over a horn and held strings sounds poor in so short a time. `chorus` adds the voice that Crystal had no channel for, out of the notes that are already there.
 
 ## Checks
 
