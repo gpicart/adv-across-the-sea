@@ -8,7 +8,9 @@
 - Kanto's RADIO: SAFARI REPORT tells where wild POKéMON are, with the WARDEN, who is hard to understand until he has his GOLD TEETH back. In WHO'S THAT POKéMON? BILL plays a cry a day and gives three names; each third right answer sends a prize to your PC, and it is on TODAY. In PLACES AND PEOPLE, LILY talks about more of Kanto the more BADGES you have.
 - Hoenn's RADIO: in HOENN ON AIR, GABBY and TY tell the news of the day, such as an outbreak, a sale or the tide of SHOAL CAVE. PROF. BIRCH's FIELD NOTES tell where wild POKéMON are, while he runs away from them. CONTEST HOUR takes a kind of CONTEST at a time: which POKéBLOCKs and BERRIES raise it, a move for it, and two that go together.
 - CHILL MUSIC and BATTLE MUSIC, on the RADIO of both regions, play songs of the region one after another. The music goes on while you walk, from map to map, on the BICYCLE and over the water, and after CONTINUE; A is for the next song and SELECT turns it off. LET'S ALL SING! in Kanto and HOENN SOUND in Hoenn have a march, which brings out twice as many wild POKéMON, and a lullaby, for half as many. Programs of talk have a song under them while the RADIO is open.
+- The three BADGES are for your first trip only: once you have sailed, the captain takes you to any region from every pier. Before, SLATEPORT CITY's and VERMILION CITY's asked again for three BADGES of their own region. When you have been to the city of a region's pier, the boat goes there and is no longer in the place where the first trip left you, whatever BADGES you have.
 - The first page of the POKéPAD has six tiles a line, with OPTIONS among them.
+- Hoenn's trainers ask for rematches from the second BADGE on, on their roads and in calls; they waited for the fifth. Each one does once their next team is no stronger than the next LEADER's best POKéMON: 3 of the 64 with two BADGES, 34 with three, 46 with four. From the fifth on it is as in Emerald.
 
 ## 0.10.0 (2026-12-27)
 
