@@ -126,6 +126,19 @@ function PadMap:drawMap(state, page)
   end)
 end
 
+-- The page alone, as a picture; it can be asked for while something is drawn.
+function PadMap:picture(page)
+  local canvas = love.graphics.newCanvas(MAP.width, MAP.height)
+  canvas:setFilter("nearest", "nearest")
+  love.graphics.push("all")
+  love.graphics.reset()
+  love.graphics.setCanvas({ canvas, stencil = true })
+  love.graphics.translate(-MAP.x, -MAP.y)
+  self.map:within(page, self.drawMap, self, { session = self.engine.Runtime.getSession() }, page)
+  love.graphics.pop()
+  return canvas
+end
+
 function PadMap:drawCursor(state)
   self.cursors = self.cursors or { [0] = MapCover.cursor(8), MapCover.cursor(7) }
   local image = self.cursors[state.cursorFrame] or self.cursors[0]

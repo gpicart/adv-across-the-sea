@@ -69,6 +69,7 @@ Advance Wild, Advance DexNav, Advance Evolutions, Advance Difficulty, Advance Ex
       sea.exports.trio("kanto")     -- the first POKéMON's generation there, or in "hoenn": "kanto", "johto" or "hoenn"; nil until it is chosen
       sea.exports.pokedexBooks()    -- the regional Pokedexes to show, the player's region first; (true) for all
       sea.exports.regions()         -- a row for each region, the player's first
+      sea.exports.regionMaps()      -- the pages of the map: a picture of each, and the squares of its places (src/MapPictures.lua)
       sea.exports.today.add(event)  -- something of yours in the POKéPAD's TODAY, from "game.ready" on; src/TodayBook.lua says what an event is
     end
 
