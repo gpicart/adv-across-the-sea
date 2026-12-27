@@ -16,7 +16,8 @@ RegionOptions.ROWS = {
   { key = "screens", label = "SCREENS", values = { { "pokepad", "POKéPAD" }, { "classic", "CLASSIC" } } },
   { key = "boxes", label = "TEXT BOXES", values = { { "paper", "PAPER" }, { "classic", "CLASSIC" } } },
   { key = "levels", label = "LEVELS", values = { { "badges", "BY BADGES" }, { "original", "ORIGINAL" } } },
-  { key = "regionLock", label = "REGION LOCK", values = { { "off", "OFF" }, { "on", "ON" } } },
+  -- It was REGION LOCK: the key stays, for the saves that have it.
+  { key = "regionLock", label = "FRESH START", values = { { "off", "OFF" }, { "on", "ON" } } },
   { key = "freeHm", label = "FREE HM", isComfort = true, values = { { "on", "ON" }, { "off", "OFF" } } },
   { key = "repelAgain", label = "REPEL AGAIN", isComfort = true, values = { { "on", "ON" }, { "off", "OFF" } } },
   { key = "quickHeal", label = "QUICK HEAL", isComfort = true, values = { { "off", "OFF" }, { "on", "ON" } } },

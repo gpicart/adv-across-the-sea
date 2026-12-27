@@ -1,11 +1,9 @@
 -- The battle at the top of MT. SILVER, after those of src/MortarFights.lua:
 -- what a row is, is written in src/JohtoStory.lua.  Who waits there, RED or
--- LEAF, says nothing (src/PlaceSilverCave.lua), and losing to them is losing:
--- one wakes up at the last CENTER, as after the LEAGUE.
+-- LEAF, says nothing (src/PlaceSilverCave.lua).
 local function legend(id, picture)
   return {
     id = id, name = id:upper(), like = "CHAMPION", title = "POKéMON TRAINER", seen = picture, clever = true,
-    league = true,
     party = {
       { "PIKACHU", 81, moves = { "CHARM", "QUICK_ATTACK", "THUNDERBOLT", "THUNDER" } },
       { "ESPEON", 73, moves = { "MUD_SLAP", "REFLECT", "SWIFT", "PSYCHIC" } },

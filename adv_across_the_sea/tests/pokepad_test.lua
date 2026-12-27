@@ -14,7 +14,7 @@ end
 
 local function placed(pages, number, entries)
   local out = {}
-  for place = 1, 10 do
+  for place = 1, PadPages.columnsOf(pages.pages[number]) * PadTiles.LINES do
     local held = pages.pages[number][place]
     out[place] = held and entries[held.entry].id or "-"
   end
@@ -22,17 +22,18 @@ local function placed(pages, number, entries)
 end
 
 -- Where the rows go.
-local FULL = "pokedex dexnav pokemon bag phone trainer save option mods exit guide map box"
+local FULL = "pokedex dexnav pokemon bag phone trainer save option mods exit guide map radio box"
 local entries = list(FULL)
 local pages = PadPages.new(entries)
-t.equal(placed(pages, 1, entries), "pokedex pokemon bag box dexnav phone trainer save map -", "the ten")
-t.equal(placed(pages, 2, entries), "guide option mods exit - - - - - -", "the others, OPTIONS, MODS and EXIT the last")
+t.equal(placed(pages, 1, entries), "pokedex pokemon bag box dexnav radio phone trainer save map - option",
+  "the first page")
+t.equal(placed(pages, 2, entries), "guide mods exit - - - - - - -", "the others, MODS and EXIT the last")
 t.equal(pages.pages[2][1].tile.name, "GUIDE", "another mod's row keeps its label")
 local early = list("bag trainer save option exit map")
 t.equal(placed(PadPages.new(early), 1, early),
-  "- - bag - - - trainer save map -", "nobody moves when a row is missing")
+  "- - bag - - - - trainer save map - option", "nobody moves when a row is missing")
 local later = list("bag contests phone exit")
-t.equal(placed(PadPages.new(later), 1, later), "- - bag - - phone - - - -", "the PHONE is among the ten")
+t.equal(placed(PadPages.new(later), 1, later), "- - bag - - - phone - - - - -", "the PHONE is on the first page")
 t.equal(placed(PadPages.new(later), 2, later):sub(1, 12), "contests exi", "and CONTESTS with the others")
 local many = {}
 for number = 1, 13 do many[number] = { id = "mod" .. number, label = "MOD" } end
@@ -54,7 +55,7 @@ t.equal(walk("pokedex", "right"), "pokemon", "right")
 t.equal(walk("pokedex", "down"), "phone", "down")
 t.equal(walk("pokedex", "up"), "phone", "up goes round")
 t.equal(walk("dexnav", "down"), "map", "down where there is nothing: the nearest")
-t.equal(walk("dexnav", "right"), "guide", "past the last column, the next page")
+t.equal(walk("radio", "right"), "guide", "past the last column, the next page")
 t.equal(walk("exit", "right"), "pokedex", "and past the last page, the first")
 t.equal(walk("pokedex", "left"), "exit", "and back")
 t.equal(walk("map", "right right right right right"), "phone", "through a page of one line and on along the second")
@@ -74,7 +75,7 @@ local function isDrawn(tile)
     end
   end
 end
-t.equal(#PadTiles.PLACES, 10, "ten places")
+t.equal(#PadTiles.PLACES, PadTiles.MAIN * PadTiles.LINES, "a tile for each place")
 for _, group in ipairs({ PadTiles.PLACES, PadTiles.OTHERS, { PadTiles.PLAIN } }) do
   for _, tile in pairs(group) do isDrawn(tile) end
 end
@@ -220,10 +221,7 @@ t.equal(menu.cursor, 2, "and it has one page")
 menu.show({ kind = "safari", ids = "retire pokedex option exit" })
 t.equal(menu.cursor, 2, "it is where it was left")
 menu.show({ kind = "tutorial", tutorial = true, ids = "pokedex pokemon bag pokenav trainer save option exit" })
-t.check(menu.draw ~= ownDraw and #menu.ENTRIES == 8, "a lesson has the tiles and no row of ours")
-press("r")
-press("a")
-t.equal(chosen, "pokenav", "and the POKéNAV can be found")
+t.check(menu.draw == ownDraw and #menu.ENTRIES == 8, "Emerald's lesson has its own list")
 
 -- What is left of the POKéNAV.
 local WITH_NAV = "pokedex pokemon bag pokenav trainer save option exit"

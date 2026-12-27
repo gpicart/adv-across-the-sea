@@ -130,6 +130,7 @@ function OwnStory:words(key, bundle, out)
     scriptOf = function(map, number) return bundle.events[map].objects[number].scriptKey end,
     obstacle = function(who) return obstacles:scriptOf(who) end,
     signOf = function(map, number) return bundle.events[map].bgEvents[number].scriptKey end,
+    takesBack = function(...) return self.trainers:takesBack(...) end,
     comesBack = function(fight) return self.comesBack[fight] end,
     marts = self:marts(), own = own,
     gives = function(kind) return self:giving(key, kind, own.lookInBall) end,

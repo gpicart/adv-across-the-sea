@@ -207,6 +207,8 @@ JohtoStory.flags = {
   SILVER_1F_HIDDEN_BALL = 0x1D9, SILVER_2F_CALCIUM = 0x1DA, SILVER_2F_ULTRA_BALL = 0x1DB, SILVER_2F_PP_UP = 0x1DC,
   SILVER_2F_HIDDEN_POTION = 0x1DD, SILVER_ROOMS_REVIVE = 0x1DE, SILVER_ROOMS_RESTORE = 0x1DF, RED_GONE = 0x1E0,
   SILVER_OFF_DEN = 0x1E1, SILVER_ANSWERED = 0x1E2, SILVER_OFF_CENTER = 0x1E3, -- src/SilverWeek.lua
+  RADIO_GIVEN = 0x1E4, BUENA_NUMBER = 0x1E5, -- her number is in the PHONE
+  QUIZ_WON = 0x1E6, -- the three questions of the RADIO TOWER
 }
 JohtoStory.start = { "SILVER_OFF_ROAD", "FRIEND_OUTSIDE", "GUIDE_OUTSIDE", "ROAD_BUSY", "OFFICER_GONE",
   "EARL_OUTSIDE", "AIDE_AWAY", "KURT_IN_WELL", "SLOWPOKE_AWAY", "SILVER_OFF_AZALEA",
@@ -275,6 +277,9 @@ JohtoStory.vars = {
   TRAIN = 0x8E, -- 1 the player is on it (src/TrainStation.lua)
   SILVER_DAY = 0x8F, -- the last one he was fought on at INDIGO PLATEAU
   SILVER_WAITS = 0x90, -- 1 he is there, for a battle (src/SilverWeek.lua)
+  LUCKY_WEEK = 0x91, -- the last one the LUCKY NUMBER was looked for (src/LuckyNumber.lua)
+  BUENA_POINTS = 0x92, BUENA_DAY = 0x93, -- and the show of her last PASSWORD (src/BuenaShow.lua)
+  QUIZ_DAY = 0x94, QUIZ_RIGHT = 0x95, -- the last one BILL asked, and the right answers (src/RadioQuiz.lua)
   HAIRCUT_1 = 0x83, HAIRCUT_2 = 0x84, -- the day of the last one of each brother
   -- The day each fruit tree was last picked.
   TREE_ROUTE_29 = 0x40, TREE_ROUTE_30 = 0x41, TREE_MR_POKEMON = 0x42, TREE_ROUTE_31 = 0x43, TREE_VIOLET = 0x44,
@@ -288,7 +293,7 @@ JohtoStory.TYPES = { [0] = "grass", "fire", "water" }
 
 JohtoStory.fights = {
   {
-    id = "silver1", name = "???", class = "TRAINER_CLASS_RIVAL", front = "silver",
+    id = "silver1", name = "???", class = "TRAINER_CLASS_RIVAL", front = "silver", goesOn = true,
     texts = {
       defeat = "Tch… You were lucky.\nThat's all it was.",
       victory = "Just as I thought.\nA waste of time.",

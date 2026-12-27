@@ -14,6 +14,7 @@ local function call() return require("src.ui.game3.rse.pokenav.call_window").act
 
 local function setup()
   calls = Kit.game.mods.exports.adv_across_the_sea.tests.calls
+  if calls.own.radio then calls.own.radio.give() end -- nobody calls about it
 end
 
 -- Walks up and down until it rings.

@@ -82,6 +82,4 @@ local LANCE = strong({
   texts = { defeat = "It's over… and yet\nI feel no sadness.", victory = "You fought well. But\nit isn't your day." },
 })
 
-for _, row in ipairs({ WILL, KOGA, BRUNO, KAREN, LANCE }) do row.league = true end
-
 return { SILVER, WILL, KOGA, BRUNO, KAREN, LANCE }

@@ -171,6 +171,21 @@ JohtoItems.LIST = {
       "........................", "........................", "........................", "........................",
     },
   },
+  {
+    id = "BLUE CARD", number = 976,
+    description = "It holds the points\nof BUENA's PASSWORD.\nThere's room for 30.",
+    colors = { o = { 24, 41, 90 }, b = { 49, 115, 214 }, B = { 107, 173, 247 }, d = { 33, 82, 165 },
+      w = { 255, 255, 255 }, l = { 206, 226, 247 }, p = { 239, 99, 140 }, P = { 255, 173, 198 },
+      y = { 255, 222, 90 } },
+    picture = {
+      "........................", "........................", "........................", "........................",
+      "...oooooooooooooooooo...", "..oBBBBBBBBBBBBBBBBBBo..", "..oBbbbbbbbbbbbbbbbbdo..", "..oBbppbppbbbbbbbbybdo..",
+      "..oBpPpppppbwwwwbyyydo..", "..oBppppppppbbbbbbybdo..", "..oBbppppppbwwwwwwbbdo..", "..oBbbppppbbbbbbbbbbdo..",
+      "..oBbbbppbbbbbbbbbbbdo..", "..olllllllllllllllllllo.", "..owwwwwwwwwwwwwwwwwlo..", "..owppwppwppwllwllwllo..",
+      "..owppwppwppwllwllwllo..", "..owwwwwwwwwwwwwwwwwlo..", "..olllllllllllllllllo...", "...oooooooooooooooooo...",
+      "........................", "........................", "........................", "........................",
+    },
+  },
 }
 
 -- Their numbers by the name a step gives them.

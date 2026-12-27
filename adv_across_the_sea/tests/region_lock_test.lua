@@ -1,4 +1,4 @@
--- REGION LOCK without the game: the limits, who is left out of a battle, what
+-- FRESH START without the game: the limits, who is left out of a battle, what
 -- one may still win, and what is said.
 local Kit = dofile("adv_across_the_sea/tests/kit.lua")
 local t = Kit.new()
@@ -99,7 +99,7 @@ t.check(engine.TrainerSight.blockedByDoubles(), "and no trainer sees the player"
 t.check(not start({}) and not calls.started, "a wild one that would come does not")
 local ended
 t.check(start({ done = function(how) ended = how end }), "one of a scene is answered")
-t.check(ended == "lose" and calls.respawned and not calls.started and shown:find("Lv. 20", 1, true), "it is lost")
+t.check(ended == "lose" and calls.respawned and not calls.started and shown:find("is 20", 1, true), "it is lost")
 start({ noWhiteout = true, done = function() end })
 t.check(calls.healed and not calls.respawned, "one that costs nothing only heals")
 session.party = { BIG, mon(5, 0) }
@@ -137,24 +137,25 @@ isOn = true
 -- What is said.
 local Notice = Kit.module("LimitNotice")
 local W, kept = Notice.WORDS, {}
-t.equal(Notice.news(hoenn, 20, nil), W.arrives:format("HOENN", 20), "on arriving")
+local arrival = W.arrives:format("HOENN", 20) .. "\\p" .. W.byBadge
+t.equal(Notice.news(hoenn, 20, nil), arrival, "on arriving")
 t.equal(Notice.news(hoenn, 24, "hoenn:20"), W.rises:format("HOENN", 24), "a badge")
-t.equal(Notice.news(hoenn, 20, "kanto:34"), W.arrives:format("HOENN", 20), "from another region")
+t.equal(Notice.news(hoenn, 20, "kanto:34"), arrival, "from another region")
 t.equal(Notice.news(hoenn, nil, "hoenn:63"), W.ends:format("HOENN"), "the League")
 t.equal(Notice.news(hoenn, nil, "kanto:34"), nil, "coming back later, nothing")
 local notice = Notice.new(engine, limit, { get = function(_, key) return kept[key] end,
   set = function(_, key, value) kept[key] = value end })
 session.party = { BIG, FIT }
-t.equal(notice:due(), W.arrives:format("HOENN", 20) .. "\\p" .. W.one, "with who is locked")
+t.equal(notice:due(), arrival .. "\\p" .. W.one, "with who is locked")
 t.equal(notice:due(), nil, "once")
 session.party = { BIG }
-t.equal(notice:due(), W.all, "and when nobody is left")
+t.equal(notice:due(), W.all:format(20), "and when nobody is left")
 t.equal(notice:due(), nil, "once too")
 isOn = false
 t.equal(notice:due(), nil, "off")
 isOn = true
-t.check(notice:due():find("Lv. 20", 1, true), "and on again, it is news")
-t.check(notice:foretell(kanto):find("That is your whole team", 1, true), "the captain, of one of 40 in Kanto")
+t.check(notice:due():find("is 20", 1, true), "and on again, it is news")
+t.check(notice:foretell(kanto):find(W.noneThere, 1, true), "the captain, of one of 40 in Kanto")
 session.party = { FIT }
 t.check(notice:foretell(kanto):find(W.allThere, 1, true), "and of one of 20")
 kanto.won = true

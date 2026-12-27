@@ -21,6 +21,7 @@ local function count() return dayCare().count(dayCare().stateOf(Kit.session())) 
 
 local function setup()
   calls = Kit.game.mods.exports.adv_across_the_sea.tests.calls
+  if calls.own.radio then calls.own.radio.give() end -- nobody calls about it
   calls.list = {}
   for _, row in ipairs(Kit.game.mods.exports.adv_across_the_sea.regions()) do
     if row.id == "kanto" then kanto = row elseif row.id == "hoenn" then hoenn = row end

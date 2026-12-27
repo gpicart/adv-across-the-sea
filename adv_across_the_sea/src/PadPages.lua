@@ -1,6 +1,7 @@
 -- Where each of START's rows is on the POKéPAD, and how the cursor goes from
--- one to the next.  Pure Lua: a page is a table of places 1 to 10, two lines
--- of five, each { entry = its number on the list, tile = how it looks }.
+-- one to the next.  Pure Lua: a page is a table of places, two lines of
+-- `columns` of them (five unless it says so), each { entry = its number on the
+-- list, tile = how it looks }.
 local PadTiles = require((...):gsub("[^.]+$", "") .. "PadTiles")
 
 local PadPages = {}
@@ -8,6 +9,9 @@ PadPages.__index = PadPages
 
 local COLUMNS, LINES = PadTiles.COLUMNS, PadTiles.LINES
 local PER_PAGE = COLUMNS * LINES
+
+local function columnsOf(page) return page.columns or COLUMNS end
+PadPages.columnsOf = columnsOf
 
 local function numbered(entries)
   local byId = {}
@@ -23,9 +27,9 @@ local function firstOf(byId, tile)
   end
 end
 
--- The ten; `placed` gets the entries that are among them.
+-- The first page; `placed` gets the entries that are among them.
 local function mainPage(entries, placed)
-  local page, byId = {}, numbered(entries)
+  local page, byId = { columns = PadTiles.MAIN }, numbered(entries)
   for place, tile in ipairs(PadTiles.PLACES) do
     local entry = firstOf(byId, tile)
     if entry then page[place], placed[entry] = { entry = entry, tile = tile }, true end
@@ -39,11 +43,11 @@ local function otherTile(entry)
 end
 
 -- What closes the last page, in this order.
-local LAST = { "option", "mods", "exit" }
-local isLast = { option = true, mods = true, exit = true }
+local LAST = { "mods", "exit" }
+local isLast = { mods = true, exit = true }
 
--- The numbers of the entries that are not among the ten, OPTIONS, MODS and
--- EXIT the last.
+-- The numbers of the entries that are not on the first page, MODS and EXIT
+-- the last.
 local function others(entries, placed)
   local out, last = {}, {}
   for index, entry in ipairs(entries) do
@@ -75,17 +79,23 @@ function PadPages.of(pages) return setmetatable({ pages = pages }, PadPages) end
 -- The page and the place of an entry.
 function PadPages:find(entry)
   for number, page in ipairs(self.pages) do
-    for place = 1, PER_PAGE do
+    for place = 1, columnsOf(page) * LINES do
       if page[place] and page[place].entry == entry then return number, place end
     end
   end
 end
 
+local function lineOf(page, place)
+  local columns = columnsOf(page)
+  return math.ceil(place / columns), (place - 1) % columns + 1
+end
+
 -- The tile of `line` nearest to `column`: that one, or the ones beside it.
 local function nearest(page, line, column)
-  for away = 0, COLUMNS - 1 do
+  local columns = columnsOf(page)
+  for away = 0, columns do
     for _, at in ipairs({ column - away, column + away }) do
-      local found = at >= 1 and at <= COLUMNS and page[(line - 1) * COLUMNS + at]
+      local found = at >= 1 and at <= columns and page[(line - 1) * columns + at]
       if found then return found.entry end
     end
   end
@@ -99,7 +109,7 @@ end
 -- The line and the column of a place.  On a page with one line it is still the
 -- line the cursor came from, so that it goes on along that one.
 function PadPages:spot(number, place)
-  local line, column = math.ceil(place / COLUMNS), (place - 1) % COLUMNS + 1
+  local line, column = lineOf(self.pages[number], place)
   if nearest(self.pages[number], LINES + 1 - line, column) or not self.line then self.line = line end
   return self.line, column
 end
@@ -115,12 +125,12 @@ end
 local function sideways(self, number, place, by)
   local line, column = self:spot(number, place)
   local page = self.pages[number]
-  for at = column + by, by > 0 and COLUMNS or 1, by do
+  for at = column + by, by > 0 and columnsOf(page) or 1, by do
     local found = page[place - column + at]
     if found then return found.entry end
   end
   page = self.pages[(number - 1 + by) % #self.pages + 1]
-  return land(page, line, by > 0 and 1 or COLUMNS)
+  return land(page, line, by > 0 and 1 or columnsOf(page))
 end
 
 -- The entry the cursor goes to from `entry`: past the last column is the
@@ -130,7 +140,7 @@ function PadPages:step(entry, direction)
   if not number then return entry end
   if direction == "left" then return sideways(self, number, place, -1) or entry end
   if direction == "right" then return sideways(self, number, place, 1) or entry end
-  local line, column = math.ceil(place / COLUMNS), (place - 1) % COLUMNS + 1
+  local line, column = lineOf(self.pages[number], place)
   return nearest(self.pages[number], LINES + 1 - line, column) or entry
 end
 

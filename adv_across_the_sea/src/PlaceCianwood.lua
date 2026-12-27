@@ -49,7 +49,7 @@ local SUICUNE = {
     .. "So beautiful, so great… And how it\nraces across towns and roads!\\p"
     .. "I want to see it up close. I've made\nup my mind.\\p"
     .. "I'll battle you as a TRAINER, so that\nSUICUNE respects me! Come on!" },
-  { "fight", "eusine", won = after(), lost = after() },
+  { "fight", "eusine", won = after() },
 }
 
 local BAY = { { 11, 16 } }

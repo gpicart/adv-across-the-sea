@@ -1,4 +1,4 @@
--- REGION LOCK, told: the limit of a region on arriving, however it was, when a
+-- FRESH START, told: the limit of a region on arriving, however it was, when a
 -- badge raises it and when its League ends it.  With somebody locked it offers
 -- the BOXES, so that nobody has to walk without a team.  What was said last is
 -- kept in the save.
@@ -6,20 +6,24 @@ local LimitNotice = {}
 LimitNotice.__index = LimitNotice
 
 local TOLD, FREE = "limitTold", "free"
+local LEADERS = 8
 local EVERY = 20 -- steps of the game from one look to the next
 LimitNotice.WORDS = {
-  arrives = "In %s, POKéMON over Lv. %d\ncan't battle for now.",
-  rises = "In %s, POKéMON up to Lv. %d\ncan battle now.",
-  ends = "You are the CHAMPION of %s:\nall your POKéMON can battle here.",
-  one = "One of your team is locked.",
-  some = "%d of your team are locked.",
-  all = "Nobody in your team can battle now!\\pNo TRAINER will stop you.",
-  captain = "They have rules in %s: nobody\nover Lv. %d battles for now.",
-  allThere = "Your whole team is fine for that.",
-  oneOver = "One of yours is over it.\nIt can come, but only to watch.",
-  someOver = "%d of yours are over it.\nThey can come, but only to watch.",
-  noneThere = "That is your whole team! You will\nneed others there.",
-  ask = "Do you want to open the BOXES?",
+  arrives = "The maximum level in %s is %d.\nPOKéMON over it can't battle here.",
+  byBadge = "Nobody gains levels past it. Each\nBADGE you win here raises it.",
+  byLeague = "Nobody gains levels past it. Winning\nthe LEAGUE here ends it.",
+  rises = "The maximum level in %s\nis %d now.",
+  ends = "You are the CHAMPION of %s:\nit has no maximum level now.",
+  one = "One in your team is over it and\ncan't battle.",
+  some = "%d in your team are over it and\ncan't battle.",
+  all = "Nobody in your team can battle here!\nThe maximum level is %d.\\p"
+    .. "Until you change your team, no\nTRAINER will stop you.",
+  captain = "The maximum level in %s is %d.\nPOKéMON over it can't battle there.",
+  allThere = "Your whole team is within it.",
+  oneOver = "One in your team is over it. It can\ntravel with you, but not battle.",
+  someOver = "%d in your team are over it. They\ncan travel with you, but not battle.",
+  noneThere = "Nobody in your team could battle!\nBring POKéMON of a lower level.",
+  ask = "Open the BOXES to change your team?",
 }
 local WORDS = LimitNotice.WORDS
 
@@ -35,7 +39,9 @@ function LimitNotice.news(region, level, told)
   local place, before = (told or ""):match("^(.-):(.*)$")
   if not level then return place == region.id and before ~= FREE and WORDS.ends:format(region.name) or nil end
   local isHigher = place == region.id and (tonumber(before) or level) < level
-  return (isHigher and WORDS.rises or WORDS.arrives):format(region.name, level)
+  if isHigher then return WORDS.rises:format(region.name, level) end
+  local untilWhen = region.badges() < LEADERS and WORDS.byBadge or WORDS.byLeague
+  return WORDS.arrives:format(region.name, level) .. "\\p" .. untilWhen
 end
 
 -- How many of a team are over a level.
@@ -58,7 +64,7 @@ function LimitNotice:locked()
   local team = self:team()
   local count = self.limit:countLocked(team)
   if count == 0 then return nil end
-  if self.limit:leavesNobody(team) then return WORDS.all end
+  if self.limit:leavesNobody(team) then return WORDS.all:format(self.limit:now()) end
   return count == 1 and WORDS.one or WORDS.some:format(count)
 end
 
@@ -74,7 +80,7 @@ function LimitNotice:due()
   local isNew, isAlone = told ~= key, self.limit:leavesNobody(self:team())
   local isLeftAlone = isAlone and not self.wasAlone
   self.wasAlone = isAlone
-  if not isNew then return isLeftAlone and WORDS.all or nil end
+  if not isNew then return isLeftAlone and self:locked() or nil end
   self.save:set(TOLD, key)
   local news, locked = LimitNotice.news(region, level, told), self:locked()
   return news and locked and news .. "\\p" .. locked or news

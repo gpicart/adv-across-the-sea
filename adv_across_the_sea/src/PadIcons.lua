@@ -102,6 +102,23 @@ PadIcons.phone = {
   },
 }
 
+PadIcons.radio = {
+  colors = { A = "d8483c", B = "f48c74", C = "9c2830", D = "3c3450", E = "6c6484", F = "b8c0d4", G = "f0f4fc",
+    H = "fce8a0", I = "fff8d8", R = "e83028", Y = "f0c048", W = "fff4c0", K = "24223a" },
+  rows = {
+    "......................KK....", ".....................KRRK...", ".....................KRRKs..",
+    "........KKKKKKKKK....KGKss..", ".......KGGGGGGGGGK...KGKss..", ".......KFFFFFFFFFK..KGKss...",
+    ".......KFFKKKKKFFK..KGKss...", ".......KFFK...KFFKsKGKss....", ".......KFFK...KFFKsKGKss....",
+    ".....KKKFFKKKKKFFKKGKKs.....", ".....KBBBBBBBBBBBBBBBBK.....", "....KBAAAAAAAAAAAAAAAACK....",
+    "....KBAAADDDAAAAIIIIIACKs...", "....KBADDFEDDDAAHHRHHACKs...", "....KBADDEDEDDAAHHRHHACKs...",
+    "....KBDDEDEDEDDAHHRHHACKs...", "....KBDEDEDEDEDAAAAAAACKs...", "....KBDDEDEDEDDAAAAAAACKs...",
+    "....KBADDEDEDDAAWYAWYACKs...", "....KBADDDEDDDAAYYAYYACKs...", "....KBAAADDDAAAAAAAAAACKs...",
+    "....KCCCCCCCCCCCCCCCCCCKs...", ".....KCCCCCCCCCCCCCCCCKss...", ".....sKKKKKKKKKKKKKKKKsss...",
+    "......ssssssssssssssssss....", ".......ssssssssssssssss.....", "............................",
+    "............................",
+  },
+}
+
 PadIcons.passport = {
   colors = { A = "1c2860", B = "2c3e84", C = "f8eecc", D = "f0c458", E = "a88c48", K = "24223a" },
   rows = {

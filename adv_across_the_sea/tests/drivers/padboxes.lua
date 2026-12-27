@@ -305,6 +305,16 @@ local function fromPad()
   check(not M.Stack.top(), "and B closes it")
 end
 
+-- Six in the team, a wide one the first: how many they are is still read.
+local function fullTeam()
+  local GYARADOS = 130
+  while #party() > 0 do table.remove(party()) end
+  for _ = 1, 6 do M.Party.giveMon(Kit.session(), GYARADOS, 30) end
+  open(3)
+  shot("full-team")
+  shut()
+end
+
 local function classic()
   local ctx = { game = Kit.game, options = Kit.session().options }
   local own
@@ -320,4 +330,4 @@ local function classic()
 end
 
 return Kit.run("padboxes",
-  { setup, takingOut, storing, moving, toTheTeam, several, goodbye, theBox, items, classic, fromPad })
+  { setup, takingOut, storing, moving, toTheTeam, several, goodbye, theBox, items, fullTeam, classic, fromPad })

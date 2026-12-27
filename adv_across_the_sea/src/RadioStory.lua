@@ -1,6 +1,7 @@
 -- What is said and done in the RADIO TOWER: on a day like any other, while
 -- TEAM ROCKET has it, and afterwards.  The variable RADIO says how far it is
--- (src/JohtoStory.lua).
+-- (src/JohtoStory.lua).  The shows that give prizes are in
+-- src/RadioPrizes.lua.
 local RadioStory = {}
 
 local OVER = 5 -- of RADIO: the TOWER is free again
@@ -11,6 +12,7 @@ local function say(words) return { "say", words } end
 local function byDay(before, during, after)
   return { { "ifIs", "RADIO", 0, yes = before, no = { { "ifIs", "RADIO", OVER, yes = after, no = during } } } }
 end
+RadioStory.byDay = byDay
 
 function RadioStory.foe(who, name, x, y, facing, sight, says)
   return { who, x, y, facing, name = name, trainer = name, sight = sight, hidden = "RADIO_ROCKETS_OFF",
@@ -23,35 +25,42 @@ RadioStory.RECEPTION = byDay({ say("Welcome! The offices are upstairs,\nbut toda
   { say("Hello. I'm so sorry, but there are no\nvisits today…\\p(Help us!)") },
   { say("Welcome! Thanks to you, all is well\nagain.") })
 
-RadioStory.LUCKY = byDay({ say("Is it for the LUCKY NUMBER SHOW? The\ndrum that gives the number broke.\\p"
-    .. "As soon as it turns again, we begin!") },
-  { say("The LUCKY NUMBER? I don't feel very\nlucky today…") },
-  { say("The drum is broken, still. They sat on\nit, can you believe it?") })
+-- The three questions, and the RADIO for whoever gets them right.
+local GIVEN = {
+  say("Three out of three! For you, our\nprize…"),
+  { "ifSet", "RADIO_GIVEN", yes = {
+    say("Oh! But you have a RADIO already. Then\nit has to be this."),
+    { "item", "ITEM_NUGGET", yes = { { "set", "QUIZ_WON" }, say("We're on the air all day long. Don't\nmiss us!") },
+      no = { say("And no room for it! Come back later.") } },
+  }, no = {
+    { "got", "{PLAYER} received the RADIO!" },
+    { "set", "RADIO_GIVEN" },
+    { "set", "QUIZ_WON" },
+    say("It's in your POKéPAD now. PROF. OAK\ntalks at any hour of the day."),
+  } },
+}
+
+local function wrong(words) return { say(words .. "\nCome and try again!") } end
+
+local QUESTIONS = {
+  { "ask", "The first one! Are there POKéMON that\nonly come out at night?", yes = {
+    { "ask", "Right! Now the second one. Is FALKNER\nthe LEADER of AZALEA TOWN?",
+      yes = wrong("Oh, no! He's in VIOLET CITY."), no = {
+        { "ask", "Very good! And the last one. Does KURT\nmake BALLS by hand?", yes = GIVEN,
+          no = wrong("But he does, one by one!") } } },
+  }, no = wrong("There are! Ever heard a HOOTHOOT?") },
+}
 
 RadioStory.QUIZ = {
   { "ifSet", "RADIO_ROCKETS_OFF", yes = {
-    { "ask", "Welcome! Every day we ask our visitors\nthree questions. Shall we?", yes = {
-      { "ask", "The first one! Are there POKéMON that\nonly come out at night?", yes = {
-        { "ask", "Right! Now the second one. Is FALKNER\nthe LEADER of AZALEA TOWN?", yes = {
-          say("Oh, no! He's in VIOLET CITY. Come and\ntry again!"),
-        }, no = {
-          { "ask", "Very good! And the last one. Does KURT\nmake BALLS by hand?", yes = {
-            say("Three out of three! We'll say your\nname on the air tonight.\\p"
-              .. "What a pity that you can't hear it on\nthe road. We're working on that!"),
-          }, no = { say("But he does, one by one! Come and try\nagain.") } },
-        } },
-      }, no = { say("There are! Haven't you heard HOOTHOOT?\nCome and try again.") } },
-    }, no = { say("Another day, then!") } },
+    { "ifSet", "QUIZ_WON", yes = { say("Do you like our programs? They're on\nthe air all day long!") }, no = {
+      { "ask", "Welcome! Three questions, and a prize\nif you know the answers. Shall we?",
+        yes = QUESTIONS, no = { say("Another day, then!") } } } },
   }, no = { say("No questions today. They're the ones\nwho ask…") } },
 }
 
 RadioStory.GUARD = { say("Only those who work here go beyond\nthis point.\\p"
   .. "It wasn't like this before. Something\nis wrong with the DIRECTOR…") }
-
-RadioStory.BUENA = byDay({ say("BUENA: Hi! I'm BUENA! Every night I\nsay a PASSWORD on the air.\\p"
-    .. "Whoever remembers it wins a prize!") },
-  { say("BUENA: Today's PASSWORD?\nHELP, of course!") },
-  { say("BUENA: You were wonderful! Today's\nPASSWORD is your name!") })
 
 -- The third floor.
 
@@ -166,6 +175,11 @@ local ARCHER = {
     .. "And the POKéMON of the whole country.\nHow can I thank you?\\p"
     .. "This is small, but take it." },
   { "item", "ITEM_CLEAR_BELL" },
+  { "ifSet", "RADIO_GIVEN", no = {
+    say("DIRECTOR: And you don't have a RADIO?\nHow did you know, then? Here!"),
+    { "got", "{PLAYER} received the RADIO!" },
+    { "set", "RADIO_GIVEN" },
+  } },
   { "say", "DIRECTOR: Before this TOWER there was\nan old one here, all creaks.\\p"
     .. "We found that bell when we dug.\\p"
     .. "They say that all kinds of POKéMON\nlived here once. Maybe it has to do\\lwith the TIN TOWER of ECRUTEAK.\\p"

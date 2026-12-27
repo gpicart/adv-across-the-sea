@@ -30,7 +30,8 @@ it open, and [johto-changes.md](johto-changes.md) into the changelog.
 5. **Music**: the three songs of Johto that Emerald has, others of Emerald's
    and FireRed's that fit, and some written by us.
 6. **In**: the Bug-Catching Contest, the Ruins of Alph, Kurt's Balls.
-   **Out for now**: a radio to carry, Battle Tower.
+   Later: a radio to carry (docs/dev/radio-plan.md). **Out for now**: Battle
+   Tower.
 
 It is built in stretches that can be played one by one, and published whole.
 
