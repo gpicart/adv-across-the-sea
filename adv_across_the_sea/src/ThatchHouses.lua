@@ -16,15 +16,14 @@ local WIDE = 80
 
 local THATCH = { { 255, 239, 148 }, { 239, 206, 107 }, { 214, 173, 74 }, { 181, 132, 57 }, { 132, 90, 49 },
   { 99, 66, 49 } }
-local STONES = { { 222, 222, 231 }, { 181, 181, 198 }, { 132, 132, 156 }, { 107, 107, 132 } }
-local SOOT = { 41, 33, 49 }
+local STONES = { STONE[1], STONE[2], { 132, 132, 156 }, { 132, 132, 156 } }
 
 -- The walls' colours, by face: left, front and right.
 local SKINS = {
-  plaster = { { 247, 247, 222 }, { 222, 231, 198 }, { 165, 181, 165 } },
-  rail = { { 214, 173, 115 }, { 173, 132, 90 }, { 115, 82, 66 } },
-  boards = { { 165, 123, 82 }, { 132, 99, 66 }, { 90, 66, 57 }, { 82, 57, 49 } },
-  shade = { { 148, 165, 156 }, { 107, 115, 132 }, { 181, 198, 173 } },
+  plaster = { { 247, 247, 222 }, { 222, 231, 198 }, { 148, 165, 156 } },
+  rail = { TIMBER[1], TIMBER[1], TIMBER[3] },
+  boards = { TIMBER[1], TIMBER[2], TIMBER[3], TIMBER[3] },
+  shade = { { 148, 165, 156 }, { 107, 115, 132 }, { 148, 165, 156 } },
 }
 
 -- KURT's: its ridge comes towards us, and the gable is deep in the shadow of
@@ -144,7 +143,7 @@ end
 local function chimney(c)
   for line = 0, 3 do c:box(THATCH[6], 58 + line, 28 + line, 9 - line, 1) end
   SolidParts.block(c, STONES, { x = 57, y = 3, w = 6, h = 21, top = 5, side = 4 })
-  c:box(SOOT, 59, 5, 6, 2)
+  c:box(INK, 59, 5, 6, 2)
   for line = 12, 22, 5 do c:box(STONES[4], 58, line, 8, 1) end
 end
 
