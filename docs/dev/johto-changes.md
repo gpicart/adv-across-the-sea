@@ -16,7 +16,7 @@ Johto is in the code but closed (`open` in `adv_across_the_sea/src/Johto.lua`): 
 - With Advance Learning's REUSABLE TMS on, the TMs given for coins in Goldenrod's GAME CORNER, and by the man outside, are sold once: with one in the bag or in the PC they say you already have it.
 - After FALKNER's badge, PROF. ELM calls to say that the MART of VIOLET CITY sells new TMs, with Advance Movesets and its NEW MOVES on.
 - ROUTE 34's DAY-CARE has its own POKéMON, as those of the other regions do. Its man gives his number, and calls when there is an EGG.
-- The PHONE has a page for Johto, with MOM, PROF. ELM, ATLAS and the trainers who gave their number.
+- The PHONE has a page for Johto, with MOM, PROF. ELM, ATLAS and the trainers who gave their number: the 32 who already called in Crystal or in HeartGold and SoulSilver, JOEY among them.
 - There is one of each of RAIKOU, ENTEI, SUICUNE, LUGIA and HO-OH: once one is caught, the ones of the other regions are gone.
 - Johto is in 3D with SuperVoxel69 and with Voxel Diorama.
 - MT. SILVER opens to the CHAMPION of the three regions, past the west door of the gate of Johto's LEAGUE: Route 28, a POKéMON CENTER and a cave of four floors, with RED at the top, or LEAF for whoever plays as him.
