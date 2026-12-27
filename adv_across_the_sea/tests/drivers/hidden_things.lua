@@ -1,6 +1,6 @@
 -- What Johto hides, by the ways that lead to it: the clearing in the trees of
 -- Route 32, the gap in the hedge of the NATIONAL PARK, the grass by the LAKE
--- OF RAGE, the pocket of Route 28 and the port of OLIVINE.
+-- OF RAGE, the pocket of Route 28, the port of OLIVINE and Route 34's beach.
 --
 --   EMERALD_ROM=<path> FIRERED_ROM=<path> tools/driver.sh adv_across_the_sea/tests/drivers/hidden_things.lua
 local J = dofile(debug.getinfo(1, "S").source:match("^@(.*/)") .. "johto_kit.lua")
@@ -74,4 +74,19 @@ local function roads()
   takes("port", "ITEM_PROTEIN", "JO_OLIVINE_PORT 13,7", "right")
 end
 
-return Kit.run("hidden_things", { clearing, park, roads })
+-- The three sisters, and what the eldest gives once.
+local function beach()
+  local ROAD = "JO_ROUTE_34"
+  for _, sister in ipairs({ "irene", "jenn", "kate" }) do J.beat(ROAD, sister) end
+  for _ = 1, 2 do
+    J.meet(ROAD, "kate")
+    Kit.tap("a", 30)
+    Kit.finish("a")
+  end
+  equal(J.has("ITEM_SOFT_SAND"), 1, "KATE's present, once")
+  Kit.go(ROAD, 15, 46, "down")
+  Kit.U.wait(200)
+  Kit.shot("hidden-beach")
+end
+
+return Kit.run("hidden_things", { clearing, park, roads, beach })

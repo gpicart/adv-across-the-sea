@@ -22,6 +22,7 @@
 --           the battle of who fights together with this one, and `ally` who
 --           helps the player then (src/OwnDuos.lua)
 local folder = (...):gsub("[^.]+$", "")
+local BeachFights = require(folder .. "BeachFights")
 local CoupleFights = require(folder .. "CoupleFights")
 local DragonFights = require(folder .. "DragonFights")
 local DuoFights = require(folder .. "DuoFights")
@@ -214,7 +215,7 @@ JohtoStory.flags = {
   SILVER_OFF_DEN = 0x1E1, SILVER_ANSWERED = 0x1E2, SILVER_OFF_CENTER = 0x1E3, -- src/SilverWeek.lua
   RADIO_GIVEN = 0x1E4, BUENA_NUMBER = 0x1E5, -- her number is in the PHONE
   QUIZ_WON = 0x1E6, -- the three questions of the RADIO TOWER
-  FRIEDA_GAVE = 0x1E7, ROAR_GIVEN = 0x1E8, PORT_HIDDEN_PROTEIN = 0x1E9,
+  FRIEDA_GAVE = 0x1E7, ROAR_GIVEN = 0x1E8, PORT_HIDDEN_PROTEIN = 0x1E9, SOFT_SAND_GIVEN = 0x1EA,
 }
 JohtoStory.start = { "SILVER_OFF_ROAD", "FRIEND_OUTSIDE", "GUIDE_OUTSIDE", "ROAD_BUSY", "OFFICER_GONE",
   "EARL_OUTSIDE", "AIDE_AWAY", "KURT_IN_WELL", "SLOWPOKE_AWAY", "SILVER_OFF_AZALEA",
@@ -737,7 +738,8 @@ JohtoStory.fights = {
 }
 
 for _, list in ipairs({ SeaFights, RocketFights, RadioFights, DragonFights, HillFights, LeagueRoadFights,
-  LeagueFights, RuinFights, MortarFights, SilverFights, SilverRematches, DuoFights, CoupleFights }) do
+  LeagueFights, RuinFights, MortarFights, SilverFights, SilverRematches, DuoFights, CoupleFights,
+  BeachFights }) do
   for _, fight in ipairs(list) do JohtoStory.fights[#JohtoStory.fights + 1] = fight end
 end
 
