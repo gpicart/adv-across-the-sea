@@ -335,6 +335,15 @@ local _, two = Arranger.arrange({ tempo = 256, tempos = {}, channels = { rounds(
 t.check(#two.bassslap == 4 and #two.thirdmarimba == 4, "each has its notes")
 for _, note in ipairs(two.bassslap) do t.check(note.key < 52, "the bass is only a bass") end
 
+-- A tune that ends on the channel that has the bass from then on is still the tune's.
+local ends = rounds(192, 0, 768, 40)
+table.insert(ends.notes, 1, { at = 0, length = 192, key = 79, volume = 9 })
+local begins = rounds(192, 0, 768, 79)
+table.insert(begins.notes, 1, { at = 0, length = 192, key = 43, volume = 9 })
+local crossed = Voices.roles({ finish = 768, channels = { ends.notes, begins.notes } }, 768, nil, 96)
+t.check(crossed.lead[1].key == 79 and crossed.lead[2].key == 79 + 192 / 48 % 4, "the tune goes from one to the other")
+for _, note in ipairs(crossed.bass) do t.check(note.key < 50, "and none of it is for the bass") end
+
 -- Where each one is heard.
 local Johto = Kit.module("Johto")
 for _, place in ipairs(Johto.places) do
