@@ -18,7 +18,7 @@ CornerPrizes.LISTS = {
     { name = "BLIZZARD", item = "ITEM_TM14", price = 5500 },
     { name = "FIRE BLAST", item = "ITEM_TM38", price = 5500 } },
   monPrizes = { { name = "ABRA", level = 5, price = 100 }, { name = "CUBONE", level = 15, price = 800 },
-    { name = "WOBBUFFET", level = 15, price = 1500 } },
+    { name = "WOBBUFFET", level = 15, price = 1500 }, { name = "PORYGON", level = 15, price = 5555 } },
   streetMoves = { { name = "FLAMETHROWER", item = "ITEM_TM35", price = 4000 },
     { name = "THUNDERBOLT", item = "ITEM_TM24", price = 4000 },
     { name = "ICE BEAM", item = "ITEM_TM13", price = 4000 } },

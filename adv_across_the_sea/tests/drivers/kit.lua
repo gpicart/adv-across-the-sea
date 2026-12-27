@@ -142,6 +142,13 @@ function Kit.saveAndContinue()
   Kit.enter({ action = "continue" })
 end
 
+-- Whether somebody always comes out from under a map's rocks, or never.
+function Kit.underRocks(map, always)
+  local wild = require("src.core.game3.encounters").tableFor(map)
+  local rocks = wild and (wild.rocks or wild.rockSmash)
+  if rocks then rocks.rate = always and 200 or 0 end
+end
+
 function Kit.flag(id) return M.Flags.getFlag(M.Space.store, nil, id) == true end
 function Kit.setFlag(id, on) M.Flags.setFlag(M.Space.store, nil, id, on ~= false) end
 
