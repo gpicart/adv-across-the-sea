@@ -2,6 +2,7 @@
 -- regions: a flag, a variable or a trainer is the one of that name in the
 -- region the player is in.
 local S = require("tests.drivers.em_story_util")
+local BadgeLevels = require("adv_across_the_sea.src.BadgeLevels")
 local regions, drawn
 
 local function flags() return require("src.core.game3.scripting.flags") end
@@ -33,6 +34,16 @@ function S.here()
   return regions()[1]
 end
 function S.region() return S.here().id end
+
+-- Whether a region's League was won, wherever the player is.
+function S.regionIsWon(id)
+  for _, list in ipairs({ drawn(), regions() }) do
+    for _, row in ipairs(list) do
+      if row.id == id then return row.league() == true end
+    end
+  end
+  return false
+end
 
 -- A name that only Emerald has is Hoenn's own in Kanto too: the bot asks for some
 -- of the menus' everywhere.
@@ -94,6 +105,24 @@ function S.trainerBeaten(name)
   return false
 end
 
+-- LEVELS BY BADGES raises the trainers of a region by the Leagues won in the
+-- others, so the bot's teams rise by the same rule: a GOLEM of level 55 blows
+-- up a COMBUSKEN of level 22 whatever its HP.
+local LEAGUE = 9
+local function asHere(level)
+  local points, here = 0, S.region()
+  for _, id in ipairs({ "johto", "kanto", "hoenn" }) do
+    if id ~= here and S.regionIsWon(id) then points = points + LEAGUE end
+  end
+  return BadgeLevels.raised(level, points)
+end
+
+local giveMon, setLevel = S.giveMon, S.setLevel
+function S.giveMon(species, level, moves) return giveMon(species, asHere(level), moves) end
+function S.setLevel(mon, level, species)
+  return setLevel(mon, math.max(asHere(level), tonumber(mon.level) or 0), species)
+end
+
 -- After a battle a POKéMON may ask which move to forget: none.
 local fight = S.fight
 function S.fight(game, opts)
@@ -106,6 +135,32 @@ function S.fight(game, opts)
   end }, { __index = opts }))
 end
 
+-- The bot and the engine's tests go down the START menu and the team one by
+-- one; the POKéPAD has them in lines of several.  Down is the next one, as in
+-- the game's lists.
+local function nextRow(StartMenu, PartyMenu)
+  if PartyMenu.isOpen() then
+    if PartyMenu.mode ~= "list" or PartyMenu.cursor >= #S.session().party then return false end
+    PartyMenu.cursor = PartyMenu.cursor + 1
+    return true
+  end
+  local top = require("src.ui.game3.stack").top()
+  if not (top and top.id == "start" and (StartMenu._kind == "normal" or StartMenu._tutorial)) then return false end
+  StartMenu.cursor = StartMenu.cursor % #StartMenu.ENTRIES + 1
+  return true
+end
+
+local function goesByRows()
+  local U = require("tests.drivers.util")
+  local StartMenu, PartyMenu = require("src.ui.game3.start_menu"), require("src.ui.game3.party_menu")
+  local tap = U.tap
+  function U.tap(game, key, ...)
+    if key == "down" and nextRow(StartMenu, PartyMenu) then return U.wait(1) end
+    return tap(game, key, ...)
+  end
+end
+
+goesByRows()
 require("tools.story.spinners").install(S)
 
 return S

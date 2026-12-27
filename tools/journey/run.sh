@@ -8,7 +8,8 @@
 #
 # Environment: tools/driver.sh's, and
 #   JOURNEY        which region comes first: hoenn (default) or kanto; or
-#                  johto, that one by itself up to its HALL OF FAME.
+#                  johto, that one by itself up to its HALL OF FAME; or all,
+#                  Johto, Kanto and Hoenn.
 #   JOURNEY_FROM   the stop to start at, from the save the one before it left
 #                  (default a new game).  A wrong name lists them.
 #   JOURNEY_TO     the last stop (default the end).

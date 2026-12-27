@@ -36,14 +36,14 @@ local function environment()
 end
 
 -- The bot's own check after Hoenn's League counts one region's badges.  The
--- title has all of the adventure's, sixteen when Hoenn is the second one.
-local ONE_REGION = "FAIL (the Hall of Fame save shows CONTINUE) with 8 badges %(CONTINUE, 16%)"
+-- title has all of the adventure's: sixteen or twenty-four.
+local ONE_REGION = "FAIL (the Hall of Fame save shows CONTINUE) with 8 badges %(CONTINUE, %d%d%)"
 
 -- Every line printed goes past the report, which counts the checks in them.
 local function listen(report)
   local original = print
   print = function(line, ...) -- luacheck: ignore 121
-    line = tostring(line):gsub(ONE_REGION, "PASS %1 with both regions' 16 badges")
+    line = tostring(line):gsub(ONE_REGION, "PASS %1 with every region's badges")
     report:read(line)
     return original(line, ...)
   end

@@ -22,7 +22,7 @@ engine = {
   GameVersion = { get = function() end }, Runtime = { getSession = function() return session end },
   Natives = {
     enterHallOfFameState = function(of, set)
-      of.continueGameWarp = { map = "PALLET" }
+      of.continueGameWarp, of.specialSaveWarpFlags = { map = "PALLET" }, 0x81
       set(0x83B)
     end,
     awaitState = function(_, done) waiting = done end,
@@ -61,9 +61,11 @@ t.equal(engine.Flags.forVersion().IDS.FLAG_SYS_GAME_CLEAR, Johto.flags + Johto.s
   "it notes down Johto's flag")
 t.check(store.flags[RIBBON] and not store.flags[0x83B], "the ribbon by Emerald's number")
 t.equal(session.continueGameWarp.map, HOME.map, "a saved game goes on at home")
+t.equal(session.specialSaveWarpFlags, 0x81, "for whoever turns it off at the Hall")
 t.check(not waiting(), "the script waits")
 opened.onDone()
 t.check(waiting(), "until it closes")
+t.equal(session.specialSaveWarpFlags, 0x80, "who plays on goes on from where they save")
 t.equal(engine.PlayerPc.rootEntries()[2].id, "hall", "and the PC remembers it")
 inJohto = false
 t.equal(engine.Flags.forVersion().IDS.FLAG_SYS_GAME_CLEAR, CLEAR, "elsewhere it is Emerald's")

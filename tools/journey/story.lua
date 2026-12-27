@@ -16,6 +16,13 @@ local PLAYED = {
   johto = {},
 }
 
+local function named(region, run)
+  return function(...)
+    require("tools.story.steps").of(S, Crossing.PREFIX[region])
+    return run(...)
+  end
+end
+
 local function menuRows() return require("src.ui.game3.party_menu").ACTIONS end
 
 -- A region's parts, its stops called "<region>.<stop>".
@@ -25,21 +32,21 @@ local function partsOf(region, story)
     local stops = {}
     for _, stop in ipairs(part.stops or EnginePart.stops(part.file, menuRows)) do
       local isPlayed = stop.id == "start" or i == 1 and PLAYED[region][stop.id]
-      if not isPlayed then stops[#stops + 1] = { id = region .. "." .. stop.id, run = stop.run } end
+      if not isPlayed then stops[#stops + 1] = { id = region .. "." .. stop.id, run = named(region, stop.run) } end
     end
     out[i] = setmetatable({ stops = stops }, { __index = part })
   end
   return out
 end
 
--- By badges, the region the player is in's own.  In the second region the
+-- By badges, the region the player is in's own.  In the next regions the
 -- mods' shops count the first one's badges too: they are open from the start,
 -- and the bot would look for them closed.
 local OPEN = 3
-local function placesOf(kind, second)
+local function placesOf(kind, first)
   return setmetatable({}, { __index = function(_, badges)
     local region = S.region()
-    if region == second and badges < OPEN then return nil end
+    if region ~= first and badges < OPEN then return nil end
     return STORIES[region][kind][badges]
   end })
 end
@@ -68,30 +75,36 @@ end
 
 -- Johto by itself: its story from NEW GAME on.
 local function johto()
-  forgetRoamers()
   return {
     version = "emerald", helper = "tools.journey.helper", opening = Crossing.opening("johto"), unsaved = {},
     marts = Johto.marts, tutors = Johto.tutors, parts = partsOf("johto", Johto),
   }
 end
 
-return function(first)
-  if first == "johto" then return johto() end
-  local second = assert(({ hoenn = "kanto", kanto = "hoenn" })[first], "JOURNEY is hoenn, kanto or johto")
-  local lists = { hoenn = partsOf("hoenn", Hoenn), kanto = partsOf("kanto", Kanto) }
-  between(lists[first])(Crossing.away(first))
-  between(lists[second])(Crossing.last(second))
-  local parts = {}
-  for _, region in ipairs({ first, second }) do
-    for _, part in ipairs(lists[region]) do parts[#parts + 1] = part end
+-- The regions of `order`, with the boat between them and the mapmaker at the
+-- end.
+local function tour(order)
+  local lists, parts = {}, {}
+  for i, region in ipairs(order) do
+    lists[i] = partsOf(region, STORIES[region])
+    between(lists[i])(order[i + 1] and Crossing.away(region, order[i + 1]) or Crossing.last(region))
+    for _, part in ipairs(lists[i]) do parts[#parts + 1] = part end
   end
   return {
     version = "emerald",
     helper = "tools.journey.helper",
-    opening = Crossing.opening(first),
+    opening = Crossing.opening(order[1]),
     unsaved = { ["hoenn.hall_of_fame"] = true, ["kanto.hall_of_fame"] = true },
-    marts = placesOf("marts", second),
-    tutors = placesOf("tutors", second),
+    marts = placesOf("marts", order[1]),
+    tutors = placesOf("tutors", order[1]),
     parts = parts,
   }
+end
+
+local ORDERS = { hoenn = { "hoenn", "kanto" }, kanto = { "kanto", "hoenn" }, all = { "johto", "kanto", "hoenn" } }
+
+return function(first)
+  forgetRoamers()
+  if first == "johto" then return johto() end
+  return tour(assert(ORDERS[first], "JOURNEY is hoenn, kanto, johto or all"))
 end
