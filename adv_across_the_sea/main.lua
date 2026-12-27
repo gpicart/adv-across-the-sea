@@ -134,6 +134,7 @@
 --   * the mods that show the map in three dimensions, which read a map by
 --     the rules of the game it is from (src/MapLayouts.lua,
 --     src/RegionRules.lua, src/VoxelDiorama.lua, src/SuperVoxel.lua);
+--   * the big Poké Ball before a battle, whole (src/BigBall.lua);
 --   * Johto, which no game has for this console (docs/dev/johto-plan.md): its
 --     maps are written with letters and painted when they are walked
 --     (src/Johto.lua, src/OwnImport.lua, src/OwnMaps.lua, src/OwnPlaces.lua,
@@ -262,7 +263,7 @@ local MODULES = {
   "SaffronStation", "TrainRide",
   "Apricorns", "KurtBalls", "KurtBallPainter", "KurtsWork", "CornerPrizes", "CornerFlip", "JohtoTrades",
   "FruitTrees", "OwnCalendar", "Boulders", "OwnRematches", "NewBarkFriend", "TitleScreen", "TitlePainter",
-  "MapLayouts", "RegionRules", "VoxelDiorama", "SuperVoxel",
+  "MapLayouts", "RegionRules", "VoxelDiorama", "SuperVoxel", "BigBall",
 }
 
 -- The engine's modules the steps below use, by the name they are given.
@@ -281,7 +282,7 @@ local ENGINE = {
   Doors = "core.game3.doors", Encounters = "core.game3.encounters", Field = "core.game3.field",
   Flags = "core.game3.scripting.flags",
   ForcedMovement = "core.game3.forced_movement", HealLocations = "core.game3.heal_locations",
-  Title = "ui.game3.rse.title_rse",
+  Title = "ui.game3.rse.title_rse", TransitionChrome = "ui.game3.battle_transition_chrome",
   Birch = "ui.game3.rse.birch_speech",
   Font = "ui.game3.frlg_font", Chrome = "ui.game3.chrome", Window = "ui.game3.window",
   RomText = "core.game3.rom_text", Roamer = "core.game3.roamer",
@@ -1341,6 +1342,7 @@ return function(mod)
   local maps = m.MapPictures.new(engine, look, dex.screen, m.Starters.HOST.id)
   function mod.exports.regionMaps() return maps:list() end
   m.TextBoxes.new(engine, function() return options:get("boxes") == "paper" end):install()
+  m.BigBall.install(engine.TransitionChrome, love.graphics)
   installComforts(m, engine, mod, options)
   installPassport(m, engine, regions, { here = here, save = mod.save, voyage = voyage, dex = dex })
   m.RegionSaves.install(mod.id, engine.SaveData, regionOf, engine.HealLocations)
