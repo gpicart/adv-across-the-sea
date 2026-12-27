@@ -13,9 +13,9 @@ local function rocket(id, party, intro, defeat, who)
   return fight(id, "TEAM ROCKET", party, intro, defeat, who or MAN)
 end
 
-local function chief(id, name, party, texts)
+local function chief(id, name, party, texts, beside)
   return { id = id, name = name, like = "TEAM ROCKET", title = "EXECUTIVE", front = name:lower(), clever = true,
-    party = party, texts = texts }
+    party = party, texts = texts, beside = beside }
 end
 
 return {
@@ -51,10 +51,9 @@ return {
     { "KOFFING", 30 }, { "KOFFING", 30 } }, {
     defeat = "I… I got lost\nin my part!", victory = "What a performance!\nBravo, me!" }),
   chief("ariana2", "ARIANA", { { "ARBOK", 32 }, { "VILEPLUME", 32 }, { "MURKROW", 32 } }, {
-    intro = "Do you remember me? In the hideout I\nwasn't alone, and I went easy on you.\\p"
-      .. "Today it's me against you. Get ready!", defeat = "No! After all\nI've trained!" }),
+    defeat = "No! After all\nI've trained!", victory = "Now you know what\nTEAM ROCKET is!" }),
   chief("archer", "ARCHER", { { "HOUNDOUR", 33 }, { "KOFFING", 33 }, { "HOUNDOOM", 35 } }, {
-    defeat = "GIOVANNI… Forgive me.", victory = "Nobody can stop\nTEAM ROCKET now." }),
+    defeat = "GIOVANNI… Forgive me.", victory = "Nobody can stop\nTEAM ROCKET now." }, "ariana2"),
   -- The switch room and the warehouse.
   rocket("switch1", { { "RATTATA", 27 } },
     "Do you want to open the shutters? You\nwon't, unless you know the order!", "And I don't\nknow it myself!"),

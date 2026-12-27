@@ -18,7 +18,7 @@
 --   characters who the player can be from here (src/Characters.lua)
 --   drawn      the people drawn for it, on the map and in battle.  `order` is
 --              their number: new ones go last.  `backs` are
---              how those who are played look from behind.  "friend" is Lyra, or
+--              how those who are played, and LANCE, look from behind.  "friend" is Lyra, or
 --              Ethan for whoever plays as her (src/NewBarkFriend.lua), and
 --              "peak" is RED, or LEAF in the same way (src/SilverPass.lua)
 --
@@ -29,6 +29,8 @@ local folder = (...):gsub("[^.]+$", "")
 
 local PaintedMaps = require(folder .. "PaintedMaps")
 local Heroes = require(folder .. "JohtoHeroes")
+local HeroPictures = require(folder .. "JohtoHeroPictures")
+local LanceBack = require(folder .. "LanceBack")
 
 local names = {} -- of the paintings, by the letters they are instead of
 
@@ -123,13 +125,16 @@ return {
   },
   drawn = {
     cast = require(folder .. "JohtoCast"), portraits = require(folder .. "JohtoPortraits"),
-    backs = require(folder .. "JohtoHeroPictures"),
+    backs = {
+      ethan = HeroPictures.ethan, lyra = HeroPictures.lyra,
+      lance = { back = LanceBack.emerald }, lanceAsRed = { back = LanceBack.firered },
+    },
     order = { "elm", "silver", "ethan", "lyra", "friend", "rattata", "falkner", "sage",
       "bugsy", "kurt", "farfetchd", "whitney", "sudowoodo",
       "morty", "eusine", "kimono", "chuck", "jasmine", "ampharos", "miltank", "pryce", "ariana",
       "petrel", "redGyarados", "hatchLeft", "hatchRight", "cabinetLeft", "cabinetRight", "electrode", "murkrow",
       "dragonite", "archer", "proton", "iceStone",
       "dratini", "whirlpool", "clair", "dragonMaster",
-      "will", "karen", "abra", "koga", "bruno", "lance", "elder", "red", "leaf", "peak" },
+      "will", "karen", "abra", "koga", "bruno", "lance", "elder", "red", "leaf", "peak", "lanceAsRed" },
   },
 }

@@ -185,7 +185,12 @@ local function battles(steps, found)
   return found
 end
 for name in pairs(battles(Johto.places, {})) do
-  t.check(names.fightOf(name).texts.victory, name .. " says something to who loses")
+  local one = names.fightOf(name)
+  t.check(one.texts.victory, name .. " says something to who loses")
+  local other = one.beside and names.fightOf(one.beside)
+  t.check(not other or other.texts.victory and #one.party <= 3 and #other.party <= 3,
+    name .. " and who is beside them bring all their POKéMON")
+  t.check(not one.ally or names.fightOf(one.ally), "and the player's friend is known")
 end
 
 -- Steps, one by one.

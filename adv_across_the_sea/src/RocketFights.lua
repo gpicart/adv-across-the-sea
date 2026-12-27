@@ -35,6 +35,7 @@ local PETREL = {
 
 local ARIANA = {
   id = "ariana", name = "ARIANA", like = "TEAM ROCKET", title = "EXECUTIVE", front = "ariana", clever = true,
+  beside = "helper", ally = "lanceBeside", -- src/DuoFights.lua
   party = { { "ARBOK", 23 }, { "GLOOM", 23 }, { "MURKROW", 25 } },
   texts = { defeat = "Tch… So you really\nare strong.", victory = "Did you learn your\nlesson, kid?" },
 }
