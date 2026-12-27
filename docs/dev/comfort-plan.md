@@ -3,7 +3,7 @@
 Small helps on the way, as rows of OPTIONS. The first one is FREE HM: the moves
 of the HMs work on the map without teaching them.
 
-Status: approved by gpicart on 2026-12-26. PRs 1 to 5 are written; the rest is not.
+Status: approved by gpicart on 2026-12-26. All of it is written.
 
 ## What gpicart picked (2026-12-26)
 
@@ -20,7 +20,7 @@ kept per save, like the other options.
 
 | Row | Values | Default | What it does |
 | --- | --- | --- | --- |
-| FREE HM | OFF / ON | OFF | The HM in the bag and its badge are enough |
+| FREE HM | OFF / ON | ON | The HM in the bag and its badge are enough |
 | REPEL AGAIN | OFF / ON | ON | When a Repel ends, asks to use another one |
 | QUICK HEAL | OFF / ON | OFF | The nurse heals at once, with one line |
 | AUTOSAVE | OFF / ON | ON | Saves by itself, apart from your save |
@@ -30,7 +30,8 @@ kept per save, like the other options.
 | HALF PRICES | OFF / ON | OFF | Shops charge half |
 
 What changes the game's difficulty starts OFF. The defaults of the first six
-are Gleaming Comforts'.
+are Gleaming Comforts', but for FREE HM, which gpicart turned ON on 2026-12-27.
+A save where nobody touched a row takes its default, whatever it was before.
 
 ### FREE HM
 
