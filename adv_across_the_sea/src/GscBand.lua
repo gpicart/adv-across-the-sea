@@ -58,7 +58,7 @@ GscBand.INSTRUMENTS = {
   lining = from(52, 7, 1, { isChip = true, home = 78, low = 48, high = 100 }), -- as soft, by the other square
   thin = chip(SongChips.square(1, 0, 4), 1),
   arp = from(52, 7, 0.8, { isChip = true, home = 74, low = 55, high = 88 }),
-  pluck = chip(SongChips.square(2, 2, 0), 0.68),
+  pluck = chip(SongChips.square(2, 2, 0), 1),
   hat = chip(SongChips.noise(1), 0.42, { low = 0, high = 127, short = true }),
   open = chip(SongChips.noise(3), 0.42, { low = 0, high = 127, short = true }),
   low = from(23, 87, 0.68, { isChip = true, low = 28, high = 60 }),

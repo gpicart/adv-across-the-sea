@@ -162,6 +162,19 @@ t.equal(layers.leadhorn[#layers.leadhorn].at < layers.leadflute[1].at, true, "in
 t.equal(layers.part1timpani[1].key % 12, 0, "the kettledrum is on the root")
 t.equal(layers.part2strings, nil, "who has not joined yet is not heard")
 
+-- A place has the tune and the bass alike, and what is added takes turns.
+local violet = Songs.byName.VioletCity
+local town = Arranger.arrange(score, violet)
+local volumes = {}
+for _, track in ipairs(town.tracks) do volumes[track.name] = track.volume end
+t.check(math.abs(volumes.leadflute - volumes.bassfinger) < 10, "the bass as loud as the tune")
+t.check(volumes.part1strings < volumes.leadflute, "and what is added under them")
+t.check(violet.parts[1].on == 0 and violet.parts[2].on == 1, "held strings and what runs never together")
+local turns = layered({ turn = 1, enters = 0, lead = { "flute", "horn" }, also = { "soft", 0, 1, "flute" },
+  parts = { { "strings", "x===============", level = 1, on = 1 } } })
+t.equal(#turns.leadalsosoft, #turns.leadflute, "a square goes along with the flute, and only with it")
+t.check(turns.part1strings[1].at >= 96, "the strings wait for their turn")
+
 -- One that ends does.
 score.channels = { score.channels[1] }
 score.channels[1].loop = nil

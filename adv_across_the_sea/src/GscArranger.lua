@@ -9,22 +9,22 @@
 --   turn     bars until the song turns: the next one sings, and the drums say
 --            so (8)
 --   lead     who sings; a list takes turns.  `also` sings along: { who,
---            octave, how loud, only in the even turns }
+--            octave, how loud, when }: true is in every other turn, and a name
+--            while that one has the tune
 --   second, bass, tenor   who goes along, who has the bass, and who plays the
 --            bass where it was written, over it
---   under    goes along with the second voice, as `also` with the first
 --   roles    which channel is each, when it is not found right by itself
 --   parts    what is added: { who, pattern, floor =, notes =, level = }.  A
 --            pattern is a bar in sixteenths: a number is that note of the
 --            chord, x is `notes` of them at once, one for each `who` when
 --            it is a list, r is its root, and = holds what sounds.  A single
 --            note is the one that the song says the least.  `from` is the turn
---            where it joins, from 0
+--            where it joins, from 0, and `on` is for every other turn: 0 or 1
 --   drums    a rhythm of src/GscDrums.lua, or a list: one for each turn, and
 --            the last one for the rest
 --   crash    a cymbal when the song turns; a number is the turn it begins with,
 --            and "opening" is only for before the song gets going
---   even     as the game's battles: all the recordings as loud, and in the middle
+--   mix      how loud the recordings are and where: a name of MIXES
 --   enters   the bar where what is added begins, if not with the round
 --   level    of all of it; `up`, in keys
 local folder = (...):gsub("[^.]+$", "")
@@ -40,10 +40,18 @@ local GscArranger = {}
 local BEAT, STEP = 48, 12 -- units, of a quarter and of a sixteenth
 local FRAMES = 59.7275 -- a second
 local LOUDEST = 127
-local VOLUME = { lead = 92, also = 48, second = 60, bass = 82, tenor = 34, part = 40, drums = 74, hiss = 34 }
+local VOLUME = { lead = 92, also = 48, second = 60, third = 60, bass = 82, tenor = 34, part = 40,
+  drums = 74, hiss = 46 }
 local PAN = { lead = 66, also = 84, second = 34, third = 94, bass = 64, tenor = 90, drums = 62 }
-local NEAR = { lead = 70, second = 56, part = 50 } -- of a row that is `even`
-local EVEN = 80 -- how loud all its recordings are
+-- The recordings as the game's own songs mix them: not one much louder than the
+-- rest, whatever it is, and near the middle.  `lowest` is how hard the bass is
+-- played: Crystal's may be at half of what it has; `chip` is for the chip's.
+local MIXES = {
+  battle = { lead = 80, second = 80, third = 80, bass = 80, tenor = 80, part = 89, drums = 80,
+    pans = { lead = 70, second = 56, part = 50 } },
+  place = { lead = 80, second = 62, third = 62, bass = 86, tenor = 40, part = 46, drums = 70, lowest = 92, chip = 1.3,
+    pans = { lead = 64, second = 44, third = 82, part = 84 } },
+}
 local SIDES = { 98, 28, 108, 20 } -- of what is added
 local HISS = { [GscDrums.HAT] = { "hat", 80 }, [GscDrums.OPEN] = { "open", 76 } } -- and the key
 local ACCENT, FIRST, BETWEEN = 1, 1.1, 0.9 -- on a beat, the first of a bar, and off them
@@ -55,12 +63,19 @@ local STRUCK = 96 -- how hard what is added is played
 local Work = {}
 Work.__index = Work
 
-function Work:track(name, who, volume, pan)
+-- How loud a role is played by an instrument.
+function Work:loudness(role, instrument)
+  local mix = MIXES[self.row.mix] or {}
+  local own = instrument.isChip and VOLUME[role] * instrument.level * (mix.chip or 1)
+  return (own or mix[role] or VOLUME[role] * instrument.level) * (self.row.level or 1)
+end
+
+-- `share`: how much of what its role has.
+function Work:track(role, name, who, share, pan)
   local found = self.tracks[name]
   if found then return found end
   local instrument = assert(GscBand.INSTRUMENTS[who], who)
-  local own = self.row.even and not instrument.isChip and EVEN or volume * instrument.level
-  local loud = own * (self.row.level or 1)
+  local loud = self:loudness(role, instrument) * share
   local track = { name = name, instrument = instrument, notes = {}, group = instrument.group, voice = instrument.voice,
     chip = instrument.chip, tune = instrument.tune, pan = pan or 64,
     breathes = not instrument.short and not name:find("^bass"),
@@ -101,12 +116,13 @@ local function force(note, number)
 end
 
 -- Who plays each note of a role, taking turns.
+-- `only`: see `also` in a row.
 local function shared(self, role, names, only, opener)
   local out = {}
   for _, note in ipairs(self.voices[role]) do
     local turn = self:turnAt(note.at)
     local name = opener and note.at < self.enters and opener or names[turn % #names + 1]
-    if not only or turn % 2 == 1 then
+    if not only or only == true and turn % 2 == 1 or only == self:player("lead", self.row.lead or "flute", note.at) then
       out[name] = out[name] or {}
       table.insert(out[name], note)
     end
@@ -133,7 +149,8 @@ local function withOpener(names, opener)
 end
 
 function Work:side(role)
-  return self.row.even and not self.layer and NEAR[role] or PAN[self.layer or role] or PAN[role]
+  local mix = not self.layer and MIXES[self.row.mix]
+  return mix and mix.pans[role] or PAN[self.layer or role] or PAN[role]
 end
 
 -- Who plays a role at a moment, when the row names a list or only one.
@@ -174,18 +191,28 @@ function Work:octaves(role, name, instrument, notes, up)
   return out
 end
 
+-- How much louder the bass is played than it is written.
+function Work:lift(role, notes)
+  local lowest = role == "bass" and not self.layer and (MIXES[self.row.mix] or {}).lowest
+  if not lowest or #notes == 0 then return 1 end
+  local all = 0
+  for _, note in ipairs(notes) do all = all + force(note, note.number) end
+  return math.max(1, lowest * #notes / all)
+end
+
 -- `stays`: it is not moved to where the instrument is at home.
-function Work:sing(role, who, volume, shift, only, stays)
+function Work:sing(role, who, share, shift, only, stays)
   local names = type(who) == "table" and who or { who }
   local opener = self.row.intro and not self.layer and self.row.intro[role]
   local parts = shared(self, role, names, only, opener)
   for _, name in ipairs(withOpener(names, opener)) do
     local notes = parts[name] or {}
-    local track = self:track(role .. (self.layer or "") .. name, name, volume, self:side(role))
-    local center = middle(notes)
+    local track = self:track(self.layer or role, role .. (self.layer or "") .. name, name, share, self:side(role))
+    local center, lift = middle(notes), self:lift(role, notes)
     for _, part in ipairs(stays and { { notes, 0 } } or self:octaves(role, name, track.instrument, notes, shift)) do
       GscBand.sing(track.instrument, part[1], shift + part[2], function(note, key)
-        self:put(track, note.at, self:heard(note), key, force(note, note.number) * (1 + RISE * (note.key - center)))
+        self:put(track, note.at, self:heard(note), key,
+          force(note, note.number) * lift * (1 + RISE * (note.key - center)))
       end)
     end
   end
@@ -219,7 +246,7 @@ function Work:roots(who)
   for i, chord in ipairs(self.chords) do
     local at = (i - 1) * self.half
     if at >= self.enters and not self:isBassed(at, at + self.half) and self:sounds(at) then
-      track = track or self:track("bass" .. who, who, VOLUME.bass, PAN.bass)
+      track = track or self:track("bass", "bass" .. who, who, 1, PAN.bass)
       local root = GscHarmony.root(chord, BASS_LOW)
       self:put(track, at, self.half * 0.7, root, 92)
       if self.row.drums then self:put(track, at + self.half * 0.75, self.half * 0.22, root, 80) end
@@ -258,6 +285,16 @@ function Work:struck(mark, at, chord, part)
   return GscHarmony.keys(chord, floor, part.notes or 2)
 end
 
+-- Where a part added is: the recordings of a mix have their own place.
+function Work:sideOf(index, who)
+  local mix = MIXES[self.row.mix]
+  return mix and not GscBand.INSTRUMENTS[who].isChip and mix.pans.part or SIDES[index]
+end
+
+local function isIn(part, turn)
+  return turn >= (part.from or 0) and (not part.on or turn % 2 == part.on)
+end
+
 local HOLD = "="
 function Work:figure(index, part)
   local pattern, names = part[2], type(part[1]) == "table" and part[1] or { part[1] }
@@ -265,12 +302,11 @@ function Work:figure(index, part)
     local step = math.floor(at / STEP) % #pattern + 1
     local mark = pattern:sub(step, step)
     local chord = self.chords[math.floor(at / self.half) + 1]
-    if mark ~= "." and mark ~= HOLD and chord and self:sounds(at) and self:turnAt(at) >= (part.from or 0) then
+    if mark ~= "." and mark ~= HOLD and chord and self:sounds(at) and isIn(part, self:turnAt(at)) then
       local length = (1 + #pattern:match("^=*", step + 1)) * STEP * (part.gate or DRAWN)
       for i, key in ipairs(self:struck(mark, at, chord, part)) do
         local who = names[i] or names[#names]
-        local track = self:track("part" .. index .. who, who, VOLUME.part * part.level,
-          self.row.even and NEAR.part or SIDES[index])
+        local track = self:track("part", "part" .. index .. who, who, part.level, self:sideOf(index, who))
         self:put(track, at, length, key, STRUCK)
       end
     end
@@ -287,7 +323,7 @@ function Work:rhythmOf(turn)
 end
 
 function Work:drums()
-  local drums = self:track("drums", "drums", VOLUME.drums * (self.row.beat or 1), PAN.drums)
+  local drums = self:track("drums", "drums", "drums", self.row.beat or 1, PAN.drums)
   local there, taken = {}, {}
   local isAlone = self.row.drums and self:rhythmOf(0).isAlone
   local function put(at, key, level)
@@ -295,7 +331,7 @@ function Work:drums()
     if at < 0 or at >= self.finish or taken[at .. " " .. key] then return end
     taken[at .. " " .. key] = true
     local hiss = HISS[key]
-    if hiss then track, key = self:track(hiss[1], hiss[1], VOLUME.hiss), hiss[2] end
+    if hiss then track, key = self:track("hiss", hiss[1], hiss[1], 1), hiss[2] end
     self:put(track, at, isAlone and 2 * STEP or STEP, key, level)
   end
   for _, note in ipairs(isAlone and {} or self.played) do
@@ -382,36 +418,28 @@ local function prepare(score, row)
   return self
 end
 
--- The same voice again, by another instrument: `how` is { who, octave, level, times }.
-function Work:double(layer, voice, how, up)
-  if not how then return end
-  self.layer = layer
-  self:sing(voice, how[1], VOLUME.also * (how[3] or 1), up + 12 * (how[2] or 0), how[4])
-  self.layer = nil
-end
-
+-- Who plays again what another has: the tune, and the bass where it was written.
 function Work:layers(up)
-  self:double("also", "lead", self.row.also, up)
-  self:double("under", "second", self.row.under, up)
-  if self.row.tenor then
-    self.layer = "tenor"
-    self:sing("bass", self.row.tenor, VOLUME.tenor, up)
-    self.layer = nil
-  end
+  local also, tenor = self.row.also, self.row.tenor
+  self.layer = "also"
+  if also then self:sing("lead", also[1], also[3] or 1, up + 12 * (also[2] or 0), also[4]) end
+  self.layer = "tenor"
+  if tenor then self:sing("bass", tenor, 1, up) end
+  self.layer = nil
 end
 
 function Work:arrange()
   local row = self.row
   local up = row.up or 0
-  self:sing("lead", row.lead or "flute", VOLUME.lead * (row.leads or 1), up)
+  self:sing("lead", row.lead or "flute", row.leads or 1, up)
   local shift = self:bassShift()
   if row.bass ~= false then
-    self:sing("bass", row.bass or "fretless", VOLUME.bass * (row.low or 1), shift + up, nil, true)
+    self:sing("bass", row.bass or "fretless", row.low or 1, shift + up, nil, true)
     self:roots(row.bass or "fretless")
   end
   if row.second ~= false then
-    self:sing("second", row.second or "guitar", VOLUME.second * (row.seconds or 1), up)
-    self:sing("third", row.third or row.second or "guitar", VOLUME.second * (row.seconds or 1), up)
+    self:sing("second", row.second or "guitar", row.seconds or 1, up)
+    self:sing("third", row.third or row.second or "guitar", row.seconds or 1, up)
   end
   self:layers(up)
   for index, part in ipairs(row.parts or {}) do self:figure(index, part) end
