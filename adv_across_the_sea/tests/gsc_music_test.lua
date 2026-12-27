@@ -178,6 +178,18 @@ for i, note in ipairs(turns.leadalsosoft) do isUnison = isUnison and note.key ==
 t.check(isUnison, "in the same octave, or the square is what is heard")
 t.check(turns.part1strings[1].at >= 96, "the strings wait for their turn")
 
+-- A flute that goes up is played softer, and so is the square with it.
+local high = layered({ turn = 1, enters = 0, up = 12, lead = "flute", also = { "soft", 0, 1, "flute" } })
+local plain = layered({ turn = 1, enters = 0, up = 12, lead = "strings" })
+local function top(list)
+  local best = list[1]
+  for _, note in ipairs(list) do if note.key > best.key then best = note end end
+  return best
+end
+local sung, square = top(high.leadflute), top(high.leadalsosoft)
+t.check(sung.key > 82 and sung.level < top(plain.leadstrings).level, "the highest one is not shrill")
+t.check(square.level <= sung.level + 1, "nor its square")
+
 -- One that ends does.
 score.channels = { score.channels[1] }
 score.channels[1].loop = nil

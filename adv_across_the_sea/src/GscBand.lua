@@ -8,6 +8,8 @@
 --            to the nearest octave that is not
 --   home     the middle of what the game's songs give it: a melody far from it
 --            goes there by octaves
+--   sweet    over this key it is played softer the higher it goes: held up
+--            there it is shrill
 --   isChip   it is one of the chip's voices, and takes none of the recordings'
 --   short    it dies by itself, so it neither trembles nor fades
 local SongChips = require((...):gsub("[^.]+$", "") .. "SongChips")
@@ -50,7 +52,7 @@ GscBand.INSTRUMENTS = {
   trumpet = from(53, 56, 1.3, { home = 72, low = 52, high = 88 }),
   tuba = from(15, 58, 0.8, { home = 50, low = 28, high = 58 }),
   horn = from(53, 60, 0.66, { home = 67, low = 46, high = 86 }),
-  flute = from(15, 73, 0.84, { home = 82, low = 67, high = 95 }),
+  flute = from(15, 73, 0.84, { home = 82, low = 67, high = 95, sweet = 82 }),
   drums = from(128, 0, 1, { low = 0, high = 127, short = true }),
   square = chip(SongChips.square(1, 1, 5), 0.68),
   echo = chip(SongChips.square(2, 1, 5), 0.68),

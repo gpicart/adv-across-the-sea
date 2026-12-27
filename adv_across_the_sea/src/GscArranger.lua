@@ -56,6 +56,7 @@ local SIDES = { 98, 28, 108, 20 } -- of what is added
 local HISS = { [GscDrums.HAT] = { "hat", 80 }, [GscDrums.OPEN] = { "open", 76 } } -- and the key
 local ACCENT, FIRST, BETWEEN = 1, 1.1, 0.9 -- on a beat, the first of a bar, and off them
 local RISE = 0.008 -- louder for each key over the middle of what is sung
+local FALL, SOFTEST = 0.04, 0.55 -- softer for each key over what is `sweet`, and how much at the most
 local DRAWN, CLIPPED = 0.97, 0.9 -- how much of its length a note lasts
 local SHORTEST = 9 -- units
 local STRUCK = 96 -- how hard what is added is played
@@ -204,6 +205,11 @@ function Work:lift(role, notes)
   return math.max(1, lowest * #notes / all)
 end
 
+-- What is left of a key for who is shrill high up.
+local function sweetened(instrument, key)
+  return math.max(SOFTEST, 1 - FALL * math.max(0, key - (instrument.sweet or key)))
+end
+
 -- `stays`: it is not moved to where the instrument is at home.
 function Work:sing(role, who, share, shift, only, stays)
   local names = type(who) == "table" and who or { who }
@@ -212,12 +218,13 @@ function Work:sing(role, who, share, shift, only, stays)
   for _, name in ipairs(withOpener(names, opener)) do
     local notes = parts[name] or {}
     local track = self:track(self.layer or role, role .. (self.layer or "") .. name, name, share, self:side(role))
+    local singer = GscBand.INSTRUMENTS[only] or track.instrument
     local center, lift = middle(notes), self:lift(role, notes)
     local moved = stays and { { notes, 0 } } or self:octaves(role, name, track.instrument, notes, shift, only)
     for _, part in ipairs(moved) do
       GscBand.sing(track.instrument, part[1], shift + part[2], function(note, key)
         self:put(track, note.at, self:heard(note), key,
-          force(note, note.number) * lift * (1 + RISE * (note.key - center)))
+          force(note, note.number) * lift * (1 + RISE * (note.key - center)) * sweetened(singer, key))
       end)
     end
   end
