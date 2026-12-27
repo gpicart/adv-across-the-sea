@@ -309,6 +309,17 @@ New, in `tools/` and the unit tests, for what no ROM vouches for:
 
 And the story bot plays each stretch from the save of the one before.
 
+## Opening it
+
+This branch has the text that the player reads with the three regions: the
+README, the guide, the pages of the cartridges and of the index. Merging it
+into `main` opens Johto. Before a Release:
+
+- the lines of `johto-changes.md` go to the CHANGELOG;
+- the complete cartridge pins other mods by their Releases: Johto needs new
+  ones of Advance Challenge (LEVEL CAP, the bosses) and Advance Day (the
+  lights), and their numbers in `cart-template.json`.
+
 ## Not known yet
 
 - How long painting a map takes on a phone. Here New Bark Town, 46 by 32 cells
