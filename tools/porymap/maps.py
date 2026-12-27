@@ -124,7 +124,10 @@ def list_maps(project, rows):
         if group not in groups["group_order"]:
             groups["group_order"].insert(at, group)
             groups[group] = []
-        groups[group] += [row["id"] for row in own if row["id"] not in groups[group]]
+        ids = [row["id"] for row in own]
+        moved = {row["id"] for row in rows} - set(ids)  # a place that is drawn as an inside now, or the other way round
+        groups[group] = [name for name in groups[group] if name not in moved]
+        groups[group] += [name for name in ids if name not in groups[group]]
     dump(path, groups)
 
     path = project / "src/data/region_map/region_map_sections.json"

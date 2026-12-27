@@ -22,7 +22,7 @@ The folder holds the games' pictures and is never committed. What comes back is 
 
 A room is its size and its furniture. Furniture is moved, copied, taken away and added in the Events tab, and Change Dimensions gives the room another size. The walls and the floor are only there to be seen: what is painted on them is not brought back.
 
-What lies on a floor and would hide what stands on it is painted with the floor, and stays where it is: the floors of the lighthouse and of some Gyms, and the theatre's stage. A room with its floor drawn whole, and the hideout, keep their size. A mat may cover the marker of its door: move the mat, and `read.py` tells where the door goes.
+What lies on a floor and would hide what stands on it is painted with the floor, and stays where it is: the floors of the lighthouse and of some Gyms, and the theatre's stage. A room with its floor drawn whole, and the hideout, keep their size. A mat may cover the marker of its door: move the mat, and `read.py` tells where the door goes. A floor drawn with more tiles than Porymap can hold, as in some Gyms, is seen there with less detail than in the game (`joined.py`).
 
 The Pokémon Centers, the Marts, the gates and GOLDENROD's department store are not in the folder. They are FireRed's own insides (`like` in their files).
 
@@ -35,7 +35,7 @@ Collision needs no painting. A cell painted with another block does what that bl
     git clone https://github.com/pret/pokefirered <folder>    # tested with ce6406d8
     python3 tools/porymap/build.py <save folder> <folder>
 
-It needs LuaJIT, Python's Pillow and `.upstream/` (`tools/upstream.sh`). The save folder is one where FireRed and Emerald were imported, such as the drivers'.
+It needs LuaJIT, Python's Pillow and NumPy, and `.upstream/` (`tools/upstream.sh`). The save folder is one where FireRed and Emerald were imported, such as the drivers'.
 
 With names of maps at the end it writes only those, and the others stay as they were painted. **Without names it writes over all of them**: read what was painted first. A block keeps its place in the set for good (`johto/blocks.json` in the folder), so maps painted before are still right.
 

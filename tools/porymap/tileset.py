@@ -38,7 +38,8 @@ def tile_of(layer, column, row):
 
 
 def tiles_of(blocks):
-    """Eight tiles for each block: four under the people and four over them."""
+    """Eight tiles for each block, which is two layers of 16x16 pixels: four
+    under the people and four over them."""
     out = []
     for at in range(0, len(blocks), BLOCK_BYTES * 2):
         layers = blocks[at:at + BLOCK_BYTES], blocks[at + BLOCK_BYTES:at + BLOCK_BYTES * 2]
@@ -142,10 +143,9 @@ def read_jasc(path):
     return [tuple(values[i:i + 3]) for i in range(3, 48, 3)]
 
 
-def write(folder, blocks, behaviors):
-    """`blocks`: two layers of 16x16 pixels for each; `behaviors`: what each
+def write(folder, drawn, behaviors):
+    """`drawn`: the tiles of each block (tiles_of); `behaviors`: what each
     does."""
-    drawn = tiles_of(blocks)
     general = folder.parent.parent / "primary/general/palettes"
     shared = [read_jasc(general / f"{i:02}.pal") for i in range(FIRST_PALETTE)]
     sets = {frozenset(c for c in tile if c) for block in drawn for tile in block}

@@ -52,7 +52,7 @@ def write_set(project, name, rows, pixels, block_set):
     block_set.add(used(rows))
     sheet = b"".join(pixels[block] for block in block_set.order)
     folder = path_of(FOLDER, name)
-    tiles, palettes = tileset.write(project / folder, sheet, [does.get(b, 0) for b in block_set.order])
+    tiles, palettes = tileset.write(project / folder, tileset.tiles_of(sheet), [does.get(b, 0) for b in block_set.order])
     write_notes(project, path_of(NOTES, name, ".json"), block_set.order)
     old.write_bytes(sheet)
     tileset.declare(project, name, folder)
