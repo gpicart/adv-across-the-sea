@@ -25,7 +25,7 @@ PadTiles.PLACES = {
 
 -- Rows of the game that have a drawing but no place among the ten.
 PadTiles.OTHERS = {
-  -- Only in Devon's lesson (src/PadNav.lua).
+  -- Only on the short lists of some places (src/PadPlaces.lua).
   pokenav = { name = "POKéNAV", icon = "pokenav", color = "f8b0a8", hint = "HOENN's map and ribbons." },
   contests = { name = "CONTESTS", icon = "ribbons", color = "f8e09c", hint = "Your team's condition and ribbons." },
   option = { name = "OPTIONS", icon = "gear", color = "c8cedc", hint = "Text speed, sound and rules." },
