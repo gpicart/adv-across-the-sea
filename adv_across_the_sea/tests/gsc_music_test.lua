@@ -118,7 +118,8 @@ local HIGH = { { key = 90, length = 10 } }
 t.equal(Band.shift(Band.INSTRUMENTS.cello, HIGH) < 0, true, "a melody goes where the instrument is at home")
 t.equal(Band.shift(Band.INSTRUMENTS.drums, HIGH), 0, "but not the drums")
 local OBOE, played = Band.INSTRUMENTS.oboe, {}
-local PHRASES = { { at = 0, length = 24, key = 70 }, { at = 24, length = 48, key = 80 }, { at = 120, length = 24, key = 70 } }
+local PHRASES = { { at = 0, length = 24, key = 70 }, { at = 24, length = 48, key = 80 },
+  { at = 120, length = 24, key = 70 } }
 Band.sing(OBOE, PHRASES, 0, function(_, key) played[#played + 1] = key end)
 t.equal(table.concat(played, " "), "58 68 70", "a phrase that is too high goes down whole, and only that one")
 
