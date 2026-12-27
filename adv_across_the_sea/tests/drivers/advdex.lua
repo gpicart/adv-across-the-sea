@@ -57,12 +57,20 @@ local function where()
   tap("right")
   Kit.shot("advdex-3-where")
   local view = screen().entry.view
-  equal(view.page()[1].title, "KANTO", "WHERE starts with the player's region")
-  local titles = {}
-  for _, row in ipairs(view.page()) do titles[row.title or ""] = true end
-  check(titles.HOENN, "and has the other's")
-  while view.page()[view.top + 1].title ~= "HOENN" do tap("a") end
+  local spots = view.spots()
+  equal(spots.region.id, "kanto", "WHERE opens on the map of the player's region")
+  check(#spots.regions > 1 and spots:open().region == "kanto", "one of this mod's")
+  tap("a")
+  equal(spots.region.id, "kanto", "A stays in the region")
+  local start = spots.region
+  repeat tap("r") until spots.region.id == "hoenn" or spots.region == start
+  equal(spots:open().name, "HOENN", "R turns to the other's")
   Kit.shot("advdex-4-where-hoenn")
+  tap("select")
+  equal(view.page()[view.top + 1].title, "HOENN", "SELECT: the list, from the same region")
+  tap("r")
+  equal(view.page()[view.top + 1].title, "KANTO", "and R turns it too")
+  Kit.shot("advdex-4-where-list")
   tap("b", 60)
   tap("b")
 end
