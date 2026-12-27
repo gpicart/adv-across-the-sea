@@ -12,6 +12,12 @@
 - The first page of the POKéPAD has six tiles a line, with OPTIONS among them.
 - Hoenn's trainers ask for rematches from the second BADGE on, on their roads and in calls; they waited for the fifth. Each one does once their next team is no stronger than the next LEADER's best POKéMON: 3 of the 64 with two BADGES, 34 with three, 46 with four. From the fifth on it is as in Emerald.
 
+## 0.10.1 (2026-12-27)
+
+- Fixed: on the POKéPAD, the options of a mod, inside MODS, were a blank page.
+- A mod that adds a page of its own to the game's OPTIONS, as Vivid Worlds does, has it on the POKéPAD too, in OPTIONS, on MODS.
+- A Tale Across the Sea Complete has Advance Dex 1.1.1 and Advance Challenge 1.1.1.
+
 ## 0.10.0 (2026-12-27)
 
 - Kanto has more double battles: 25 pairs of trainers now fight together, from the S.S. ANNE to SEVAULT CANYON. When one of them sees you, or you talk to one, the other comes along too. With only one POKéMON that can battle, or once one of them has lost, they fight one at a time as before.
