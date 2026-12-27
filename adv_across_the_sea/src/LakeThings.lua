@@ -7,10 +7,12 @@ local LakeBridge = require(folder .. "LakeBridge")
 local Picture = require(folder .. "Picture")
 local PineIsle = require(folder .. "PineIsle")
 local Pixels = require(folder .. "Pixels")
+local StoneLamp = require(folder .. "StoneLamp")
 
 local LakeThings = {}
 
-local INK, GRAY = Parts.INK, Parts.GRAY
+local INK = Parts.INK
+local GRASS_SHADE = { 57, 148, 115 }
 local STONE = { { 214, 214, 222 }, { 189, 189, 206 }, { 156, 156, 181 }, { 123, 123, 156 } }
 
 local CELL = 16
@@ -54,26 +56,6 @@ local function stoneIsle(columns, rows, way)
   end
 end
 
-local function lamp()
-  return Picture.draw(CELL, 26, function(c)
-    c:box(GRAY, 5, 23, 10, 2)
-    c:box(INK, 6, 0, 4, 4)
-    c:box(STONE[1], 7, 1, 2, 3)
-    c:box(INK, 1, 3, 14, 7)
-    c:box(STONE[1], 2, 4, 12, 2)
-    c:box(STONE[3], 2, 6, 12, 3)
-    c:box(INK, 3, 10, 10, 7)
-    c:box(STONE[2], 4, 10, 8, 6)
-    c:box(INK, 5, 11, 6, 4)
-    c:light("smallDark", 5, 11, 6, 4)
-    c:box(INK, 5, 17, 6, 7)
-    c:box(STONE[3], 6, 17, 4, 5)
-    c:box(STONE[1], 6, 17, 1, 5)
-    c:box(INK, 3, 21, 10, 4)
-    c:box(STONE[2], 4, 22, 8, 2)
-  end)
-end
-
 -- The cells from one column to another that are walked, on every row.
 local function walked(from, to, rows)
   local out = {}
@@ -87,7 +69,8 @@ local THINGS = {
   bridge = { cells = { 4, 4 }, high = 5, draw = LakeBridge.new(4), steps = walked(1, 2, 4) },
   stoneIsle = { cells = { 8, 4 }, high = 4, draw = stoneIsle(8, 4, 46), steps = walked(0, 7, 4) },
   pineIsle = { cells = { 3, 3 }, high = 4, draw = PineIsle.draw },
-  stoneLamp = { cells = { 1, 1 }, high = 2, draw = lamp },
+  stoneLamp = { cells = { 1, 1 }, high = 2, draw = StoneLamp.new(GRASS_SHADE) },
+  isleLamp = { cells = { 1, 1 }, high = 2, draw = StoneLamp.new(STONE[4]) }, -- on the stone halfway
 }
 
 -- `all`: the things of the towns.
