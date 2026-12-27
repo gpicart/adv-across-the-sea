@@ -221,10 +221,7 @@ t.equal(menu.cursor, 2, "and it has one page")
 menu.show({ kind = "safari", ids = "retire pokedex option exit" })
 t.equal(menu.cursor, 2, "it is where it was left")
 menu.show({ kind = "tutorial", tutorial = true, ids = "pokedex pokemon bag pokenav trainer save option exit" })
-t.check(menu.draw ~= ownDraw and #menu.ENTRIES == 8, "a lesson has the tiles and no row of ours")
-press("r")
-press("a")
-t.equal(chosen, "pokenav", "and the POKéNAV can be found")
+t.check(menu.draw == ownDraw and #menu.ENTRIES == 8, "Emerald's lesson has its own list")
 
 -- What is left of the POKéNAV.
 local WITH_NAV = "pokedex pokemon bag pokenav trainer save option exit"

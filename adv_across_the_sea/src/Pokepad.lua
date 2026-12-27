@@ -46,8 +46,6 @@ Pokepad.__index = Pokepad
 local ARROWS = { "up", "down", "left", "right" }
 local TURNS = { { "l", -1 }, { "r", 1 } }
 local BACK = { up = true, left = true }
--- Devon's lesson asks for the POKéNAV, which is not on the first page.
-local LESSON = { id = "pokenav", words = "L and R turn to the POKéNAV." }
 
 -- `own`: isOn(), whether the player wants it; hasScreens(), whether the bag, the
 -- team, the summary, OPTIONS, shops and the PC go in it too; facts(), for the top bar; phone
@@ -174,21 +172,18 @@ end
 function Pokepad:draw(menu)
   if not menu.open then return end
   if not self.pages then return self:drawList(menu) end
-  local isLost = menu._tutorial and menu.ENTRIES[menu.cursor].id ~= LESSON.id
-  self.screen:draw({ pages = self.pages, entry = menu.cursor, question = self:question(menu),
-    words = isLost and LESSON.words or nil })
+  self.screen:draw({ pages = self.pages, entry = menu.cursor, question = self:question(menu) })
 end
 
 function Pokepad:suits(menu)
-  local hasPage = menu._kind == "normal" or menu._tutorial or PadPlaces.KINDS[menu._kind]
-  return menu.open and hasPage and self.own.isOn()
+  local hasPage = menu._kind == "normal" or PadPlaces.KINDS[menu._kind]
+  return menu.open and hasPage and not menu._tutorial and self.own.isOn()
 end
 
--- The menu that was just opened is a POKéPAD from here on.  In a lesson the
--- game goes by the number of the row, and it has no rows of ours.
+-- The menu that was just opened is a POKéPAD from here on.
 function Pokepad:take(menu, update)
-  local isList = not menu._tutorial and menu._kind ~= "normal"
-  if menu._kind == "normal" and not menu._tutorial then self:addRows(menu) end
+  local isList = menu._kind ~= "normal"
+  if not isList then self:addRows(menu) end
   self.pages = not isList and PadPages.new(menu.ENTRIES) or nil
   menu.cursor = indexOf(menu.ENTRIES, self.last) or isList and 1 or menu.cursor
   self.frame:open()
