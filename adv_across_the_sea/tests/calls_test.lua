@@ -99,9 +99,9 @@ local kanto = {
   badges = function() return won.badges end, league = function() return won.league end,
 }
 local list, known, mapmaker, caller, luck = {}, {}, nil, nil, 1
-local hasTMs = false
+local hasTMs, eggs = false, {}
 local calls = Calls.new(engine, {
-  contacts = { hasNumber = function(_, id) return known[id] == true end,
+  contacts = { eggCall = function(_, id) return eggs[id] end, hasNumber = function(_, id) return known[id] == true end,
     whereIsMapmaker = function() return mapmaker end },
   trainers = { kanto = { caller = function(_, isTime) return caller and isTime(caller) and caller or nil end } },
   random = function() return luck end, has = { newTMs = function() return hasTMs end },
@@ -174,6 +174,14 @@ bucket.calls, luck = nil, 4
 t.equal(walk(Calls.TRAINERS_GAP * 2), 0, "with bad luck, never")
 luck, engine.Map.current = 1, "EM_LITTLEROOT_TOWN"
 t.equal(walk(Calls.TRAINERS_GAP * 2), 0, "only in their region")
+
+-- The DAY-CAREs.
+engine.Map.current, luck = "FR_PALLET_TOWN", 4
+eggs.kanto = { name = "DAY-CARE MAN", words = "Hi!", heard = function() eggs.kanto = nil end }
+calls:restart()
+t.equal(walk(Calls.GAP) .. walk(Calls.GAP), "10", "an EGG is told once")
+eggs.hoenn = { name = "DAY-CARE MAN", words = "Hi!", heard = function() end }
+t.equal(walk(Calls.GAP * 2), 0, "in its own region")
 
 -- The list that is played.
 local firered, emerald = Kit.constants()

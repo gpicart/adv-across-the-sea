@@ -7,6 +7,7 @@
 -- is a stronger team of theirs to meet (the VS. SEEKER's rules say which).
 -- Whoever says so on the phone waits, with a hand up, until they are beaten.
 local folder = (...):gsub("[^.]+$", "")
+local PhoneNumber = require(folder .. "PhoneNumber")
 local PhoneTrainers = require(folder .. "PhoneTrainers")
 local PhoneVoices = require(folder .. "PhoneVoices")
 
@@ -15,7 +16,6 @@ Rematches.__index = Rematches
 
 Rematches.ONE_IN = 5 -- of them wants a battle, each day
 local KEY = "rematches" -- in the save: `ready`, and `fought`, the day of the last one, by number
-local FANFARE = "MUS_REGISTER_MATCH_CALL"
 local PRIME = 65521
 
 -- `own`: region ("kanto"), people (a list of src/PhoneTrainers.lua), id(number),
@@ -199,27 +199,10 @@ function Rematches:personOf(id)
   return row and self.byId[row[1]]
 end
 
--- The message that their number is in the PHONE, with its fanfare.
-function Rematches:tellNumber(person, done)
-  local engine = self.engine
-  local words = ("%s's number is now in the\nPHONE of the POKéPAD!"):format(self:nameOf(person))
-  engine.Audio.playFanfare(FANFARE)
-  engine.Message.show(words, { done = done })
-end
-
--- After their first battle, once the player can walk: they say a word of
--- their own, and then the number is the player's.
+-- After their first battle: they say a word of their own, and then the number
+-- is the player's.
 function Rematches:announce(person)
-  local engine = self.engine
-  engine.StepEvents.queueEvent({ type = "phone_number", run = function(done)
-    engine.Field.lock()
-    engine.Message.show(PhoneVoices[person.voice].gives, { done = function()
-      self:tellNumber(person, function()
-        engine.Field.unlock()
-        done()
-      end)
-    end })
-  end })
+  PhoneNumber.announce(self.engine, self:nameOf(person), PhoneVoices[person.voice].gives)
 end
 
 function Rematches:installBattles()
