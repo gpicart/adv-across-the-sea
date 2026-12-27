@@ -12,8 +12,8 @@ PadBagView.__index = PadBagView
 PadBagView.ROWS = 6 -- in sight
 
 -- The colour of each pocket's tab.  HELD_ITEMS is Advance Items' own.
-local COLORS = { ITEMS = "e89640", HELD_ITEMS = "38a0a8", POKE_BALLS = "e24840", TM_CASE = "9678dc", BERRY_POUCH = "60b068",
-  KEY_ITEMS = "5896dc" }
+local COLORS = { ITEMS = "e89640", HELD_ITEMS = "38a0a8", POKE_BALLS = "e24840", TM_CASE = "9678dc",
+  BERRY_POUCH = "60b068", KEY_ITEMS = "5896dc" }
 local PLAIN = "a09060"
 local LAST_MACHINE = 346 -- of the game's own, HM08
 
