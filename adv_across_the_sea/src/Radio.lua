@@ -10,10 +10,10 @@ local RadioTalk = require(folder .. "RadioTalk")
 local Radio = {}
 Radio.__index = Radio
 
-local LAYER = "adv_radio"
+local LAYER, KEY = "adv_radio", "radio"
 local TURNS, CHOICES = { l = -1, left = -1, r = 1, right = 1 }, { up = -1, down = 1 }
 
--- `own`: facts(), as PadFrame asks; here(), the region's id; stations, a
+-- `own`: music (src/RadioMusic.lua), save, the mod's; facts(), as PadFrame asks; here(), the region's id; stations, a
 -- function by region that gives its list; pictures (src/PhonePictures.lua);
 -- isHeld(), whether the player has one.
 function Radio.new(engine, own)
@@ -35,10 +35,41 @@ end
 
 function Radio:isHeld() return self.own.isHeld() end
 
+-- What is on, at this hour, where the dial of `region` is.
+function Radio:onAir(region)
+  local stations = self.own.stations[region]
+  return stations and self.dial:programAt(stations()[self.dial.places[region] or 1])
+end
+
+-- The music goes on in a game that is continued.
+function Radio:keep()
+  local music = self.own.music
+  self.own.save:set(KEY, music.program and { region = music.region, place = self.dial.places[music.region] or 1,
+    isOff = music.isOff } or false)
+end
+
+function Radio:forget()
+  self.own.music:reset()
+  self.dial.places = {}
+end
+
+function Radio:resume()
+  local kept = self.own.save:get(KEY, nil)
+  if not kept then return end
+  self.dial.places[kept.region] = kept.place
+  self.own.music:tune(self:onAir(kept.region), kept.region, kept.isOff)
+end
+
+function Radio:listen()
+  self.own.music:tune(self.dial.program, self.region)
+  self:keep()
+end
+
 function Radio:open()
   self.region = self.own.here()
   local stations = self.own.stations[self.region]
   self.dial:open(self.region, stations and stations() or {})
+  self:listen()
   self.engine.Stack.push(LAYER, self.layer, { hideBelow = true })
   self:sound("SE_POKENAV_ON")
 end
@@ -68,18 +99,39 @@ function Radio:handleQuestion(input)
   return true
 end
 
+-- A for the next song, or for the music to be back; SELECT for silence.
+function Radio:handleMusic(input)
+  local music, isNext = self.own.music, input:wasPressed("a")
+  local now = music:now()
+  if input:wasPressed("select") or isNext and not now.isOn then
+    music:switch()
+    self:keep()
+    self:sound("SE_SELECT")
+  elseif isNext and not now.isOnly then
+    music:next()
+  end
+end
+
 function Radio:handleInput(input)
   if input:wasPressed("b") or input:wasPressed("start") then return self:close() end
-  if input:wasPressed("a") then return self.dial:hurry() end
+  if self.own.music:now() then
+    self:handleMusic(input)
+  elseif input:wasPressed("a") then
+    return self.dial:hurry()
+  end
   if self.dial.question and self:handleQuestion(input) then return end
   for button, by in pairs(TURNS) do
-    if input:wasPressed(button) and self.dial:turn(by) then return self:sound("SE_SELECT") end
+    if input:wasPressed(button) and self.dial:turn(by) then
+      self:listen()
+      return self:sound("SE_SELECT")
+    end
   end
 end
 
 function Radio:draw()
   local picture = self.dial.picture
-  self.screen:draw(self.dial, self.region, picture and self.own.pictures:get(picture), self.time)
+  self.screen:draw(self.dial, self.region, { picture = picture and self.own.pictures:get(picture),
+    song = self.own.music:now(), time = self.time })
 end
 
 return Radio
