@@ -52,17 +52,19 @@ SilverWeek.DEN_ARRIVES = {
 
 local ANSWER = {
   { "walk", "silver", "!", "wait" },
+  { "song", "MUS_RG_ENCOUNTER_RIVAL" },
   { "say", "SILVER: …{PLAYER}. So it's you.\\p"
     .. "They say you beat LANCE. I wasn't even\nsurprised.\\p"
     .. "Since VICTORY ROAD I've been asking\nmyself what my POKéMON were missing.\\p"
     .. "It wasn't them. It was me, and we've\nworked on that down here.\\p"
     .. "Here's our answer. Take a good look!" },
   { "fight", "silver6",
-    won = { { "say", "SILVER: …You won, and there's nothing\nto say against it.\\p"
+    won = { { "song", "MUS_RG_RIVAL_EXIT" }, { "say", "SILVER: …You won, and there's nothing\nto say against it.\\p"
       .. "But look at them. They're still up for\nmore, and they do it because they want\\lto." } } },
   { "set", "SILVER_ANSWERED" },
   { "say", "SILVER: This isn't the end. We train\nhere on TUESDAYS and THURSDAYS.\\p"
     .. "MONDAYS and WEDNESDAYS we're at INDIGO\nPLATEAU. Come, if you dare!" },
+  { "song" },
 }
 
 SilverWeek.IN_THE_DEN = {
@@ -90,7 +92,8 @@ local CHALLENGE = {
     .. "Not before you get past us. My\nPOKéMON have never been this good.\\p"
     .. "{PLAYER}! I challenge you!" },
   { "fight", "silver7",
-    won = { { "say", "SILVER: …Still not enough. I have to\nthink about them some more.\\p"
+    won = { { "song", "MUS_RG_RIVAL_EXIT" },
+      { "say", "SILVER: …Still not enough. I have to\nthink about them some more.\\p"
       .. "Humph! Try not to lose in there!" } } },
   { "call", "silverFought" },
   { "var", "SILVER_WAITS", 0 },
@@ -112,11 +115,12 @@ end
 
 local STEPS = SilverWeek.CENTER.y - SilverWeek.CENTER.door[2] - 1 -- to stand right behind the player
 
-SilverWeek.AT_THE_DOOR = joined({ { "say", "SILVER: Hold it." }, { "walk", "player", "look down" }, walk(STEPS, "up") },
-  CHALLENGE, { walk(STEPS, "down") })
+SilverWeek.AT_THE_DOOR = joined({ { "song", "MUS_RG_ENCOUNTER_RIVAL" }, { "say", "SILVER: Hold it." },
+  { "walk", "player", "look down" }, walk(STEPS, "up") }, CHALLENGE, { walk(STEPS, "down"), { "song" } })
 
 SilverWeek.AT_THE_LEAGUE = {
-  { "ifIs", "SILVER_WAITS", 1, yes = joined({ { "say", "SILVER: …{PLAYER}. I was waiting for\nyou." } }, CHALLENGE),
+  { "ifIs", "SILVER_WAITS", 1, yes = joined({ { "song", "MUS_RG_ENCOUNTER_RIVAL" },
+    { "say", "SILVER: …{PLAYER}. I was waiting for\nyou." } }, CHALLENGE, { { "song" } }),
     no = { { "say", "SILVER: One battle a day. They need\ntheir rest, and so do I." } } },
 }
 

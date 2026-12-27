@@ -145,7 +145,8 @@
 --     src/JohtoMusic.lua and src/SongJingles.lua);
 --   * Johto, which no game has for this console (docs/dev/johto-plan.md): its
 --     maps are written with letters and painted when they are walked
---     (src/Johto.lua, src/OwnImport.lua, src/OwnMaps.lua, src/OwnPlaces.lua,
+--     (src/Johto.lua, src/OwnImport.lua, src/OwnMaps.lua,
+--     src/OwnEscapes.lua, src/OwnPlaces.lua,
 --     src/MapGrid.lua, src/MapEdges.lua, src/MapBlocks.lua, src/GroundBlocks.lua, src/TreeTips.lua, src/HostTiles.lua,
 --     src/HostSheet.lua, src/RockBlocks.lua, src/PlateauBlocks.lua, src/WoodBlocks.lua,
 --     src/HedgeBlocks.lua, src/BlockPainter.lua, src/MapThings.lua,
@@ -185,7 +186,8 @@
 --     src/RadioPrizes.lua, src/RadioGivers.lua, src/RadioDays.lua,
 --     src/LuckyNumber.lua, src/BuenaShow.lua,
 --     src/UndergroundStory.lua, src/SwitchDoors.lua, src/Haircuts.lua,
---     src/Whirlpool.lua, src/RuinWords.lua, src/LaprasSong.lua), with the
+--     src/Whirlpool.lua, src/RuinWords.lua, src/LaprasSong.lua,
+--     src/WayLists.lua), with the
 --     puzzles of the RUINS OF ALPH and their UNOWN (src/RuinSecrets.lua,
 --     src/RuinPuzzle.lua, src/RuinPuzzleScreen.lua,
 --     src/RuinPuzzlePicture.lua); the MAGNET TRAIN is in
@@ -279,7 +281,7 @@ local MODULES = {
   "Mapmaker", "MapmakerPictures", "MapmakerWeather", "MapmakerTeam", "MapmakerScenes", "MapmakerVoyage",
   "MapmakerSongs", "SongDeck", "GscMusic",
   "MapItem", "PerfectGift", "LegendSpots", "LegendSpotsJohto", "LegendHunt", "MapmakerJohto", "OwnMapPicture",
-  "Johto", "JohtoItems", "OwnBadges", "OwnImport", "OwnMaps", "OwnMapRow", "OwnPictures",
+  "Johto", "JohtoItems", "OwnBadges", "OwnEscapes", "OwnImport", "OwnMaps", "OwnMapRow", "OwnPictures",
   "OwnStory", "OwnTrainers", "OwnWilds",
   "MapThings", "HostTiles", "BugContest", "OddWilds", "RuinSecrets", "LaprasSong", "Haircuts", "OwnLeague",
   "SilverPass", "SilverWeek", "DrawnRegion", "NightLights", "SaffronStation", "TrainRide",
@@ -1224,6 +1226,7 @@ local function installOwnRegion(m, engine, region, kanto, mod, scenes, looks)
   m.OwnBadges.install(region, engine.FieldMoves, function() return owns(engine.Map.current) end)
   m.RegionFloor.wrapObstacles(kanto.region, kanto.numbers.from.event_objects, engine.FieldMoves,
     function() return owns(engine.Map.current) end)
+  m.OwnEscapes.install(region, engine, mod.events)
   local contest = m.BugContest.new(region, engine, mod.save)
   contest:install()
   local ruins = m.RuinSecrets.new(region, engine, scenes)

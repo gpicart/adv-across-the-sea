@@ -96,5 +96,8 @@ return {
     { 20, 14, "RESEARCH CENTER\nOF THE RUINS" },
   },
   -- Whoever comes out of the hall with one of its letters.
-  scenes = { { cells = { { 13, 16 }, { 12, 17 } }, var = "RUINS", is = 0, steps = RuinWords.MET } },
+  scenes = {
+    { cells = { { 13, 16 } }, var = "RUINS", is = 0, steps = RuinWords.met("down") },
+    { cells = { { 12, 17 } }, var = "RUINS", is = 0, steps = RuinWords.met("right") },
+  },
 }

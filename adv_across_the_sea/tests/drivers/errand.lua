@@ -174,12 +174,16 @@ local function shop()
   Kit.finish("b")
 end
 
--- Up and down in the tall grass of Route 29 until something comes out.
+local CALL = "rse_match_call_window"
+-- Up and down in the tall grass of Route 29 until something comes out;
+-- somebody may call.
 local function intoGrass()
+  require("src.core.game3.field_semantics").setVar(Kit.session(), "repelSteps", 0) -- the kit's REPEL
   Kit.go("JO_ROUTE_29", 14, 10, "up")
   Kit.equal(Wild.terrainAt(14, 10), "land", "tall grass")
   for i = 1, 400 do
     if M.Battle.isActive() then break end
+    if (M.Stack.top() or {}).id == CALL then Kit.finish("a") end
     Kit.step(i % 2 == 0 and "up" or "down")
   end
   Kit.check(Kit.waitFor(M.Battle.isActive, 300), "something comes out of the grass")
