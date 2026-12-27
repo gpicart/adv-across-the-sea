@@ -21,6 +21,8 @@ RegionOptions.ROWS = {
   { key = "quickHeal", label = "QUICK HEAL", isComfort = true, values = { { "off", "OFF" }, { "on", "ON" } } },
   { key = "lowHpBeep", label = "LOW HP BEEP", isComfort = true,
     values = { { "short", "SHORT" }, { "always", "ALWAYS" }, { "off", "OFF" } } },
+  { key = "doubleMoney", label = "DOUBLE MONEY", isComfort = true, values = { { "off", "OFF" }, { "on", "ON" } } },
+  { key = "halfPrices", label = "HALF PRICES", isComfort = true, values = { { "off", "OFF" }, { "on", "ON" } } },
 }
 
 -- `isShown[key]()`: whether there is a use for that row; one that is not in
