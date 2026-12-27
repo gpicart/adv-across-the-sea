@@ -10,6 +10,7 @@ local REPEL = 60000 -- steps
 local WALK = 300 -- steps to meet somebody wild
 local STILL = 30 -- frames for a picture to settle
 local QUIET = 60 -- and for nothing else to come
+local CALL = "rse_match_call_window"
 local SOURCE = "mods.adv_across_the_sea.src."
 
 local JohtoKit = { Kit = Kit }
@@ -69,6 +70,7 @@ function JohtoKit.wild(place, x, y, name)
   semantics.setVar(M.Session, "repelSteps", 0)
   for i = 1, WALK do
     if M.Battle.isActive() then break end
+    if (M.Stack.top() or {}).id == CALL then Kit.finish("a") end -- somebody may call
     Kit.step(i % 2 == 1 and "down" or "up")
   end
   Kit.waitFor(M.Battle.isActive, 300)
