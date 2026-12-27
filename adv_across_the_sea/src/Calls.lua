@@ -20,8 +20,8 @@ local DAYS = { "sunday", "monday", "tuesday", "wednesday", "thursday", "friday",
 -- `own`: box (src/CallBox.lua), list, save, clock() ({ weekday, 1 is Sunday,
 -- hour }), region(id), its row of src/RegionRows.lua, contacts
 -- (src/PhoneContacts.lua), trainers, by region (src/Rematches.lua),
--- random(count), from 1, and has, by what a row needs of another mod:
--- whether it is on.
+-- random(count), from 1, hasSailed(), whether the player has taken the boat,
+-- and has, by what a row needs of another mod: whether it is on.
 function Calls.new(engine, own)
   return setmetatable({ engine = engine, own = own, box = own.box, list = own.list, steps = 0 }, Calls)
 end
@@ -60,7 +60,9 @@ end
 -- Whether the player knows who calls, and that one is where the row says.
 function Calls:isKnown(row)
   local contacts = self.own.contacts
-  if row.waits and contacts:whereIsMapmaker() ~= row.waits then return false end
+  local mapmaker = contacts:whereIsMapmaker()
+  if row.waits and mapmaker ~= row.waits then return false end
+  if row.met ~= nil and row.met ~= (mapmaker ~= nil) then return false end
   return not row.contact or contacts:hasNumber(row.contact)
 end
 
@@ -76,12 +78,15 @@ end
 -- Whether what it tells of is in the game.
 function Calls:isThere(row) return not row.needs or self.own.has[row.needs]() end
 
+-- Whether the player still has what it tells of to do.
+function Calls:isNews(row) return not (row.ashore and self.own.hasSailed()) end
+
 function Calls:due()
   local here = self.engine.Map.current
   for _, row in ipairs(self.list) do
     local region = self.own.region(row.region)
     if region and (row.anywhere or region.owns(here)) and self:isTime(row) and self:isTold(row, region)
-      and self:isKnown(row) and self:isThere(row) then
+      and self:isKnown(row) and self:isThere(row) and self:isNews(row) then
       return row
     end
   end

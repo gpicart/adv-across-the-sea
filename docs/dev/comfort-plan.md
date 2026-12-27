@@ -3,7 +3,7 @@
 Small helps on the way, as rows of OPTIONS. The first one is FREE HM: the moves
 of the HMs work on the map without teaching them.
 
-Status: approved by gpicart on 2026-12-26. PRs 1 to 4 are written; the rest is not.
+Status: approved by gpicart on 2026-12-26. PRs 1 to 5 are written; the rest is not.
 
 ## What gpicart picked (2026-12-26)
 
@@ -74,9 +74,11 @@ the Trainer Tower, link rooms, the Safari Zone.
 
 ### RETRY BOSSES
 
-Leaders, Elite Four, Champions, rivals, the heads of the villain teams, ATLAS
-and Johto's leaders. YES goes back to the moment before the scene: same tile,
-HP, PP, bag and money. NO is the game's loss. It never appears in the Frontier,
+Leaders, Elite Four, Champions, rivals and the heads of the villain teams, in
+the three regions. YES goes back to the moment before the scene: same tile, HP,
+PP, bag and money. Where the scene starts with a step it is the tile before, or
+one could walk on past a rival who bars the way. ATLAS is not one of them:
+after losing to him the player stays there, with the party healed. NO is the game's loss. It never appears in the Frontier,
 nor in a battle the story lets one lose.
 
 ### LOW HP BEEP
@@ -133,9 +135,11 @@ OPTION it is a page, COMFORT.
   `Game3:saveGame` builds it, into `mod.storage`. CONTINUE reads
   `SaveData.load`, which answers the copy once. When it may save is
   `Game3:quickSaveAllowed`, which asks whether START would offer SAVE.
-- **RETRY BOSSES**: the loss is decided in `battle_bridge.lua`, before
-  `respawnAtHeal`. The list of bosses comes from adv_difficulty's `isBoss`
-  rule, which this mod carries as its own table, to work without it.
+- **RETRY BOSSES**: the moment is what SAVE would write when a script of the
+  map starts (`Space.startScript`, `Space.runOnFrame`), without the boxes. What
+  the battle says of the loss waits while it asks, and YES continues from that
+  moment as from a save. Bosses go by the name of their class, which is the
+  same in every region.
 - **LOW HP BEEP**: the public hook `battle.low_health_alarm`.
 - **DOUBLE MONEY**: `Prize.calcRse`, and `Prize.calc` in Kanto if it is asked there.
 - **HALF PRICES**: `shop_menu.lua`'s rows, read by `PadShop.lua` too. For other

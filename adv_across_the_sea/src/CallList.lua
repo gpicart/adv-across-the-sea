@@ -20,12 +20,41 @@
 --   contact   who it is in the PHONE (src/PhoneContacts.lua): it rings only
 --             when the player has the number
 --   waits     where ATLAS has to be waiting (MapmakerVoyage:news)
+--   met       whether the player has to know ATLAS, or not to know him yet
+--   ashore    only until the player's first trip on the boat
 --   needs     something of another mod that has to be on: "newTMs", those that
 --             Advance Movesets puts in the MARTS (its src/TmShops.lua)
 --   words     the lines, two a page, with \n, \\p and \\l as every text here
 local MORE_TMS = "Each BADGE brings more of them, so\nlook in the MARTS as you go!"
 
 return {
+  -- The boat, above the rest: it is what a third BADGE is for (src/Voyage.lua).
+  -- Whoever has not met ATLAS hears it from the professor, as everybody does in
+  -- JOHTO, where the odd tree of ROUTE 36 closes the way to the pier.
+  { id = "kanto.atlas.boat", name = "ATLAS", contact = "atlas", region = "kanto", badges = 3, ashore = true,
+    words = "{PLAYER}! It's me, ATLAS! Good news:\nyou can take the boat now!\\p"
+      .. "The captain sails with whoever has\nthree BADGES, and you have them!\\p"
+      .. "He's on the pier of VERMILION CITY.\nHOENN is on the other side!" },
+  { id = "kanto.oak.boat", name = "PROF. OAK", contact = "kanto.professor", region = "kanto", badges = 3,
+    met = false, ashore = true,
+    words = "{PLAYER}, did you know that a boat\nsails from VERMILION CITY to HOENN?\\p"
+      .. "Its captain takes whoever has three\nBADGES, and you have them!\\p"
+      .. "He's waiting on the pier. Give my\nregards to PROF. BIRCH!" },
+  { id = "hoenn.atlas.boat", name = "ATLAS", region = "hoenn", badges = 3, met = true, ashore = true,
+    flags = { "FLAG_HAS_MATCH_CALL" },
+    words = "{PLAYER}! It's me, ATLAS! PROF. BIRCH\ngave me your number.\\p"
+      .. "You can take the boat now! You have\nthe three BADGES it takes.\\p"
+      .. "The captain is on SLATEPORT CITY's\npier. KANTO is on the other side!" },
+  { id = "hoenn.birch.boat", name = "PROF. BIRCH", region = "hoenn", badges = 3, met = false, ashore = true,
+    flags = { "FLAG_HAS_MATCH_CALL" },
+    words = "Hello, {PLAYER}? It's PROF. BIRCH!\\pA boat sails from SLATEPORT CITY\nto KANTO, did you know?\\p"
+      .. "Its captain takes whoever has three\nBADGES, and you have them!\\p"
+      .. "He's waiting on the pier. Give my\nregards to PROF. OAK!" },
+  { id = "johto.elm.boat", name = "PROF. ELM", contact = "johto.professor", region = "johto", badges = 3,
+    flags = { "TREE_FELL" }, ashore = true,
+    words = "{PLAYER}! With three BADGES, you can\ntake the boat of OLIVINE CITY!\\p"
+      .. "It sails to KANTO and to HOENN. Just\nthinking of it makes me seasick!\\p"
+      .. "The captain is waiting on the pier,\nby the LIGHTHOUSE." },
   -- He is not in the PHONE this early: he has the player's number, and gives
   -- his own on ROUTE 110.
   { id = "hoenn.birch.shops", name = "PROF. BIRCH", region = "hoenn", badges = 1, needs = "newTMs",

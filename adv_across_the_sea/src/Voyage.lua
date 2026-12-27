@@ -162,6 +162,15 @@ function Voyage:sail(ctx, left, shore)
   self:cross(ctx, left, shore, function() self:land(shore) end)
 end
 
+-- Whether the boat has ever taken the player: it waits on a landing since then.
+function Voyage:hasSailed()
+  local flags = self:store().flags
+  for _, shore in ipairs(self.shores) do
+    if flags[shore.own.seeded] and not flags[shore.own.noBoat] then return true end
+  end
+  return false
+end
+
 -- Whether the player is the CHAMPION of a region.
 function Voyage:hasWon(shore)
   return self:store().flags[self.ids[shore].flag(WON)] == true
