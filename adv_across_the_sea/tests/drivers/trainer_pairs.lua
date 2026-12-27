@@ -71,15 +71,19 @@ local function seenFrom(person)
   return out
 end
 
+-- Where there is no room for two beside the player: they fight one by one.
+local TIGHT = { FR_SSANNE_1F_ROOM2 = { ["5,5"] = true } }
+
 -- From how many of the cells the other one can come.
-local function checkWays(name, person, other)
-  local cells, open, player = seenFrom(person), 0, M.Player
+local function checkWays(name, map, person, other)
+  local cells, open, player, tight = seenFrom(person), 0, M.Player, TIGHT[map] or {}
   local x0, y0 = player.cellX, player.cellY
   local missing = {}
   for _, cell in ipairs(cells) do
     player.cellX, player.cellY = cell.x, cell.y
     local steps = together:wayOf(other, { x = cell.x - STEP[cell.dir][1], y = cell.y - STEP[cell.dir][2] })
     if steps then open, cell.steps = open + 1, #steps
+    elseif tight[cell.x .. "," .. cell.y] then open = open + 1
     else missing[#missing + 1] = cell.x .. "," .. cell.y end
   end
   player.cellX, player.cellY = x0, y0
@@ -168,12 +172,19 @@ local function checkBeaten(name, pair)
   end)
 end
 
+-- The one who sees, at the place from where that cell was seen: some of them
+-- walk about.
+local function putBack(person, cell)
+  M.Objects.setObjectXY(person.localId, cell.x - STEP[cell.dir][1] * cell.dist, cell.y - STEP[cell.dir][2] * cell.dist)
+  person.facing = cell.dir
+end
+
 -- Seen by the `i`th of them at a cell.
 local function playSeen(name, pair, i, cell, count, isDouble)
   arrive(pair, cell.x, cell.y)
   M.Player.currentElevation = together:personOf(TRAINERS + pair[i]).currentElevation
   local person = together:personOf(TRAINERS + pair[i])
-  person.facing = cell.dir
+  putBack(person, cell)
   Sight.isOff = false
   Sight.check(Kit.game, person)
   Sight.isOff = true
@@ -227,7 +238,7 @@ local function playPair(index, pair)
   for i = 1, 2 do people[i] = together:personOf(TRAINERS + pair[i]) end
   if not Kit.check(people[1] and people[2], name .. ": both are there") then return end
   local cells = {}
-  for i = 1, 2 do cells[i] = checkWays(name .. " " .. i, people[i], people[3 - i]) end
+  for i = 1, 2 do cells[i] = checkWays(name .. " " .. i, pair.map, people[i], people[3 - i]) end
   for i = 1, 2 do
     if cells[i] then
       reset(pair)
