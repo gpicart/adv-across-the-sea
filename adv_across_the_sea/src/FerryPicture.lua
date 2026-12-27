@@ -10,7 +10,9 @@ FerryPicture.NUMBER, FerryPicture.MOORED = 19901, 19902 -- after the mapmaker's 
 local WIDTH, HEIGHT = 32, 64
 local BELOW = 24 -- its own cell: the map ends sooner than the ship
 -- Between two cells: its own and the next, or the two past the water by a pier.
-local RIGHT = { [FerryPicture.NUMBER] = 8, [FerryPicture.MOORED] = 40 }
+-- One pixel more keeps it off MR. BRINEY's boat, which sails by its side on
+-- ROUTE 104.
+local RIGHT = { [FerryPicture.NUMBER] = 9, [FerryPicture.MOORED] = 41 }
 local LIKE = "data/generated/gba/ow/7.meta" -- any of Emerald's
 local EMPTY = "\0\0\0\0"
 
