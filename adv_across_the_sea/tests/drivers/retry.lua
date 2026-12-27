@@ -107,7 +107,7 @@ local sidney = talk("EM_EVER_GRANDE_CITY_SIDNEYS_ROOM", 6, 12) -- whoever comes 
 local function walk(way)
   Kit.finish()
   local where = place()
-  for _ = 1, 8 do
+  for _ = 1, 14 do
     Kit.step(way)
     if Kit.busy() then break end
     where = place()
@@ -127,6 +127,24 @@ local function blue()
   M.Space.store.vars[KANTO_STARTER], M.Space.store.vars[ROUTE_22] = 0, 1
   Kit.go("FR_ROUTE_22", 36, 5)
   return walk("left")
+end
+
+-- LANCE's scene starts on the steps that lead up to him.
+local function onTheSteps()
+  local region = require("mods.adv_across_the_sea.src.Johto")
+  M.Space.store.vars[region.vars + region.story.vars.LEAGUE_ROOM] = 5 -- the door behind has closed
+  Kit.go("JO_LANCES_ROOM", 5, 23, "up")
+  walk("up")
+  return "JO_LANCES_ROOM 5 6" -- a held button goes two cells at a time, and it starts at 5, 5
+end
+local function lance()
+  again(onTheSteps, "lance")
+  Kit.step("up")
+  check(Kit.press("a", M.Battle.isActive, 300), "and LANCE is still in the way")
+  M.Bridge.finishPending("win")
+  settled()
+  Kit.press("a", function() return M.Map.current ~= "JO_LANCES_ROOM" end, 900)
+  equal(M.Map.current, "JO_LEAGUE_HALL", "whoever beats him goes on")
 end
 
 local function leaders()
@@ -223,8 +241,8 @@ local function ordinary()
 end
 
 local PARTS = { leaders = leaders, league = league, rival = rival, mapmaker = mapmaker, no = no, off = off,
-  ordinary = ordinary, johto = johto,
-  wallace = wallace, champion = champBlue }
+  ordinary = ordinary, johto = johto, lance = lance, wallace = wallace, champion = champBlue }
 local only = PARTS[os.getenv("PART") or ""]
 return Kit.run("retry", only and { begin, only }
-  or { begin, no, off, leaders, Kit.inJohto(johto), league, wallace, champBlue, rival, mapmaker, ordinary })
+  or { begin, no, off, leaders, Kit.inJohto(johto), Kit.inJohto(lance), league,
+    wallace, champBlue, rival, mapmaker, ordinary })

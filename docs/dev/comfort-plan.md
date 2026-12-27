@@ -3,7 +3,7 @@
 Small helps on the way, as rows of OPTIONS. The first one is FREE HM: the moves
 of the HMs work on the map without teaching them.
 
-Status: approved by gpicart on 2026-12-26. PRs 1 to 5 are written; the rest is not.
+Status: approved by gpicart on 2026-12-26. All of it is written.
 
 ## What gpicart picked (2026-12-26)
 
