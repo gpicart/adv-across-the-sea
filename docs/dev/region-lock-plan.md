@@ -69,6 +69,8 @@ With the row on the region is as its game made it:
   at the BOXES, and never past the next LEADER's level.
 - Advance Difficulty trains a team by the number of BADGES: it gets those of the
   region alone.
+  What the team holds goes by all of them (`exports.badges.count()`), as the
+  clerk who sells those items does.
 - ATLAS goes by who can battle too.
 
 None of it needs a new version of those mods.
