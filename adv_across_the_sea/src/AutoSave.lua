@@ -7,38 +7,16 @@ AutoSave.__index = AutoSave
 
 local KEY = "autosave"
 
--- `storage`: mod.storage.
-function AutoSave.new(engine, storage, isOn)
-  return setmetatable({ engine = engine, storage = storage, isOn = isOn, isDue = false }, AutoSave)
-end
-
--- The table that SAVE would write now, or nil where something forbids it.
-function AutoSave:capture(game)
-  local saveData, taken = self.engine.SaveData, nil
-  local write = saveData.save
-  saveData.save = function(save)
-    taken = save
-    return true
-  end
-  local ok, why = pcall(game.saveGame, game)
-  saveData.save = write
-  if not ok then error(why, 0) end
-  return taken
-end
-
-local function withoutOptions(save)
-  local out = {}
-  for key, value in pairs(save) do
-    if key ~= "options" then out[key] = value end
-  end
-  return out
+-- `gameCopy`: src/GameCopy.lua; `storage`: mod.storage.
+function AutoSave.new(engine, gameCopy, storage, isOn)
+  return setmetatable({ engine = engine, gameCopy = gameCopy, storage = storage, isOn = isOn, isDue = false }, AutoSave)
 end
 
 function AutoSave:keep(game)
-  local save = self:capture(game)
+  local save = self.gameCopy:take(game)
   if not save then return false end
   local place = self.engine.SaveMenu.locationName(game.session)
-  local bytes = self.engine.SaveData.encode({ place = place, save = withoutOptions(save) })
+  local bytes = self.engine.SaveData.encode({ place = place, save = self.gameCopy.withoutOptions(save) })
   return self.storage:writeBytes(game, KEY, bytes)
 end
 
@@ -80,18 +58,10 @@ end
 function AutoSave:choose(copy) self.chosen = copy end
 
 function AutoSave:continue(game, action, handle)
-  local copy, saveData = self.chosen, self.engine.SaveData
+  local copy = self.chosen
   self.chosen = nil
   if not copy or action.action ~= "continue" then return handle(game, action) end
-  local read = saveData.load
-  function saveData.load()
-    saveData.runMigrations(copy.save)
-    copy.save.options = saveData.loadOptions()
-    return copy.save
-  end
-  local ok, why = pcall(handle, game, action)
-  saveData.load = read
-  if not ok then error(why, 0) end
+  return self.gameCopy:from(copy.save, function() return handle(game, action) end)
 end
 
 function AutoSave:install(events, hooks)
