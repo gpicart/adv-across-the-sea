@@ -293,7 +293,8 @@ local MODULES = {
   "SilverPass", "SilverWeek", "DrawnRegion", "NightLights", "SaffronStation", "TrainRide",
   "Apricorns", "KurtBalls", "KurtBallPainter", "KurtsWork", "CornerPrizes", "CornerFlip", "JohtoTrades",
   "FruitTrees", "OwnCalendar", "Boulders", "OwnRematches", "NewBarkFriend", "TitleScreen", "TitlePainter",
-  "MapLayouts", "RegionRules", "VoxelDiorama", "SuperVoxel", "DeepMaps", "SkyShaft", "GhostDeep", "CraterDeep",
+  "MapLayouts", "RegionRules", "VoxelDiorama", "SuperVoxel", "DeepMaps", "KurtsGlow", "SkyShaft",
+  "GhostDeep", "CraterDeep",
   "LakeDeep", "TreeDeep", "FallDeep", "FoundryDeep", "GreenhouseDeep",
 }
 
@@ -1337,7 +1338,7 @@ local function fitMapViewers(m, engine, mod, maps, kanto)
   end
   m.DeepMaps.install(engine, m.Johto.tag, { m.SkyShaft, m.GhostDeep, m.CraterDeep.BELOW, m.CraterDeep.ABOVE,
     m.LakeDeep, m.TreeDeep, m.FallDeep, m.FoundryDeep,
-    m.GreenhouseDeep })
+    m.GreenhouseDeep, m.KurtsGlow })
   if mod.find(m.VoxelDiorama.ID) then
     m.VoxelDiorama.install(engine, m.RegionRules.new(gameOf):answerFamily(engine.Family))
   end
