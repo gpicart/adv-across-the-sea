@@ -108,7 +108,7 @@ local function town()
   Kit.waitFor(function() return M.Map.current == PORT and not M.Warp._busy end, 300)
   Kit.equal(M.Map.current, PORT, "out of the port")
   Kit.shot("port-out")
-  talkTo("JO_OLIVINE_MART", 7, 6, "up", "mart")
+  talkTo("JO_OLIVINE_MART", 6, 6, "up", "mart")
   talkTo("JO_OLIVINE_CENTER", 9, 5, "right", "center")
 end
 

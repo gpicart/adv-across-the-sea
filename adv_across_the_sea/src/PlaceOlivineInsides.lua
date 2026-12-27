@@ -49,7 +49,7 @@ return {
     } },
   }),
   TownInsides.mart("JO_OLIVINE_MART", TOWN, 2, { { "shop", "olivine" } }, {
-    { "OBJ_EVENT_GFX_COOLTRAINER_F", 7, 5, "down", name = "swimmer", talk = {
+    { "OBJ_EVENT_GFX_COOLTRAINER_F", 6, 5, "right", name = "swimmer", talk = {
       { "say", "Do your POKéMON know the move to carry\nyou over the water?" },
     } },
     { "OBJ_EVENT_GFX_LASS", 9, 3, "up", name = "girlfriend", talk = {

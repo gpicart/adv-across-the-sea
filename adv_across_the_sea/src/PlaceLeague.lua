@@ -49,7 +49,7 @@ return {
           .. "You have to beat them all. If you\nlose, you start again from the first!" },
       } },
       { "OBJ_EVENT_GFX_YOUNGSTER", 17, 14, "up", name = "teleporter", talk = ABRA },
-      { "abra", 18, 14, "down", talk = { { "cry", "ABRA" }, { "say", "ABRA: Aabra…" } } },
+      { "abra", 16, 14, "down", talk = { { "cry", "ABRA" }, { "say", "ABRA: Aabra…" } } },
       { "silver", SilverWeek.CENTER.x, SilverWeek.CENTER.y, "up", hidden = "SILVER_OFF_CENTER",
         talk = SilverWeek.AT_THE_LEAGUE },
     },

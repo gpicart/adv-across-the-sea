@@ -91,7 +91,7 @@ return {
           .. "If you get stuck, go out and come\nback in." },
       } },
     } },
-    { "OBJ_EVENT_GFX_BOY", 11, 7, "left", name = "friend", talk = {
+    { "OBJ_EVENT_GFX_BOY", 13, 7, "left", name = "friend", talk = {
       { "say", "I'd love to show my POKéMON to a\nfriend in VIOLET. If it were nearer!" },
     } },
   }),
