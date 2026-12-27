@@ -22,6 +22,7 @@
 --           the battle of who fights together with this one, and `ally` who
 --           helps the player then (src/OwnDuos.lua)
 local folder = (...):gsub("[^.]+$", "")
+local CoupleFights = require(folder .. "CoupleFights")
 local DragonFights = require(folder .. "DragonFights")
 local DuoFights = require(folder .. "DuoFights")
 local HillFights = require(folder .. "HillFights")
@@ -735,7 +736,7 @@ JohtoStory.fights = {
 }
 
 for _, list in ipairs({ SeaFights, RocketFights, RadioFights, DragonFights, HillFights, LeagueRoadFights,
-  LeagueFights, RuinFights, MortarFights, SilverFights, SilverRematches, DuoFights }) do
+  LeagueFights, RuinFights, MortarFights, SilverFights, SilverRematches, DuoFights, CoupleFights }) do
   for _, fight in ipairs(list) do JohtoStory.fights[#JohtoStory.fights + 1] = fight end
 end
 

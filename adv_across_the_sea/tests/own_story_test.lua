@@ -220,6 +220,8 @@ local kinds = { YOUNGSTER = kanto.trainers + 89, ["BUG CATCHER"] = kanto.trainer
   PSYCHIC = kanto.trainers + 214,
   CHANNELER = kanto.trainers + 215, SAILOR = kanto.trainers + 216, ["SWIMMER♂"] = kanto.trainers + 217,
   ["SWIMMER♀"] = kanto.trainers + 218, COOLTRAINER = kanto.trainers + 219, SCIENTIST = kanto.trainers + 220,
+  ["YOUNG COUPLE"] = kanto.trainers + 221, ["SIS AND BRO"] = kanto.trainers + 222,
+  ["CRUSH KIN"] = kanto.trainers + 223, ["COOL COUPLE"] = kanto.trainers + 224,
   ["ELITE FOUR"] = kanto.trainers + 410, CHAMPION = kanto.trainers + 438 }
 local pack = { trainers = { [5] = { className = "YOUNGSTER" } } }
 for name, id in pairs(kinds) do pack.trainers[id] = { className = name, pic = id } end

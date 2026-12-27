@@ -129,6 +129,12 @@ return {
   },
   people = {
     { "silver", 20, 11, "down", name = "silver", hidden = "SILVER_OFF_VICTORY_ROAD" },
+    { "OBJ_EVENT_GFX_COOLTRAINER_M", 7, 64, "right", name = "max", trainer = "maxzoe", sight = 1, talk = {
+      { "say", "MAX: We'll heal and try the LEAGUE\nagain. Third time lucky." },
+    } },
+    { "OBJ_EVENT_GFX_COOLTRAINER_F", 7, 63, "right", name = "zoe", trainer = "maxzoe", sight = 1, talk = {
+      { "say", "ZOE: They say your rival waits near\nthe exit. Somebody's always waiting." },
+    } },
     ball(5, 26, "ball1", "VICTORY_ROAD_TM", "ITEM_TM27"),
     ball(14, 46, "ball2", "VICTORY_ROAD_MAX_REVIVE", "ITEM_MAX_REVIVE"),
     ball(20, 27, "ball3", "VICTORY_ROAD_FULL_RESTORE", "ITEM_FULL_RESTORE"),

@@ -3,8 +3,6 @@
 ## Unreleased
 
 - Three more pairs fight together in Kanto: the two guards of GIOVANNI's door in the ROCKET HIDEOUT, two GRUNTS of POKéMON TOWER, and the two ADMINS of the ROCKET WAREHOUSE of FIVE ISLAND.
-- Johto has its first double battles: 13 pairs of trainers fight together as in Kanto, from SPROUT TOWER to ROUTE 27, and the TWINS of AZALEA TOWN's GYM, ROUTE 37 and the DRAGON'S DEN now battle two against two.
-- LANCE battles beside you in the ROCKET HIDEOUT of MAHOGANY, against ARIANA and her GRUNT: you bring your first three POKéMON that can battle, and he brings DRAGONITE and plays it himself. In the RADIO TOWER, ARCHER and ARIANA fight together at the end.
 
 ## 0.10.0 (2026-12-27)
 

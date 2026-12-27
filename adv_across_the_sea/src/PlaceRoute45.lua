@@ -126,7 +126,7 @@ return {
       "I'll train until I can break this hill\nin two. It's only fair to warn you."),
     hunter("OBJ_EVENT_GFX_COOLTRAINER_M", "ryan", 17, 18, "left", 1,
       "I see that you raise your POKéMON with\ncare.\\pThey'll remember it in a bad moment."),
-    hunter("OBJ_EVENT_GFX_COOLTRAINER_F", "kelly", 5, 36, "down", 3,
+    hunter("OBJ_EVENT_GFX_COOLTRAINER_F", "kelly", 17, 15, "left", 1,
       "A move that is too strong can hurt\nthose who use it.\\p"
         .. "I want to win, but not like that."),
     { "OBJ_EVENT_GFX_YOUNGSTER", 4, 70, "down", name = "tough", restless = true, talk = {

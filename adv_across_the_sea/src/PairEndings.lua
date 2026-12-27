@@ -1,7 +1,8 @@
 -- What comes after a battle against two who have a scene of their own each
--- (src/KantoPairs.lua, `ending`): one scene for both, put together from the
+-- (src/KantoPairs.lua and src/JohtoPairs.lua, `ending`): one scene for both, put together from the
 -- rows of the game's two.  A piece is { trainer, first, last }, rows of the
--- scene that trainer has after losing, or "leave": both walk out of the map.
+-- scene that trainer has after losing (-1 is the last one), or "leave": both
+-- walk out of the map.
 local PairEndings = {}
 
 local KEY = "kanto:pair_ending"
@@ -48,7 +49,8 @@ function PairEndings.write(bundle, ending, people, wayOut)
   for _, piece in ipairs(ending.pieces) do
     local isLeaving = piece == "leave"
     local from = isLeaving and leave(people, wayOut) or scenes[ending.id(piece[1])]
-    for i = isLeaving and 1 or piece[2], isLeaving and #from or piece[3] do rows[#rows + 1] = from[i] end
+    local last = isLeaving and #from or piece[3]
+    for i = isLeaving and 1 or piece[2], last < 0 and #from + 1 + last or last do rows[#rows + 1] = from[i] end
   end
   bundle.scripts[KEY] = rows
   return KEY
