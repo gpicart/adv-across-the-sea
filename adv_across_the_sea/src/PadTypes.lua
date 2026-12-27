@@ -1,13 +1,16 @@
--- A type's badge, from the game's own sheet.  Asked for each time, because
--- Advance Fairy changes the sheet while a summary is drawn.
+-- A type's badge, from the game's own sheet.  A type of another mod's, as
+-- FAIRY, has the number of a contest's category there, so it is painted here
+-- as the sheet's are.
 local folder = (...):gsub("[^.]+$", "")
 local PadPainter = require(folder .. "PadPainter")
+local PassPainter = require(folder .. "PassPainter")
 
 local PadTypes = {}
 
 local SHEET = "rse/summary"
 local OWN = 18 -- the game's own types end here
-local PLATE, MARK = "e77bad", PadPainter.ink("ffffff", nil, true)
+local PLATE = { fill = "e77bad", light = "ffbdd6", dark = "a54273", top = 1, bottom = 14 }
+local MARK = PadPainter.ink("ffffff", "847b73", true)
 
 PadTypes.WIDTH, PadTypes.HEIGHT = 32, 16
 
@@ -19,12 +22,24 @@ function PadTypes.draw(engine, frame, x, y)
   love.graphics.draw(image, quad, x, y)
 end
 
--- A move's type.  One the game did not have is not on its sheet: it goes on
--- a plate.  `frame` is src/PadFrame.lua and `pieces` src/PadPieces.lua.
-function PadTypes.drawBadge(engine, frame, pieces, number, x, y)
+-- Lit on top and dark at the bottom, round both ends, with its corners off.
+local function plate()
+  local on, width = PassPainter.new(PadTypes.WIDTH, PadTypes.HEIGHT), PadTypes.WIDTH
+  on:rect(PLATE.light, 0, PLATE.top + 1, width, 1)
+  on:rect(PLATE.dark, 0, PLATE.bottom - 1, width, 1)
+  on:rect(PLATE.fill, 0, PLATE.top + 2, width, PLATE.bottom - PLATE.top - 3)
+  on:rect(PLATE.fill, 1, PLATE.top + 1, width - 2, PLATE.bottom - PLATE.top - 1)
+  on:rect(PLATE.light, 1, PLATE.top, width - 2, 1)
+  on:rect(PLATE.dark, 1, PLATE.bottom, width - 2, 1)
+  return on:image()
+end
+
+-- A type, whoever brought it.  `frame` is src/PadFrame.lua.
+function PadTypes.drawBadge(engine, frame, number, x, y)
   if number < OWN then return PadTypes.draw(engine, number, x, y) end
-  love.graphics.draw(pieces:box(PadTypes.WIDTH, 14, PLATE, PadPainter.shaded(PLATE, 0.7), 3), x, y + 1)
-  frame:middle(engine.Types.name(number), x, y + 2, PadTypes.WIDTH, MARK)
+  PadTypes.plate = PadTypes.plate or plate()
+  love.graphics.draw(PadTypes.plate, x, y)
+  frame:middle(engine.Types.name(number), x + 1, y, PadTypes.WIDTH, MARK)
 end
 
 return PadTypes

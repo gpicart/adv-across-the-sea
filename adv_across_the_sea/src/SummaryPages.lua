@@ -74,7 +74,8 @@ function SummaryPages:drawInfo(facts)
   local font = self.frame.font
   font.draw("TYPE", LEFT, INFO.type, INK.label)
   for index, kind in ipairs(facts.types) do
-    PadTypes.draw(self.engine, kind, VALUE + (index - 1) * PadTypes.WIDTH, INFO.type - 2)
+    local x = VALUE + (index - 1) * PadTypes.WIDTH
+    PadTypes.drawBadge(self.engine, self.frame, kind, x, INFO.type - 2)
   end
   if facts.number then self:right(facts.number, RIGHT, INFO.type, INK.label) end
   self:field(INFO.trainer, "OT", facts.trainer, INK.value)
