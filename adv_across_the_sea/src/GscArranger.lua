@@ -10,7 +10,6 @@
 --            so (8)
 --   lead     who sings; a list takes turns.  `also` sings along: { who,
 --            octave, how loud, only in the even turns }
---   octave   how many the tune goes up, when the others would cover it
 --   second, bass, tenor   who goes along, who has the bass, and who plays the
 --            bass where it was written, over it
 --   under    goes along with the second voice, as `also` with the first
@@ -30,6 +29,7 @@ local folder = (...):gsub("[^.]+$", "")
 local GscBand = require(folder .. "GscBand")
 local GscDrums = require(folder .. "GscDrums")
 local GscHarmony = require(folder .. "GscHarmony")
+local GscOctaves = require(folder .. "GscOctaves")
 local GscRoom = require(folder .. "GscRoom")
 local GscVoices = require(folder .. "GscVoices")
 
@@ -127,6 +127,44 @@ local function withOpener(names, opener)
   return out
 end
 
+-- Who plays a role at a moment, when the row names a list or only one.
+function Work:player(role, names, at)
+  local intro = self.row.intro
+  if intro and intro[role] and at < self.enters then return intro[role] end
+  return type(names) == "table" and names[self:turnAt(at) % #names + 1] or names
+end
+
+-- The notes by who has the tune while they sound.
+function Work:byLeader(notes)
+  local out = {}
+  for _, note in ipairs(notes) do
+    local name = self:player("lead", self.row.lead or "flute", note.at)
+    out[name] = out[name] or {}
+    table.insert(out[name], note)
+  end
+  return out
+end
+
+-- Notes with the keys they are moved by: a list of { notes, shift }.  The tune
+-- looks for its octave first, and who goes along finds one under it.
+function Work:octaves(role, name, instrument, notes, up)
+  if role == "lead" and not self.layer then
+    local along = self.row.second ~= false and self:byLeader(self.voices.second)[name] or {}
+    local other = along[1] and self:player("second", self.row.second or "guitar", along[1].at)
+    local moved = GscOctaves.lead(instrument, notes, GscBand.INSTRUMENTS[other or ""], along, up)
+    self.tunes[name] = { notes = notes, moved = moved + up }
+    return { { notes, moved } }
+  elseif role ~= "second" then
+    return { { notes, GscBand.shift(instrument, notes) } }
+  end
+  local out = {}
+  for leader, group in pairs(self:byLeader(notes)) do
+    local tune = self.tunes[leader] or { notes = {}, moved = 0 }
+    out[#out + 1] = { group, GscOctaves.second(instrument, group, tune.notes, tune.moved, up) }
+  end
+  return out
+end
+
 -- `stays`: it is not moved to where the instrument is at home.
 function Work:sing(role, who, volume, shift, only, stays)
   local names = type(who) == "table" and who or { who }
@@ -136,10 +174,11 @@ function Work:sing(role, who, volume, shift, only, stays)
     local notes = parts[name] or {}
     local track = self:track(role .. (self.layer or "") .. name, name, volume, PAN[self.layer or role] or PAN[role])
     local center = middle(notes)
-    local own = stays and 0 or GscBand.shift(track.instrument, notes)
-    GscBand.sing(track.instrument, notes, shift + own, function(note, key)
-      self:put(track, note.at, self:heard(note), key, force(note, note.number) * (1 + RISE * (note.key - center)))
-    end)
+    for _, part in ipairs(stays and { { notes, 0 } } or self:octaves(role, name, track.instrument, notes, shift)) do
+      GscBand.sing(track.instrument, part[1], shift + part[2], function(note, key)
+        self:put(track, note.at, self:heard(note), key, force(note, note.number) * (1 + RISE * (note.key - center)))
+      end)
+    end
   end
 end
 
@@ -157,18 +196,20 @@ function Work:bassShift()
   return shift
 end
 
-local FULL = 0.25 -- of a chord that the bass has to sound in, not to be helped
+-- Does the bass play anything from a moment to another?
+function Work:isBassed(from, to)
+  for _, note in ipairs(self.voices.bass) do
+    if note.at < to and note.at + note.length > from then return true end
+  end
+  return false
+end
 
 -- The roots of the chords, where nobody has the bass.
 function Work:roots(who)
-  local track, time = nil, {}
-  for _, note in ipairs(self.voices.bass) do
-    local i = math.floor(note.at / self.bar)
-    time[i] = (time[i] or 0) + note.length
-  end
+  local track
   for i, chord in ipairs(self.chords) do
     local at = (i - 1) * self.half
-    if at >= self.enters and (time[math.floor(at / self.bar)] or 0) < FULL * self.bar and self:sounds(at) then
+    if at >= self.enters and not self:isBassed(at, at + self.half) and self:sounds(at) then
       track = track or self:track("bass" .. who, who, VOLUME.bass, PAN.bass)
       local root = GscHarmony.root(chord, BASS_LOW)
       self:put(track, at, self.half * 0.7, root, 92)
@@ -320,7 +361,7 @@ local function prepare(score, row)
   delay(song, by)
   local self = setmetatable({ row = row, song = song, bar = bar, half = (row.half or beats / 2) * BEAT,
     turn = row.turn or 8, tempo = score.tempo, start = song.loop or by, finish = song.finish, by = by,
-    tracks = {}, order = {} }, Work)
+    tracks = {}, order = {}, tunes = {} }, Work)
   self.start = math.floor(self.start / bar + 0.5) * bar
   self.enters = row.enters and row.enters * bar or math.min(self.start, 2 * bar)
   self:listen()
@@ -350,7 +391,7 @@ end
 function Work:arrange()
   local row = self.row
   local up = row.up or 0
-  self:sing("lead", row.lead or "flute", VOLUME.lead * (row.leads or 1), up + 12 * (row.octave or 0))
+  self:sing("lead", row.lead or "flute", VOLUME.lead * (row.leads or 1), up)
   local shift = self:bassShift()
   if row.bass ~= false then
     self:sing("bass", row.bass or "fretless", VOLUME.bass * (row.low or 1), shift + up, nil, true)
@@ -372,6 +413,28 @@ end
 
 -- Units to the ticks of the game's own songs: two to one.
 local function ticks(units) return math.floor(units / 2 + 0.5) end
+
+-- One recording that plays the same key in two tracks sounds hollow and takes
+-- two voices: the first keeps it.  And a key that comes again ends the one
+-- before.
+local function tidy(tracks, notes)
+  local taken = {}
+  for _, track in ipairs(tracks) do
+    local list, last = {}, {}
+    local who = track.instrument
+    taken[who] = taken[who] or {}
+    for _, note in ipairs(notes[track.name]) do
+      local mark = note.at * 128 + note.key
+      if not taken[who][mark] then
+        list[#list + 1], taken[who][mark] = note, true
+        local before = last[note.key]
+        if before then before.length = math.min(before.length, note.at - before.at) end
+        last[note.key] = note
+      end
+    end
+    notes[track.name] = list
+  end
+end
 
 -- The drums, only where there is a voice left for them.
 local function makeRoom(tracks, notes)
@@ -397,6 +460,7 @@ local function finished(self, score)
     table.sort(list, inOrder)
     if #list > 0 then tracks[#tracks + 1], notes[track.name] = track, list end
   end
+  tidy(tracks, notes)
   makeRoom(tracks, notes)
   local tempos = {}
   for i = 2, #score.tempos do

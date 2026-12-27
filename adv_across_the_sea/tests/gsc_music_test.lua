@@ -113,7 +113,7 @@ for name, instrument in pairs(Band.INSTRUMENTS) do
   local moved = 12 * (instrument.octave or 0)
   for _, key in ipairs({ 20, 60, 120 }) do
     local given = Band.key(instrument, key) + moved
-    local reached = given >= instrument.low - 4 and given <= instrument.high + 4
+    local reached = given >= instrument.low - 7 and given <= instrument.high + 7
     t.check(reached and (given - key) % 12 == 0, name .. " can play it")
   end
 end
@@ -176,6 +176,27 @@ local _, again = Arranger.arrange(score, { turn = 1, lead = { "trumpet", "horn",
 local seen, twice = {}, false
 for _, note in ipairs(again.leadtrumpet) do twice, seen[note.at] = twice or seen[note.at], true end
 t.check(next(seen) and not twice, "the first one again, only once")
+
+-- The tune stays over who goes along with it, as it was written.
+local Octaves = Kit.module("GscOctaves")
+local tune, along = {}, {}
+for at = 0, 336, 48 do
+  tune[#tune + 1] = { at = at, length = 48, key = 72 }
+  along[#along + 1] = { at = at, length = 48, key = 68 }
+end
+local HORN = { home = 60, low = 50, high = 90 }
+local HARP = { home = 80, low = 60, high = 96 }
+t.equal(Band.shift(HORN, tune), -12, "alone, the horn would go down")
+t.equal(Band.shift(HARP, along), 12, "and the harp up")
+local up = Octaves.lead(HORN, tune, HARP, along, 0)
+t.check(68 + Octaves.second(HARP, along, tune, up, 0) < 72 + up, "together, the horn is over the harp")
+
+-- A phrase is not moved for one note, and never broken by a short rest.
+local keys = {}
+local LINE = { { at = 0, length = 90, key = 70 }, { at = 90, length = 6, key = 90 },
+  { at = 120, length = 48, key = 70 } }
+Band.sing({ low = 60, high = 88 }, LINE, 0, function(_, key) keys[#keys + 1] = key end)
+t.equal(table.concat(keys, " "), "70 90 70", "it stays")
 
 -- Only the strokes that fit beside four recordings, what matters first.
 local Room = Kit.module("GscRoom")

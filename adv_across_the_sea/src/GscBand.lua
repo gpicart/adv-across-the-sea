@@ -67,31 +67,40 @@ GscBand.INSTRUMENTS = {
 
 local FAR, OUTSIDE = 9, 60 -- keys away from home, and what a key out of it costs
 
+-- How far from its home an instrument plays `notes` moved by `shift`, in keys.
+function GscBand.cost(instrument, notes, shift)
+  local far, time = 0, 0
+  for _, note in ipairs(notes) do
+    local key = note.key + shift
+    local out = (key < instrument.low or key > instrument.high) and OUTSIDE or 0
+    far, time = far + (math.abs(key - instrument.home) + out) * note.length, time + note.length
+  end
+  return far / math.max(1, time)
+end
+
 -- How many keys to move `notes` for them to be where the instrument sings.
 function GscBand.shift(instrument, notes)
   if not instrument.home then return 0 end
   local best, least = 0, math.huge
   for _, shift in ipairs({ 0, 12, -12, 24, -24 }) do
-    local cost, time = 0, 0
-    for _, note in ipairs(notes) do
-      local key = note.key + shift
-      local out = (key < instrument.low or key > instrument.high) and OUTSIDE or 0
-      cost, time = cost + (math.abs(key - instrument.home) + out) * note.length, time + note.length
-    end
-    cost = cost / math.max(1, time) - (shift == 0 and FAR or 0)
+    local cost = GscBand.cost(instrument, notes, shift) - (shift == 0 and FAR or 0)
     if cost < least then best, least = shift, cost end
   end
   return best
 end
 
-local REST = 24 -- units of silence that end a phrase
-local REACH = 4 -- keys past its best ones that it can still play
+local REST = 48 -- units of silence that end a phrase: less, and the ear hears the tune break
+local REACH = 7 -- keys past its best ones that it can still play
+local BROKEN = 6 -- how much worse a key is past those: the note would leave its tune
+
+local FEW = 0.15 -- of a phrase: for less than that it stays where it is
 
 local function outside(instrument, notes, shift)
   local out = 0
   for _, note in ipairs(notes) do
     local key = note.key + shift
-    if key > instrument.high or key < instrument.low then out = out + note.length end
+    local past = math.max(key - instrument.high, instrument.low - key)
+    if past > 0 then out = out + note.length * (past > REACH and BROKEN or 1) end
   end
   return out
 end
@@ -100,9 +109,10 @@ end
 -- instrument sounds like itself.  It goes as a whole: a note alone in another
 -- octave breaks the tune.
 local function octaves(instrument, notes, shift)
-  local best, least = 0, outside(instrument, notes, shift)
+  local best, least, time = 0, outside(instrument, notes, shift), 0
+  for _, note in ipairs(notes) do time = time + note.length end
   for _, more in ipairs({ -12, 12 }) do
-    local out = outside(instrument, notes, shift + more)
+    local out = outside(instrument, notes, shift + more) + FEW * time
     if out < least then best, least = more, out end
   end
   return best

@@ -13,6 +13,7 @@ Johto sounds with the songs of Crystal, arranged for this console: Emerald's ins
 | The drums that were heard, and the rhythm we put under them | `src/GscDrums.lua` |
 | The instruments, with where each one is at home and how loud it is | `src/GscBand.lua` |
 | The arrangement: a row of `src/GscSongs.lua` and the notes become a song for this console | `src/GscArranger.lua` |
+| The octave of each one, with the tune over the rest | `src/GscOctaves.lua` |
 | Which strokes of the drums have a voice left | `src/GscRoom.lua` |
 | How a held note trembles and dies away | `src/SongBreath.lua` |
 | Its bytes, and the engine playing them | `src/SongBytes.lua`, `src/SongDeck.lua` |
@@ -35,7 +36,7 @@ The drums come last, and only where there is a voice left: Emerald's own songs n
 
 A held note is not flat in Emerald's songs. It begins full, trembles from the middle on, and dies away, or swells back when another follows it; the next one begins full again. `src/SongBreath.lua` does the same for whatever sustains, except the bass. The second voice has a square under it (`under`), very low, as the game's have.
 
-The melody is the higher of the two squares unless it is much quieter, which is how Crystal writes an ornament over the tune. When that guess is wrong, `roles` in the row says who sings.
+The melody is the higher of the two squares unless it is much quieter, which is how Crystal writes an ornament over the tune. It also stays over who goes along with it wherever Crystal wrote it so: the home of a harp is higher than a horn's, and with each at home the tune would be covered. A phrase changes octave only after a rest of a beat, and as a whole. When the guess of who has the tune is wrong, `roles` in the row says who sings.
 
 All the songs of Crystal have their row. Kanto's are not placed anywhere, because Emerald and FireRed have the console's own versions of them, and neither are the radio's, the title's and others that nothing in Johto asks for yet.
 
