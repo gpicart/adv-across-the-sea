@@ -27,6 +27,7 @@ local DAYS = { "sunday", "monday", "tuesday", "wednesday", "thursday", "friday",
 -- hour }), region(id), its row of src/RegionRows.lua, contacts
 -- (src/PhoneContacts.lua), trainers, by region (src/Rematches.lua),
 -- random(count), from 1, hasSailed(), whether the player has taken the boat,
+-- radio, when there is one: isHeld() and give(),
 -- and has, by what a row needs of another mod: whether it is on.
 function Calls.new(engine, own)
   local self = setmetatable({ engine = engine, own = own, box = own.box, list = own.list }, Calls)
@@ -87,7 +88,10 @@ end
 function Calls:isThere(row) return not row.needs or self.own.has[row.needs]() end
 
 -- Whether the player still has what it tells of to do.
-function Calls:isNews(row) return not (row.ashore and self.own.hasSailed()) end
+function Calls:isNews(row)
+  if row.radio and (not self.own.radio or self.own.radio.isHeld()) then return false end
+  return not (row.ashore and self.own.hasSailed())
+end
 
 -- `isSoon`: only among those that do not wait.
 function Calls:due(isSoon)
@@ -131,6 +135,7 @@ end
 function Calls:ring(row, session)
   local engine = self.engine
   self:remember(row)
+  if row.radio then self.own.radio.give() end
   self:restart()
   local text = { ir = engine.TextIR.fromAscii(row.words), ctx = engine.MatchCall.textCtx(session) }
   engine.StepEvents.queueEvent({ type = "match_call", run = function(done)

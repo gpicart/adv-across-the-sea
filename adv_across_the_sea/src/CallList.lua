@@ -24,6 +24,7 @@
 --   ashore    only until the player's first trip on the boat
 --   needs     something of another mod that has to be on: "newTMs", those that
 --             Advance Movesets puts in the MARTS (its src/TmShops.lua)
+--   radio     the call gives the RADIO, to whoever has none
 --   soon      it rings as soon as the player is outside, without the steps
 --             that the others wait: what a BADGE or a gift just opened
 --   words     the lines, two a page, with \n, \\p and \\l as every text here
@@ -59,6 +60,17 @@ return {
     words = "{PLAYER}! With three BADGES, you can\ntake the boat of OLIVINE CITY!\\p"
       .. "It sails to KANTO and to HOENN. Just\nthinking of it makes me seasick!\\p"
       .. "The captain is waiting on the pier,\nby the LIGHTHOUSE." },
+  -- For a save that was past those who give it (src/RadioGivers.lua).
+  { id = "kanto.oak.radio", soon = true, radio = true, name = "PROF. OAK", contact = "kanto.professor",
+    region = "kanto",
+    words = "{PLAYER}! Do you know what I forgot\nto give you? A RADIO!\\p"
+      .. "I'm sending it to your POKéPAD.\nThere! Do you see it?\\p"
+      .. "Each region has its own stations.\nTurn it on, and see what's on!" },
+  { id = "hoenn.stone.radio", soon = true, radio = true, name = "MR. STONE", region = "hoenn",
+    flags = { "FLAG_HAS_MATCH_CALL" },
+    words = "{PLAYER}! MR. STONE, of DEVON. We've\nmade a RADIO for your POKéPAD!\\p"
+      .. "I'm sending it to you. There! Do you\nsee it?\\p"
+      .. "Each region has its own stations.\nTurn it on, and see what's on!" },
   -- He is not in the PHONE this early: he has the player's number, and gives
   -- his own on ROUTE 110.
   { id = "hoenn.birch.shops", soon = true, name = "PROF. BIRCH", region = "hoenn", badges = 1, needs = "newTMs",

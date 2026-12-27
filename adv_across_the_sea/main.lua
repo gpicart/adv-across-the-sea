@@ -162,7 +162,8 @@
 --     places' files (src/Place*.lua) and what some of them share
 --     (src/TollSteps.lua, src/HideoutTraps.lua, src/HideoutBoss.lua,
 --     src/OddWilds.lua, src/RadioNews.lua, src/RadioStory.lua,
---     src/RadioPrizes.lua, src/RadioDays.lua, src/LuckyNumber.lua, src/BuenaShow.lua,
+--     src/RadioPrizes.lua, src/RadioGivers.lua, src/RadioDays.lua,
+--     src/LuckyNumber.lua, src/BuenaShow.lua,
 --     src/UndergroundStory.lua, src/SwitchDoors.lua, src/Haircuts.lua,
 --     src/Whirlpool.lua, src/RuinWords.lua, src/LaprasSong.lua), with the
 --     puzzles of the RUINS OF ALPH and their UNOWN (src/RuinSecrets.lua,
@@ -245,7 +246,7 @@ local MODULES = {
   "RegionTravel", "PadMap", "MapPictures", "RegionMapScreen", "RegionMapNav", "RegionTownMap",
   "RegionBadges", "RegionRows", "RegionItems", "RegionLessons", "RegionTutors", "RegionDex", "RegionDexArea",
   "PassLog", "PassPages", "Passport", "JohtoBadges", "Pokepad", "NavScenes", "TextBoxes", "CallBox", "CallList",
-  "Calls", "Radio", "RadioJohto", "WildNews", "RadioDays", "LuckyNumber", "BuenaShow",
+  "Calls", "Radio", "RadioJohto", "RadioGivers", "WildNews", "RadioDays", "LuckyNumber", "BuenaShow",
   "Today", "TodayBook", "TodayHoenn", "TodayJohto", "TodayPlaces", "TodayRematches", "TodayBeasts",
   "DayCares", "Phone", "PhoneContacts", "PhoneHoenn", "PhonePictures", "PhoneProgress", "PhoneTrainers", "Rematches",
   "RegionRival", "RegionOpening", "RegionChoice", "ElmOpening", "NewGame",
@@ -754,12 +755,12 @@ local function hasNewTMs(mod)
   return isOn ~= nil and isOn() == true
 end
 
--- The calls that come in.  `region(id)`: its row; `known`: contacts, trainers
--- and voyage.
+-- The calls that come in.  `region(id)`: its row; `known`: contacts, trainers,
+-- voyage and radio.
 local function installCalls(m, engine, mod, region, known)
   local calls = m.Calls.new(engine, { box = m.CallBox.new(engine), list = m.CallList, save = mod.save, region = region,
     contacts = known.contacts, trainers = known.trainers, random = math.random,
-    hasSailed = function() return known.voyage:hasSailed() end,
+    radio = known.radio, hasSailed = function() return known.voyage:hasSailed() end,
     clock = function() return clockOf(mod) end, has = { newTMs = function() return hasNewTMs(mod) end } })
   calls:install()
   mod.events:on("save.loading", function() calls:open() end)
@@ -825,6 +826,14 @@ local function johtosAir(m, engine, johto)
   }
 end
 
+-- Whether the player has the RADIO, and giving it; nil without Johto.
+local function heldRadio(engine, johto)
+  if not johto then return end
+  local flags, id = engine.Flags, johto.region.flags + johto.region.story.flags.RADIO_GIVEN
+  return { isHeld = function() return flags.getFlag(engine.Space.store, nil, id) == true end,
+    give = function() flags.setFlag(engine.Space.store, nil, id, true) end }
+end
+
 -- The POKéPAD's RADIO: it is given in Johto, so there is none while the
 -- region is closed.
 local function newRadio(m, engine, mod, johto, here, pictures)
@@ -832,9 +841,7 @@ local function newRadio(m, engine, mod, johto, here, pictures)
   local region = johto.region
   return m.Radio.new(engine, { here = here, pictures = pictures, facts = function() return clockOf(mod) end,
     stations = { [region.id] = m.RadioJohto.stations(johtosAir(m, engine, johto)) },
-    isHeld = function()
-      return engine.Flags.getFlag(engine.Space.store, nil, region.flags + region.story.flags.RADIO_GIVEN) == true
-    end })
+    isHeld = heldRadio(engine, johto).isHeld })
 end
 
 -- The POKéPAD's PHONE.  `own`: contacts, call, pictures, and here(), the
@@ -1138,6 +1145,8 @@ local function addOwnRegion(m, engine, row, game, kanto)
     function(id) return row.chart.places:numberOf(id) end)
   m.SaffronStation.build(game.data.maps, engine.Interactions, kanto.region.tag)
   row.wilds:install(row.import.blocks)
+  m.RadioGivers.install(engine, bundle, row.region.flags + row.region.story.flags.RADIO_GIVEN,
+    kanto.numbers)
 end
 
 -- The engine gives its tiles and sprites a cache of their own when it loads;
@@ -1323,7 +1332,8 @@ return function(mod)
   local dayCares = installDayCares(m, engine, mod, here, region, function(id) return contacts:isOn(id) end)
   contacts = newContacts(m, engine, mod, regions[1], kanto, johto,
     { trainers = trainers, mapmaker = function() return later:news() end, dayCares = dayCares })
-  local calls = installCalls(m, engine, mod, region, { contacts = contacts, trainers = trainers, voyage = voyage })
+  local calls = installCalls(m, engine, mod, region, { contacts = contacts, trainers = trainers, voyage = voyage,
+    radio = heldRadio(engine, johto) })
   local pictures = newPictures(m, engine, regions[1])
   installPokepad(m, engine, mod, options, { here = here, limit = lock.limit,
     today = newToday(m, engine, mod, johto, here, trainers),

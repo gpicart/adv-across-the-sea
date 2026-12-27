@@ -24,7 +24,9 @@ of the region the player is in are heard. gpicart, 2026-12-27.
 
 Nobody can go on without meeting them (gpicart, 2026-12-27). It is one RADIO
 for the three regions: whoever has it is told that there are stations there,
-too, and the questions have another prize.
+too, and the questions have another prize. A save that is past them gets a call
+(`src/CallList.lua`, `radio`). `src/RadioGivers.lua` puts them in the games'
+scenes, after the flag of what is given there.
 
 ## Stations
 
