@@ -32,6 +32,7 @@
 --   * the other small helps of COMFORT (src/RepelAgain.lua, src/QuickHeal.lua,
 --     src/LowHpBeep.lua, src/DoubleMoney.lua, src/HalfPrices.lua,
 --     src/AutoSave.lua, src/AutoSaveRow.lua, src/RetryBosses.lua);
+--   * the big Poké Ball before a battle, whole (src/BigBall.lua);
 --   * what is one for the whole adventure: the badges (src/RegionBadges.lua),
 --     the bag's items (src/RegionItems.lua, src/RegionLessons.lua), the
 --     Pokedex (src/RegionDex.lua, src/RegionDexTabs.lua, src/RegionDexArea.lua)
@@ -134,7 +135,6 @@
 --   * the mods that show the map in three dimensions, which read a map by
 --     the rules of the game it is from (src/MapLayouts.lua,
 --     src/RegionRules.lua, src/VoxelDiorama.lua, src/SuperVoxel.lua);
---   * the big Poké Ball before a battle, whole (src/BigBall.lua);
 --   * Johto, which no game has for this console (docs/dev/johto-plan.md): its
 --     maps are written with letters and painted when they are walked
 --     (src/Johto.lua, src/OwnImport.lua, src/OwnMaps.lua, src/OwnPlaces.lua,
@@ -238,7 +238,7 @@ local MODULES = {
   "RegionMusic", "RegionFloor", "RegionWhiteout", "RegionSaves", "RegionRoamers", "RoamingPack", "JohtoRoamers",
   "OneOfEach", "SecondRegion",
   "RegionOptions", "RegionLevels", "LevelLimit", "RegionLock", "LockedFoes", "LimitNotice",
-  "FreeHm", "RepelAgain", "QuickHeal", "LowHpBeep",
+  "FreeHm", "RepelAgain", "QuickHeal", "LowHpBeep", "BigBall",
   "DoubleMoney", "HalfPrices", "GameCopy", "AutoSave", "AutoSaveRow",
   "RetryBosses",
   "RegionSafari", "RegionVsSeeker", "RegionFinds", "RegionLeague", "RegionTower", "RegionPlaces",
@@ -263,7 +263,7 @@ local MODULES = {
   "SaffronStation", "TrainRide",
   "Apricorns", "KurtBalls", "KurtBallPainter", "KurtsWork", "CornerPrizes", "CornerFlip", "JohtoTrades",
   "FruitTrees", "OwnCalendar", "Boulders", "OwnRematches", "NewBarkFriend", "TitleScreen", "TitlePainter",
-  "MapLayouts", "RegionRules", "VoxelDiorama", "SuperVoxel", "BigBall",
+  "MapLayouts", "RegionRules", "VoxelDiorama", "SuperVoxel",
 }
 
 -- The engine's modules the steps below use, by the name they are given.
