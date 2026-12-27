@@ -1,5 +1,8 @@
 -- The insides of Azalea Town and the CENTER of Route 32.
-local TownInsides = require((...):gsub("[^.]+$", "") .. "TownInsides")
+local folder = (...):gsub("[^.]+$", "")
+local TownInsides = require(folder .. "TownInsides")
+local WayLists = require(folder .. "WayLists")
+local step, times = WayLists.step, WayLists.times
 local TOWN = "JO_AZALEA_TOWN"
 local INSIDE = 8
 
@@ -31,6 +34,17 @@ local ALWAYS = {
     .. "Each colour makes a different BALL.\nBring me some!" },
 }
 
+-- Out by the door, round whoever stands before him, who sees him go.
+local function toDoor(...)
+  return {
+    step({ "walk", "kurt" }, ...),
+    { "walk", "player", "look down" },
+    { "walk", "kurt", "down" },
+    { "sound", "SE_EXIT" },
+    { "leave", "kurt" },
+  }
+end
+
 local kurt = {
   { "ifIs", "WELL", 0, yes = {
     { "say", "KURT: Hm? And who are you?\\p"
@@ -39,8 +53,7 @@ local kurt = {
       .. "They broke up, that's what everybody\nsaid. But they're in our well!\\p"
       .. "They cut off the SLOWPOKE's tails to\nsell them. I'll give them something!\\p"
       .. "Hold on, SLOWPOKE! KURT is coming!" },
-    { "sound", "SE_EXIT" },
-    { "leave", "kurt" },
+    { "ifFacing", "up", yes = toDoor({ "left" }, times(4, "down"), { "right" }), no = toDoor(times(4, "down")) },
     { "set", "KURT_OUT" },
     { "set", "WELL_OPEN" },
     { "clear", "KURT_IN_WELL" },
