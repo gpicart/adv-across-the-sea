@@ -93,20 +93,26 @@ function Voyage:across(shore)
   return out
 end
 
--- From a pier it takes three badges; whoever landed on a beach can go back.
+-- The first trip takes three badges of the region it leaves.  Whoever has
+-- sailed once can take the boat anywhere, from every pier and landing.
 function Voyage:canSail(shore, place)
-  return place == shore.landing or self:badges(shore) >= Voyage.BADGES_TO_SAIL
+  return place == shore.landing or self:hasSailed() or self:badges(shore) >= Voyage.BADGES_TO_SAIL
+end
+
+-- Whether the player can get to a region's pier by land.
+function Voyage:knowsPier(shore)
+  return self:hasBegun(shore) and self:store().flags[self.ids[shore].flag(shore.harbour.known)] == true
 end
 
 function Voyage:destination(shore)
-  return self:badges(shore) >= Voyage.BADGES_TO_SAIL and shore.harbour or shore.landing
+  local isPier = self:knowsPier(shore) or self:badges(shore) >= Voyage.BADGES_TO_SAIL
+  return isPier and shore.harbour or shore.landing
 end
 
 -- Whether the boat left the landing for good: the pier takes the player, who
 -- knows the way to it.
 function Voyage:hasMoved(shore)
-  local flag = self.ids[shore].flag(shore.harbour.known)
-  return self:canSail(shore, shore.harbour) and self:store().flags[flag] == true
+  return self:knowsPier(shore) and self:canSail(shore, shore.harbour)
 end
 
 -- The captain and the boat of a landing are not there any more.  It is asked
