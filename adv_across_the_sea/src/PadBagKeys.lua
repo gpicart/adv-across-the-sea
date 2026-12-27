@@ -9,7 +9,7 @@ local MANY = { "^v", "How many" }
 -- Where the bag is opened: what A does on an item, whether it stays in one
 -- pocket, and whether an item must be chosen.
 local PLACES = {
-  map = { "Choose" }, battle = { "Choose" }, party = { "Choose" }, shop = { "Sell" },
+  map = { "Choose" }, battle = { "Choose" }, party = { "Give" }, shop = { "Sell" },
   itempc = { "Store", isLocked = true }, berry_tree = { "Choose", isLocked = true },
   blender = { "Choose", isLocked = true, isForced = true },
 }

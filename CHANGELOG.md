@@ -14,6 +14,7 @@
 - Fixed: on the POKéPAD, the options of a mod, inside MODS, were a blank page.
 - A mod that adds a page of its own to the game's OPTIONS, as Vivid Worlds does, has it on the POKéPAD too, in OPTIONS, on MODS.
 - START in the POKéPAD's BAG puts the pocket in order by TYPE, NAME or AMOUNT. TYPE goes by what the items are for: what heals, REPELS, items for a battle, stones, what a POKéMON holds, what is sold. The list shows each order before you keep it, and nothing moves unless you ask. It works in battle and in shops too, and in the HELD ITEMS pocket of Advance Items.
+- Fixed: ITEM and GIVE from the team opened the BAG as on the map, with USE and TOSS, and asked again whom to give the item to. Now A gives it to the POKéMON you had chosen and goes back to the team.
 
 ## 0.10.0 (2026-12-27)
 
