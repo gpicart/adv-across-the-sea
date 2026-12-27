@@ -21,8 +21,8 @@ local function stop(x, y, step)
 end
 
 -- Every cell where the player can stop, and from which ones it is reached.
-local start, goal = "4,16", PRYCE[2] .. "," .. (PRYCE[3] + 1)
-local moves, from, todo = { [start] = 0 }, {}, { { 4, 16 } }
+local start, goal = "12,17", PRYCE[2] .. "," .. (PRYCE[3] + 1)
+local moves, from, todo = { [start] = 0 }, {}, { { 12, 17 } }
 while #todo > 0 do
   local x, y = unpack(table.remove(todo, 1))
   for _, step in ipairs(STEPS) do
