@@ -61,7 +61,13 @@ local function rows()
   open()
   if not shot("cover") then return shut() end
   local engine, here, count = {}, {}, 0
-  for _, row in ipairs(require("src.ui.game3.option_rows").build(menu()._st.ctx)) do engine[row.id] = true end
+  local pages = require("src.ui.game3.option_rows")
+  local all = pages.build(menu()._st.ctx)
+  for _, row in ipairs(all) do engine[row.id] = true end
+  -- And those that a mod adds to its first page, such as Vivid Worlds'.
+  for _, row in ipairs(pages.group(all, function() end)) do
+    if not (row.group or engine[row.id]) then engine[row.id] = "added" end
+  end
   for number, list in ipairs(ours.sections) do
     local names = {}
     for at, row in ipairs(list) do
@@ -70,9 +76,11 @@ local function rows()
     end
     print("[padoptions]", Sections.LIST[number].name, table.concat(names, " "))
   end
-  for id in pairs(engine) do
+  for id, from in pairs(engine) do
     check(here[id], id .. " is in a section")
-    if id:find("^adv_") or not id:find("[%.:]") then check(Words.HELP[id], id .. " has its line of help") end
+    if from ~= "added" and (id:find("^adv_") or not id:find("[%.:]")) then
+      check(Words.HELP[id], id .. " has its line of help")
+    end
   end
   check(count > 30, count .. " rows")
   shut()

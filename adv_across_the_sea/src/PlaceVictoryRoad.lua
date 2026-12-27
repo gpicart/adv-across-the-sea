@@ -14,6 +14,7 @@ local function silver(x)
   for _ = x + 1, 20 do back[#back + 1] = "right" end
   for _ = 1, 3 do back[#back + 1] = "down" end
   return {
+    { "song", "MUS_RG_ENCOUNTER_RIVAL" },
     { "clear", "SILVER_OFF_VICTORY_ROAD" },
     { "appear", "silver" },
     { "say", "SILVER: Wait." },
@@ -22,7 +23,8 @@ local function silver(x)
     { "say", "SILVER: So you're going to the LEAGUE.\\pYou? Don't make me laugh.\\p"
       .. "I'm not who I was. I chose the best\nPOKéMON there are, and they do what I\\lsay.\\p"
       .. "Nobody can beat me now. {PLAYER}!\nI'll show you!" },
-    { "fight", "silver5", won = { { "say", "SILVER: I gave it all I had, and I\nstill couldn't…\\p"
+    { "fight", "silver5", won = { { "song", "MUS_RG_RIVAL_EXIT" },
+      { "say", "SILVER: I gave it all I had, and I\nstill couldn't…\\p"
       .. "There's something you have, and I\ndon't.\\p"
       .. "That man with the dragons told me so.\nI think I begin to see it." } } },
     { "say", "SILVER: I'm not giving up. I'll be the\nstrongest of all.\\p"
@@ -32,6 +34,7 @@ local function silver(x)
     { "leave", "silver" },
     { "set", "SILVER_OFF_VICTORY_ROAD" },
     { "var", "VICTORY_ROAD", 1 },
+    { "song" },
   }
 end
 

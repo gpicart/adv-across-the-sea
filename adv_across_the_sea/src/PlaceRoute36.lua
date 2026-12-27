@@ -18,8 +18,8 @@ return {
     tttttttttttttttttttttttt,,..,i,,tttttttttttttttttttttttttttt
     tttttttttttttttttttttttt,,......tttttttttttttttttttttttttttt
     tttttttttttttttttttttttt,,......tttttttttttttttttttttttttttt
-    tttttttttt,,,,,,,,,,f,tt,,,,tt,,tttttttttttttttttttttttttttt
-    tttttttttt,,,,,,,,,,,,tt,,,,tt,,tttttttttttttttttttttttttttt
+    tttttttttt,,,,,,,,,,f,tt,,,,tt,,ttttttttgggggg,,bbbbbbtttttt
+    tttttttttt,,,,,,,,,,,,tt,,,,tt,,ttttttttgggggg,,,,,,,btttttt
     tttttttttt,,,,,,,,,,,,tttt,,,f,,,,tttttt,,ff,,ff,,ff,,,,,,f,
     tttttttttt,,,,,,,,,,,itttt,,f,,,,,tttttt,,f,,,f,,,f,,,,i,,,,
     tttttttttt,,,,,,,,....tttttttttt,bbbbbbb,,..................

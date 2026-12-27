@@ -14,6 +14,9 @@
 --   second, bass, tenor   who goes along, who has the bass, and who plays the
 --            bass where it was written, over it
 --   roles    which channel is each, when it is not found right by itself
+--   floor    the lowest key of a recording that sings: what is under it is only
+--            for the square that sings along
+--   chorus   who sings under the tune, in its chord
 --   parts    what is added: { who, pattern, floor =, notes =, level = }.  A
 --            pattern is a bar in sixteenths: a number is that note of the
 --            chord, x is `notes` of them at once, one for each `who` when
@@ -29,6 +32,7 @@
 --   level    of all of it; `up`, in keys
 local folder = (...):gsub("[^.]+$", "")
 local GscBand = require(folder .. "GscBand")
+local GscChorus = require(folder .. "GscChorus")
 local GscDrums = require(folder .. "GscDrums")
 local GscHarmony = require(folder .. "GscHarmony")
 local GscOctaves = require(folder .. "GscOctaves")
@@ -40,17 +44,20 @@ local GscArranger = {}
 local BEAT, STEP = 48, 12 -- units, of a quarter and of a sixteenth
 local FRAMES = 59.7275 -- a second
 local LOUDEST = 127
-local VOLUME = { lead = 92, also = 48, second = 60, third = 60, bass = 82, tenor = 34, part = 40,
+local VOLUME = { lead = 92, chorus = 60, also = 48, second = 60, third = 60, bass = 82, tenor = 34, part = 40,
   drums = 74, hiss = 46 }
 local PAN = { lead = 66, also = 84, second = 34, third = 94, bass = 64, tenor = 90, drums = 62 }
 -- The recordings as the game's own songs mix them: not one much louder than the
 -- rest, whatever it is, and near the middle.  `lowest` is how hard the bass is
--- played: Crystal's may be at half of what it has; `chip` is for the chip's.
+-- played: Crystal's may be at half of what it has; `chip` is for the chip's, and
+-- with `isDry` nothing hisses.
 local MIXES = {
   battle = { lead = 80, second = 80, third = 80, bass = 80, tenor = 80, part = 89, drums = 80,
     pans = { lead = 70, second = 56, part = 50 } },
-  place = { lead = 80, second = 62, third = 62, bass = 86, tenor = 40, part = 46, drums = 70, lowest = 92, chip = 1.3,
-    pans = { lead = 64, second = 44, third = 82, part = 84 } },
+  place = { lead = 80, chorus = 56, second = 62, third = 62, bass = 86, tenor = 40, part = 46, drums = 70,
+    lowest = 92, chip = 1.3, pans = { lead = 64, chorus = 84, second = 44, third = 82, part = 84 } },
+  jingle = { lead = 90, chorus = 76, second = 70, third = 70, bass = 80, part = 80, drums = 70, isDry = true,
+    pans = { lead = 64, chorus = 34, second = 94, third = 94, also = 24 } },
 }
 local SIDES = { 98, 28, 108, 20 } -- of what is added
 local HISS = { [GscDrums.HAT] = { "hat", 80 }, [GscDrums.OPEN] = { "open", 76 } } -- and the key
@@ -151,8 +158,8 @@ local function withOpener(names, opener)
 end
 
 function Work:side(role)
-  local mix = not self.layer and MIXES[self.row.mix]
-  return mix and mix.pans[role] or PAN[self.layer or role] or PAN[role]
+  local mix = MIXES[self.row.mix]
+  return mix and mix.pans[self.layer or role] or PAN[self.layer or role] or PAN[role]
 end
 
 -- Who plays a role at a moment, when the row names a list or only one.
@@ -223,7 +230,8 @@ function Work:sing(role, who, share, shift, only, stays)
     local center, lift = middle(notes), self:lift(role, notes)
     local moved = stays and { { notes, 0 } } or self:octaves(role, name, track.instrument, notes, shift, only)
     for _, part in ipairs(moved) do
-      GscBand.sing(track.instrument, part[1], shift + part[2], function(note, key)
+      GscBand.sing(singer, part[1], shift + part[2], function(note, key)
+        if role == "lead" and not self.layer and key < (self.row.floor or 0) then return end
         self:put(track, note.at, self:heard(note), key,
           force(note, note.number) * lift * (1 + RISE * (note.key - center)) * sweetened(singer, key))
       end)
@@ -344,6 +352,7 @@ function Work:drums()
     if at < 0 or at >= self.finish or taken[at .. " " .. key] then return end
     taken[at .. " " .. key] = true
     local hiss = HISS[key]
+    if hiss and (MIXES[self.row.mix] or {}).isDry then return end
     if hiss then track, key = self:track("hiss", hiss[1], hiss[1], 1), hiss[2] end
     self:put(track, at, isAlone and 2 * STEP or STEP, key, level)
   end
@@ -441,6 +450,20 @@ function Work:layers(up)
   self.layer = nil
 end
 
+-- One more under the tune, note by note.
+function Work:chorus(who, up)
+  local voices = { self.voices.second, self.voices.third, self.voices.bass }
+  local track = self:track("chorus", "chorus" .. who, who, 1, self:side("chorus"))
+  for _, tune in ipairs(self.order) do
+    for _, note in ipairs(tune.name:find("^lead") and not tune.instrument.isChip and tune.notes or {}) do
+      local key = GscChorus.under(note, voices, up)
+      if key then
+        track.notes[#track.notes + 1] = { at = note.at, length = note.length, key = key, level = note.level }
+      end
+    end
+  end
+end
+
 function Work:arrange()
   local row = self.row
   local up = row.up or 0
@@ -455,6 +478,7 @@ function Work:arrange()
     self:sing("third", row.third or row.second or "guitar", row.seconds or 1, up)
   end
   self:layers(up)
+  if row.chorus then self:chorus(row.chorus, up) end
   for index, part in ipairs(row.parts or {}) do self:figure(index, part) end
   if row.drums or #self.played > 0 then self:drums() end -- the last, so that they never take the voice of another
 end

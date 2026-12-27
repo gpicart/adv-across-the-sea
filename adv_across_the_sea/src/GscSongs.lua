@@ -65,11 +65,11 @@ end
 local TOWNS = {
   NewBarkTown = { lead = { "flute", "strings" }, second = "piano", bass = "fretless", drums = "shaker",
     parts = { held("strings", 0.8, LONG) } },
-  CherrygroveCity = { lead = { "flute", "horn" }, second = "guitar", bass = "fretless", drums = "light",
+  CherrygroveCity = { lead = { "flute", "strings" }, second = "guitar", bass = "fretless", drums = "light",
     parts = { held("strings", 0.75, LONG), running(0.4) } },
   VioletCity = { lead = { "flute", "horn" }, second = "guitar", bass = "finger", drums = "light",
     parts = { held("strings", 0.8, LONG) } },
-  AzaleaTown = { lead = { "accordion", "horn" }, second = "piano", bass = "tuba", drums = "walk",
+  AzaleaTown = { lead = { "flute", "strings" }, second = "piano", bass = "tuba", drums = "walk",
     parts = { struck("pizzicato", 0.7) } },
   GoldenrodCity = { lead = { "flute", "horn" }, also = { "soft", 0, 0.75 }, second = "piano", bass = "slap",
     drums = "parade", parts = { held("strings", 0.85), running(0.55, "1.3.2.3.1.3.2.3.") } },
@@ -92,7 +92,7 @@ local TOWNS = {
       running(0.55, ROCK, { from = 1 }) } },
   BugCatchingContest = { lead = { "trumpet", "flute" }, second = "piano", bass = "tuba", drums = "march",
     parts = { struck("pizzicato", 0.7) } },
-  ContestResults = { lead = "accordion", second = "marimba", bass = "tuba", drums = "march",
+  ContestResults = { lead = "trumpet", second = "marimba", bass = "tuba", drums = "march",
     parts = { struck("pizzicato") } },
 }
 
@@ -103,19 +103,19 @@ local ROADS = {
     parts = { held("strings", 0.75) } },
   Route36 = { lead = { "trumpet", "strings" }, second = "horn", bass = "finger", drums = "pop",
     parts = { held("strings", 0.8) } },
-  Route37 = { lead = { "accordion", "strings" }, second = "guitar", bass = "tuba", drums = "shuffle",
-    parts = { struck("piano", 0.55) } },
+  Route37 = { lead = { "flute", "trumpet" }, second = "piano", bass = "tuba", drums = "shuffle",
+    parts = { struck("guitar", 0.55) } },
   LakeOfRage = { lead = { "horn", "strings" }, second = "guitar", bass = "finger", drums = "march",
     parts = { held("strings", 0.85) } },
-  Route26 = { lead = { "trumpet", "horn" }, also = { "soft", 0, 0.8 }, second = "strings", bass = "low",
+  Route26 = { lead = { "trumpet", "strings" }, also = { "soft", 0, 0.8 }, second = "horn", bass = "low",
     drums = "epic", crash = true, parts = { held("strings", 0.9), drummed("r..r..r.r.......", 1), running(0.6) } },
   Bicycle = { lead = { "accordion", "trumpet" }, also = { "soft", 0, 0.7 }, second = "piano", bass = "finger",
     drums = "parade", parts = { held("strings", 0.7), running(0.5) } },
   Surf = { beats = 3, half = 3, lead = { "strings", "flute" }, also = { "soft", 0, 0.7 }, second = "piano",
     bass = "fretless", drums = "waltz", parts = { held("strings", 0.7, WALTZ) } },
-  SSAqua = { lead = { "accordion", "trumpet" }, second = "guitar", bass = "slap", drums = "dance",
+  SSAqua = { lead = { "flute", "trumpet" }, second = "guitar", bass = "slap", drums = "dance",
     parts = { struck("piano", 0.55) } },
-  MagnetTrain = { lead = "trumpet", second = "horn", bass = "synth", drums = "fast", parts = { held("strings") } },
+  MagnetTrain = { lead = "strings", second = "horn", bass = "synth", drums = "fast", parts = { held("strings") } },
 }
 
 local CAVES = {
@@ -125,20 +125,20 @@ local CAVES = {
     drums = "dark", parts = { held("strings", 0.7, LONG) } },
   SproutTower = { lead = { "flute", "strings" }, second = "harp", bass = "fretless", drums = "sneak",
     parts = { held("strings", 0.5, HALVES) } },
-  TinTower = { lead = { "flute", "organ" }, second = "harp", bass = "tuba", drums = "dark",
+  TinTower = { lead = { "flute", "strings" }, second = "harp", bass = "tuba", drums = "dark",
     parts = { held("strings", 0.75, LONG) } },
   BurnedTower = { lead = { "organ", "strings" }, second = "horn", bass = "tuba", drums = "dark",
     parts = { rolled("celesta", 0.45, RISE, { floor = 72 }) } },
   Lighthouse = { lead = { "flute", "horn" }, second = "piano", bass = "fretless", drums = "light",
     parts = { held("strings", 0.7, LONG) } },
-  DragonsDen = { lead = { "horn", "strings" }, also = false, second = "harp", bass = "low", drums = "sneak",
+  DragonsDen = { lead = { "strings", "trumpet" }, also = false, second = "harp", bass = "low", drums = "sneak",
     parts = { held("strings", 0.7, LONG), drummed("r.......r.......", 0.8) } },
   RuinsOfAlphInterior = { lead = "organ", second = "bells", bass = "tuba", drums = "dark",
     parts = { held("strings", 0.6, LONG) } },
   IndigoPlateau = { beats = 3, half = 3, lead = { "trumpet", "strings", "trumpet" }, also = { "horn", 0, 1 },
     second = "strings", bass = "low", drums = "triple", crash = true,
     parts = { drummed("r...r.r.r...", 1), running(0.6, "1.2.3.2.3.2.") } },
-  VictoryRoad = { lead = { "horn", "strings" }, second = "horn", bass = "finger", drums = "march",
+  VictoryRoad = { lead = { "trumpet", "strings" }, second = "horn", bass = "finger", drums = "march",
     parts = { held("strings", 0.8, LONG) } },
   RocketHideout = { lead = { "horn", "strings" }, second = "piano", bass = "synth", drums = "sneak",
     parts = { held("strings", 0.7, LONG) } },
@@ -169,13 +169,13 @@ local MEETINGS = {
   LookYoungster = encounter("trumpet", "marimba", "slap", "pop", { struck("guitar", 0.6) }),
   LookLass = encounter("flute", "pizzicato", "fretless", "light", { struck("guitar", 0.5) }),
   LookBeauty = encounter("flute", "piano", "slap", "pop", { struck("guitar", 0.6) }),
-  LookHiker = encounter("horn", "marimba", "finger", "walk", { struck("pizzicato", 0.6) }),
-  LookOfficer = encounter("organ", "trumpet", "slap", "pop", { held("strings", 0.7) }),
+  LookHiker = encounter("horn", "piano", "finger", "walk", { struck("pizzicato", 0.6) }),
+  LookOfficer = encounter("trumpet", "horn", "slap", "pop", { held("strings", 0.7) }),
   LookPokemaniac = encounter("strings", "marimba", "fretless", "sneak"),
   LookSage = encounter("strings", "harp", "fretless", "sneak"),
   LookKimonoGirl = encounter("harp", "piano", "fretless", "soft"),
   LookMysticalMan = encounter("accordion", "piano", "slap", "dance", { struck("guitar", 0.6) }),
-  Clair = encounter({ "trumpet", "strings" }, "horn", "finger", "march", { held("strings", 0.7) }),
+  Clair = encounter({ "trumpet", "horn" }, "horn", "finger", "march", { held("strings", 0.7) }),
   ProfOak = encounter({ "horn", "strings" }, "piano", "finger", "march", { held("strings", 0.7) }),
   Mom = encounter("strings", "guitar", "fretless", "light", { held("strings", 0.6, LONG) }),
   ShowMeAround = encounter({ "flute", "accordion" }, "piano", "slap", "pop", { struck("guitar", 0.6) }),
@@ -185,7 +185,7 @@ local MEETINGS = {
 -- is for the flute.
 local function won()
   return { intro = { lead = "horn" }, lead = "flute", also = { "soft", 0, 0.8 }, second = "square", bass = "tuba",
-    drums = "parade", turn = 4, parts = { held("strings", 0.8),
+    drums = "parade", turn = 4, chorus = "flute", parts = {
       held("trumpet", 0.6, "x...x.x.x...x.x.", { floor = 60, gate = 0.6 }) } }
 end
 
@@ -199,8 +199,8 @@ local MOMENTS = {
   SuccessfulCapture = won(),
   Evolution = { lead = "strings", second = "harp", bass = "tuba", drums = "light",
     parts = { rolled("celesta", 0.5, ROCK, { floor = 72 }) } },
-  HealPokemon = { roles = { lead = 2, second = 1, bass = 3 }, lead = "harp",
-    also = { "soft", 0, 0.5 }, second = "harp", seconds = 0.6, bass = "low" },
+  HealPokemon = { roles = { lead = 2, second = 1, bass = 3 }, mix = "jingle", lead = "harp",
+    also = { "soft", 0, 0.4, "harp" }, second = "harp", bass = "fretless", low = 0.6 },
   HallOfFame = { lead = { "trumpet", "horn" }, second = "harp", bass = "tuba", drums = "march",
     parts = { held("strings", 0.85) } },
   Credits = { lead = { "trumpet", "flute", "horn" }, second = "guitar", bass = "finger", drums = "pop", crash = true,
@@ -232,13 +232,19 @@ local MOMENTS = {
 }
 
 -- The short ones.  Crystal has them among its sounds.
-local function jingle(lead, second)
-  return { lead = lead, second = second, bass = "tuba", turn = 4, enters = 0, parts = { held("strings", 0.8) } }
+-- As the game's own: a chord of one instrument that
+-- strikes together, a square, a bass, and nothing held under them.
+local function jingle(who, second, more)
+  local row = more or {}
+  row.lead, row.chorus, row.second, row.mix = who, who, second or who, "jingle"
+  row.also, row.bass, row.turn, row.enters = { "soft", 0, 0.5, who }, row.bass or "tuba", 4, 0
+  return row
 end
 local JINGLES = {
-  Sfx_Item = jingle("trumpet", "horn"), Sfx_KeyItem = jingle("trumpet", "horn"), Sfx_GetTm = jingle("trumpet", "horn"),
-  Sfx_GetBadge = jingle("trumpet", "horn"), Sfx_LevelUp = jingle("trumpet", "horn"),
-  Sfx_CaughtMon = jingle("trumpet", "horn"), Sfx_RegisterPhoneNumber = jingle("flute", "piano"),
+  Sfx_Item = jingle("harp"), Sfx_KeyItem = jingle("harp"), Sfx_LevelUp = jingle("harp"),
+  Sfx_GetTm = jingle("flute"),
+  Sfx_GetBadge = jingle("trumpet", "square", { floor = 60, parts = { drummed("r...r...r...r...", 0.8) } }),
+  Sfx_CaughtMon = jingle("harp", "piano"), Sfx_RegisterPhoneNumber = jingle("flute", "piano"),
 }
 
 -- Kanto's, as Crystal has them.
@@ -259,7 +265,7 @@ local KANTO = {
     parts = { held("strings", 0.7) } },
   Route3 = { lead = { "trumpet", "flute" }, second = "pizzicato", bass = "finger", drums = "march",
     parts = { held("strings", 0.7) } },
-  Route12 = { lead = { "trumpet", "horn" }, second = "guitar", bass = "finger", drums = "march",
+  Route12 = { lead = { "trumpet", "strings" }, second = "guitar", bass = "finger", drums = "march",
     parts = { held("strings", 0.7) } },
   MtMoon = { lead = { "celesta", "strings" }, second = "piano", bass = "fretless", drums = "dark",
     parts = { held("strings", 0.6, LONG) } },
@@ -302,28 +308,27 @@ local function cleared(row)
 end
 
 local LEVELS = {
-  AfterTheRivalFight = 1.03, AzaleaTown = 1.19, BattleTowerLobby = 1.26, BattleTowerTheme = 1.01, Bicycle = 1.08,
-  BuenasPassword = 1.14, BugCatchingContest = 1, BurnedTower = 0.87, CeladonCity = 1.15, ChampionBattle = 1.11,
-  CherrygroveCity = 0.92, Clair = 1.05, ContestResults = 1.42, Credits = 1.02, CrystalOpening = 0.89,
-  DancingHall = 1.28, DarkCave = 0.91, DragonsDen = 0.91, EcruteakCity = 1.28, ElmsLab = 0.99, Evolution = 1.07,
-  GameCorner = 1.12, GoldSilverOpening = 1.55, GoldSilverOpening2 = 0.94, GoldenrodCity = 1.2, Gym = 0.94,
-  GymLeaderVictory = 1.01, HallOfFame = 1.26, HealPokemon = 1.61, IndigoPlateau = 1.1, JohtoGymBattle = 1.07,
-  JohtoTrainerBattle = 1.07, JohtoWildBattle = 1.07, JohtoWildBattleNight = 1.05, KantoGymBattle = 1.09,
-  KantoTrainerBattle = 1.16, KantoWildBattle = 1.18, LakeOfRage = 0.88, LakeOfRageRocketRadio = 1.38,
-  LavenderTown = 0.88, Lighthouse = 0.93, LookBeauty = 1.29, LookHiker = 1.04, LookKimonoGirl = 1.33,
-  LookLass = 1.36, LookMysticalMan = 1.25, LookOfficer = 1.08, LookPokemaniac = 1.37, LookRival = 1.07,
-  LookRocket = 1.38, LookSage = 1.27, LookYoungster = 1.55, MagnetTrain = 1.02, MainMenu = 1.27, MobileAdapter = 1,
-  MobileAdapterMenu = 1.17, MobileCenter = 1.04, Mom = 1.35, MtMoon = 1.04, MtMoonSquare = 1.38, NationalPark = 0.99,
-  NewBarkTown = 1.22, PalletTown = 1.06, PokeFluteChannel = 1.11, PokemonCenter = 1.03, PokemonChannel = 1.21,
+  AfterTheRivalFight = 1.03, AzaleaTown = 1.13, BattleTowerLobby = 1.26, BattleTowerTheme = 1, Bicycle = 1.08,
+  BuenasPassword = 1.14, BugCatchingContest = 1.01, BurnedTower = 0.87, CeladonCity = 1.15, ChampionBattle = 1.12,
+  CherrygroveCity = 0.94, Clair = 1.04, ContestResults = 1.42, Credits = 1.04, CrystalOpening = 0.91,
+  DancingHall = 1.36, DarkCave = 0.91, DragonsDen = 1.01, EcruteakCity = 1.3, ElmsLab = 1.01, Evolution = 1.07,
+  GameCorner = 1.13, GoldSilverOpening = 1.53, GoldSilverOpening2 = 0.95, GoldenrodCity = 1.2, Gym = 0.95,
+  GymLeaderVictory = 1.02, HallOfFame = 1.26, HealPokemon = 1.84, IndigoPlateau = 1.11, JohtoGymBattle = 1.07,
+  JohtoTrainerBattle = 1.08, JohtoWildBattle = 1.07, JohtoWildBattleNight = 1.06, KantoGymBattle = 1.09,
+  KantoTrainerBattle = 1.16, KantoWildBattle = 1.19, LakeOfRage = 0.89, LakeOfRageRocketRadio = 1.38,
+  LavenderTown = 0.88, Lighthouse = 0.93, LookBeauty = 1.29, LookHiker = 1.06, LookKimonoGirl = 1.33,
+  LookLass = 1.36, LookMysticalMan = 1.25, LookOfficer = 1.32, LookPokemaniac = 1.37, LookRival = 1.07,
+  LookRocket = 1.4, LookSage = 1.27, LookYoungster = 1.55, MagnetTrain = 0.98, MainMenu = 1.27, MobileAdapter = 1,
+  MobileAdapterMenu = 1.17, MobileCenter = 1.05, Mom = 1.35, MtMoon = 1.04, MtMoonSquare = 1.38, NationalPark = 1,
+  NewBarkTown = 1.23, PalletTown = 1.06, PokeFluteChannel = 1.11, PokemonCenter = 1.05, PokemonChannel = 1.22,
   PokemonLullaby = 1.19, PokemonMarch = 1.06, PostCredits = 1.25, Printer = 2.34, ProfOak = 0.86,
-  ProfOaksPokemonTalk = 1.06, RivalBattle = 1.04, RocketBattle = 1.25, RocketHideout = 1.1, RocketTheme = 1.37,
-  Route1 = 1.11, Route12 = 1.03, Route2 = 1.04, Route26 = 0.94, Route29 = 1.02, Route3 = 1.01, Route30 = 0.91,
-  Route36 = 0.93, Route37 = 1.02, RuinsOfAlphInterior = 1.02, RuinsOfAlphRadio = 2.06, SSAqua = 1.45,
-  Sfx_CaughtMon = 1.18, Sfx_GetBadge = 1.25, Sfx_GetTm = 1.33, Sfx_Item = 1.47, Sfx_KeyItem = 1.16,
-  Sfx_LevelUp = 1.15, Sfx_RegisterPhoneNumber = 1.28, ShowMeAround = 1.31, SproutTower = 0.98,
-  SuccessfulCapture = 1.35, SuicuneBattle = 1.04, Surf = 1.02, TinTower = 0.87, TitleScreen = 0.94,
-  TrainerVictory = 1.14, UnionCave = 0.9, VermilionCity = 1.05, VictoryRoad = 0.94, VioletCity = 0.98,
-  ViridianCity = 1.05, WildPokemonVictory = 1.36,
+  ProfOaksPokemonTalk = 1.06, RivalBattle = 1.04, RocketBattle = 1.26, RocketHideout = 1.1, RocketTheme = 1.38,
+  Route1 = 1.1, Route12 = 1.04, Route2 = 1.05, Route26 = 0.94, Route29 = 1.02, Route3 = 1.01, Route30 = 0.91,
+  Route36 = 0.93, Route37 = 1.05, RuinsOfAlphInterior = 1.02, RuinsOfAlphRadio = 2.06, SSAqua = 1.3,
+  Sfx_CaughtMon = 1.16, Sfx_GetBadge = 1.59, Sfx_GetTm = 1.47, Sfx_Item = 1.79, Sfx_KeyItem = 1.28,
+  Sfx_LevelUp = 1.25, Sfx_RegisterPhoneNumber = 1, ShowMeAround = 1.3, SproutTower = 0.98, SuccessfulCapture = 1.33,
+  SuicuneBattle = 1.05, Surf = 1.03, TinTower = 0.9, TitleScreen = 0.95, TrainerVictory = 1.14, UnionCave = 0.9,
+  VermilionCity = 1.05, VictoryRoad = 1.01, VioletCity = 0.99, ViridianCity = 1.06, WildPokemonVictory = 1.33,
 }
 
 GscSongs.byName = {}

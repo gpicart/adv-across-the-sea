@@ -7,6 +7,7 @@ local Story = require("tests.drivers.em_story_util")
 local Rush = require("src.ui.game3.whiteout_rush")
 local TYPHLOSION, LEVEL = 157, 60
 local REPEL = 60000 -- steps
+local WALK = 300 -- steps to meet somebody wild
 local STILL = 30 -- frames for a picture to settle
 local QUIET = 60 -- and for nothing else to come
 local SOURCE = "mods.adv_across_the_sea.src."
@@ -49,6 +50,35 @@ function JohtoKit.win(name)
   Kit.finish("a")
   M.Party.healAll(M.Session.party)
   Story.setLevel(M.Session.party[1], LEVEL)
+end
+
+local function namesOf(wild)
+  local out, byName = {}, constants().species.byName
+  for _, part in ipairs({ "morning", "day", "night" }) do
+    for _, row in ipairs(wild[part]) do out[byName["SPECIES_" .. row[1]]] = row[1] end
+  end
+  return out
+end
+
+-- Up and down on two cells until somebody wild of that map comes out.
+function JohtoKit.wild(place, x, y, name)
+  local semantics = require("src.core.game3.field_semantics")
+  Kit.go(place, x, y, "down")
+  U.wait(STILL)
+  Kit.shot(name)
+  semantics.setVar(M.Session, "repelSteps", 0)
+  for i = 1, WALK do
+    if M.Battle.isActive() then break end
+    Kit.step(i % 2 == 1 and "down" or "up")
+  end
+  Kit.waitFor(M.Battle.isActive, 300)
+  semantics.setVar(M.Session, "repelSteps", REPEL)
+  Kit.check(M.Battle.isActive(), place .. ": somebody wild comes out")
+  if not M.Battle.isActive() then return end
+  local species = M.Battle.getState().enemy.mon.species
+  local who = namesOf(region().wilds[place])[species]
+  Kit.check(who, place .. ": and lives there: " .. tostring(who or species))
+  JohtoKit.win(name)
 end
 
 -- Next to somebody, looking at them.

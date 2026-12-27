@@ -73,6 +73,7 @@ local function silver(down)
       .. "…Wait. You beat me the last time,\ndidn't you? It was a fluke.\\p"
       .. "But I pay what I owe. Now!" },
     { "fight", "silver4", won = {
+      { "song", "MUS_RG_RIVAL_EXIT" },
       { "say", "SILVER: …Why do I lose? I've got the\nstrongest ones there are!\\p"
         .. "Was it true, what that LANCE told me?\nThat I don't treat them well?\\p"
         .. "Love… Trust… Is that what I'm missing?\nIs that why I can't win?\\p"

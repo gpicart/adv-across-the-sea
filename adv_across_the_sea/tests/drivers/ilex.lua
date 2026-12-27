@@ -83,6 +83,8 @@ local function cut()
   beat(WOOD, "wayne")
 end
 
+local function wild() J.wild(WOOD, 7, 9, "wild-ilex") end
+
 local function road()
   beat(ROAD, "samuel")
   beat(ROAD, "ian")
@@ -100,6 +102,6 @@ local function road()
   Kit.finish("b")
 end
 
-local PARTS = { gates = gates, duck = duck, cut = cut, road = road }
+local PARTS = { gates = gates, duck = duck, cut = cut, wild = wild, road = road }
 local only = PARTS[os.getenv("PART") or ""]
-return Kit.run("ilex", only and { setUp, only } or { setUp, gates, duck, cut, road })
+return Kit.run("ilex", only and { setUp, only } or { setUp, gates, duck, cut, wild, road })

@@ -155,6 +155,7 @@ local function ownOptions()
       Kit.tap("a", 6)
       equal(mods().screen, "options", mod.id .. " has")
       shot("mods-options")
+      check(farthest > 0, "they are drawn, down to the buttons")
       local row = mods().optionRows[1]
       local before = row.value(mods().game)
       Kit.tap("right", 4)

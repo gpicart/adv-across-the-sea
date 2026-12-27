@@ -1,13 +1,23 @@
--- Nobody goes into the tall grass without a POKéMON: she sees to that.
+local WayLists = require((...):gsub("[^.]+$", "") .. "WayLists")
+local step, rows = WayLists.step, WayLists.rows
+local HOME = 13 -- the row where she stands, at the ninth column
+
+-- Nobody goes into the tall grass without a POKéMON: she sees to that, and
+-- walks back with them.
 local function stopped(y, stage)
   return { cells = { { 7, y } }, var = "ELM", is = stage, steps = {
+    { "song", "MUS_HELP" },
     { "walk", "watcher", "look left", "!" },
+    { "say", "Wait! Where are you going?" },
     { "walk", "player", "look right" },
-    { "say", "Wait! Where are you going?\\p"
-      .. "There are wild POKéMON in the grass.\nYou can't go without one of yours!\\p"
-      .. "PROF. ELM was asking for you.\nGo and see him first, dear." },
-    { "walk", "player", "right" },
-    { "walk", "watcher", "look down" },
+    step({ "walk", "watcher", "left" }, rows(HOME, y), "look left"),
+    { "say", "There are wild POKéMON in the grass.\nYou can't go without one of yours!\\p"
+      .. "Come back with me." },
+    { "follow", "watcher", "right", "right", "right" },
+    { "walk", "watcher", "look left" },
+    { "say", "PROF. ELM was asking for you.\nGo and see him first, dear." },
+    { "song" },
+    step({ "walk", "watcher" }, rows(y, HOME), "left", "look down"),
   } }
 end
 

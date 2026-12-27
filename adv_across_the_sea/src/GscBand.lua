@@ -9,7 +9,8 @@
 --   home     the middle of what the game's songs give it: a melody far from it
 --            goes there by octaves
 --   sweet    over this key it is played softer the higher it goes: held up
---            there it is shrill
+--            there it is shrill.  It is the key that nine tenths of what the
+--            game's songs give it do not pass
 --   share    how much of the others' volume it has in a mix, when its recording
 --            is far louder than theirs
 --   isChip   it is one of the chip's voices, and takes none of the recordings'
@@ -38,7 +39,7 @@ GscBand.INSTRUMENTS = {
   celesta = from(163, 4, 0.95, { home = 82, low = 67, high = 93, octave = 1, short = true }),
   glock = from(58, 9, 1.5, { home = 84, low = 67, short = true }),
   marimba = from(100, 13, 1.1, { home = 83, low = 67, short = true }),
-  organ = from(64, 17, 0.62, { home = 68, octave = -1 }),
+  organ = from(64, 17, 0.62, { home = 68, octave = -1, sweet = 84 }),
   accordion = from(95, 21, 0.72, { home = 74, low = 47, sweet = 76, share = 0.65 }),
   guitar = from(81, 24, 0.92, { home = 71, low = 60, high = 88, short = true }),
   steel = from(174, 25, 1.35, { home = 71, low = 60, high = 90, short = true }),
@@ -48,12 +49,12 @@ GscBand.INSTRUMENTS = {
   slap = from(64, 36, 0.92, { low = 28, high = 55 }),
   synth = from(175, 38, 0.95, { low = 28, high = 55 }),
   pizzicato = from(55, 45, 1.15, { home = 72, low = 60, high = 88, short = true }),
-  harp = from(94, 46, 1.35, { home = 78, low = 67, high = 96, short = true }),
+  harp = from(94, 46, 1.35, { home = 78, low = 67, high = 96, short = true, sweet = 89 }),
   timpani = from(118, 47, 0.9, { home = 42, low = 40, high = 55, short = true, tune = -16 }),
-  strings = from(55, 48, 0.8, { home = 74, low = 48, high = 93 }),
-  trumpet = from(53, 56, 1.3, { home = 72, low = 52, high = 88 }),
+  strings = from(55, 48, 0.8, { home = 74, low = 48, high = 93, sweet = 84 }),
+  trumpet = from(53, 56, 1.3, { home = 72, low = 52, high = 88, sweet = 81 }),
   tuba = from(15, 58, 0.8, { home = 50, low = 28, high = 58 }),
-  horn = from(53, 60, 0.66, { home = 67, low = 46, high = 86 }),
+  horn = from(53, 60, 0.66, { home = 67, low = 46, high = 86, sweet = 78 }),
   flute = from(15, 73, 0.84, { home = 82, low = 67, high = 95, sweet = 82 }),
   drums = from(128, 0, 1, { low = 0, high = 127, short = true }),
   square = chip(SongChips.square(1, 1, 5), 0.68),
