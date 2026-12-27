@@ -19,6 +19,7 @@ RegionOptions.ROWS = {
   { key = "freeHm", label = "FREE HM", isComfort = true, values = { { "off", "OFF" }, { "on", "ON" } } },
   { key = "repelAgain", label = "REPEL AGAIN", isComfort = true, values = { { "on", "ON" }, { "off", "OFF" } } },
   { key = "quickHeal", label = "QUICK HEAL", isComfort = true, values = { { "off", "OFF" }, { "on", "ON" } } },
+  { key = "autosave", label = "AUTOSAVE", isComfort = true, values = { { "on", "ON" }, { "off", "OFF" } } },
   { key = "lowHpBeep", label = "LOW HP BEEP", isComfort = true,
     values = { { "short", "SHORT" }, { "always", "ALWAYS" }, { "off", "OFF" } } },
   { key = "doubleMoney", label = "DOUBLE MONEY", isComfort = true, values = { { "off", "OFF" }, { "on", "ON" } } },

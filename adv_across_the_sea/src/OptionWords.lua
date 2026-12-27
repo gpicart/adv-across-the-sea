@@ -6,6 +6,7 @@ OptionWords.HELP = {
   ["adv_across_the_sea.freeHm"] = "The HM and its badge are enough.",
   ["adv_across_the_sea.repelAgain"] = "Asks to use another when one ends.",
   ["adv_across_the_sea.quickHeal"] = "The nurse heals at once.",
+  ["adv_across_the_sea.autosave"] = "Saves by itself, apart from your save.",
   ["adv_across_the_sea.lowHpBeep"] = "The alarm of the red HP bar.",
   ["adv_across_the_sea.doubleMoney"] = "Trainers pay twice as much.",
   ["adv_across_the_sea.halfPrices"] = "Every shop charges half.",

@@ -32,7 +32,7 @@ OPTIONS has ten tiles, and L and R go from one to the next without leaving. The 
 
 COMFORT has the small helps and the speeds. With **FREE HM** on ON, the HM in the BAG and its badge are enough: no POKéMON has to know the move. A on a tree, a rock, a boulder, the water or a waterfall works as always, and so does diving. FLY and FLASH are in the menu of every POKéMON, and A on a city of MAP flies there. The badge is the one the region you are in asks for. The move of an HM can be forgotten like any other while it is on. It starts on OFF.
 
-**REPEL AGAIN** asks to use another REPEL when one ends, if there is one in the BAG. **QUICK HEAL** has the nurse of a POKéMON CENTER heal at once. **LOW HP BEEP** on SHORT stops the alarm of the red HP bar after three seconds. **DOUBLE MONEY** has trainers pay twice as much when they lose, and **HALF PRICES** has every shop charge half, for items and for decorations; what you sell pays the same as always.
+**REPEL AGAIN** asks to use another REPEL when one ends, if there is one in the BAG. **QUICK HEAL** has the nurse of a POKéMON CENTER heal at once. **LOW HP BEEP** on SHORT stops the alarm of the red HP bar after three seconds. **AUTOSAVE**, which starts on ON, keeps the game by itself after each change of map and each battle, apart from your save: only SAVE writes that one. When what it kept is newer than your save, the title's menu has AUTOSAVE under CONTINUE. **DOUBLE MONEY** has trainers pay twice as much when they lose, and **HALF PRICES** has every shop charge half, for items and for decorations; what you sell pays the same as always.
 
 To have the game's own screens back, look in SCREEN:
 

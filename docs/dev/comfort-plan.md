@@ -3,7 +3,7 @@
 Small helps on the way, as rows of OPTIONS. The first one is FREE HM: the moves
 of the HMs work on the map without teaching them.
 
-Status: approved by gpicart on 2026-12-26. PRs 1 to 3 are written; the rest is not.
+Status: approved by gpicart on 2026-12-26. PRs 1 to 4 are written; the rest is not.
 
 ## What gpicart picked (2026-12-26)
 
@@ -63,11 +63,14 @@ Johto's included.
 ### AUTOSAVE
 
 After each change of map and each battle, once the player can walk, the game
-is kept in one of two copies of the mod's own, the older one each time.
+is kept in a copy of the mod's own. The engine's storage keeps the one before
+until the new one is whole on the disk, so a second copy was not needed.
 **The player's save is never written**: only SAVE does that. If the copy is
 newer than the save, and of the same game, the title's menu shows AUTOSAVE
-under CONTINUE. It keeps nothing where the game does not let one save: the
-Battle Frontier, the Trainer Tower, link rooms, the Safari Zone.
+under CONTINUE, with the place and the time played. Without a save it is
+offered too: that is how a new game is not lost before its first SAVE.
+It keeps nothing where the game does not let one save: the Battle Frontier,
+the Trainer Tower, link rooms, the Safari Zone.
 
 ### RETRY BOSSES
 
@@ -128,7 +131,8 @@ OPTION it is a page, COMFORT.
   address: `Ops.dispatch` sends the `call` to a short one of ours.
 - **AUTOSAVE**: no hook in Emerald's title menu. The game is written as
   `Game3:saveGame` builds it, into `mod.storage`. CONTINUE reads
-  `SaveData.load`, which answers the copy once.
+  `SaveData.load`, which answers the copy once. When it may save is
+  `Game3:quickSaveAllowed`, which asks whether START would offer SAVE.
 - **RETRY BOSSES**: the loss is decided in `battle_bridge.lua`, before
   `respawnAtHeal`. The list of bosses comes from adv_difficulty's `isBoss`
   rule, which this mod carries as its own table, to work without it.
