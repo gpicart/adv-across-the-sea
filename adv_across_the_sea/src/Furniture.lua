@@ -32,6 +32,7 @@ local CasinoPieces = require(folder .. "CasinoPieces")
 local DragonHall = require(folder .. "DragonHall")
 local CraterFloor = require(folder .. "CraterFloor")
 local DojoFloor = require(folder .. "DojoFloor")
+local FoundryFloor = require(folder .. "FoundryFloor")
 local DragonFloor = require(folder .. "DragonFloor")
 local FarmPieces = require(folder .. "FarmPieces")
 local FlowerStand = require(folder .. "FlowerStand")
@@ -48,7 +49,6 @@ local RocketMachine = require(folder .. "RocketMachine")
 local RuinPieces = require(folder .. "RuinPieces")
 local SkyGym = require(folder .. "SkyGym")
 local SproutPillar = require(folder .. "SproutPillar")
-local SteelFloor = require(folder .. "SteelFloor")
 local TheatreStage = require(folder .. "TheatreStage")
 local TinPieces = require(folder .. "TinPieces")
 local TinRoof = require(folder .. "TinRoof")
@@ -203,9 +203,9 @@ Furniture.pieces = {
   stairsDown = { whole = true, solid = { "###", "##.", "##." },
     rows = { { 0x015, 0x028, 0x028 }, { 0x005, 0x006, 0x007 }, { 0x00D, 0x00E, 0x00F } } },
 }
-for _, more in ipairs({ FarmPieces, HideoutPieces, SteelFloor, TowerFloor, IceFloor, RocketMachine, GymPieces,
+for _, more in ipairs({ FarmPieces, HideoutPieces, TowerFloor, IceFloor, RocketMachine, GymPieces,
   TowerRails, TowerStairs, RadioPieces, UndergroundPieces, DragonFloor, CasinoPieces,
   LeagueRooms, TinPieces, TinRoof, RuinPieces, SkyGym, GhostFloor,
-  CraterFloor, FrostPieces, TreeFloor, DojoFloor }) do more.add(Furniture.pieces) end
+  CraterFloor, FrostPieces, TreeFloor, DojoFloor, FoundryFloor }) do more.add(Furniture.pieces) end
 
 return Furniture

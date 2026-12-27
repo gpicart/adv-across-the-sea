@@ -163,9 +163,9 @@ local function amphy()
 end
 
 local function gym()
-  Kit.go(STEEL, 6, 14, "up")
+  Kit.go(STEEL, 13, 17, "up")
   Kit.shot("steel-gym")
-  talkTo(STEEL, 7, 14, "right", "steel-guide")
+  talkTo(STEEL, 14, 17, "right", "steel-guide")
   Kit.setFlag(J.flagId("JASMINE_OFF_GYM"), false)
   beat(STEEL, "jasmine")
   Kit.check(flag("MINERAL_BADGE"), "the MINERALBADGE")
