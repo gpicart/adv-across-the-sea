@@ -84,6 +84,12 @@ local function jingles()
   Kit.check((Audio._fanfareFrames or 0) > 100, "and as long as it is")
   U.wait(400)
   hear("PokemonCenter", "after the jingle")
+  Audio.stopAll()
+  Audio.playSe("MUS_RG_CAUGHT_INTRO")
+  Kit.check(Audio._fanfareSd[own.Sfx_CaughtMon] ~= nil and Audio._fanfareActive, "a catch has ours too")
+  Audio.waitSe("MUS_RG_CAUGHT_INTRO", function() Audio.playSong("MUS_CAUGHT") end)
+  U.wait(400)
+  hear("SuccessfulCapture", "after the one of a catch")
 end
 
 -- Nothing of Johto's goes with the player to Kanto.

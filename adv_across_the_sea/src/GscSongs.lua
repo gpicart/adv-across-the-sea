@@ -200,7 +200,7 @@ local MOMENTS = {
   Evolution = { lead = "strings", second = "harp", bass = "tuba", drums = "light",
     parts = { rolled("celesta", 0.5, ROCK, { floor = 72 }) } },
   HealPokemon = { roles = { lead = 2, second = 1, bass = 3 }, mix = "jingle", lead = "harp",
-    also = { "soft", 0, 0.4, "harp" }, second = "harp", bass = "fretless", low = 0.6 },
+    also = { "soft", 0, 0.4, "harp" }, second = "harp", seconds = 0.6, bass = "fretless", low = 0.6 },
   HallOfFame = { lead = { "trumpet", "horn" }, second = "harp", bass = "tuba", drums = "march",
     parts = { held("strings", 0.85) } },
   Credits = { lead = { "trumpet", "flute", "horn" }, second = "guitar", bass = "finger", drums = "pop", crash = true,
@@ -236,15 +236,20 @@ local MOMENTS = {
 -- strikes together, a square, a bass, and nothing held under them.
 local function jingle(who, second, more)
   local row = more or {}
-  row.lead, row.chorus, row.second, row.mix = who, who, second or who, "jingle"
-  row.also, row.bass, row.turn, row.enters = { "soft", 0, 0.5, who }, row.bass or "tuba", 4, 0
+  row.lead, row.second, row.mix = who, second or who, "jingle"
+  if row.chorus == nil then row.chorus = who end
+  if row.bass == nil then row.bass = "tuba" end
+  row.also, row.turn, row.enters = { "soft", 0, 0.5, who }, 4, 0
   return row
 end
 local JINGLES = {
-  Sfx_Item = jingle("harp"), Sfx_KeyItem = jingle("harp"), Sfx_LevelUp = jingle("harp"),
-  Sfx_GetTm = jingle("flute"),
+  Sfx_Item = jingle("harp"),
+  Sfx_KeyItem = jingle("harp", nil, { bass = false }), -- Crystal has none in these two
+  Sfx_LevelUp = jingle("harp", nil, { bass = false }),
+  Sfx_GetTm = jingle("flute", nil, { chorus = false }), -- two are enough, as in the game's
   Sfx_GetBadge = jingle("trumpet", "square", { floor = 60, parts = { drummed("r...r...r...r...", 0.8) } }),
-  Sfx_CaughtMon = jingle("harp", "piano"), Sfx_RegisterPhoneNumber = jingle("flute", "piano"),
+  Sfx_CaughtMon = jingle("harp", "piano"),
+  Sfx_RegisterPhoneNumber = jingle("flute", "piano", { chorus = false }), -- its three voices never strike together
 }
 
 -- Kanto's, as Crystal has them.
@@ -325,8 +330,8 @@ local LEVELS = {
   ProfOaksPokemonTalk = 1.06, RivalBattle = 1.04, RocketBattle = 1.26, RocketHideout = 1.1, RocketTheme = 1.38,
   Route1 = 1.1, Route12 = 1.04, Route2 = 1.05, Route26 = 0.94, Route29 = 1.02, Route3 = 1.01, Route30 = 0.91,
   Route36 = 0.93, Route37 = 1.05, RuinsOfAlphInterior = 1.02, RuinsOfAlphRadio = 2.06, SSAqua = 1.3,
-  Sfx_CaughtMon = 1.16, Sfx_GetBadge = 1.59, Sfx_GetTm = 1.47, Sfx_Item = 1.79, Sfx_KeyItem = 1.28,
-  Sfx_LevelUp = 1.25, Sfx_RegisterPhoneNumber = 1, ShowMeAround = 1.3, SproutTower = 0.98, SuccessfulCapture = 1.33,
+  Sfx_CaughtMon = 1.16, Sfx_GetBadge = 1.59, Sfx_GetTm = 1.47, Sfx_Item = 1.6, Sfx_KeyItem = 1.6,
+  Sfx_LevelUp = 1.6, Sfx_RegisterPhoneNumber = 1, ShowMeAround = 1.3, SproutTower = 0.98, SuccessfulCapture = 1.33,
   SuicuneBattle = 1.05, Surf = 1.03, TinTower = 0.9, TitleScreen = 0.95, TrainerVictory = 1.14, UnionCave = 0.9,
   VermilionCity = 1.05, VictoryRoad = 1.01, VioletCity = 0.99, ViridianCity = 1.06, WildPokemonVictory = 1.33,
 }

@@ -53,6 +53,21 @@ function SongJingles:of(id)
   return number
 end
 
+-- The one of a catch is a sound for the engine, and not a jingle.
+function SongJingles:wrapSounds()
+  local audio, playSe, waitSe = self.audio, self.audio.playSe, self.audio.waitSe
+  function audio.playSe(id, ...)
+    local number = self:of(id)
+    if number then return audio.playFanfare(number) end
+    return playSe(id, ...)
+  end
+  function audio.waitSe(id, done, opts)
+    local number = self:of(id)
+    if number then return waitSe(number, done, { frames = self.ready[number].frames }) end
+    return waitSe(id, done, opts)
+  end
+end
+
 function SongJingles:install()
   local audio, play, pump = self.audio, self.audio.playFanfare, self.audio.pumpBgm
   function audio.playFanfare(id, ...) return play(self:of(id) or id, ...) end
@@ -60,6 +75,7 @@ function SongJingles:install()
     if self.here() then self:work() end
     return pump(...)
   end
+  self:wrapSounds()
 end
 
 return SongJingles
