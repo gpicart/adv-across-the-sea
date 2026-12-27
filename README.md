@@ -19,7 +19,7 @@ This is a beta. Both regions can be played from start to end, but there may be b
 - **Choose the order.** The second region gets stronger with the badges you bring. Arrive in Hoenn with three from Kanto and the first trainers are at level 22. Arrive as Kanto's champion and they are at 54.
 - **Start with any of nine Pokemon**, from Kanto, Johto or Hoenn. When you reach the second region, its professor gives you another one.
 - **Play as Red, Leaf, Ethan, Lyra, Brendan or May**, in either region.
-- **Begin again in each region, if you want.** With [Region Lock](#region-lock) on, a team that is too strong for a region cannot battle there.
+- **Start over in each region, if you want.** With [Region Lock](#region-lock) on, Pokemon above a region's maximum level cannot battle there.
 - **Fill a passport.** The trainer card has room for the 16 badges and both Leagues, and counts how many times you crossed the sea.
 - **Look for the legendaries of both.** Latias or Latios roams Hoenn while Raikou, Entei or Suicune roams Kanto.
 
@@ -27,19 +27,21 @@ You do not need any other mod.
 
 ## Region Lock
 
-The first time you cross, your team is usually too strong for the place you arrive in. With REGION LOCK on, you have to build a team for each region.
+An option for starting over in each region, so you don't cross the sea with a team that beats everybody.
 
-From your first boat trip on, a Pokemon over a region's limit cannot battle there. The limit is five levels over the best Pokemon of the next gym leader, so it goes up with each badge you win in that region:
+With it on, each region has a maximum level. A Pokemon above it cannot battle there. Every badge you win in that region raises the maximum:
 
 | Badges in the region | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | Kanto | 19 | 26 | 29 | 34 | 48 | 48 | 52 | 55 | 68 |
 | Hoenn | 20 | 24 | 29 | 34 | 36 | 38 | 47 | 51 | 63 |
 
-- A locked Pokemon stays in your team with a padlock on it. It can still Cut, Surf and Fly.
-- It can battle again when a badge raises the limit, or when you sail to a region where it fits. Once you win a region's League, that region has no limit.
-- Experience and Rare Candies stop at the limit too.
-- The captain tells you the limit before you sail, and you can change your team from the boxes when you arrive.
+For example, you arrive in Hoenn with a level 40 Charizard and no Hoenn badges. The maximum is 20, so Charizard cannot battle and you need other Pokemon. With your sixth Hoenn badge the maximum is 47, and Charizard can battle again.
+
+- You can still travel with a locked Pokemon. It has a padlock on it, and it can Cut, Surf and Fly.
+- Pokemon stop gaining experience at the maximum, and Rare Candies do not take them past it.
+- It starts with your first boat trip and works in both regions, each with its own badges. A region whose League you have won has no maximum.
+- The captain tells you the maximum before you sail, and you can change your team from the boxes when you arrive.
 - With [Advance Scaling](https://github.com/gpicart/adv-challenge/blob/main/adv_scaling/README.md), trainers go by the Pokemon you can use, not by the locked ones.
 
 It is off by default. Turn it on in OPTIONS, under CHALLENGE.
