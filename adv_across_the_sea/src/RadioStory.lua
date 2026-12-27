@@ -28,9 +28,16 @@ RadioStory.RECEPTION = byDay({ say("Welcome! The offices are upstairs,\nbut toda
 -- The three questions, and the RADIO for whoever gets them right.
 local GIVEN = {
   say("Three out of three! For you, our\nprize…"),
-  { "got", "{PLAYER} received the RADIO!" },
-  { "set", "RADIO_GIVEN" },
-  say("It's in your POKéPAD now. PROF. OAK\ntalks at any hour of the day."),
+  { "ifSet", "RADIO_GIVEN", yes = {
+    say("Oh! But you have a RADIO already. Then\nit has to be this."),
+    { "item", "ITEM_NUGGET", yes = { { "set", "QUIZ_WON" }, say("We're on the air all day long. Don't\nmiss us!") },
+      no = { say("And no room for it! Come back later.") } },
+  }, no = {
+    { "got", "{PLAYER} received the RADIO!" },
+    { "set", "RADIO_GIVEN" },
+    { "set", "QUIZ_WON" },
+    say("It's in your POKéPAD now. PROF. OAK\ntalks at any hour of the day."),
+  } },
 }
 
 local function wrong(words) return { say(words .. "\nCome and try again!") } end
@@ -46,8 +53,8 @@ local QUESTIONS = {
 
 RadioStory.QUIZ = {
   { "ifSet", "RADIO_ROCKETS_OFF", yes = {
-    { "ifSet", "RADIO_GIVEN", yes = { say("Do you like our programs? They're on\nthe air all day long!") }, no = {
-      { "ask", "Welcome! Three questions, and a RADIO\nif you know the answers. Shall we?",
+    { "ifSet", "QUIZ_WON", yes = { say("Do you like our programs? They're on\nthe air all day long!") }, no = {
+      { "ask", "Welcome! Three questions, and a prize\nif you know the answers. Shall we?",
         yes = QUESTIONS, no = { say("Another day, then!") } } } },
   }, no = { say("No questions today. They're the ones\nwho ask…") } },
 }
@@ -168,6 +175,11 @@ local ARCHER = {
     .. "And the POKéMON of the whole country.\nHow can I thank you?\\p"
     .. "This is small, but take it." },
   { "item", "ITEM_CLEAR_BELL" },
+  { "ifSet", "RADIO_GIVEN", no = {
+    say("DIRECTOR: And you don't have a RADIO?\nHow did you know, then? Here!"),
+    { "got", "{PLAYER} received the RADIO!" },
+    { "set", "RADIO_GIVEN" },
+  } },
   { "say", "DIRECTOR: Before this TOWER there was\nan old one here, all creaks.\\p"
     .. "We found that bell when we dug.\\p"
     .. "They say that all kinds of POKéMON\nlived here once. Maybe it has to do\\lwith the TIN TOWER of ECRUTEAK.\\p"

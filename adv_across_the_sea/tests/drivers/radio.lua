@@ -179,6 +179,7 @@ local function archer()
   Kit.shot("archer-after")
   Kit.equal(var("RADIO"), 5, "it is over")
   Kit.equal(has("ITEM_CLEAR_BELL"), 1, "a CLEAR BELL")
+  Kit.check(flag("RADIO_GIVEN"), "and the RADIO, for who had none")
   Kit.check(flag("RADIO_ROCKETS_OFF") and not flag("CITY_AWAY"), "TEAM ROCKET left the city")
   Kit.check(not flag("DIRECTOR_OFF_OFFICE"), "the DIRECTOR is back in his chair")
 end
