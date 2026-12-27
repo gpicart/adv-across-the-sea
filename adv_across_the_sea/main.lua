@@ -213,8 +213,9 @@
 -- they are in, and `exports.badges.count()` how many of all of them: Johto's
 -- are in both.  `exports.drawnRegions()` has it, with who its bosses are
 -- (src/DrawnRegion.lua), and `exports.nightLights(pair)` what shines on its
--- maps at night (src/NightLights.lua).  `exports.regionMaps()` are the pages of the
--- map as pictures (src/MapPictures.lua).  `exports.today.add(event)` puts something of another
+-- maps at night (src/NightLights.lua).  `exports.regionMaps()` are the pages
+-- of the map as pictures (src/MapPictures.lua).
+-- `exports.today.add(event)` puts something of another
 -- mod on TODAY's list, from "game.ready" on; src/TodayBook.lua says what an
 -- event is.
 
