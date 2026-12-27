@@ -11,7 +11,8 @@
 --   begun       the variable that says its opening is over, and from when
 --   harbour     the pier the boat sails from after three of its badges
 --   landing     where it lands before them, near the start of its story: the
---               boat stays there, so that the player can always go back
+--               boat stays there, so that the player can always go back, until
+--               the pier is open (Voyage:hasMoved)
 --   welcome     what its professor says on the landing: `first` offers the
 --               first POKéMON of the region; `ask` ends with a question
 --               that the player answers with the rival's name;
@@ -33,7 +34,8 @@
 -- of a pier on its left, with a cell of water between them: who surfs along the
 -- pier has a way.  `over` is the next map, where that ship lies on the water,
 -- and the boat's cell as that map counts.  `name` is what the captain calls the place,
--- and on a landing it comes after "I'll leave you".
+-- and on a landing it comes after "I'll leave you".  A pier's `known` is the
+-- flag that says that the player can get to it by land.
 return {
   {
     region = "kanto",
@@ -46,6 +48,7 @@ return {
     harbour = {
       map = "FR_VERMILION_CITY",
       name = "VERMILION CITY",
+      known = "FLAG_WORLD_MAP_VERMILION_CITY",
       lands = { x = 35, y = 29, facing = "down" },
       captain = { x = 35, y = 30, facing = "up" },
       boat = { x = 35, y = 33 },
@@ -102,6 +105,7 @@ return {
     harbour = {
       map = "EM_SLATEPORT_CITY",
       name = "SLATEPORT CITY",
+      known = "FLAG_VISITED_SLATEPORT_CITY",
       lands = { x = 36, y = 40, facing = "right" },
       captain = { x = 37, y = 40, facing = "left" },
       boat = { x = 38, y = 39, facing = "down", isMoored = true, over = { map = "EM_ROUTE134", x = -2, y = 39 } },
@@ -167,6 +171,7 @@ return {
     harbour = {
       map = "JO_OLIVINE_CITY",
       name = "OLIVINE CITY",
+      known = "TREE_FELL", -- until then the odd tree of ROUTE 36 closes the way
       lands = { x = 24, y = 24, facing = "right" },
       captain = { x = 25, y = 24, facing = "left" },
       boat = { x = 27, y = 22 },
