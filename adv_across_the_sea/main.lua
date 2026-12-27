@@ -98,7 +98,7 @@
 --     levels there: Advance Scaling's (src/SecondRegion.lua), or without it
 --     the ones the badges of the other regions make (src/RegionLevels.lua,
 --     src/BadgeLevels.lua), in OPTIONS (src/RegionOptions.lua), and
---     REGION LOCK (docs/dev/region-lock-plan.md): how high a POKéMON may be to
+--     FRESH START (docs/dev/region-lock-plan.md): how high a POKéMON may be to
 --     battle there (src/LevelLimit.lua, src/RegionLock.lua,
 --     src/LockedFoes.lua, src/LimitNotice.lua, src/Padlock.lua);
 --   * doors that open, tiles that move and floors that push
@@ -646,7 +646,7 @@ local function installLevels(m, engine, list, mod)
   return levels, options
 end
 
--- REGION LOCK: how strong the player may be.  `lock` has its limit, for the
+-- FRESH START: how strong the player may be.  `lock` has its limit, for the
 -- screens, and what is said of it.
 local function installLock(m, engine, list, mod, options, voyage)
   local limit = m.LevelLimit.new(engine, list, function() return options:get("regionLock") == "on" end,

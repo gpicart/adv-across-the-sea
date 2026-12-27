@@ -19,13 +19,13 @@ This is a beta. Both regions can be played from start to end, but there may be b
 - **Choose the order.** The second region gets stronger with the badges you bring. Arrive in Hoenn with three from Kanto and the first trainers are at level 22. Arrive as Kanto's champion and they are at 54.
 - **Start with any of nine Pokemon**, from Kanto, Johto or Hoenn. When you reach the second region, its professor gives you another one.
 - **Play as Red, Leaf, Ethan, Lyra, Brendan or May**, in either region.
-- **Start over in each region, if you want.** With [Region Lock](#region-lock) on, Pokemon above a region's maximum level cannot battle there.
+- **Start over in each region, if you want.** With [Fresh Start](#fresh-start) on, Pokemon above a region's maximum level cannot battle there.
 - **Fill a passport.** The trainer card has room for the 16 badges and both Leagues, and counts how many times you crossed the sea.
 - **Look for the legendaries of both.** Latias or Latios roams Hoenn while Raikou, Entei or Suicune roams Kanto.
 
 You do not need any other mod.
 
-## Region Lock
+## Fresh Start
 
 An option for starting over in each region, so you don't cross the sea with a team that beats everybody.
 

@@ -1,4 +1,4 @@
--- REGION LOCK without the game: the limits, who is left out of a battle, what
+-- FRESH START without the game: the limits, who is left out of a battle, what
 -- one may still win, and what is said.
 local Kit = dofile("adv_across_the_sea/tests/kit.lua")
 local t = Kit.new()

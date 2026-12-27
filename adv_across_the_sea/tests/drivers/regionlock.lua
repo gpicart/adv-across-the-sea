@@ -1,4 +1,4 @@
--- REGION LOCK played: the captain's words, the first trip with a team that is
+-- FRESH START played: the captain's words, the first trip with a team that is
 -- far ahead, the notice and the BOXES, the team, battles with those who fit
 -- and with nobody, growing up to the limit, the badges that raise it and the
 -- League that ends it, and going back.
