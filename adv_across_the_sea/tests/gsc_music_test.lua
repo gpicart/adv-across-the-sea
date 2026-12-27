@@ -170,6 +170,13 @@ t.equal(Bytes.tracks(once, notes)[1]:byte(-1), 0xB1, "a song that is played once
 once.tempos = { { at = 24, tempo = 99 } }
 t.check(Bytes.tracks(once, notes)[1]:find("\187\99", 1, true), "and changes its tempo")
 
+-- Who sings, stops and comes back plays each note once.
+local _, again = Arranger.arrange(score, { turn = 1, lead = { "trumpet", "horn", "trumpet" }, second = false,
+  bass = false })
+local seen, twice = {}, false
+for _, note in ipairs(again.leadtrumpet) do twice, seen[note.at] = twice or seen[note.at], true end
+t.check(next(seen) and not twice, "the first one again, only once")
+
 -- Only the strokes that fit beside four recordings, what matters first.
 local Room = Kit.module("GscRoom")
 local KICK, SNARE, RIM, SHAKEN = 36, 38, 40, 54

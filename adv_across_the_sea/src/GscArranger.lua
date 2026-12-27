@@ -10,6 +10,7 @@
 --            so (8)
 --   lead     who sings; a list takes turns.  `also` sings along: { who,
 --            octave, how loud, only in the even turns }
+--   octave   how many the tune goes up, when the others would cover it
 --   second, bass, tenor   who goes along, who has the bass, and who plays the
 --            bass where it was written, over it
 --   under    goes along with the second voice, as `also` with the first
@@ -114,11 +115,15 @@ local function middle(notes)
   return keys / math.max(1, #notes)
 end
 
+-- Each of them once, also who comes back in a later turn: twice would be the
+-- same note two times over.
 local function withOpener(names, opener)
-  local out = { opener or nil }
-  for _, name in ipairs(names) do
-    if name ~= opener then out[#out + 1] = name end
+  local out, isIn = {}, {}
+  local function add(name)
+    if name and not isIn[name] then out[#out + 1], isIn[name] = name, true end
   end
+  add(opener)
+  for _, name in ipairs(names) do add(name) end
   return out
 end
 
@@ -345,7 +350,7 @@ end
 function Work:arrange()
   local row = self.row
   local up = row.up or 0
-  self:sing("lead", row.lead or "flute", VOLUME.lead * (row.leads or 1), up)
+  self:sing("lead", row.lead or "flute", VOLUME.lead * (row.leads or 1), up + 12 * (row.octave or 0))
   local shift = self:bassShift()
   if row.bass ~= false then
     self:sing("bass", row.bass or "fretless", VOLUME.bass * (row.low or 1), shift + up, nil, true)
