@@ -18,7 +18,7 @@ local ROCKETS = { "Ahem! We are TEAM ROCKET!", "After three years of getting rea
 -- { species, place } in words; `name(species)` is the game's.
 local function told(news, name, random)
   local mon = name(news.species)
-  return { ("OAK: %s has been seen on %s."):format(mon, news.place),
+  return { ("OAK: %s has been seen %s."):format(mon, news.place),
     ("MARY: %s! %s"):format(mon, MARY[random(#MARY)]) }
 end
 

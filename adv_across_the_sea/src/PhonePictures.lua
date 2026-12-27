@@ -5,7 +5,9 @@
 --   { file = "birch" }    one of `files`, which are functions that read it
 --   { home = "<map>", person = 1, facing = "left" }
 --                         somebody of a map, in the place they are
---                         (src/PhoneScene.lua)
+--                         (src/PhoneScene.lua); `sprite`, their picture on
+--                         the map, instead of `person`; `width` and `height`,
+--                         for another window
 --   { spots = { { map, trainer }, ... } }
 --                         a road with its trainers on it
 local folder = (...):gsub("[^.]+$", "")
@@ -35,13 +37,19 @@ function PhonePictures:file(name)
   return self.read[name]
 end
 
+local function whoIs(map, sprite)
+  for _, object in ipairs(map.objects) do
+    if object.graphicsId == sprite then return object end
+  end
+end
+
 function PhonePictures:home(picture)
   local map = self.maps()[picture.home]
-  local person = map and map.objects[picture.person]
+  local person = map and (map.objects[picture.person] or whoIs(map, picture.sprite))
   if not person then return end
-  local window = PhonePainter.WINDOW
   local people = { { sprite = person.graphicsId, x = person.x, y = person.y, facing = picture.facing } }
-  return self.scene:paint(picture.home, people, window.width, window.height)
+  local window = PhonePainter.WINDOW
+  return self.scene:paint(picture.home, people, picture.width or window.width, picture.height or window.height)
 end
 
 -- Of the maps of a road, the one with the most of its trainers, and who they

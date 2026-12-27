@@ -43,7 +43,7 @@ scenes, after the flag of what is given there.
 | --- | --- |
 | 6.0 | SAFARI REPORT, with the WARDEN: where the wild ones are |
 | 9.0 | CHILL MUSIC |
-| 12.5 | WHO'S THAT POKéMON?, with BILL: a cry and three names, once a day |
+| 12.5 | WHO'S THAT POKéMON?, with BILL: a cry and three names, once a day; each third right answer a prize |
 | 14.5 | BATTLE MUSIC |
 | 16.5 | PLACES AND PEOPLE, with LILY |
 | 18.5 | LET'S ALL SING!, with FERN: march and lullaby, on the other days |
@@ -56,6 +56,10 @@ scenes, after the flag of what is given there.
 | 14.0 | CONTEST HOUR |
 | 17.0 | HOENN SOUND: the march by day, the lullaby by night |
 | 19.5 | BATTLE MUSIC |
+
+The WARDEN is only understood once he has his GOLD TEETH back: until then a
+helper repeats what he says. BILL has no show until somebody helps him out of
+his machine. What LILY tells is true of the place, and grows with the BADGES.
 
 CHILL MUSIC and BATTLE MUSIC play songs of the region one after another, each
 two times round, and do not change how many wild ones there are.
@@ -72,6 +76,9 @@ RUINS OF ALPH, where it brings the UNOWN that are still missing.
 - BUENA: one point a day on the BLUE CARD, up to 30, for the right password out
   of three; it is good until the next one is told. 2 points an ULTRA BALL or a
   FULL RESTORE, 3 a NUGGET or a RARE CANDY, 5 one of the vitamins.
+- BILL: a prize each third right answer, sent to the player's PC: a RARE CANDY,
+  a PP UP, a MOON STONE, a NUGGET and a SUN STONE, in that order and round
+  again. With the PC full it waits.
 
 ## Steps
 
@@ -79,7 +86,8 @@ RUINS OF ALPH, where it brings the UNOWN that are still missing.
 2. Songs that go on, march and lullaby, CHILL MUSIC and BATTLE MUSIC of Johto,
    the two odd signals. After Crystal's songs are in.
 3. LUCKY NUMBER, BUENA, and both on TODAY.
-4. Kanto. 5. Hoenn.
+4. What is said in Kanto. 5. What is said in Hoenn. The music stations of
+   both, LET'S ALL SING! and HOENN SOUND go with step 2, which makes songs go on.
 6. A run through the three regions with it, and the public text.
 
 ## Where things are
@@ -87,7 +95,8 @@ RUINS OF ALPH, where it brings the UNOWN that are still missing.
 `src/Radio.lua` is the layer, `src/RadioDial.lua` the dial with its programs
 (pure Lua; a station is described there), `src/RadioTalk.lua` cuts what is said
 in pages, `src/RadioScreen.lua` and `src/RadioPainter.lua` draw it,
-`src/RadioJohto.lua` has Johto's stations and `src/WildNews.lua` tells where a
+`src/RadioJohto.lua` and `src/RadioKanto.lua` have the stations, with
+`src/RadioQuiz.lua` for BILL's and `src/LilysNotes.lua` for LILY's, and `src/WildNews.lua` tells where a
 wild POKéMON is. `src/LuckyNumber.lua` and `src/BuenaShow.lua` are the two shows
 with prizes, by the days of `src/RadioDays.lua`, and `src/RadioPrizes.lua` what
 is said of them in the TOWER.

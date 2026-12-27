@@ -3,18 +3,18 @@
 local WildNews = {}
 WildNews.__index = WildNews
 
--- `roads`: a list of { map, place }, its name as it is said; `random(n)` as
+-- `roads`: a list of { map, place }, as "on ROUTE 1"; `random(n)` as
 -- math.random.
 function WildNews.new(engine, roads, random)
   return setmetatable({ engine = engine, roads = roads, random = random or math.random }, WildNews)
 end
 
--- The roads among the maps with wild POKéMON; `nameOf(map)`: its place.
+-- The roads among the maps with wild POKéMON; `nameOf(map)`: its place, "ROUTE 29".
 function WildNews.roads(maps, nameOf)
   local out = {}
   for map in pairs(maps) do
     local place = nameOf(map)
-    if place and place:find("^ROUTE") then out[#out + 1] = { map = map, place = place } end
+    if place and place:find("^ROUTE") then out[#out + 1] = { map = map, place = "on " .. place } end
   end
   table.sort(out, function(a, b) return a.map < b.map end)
   return out
