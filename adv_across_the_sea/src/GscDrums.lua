@@ -30,8 +30,8 @@ local LEVELS = { x = 88, X = 112, o = 64, ["-"] = 44 }
 local TOMS = { [SNARE] = "X.x.x...........", [HIGH_TOM] = "......x.x.......", [MID_TOM] = "..........x.x...",
   [LOW_TOM] = "..............X.", [KICK] = "X.......x......." }
 local ROLL = { [SNARE] = "..........o.xxXX", [KICK] = "X.......x......." }
-local TAPS = { [RIM] = "........o.o.xoxo", [HAT] = "o.o.o.o........." }
 
+-- `isLast`: the drums ask for a voice after everyone else.
 GscDrums.RHYTHMS = {
   battle = { [KICK] = { "X..x..x...x..x..", "X..x..x...x.x.x." }, [SNARE] = "....X.......X..-",
     [HAT] = "x-o-x-o-x-o-x-o-",
@@ -41,20 +41,26 @@ GscDrums.RHYTHMS = {
     fill = TOMS },
   march = { [KICK] = "X.......x.......", [SNARE] = { "....x..o....x.oo", "....x..o..o.x.oo" },
     [HAT] = "o...o...o...o...",
-    fill = ROLL },
+    fill = ROLL, isLast = true },
   pop = { [KICK] = { "X.....x.x.......", "X.....x.x..x...." }, [SNARE] = "....x.......x...", [HAT] = "o.-.o.-.o.-.o.-.",
-    fill = ROLL },
-  light = { [KICK] = "x.........x.....", [RIM] = "....o.......o...", [HAT] = "o.-.o.-.o.-.o.-.", fill = TAPS },
-  soft = { [KICK] = "o...............", [RIM] = "........-.......", [HAT] = "-...-...-...-...", fill = TAPS },
-  shaker = { [KICK] = "o...............", [TAMBOURINE] = "o...x...o...x.-.", fill = {}, isSoft = true },
-  shuffle = { [KICK] = "x.......x.......", [SNARE] = "....o.......o...", [HAT] = "o..-o..-o..-o..-", fill = ROLL },
-  walk = { [KICK] = "x.......x.......", [RIM] = "....o.......o.-.", [TAMBOURINE] = "..-...-...-...-.", fill = TAPS },
+    fill = ROLL, isLast = true },
+  light = { [KICK] = "x.........x.....", [RIM] = "....o.......o...",
+    [TAMBOURINE] = "o.-.o.-.o.-.o.-.", fill = {}, isLast = true },
+  soft = { [KICK] = "o...............", [RIM] = "........-.......",
+    [TAMBOURINE] = "-...-...-...-...", fill = {}, isLast = true },
+  shaker = { [KICK] = "o...............", [TAMBOURINE] = "o...x...o...x.-.", fill = {}, isLast = true },
+  shuffle = { [KICK] = "x.......x.......", [SNARE] = "....o.......o...",
+    [HAT] = "o..-o..-o..-o..-", fill = ROLL, isLast = true },
+  walk = { [KICK] = "x.......x.......", [RIM] = "....o.......o.-.",
+    [TAMBOURINE] = "..-...-...-...-.", fill = {}, isLast = true },
   dance = { [KICK] = "X...X...X...X...", [CLAP] = "....x.......x...", [OPEN] = "..o...o...o...o.",
-    [HAT] = "o..-o..-o..-o..-", fill = ROLL },
-  sneak = { [KICK] = "x.....o...o.....", [RIM] = "....o..-....o...", [HAT] = "o.--o.--o.--o.--", fill = TAPS },
+    [HAT] = "o..-o..-o..-o..-", fill = ROLL, isLast = true },
+  sneak = { [KICK] = "x.....o...o.....", [RIM] = "....o..-....o...",
+    [TAMBOURINE] = "o.--o.--o.--o.--", fill = {}, isLast = true },
   dark = { [KICK] = { "x...............", "x.........o....." }, [LOW_TOM] = "............-.o.", fill = {} },
   waltz = { [KICK] = "x...........", [RIM] = "....-...-...", [HAT] = "o...-...-...", fill = {} },
-  ride = { [KICK] = "x.....x.........", [RIM] = "....x.......x...", [RIDE] = "o.o-o.o-o.o-o.o-", fill = ROLL },
+  ride = { [KICK] = "x.....x.........", [RIM] = "....x.......x...",
+    [RIDE] = "o.o-o.o-o.o-o.o-", fill = ROLL, isLast = true },
 }
 
 -- What Crystal's channel of noise plays, in the band's drums.

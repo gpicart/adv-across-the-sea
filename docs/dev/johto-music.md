@@ -25,6 +25,10 @@ Edit its row in `GscSongs.TOWNS` and the other lists of `src/GscSongs.lua`; the 
 
 What limits it: the engine has five voices with recorded instruments and four of the old chip at once, and a sixth takes the place of another. That is why what is held is one note, why the hats are the chip's noise and why a struck chord shares its notes with a square.
 
+What makes an instrument sound poor: a recording played far slower or faster than the game plays it. Slower than about 8 kHz a harp, a marimba, a guitar or a plucked string is dull and noisy. So `home`, `low` and `high` in `src/GscBand.lua` are the keys Emerald's and FireRed's own songs give to each recording, and a melody is moved to them by whole phrases. The oboe, the koto and the church organ are not in the band: their recordings are rough and the game hardly uses them. A flute is doubled by a square, as the game does.
+
+The drums are the last to ask for a voice, except in battles and in the fastest songs: with too much at once a hit is lost, which is less noticeable than a chord that stops halfway.
+
 All the songs of Crystal have their row. Kanto's are not placed anywhere, because Emerald and FireRed have the console's own versions of them, and neither are the radio's, the title's and others that nothing in Johto asks for yet.
 
 ## Checks

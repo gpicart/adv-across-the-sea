@@ -33,7 +33,7 @@ local LOUDEST = 127
 local VOLUME = { lead = 92, also = 48, second = 60, bass = 82, tenor = 34, part = 40, drums = 74, hiss = 34 }
 local PAN = { lead = 66, also = 84, second = 34, third = 94, bass = 64, tenor = 90, drums = 62 }
 local SIDES = { 98, 28, 108, 20 } -- of what is added
-local HISS = { [GscDrums.HAT] = { "hat", 88 }, [GscDrums.OPEN] = { "open", 84 } } -- and the key
+local HISS = { [GscDrums.HAT] = { "hat", 80 }, [GscDrums.OPEN] = { "open", 76 } } -- and the key
 local ACCENT, FIRST = 1.04, 1.1
 local DRAWN, CLIPPED = 0.97, 0.9 -- how much of its length a note lasts
 local SHORTEST = 9 -- units
@@ -288,8 +288,8 @@ function Work:arrange()
   local row = self.row
   local up = row.up or 0
   self:sing("lead", row.lead or "flute", VOLUME.lead * (row.leads or 1), up)
-  local isSoft = row.drums and GscDrums.RHYTHMS[row.drums].isSoft
-  if (row.drums or #self.played > 0) and not isSoft then self:drums() end
+  local isLast = row.drums and GscDrums.RHYTHMS[row.drums].isLast
+  if (row.drums or #self.played > 0) and not isLast then self:drums() end
   local shift = self:bassShift()
   if row.bass ~= false then
     self:sing("bass", row.bass or "fretless", VOLUME.bass * (row.low or 1), shift + up, nil, true)
@@ -310,7 +310,7 @@ function Work:arrange()
     self.layer = nil
   end
   for index, part in ipairs(row.parts or {}) do self:figure(index, part) end
-  if isSoft then self:drums() end -- the last to come has no place if there are too many
+  if isLast then self:drums() end -- the last to come has no place if there are too many
 end
 
 local function inOrder(a, b)
