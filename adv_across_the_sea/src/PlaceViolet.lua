@@ -1,5 +1,23 @@
 -- Violet City: SPROUT TOWER at the end of its avenue between two ponds, the
 -- GYM, EARL's academy, and the way south to Route 32.
+local WayLists = require((...):gsub("[^.]+$", "") .. "WayLists")
+local times, step = WayLists.times, WayLists.step
+
+-- EARL goes round on himself.
+local function spin()
+  local ways = { "walk", "earl" }
+  for _, way in ipairs({ "down", "left", "up", "right" }) do step(ways, "look " .. way, "wait") end
+  return ways
+end
+
+-- From where he stands, (13, 32), to the door of his academy, (30, 33), with
+-- the player behind him.  `way`: the one to his place from the player's, who
+-- is not walked through: he goes to the right first when they are below.
+local function toAcademy(way)
+  local aside = way == "left" and 0 or 1
+  return step({ "follow", "earl", way }, times(aside, "right"), "down", "down", times(17 - aside, "right"))
+end
+
 return {
   id = "JO_VIOLET_CITY",
   mapType = 2, -- a city
@@ -90,9 +108,19 @@ return {
       }, no = {
         { "say", "No? Then study, you must!\nWonderful at teaching, I am." },
       } },
-      { "say", "To my academy come!\nWaiting there, I will be." },
-      { "walk", "earl", "down", "right", "right", "right", "right", "right", "right" },
+      { "say", "To my academy come!\nBehind me, stay you must." },
+      { "song", "MUS_RG_FOLLOW_ME" },
+      spin(),
+      { "ifFacing", "left", yes = { toAcademy("left") }, no = {
+        { "ifFacing", "up", yes = { toAcademy("up") }, no = { toAcademy("right") } },
+      } },
+      spin(),
+      { "walk", "earl", "look left" },
+      { "say", "My academy, this is! Come in, and\nmuch you will learn." },
+      { "sound", "SE_DOOR" },
+      { "walk", "earl", "up" },
       { "leave", "earl" },
+      { "song" },
       { "set", "EARL_INSIDE" },
       { "clear", "EARL_OUTSIDE" },
     } },

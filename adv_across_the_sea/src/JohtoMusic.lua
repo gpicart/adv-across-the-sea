@@ -92,6 +92,7 @@ JohtoMusic.INSTEAD = {
   CAUGHT = "SuccessfulCapture", VICTORY_WILD = "WildPokemonVictory", VICTORY_TRAINER = "TrainerVictory",
   VICTORY_GYM_LEADER = "GymLeaderVictory", VICTORY_LEAGUE = "GymLeaderVictory",
   ENCOUNTER_RIVAL = "LookRival", RIVAL_EXIT = "AfterTheRivalFight", ENCOUNTER_ROCKET = "RocketTheme",
+  FOLLOW_ME = "ShowMeAround", HELP = "Mom",
   ROCKET_HIDEOUT = "RocketTheme", VS_LEGEND = "SuicuneBattle", VS_DEOXYS = "SuicuneBattle",
 }
 

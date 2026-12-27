@@ -19,21 +19,31 @@ local function floor(place, rows, pillar)
   return place
 end
 
--- Silver, beside the pillar, from where the ELDER is seen.
-local SCENE = { cells = { { 6, 8 }, { 9, 8 } }, var = "TOWER", is = 0, steps = {
-  { "walk", "player", "look up" },
-  { "say", "ELDER: You fight very well, that's\ntrue. I'll give you what I promised.\\p"
-    .. "But treat your POKéMON better. You\nare much too hard on them.\\p"
-    .. "They aren't something to fight with…" },
-  { "walk", "silver", "look down", "wait" },
-  { "say", "SILVER: …Humph!\nHe calls himself ELDER, and he's weak.\\p"
-    .. "Of course he is. All that nonsense\nabout being nice to POKéMON!\\p"
-    .. "I only want the strong ones. The rest\nare no use to me." },
-  { "sound", "SE_WARP_IN" },
-  { "leave", "silver" },
-  { "set", "SILVER_LEFT_TOWER" },
-  { "var", "TOWER", 1 },
-} }
+-- Silver, from beside the pillar, where the ELDER is seen; `x`: the player's
+-- column.  He comes down to the cell above the player's.
+local function silver(x)
+  local come = { "walk", "silver" }
+  for _ = x + 1, 8 do come[#come + 1] = "left" end
+  for _ = 9, x do come[#come + 1] = "right" end
+  for _ = 5, 7 do come[#come + 1] = "down" end
+  return { cells = { { x, 8 } }, var = "TOWER", is = 0, steps = {
+    { "walk", "player", "look up" },
+    { "say", "ELDER: You fight very well, that's\ntrue. I'll give you what I promised.\\p"
+      .. "But treat your POKéMON better. You\nare much too hard on them.\\p"
+      .. "They aren't something to fight with…" },
+    { "walk", "silver", "look down", "!", "wait" },
+    { "song", "MUS_RG_ENCOUNTER_RIVAL" },
+    come,
+    { "say", "SILVER: …Humph!\nHe calls himself ELDER, and he's weak.\\p"
+      .. "Of course he is. All that nonsense\nabout being nice to POKéMON!\\p"
+      .. "I only want the strong ones. The rest\nare no use to me." },
+    { "sound", "SE_WARP_IN" },
+    { "leave", "silver" },
+    { "set", "SILVER_LEFT_TOWER" },
+    { "var", "TOWER", 1 },
+    { "song" },
+  } }
+end
 
 local FIRST = {
   "................",
@@ -169,7 +179,7 @@ return {
         { "ifSet", "FLASH_GIVEN", no = { { "item", "ITEM_HM05" }, { "set", "FLASH_GIVEN" } } },
         { "say", "ELDER: May you learn on your way,\nand grow with it." },
       } },
-      { "silver", 8, 5, "up", hidden = "SILVER_LEFT_TOWER" },
+      { "silver", 8, 4, "up", hidden = "SILVER_LEFT_TOWER" },
       { "sage", 6, 14, "right", name = "jin", trainer = "jin", sight = 3, talk = {
         { "say", "The TRAINER grows with the POKéMON.\nNo, wait. Is it the other way?" },
       } },
@@ -186,6 +196,6 @@ return {
     signs = { { 6, 2, STATUE }, { 9, 2, STATUE }, { 3, 16, STATUE }, { 12, 16, STATUE },
       { 7, 1, "A BELLSPROUT, in four strokes of ink.\nIt looks strong." },
       { 8, 1, "“First the root, and then the leaf.”" } },
-    scenes = { SCENE },
+    scenes = { silver(6), silver(9) },
   }, THIRD, { "pillarTop", 6, 5 }),
 }

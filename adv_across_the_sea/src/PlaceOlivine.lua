@@ -1,24 +1,52 @@
 -- Olivine City, the port of Johto: its lighthouse, a GYM without its LEADER,
 -- and the road to the beach on the west.
-local ROW = {} -- in front of the GYM, one row away from Silver
-for x = 6, 14 do ROW[#ROW + 1] = { x, 13 } end
-ROW[#ROW + 1], ROW[#ROW + 2] = { 8, 12 }, { 12, 12 }
+local SILVER_X, SILVER_Y = 10, 12 -- in front of the GYM
+local AWAY = 8 -- steps until he is not seen
 
-local SILVER = {
-  { "walk", "silver", "!", "wait" },
-  { "song", "MUS_RG_ENCOUNTER_RIVAL" },
-  { "say", "SILVER: …You again?\\p"
-    .. "Don't make that face. I don't waste\nmy time on weaklings like you.\\p"
-    .. "And speaking of weaklings, the LEADER\nof this GYM isn't here.\\p"
-    .. "She's up in the LIGHTHOUSE, nursing a\nsick POKéMON. Boo-hoo!\\p"
-    .. "A POKéMON that can't battle is of no\nuse. Let it go and be done with it!\\p"
-    .. "Go and train in the LIGHTHOUSE. Maybe\nyou'll be a little less weak." },
-  { "walk", "silver", "right", "right", "right", "right", "right", "right" },
-  { "leave", "silver" },
-  { "set", "SILVER_LEFT_OLIVINE" },
-  { "var", "OLIVINE", 1 },
-  { "song" },
-}
+local function add(walk, count, way)
+  for _ = 1, count do walk[#walk + 1] = way end
+  return walk
+end
+
+-- What he says, and he goes away to the right; `down`: whether the player is
+-- in his way.  `come`: how he gets to the player, if he was not there.
+local function silver(come, down)
+  local steps = {
+    { "walk", "silver", "!", "wait" },
+    { "song", "MUS_RG_ENCOUNTER_RIVAL" },
+    { "say", "SILVER: …You again?\\p"
+      .. "Don't make that face. I don't waste\nmy time on weaklings like you.\\p"
+      .. "And speaking of weaklings, the LEADER\nof this GYM isn't here.\\p"
+      .. "She's up in the LIGHTHOUSE, nursing a\nsick POKéMON. Boo-hoo!\\p"
+      .. "A POKéMON that can't battle is of no\nuse. Let it go and be done with it!\\p"
+      .. "Go and train in the LIGHTHOUSE. Maybe\nyou'll be a little less weak." },
+    { "song", "MUS_RG_RIVAL_EXIT" },
+    add(down and { "walk", "silver", "down" } or { "walk", "silver" }, AWAY, "right"),
+    { "leave", "silver" },
+    { "set", "SILVER_LEFT_OLIVINE" },
+    { "var", "OLIVINE", 1 },
+    { "song" },
+  }
+  for i, step in ipairs(come or {}) do table.insert(steps, 2 + i, step) end
+  return steps
+end
+
+-- He comes to the cell above the player's or, in his own row, beside it.
+local function meets(x, y)
+  local isBeside = y == SILVER_Y
+  local steps, way = math.abs(x - SILVER_X) - (isBeside and 1 or 0), x < SILVER_X and "left" or "right"
+  local come = add({ "walk", "silver" }, steps, way)
+  if not isBeside then come[#come + 1] = "look down" end
+  local look = not isBeside and "up" or way == "left" and "right" or "left"
+  return { cells = { { x, y } }, var = "OLIVINE", is = 0,
+    steps = silver({ come, { "walk", "player", "look " .. look } }, isBeside and way == "right") }
+end
+
+local function meetings()
+  local out = { meets(8, SILVER_Y), meets(12, SILVER_Y) }
+  for x = 6, 14 do out[#out + 1] = meets(x, SILVER_Y + 1) end
+  return out
+end
 
 return {
   id = "JO_OLIVINE_CITY",
@@ -91,7 +119,9 @@ return {
     { 20, 29, "down", to = "JO_OLIVINE_PORT", at = 1, aside = true },
   },
   people = {
-    { "silver", 10, 12, "down", hidden = "SILVER_LEFT_OLIVINE", talk = SILVER },
+    { "silver", SILVER_X, SILVER_Y, "down", hidden = "SILVER_LEFT_OLIVINE", talk = {
+      { "ifFacing", "left", yes = silver(nil, true), no = silver() },
+    } },
     { "OBJ_EVENT_GFX_SAILOR", 26, 29, "right", name = "lookout", talk = {
       { "ifIs", "AMPHY", 2, yes = {
         { "say", "The light is back! Now no ship will\nlose its way." },
@@ -118,5 +148,5 @@ return {
     { 21, 26, "OLIVINE PORT\nPier of the FAST SHIP" },
     { 33, 31, "OLIVINE LIGHTHOUSE\nIts friends call it GLITTER." },
   },
-  scenes = { { cells = ROW, var = "OLIVINE", is = 0, steps = SILVER } },
+  scenes = meetings(),
 }

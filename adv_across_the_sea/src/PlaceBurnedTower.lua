@@ -6,6 +6,7 @@ local RoomLetters = require(folder .. "RoomLetters")
 local TOWN, CELLAR = "JO_ECRUTEAK_CITY", "JO_BURNED_TOWER_B1F"
 
 local SCORN = {
+  { "song", "MUS_RG_RIVAL_EXIT" },
   { "say", "SILVER: …Humph! It's always the same\nwith the weak. You talk too much.\\p"
     .. "And you'd never catch a POKéMON of\nlegend anyway." },
 }
@@ -14,6 +15,9 @@ local MEETING = {
   { "walk", "player", "look left" },
   { "walk", "silver", "look right", "!", "wait" },
   { "song", "MUS_RG_ENCOUNTER_RIVAL" },
+  -- Round the hole, to the cell below the player's.
+  { "walk", "silver", "down", "right", "right", "right", "look up" },
+  { "walk", "player", "look down" },
   { "say", "SILVER: ……\n…Oh. It's you.\\p"
     .. "They say that POKéMON of legend sleep\nhere. I came for them.\\p"
     .. "And there's nothing! All this way to\nan old ruin for nothing!\\p"

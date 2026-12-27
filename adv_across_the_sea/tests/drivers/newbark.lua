@@ -110,7 +110,8 @@ local function stopped()
   Kit.shot("stopped")
   Kit.finish()
   Kit.check(Kit.wasSaid("You can't go without one"), "a neighbour stops who has none")
-  Kit.equal(Kit.where(), TOWN .. " 8,15", "and brings them back")
+  Kit.check(Kit.wasSaid("PROF. ELM was asking"), "and says where to go")
+  Kit.equal(Kit.where(), TOWN .. " 9,15", "and brings them back")
 end
 
 -- Everybody, before and after, by their scripts.

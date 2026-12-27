@@ -1,24 +1,10 @@
 -- Cherrygrove City, by the sea: the first CENTER and the first MART of Johto,
 -- and three homes.  The road from the east meets the one that goes north.
+local WayLists = require((...):gsub("[^.]+$", "") .. "WayLists")
+local times, step, rows = WayLists.times, WayLists.step, WayLists.rows
+
 local GATE = 42 -- the column where the city begins: the trees leave two rows
 local ROWS = { 10, 11 }
-
-local function times(count, way)
-  local out = {}
-  for i = 1, count do out[i] = way end
-  return out
-end
-
--- One step of a script out of its first words and lists of ways.
-local function step(first, ...)
-  for _, list in ipairs({ ... }) do
-    for _, way in ipairs(type(list) == "table" and list or { list }) do first[#first + 1] = way end
-  end
-  return first
-end
-
--- Up or down from a row to another.
-local function rows(from, to) return times(math.abs(to - from), to > from and "down" or "up") end
 
 local SHOES = {
   { "ifSet", "FLAG_SYS_B_DASH", yes = {
@@ -35,6 +21,7 @@ local SHOES = {
 -- (39, 10), on the road.
 local function tour(y)
   return {
+    { "song", "MUS_RG_FOLLOW_ME" },
     step({ "follow", "guide", "left", "left" }, rows(y, 7), times(2, "left")),
     { "say", "GUIDE: This is a POKéMON CENTER.\nThey heal your POKéMON in no time.\\p"
       .. "You'll come here a lot, believe me." },
@@ -46,12 +33,14 @@ local function tour(y)
     step({ "follow", "guide" }, times(3, "left"), times(7, "down"), times(3, "left")),
     { "say", "GUIDE: And this is the sea.\nLook at it!\\p"
       .. "Some POKéMON are only found in the\nwater. One day you'll go and see." },
-    step({ "follow", "guide" }, "down", times(15, "right"), "up", "left"),
-    { "walk", "guide", "look right" },
+    step({ "follow", "guide", "left" }, "down", "right", "right", "up", times(8, "right")),
+    { "walk", "guide", "look left" },
+    { "song" },
     { "say", "GUIDE: Here…\nIt's my home! Thanks for the walk.\\p"
       .. "Let me give you a little something." },
     SHOES[1],
     { "say", "GUIDE: Good luck on your journey!" },
+    { "sound", "SE_DOOR" },
     { "walk", "guide", "up" },
     { "leave", "guide" },
     { "set", "GUIDE_INSIDE" },
@@ -87,8 +76,8 @@ local function silver(y)
     { "say", "…You. The one from the laboratory.\\p"
       .. "He gave you a POKéMON? You?\nWhat a waste.\\p"
       .. "Don't you get it? I've got a good\none too. I'll show you!" },
-    { "fight", "silver1", won = { { "say", "…Humph. Are you happy you won?" } },
-      lost = { { "say", "…Humph. That was a waste of time." } } },
+    { "fight", "silver1", won = { { "song", "MUS_RG_RIVAL_EXIT" }, { "say", "…Humph. Are you happy you won?" } },
+      lost = { { "song", "MUS_RG_RIVAL_EXIT" }, { "say", "…Humph. That was a waste of time." } } },
     { "walk", "silver", aside, "left", "left" },
     { "walk", "player", "look left" },
     { "say", "Something falls from his pocket.\\p"
@@ -96,7 +85,6 @@ local function silver(y)
     { "walk", "silver", "look right", "!", "right" },
     { "say", "Hey! Give me that!\\p…You read my name, didn't you?" },
     { "say", "SILVER: I'm going to be the strongest\nTRAINER there is. Remember it." },
-    { "song", "MUS_RG_RIVAL_EXIT" },
     step({ "walk", "silver" }, times(4, "left"), times(3, "up"), times(3, "left")),
     { "leave", "silver" },
     { "set", "SILVER_OFF_ROAD" },

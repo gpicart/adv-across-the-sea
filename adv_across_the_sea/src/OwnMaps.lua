@@ -1,6 +1,7 @@
 -- The maps of a region that is read from no game, added to Emerald's.
 local folder = (...):gsub("[^.]+$", "")
 local Doorways = require(folder .. "Doorways")
+local OwnEscapes = require(folder .. "OwnEscapes")
 local OwnPlaces = require(folder .. "OwnPlaces")
 local WestDoor = require(folder .. "WestDoor")
 
@@ -22,7 +23,8 @@ function OwnMaps.define(region, place, blocks, engine, songs, section)
   local def = engine.Dataset.newMapDef(place.id, {
     width = blocks.grid.width, height = blocks.grid.height, warps = Doorways.warps(place),
     mapType = place.mapType, pair = region.tag .. place.id, connections = place.connections,
-    allowRunning = inside and 0 or 1, bikingAllowed = inside and 0 or 1, allowEscaping = 0,
+    allowRunning = inside and 0 or 1, bikingAllowed = inside and 0 or 1,
+    allowEscaping = OwnEscapes.isAllowed(place.id) and 1 or 0,
     weather = place.weather, cave = place.dark and 1 or 0, music = songs[place.song],
     regionMapSectionId = section,
   })
