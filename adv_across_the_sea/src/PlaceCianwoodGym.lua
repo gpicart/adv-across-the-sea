@@ -1,29 +1,31 @@
--- The GYM of Cianwood City: a dojo, the boulders to push with STRENGTH, and
--- CHUCK under his waterfall.
+-- The GYM of Cianwood City: a dojo in the rock (src/DojoFloor.lua), the
+-- boulders to push with STRENGTH, and CHUCK under his waterfall.
 local folder = (...):gsub("[^.]+$", "")
+local DojoFloor = require(folder .. "DojoFloor")
+local HoleFloor = require(folder .. "HoleFloor")
 local RadioNews = require(folder .. "RadioNews")
 local RoomLetters = require(folder .. "RoomLetters")
-local TOP = 5 -- the first row below the waterfall
+local TOP = DojoFloor.TOP -- the first row below the waterfall
 local ROWS = {
-  "|........|",
-  "|........|",
-  "|...==...|",
-  "|........|",
-  "====..====",
-  "|.B...B..|",
-  "|.B...B..|",
-  "==......==",
-  "|........|",
-  "BBBB..BBBB",
-  "|........|",
-  "|........|",
-  "====..====",
-  "|........|",
-  "|..S..S..|",
-  "==......==",
-  "..==..==..",
+  "        |........|",
+  "        |........|",
+  "        |...==...|",
+  "        |........|",
+  "        ====..====",
+  "        |.B...B..|",
+  "        |.B...B..|",
+  "        ==......==",
+  "        |........|",
+  "        BBBB..BBBB",
+  "        |........|",
+  "        |........|",
+  "        ====..====",
+  "        |........|",
+  "        |..S..S..|",
+  "        ==......==",
+  "        ..==..==..",
 }
-local BOULDERS = { { 5, TOP }, { 3, TOP + 6 }, { 4, TOP + 6 }, { 5, TOP + 6 } }
+local BOULDERS = { { 13, TOP }, { 11, TOP + 6 }, { 12, TOP + 6 }, { 13, TOP + 6 } }
 
 local GIVES = {
   { "say", "CHUCK: And here, take this one, too!" },
@@ -52,29 +54,29 @@ local gym = {
   id = "JO_CIANWOOD_GYM",
   mapType = 8, -- an inside
   song = "MUS_RG_GYM",
-  room = { walls = "dojo", width = 10, height = 22 },
+  room = { open = HoleFloor.COLOR, width = 26, height = 27 },
   things = RoomLetters.of(ROWS, TOP, "logs", {
-    { "waterfall", 2, 0 }, { "scroll", 1, 0 }, { "scroll", 8, 0 }, { "gymMat", 4, 21 },
+    { "rockDojo", 0, 0 }, { "gymMat", 12, 25 },
   }),
   doors = {
-    { 4, 21, "down", to = "JO_CIANWOOD_CITY", at = 2 },
-    { 5, 21, "down", to = "JO_CIANWOOD_CITY", at = 2, aside = true },
+    { 12, 25, "down", to = "JO_CIANWOOD_CITY", at = 2 },
+    { 13, 25, "down", to = "JO_CIANWOOD_CITY", at = 2, aside = true },
   },
   people = {
-    { "chuck", 4, 5, "down", trainer = "chuck", won = WON, talk = {
+    { "chuck", 12, 9, "down", trainer = "chuck", won = WON, talk = {
       { "ifSet", "CHUCK_TM", yes = {
         { "say", "CHUCK: WAHAHA! That was a good battle!\\p"
           .. "But a loss is a loss. From now on I\ntrain day and night!" },
       }, no = GIVES },
     } },
-    belt("yoshi", 2, 16, "right", 3, "You and your POKéMON are close, too.\nIt shows!"),
-    belt("lao", 7, 16, "left", 3, "FIGHTING POKéMON have one fear:\nthe PSYCHIC ones."),
-    belt("nob", 3, 13, "right", 3, "…\\p…\\pHe has nothing to say."),
-    belt("lung", 5, 9, "left", 1, "My POKéMON lost… And my pride is\nbroken in a thousand pieces…"),
+    belt("yoshi", 10, 20, "right", 3, "You and your POKéMON are close, too.\nIt shows!"),
+    belt("lao", 15, 20, "left", 3, "FIGHTING POKéMON have one fear:\nthe PSYCHIC ones."),
+    belt("nob", 11, 17, "right", 3, "…\\p…\\pHe has nothing to say."),
+    belt("lung", 13, 13, "left", 1, "My POKéMON lost… And my pride is\nbroken in a thousand pieces…"),
   },
   signs = {
-    { 1, 1, "“A calm mind, and a hard fist.”" }, { 8, 1, "“Wash your doubts away.”" },
-    { 3, 19, "CIANWOOD CITY POKéMON GYM\nLEADER: CHUCK" }, { 6, 19, "CIANWOOD CITY POKéMON GYM\nLEADER: CHUCK" },
+    { 9, 8, "“A calm mind, and a hard fist.”" }, { 16, 8, "“Wash your doubts away.”" },
+    { 11, 23, "CIANWOOD CITY POKéMON GYM\nLEADER: CHUCK" }, { 14, 23, "CIANWOOD CITY POKéMON GYM\nLEADER: CHUCK" },
   },
 }
 for i, at in ipairs(BOULDERS) do

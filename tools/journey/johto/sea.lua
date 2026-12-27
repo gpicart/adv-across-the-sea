@@ -51,7 +51,7 @@ end
 -- The boulders at the sides go up, and the one between them out of the way.
 local function dojo(game)
   J.go(game, "CIANWOOD_GYM")
-  J.look(game, 5, 12, "up")
+  J.look(game, 13, 16, "up")
   J.walk(game, "up", "down", "left", "left", "up", "right", "up")
   J.badge(game, "chuck", 5)
   J.go(game, "CIANWOOD_CITY")

@@ -245,14 +245,15 @@ end
 local function boulders()
   knows(STRENGTH)
   Kit.setFlag(J.flagId("PLAIN_BADGE"))
-  Kit.go(DOJO, 5, 12, "up")
+  Kit.go(DOJO, 13, 16, "up")
   Kit.shot("dojo")
   Kit.tap("a", 40)
   Kit.finish("a")
-  walk({ { "up", 5, 11 }, { "down", 5, 12 }, { "left", 3, 12 }, { "up", 3, 11 }, { "right", 4, 11 }, { "up", 4, 10 } })
+  walk({ { "up", 13, 15 }, { "down", 13, 16 }, { "left", 11, 16 }, { "up", 11, 15 }, { "right", 12, 15 },
+    { "up", 12, 14 } })
   U.wait(STILL)
   Kit.shot("boulder-pushed")
-  Kit.equal(Kit.where(), DOJO .. " 4,10", "and the way is open")
+  Kit.equal(Kit.where(), DOJO .. " 12,14", "and the way is open")
 end
 
 local function dojo()
