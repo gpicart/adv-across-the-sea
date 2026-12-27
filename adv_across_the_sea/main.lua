@@ -165,7 +165,7 @@
 --     src/RoomPainter.lua, src/Furniture.lua, src/TheatreStage.lua,
 --     src/BurnedFloor.lua, src/GhostFloor.lua, src/HoleFloor.lua, src/TowerFloor.lua,
 --     src/TowerRails.lua, src/FoundryFloor.lua, src/IceFloor.lua,
---     src/GymPieces.lua, src/HeartPicture.lua, src/RoomLetters.lua,
+--     src/GymPieces.lua, src/GreenhouseFloor.lua, src/RoomLetters.lua,
 --     src/FarmPieces.lua, src/HideoutPieces.lua, src/RocketMachine.lua,
 --     src/PlanWalls.lua, src/HideoutPlans.lua, src/ThinWalls.lua,
 --     src/RadioPlans.lua, src/RadioPieces.lua, src/UndergroundPlans.lua,
@@ -293,7 +293,7 @@ local MODULES = {
   "Apricorns", "KurtBalls", "KurtBallPainter", "KurtsWork", "CornerPrizes", "CornerFlip", "JohtoTrades",
   "FruitTrees", "OwnCalendar", "Boulders", "OwnRematches", "NewBarkFriend", "TitleScreen", "TitlePainter",
   "MapLayouts", "RegionRules", "VoxelDiorama", "SuperVoxel", "DeepMaps", "SkyShaft", "GhostDeep", "CraterDeep",
-  "LakeDeep", "TreeDeep", "FallDeep", "FoundryDeep",
+  "LakeDeep", "TreeDeep", "FallDeep", "FoundryDeep", "GreenhouseDeep",
 }
 
 -- The engine's modules the steps below use, by the name they are given.
@@ -1335,7 +1335,8 @@ local function fitMapViewers(m, engine, mod, maps, kanto)
     return isRegions and kanto.import.game or nil
   end
   m.DeepMaps.install(engine, m.Johto.tag, { m.SkyShaft, m.GhostDeep, m.CraterDeep.BELOW, m.CraterDeep.ABOVE,
-    m.LakeDeep, m.TreeDeep, m.FallDeep, m.FoundryDeep })
+    m.LakeDeep, m.TreeDeep, m.FallDeep, m.FoundryDeep,
+    m.GreenhouseDeep })
   if mod.find(m.VoxelDiorama.ID) then
     m.VoxelDiorama.install(engine, m.RegionRules.new(gameOf):answerFamily(engine.Family))
   end
