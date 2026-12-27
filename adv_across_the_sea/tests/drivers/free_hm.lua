@@ -55,7 +55,7 @@ local function begin()
     if name:find("^FLAG_VISITED_") then Kit.setFlag(M.Constants.of("emerald"):flag(name)) end
   end
   findOptions()
-  equal(options:get("freeHm"), "off", "a new game starts with it")
+  equal(options:get("freeHm"), "on", "a new game starts with it")
 end
 
 -- A, and whether the game ends up asking; the question is left open.
