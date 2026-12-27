@@ -40,6 +40,7 @@ end
 local function setup()
   local exports = Kit.game.mods.exports.adv_across_the_sea
   calls = exports.tests.calls
+  if calls.own.radio then calls.own.radio.give() end -- nobody calls about it
   for _, one in ipairs(exports.regions()) do
     if one.id == "kanto" then row = one end
   end

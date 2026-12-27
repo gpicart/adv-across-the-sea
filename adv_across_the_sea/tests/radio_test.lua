@@ -107,6 +107,31 @@ dial:open("johto", list())
 t.equal(dial.program.name, "TEAM ROCKET", "TEAM ROCKET on the air")
 for _, station in ipairs(list()) do t.equal(station.programs[1].name, "TEAM ROCKET", "also on " .. station.at) end
 
+-- Who gives it in the other regions: right after what the game gives there.
+local RadioGivers = Kit.module("RadioGivers")
+local key, scripts, texts = RadioGivers.scripts(RadioGivers.LIST[1], 77)
+local bundle = { events = { LAB = { objects = { { scriptKey = "oak" } } }, TOWN = {} }, scripts = {
+  oak = { { op = "goto", target = "dex", [1] = "dex" } },
+  dex = { { op = "setflag", [1] = 5 }, { op = "special", [1] = 9 }, { op = "setvar", [1] = 1, [2] = 1 },
+    { op = "loadword", value = "text" }, { op = "end" } },
+  other = { { op = "setflag", [1] = 5 } } } }
+t.equal(RadioGivers.insert(bundle, "LAB", 5, key), 1, "the scene that sets the flag")
+t.equal(bundle.scripts.dex[4].target, "radio:kanto", "once all of it is written down")
+t.equal(#bundle.scripts.other, 1, "and no other place")
+t.equal(RadioGivers.insert(bundle, "TOWN", 5, key), 0, "nobody there")
+for _, row in ipairs(RadioGivers.LIST) do
+  local _, rows, words = RadioGivers.scripts(row, 77)
+  for _, steps in pairs(rows) do
+    for _, one in ipairs(steps) do
+      if one.op == "loadword" then t.check(words[one.value], one.value .. " is written") end
+    end
+  end
+  for name, said in pairs(words) do
+    for line in (said:gsub("\\p", "\n") .. "\n"):gmatch("(.-)\n") do t.check(#line <= 40, name .. ": " .. line) end
+  end
+end
+t.check(scripts[key .. ":held"] and texts[key .. ":has"], "whoever has one is told of the stations")
+
 -- The questions that give it.
 local function ends(steps, answers)
   for _, step in ipairs(steps) do
