@@ -102,7 +102,8 @@
 --     src/HoennNews.lua, src/ContestHour.lua, src/WildNews.lua), and the
 --     music that goes on while the player walks (src/RadioStations.lua,
 --     src/RadioSongs.lua, src/RadioMusic.lua, src/RadioWaves.lua,
---     src/RadioDisc.lua, src/RadioSignals.lua);
+--     src/RadioDisc.lua, src/RadioSignals.lua,
+--     src/RadioBackgrounds.lua);
 --   * what other mods ask of each region (src/RegionRows.lua);
 --   * the boat between the regions, and the professor who waits on the other
 --     side (src/Shores.lua, src/Voyage.lua, src/VoyageScenes.lua,
@@ -266,7 +267,7 @@ local MODULES = {
   "RegionBadges", "RegionRows", "RegionItems", "RegionLessons", "RegionTutors", "RegionDex", "RegionDexArea",
   "PassLog", "PassPages", "Passport", "JohtoBadges", "Pokepad", "NavScenes", "TextBoxes", "CallBox", "CallList",
   "Calls", "Radio", "RadioJohto", "RadioKanto", "RadioQuiz", "RadioHoenn", "HoennNews", "ContestHour",
-  "RadioMusic", "RadioWaves", "RadioSignals",
+  "RadioMusic", "RadioWaves", "RadioSignals", "RadioBackgrounds",
   "RadioGivers", "WildNews", "RadioDays", "LuckyNumber", "BuenaShow",
   "Today", "TodayBook", "TodayHoenn", "TodayJohto", "TodayPlaces", "TodayRematches", "TodayBeasts",
   "DayCares", "Phone", "PhoneContacts", "PhoneHoenn", "PhonePictures", "PhoneProgress", "PhoneTrainers", "Rematches",
@@ -930,9 +931,10 @@ local function newRadio(m, engine, mod, johto, here, pictures, stations)
   player.here, player.random = here, math.random
   function player.onAir(region) return radio:onAir(region) end
   function player.left() radio:keep() end
-  local music = m.RadioMusic.new(player)
+  local music, numbers = m.RadioMusic.new(player), engineSongs(engine)
   radio = m.Radio.new(engine, { here = here, pictures = pictures, facts = function() return clockOf(mod) end,
-    stations = stations, music = music, save = mod.save, isHeld = heldRadio(engine, johto).isHeld })
+    stations = stations, music = music, backgroundOf = function(name) return numbers[m.RadioBackgrounds[name]] end,
+    save = mod.save, isHeld = heldRadio(engine, johto).isHeld })
   installWaves(m, engine, mod, radio, music)
   function johto.daily.ruins.isCalling() return music:isCalling(m.RadioSignals.UNOWN) end
   return radio

@@ -66,6 +66,28 @@ music:tick(0.1)
 t.equal(left, 1, "which is told")
 t.equal(music.program, nil, "and it is off")
 
+-- The song under what is said.
+here = "kanto"
+music:tune(talk, "kanto")
+music:accompany(9)
+t.equal(heard, 9, "a program of talk has its song")
+t.equal(music:rate() .. tostring(music:isCalling("unown")), "1false", "which has no effect")
+music:tune(chill, "kanto")
+music:accompany(nil)
+t.check(heard ~= 9 and heard == music:song(), "a station of music has its own")
+music:tune(talk, "kanto")
+music:accompany(9)
+music:accompany(nil)
+t.equal(music:song(), nil, "and when it closes the map has its own back")
+
+local Backgrounds, spoken = Kit.module("RadioBackgrounds"), {}
+for _, name in ipairs({ "RadioJohto", "RadioKanto", "RadioHoenn" }) do
+  local file = assert(io.open("adv_across_the_sea/src/" .. name .. ".lua"))
+  for program in file:read("*a"):gmatch('return { name = "([^"]+)"') do spoken[program] = true end
+  file:close()
+end
+for program in pairs(spoken) do t.check(Backgrounds[program], "a song under " .. program) end
+
 -- What the engine asks.
 local NONE, STORM, SURF, BIKE, TOWN, SCENE = 0xFFFF, 443, 365, 403, 70, 71
 local names = { MUS_NONE = NONE, MUS_ABNORMAL_WEATHER = STORM, MUS_SURF = SURF, MUS_CYCLING = BIKE }

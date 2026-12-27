@@ -28,10 +28,12 @@ local function quietDay()
   Kit.session().outbreak = nil
   open("radio")
   hears("HOENN ON AIR", "1-gabby")
+  RadioKit.sounds("MUS_ENCOUNTER_INTERVIEWER")
   hears("SHOAL CAVE", "1-tide")
   hears("DEWFORD", "1-trend")
   whole(40)
   close()
+  RadioKit.sounds("MUS_OLDALE")
 end
 
 -- A sale today and another one to come, an outbreak, the island and BADGES.
@@ -60,6 +62,7 @@ end
 local function birch()
   open("radio")
   tune("FIELD NOTES")
+  RadioKit.sounds("MUS_BIRCH_LAB")
   hears("FIELD NOTES", "3-birch")
   hears("I can see", "3-sees")
   whole(150)
@@ -69,6 +72,7 @@ end
 local function contests()
   open("radio")
   tune("CONTEST HOUR")
+  RadioKit.sounds("MUS_CONTEST_LOBBY")
   for number, kind in ipairs(KINDS) do
     hears("the " .. kind, "4-" .. number)
     hears("POKéBLOCKs", "4-" .. number .. "-block")
