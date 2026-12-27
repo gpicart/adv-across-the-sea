@@ -8,11 +8,14 @@ local firered = Kit.constants()
 local data = require("src.core.game3.vs_seeker_data")
 
 -- The table.
-local seen = {}
+local seen, inPlace = {}, {}
 for _, row in ipairs(PhoneTrainers.kanto) do
   local name = firered:name("trainers", row.trainer) or "?"
   t.check(not seen[row.trainer], name .. " is there once")
   seen[row.trainer] = true
+  local place = PhoneTrainers.place(row.map)
+  inPlace[place] = (inPlace[place] or 0) + 1
+  t.check(inPlace[place] <= 2, place .. " has two at most")
   t.check(PhoneVoices[row.voice], name .. " has a voice")
   t.check(#PhoneTrainers.place(row.map) <= 15, name .. " is in a place with a short name")
   Kit.fits(t, row.says, name)
@@ -20,7 +23,7 @@ end
 for _, row in ipairs(data.REMATCHES) do
   local comesBack = false
   for index = 2, #row do comesBack = comesBack or row[index] ~= data.SKIP and row[index] ~= row[1] end
-  t.equal(seen[row[1]] == true, comesBack, "in the PHONE when they come back stronger: " .. row[1])
+  t.check(comesBack or not seen[row[1]], "in the PHONE only if they come back stronger: " .. row[1])
 end
 t.equal(PhoneTrainers.place("FR_ROUTE_21_NORTH"), "ROUTE 21", "a route in pieces")
 t.equal(PhoneTrainers.place("SEVII_ONE_ISLAND_KINDLE_ROAD"), "KINDLE ROAD", "a place of an island")

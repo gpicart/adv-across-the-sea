@@ -27,10 +27,10 @@
 --     src/RegionMapNav.lua, src/RegionTownMap.lua, and src/OwnMapRow.lua for
 --     Johto's), drawn in the POKéPAD's look (src/PadMap.lua, src/MapCover.lua,
 --     src/RegionSheet.lua, src/MapLand.lua, src/MapRoads.lua,
---     src/MapPainting.lua, src/MapMarks.lua), from where FREE HM of OPTIONS
+--     src/MapPainting.lua, src/MapMarks.lua; src/MapPictures.lua for others), from where FREE HM of OPTIONS
 --     flies (src/MapFlight.lua, src/FreeHm.lua, src/FreeHmRows.lua);
 --   * the other small helps of COMFORT (src/RepelAgain.lua, src/QuickHeal.lua,
---     src/LowHpBeep.lua);
+--     src/LowHpBeep.lua, src/DoubleMoney.lua, src/HalfPrices.lua);
 --   * what is one for the whole adventure: the badges (src/RegionBadges.lua),
 --     the bag's items (src/RegionItems.lua, src/RegionLessons.lua), the
 --     Pokedex (src/RegionDex.lua, src/RegionDexTabs.lua, src/RegionDexArea.lua)
@@ -213,7 +213,8 @@
 -- they are in, and `exports.badges.count()` how many of all of them: Johto's
 -- are in both.  `exports.drawnRegions()` has it, with who its bosses are
 -- (src/DrawnRegion.lua), and `exports.nightLights(pair)` what shines on its
--- maps at night (src/NightLights.lua).  `exports.today.add(event)` puts something of another
+-- maps at night (src/NightLights.lua).  `exports.regionMaps()` are the pages of the
+-- map as pictures (src/MapPictures.lua).  `exports.today.add(event)` puts something of another
 -- mod on TODAY's list, from "game.ready" on; src/TodayBook.lua says what an
 -- event is.
 
@@ -223,8 +224,9 @@ local MODULES = {
   "RegionMusic", "RegionFloor", "RegionWhiteout", "RegionSaves", "RegionRoamers", "RoamingPack", "JohtoRoamers",
   "OneOfEach", "SecondRegion",
   "RegionOptions", "RegionLevels", "FreeHm", "RepelAgain", "QuickHeal", "LowHpBeep",
+  "DoubleMoney", "HalfPrices",
   "RegionSafari", "RegionVsSeeker", "RegionFinds", "RegionLeague", "RegionTower", "RegionPlaces",
-  "RegionTravel", "PadMap", "RegionMapScreen", "RegionMapNav", "RegionTownMap",
+  "RegionTravel", "PadMap", "MapPictures", "RegionMapScreen", "RegionMapNav", "RegionTownMap",
   "RegionBadges", "RegionRows", "RegionItems", "RegionLessons", "RegionTutors", "RegionDex", "RegionDexArea",
   "PassLog", "PassPages", "Passport", "JohtoBadges", "Pokepad", "TextBoxes", "CallBox", "CallList", "Calls",
   "Today", "TodayBook", "TodayHoenn", "TodayJohto", "TodayPlaces", "TodayRematches", "TodayBeasts",
@@ -1106,6 +1108,11 @@ local function installComforts(m, engine, mod, options)
   m.FreeHm.new(engine, isOn("freeHm")):install(mod.hooks)
   m.RepelAgain.new(engine, mod.save, isOn("repelAgain")):install()
   m.LowHpBeep.new(function() return options:get("lowHpBeep") end, love.timer.getTime):install(mod.hooks)
+  m.DoubleMoney.install(engine.Prize, isOn("doubleMoney"))
+  local half = m.HalfPrices.new(engine, isOn("halfPrices"))
+  half:install()
+  -- For what another mod charges: `price(n)` is what the player pays.
+  function mod.exports.price(amount) return half:price(amount) end
   local quickHeal = m.QuickHeal.new(engine, isOn("quickHeal"))
   quickHeal:install()
   mod.events:on("game.ready", function() quickHeal:add(engine.Space.ensureBundle(nil)) end)
@@ -1186,9 +1193,12 @@ return function(mod)
   installPokepad(m, engine, mod, options, { here = here, today = newToday(m, engine, mod, johto, here, trainers),
     phone = newPhone(m, engine, regions[1], { contacts = contacts, here = here,
       call = function(call) calls.box:start(call) end }) })
-  dex.screen:wear(m.PadMap.new(engine, dex.screen, function()
+  local look = m.PadMap.new(engine, dex.screen, function()
     return options:get("menu") == "pokepad" and options:get("screens") == "pokepad"
-  end))
+  end)
+  dex.screen:wear(look)
+  local pictures = m.MapPictures.new(engine, look, dex.screen, m.Starters.HOST.id)
+  function mod.exports.regionMaps() return pictures:list() end
   m.TextBoxes.new(engine, function() return options:get("boxes") == "paper" end):install()
   installComforts(m, engine, mod, options)
   installPassport(m, engine, regions, { here = here, save = mod.save, voyage = voyage, dex = dex, johto = johto })

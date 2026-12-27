@@ -1,6 +1,6 @@
--- REPEL AGAIN, QUICK HEAL and LOW HP BEEP by the buttons: a REPEL that ends
--- with others in the bag and with none, the nurses of each region, and the
--- alarm of a battle.
+-- The small helps of COMFORT by the buttons: a REPEL that ends with others in
+-- the bag and with none, the nurses of each region, the alarm of a battle, what
+-- trainers pay, and what shops charge.
 --
 --   EMERALD_ROM=<path> FIRERED_ROM=<path> tools/driver.sh adv_across_the_sea/tests/drivers/comforts.lua
 --
@@ -9,7 +9,9 @@ local Kit = dofile(debug.getinfo(1, "S").source:match("^@(.*/)") .. "kit.lua")
 local M, U, check, equal = Kit.M, Kit.U, Kit.check, Kit.equal
 local REPEL, SUPER = 86, 83
 local RATTATA, HURT = 19, 1
-local options, Sem
+local BALL, POTION, MONEY, ONE_BLOCK_DOLL = 4, 13, 50000, 83
+local CALVIN, BEN = 318, 89 -- of Route 102 and, in FireRed, of Route 3
+local options, Sem, Story, Trainers
 
 local function setOption(key, value)
   for _, row in ipairs(options.ROWS) do
@@ -157,6 +159,85 @@ local function beeps()
   check(not isBeeping(), "and stays quiet")
 end
 
-local PARTS = { repel = repel, nurses = nurses, beeps = beeps }
+-- What the player gets for beating a trainer, and whether the battle says it.
+local function paid(number)
+  local Prize, said = require("src.core.game3.battle.prize"), nil
+  local say, session = Prize.moneyMessage, Kit.session()
+  function Prize.moneyMessage(name, amount)
+    said = amount
+    return say(name, amount)
+  end
+  session.money = MONEY
+  Story.setLevel(session.party[1], 100)
+  M.Bridge.start(M.Runtime._mod, Kit.game, Trainers.foeFromId(number), { trainerId = number })
+  Kit.waitFor(M.Battle.isActive, 600)
+  Story.settle(Kit.game, { limit = 20000 })
+  Prize.moneyMessage = say
+  equal(said, session.money - MONEY, "the battle says what is paid")
+  return session.money - MONEY
+end
+
+local function prizes()
+  Story, Trainers = require("tests.drivers.em_story_util"), require("src.core.game3.scripting.trainers")
+  local kanto = require("mods.adv_across_the_sea.src.Regions")[1].trainers
+  for name, number in pairs({ hoenn = CALVIN, kanto = kanto + BEN }) do
+    Kit.go("EM_ROUTE102", 10, 10)
+    Kit.finish()
+    setOption("doubleMoney", "off")
+    local once = paid(number)
+    setOption("doubleMoney", "on")
+    check(once > 0, name .. " pays " .. once)
+    equal(paid(number), once * 2, name .. " pays twice as much")
+  end
+  setOption("doubleMoney", "off")
+end
+
+local function shopMenu() return require("src.ui.game3.shop_menu") end
+
+-- Buys the first thing of a shop, and returns what it cost.
+local function buy(items, martType, name)
+  local shop, session = shopMenu(), Kit.session()
+  session.money = MONEY
+  shop.show({ session = session, items = items, martType = martType })
+  U.wait(20)
+  Kit.tap("a", 30)
+  Kit.shot("shop-" .. name)
+  Kit.press("a", function() return session.money ~= MONEY end, 40)
+  Kit.press("b", function() return not shop.open end, 40)
+  U.wait(10)
+  return MONEY - session.money
+end
+
+-- What the bag pays for one.
+local function sell(item)
+  local shop, session = shopMenu(), Kit.session()
+  session.bag, session.money = M.Bag.new(), 0
+  M.Bag.add(session.bag, item, 1)
+  shop.show({ session = session, items = { BALL } })
+  U.wait(20)
+  Kit.tap("down", 5)
+  Kit.press("a", function() return session.money > 0 end, 60)
+  Kit.press("b", function() return not shop.open end, 60)
+  U.wait(10)
+  return session.money
+end
+
+local function shops()
+  Kit.go("FR_PALLET_TOWN", 8, 12)
+  Kit.finish()
+  setOption("halfPrices", "off")
+  local ball, sold = buy({ BALL, POTION }, nil, "full"), sell(POTION)
+  local doll = buy({ ONE_BLOCK_DOLL }, "DECOR", "doll-full")
+  setOption("halfPrices", "on")
+  equal(buy({ BALL, POTION }, nil, "half"), ball / 2, "a BALL costs half of " .. ball)
+  equal(buy({ ONE_BLOCK_DOLL }, "DECOR", "doll-half"), doll / 2, "and a doll half of " .. doll)
+  equal(sell(POTION), sold, "a POTION is bought from the player for the same")
+  setOption("screens", "classic")
+  equal(buy({ BALL, POTION }, nil, "classic"), ball / 2, "half on the game's own screen")
+  setOption("screens", "pokepad")
+  setOption("halfPrices", "off")
+end
+
+local PARTS = { repel = repel, nurses = nurses, beeps = beeps, prizes = prizes, shops = shops }
 local only = PARTS[os.getenv("PART") or ""]
-return Kit.run("comforts", only and { begin, only } or { begin, repel, nurses, beeps })
+return Kit.run("comforts", only and { begin, only } or { begin, repel, nurses, prizes, shops, beeps })
