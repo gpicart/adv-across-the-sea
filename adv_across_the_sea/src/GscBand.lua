@@ -60,6 +60,7 @@ GscBand.INSTRUMENTS = {
   drums = from(128, 0, 1, { low = 0, high = 127, short = true }),
   square = chip(SongChips.square(1, 1, 5), 0.68),
   echo = chip(SongChips.square(2, 1, 5), 0.68),
+  soft = from(52, 4, 1, { home = 78, low = 48, high = 100 }),
   thin = chip(SongChips.square(1, 0, 4), 1),
   pluck = chip(SongChips.square(2, 2, 0), 0.68),
   hat = chip(SongChips.noise(1), 0.42, { low = 0, high = 127, short = true }),

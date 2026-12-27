@@ -112,7 +112,7 @@ function Work:sing(role, who, volume, shift, only, stays)
   end
 end
 
-local BASS_LOW, BASS_HIGH = 33, 46 -- where the bass is a bass
+local BASS_LOW, BASS_HIGH = 38, 50 -- where the bass is a bass
 
 -- The bass of Crystal is high, for a small speaker: it goes down as a whole,
 -- so it keeps its jumps.
@@ -288,7 +288,8 @@ function Work:arrange()
   local row = self.row
   local up = row.up or 0
   self:sing("lead", row.lead or "flute", VOLUME.lead * (row.leads or 1), up)
-  if row.drums or #self.played > 0 then self:drums() end
+  local isSoft = row.drums and GscDrums.RHYTHMS[row.drums].isSoft
+  if (row.drums or #self.played > 0) and not isSoft then self:drums() end
   local shift = self:bassShift()
   if row.bass ~= false then
     self:sing("bass", row.bass or "fretless", VOLUME.bass * (row.low or 1), shift + up, nil, true)
@@ -309,6 +310,7 @@ function Work:arrange()
     self.layer = nil
   end
   for index, part in ipairs(row.parts or {}) do self:figure(index, part) end
+  if isSoft then self:drums() end -- the last to come has no place if there are too many
 end
 
 local function inOrder(a, b)

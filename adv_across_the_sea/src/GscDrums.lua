@@ -46,6 +46,7 @@ GscDrums.RHYTHMS = {
     fill = ROLL },
   light = { [KICK] = "x.........x.....", [RIM] = "....o.......o...", [HAT] = "o.-.o.-.o.-.o.-.", fill = TAPS },
   soft = { [KICK] = "o...............", [RIM] = "........-.......", [HAT] = "-...-...-...-...", fill = TAPS },
+  shaker = { [KICK] = "o...............", [TAMBOURINE] = "o...x...o...x.-.", fill = {}, isSoft = true },
   shuffle = { [KICK] = "x.......x.......", [SNARE] = "....o.......o...", [HAT] = "o..-o..-o..-o..-", fill = ROLL },
   walk = { [KICK] = "x.......x.......", [RIM] = "....o.......o.-.", [TAMBOURINE] = "..-...-...-...-.", fill = TAPS },
   dance = { [KICK] = "X...X...X...X...", [CLAP] = "....x.......x...", [OPEN] = "..o...o...o...o.",
