@@ -100,6 +100,33 @@ local function well()
   Kit.check(not flag("SLOWPOKE_AWAY"), "and the SLOWPOKE are back")
 end
 
+-- KURT comes to whoever beats PROTON, from below him or from his side, and
+-- looks at both SLOWPOKE.
+local function kurtLooks(x, y, way)
+  Kit.setFlag(J.flagId("ROCKETS_GONE"), false)
+  Kit.setFlag(J.flagId("KURT_IN_WELL"), false)
+  J.setVar("WELL", 1)
+  Kit.go(WELL, x, y, way)
+  Kit.press("a", M.Battle.isActive, 300)
+  M.Bridge.finishPending("win")
+  for i, words in ipairs({ "We'll be back", "Well done", "is yawning", "my friend", "all thanks to you" }) do
+    Kit.check(Kit.press("a", function() return Kit.wasSaid(words) end, 200), "KURT: " .. words)
+    M.Message.skipReveal()
+    U.wait(STILL)
+    Kit.shot("kurt-looks-" .. way .. "-" .. i)
+    if i == 1 then Kit.said = {} end
+  end
+  Kit.equal(Kit.where(), WELL .. " 9,7", "beside the SLOWPOKE")
+  Kit.finish("a")
+  Kit.equal(M.Map.current, KURTS, "and home")
+  Kit.setFlag(M.Flags.trainerFlagId(J.trainerId("protonWell")), false)
+end
+
+local function kurt()
+  kurtLooks(9, 7, "up")
+  kurtLooks(8, 6, "right")
+end
+
 -- Up to a row, or down to one.
 local function climbTo(row)
   local way = row < M.Player.cellY and "up" or "down"
@@ -183,8 +210,8 @@ local function town()
   Kit.shot("pier")
 end
 
-local PARTS = { guard = guard, road = road, cave = cave, well = well, deep = deep, silver = silver,
+local PARTS = { guard = guard, road = road, cave = cave, well = well, kurt = kurt, deep = deep, silver = silver,
   gym = gym, town = town }
 local only = PARTS[os.getenv("PART") or ""]
 return Kit.run("azalea", only and { setUp, only }
-  or { setUp, guard, road, cave, well, deep, silver, gym, town })
+  or { setUp, guard, road, cave, well, kurt, deep, silver, gym, town })

@@ -73,6 +73,7 @@ local function petrel(aside)
   come[#come + 1] = "left"
   return {
   come,
+  { "song", "MUS_RG_ENCOUNTER_ROCKET" },
   { "walk", "petrel", "look right", "!", "wait" },
   { "say", "PETREL: Hm? And who are you? This is\nthe office of our leader, GIOVANNI!\\p"
     .. "He disbanded TEAM ROCKET three years\nago, and went away to train.\\p"
@@ -85,6 +86,7 @@ local function petrel(aside)
   { "walk", "petrel", "down", "right", "right", "down", "down", "down", "down", "down" },
   { "leave", "petrel" },
   { "set", "PETREL_GONE" },
+  { "song" },
   { "cry", "MURKROW" },
   { "say", "MURKROW: The password is…\\p…HAIL GIOVANNI!\\p"
     .. "That has to be the one for the door\nupstairs!" },
