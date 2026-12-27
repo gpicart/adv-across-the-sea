@@ -1,7 +1,8 @@
 -- The trainers of Kanto in the PHONE: every one is where the table says, and
 -- their words fit; the number one gives when beaten; calling them; one who
 -- calls, waits with a hand up, fights with a stronger team and then rests
--- until another day; and the save.
+-- until another day; one with no number, who comes back with the VS. SEEKER;
+-- and the save.
 --
 --   EMERALD_ROM=<path> FIRERED_ROM=<path> tools/driver.sh adv_across_the_sea/tests/drivers/rematches.lua
 local Kit = dofile(debug.getinfo(1, "S").source:match("^@(.*/)") .. "kit.lua")
@@ -9,6 +10,7 @@ local M, U, check, equal = Kit.M, Kit.U, Kit.check, Kit.equal
 
 local LAB = "VAR_MAP_SCENE_PALLET_TOWN_PROFESSOR_OAKS_LAB"
 local ROUTE, MEGAN, MEGAN_AGAIN = "FR_ROUTE_8", 8130, 8648
+local GLENN = 8172 -- he gives no number
 local OPEN = { 0x2292, 0x2896, 0x2897 } -- the VS. SEEKER, CELADON and FUCHSIA CITY
 local POKEDEX, POKEMON = 0x861, 0x860
 local BOX, CARD, NAME = 208, 101, 72 -- pixels: a line of the call box, the card's small line and a road's name
@@ -79,15 +81,15 @@ local function trainer(id)
   end
 end
 
--- Beside Megan, looking at her.
-local function stand()
+-- Beside a trainer of the route, looking at them.
+local function stand(id)
   Kit.go(ROUTE, 40, 6)
-  local her = trainer(MEGAN)
+  local her = trainer(id)
   for _, side in ipairs({ { 1, 0, "left" }, { 0, 1, "up" }, { -1, 0, "right" }, { 0, -1, "down" } }) do
     local x, y = her.cellX + side[1], her.cellY + side[2]
     if M.Collision.canEnter(Kit.game, x, y, {}) and not M.Objects.at(x, y) then
       Kit.go(ROUTE, x, y, side[3])
-      return trainer(MEGAN)
+      return trainer(id)
     end
   end
 end
@@ -110,7 +112,7 @@ local function firstWin()
   Kit.finish()
   check(not trainers:hasNumber(trainers.byId[MEGAN]), "Megan has not given her number")
   for id = 8089, 8500 do Kit.setFlag(M.Flags.trainerFlagId(id), id ~= MEGAN) end
-  stand()
+  stand(MEGAN)
   equal(win(), MEGAN, "the first battle with her")
   check(Kit.waitFor(function() return Kit.wasSaid("We should swap numbers") end, 900), "first she says so herself")
   check(not Kit.wasSaid("number is now"), "before the number is given")
@@ -190,7 +192,7 @@ local function sheCalls()
 end
 
 local function again()
-  local her = stand()
+  local her = stand(MEGAN)
   check(Seeker.isRaiseHand(her.movementType), "on her route she has a hand up")
   check(Kit.waitFor(function() return (her.raiseY or 0) ~= 0 end, 600), "and jumps to be seen")
   Kit.shot("rematches-7-hand")
@@ -203,6 +205,41 @@ local function again()
   Kit.tap("a", 60)
   Kit.finish()
   check(not M.Battle.isActive(), "she only talks")
+end
+
+-- The VS. SEEKER finds three in ten asleep, so it may take more than one use.
+local function seek(person)
+  local session = Kit.session()
+  for _ = 1, 8 do
+    Seeker.setBattery(session, Seeker.MAX_CHARGE)
+    local done = false
+    Seeker.use(session, Kit.game, function() done = true end)
+    Kit.waitFor(function() return done or Kit.wasSaid("not ready") end, 600)
+    Kit.finish()
+    if Seeker.getRematch(Seeker.state(session), person.localId) ~= 0 then return true end
+  end
+  return false
+end
+
+local function bySeeker()
+  check(not trainers.byId[GLENN], "Glenn is not in the PHONE's list")
+  Kit.setFlag(M.Flags.trainerFlagId(GLENN), false)
+  stand(GLENN)
+  equal(win(), GLENN, "the first battle with him")
+  Kit.finish()
+  U.wait(300)
+  check(not Kit.wasSaid("GLENN's number is now"), "he gives no number")
+  Kit.tap("a", 60)
+  Kit.finish()
+  check(not M.Battle.isActive(), "and then he only talks")
+  check(seek(stand(GLENN)), "the VS. SEEKER finds him")
+  Kit.shot("rematches-7-seeker")
+  local team = Seeker.rematchTrainerId(GLENN)
+  check(team ~= GLENN and team ~= 0, "with a stronger team")
+  equal(win(), team, "and he fights with it")
+  Kit.finish()
+  Kit.go(ROUTE, 40, 6)
+  Kit.finish()
 end
 
 -- Every road, with its picture, and the longest names.
@@ -235,4 +272,4 @@ local function cost()
   check(Trainers.get(MEGAN_AGAIN), "and the teams are there")
 end
 
-return Kit.run("rematches", { setup, places, fits, firstWin, phoneList, sheCalls, again, everybody, cost })
+return Kit.run("rematches", { setup, places, fits, firstWin, phoneList, sheCalls, again, bySeeker, everybody, cost })
