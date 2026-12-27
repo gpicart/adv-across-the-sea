@@ -6,7 +6,10 @@
 --   id, name    "kanto.mom", "MOM"
 --   note        the line under the name: where they are, or their news
 --   place       what is written instead when the note is too long
---   mark        "news", "ready" for a battle, or nil
+--   mark        "news", "ready" for a battle, "ask" when they will want one if
+--               they are called, or nil
+--   road        a trainer's: the name of the place they are on
+--   spot        a trainer's: { map, trainer }, to find them there
 --   picture     as src/PhonePictures.lua takes it
 --   call()      what they say now: { ir, ctx }, as src/CallBox.lua takes it, or
 --               a message of Emerald's Match Call
@@ -95,9 +98,11 @@ end
 
 function PhoneContacts:contact(person, says)
   local out = { id = person.id, name = person.name, place = person.place,
-    note = person.place, picture = person.picture }
+    note = person.place, picture = person.picture, road = person.road, spot = person.spot }
   if says.battle then
     out.mark, out.note = "ready", "Battle! " .. says.battle
+  elseif says.asks then
+    out.mark, out.note = "ask", "Call! " .. person.place
   elseif says.key and self:heard(person.id) ~= says.key then
     out.mark, out.note = "news", "Has news for you!"
   end
@@ -110,26 +115,33 @@ end
 
 function PhoneContacts:whereIsMapmaker() return self.own.mapmaker() end
 
--- The contacts of a region; nobody until its story begins, or while the
--- region is closed.
-function PhoneContacts:list(region)
+-- Those of a region's story; nobody until it begins, or while the region is
+-- closed.
+function PhoneContacts:people(region)
   local progress, out = self.own.progress[region], {}
   if not (progress and progress.begun()) then return out end
   for _, person in ipairs(PhoneContacts.PEOPLE[region]) do
     local says = SAYS[person.kind](self, region, progress)
     if says then out[#out + 1] = self:contact(person, says) end
   end
-  local trainers = self.own.trainers[region]
+  return out
+end
+
+-- The contacts of a region: after those of its story, the trainers.
+function PhoneContacts:list(region)
+  local out, trainers = self:people(region), self.own.trainers[region]
+  if #out == 0 then return out end
   for _, trainer in ipairs(trainers and trainers:contacts() or {}) do
     out[#out + 1] = self:contact(trainer, trainer)
   end
   return out
 end
 
--- Whether the player can call `id`, for who calls the player.
+-- Whether the player can call `id`, one of the story, for who calls the
+-- player.
 function PhoneContacts:hasNumber(id)
   for region in pairs(PhoneContacts.PEOPLE) do
-    for _, contact in ipairs(self:list(region)) do
+    for _, contact in ipairs(self:people(region)) do
       if contact.id == id then return true end
     end
   end
