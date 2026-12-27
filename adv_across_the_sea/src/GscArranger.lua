@@ -14,6 +14,9 @@
 --   second, bass, tenor   who goes along, who has the bass, and who plays the
 --            bass where it was written, over it
 --   roles    which channel is each, when it is not found right by itself
+--   window   bars after which they may change places (4)
+--   split    where the channel of the bass also strikes the chords: from this
+--            key up, it is a third voice, where Crystal has it
 --   floor    the lowest key of a recording that sings: what is under it is only
 --            for the square that sings along
 --   chorus   who sings under the tune, in its chord
@@ -444,6 +447,18 @@ local function held(notes, tune)
   return out
 end
 
+local function inTime(a, b) return a.at < b.at end
+
+-- What the channel of the bass says from the key `split` up goes to `third`.
+local function splitBass(voices, split)
+  local bass = {}
+  for _, note in ipairs(voices.bass) do
+    table.insert(note.key < split and bass or voices.third, note)
+  end
+  voices.bass = bass
+  table.sort(voices.third, inTime)
+end
+
 local function prepare(score, row)
   local beats = row.beats or 4
   local bar = beats * BEAT
@@ -458,6 +473,7 @@ local function prepare(score, row)
   self.enters = row.enters and row.enters * bar or math.min(self.start, 2 * bar)
   self:listen()
   self.voices = GscVoices.roles(song, bar * (row.window or 4), row.roles)
+  if row.split then splitBass(self.voices, row.split) end
   if row.mix == "jingle" then
     for _, role in ipairs({ "third", "bass" }) do self.voices[role] = held(self.voices[role], self.voices.lead) end
   end
@@ -501,7 +517,7 @@ function Work:arrange()
   end
   if row.second ~= false then
     self:sing("second", row.second or "guitar", row.seconds or 1, up)
-    self:sing("third", row.third or row.second or "guitar", row.seconds or 1, up)
+    self:sing("third", row.third or row.second or "guitar", row.seconds or 1, up, nil, row.split ~= nil)
   end
   self:layers(up)
   if row.chorus then self:chorus(row.chorus, up) end

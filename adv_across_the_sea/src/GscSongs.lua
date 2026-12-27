@@ -58,8 +58,10 @@ local function battle(lead, row)
   return row
 end
 
-local function encounter(lead, second, bass, drums, parts)
-  return { lead = lead, second = second, bass = bass, drums = drums, parts = parts, turn = 4 }
+local function encounter(lead, second, bass, drums, parts, more)
+  local row = more or {}
+  row.lead, row.second, row.bass, row.drums, row.parts, row.turn = lead, second, bass, drums, parts, 4
+  return row
 end
 
 local TOWNS = {
@@ -164,17 +166,20 @@ local BATTLES = {
 local MEETINGS = {
   LookRival = encounter("trumpet", "horn", "finger", "battle", { held("strings", 0.8) }),
   AfterTheRivalFight = encounter("trumpet", "horn", "finger", "march", { held("strings", 0.8) }),
-  LookRocket = encounter("horn", "strings", "synth", "sneak", { held("strings", 0.7) }),
+  LookRocket = encounter("trumpet", "strings", "synth", "sneak", { held("strings", 0.7) }),
   RocketTheme = encounter({ "horn", "trumpet" }, "strings", "synth", "pop", { held("strings", 0.7) }),
   LookYoungster = encounter("trumpet", "marimba", "slap", "pop", { struck("guitar", 0.6) }),
-  LookLass = encounter("flute", "pizzicato", "fretless", "light", { struck("guitar", 0.5) }),
-  LookBeauty = encounter("flute", "piano", "slap", "pop", { struck("guitar", 0.6) }),
+  LookLass = encounter("flute", "pizzicato", "fretless", "light", { struck("guitar", 0.5) },
+    { intro = { second = "strings" } }),
+  LookBeauty = encounter("flute", "piano", "slap", "pop", { struck("guitar", 0.6) }, { window = 1, split = 64 }),
   LookHiker = encounter("horn", "piano", "finger", "walk", { struck("pizzicato", 0.6) }),
-  LookOfficer = encounter("trumpet", "horn", "slap", "pop", { held("strings", 0.7) }),
-  LookPokemaniac = encounter("strings", "marimba", "fretless", "sneak"),
-  LookSage = encounter("strings", "harp", "fretless", "sneak"),
-  LookKimonoGirl = encounter("harp", "piano", "fretless", "soft"),
-  LookMysticalMan = encounter("accordion", "piano", "slap", "dance", { struck("guitar", 0.6) }),
+  LookOfficer = encounter("trumpet", "horn", "slap", "pop", { held("strings", 0.7) }, { window = 1 }),
+  LookPokemaniac = encounter("strings", "marimba", "fretless", "sneak", nil, { split = 58 }),
+  LookSage = encounter("strings", "harp", "fretless", "sneak", { rolled("harp", 0.6, RISE) }),
+  LookKimonoGirl = encounter("flute", "harp", "fretless", "soft", nil,
+    { roles = { lead = 3, second = 2, bass = 1 }, split = 64, third = "piano",
+      intro = { third = "strings" } }),
+  LookMysticalMan = encounter("trumpet", "piano", "slap", "dance", { struck("guitar", 0.6) }),
   Clair = encounter({ "trumpet", "horn" }, "horn", "finger", "march", { held("strings", 0.7) }),
   ProfOak = encounter({ "horn", "strings" }, "piano", "finger", "march", { held("strings", 0.7) }),
   Mom = encounter("strings", "guitar", "fretless", "light", { held("strings", 0.6, LONG) }),
@@ -315,25 +320,26 @@ end
 local LEVELS = {
   AfterTheRivalFight = 1.03, AzaleaTown = 1.13, BattleTowerLobby = 1.26, BattleTowerTheme = 1, Bicycle = 1.08,
   BuenasPassword = 1.14, BugCatchingContest = 1.01, BurnedTower = 0.87, CeladonCity = 1.15, ChampionBattle = 1.12,
-  CherrygroveCity = 0.94, Clair = 1.04, ContestResults = 1.42, Credits = 1.04, CrystalOpening = 0.91,
+  CherrygroveCity = 0.93, Clair = 1.04, ContestResults = 1.42, Credits = 1.04, CrystalOpening = 0.91,
   DancingHall = 1.36, DarkCave = 0.91, DragonsDen = 1.01, EcruteakCity = 1.3, ElmsLab = 1.01, Evolution = 1.07,
   GameCorner = 1.13, GoldSilverOpening = 1.53, GoldSilverOpening2 = 0.95, GoldenrodCity = 1.2, Gym = 0.95,
-  GymLeaderVictory = 1.02, HallOfFame = 1.26, HealPokemon = 1.84, IndigoPlateau = 1.11, JohtoGymBattle = 1.07,
+  GymLeaderVictory = 1.02, HallOfFame = 1.25, HealPokemon = 1.84, IndigoPlateau = 1.11, JohtoGymBattle = 1.07,
   JohtoTrainerBattle = 1.08, JohtoWildBattle = 1.07, JohtoWildBattleNight = 1.06, KantoGymBattle = 1.09,
   KantoTrainerBattle = 1.16, KantoWildBattle = 1.19, LakeOfRage = 0.89, LakeOfRageRocketRadio = 1.38,
-  LavenderTown = 0.88, Lighthouse = 0.93, LookBeauty = 1.29, LookHiker = 1.06, LookKimonoGirl = 1.33,
-  LookLass = 1.36, LookMysticalMan = 1.25, LookOfficer = 1.32, LookPokemaniac = 1.37, LookRival = 1.07,
-  LookRocket = 1.4, LookSage = 1.27, LookYoungster = 1.55, MagnetTrain = 0.98, MainMenu = 1.27, MobileAdapter = 1,
+  LavenderTown = 0.88, Lighthouse = 0.93, LookBeauty = 1.26, LookHiker = 1.05, LookKimonoGirl = 1.46,
+  LookLass = 1.37, LookMysticalMan = 1.25, LookOfficer = 1.31, LookPokemaniac = 1.33, LookRival = 1.07,
+  LookRocket = 1.61, LookSage = 1.26, LookYoungster = 1.55, MagnetTrain = 0.98, MainMenu = 1.27, MobileAdapter = 1,
   MobileAdapterMenu = 1.17, MobileCenter = 1.05, Mom = 1.35, MtMoon = 1.04, MtMoonSquare = 1.38, NationalPark = 1,
   NewBarkTown = 1.23, PalletTown = 1.06, PokeFluteChannel = 1.11, PokemonCenter = 1.05, PokemonChannel = 1.22,
-  PokemonLullaby = 1.19, PokemonMarch = 1.06, PostCredits = 1.25, Printer = 2.34, ProfOak = 0.86,
+  PokemonLullaby = 1.19, PokemonMarch = 1.04, PostCredits = 1.25, Printer = 2.34, ProfOak = 0.86,
   ProfOaksPokemonTalk = 1.06, RivalBattle = 1.04, RocketBattle = 1.26, RocketHideout = 1.1, RocketTheme = 1.38,
   Route1 = 1.1, Route12 = 1.04, Route2 = 1.05, Route26 = 0.94, Route29 = 1.02, Route3 = 1.01, Route30 = 0.91,
-  Route36 = 0.93, Route37 = 1.05, RuinsOfAlphInterior = 1.02, RuinsOfAlphRadio = 2.06, SSAqua = 1.3,
+  Route36 = 0.93, Route37 = 1.04, RuinsOfAlphInterior = 1.02, RuinsOfAlphRadio = 2.06, SSAqua = 1.3,
   Sfx_CaughtMon = 1.16, Sfx_GetBadge = 1.59, Sfx_GetTm = 1.47, Sfx_Item = 1.6, Sfx_KeyItem = 1.6,
-  Sfx_LevelUp = 1.6, Sfx_RegisterPhoneNumber = 1, ShowMeAround = 1.3, SproutTower = 0.98, SuccessfulCapture = 1.33,
-  SuicuneBattle = 1.05, Surf = 1.03, TinTower = 0.9, TitleScreen = 0.95, TrainerVictory = 1.14, UnionCave = 0.9,
-  VermilionCity = 1.05, VictoryRoad = 1.01, VioletCity = 0.99, ViridianCity = 1.06, WildPokemonVictory = 1.33,
+  Sfx_LevelUp = 1.6, Sfx_RegisterPhoneNumber = 1, ShowMeAround = 1.3, SproutTower = 0.98,
+  SuccessfulCapture = 1.33, SuicuneBattle = 1.05, Surf = 1.03, TinTower = 0.9, TitleScreen = 0.95,
+  TrainerVictory = 1.14, UnionCave = 0.9, VermilionCity = 1.05, VictoryRoad = 1.01, VioletCity = 0.99,
+  ViridianCity = 1.05, WildPokemonVictory = 1.33,
 }
 
 GscSongs.byName = {}
