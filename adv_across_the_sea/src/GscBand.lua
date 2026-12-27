@@ -10,8 +10,8 @@
 --            goes there by octaves
 --   sweet    over this key it is played softer the higher it goes: held up
 --            there it is shrill
---   share    how much of the others' volume it has in a mix, when the game's own
---            songs play it lower than the rest
+--   share    how much of the others' volume it has in a mix, when its recording
+--            is far louder than theirs
 --   isChip   it is one of the chip's voices, and takes none of the recordings'
 --   short    it dies by itself, so it neither trembles nor fades
 local SongChips = require((...):gsub("[^.]+$", "") .. "SongChips")
