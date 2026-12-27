@@ -50,6 +50,9 @@ end
 
 local function begin(row)
   J.begin("JO_VIOLET_CENTER", 7, 6)
+  for _, name in ipairs({ "EARL_INSIDE", "GUIDE_INSIDE", "RUINS_SCHOLAR_OFF" }) do
+    Kit.setFlag(J.flagId(name), false) -- whoever has gone in is out again
+  end
   if row.unown then
     local letters = require("mods.adv_across_the_sea.src.RuinSecrets")
     M.Party.giveMon(M.Session, UNOWN, 5, nil, { fixedPersonality = letters.personality(3, math.random) })

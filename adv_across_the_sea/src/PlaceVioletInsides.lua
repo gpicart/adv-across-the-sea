@@ -8,8 +8,11 @@ local TownInsides = require(folder .. "TownInsides")
 local TOWN = "JO_VIOLET_CITY"
 
 -- Elm's aide, who comes when FALKNER has been beaten: the EGG has to be
--- carried by somebody.
-local aide = {
+-- carried by somebody.  He goes out by the door, round the player.
+local OUT = { "sound", "SE_EXIT" }
+local GOES = { { "walk", "aide", "down", "down", "down", "down", "right" }, OUT, { "leave", "aide" } }
+local GOES_ROUND = { { "walk", "aide", "right", "down", "down", "down", "down" }, OUT, { "leave", "aide" } }
+local BRINGS = {
   { "say", "{PLAYER}! I was looking for you.\nPROF. ELM sends me.\\p"
     .. "That EGG won't hatch in a drawer. It\nwants to be with other POKéMON!\\p"
     .. "And you're the only one we can ask.\nWould you carry it?" },
@@ -17,10 +20,14 @@ local aide = {
     { "got", "{PLAYER} received the EGG!" },
     { "set", "AIDE_AWAY" },
     { "say", "Keep walking, and it will hatch. The\nprofessor wants to know what it is!" },
+    { "ifFacing", "up", yes = GOES_ROUND, no = GOES },
   }, no = {
     { "say", "Oh, there's no room for it anywhere.\nI'll wait here while you make some." },
   } },
 }
+local aide = { { "ifSet", "AIDE_AWAY", yes = {
+  { "say", "Is the EGG all right? Keep it with you\nand walk a lot!" },
+}, no = BRINGS } }
 
 local BOARD = {
   { "say", "The blackboard is full of notes about\nwhat can happen to a POKéMON." },
