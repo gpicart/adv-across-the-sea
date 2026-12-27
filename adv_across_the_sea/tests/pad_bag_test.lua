@@ -3,6 +3,7 @@
 local Kit = dofile("adv_across_the_sea/tests/kit.lua")
 local t = Kit.new()
 local PadBagView, PadBag = Kit.module("PadBagView"), Kit.module("PadBag")
+local MoveCategory = Kit.module("MoveCategory")
 local PadBagKeys = Kit.module("PadBagKeys")
 
 -- The rows out of sight: moved only as far as the cursor needs.
@@ -15,7 +16,8 @@ t.equal(PadBagView.above(9, 2, 2), 0, "nor after items are gone")
 
 local POTION = { id = 13, name = "POTION", qty = 5, description = "Restores\nHP.", info = { importance = 0 } }
 local BIKE = { id = 259, name = "MACH BIKE", qty = 1, description = "Fast.", info = { importance = 1 } }
-local TM = { id = 289, name = "TM01", qty = 2, description = "Strong.", info = { importance = 0 } }
+local TM = { id = 289, name = "TM01", qty = 2, description = "Snow-and-\nwind.", info = { importance = 0 } }
+local NEW = { id = 755, name = "TM55", qty = 1, description = "NEW KISS\nFAIRY  POWER 50", info = { importance = 0 } }
 local HM = { id = 339, name = "HM01", qty = 1, description = "Cuts.", info = { importance = 1 } }
 local WORDS = { gText_CloseBag = "CLOSE BAG", gText_ConfirmTossItems = "Toss\n%d?", gText_Yes = "YES", gText_No = "NO",
   gText_PokedollarVar1 = "$%d" }
@@ -33,6 +35,7 @@ local engine = {
     BAG_MODEL = { sortHmsFirst = { TM_CASE = true }, sortById = {} },
     toNumericId = function(id) return id end,
   },
+  SummaryData = { moveDescription = function() return "It\nheals." end },
   Pokemon = { moveFromTmItem = function(id) return id - 288 end,
     moveName = function(move) return move == 1 and "FOCUS PUNCH" or "CUT" end,
     battleMove = function(move)
@@ -42,7 +45,9 @@ local engine = {
   BagSkin = { _st = { scroll = {} }, LOCATION = { shop = 3 },
     ACTION_TEXT = { USE = "use", SET = "register", DESELECT = "deselect" } },
 }
-local view = PadBagView.new(engine)
+local split -- what Advance Split exports
+local categories = MoveCategory.new(function() return split end)
+local view = PadBagView.new(engine, categories)
 local menu = { mode = "list", cursor = 1, pocketIdx = 1, tossQty = 3, _session = {} }
 function menu.currentPocket() return engine.ItemsData.BAG_POCKET_ORDER[menu.pocketIdx] end
 function menu.list() return pockets[menu.currentPocket()] end
@@ -75,6 +80,13 @@ t.equal(seen.card.move.type .. " " .. seen.card.move.power .. " " .. seen.card.m
 t.equal(at(2, 2).card.move.power .. at(2, 2).card.move.accuracy, "------", "a move with neither has dashes")
 t.equal(at(2, 2).card.note, nil, "there is only one of an HM")
 t.equal(said(seen.keys), "A <> B", "the engine sorts that pocket")
+t.equal(seen.card.text, "Snow-and-wind.", "the game's own machines keep their words")
+t.equal(seen.card.move.category, nil, "nobody says a category without Advance Split")
+split = { category = function(move) return move == 1 and "physical" or nil end }
+t.equal(at(2, 1).card.move.category, "physical", "with it, the card has it")
+t.equal(at(2, 2).card.move.category, nil, "but not of a move it does not know")
+pockets.TM_CASE[3] = NEW
+t.equal(at(2, 3).card.text, "It heals.", "a machine of another mod says what its move does")
 
 seen = at(3, 1)
 t.equal(seen.rows[1].note, nil, "nor of a key item")
@@ -124,7 +136,7 @@ menu._location = nil
 
 -- When it is the POKéPAD's.
 local isOn = true
-local bag = PadBag.new(engine, { font = {} }, function() return isOn end)
+local bag = PadBag.new(engine, { font = {} }, function() return isOn end, categories)
 t.check(bag:suits({}), "from START")
 t.check(bag:suits({ battle = true }) and bag:suits({ location = "shop" }), "in battle and in a shop")
 t.check(not bag:suits({ location = "elsewhere" }), "not in a place we do not know")

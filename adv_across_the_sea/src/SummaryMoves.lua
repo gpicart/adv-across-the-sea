@@ -11,10 +11,9 @@ local MOST = 4
 local COOL = 18 -- the first of the contest's badges, after the types'
 SummaryMoves.NEW = 5 -- the place of the one that is being learned
 
--- `category(move)`: "physical", "special" or "status", or nil with nobody to
--- say it.
-function SummaryMoves.new(engine, category)
-  return setmetatable({ engine = engine, category = category }, SummaryMoves)
+-- `categories`: src/MoveCategory.lua.
+function SummaryMoves.new(engine, categories)
+  return setmetatable({ engine = engine, categories = categories }, SummaryMoves)
 end
 
 function SummaryMoves:idOf(entry)
@@ -30,7 +29,7 @@ function SummaryMoves:inBattle(move, rec)
   move.type = tonumber(rec.type) or 0
   move.power = power >= HAS_NO_POWER and tostring(power) or "---"
   move.accuracy = accuracy > 0 and tostring(accuracy) or "---"
-  move.category = self.category(move.id)
+  move.category = self.categories:of(move.id)
   move.words = oneLine(self.engine.SummaryData.moveDescription(move.id, move.name))
 end
 
