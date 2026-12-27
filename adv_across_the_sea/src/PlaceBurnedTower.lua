@@ -126,8 +126,8 @@ return {
       } },
       { "OBJ_EVENT_GFX_ITEM_BALL", 12, 3, "down", hidden = "BURNED_HP_UP", found = "ITEM_HP_UP" },
     },
-    buried = { { 11, 12, "ITEM_ETHER", hidden = "BURNED_HIDDEN_ETHER" },
-      { 6, 8, "ITEM_ULTRA_BALL", hidden = "BURNED_HIDDEN_BALL" } },
+    buried = { { 6, 8, "ITEM_ETHER", hidden = "BURNED_HIDDEN_ETHER" },
+      { 11, 12, "ITEM_ULTRA_BALL", hidden = "BURNED_HIDDEN_BALL" } },
     signs = {},
     scenes = {
       { cells = { { 9, 10 } }, var = "BURNED", is = 0, steps = MEETING },

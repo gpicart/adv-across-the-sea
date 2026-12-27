@@ -159,8 +159,8 @@ return {
     rock(4, 19, "rock6"),
   },
   buried = {
-    { 5, 29, "ITEM_REVIVE", hidden = "CIANWOOD_HIDDEN_REVIVE" },
-    { 4, 19, "ITEM_MAX_ETHER", hidden = "CIANWOOD_HIDDEN_ETHER" },
+    { 4, 19, "ITEM_REVIVE", hidden = "CIANWOOD_HIDDEN_REVIVE" },
+    { 5, 29, "ITEM_MAX_ETHER", hidden = "CIANWOOD_HIDDEN_ETHER" },
   },
   signs = {
     { 20, 34, "CIANWOOD CITY\nA port among rough seas" },

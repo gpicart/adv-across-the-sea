@@ -5,18 +5,18 @@ return {
   song = "MUS_RG_VIRIDIAN_FOREST",
   border = "t",
   grid = [[
-    tttttttttttttttttttttttttttttttttttttttttttttttt
-    tttttttttttttttttttttttttttttttttttttttttttttttt
-    tttttttttttt,HHHHHHHHHHHHHHHtttttttttttttttttttt
-    tttttttttttt,HlllllllllllllHtttttttttttttttttttt
-    tttttttttt,HHHlllllllllllllHHH,,tttttttttttttttt
-    ttttttttttHHlllllllllllllllllHH,tttttttttttttttt
-    ttttttttHHHllgggggggggggggggllHHH,tttttttttttttt
-    ttttttttHlllggggggggggggggggglllH,tttttttttttttt
-    tttttt,HHllgggggggggggggggggggllHH,,tttttttttttt
-    ttttttHHllgggggggggggggggggggggllHH,tttttttttttt
-    tttt,HHllgggggggggggggggggggggggllHH,,tttttttttt
-    ttttHHllgggggggggglllllggggggggggllHH,tttttttttt
+    tttttttttttt,,,,,,,,,,,,,,,,,,tttttttttttttttttt
+    tttttttttttt,,,,,,,,,,,,,,,,,,tttttttttttttttttt
+    tttttttttt,,,HHHHHHHHHHHHHHH,,,,tttttttttttttttt
+    tttttttttt,,,HlllllllllllllH,,,,tttttttttttttttt
+    tttttt,,,,,HHHlllllllllllllH,H,,,,tttttttttttttt
+    tttttt,,,,HHlllllllllllllllllHH,,,tttttttttttttt
+    tttttt,,HHHllgggggggggggggggllHHH,,,tttttttttttt
+    tttttt,,HlllggggggggggggggggglllH,,,tttttttttttt
+    tttt,,,HHllgggggggggggggggggggllHH,,,,tttttttttt
+    tttt,,HHllgggggggggggggggggggggllHH,,,tttttttttt
+    tt,,,HHllgggggggggggggggggggggggllHH,,tttttttttt
+    tt,,HHllgggggggggglllllggggggggggllHH,tttttttttt
     tt,,HllgggggggggglllllllggggggggggllH,tttttttttt
     tt,HHlggggggggglllllllllllggggggggglHHtttttttttt
     tt,HllgggggggglllooooooolllggggggggllHtttttttttt
@@ -31,26 +31,26 @@ return {
     tt,HllgggggggllllooooooollllgggggggllHtttttttttt
     tt,HHlgggggggglllooooooolllgggggggglHHtttttttttt
     tt,,HlggggggggglllllllllllggggggggglH,tttttttttt
-    ttttHHlgggggggggglllllllgggggggggglHH,tttttttttt
-    tttt,HllgggggggggggggggggggggggggllH,,tttttttttt
-    tttt,HHllgggggggggggggggggggggggllHHtttttttttttt
-    tttt,,HHllgggggggggggggggggggggllHH,tttttttttttt
-    tttttt,HHllgggggggggggggggggggllHHtttttttttttttt
-    tttttt,,HHllgggggggggggggggggllHH,tttttttttttttt
-    tttttttt,HHllgggggggggggggggllHHtttttttttttttttt
-    tttttttt,,HHlllllllllllllllllHH,tttttttttttttttt
-    tttttttttt,HHlllllllllllllllHHtttttttttttttttttt
-    tttttttttt,,HHHHHHlllllHHHHHH,tttttttttttttttttt
-    tttttttttttttttt,HlllllHtttttttttttttttttttttttt
-    tttttttttttttttt,HlllllHtttttttttttttttttttttttt
-    tttttttttttttttt,HlllllHtttttttttttttttttttttttt
-    tttttttttttttttt,HlllllHtttttttttttttttttttttttt
-    tttttt,HHHHHHHHHHHlllllHHHHHHHHHHHtttttttttttttt
-    tttttt,HlllllllllllllllllllllllllHtttttttttttttt
-    tttttt,HlllllllllllllllllllllllllHtttttttttttttt
-    tttttt,HlllllllllllllllllllllllllHtttttttttttttt
-    tttttt,HlllllllllllllllllllllllllHtttttttttttttt
-    tttttt,HlllllllllllllllffffffffllHtttttttttttttt
+    tt,,HHlgggggggggglllllllgggggggggglHH,tttttttttt
+    tt,,,HllgggggggggggggggggggggggggllH,,tttttttttt
+    tt,,,HHllgggggggggggggggggggggggllHHtttttttttttt
+    tt,,,,HHllgggggggggggggggggggggllHH,tttttttttttt
+    tt,,,,,HHllgggggggggggggggggggllHHtttttttttttttt
+    tt,,,,,,HHllgggggggggggggggggllHH,tttttttttttttt
+    tt,,tt,,,HHllgggggggggggggggllHHtttttttttttttttt
+    tt,,tt,,,,HHlllllllllllllllllHH,tttttttttttttttt
+    tt,,tttt,,,HHlllllllllllllllHHtttttttttttttttttt
+    tt,,tttt,,,,HHHHHHlllllHHHHHH,tttttttttttttttttt
+    tt,,tttttt,,,,,,,HlllllHtttttttttttttttttttttttt
+    tt,,tttttt,,,,,,,HlllllHtttttttttttttttttttttttt
+    tt,,tt,,,,,,,,,,,HlllllHtttttttttttttttttttttttt
+    tt,,tt,,,,,,,,,,,HlllllHtttttttttttttttttttttttt
+    tt,,tt,HHHHHHHHHHHlllllHHHHHHHHHHHtttttttttttttt
+    tt,,tt,HlllllllllllllllllllllllllHtttttttttttttt
+    tt,,tt,HlllllllllllllllllllllllllHtttttttttttttt
+    tt,,tt,HlllllllllllllllllllllllllHtttttttttttttt
+    tt,,tt,HlllllllllllllllllllllllllHtttttttttttttt
+    tt,,tt,HlllllllllllllllffffffffllHtttttttttttttt
     tttttt,HlllllllllllllllffffffffllHtttttttttttttt
     tttttt,HlllllllllllllllllllllllllHtttttttttttttt
     tttttt,HlllllllllllllllllllllllllHtttttttttttttt
@@ -114,10 +114,10 @@ return {
         .. "There's always a TRAINER in there who\nwants to battle." },
     } },
     { "OBJ_EVENT_GFX_MEOWTH", 27, 43, "left", talk = { { "say", "MEOWTH: Fsshaa!" } } },
-    { "OBJ_EVENT_GFX_ITEM_BALL", 8, 47, "down", name = "ball1", hidden = "PARK_HEAL", found = "ITEM_PARALYZE_HEAL" },
-    { "OBJ_EVENT_GFX_ITEM_BALL", 31, 12, "down", name = "ball2", hidden = "PARK_DIG", found = "ITEM_TM28" },
+    { "OBJ_EVENT_GFX_ITEM_BALL", 37, 12, "down", name = "ball1", hidden = "PARK_HEAL", found = "ITEM_PARALYZE_HEAL" },
+    { "OBJ_EVENT_GFX_ITEM_BALL", 2, 44, "down", name = "ball2", hidden = "PARK_DIG", found = "ITEM_TM28" },
   },
-  buried = { { 30, 48, "ITEM_FULL_HEAL", hidden = "PARK_HIDDEN_HEAL" } },
+  buried = { { 6, 48, "ITEM_FULL_HEAL", hidden = "PARK_HIDDEN_HEAL" } },
   signs = {
     { 14, 46, "A SQUARE TO REST\nNATIONAL PARK" },
     { 25, 33, "There's a notice here…\\pBattles only on the grass, please.\nTHE WARDEN" },
