@@ -3,17 +3,19 @@
 -- Without an import of Crystal, NONE=1, all of it is as before.
 --
 --   REGION_GAMES="firered crystal" CRYSTAL_ROM=<path> EMERALD_ROM=<path> FIRERED_ROM=<path> \
---     tools/driver.sh adv_across_the_sea/tests/drivers/johto_music.lua
+--     [PART=chiefs] tools/driver.sh adv_across_the_sea/tests/drivers/johto_music.lua
 local HERE = debug.getinfo(1, "S").source:match("^@(.*/)")
 local J = dofile(HERE .. "johto_kit.lua")
 local Songs = dofile(HERE .. "lib/songs.lua")
 local Kit, U, M = J.Kit, J.Kit.U, J.Kit.M
 local Audio = require("src.core.game3.audio")
+local Story = require("tests.drivers.em_story_util")
 local SOURCE = "mods.adv_across_the_sea.src."
 local JohtoMusic = require(SOURCE .. "JohtoMusic")
 local Johto = require(SOURCE .. "Johto")
 local IS_NONE = os.getenv("NONE") == "1"
 
+local PART = os.getenv("PART")
 local own = IS_NONE and {} or assert(dofile(HERE .. "lib/crystal_songs.lua"), "Crystal is not imported")
 
 local function hear(song, what)
@@ -76,6 +78,55 @@ local function battles()
   Kit.equal(Sight.encounterMusic(trainer("daniel")), own.LookHiker, "who sees the player")
 end
 
+-- What is on while each of TEAM ROCKET's chiefs talks to the player, and that
+-- a LEADER talks in silence.
+local CHIEFS = {
+  { "PROTON in the well", "JO_SLOWPOKE_WELL_B1F", 9, 7, "up" },
+  { "PROTON in the TOWER", "JO_RADIO_TOWER_4F", trainer = "proton", after = "RocketTheme" },
+  { "PETREL in his office", "JO_ROCKET_HIDEOUT_B3F", 11, 10, "up", vars = { ROCKETS = 5 }, steps = true },
+  { "ARIANA", "JO_ROCKET_HIDEOUT_B2F", 15, 13, "up", vars = { ROCKETS = 6 }, steps = true },
+  { "PETREL in the TOWER", "JO_RADIO_TOWER_5F", 1, 3, "down", vars = { RADIO = 1 }, steps = true,
+    says = "Remember me", after = "RocketTheme" },
+  { "ARCHER", "JO_RADIO_TOWER_5F", 17, 5, "down", vars = { RADIO = 4 }, steps = true, isDuo = true },
+}
+
+local function winAtOnce()
+  Kit.press("a", M.Battle.isActive, 300)
+  M.Bridge.finishPending("win")
+  Kit.waitFor(function() return not M.Battle.isActive() end, 900)
+  Kit.finish("a")
+end
+
+-- ARIANA fights beside ARCHER: by the buttons, and strong enough for one alone.
+local function winBoth()
+  Story.setLevel(M.Session.party[1], 100)
+  J.win("archer")
+end
+
+local function chief(row)
+  Kit.finish("a")
+  for name, value in pairs(row.vars or {}) do J.setVar(name, value) end
+  if row.trainer then J.meet(row[2], row.trainer) else Kit.go(row[2], row[3], row[4], row[5]) end
+  if row.steps then Kit.step(row[5]) else Kit.tap("a", 20) end
+  Kit.waitFor(M.Message.isOpen, 900)
+  if row.says then Kit.press("a", function() return Kit.wasSaid(row.says) end, 100) end
+  hear("LookRocket", row[1])
+  if row.isDuo then winBoth() else winAtOnce() end
+  U.wait(60)
+  if row.after then hear(row.after, "after " .. row[1]) else Kit.check(Songs.isTheMaps(), "after " .. row[1]) end
+end
+
+local function chiefs()
+  Kit.setFlag(J.flagId("RADIO_ROCKETS_OFF"), false)
+  for _, row in ipairs(CHIEFS) do chief(row) end
+  J.meet("JO_VIOLET_GYM", "falkner")
+  Kit.tap("a", 20)
+  Kit.waitFor(M.Message.isOpen, 900)
+  U.wait(60)
+  hear("Gym", "a LEADER has none")
+  J.win("falkner")
+end
+
 local function jingles()
   Kit.go("JO_VIOLET_CENTER", 7, 6, "up")
   U.wait(600)
@@ -114,4 +165,5 @@ local function setUp()
   J.begin("JO_NEW_BARK_TOWN", 12, 12)
 end
 
-return Kit.run("johto_music", IS_NONE and { setUp, without } or { setUp, places, battles, jingles, kanto })
+return Kit.run("johto_music", IS_NONE and { setUp, without }
+  or PART == "chiefs" and { setUp, chiefs } or { setUp, places, battles, chiefs, jingles, kanto })
