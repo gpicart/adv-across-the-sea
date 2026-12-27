@@ -20,8 +20,8 @@ local TITLE, TEAM, COLUMNS, LAST_ROW = 0, 6, 6, 24
 local WAYS = { up = "up", down = "down", left = "left", right = "right" }
 local FULL, MAIL = "The BOX has no room for all of them.", "MAIL can't be moved from here."
 
-function PadBoxes.new(engine, frame, isOn)
-  return setmetatable({ engine = engine, frame = frame, isOn = isOn, view = PadBoxView.new(engine),
+function PadBoxes.new(engine, frame, isOn, limit)
+  return setmetatable({ engine = engine, frame = frame, isOn = isOn, view = PadBoxView.new(engine, limit),
     screen = PadBoxScreen.new(frame, engine), arrows = HeldArrows.new(WAYS), own = { boxRow = 1 } }, PadBoxes)
 end
 

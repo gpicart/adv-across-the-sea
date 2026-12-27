@@ -46,8 +46,8 @@ local scaling = { exports = {
   option = function(key) return options[key] end, setOption = function(key, value) options[key] = value end,
 } }
 local function find(id) return id == "adv_scaling" and scaling or nil end
-local badgesRaise = false
-local levels = { isRaised = function() return badgesRaise end }
+local badgesRaise, isLocked = false, false
+local levels = { isRaised = function() return badgesRaise end, isLocked = function() return isLocked end }
 local ROWS = { kantoRow, { region = johto, story = story } }
 local voyage = Voyage.new(engine, Shores, ROWS, function() return Second.news(find, levels) end)
 
@@ -191,7 +191,9 @@ end
 
 -- The scenes: every step leads somewhere.
 bundle.scripts.first = { { op = "end" } }
-Scenes.install(engine, voyage, KANTO, maps, function() return "first" end)
+local limits = false
+Scenes.install(engine, voyage, KANTO, maps, function() return "first" end,
+  function(shore) return limits and "Up to Lv. 20 in " .. shore.name end)
 local count = 0
 for key, rows in pairs(bundle.scripts) do
   count = count + 1
@@ -208,7 +210,7 @@ for key, rows in pairs(bundle.scripts) do
     end
   end
 end
-t.equal(count, 6 * 9 + 3 * 4 + 1, "a captain in six places, three professors, their news of two kinds and their gift")
+t.equal(count, 6 * 13 + 3 * 4 + 1, "a captain in six places, three professors, their news of two kinds and their gift")
 
 -- The captain's lists.
 local function listOf(key)
@@ -221,13 +223,22 @@ t.equal(listOf("sea:JOHTO:landing:talk"), "KANTO HOENN STAY HERE", "and from Joh
 
 -- Whether the captain says first that the boat does not go to the pier.
 local function warns(key)
-  local _, answer = engine.Natives.ALLOW["special:" .. bundle.scripts[key][1][2]]()
+  local _, answer = engine.Natives.ALLOW["special:" .. bundle.scripts[key][4][2]]()
   return answer
 end
 for _, there in ipairs({ HOENN, JOHTO }) do
   t.equal(warns("sea:KANTO:harbour:to:" .. there.name) == 1, voyage:destination(there) == there.landing,
     "a word before landing in " .. there.name)
 end
+
+-- And how high the levels go, when there is a limit.
+local pier = "sea:KANTO:harbour:"
+local function tells()
+  return select(2, engine.Natives.ALLOW["special:" .. bundle.scripts[pier .. "to:HOENN"][1][2]]())
+end
+t.equal(tells(), 0, "nothing to say of the levels")
+limits = true
+t.equal(tells() .. bundle.text[pier .. "limit:HOENN"], "1Up to Lv. 20 in HOENN", "the words of that moment")
 
 -- The levels, for whoever arrives with a team that is far ahead: Advance
 -- Scaling's, or without it the ones that the badges make.
@@ -242,6 +253,8 @@ scaling = nil
 t.equal(news(), 0, "nor without that mod, when the badges change nothing")
 badgesRaise = true
 t.equal(news(), 2, "and then that the badges do")
+isLocked = true
+t.equal(news(), 0, "with REGION LOCK they do not")
 for id, events in pairs(bundle.events) do
   local lands = id == KANTO.landing.map or id == HOENN.landing.map or id == JOHTO.landing.map
   t.check(attached[id] and #events.objects == (lands and 3 or 2), "the people of " .. id)

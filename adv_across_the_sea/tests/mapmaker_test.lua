@@ -58,7 +58,8 @@ local engine = {
 }
 local VARS = { kanto = 0x24031, hoenn = 0x4023 }
 local difficulty
-local team = Team.new(engine, Story, starters, VARS, { picture = 19900, difficulty = function() return difficulty end })
+local team = Team.new(engine, Story, starters, VARS, { picture = 19900, difficulty = function() return difficulty end,
+  able = function(party) return party end })
 team:install()
 t.equal(#pack.trainers[OWN.trainer].party, 2, "a team before there is a save")
 local store = Flags.newStore()

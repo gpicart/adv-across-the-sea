@@ -26,6 +26,9 @@ local TEXTS = {
 local WARNING = "I'll leave you {LANDING}.\\p"
   .. "The boat can't go to {PIER}\nuntil you have three {THERE} BADGES.\\p"
   .. "Until then, I'll wait there with the\nboat. You can come back any time.\\pShall we go?"
+-- After what the captain says of the levels there (LimitNotice.captain), when
+-- there is no warning, which asks the same.
+local ASK = "Shall we go?"
 local ABOARD = "All aboard, then!\nNext stop, {THERE}!"
 VoyagePeople.STAY = "STAY HERE" -- the last one of the list
 local LIST = { left = 18, top = 5 } -- in tiles, over the captain's words
@@ -38,17 +41,29 @@ end
 
 local YES = 1
 
--- To a region, once it is chosen: `warns` is the special that says whether the
--- captain has to tell where the boat stops.
-local function chosen(key, name, warns)
-  local rows = script({ op = "specialvar", [1] = RESULT, [2] = warns })
-  append(rows, when(1, key .. "warn:" .. name))
-  append(rows, ScriptRows.jump(key .. "sail:" .. name))
+-- To a region, once it is chosen.  `other.limits` is the special that says
+-- whether its levels are to be told, and `other.warns` whether where the boat
+-- stops is.
+local function chosen(key, other)
+  local rows = script({ op = "specialvar", [1] = RESULT, [2] = other.limits })
+  append(rows, when(1, key .. "limit:" .. other.name))
+  append(rows, { op = "specialvar", [1] = RESULT, [2] = other.warns })
+  append(rows, when(1, key .. "warn:" .. other.name))
+  append(rows, ScriptRows.jump(key .. "sail:" .. other.name))
   return rows
 end
 
-local function warning(key, name)
-  local rows = script(say(key .. "warn:" .. name, YES_NO))
+local function limited(key, other)
+  local rows = script(say(key .. "limit:" .. other.name, MESSAGE))
+  append(rows, { op = "specialvar", [1] = RESULT, [2] = other.warns })
+  append(rows, when(1, key .. "warn:" .. other.name))
+  append(rows, ScriptRows.jump(key .. "ask:" .. other.name))
+  return rows
+end
+
+-- `text`: what is asked before sailing.
+local function question(key, name, text)
+  local rows = script(say(key .. text, YES_NO))
   append(rows, when(YES, key .. "sail:" .. name))
   append(rows, ScriptRows.jump(key .. "stay"))
   return rows
@@ -63,7 +78,7 @@ end
 
 -- `key` starts the names of a captain's scripts and texts; `ask` is his
 -- special that says whether he sails, and `ends` the regions he sails to,
--- { name, sail = <special>, warns = <special> }, in the order of the engine's list `list`.
+-- { name, sail, warns, limits: specials }, in the order of the engine's list `list`.
 function VoyagePeople.captainScripts(key, ask, ends, list)
   local talk = script({ op = "lock" }, { op = "faceplayer" }, { op = "specialvar", [1] = RESULT, [2] = ask })
   append(talk, when(0, key .. "refuse"))
@@ -72,8 +87,10 @@ function VoyagePeople.captainScripts(key, ask, ends, list)
   local out = { [key .. "talk"] = talk }
   for i, other in ipairs(ends) do
     append(talk, when(i - 1, key .. "to:" .. other.name))
-    out[key .. "to:" .. other.name] = chosen(key, other.name, other.warns)
-    out[key .. "warn:" .. other.name] = warning(key, other.name)
+    out[key .. "to:" .. other.name] = chosen(key, other)
+    out[key .. "limit:" .. other.name] = limited(key, other)
+    out[key .. "ask:" .. other.name] = question(key, other.name, "ask")
+    out[key .. "warn:" .. other.name] = question(key, other.name, "warn:" .. other.name)
     out[key .. "sail:" .. other.name] = sailing(key, other.name, other.sail)
   end
   append(talk, ScriptRows.jump(key .. "stay"))
@@ -159,6 +176,7 @@ function VoyagePeople.captainTexts(key, here, others)
   for name, text in pairs(TEXTS) do
     out[key .. name] = text:gsub("{(%u+)}", { HERE = here, THERE = there })
   end
+  out[key .. "ask"] = ASK
   for _, other in ipairs(others) do
     local words = { THERE = other.name, LANDING = other.landing.name, PIER = other.harbour.name }
     out[key .. "warn:" .. other.name] = WARNING:gsub("{(%u+)}", words)

@@ -43,6 +43,7 @@ A driver plays the real game headless with the mod installed. It needs the playe
     DRIVER_SHARDS=4 DRIVER_SPEED=6 tools/driver.sh adv_across_the_sea/tests/drivers/rival.lua # the mapmaker, everywhere he waits, winning and losing
     DRIVER_SHARDS=4 DRIVER_SPEED=3 tools/driver.sh adv_across_the_sea/tests/drivers/boat.lua # the boat, both ways and back, and on to the first badge
     tools/driver.sh adv_across_the_sea/tests/drivers/levels.lua # the levels by badges, in battles of both regions
+    tools/driver.sh adv_across_the_sea/tests/drivers/regionlock.lua # REGION LOCK: captain, team, battles, EXP. and scaling; PART=losing for one part
     DRIVER_SHARDS=4 DRIVER_SPEED=3 tools/driver.sh adv_across_the_sea/tests/drivers/characters.lua # Red, Leaf, Brendan and May, everywhere they are seen
     tools/driver.sh adv_across_the_sea/tests/drivers/saves.lua  # save, close, continue, lose, both regions
     tools/driver.sh adv_across_the_sea/tests/drivers/map.lua    # wall map, TOWN MAP, PokeNav, Pokedex, both regions

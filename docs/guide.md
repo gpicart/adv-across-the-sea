@@ -14,6 +14,15 @@ A save made in Kanto needs the mod. Without it, it opens with you at home in Hoe
 
 The other region's trainers and wild POKéMON are stronger the more badges you bring from across the sea, so either order works. OPTIONS has it in CHALLENGE: LEVELS, BY BADGES or ORIGINAL.
 
+**REGION LOCK**, in CHALLENGE too, starts on OFF. It is for those who want to begin again in each region: once you have been on the boat, the POKéMON over a region's limit cannot battle there. The limit is five levels over the strongest POKéMON of the region's next LEADER, and after the eight BADGES, of its CHAMPION:
+
+| BADGES of the region | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
+|---|---|---|---|---|---|---|---|---|---|
+| Kanto | 19 | 26 | 29 | 34 | 48 | 48 | 52 | 55 | 68 |
+| Hoenn | 20 | 24 | 29 | 34 | 36 | 38 | 47 | 51 | 63 |
+
+The team shows the limit, and a padlock on who is over it. Those can still use their moves outside battles and are back as soon as a BADGE lifts the limit or you sail to a region where they fit. Nobody gains EXP. past it, nor levels with a RARE CANDY. If nobody in the team fits, the game offers to open the BOXES, and until then no wild POKéMON come out and trainers let you pass. LEVELS is not on the list while it is on, since the limit already does its work.
+
 ## The POKéPAD
 
 START opens it, in every region. The arrows go from tile to tile, A opens one, and L and R turn to the second page, where OPTIONS, MODS, EXIT and what other mods add are. BOX opens your stored POKéMON anywhere, and heals those you store as a PC does; during a challenge of the Battle Frontier it is not there. Once you have HOENN's POKéNAV, CONTESTS is there too: left and right go from your team to the best at COOL, BEAUTY, CUTE, SMART and TOUGH, and to those with RIBBONS; its map is MAP and its calls are PHONE. The people of a DAY-CARE are in the PHONE once you have talked to them: they say how your POKéMON are doing, and call you, in their region, when there is an EGG. The PHONE has three tabs, which left and right turn: PEOPLE, those of the story; BATTLE, who wants a battle today, with a green mark if they are waiting for you and an orange one if you have to call them first; and ROADS, the trainers by the place they are in. In the Safari Zone, the Battle Frontier and the link rooms it shows the short list of that place, with a postcard: the Safari Zone's has the BALLS and the steps that are left, and the Battle Pyramid's the floor you are on.
