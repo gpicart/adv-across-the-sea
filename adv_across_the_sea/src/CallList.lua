@@ -24,6 +24,8 @@
 --   ashore    only until the player's first trip on the boat
 --   needs     something of another mod that has to be on: "newTMs", those that
 --             Advance Movesets puts in the MARTS (its src/TmShops.lua)
+--   soon      it rings as soon as the player is outside, without the steps
+--             that the others wait: what a BADGE or a gift just opened
 --   words     the lines, two a page, with \n, \\p and \\l as every text here
 local MORE_TMS = "Each BADGE brings more of them, so\nlook in the MARTS as you go!"
 
@@ -31,33 +33,35 @@ return {
   -- The boat, above the rest: it is what a third BADGE is for (src/Voyage.lua).
   -- Whoever has not met ATLAS hears it from the professor, as everybody does in
   -- JOHTO, where the odd tree of ROUTE 36 closes the way to the pier.
-  { id = "kanto.atlas.boat", name = "ATLAS", contact = "atlas", region = "kanto", badges = 3, ashore = true,
+  { id = "kanto.atlas.boat", soon = true, name = "ATLAS", contact = "atlas",
+    region = "kanto", badges = 3, ashore = true,
     words = "{PLAYER}! It's me, ATLAS! Good news:\nyou can take the boat now!\\p"
       .. "The captain sails with whoever has\nthree BADGES, and you have them!\\p"
       .. "He's on the pier of VERMILION CITY.\nHOENN is on the other side!" },
-  { id = "kanto.oak.boat", name = "PROF. OAK", contact = "kanto.professor", region = "kanto", badges = 3,
+  { id = "kanto.oak.boat", soon = true, name = "PROF. OAK", contact = "kanto.professor", region = "kanto", badges = 3,
     met = false, ashore = true,
     words = "{PLAYER}, did you know that a boat\nsails from VERMILION CITY to HOENN?\\p"
       .. "Its captain takes whoever has three\nBADGES, and you have them!\\p"
       .. "He's waiting on the pier. Give my\nregards to PROF. BIRCH!" },
-  { id = "hoenn.atlas.boat", name = "ATLAS", region = "hoenn", badges = 3, met = true, ashore = true,
+  { id = "hoenn.atlas.boat", soon = true, name = "ATLAS", region = "hoenn", badges = 3, met = true, ashore = true,
     flags = { "FLAG_HAS_MATCH_CALL" },
     words = "{PLAYER}! It's me, ATLAS! PROF. BIRCH\ngave me your number.\\p"
       .. "You can take the boat now! You have\nthe three BADGES it takes.\\p"
       .. "The captain is on SLATEPORT CITY's\npier. KANTO is on the other side!" },
-  { id = "hoenn.birch.boat", name = "PROF. BIRCH", region = "hoenn", badges = 3, met = false, ashore = true,
+  { id = "hoenn.birch.boat", soon = true, name = "PROF. BIRCH",
+    region = "hoenn", badges = 3, met = false, ashore = true,
     flags = { "FLAG_HAS_MATCH_CALL" },
     words = "Hello, {PLAYER}? It's PROF. BIRCH!\\pA boat sails from SLATEPORT CITY\nto KANTO, did you know?\\p"
       .. "Its captain takes whoever has three\nBADGES, and you have them!\\p"
       .. "He's waiting on the pier. Give my\nregards to PROF. OAK!" },
-  { id = "johto.elm.boat", name = "PROF. ELM", contact = "johto.professor", region = "johto", badges = 3,
+  { id = "johto.elm.boat", soon = true, name = "PROF. ELM", contact = "johto.professor", region = "johto", badges = 3,
     flags = { "TREE_FELL" }, ashore = true,
     words = "{PLAYER}! With three BADGES, you can\ntake the boat of OLIVINE CITY!\\p"
       .. "It sails to KANTO and to HOENN. Just\nthinking of it makes me seasick!\\p"
       .. "The captain is waiting on the pier,\nby the LIGHTHOUSE." },
   -- He is not in the PHONE this early: he has the player's number, and gives
   -- his own on ROUTE 110.
-  { id = "hoenn.birch.shops", name = "PROF. BIRCH", region = "hoenn", badges = 1, needs = "newTMs",
+  { id = "hoenn.birch.shops", soon = true, name = "PROF. BIRCH", region = "hoenn", badges = 1, needs = "newTMs",
     flags = { "FLAG_HAS_MATCH_CALL" },
     words = "Hello, {PLAYER}? It's PROF. BIRCH!\nThis POKéNAV of yours is handy!\\p"
       .. "With ROXANNE's BADGE, the MART of\nRUSTBORO CITY sells you new TMs.\\p" .. MORE_TMS },
@@ -65,21 +69,23 @@ return {
     flags = { "FLAG_SYS_POKEDEX_GET" },
     words = "{PLAYER}! It works! I can hear you!\\pPROF. OAK gave me your number. I'll\ncall now and then.\\p"
       .. "Not too often, I promise!" },
-  { id = "kanto.oak.shops", name = "PROF. OAK", contact = "kanto.professor", region = "kanto", badges = 1,
+  { id = "kanto.oak.shops", soon = true, name = "PROF. OAK", contact = "kanto.professor", region = "kanto", badges = 1,
     needs = "newTMs",
     words = "{PLAYER}, do you know what BROCK's\nBADGE is good for?\\p"
       .. "The MART of PEWTER CITY sells new\nTMs to whoever has it!\\p" .. MORE_TMS },
   { id = "kanto.oak.caves", name = "PROF. OAK", contact = "kanto.professor", region = "kanto", badges = 1, most = 1,
     words = "{PLAYER}! With BROCK's BADGE, MT.\nMOON is your next stop.\\p"
       .. "It has POKéMON that never come out\ninto the sun.\\pFill a page of your POKéDEX there!" },
-  { id = "kanto.oak.flash", name = "PROF. OAK", contact = "kanto.professor", region = "kanto", badges = 2, most = 4,
+  { id = "kanto.oak.flash", soon = true, name = "PROF. OAK", contact = "kanto.professor",
+    region = "kanto", badges = 2, most = 4,
     flags = { "FLAG_GOT_HM01" }, without = { "FLAG_GOT_HM05" }, -- small trees close the way to him
     words = "One of my AIDES is on ROUTE 2, by\nDIGLETT'S CAVE.\\pShow him ten kinds of POKéMON, and\n"
       .. "he'll give you FLASH.\\pYou'll want it in ROCK TUNNEL. It's\nas dark as it gets in there!" },
   { id = "kanto.mom.ship", name = "MOM", contact = "kanto.mom", region = "kanto", badges = 3, most = 3,
     words = "The S.S. ANNE was on TV today!\\pI looked for you on the deck. I\nwaved, just in case.\\p"
       .. "Did you see me?" },
-  { id = "kanto.atlas.pier", name = "ATLAS", contact = "atlas", region = "kanto", badges = 4, waits = "route12",
+  { id = "kanto.atlas.pier", soon = true, name = "ATLAS", contact = "atlas",
+    region = "kanto", badges = 4, waits = "route12",
     words = "{PLAYER}! It's me, ATLAS! I'm on\nROUTE 12, over the water.\\pMy map needs someone to battle right\n"
       .. "here. I drew a little X.\\pCome and stand on it!" },
   { id = "kanto.mom.rocket", name = "MOM", contact = "kanto.mom", region = "kanto", badges = 4, most = 5,
@@ -92,7 +98,8 @@ return {
   { id = "kanto.mom.island", name = "MOM", contact = "kanto.mom", region = "kanto", badges = 6, most = 6,
     words = "I can see CINNABAR ISLAND's smoke\nfrom the beach today.\\pIf you SURF by, stop at home!\n"
       .. "Your bed is made." },
-  { id = "kanto.atlas.league", name = "ATLAS", contact = "atlas", region = "kanto", badges = 8, waits = "route23",
+  { id = "kanto.atlas.league", soon = true, name = "ATLAS", contact = "atlas",
+    region = "kanto", badges = 8, waits = "route23",
     words = "Eight BADGES! I counted them on my\nmap, {PLAYER}!\\pI'm on ROUTE 23. You have to walk\n"
       .. "past me to get to the LEAGUE.\\pAnd I'm not going to move!" },
   { id = "kanto.oak.league", name = "PROF. OAK", contact = "kanto.professor", region = "kanto", badges = 8,
@@ -112,12 +119,12 @@ return {
     words = "{PLAYER}! PROF. ELM put my number\nin your phone.\\p"
       .. "He tried it out first. Six times!\\p"
       .. "Call me when you get to VIOLET\nCITY, or before, or after!" },
-  { id = "johto.elm.egg", name = "PROF. ELM", contact = "johto.professor", region = "johto",
+  { id = "johto.elm.egg", soon = true, name = "PROF. ELM", contact = "johto.professor", region = "johto",
     badges = 1, most = 1, without = { "AIDE_AWAY" },
     words = "Your first BADGE! And I have a\nfavor to ask, {PLAYER}.\\p"
       .. "MR. POKéMON's EGG needs somebody\nwho walks a lot.\\p"
       .. "My AIDE has it with him. He's in\nthe POKéMON CENTER of VIOLET CITY!" },
-  { id = "johto.elm.shops", name = "PROF. ELM", contact = "johto.professor", region = "johto", badges = 1,
+  { id = "johto.elm.shops", soon = true, name = "PROF. ELM", contact = "johto.professor", region = "johto", badges = 1,
     needs = "newTMs",
     words = "{PLAYER}, it's about TMs! The MART\nof VIOLET CITY has new ones.\\p"
       .. "They only sell them to whoever has\nFALKNER's BADGE. And you have it!\\p" .. MORE_TMS },
@@ -141,7 +148,7 @@ return {
     words = "{PLAYER}! People talk about a red\nGYARADOS in the LAKE OF RAGE.\\p"
       .. "GYARADOS are blue. I looked it up\nthree times!\\p"
       .. "It's north of MAHOGANY TOWN. Would\nyou go and see?" },
-  { id = "johto.elm.radio", name = "PROF. ELM", contact = "johto.professor", region = "johto",
+  { id = "johto.elm.radio", soon = true, name = "PROF. ELM", contact = "johto.professor", region = "johto",
     badges = 7, most = 7, without = { "RADIO_ROCKETS_OFF" },
     words = "{PLAYER}! Turn on the radio! No,\nwait, don't!\\p"
       .. "TEAM ROCKET has taken the RADIO\nTOWER of GOLDENROD CITY!\\p"
@@ -151,7 +158,7 @@ return {
     words = "My favorite program is on the radio\nagain!\\p"
       .. "They thanked somebody called\n{PLAYER} before the music.\\p"
       .. "I turned it up so that the whole\nstreet could hear." },
-  { id = "johto.elm.master", name = "PROF. ELM", contact = "johto.professor", region = "johto",
+  { id = "johto.elm.master", soon = true, name = "PROF. ELM", contact = "johto.professor", region = "johto",
     badges = 8, without = { "MASTER_BALL_GIVEN" },
     words = "CLAIR's BADGE! You have all eight\nof them, {PLAYER}!\\p"
       .. "Come to my LAB when you can. I kept\nsomething for you.\\p"

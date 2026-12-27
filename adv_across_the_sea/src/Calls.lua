@@ -9,6 +9,12 @@ local Calls = {}
 Calls.__index = Calls
 
 Calls.GAP = 300
+-- What just happened is told as soon as the player is outside (`soon`, in
+-- src/CallList.lua): it only waits for this after another call.
+Calls.SOON_GAP = 50
+-- A save that was just opened is not on its first steps: what had to be told
+-- would wait for the whole gap again each time.
+Calls.SETTLE = 10
 -- A trainer who wants to talk waits longer, and then it is a matter of luck,
 -- as in Emerald: three times in ten, asked every ten steps.
 Calls.TRAINERS_GAP = 900
@@ -23,7 +29,9 @@ local DAYS = { "sunday", "monday", "tuesday", "wednesday", "thursday", "friday",
 -- random(count), from 1, hasSailed(), whether the player has taken the boat,
 -- and has, by what a row needs of another mod: whether it is on.
 function Calls.new(engine, own)
-  return setmetatable({ engine = engine, own = own, box = own.box, list = own.list, steps = 0 }, Calls)
+  local self = setmetatable({ engine = engine, own = own, box = own.box, list = own.list }, Calls)
+  self:open()
+  return self
 end
 
 function Calls:hasFlag(region, name)
@@ -81,10 +89,11 @@ function Calls:isThere(row) return not row.needs or self.own.has[row.needs]() en
 -- Whether the player still has what it tells of to do.
 function Calls:isNews(row) return not (row.ashore and self.own.hasSailed()) end
 
-function Calls:due()
+-- `isSoon`: only among those that do not wait.
+function Calls:due(isSoon)
   local here = self.engine.Map.current
   for _, row in ipairs(self.list) do
-    local region = self.own.region(row.region)
+    local region = (row.soon or not isSoon) and self.own.region(row.region)
     if region and (row.anywhere or region.owns(here)) and self:isTime(row) and self:isTold(row, region)
       and self:isKnown(row) and self:isThere(row) and self:isNews(row) then
       return row
@@ -129,8 +138,19 @@ function Calls:ring(row, session)
   end })
 end
 
--- The gap begins again: after any call, and in a save that was just opened.
-function Calls:restart() self.steps = 0 end
+-- The gap begins again: after any call.
+function Calls:restart() self.steps, self.soonFrom = 0, Calls.SOON_GAP end
+
+-- A save was opened.
+function Calls:open() self.steps, self.soonFrom = Calls.GAP - Calls.SETTLE, Calls.GAP end
+
+-- Who calls at this step, if anybody.
+function Calls:caller()
+  if self.steps < self.soonFrom then return nil end
+  local row = self:due(true)
+  if row or self.steps < Calls.GAP then return row end
+  return self:egg() or self:due() or self:trainer()
+end
 
 -- Emerald asks at each step that had nothing else in it.
 function Calls:install()
@@ -139,9 +159,9 @@ function Calls:install()
   self.box:install(function() self:restart() end)
   function match.tryStartMatchCall(session, game)
     self.steps = self.steps + 1
-    if not session or self.steps < Calls.GAP then return false end
-    local row = match.mapAllowsMatchCall(session) and (self:egg() or self:due() or self:trainer())
-    if not row then return own(session, game) end
+    if not session then return false end
+    local row = match.mapAllowsMatchCall(session) and self:caller()
+    if not row then return self.steps >= Calls.GAP and own(session, game) end
     self:ring(row, session)
     return true
   end
