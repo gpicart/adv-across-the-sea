@@ -1,4 +1,4 @@
--- The page REGIONS of OPTIONS on the engine's own table of pages.
+-- The pages REGIONS and COMFORT of OPTIONS on the engine's own table of pages.
 local Kit = dofile("adv_across_the_sea/tests/kit.lua")
 local t = Kit.new()
 local RegionOptions = Kit.module("RegionOptions")
@@ -8,17 +8,21 @@ local save = {
   get = function(_, key, default) return kept[key] == nil and default or kept[key] end,
   set = function(_, key, value) kept[key] = value end,
 }
-local pages = { GROUPS = { { id = "group.battle" }, { id = "group.other" } },
-  ORDER = { "first", "group.battle", "group.other" } }
+local pages = { GROUPS = { { id = "group.speed" }, { id = "group.battle" } },
+  ORDER = { "group.speed", "group.battle", "group.other" } }
 local options = RegionOptions.new(save, { levels = function() return isShown end })
 options:install(pages, { wrap = function(_, name, wrapper) wrapped = { name = name, call = wrapper } end })
 local function rows() return wrapped.call(function(_, list) return list end, nil, { { id = "old" } }) end
 
-t.equal(table.concat(pages.ORDER, " "), "first group.battle group.adv_across_the_sea group.other", "after the battle's")
+t.equal(table.concat(pages.ORDER, " "),
+  "group.speed group.adv_across_the_sea_comfort group.battle group.adv_across_the_sea group.other",
+  "where the pages go")
 t.equal(wrapped.name, "ui.options.rows", "the engine's hook")
-local pad, screens, boxes, row = rows()[2], rows()[3], rows()[4], rows()[5]
+local pad, screens, boxes, row, free = rows()[2], rows()[3], rows()[4], rows()[5], rows()[6]
 t.equal(table.concat(pages.GROUPS[3].members, " "), table.concat({ pad.id, screens.id, boxes.id, row.id }, " "),
   "the page has the rows")
+t.equal(table.concat(pages.GROUPS[4].members, " "), free.id, "and COMFORT its own")
+t.equal(free.label .. " " .. free.value(), "FREE HM OFF", "HMs are the game's unless the player says so")
 t.equal(pad.label .. " " .. pad.value(), "MENU POKéPAD", "START is the POKéPAD unless the player says so")
 t.equal(screens.label .. " " .. screens.value(), "SCREENS POKéPAD", "and so are the bag and the rest")
 t.equal(boxes.label .. " " .. boxes.value(), "TEXT BOXES PAPER", "boxes are paper")
@@ -30,6 +34,6 @@ t.equal(options:get("levels"), "badges", "and back")
 kept["option.levels"] = "nonsense"
 t.equal(options:get("levels"), "badges", "a value nobody knows is the first")
 isShown = false
-t.equal(#rows(), 4, "no LEVELS when another mod says them, and still MENU")
+t.equal(#rows(), 5, "no LEVELS when another mod says them, and still MENU")
 
 t.finish()
