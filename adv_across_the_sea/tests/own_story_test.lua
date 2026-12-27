@@ -284,6 +284,15 @@ end
 for _, sign in ipairs(road.bgEvents) do hidden = hidden or sign.type == "hidden_item" and sign end
 local fight = out.scripts[joey.scriptKey][1]
 t.equal(fight.op .. " " .. fight.trainer, "trainerbattle 12002", "JOEY looks for a fight")
+local twins = {}
+for _, person in ipairs(events.JO_ROUTE_37.objects) do
+  local row = out.scripts[person.scriptKey] and out.scripts[person.scriptKey][1]
+  if row and row.op == "trainerbattle" and row.type == 4 then twins[#twins + 1] = row end
+end
+t.equal(#twins, 2, "the TWINS fight two against two")
+t.check(twins[1].trainer == twins[2].trainer and twins[1].notEnoughText, "as one, who asks for two POKéMON")
+t.check(pack.trainers[twins[1].trainer].doubleBattle, "and is known as a double battle")
+t.check(not pack.trainers[12002].doubleBattle, "which JOEY is not")
 t.equal(out.scripts[ball.scriptKey][1][2], emerald.items.byName.ITEM_ANTIDOTE, "a ball on the ground")
 
 -- The day, and trees that grow something every day.

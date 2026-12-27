@@ -59,5 +59,5 @@ return {
     "You shouldn't be in here!", "Oh, dear! I lost!", { woman = true }),
   fight("leapia", "TWINS", { { "DRATINI", 35 }, { "DRATINI", 35 } },
     "LEA: It's somebody we don't know.\\pPIA: Who are you?", "LEA & PIA: Ouch!\nMeanie!",
-    { name = "LEA & PIA" }),
+    { name = "LEA & PIA", few = "LEA: One POKéMON is no fun.\\pPIA: Come back with two!" }),
 }

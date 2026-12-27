@@ -102,6 +102,7 @@ function OwnTrainers:row(fight)
     if fight.woman then out.gender = GIRL end
     out.aiFlags, out.partySize = fight.clever and CLEVER or PLAIN, #out.party
   end
+  out.doubleBattle = fight.few ~= nil -- two against two (src/OwnScripts.lua)
   if fight.title then
     out.className = fight.title
   end

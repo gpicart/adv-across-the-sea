@@ -35,7 +35,7 @@ together. It works on the maps of both regions, played on 2026-12-27.
 - It is always on, as in Hoenn: there is no row for it in OPTIONS.
 
 A list in the mod names the pairs, by map and person. The way of who comes
-along is looked for on the map (nine steps at most), so a pair needs no
+along is looked for on the map (twelve steps at most), so a pair needs no
 drawing of its own.
 
 ## Kanto: 26 pairs
@@ -86,7 +86,7 @@ the first routes, where the player may have one POKéMON; and every LEADER.
 | Cianwood GYM | BLACK BELTS YOSHI and LAO |
 | Route 43 | POKéMANIACS BEN and RON |
 | Route 46 | CAMPER TED and PICNICKER ERIN |
-| RADIO TOWER, 2F | the first two GRUNTS |
+| RADIO TOWER, 2F | two GRUNTS |
 | RADIO TOWER, 4F | a GRUNT and SCIENTIST RICH |
 | Goldenrod's switch room | two GRUNTS |
 | Route 27 | COOLTRAINER BRIAN and PSYCHIC GILBERT |

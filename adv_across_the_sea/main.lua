@@ -86,6 +86,10 @@
 --     fight again (src/Rematches.lua, src/PhoneTrainers.lua,
 --     src/PhoneJohto.lua, src/PhoneVoices.lua, src/PhoneNumber.lua,
 --     src/OwnRematches.lua);
+--   * the trainers of a region who fight two against two
+--     (src/TrainerPairs.lua, src/KantoPairs.lua, src/JohtoPairs.lua,
+--     src/PairWalk.lua, src/PairEndings.lua;
+--     docs/dev/double-battles-plan.md);
 --   * its TODAY, what there is on each day of the week (src/Today.lua,
 --     src/TodayBook.lua, src/TodayWeek.lua, src/TodayJohto.lua,
 --     src/TodayHoenn.lua, src/TodayRematches.lua, src/TodayBeasts.lua,
@@ -253,7 +257,7 @@ local MODULES = {
   "RadioGivers", "WildNews", "RadioDays", "LuckyNumber", "BuenaShow",
   "Today", "TodayBook", "TodayHoenn", "TodayJohto", "TodayPlaces", "TodayRematches", "TodayBeasts",
   "DayCares", "Phone", "PhoneContacts", "PhoneHoenn", "PhonePictures", "PhoneProgress", "PhoneTrainers", "Rematches",
-  "HoennNumbers",
+  "TrainerPairs", "KantoPairs", "JohtoPairs", "HoennNumbers",
   "RegionRival", "RegionOpening", "RegionChoice", "ElmOpening", "NewGame",
   "Characters", "CharacterWalk", "CharacterPictures", "CharacterOpening", "CharacterChoice",
   "Starters", "StarterScenes", "ElmsTable",
@@ -276,7 +280,7 @@ local ENGINE = {
   Breeding = "core.game3.breeding",
   BerryTrees = "core.game3.rse.berry_trees",
   CacheFs = "import.CacheFs", GameVersion = "core.GameVersion", Versions = "import.gba.versions",
-  ScriptCollision = "core.game3.scripting.collision",
+  Collision = "core.game3.collision", ScriptCollision = "core.game3.scripting.collision",
   MapCatalog = "import.gba.map_catalog", Audio = "core.game3.audio", M4aPlayer = "core.game3.m4a_player",
   AudioPolicy = "core.game3.audio_policy_rse",
   Experience = "core.game3.battle.experience",
@@ -763,6 +767,16 @@ local function installRematches(m, engine, mod, row, johto)
     out[id]:install()
   end
   return out
+end
+
+-- The trainers of `kanto` (a row of RegionRows) and of `johto`, if it is
+-- open, who fight together.
+local function installPairs(m, engine, mod, kanto, johto)
+  local pairsOf = m.TrainerPairs.new(engine)
+  pairsOf:add(m.KantoPairs, kanto.trainer)
+  if johto then pairsOf:add(m.JohtoPairs, johto.trainer) end
+  pairsOf:install(mod.hooks)
+  return pairsOf
 end
 
 -- Whether Advance Movesets is there with its NEW MOVES on: their TMs are in
@@ -1263,13 +1277,15 @@ end
 
 -- What other mods can ask of a region (src/RegionRows.lua), and what a test
 -- can: `land` takes the player to a region as the boat does, `calls` is what
--- makes the POKéPAD ring.  `johto`: its row, or nil while it is closed.
-local function addRegionExports(mod, m, list, every, voyage, calls, johto)
+-- makes the POKéPAD ring, `pairs` who fights together.  `johto`: its row, or
+-- nil while it is closed.
+local function addRegionExports(mod, m, list, every, voyage, tests, johto)
   function mod.exports.drawnRegions() return johto and { johto.drawn } or {} end
   function mod.exports.nightLights(pair) return johto and johto.lights(pair) or nil end
   function mod.exports.regions() return list:list() end
   mod.exports.badges = badgeExports(every)
-  mod.exports.tests = { calls = calls, hasJohto = m.Johto.open }
+  mod.exports.tests = tests
+  tests.hasJohto = m.Johto.open
   function mod.exports.tests.land(regionId)
     for _, shore in ipairs(voyage.shores) do
       if (shore.region or m.Starters.HOST.id) == regionId then return voyage:land(shore) end
@@ -1368,6 +1384,7 @@ return function(mod)
   local function region(id) return rowOf(list, johto, id) end
   local kanto = region(regions[1].region.id)
   local trainers = installRematches(m, engine, mod, kanto, johto)
+  local together = installPairs(m, engine, mod, kanto, johto)
   local function here() return regionOf(engine.Map.current) or m.Starters.HOST.id end
   local contacts
   local dayCares = installDayCares(m, engine, mod, here, region, function(id) return contacts:isOn(id) end)
@@ -1413,5 +1430,5 @@ return function(mod)
     fitMapViewers(m, engine, mod, event.game.data.maps, regions[1])
   end, LAST)
   addExports(mod, regionOf, dex, cast.characters, scenes.starters)
-  addRegionExports(mod, m, list, everywhere, voyage, calls, johto)
+  addRegionExports(mod, m, list, everywhere, voyage, { calls = calls, pairs = together }, johto)
 end
