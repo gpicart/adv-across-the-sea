@@ -790,6 +790,7 @@ end
 local function installVoyage(m, engine, rows, find, levels)
   local voyage = m.Voyage.new(engine, openShores(m), rows, function() return m.SecondRegion.news(find, levels) end)
   voyage:installSeed(engine.Flags)
+  voyage:installMove(engine.Space)
   return voyage
 end
 

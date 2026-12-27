@@ -102,6 +102,26 @@ function Voyage:destination(shore)
   return self:badges(shore) >= Voyage.BADGES_TO_SAIL and shore.harbour or shore.landing
 end
 
+-- Whether the boat left the landing for good: the pier takes the player, who
+-- knows the way to it.
+function Voyage:hasMoved(shore)
+  local flag = self.ids[shore].flag(shore.harbour.known)
+  return self:canSail(shore, shore.harbour) and self:store().flags[flag] == true
+end
+
+-- The captain and the boat of a landing are not there any more.  It is asked
+-- when a map is entered, so nobody sees them go, and nothing is written: who
+-- has sailed (Voyage:hasSailed) is still known.
+function Voyage:installMove(space)
+  local isVisible, shoreOf = space.objectVisible, {}
+  for _, shore in ipairs(self.shores) do shoreOf[shore.own.noBoat] = shore end
+  function space.objectVisible(person, ...)
+    local shore = person and shoreOf[tonumber(person.flag) or 0]
+    if shore and self:store() and self:hasMoved(shore) then return false end
+    return isVisible(person, ...)
+  end
+end
+
 -- Nobody waits on a landing until the first trip there.
 function Voyage:seed(store)
   for _, shore in ipairs(self.shores) do
