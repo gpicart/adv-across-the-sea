@@ -154,8 +154,9 @@ what the tile under the cursor is for, or the news of the phone.
 - **Where Emerald allows no call**, indoors, the PHONE opens and says that a
   call can't be made from there.
 
-Later, with 85 trainers in Kanto and up to 64 in Hoenn, one list was too long,
-and gpicart picked tabs over folders and over titles in one list:
+Later, with the 85 trainers that Kanto had then and up to 64 in Hoenn, one
+list was too long, and gpicart picked tabs over folders and over titles in one
+list:
 
 - **A region's page has three tabs** (`src/PhoneTabs.lua`): PEOPLE, those of
   the story; BATTLE, who waits for one (green) and who will ask for one when
@@ -189,8 +190,12 @@ and gpicart picked tabs over folders and over titles in one list:
 
 ## What PR 5 settled
 
-- **Who**: the 85 trainers that FireRed's VS. SEEKER list brings back with a
-  stronger team, 55 in Kanto and 30 in the Sevii Islands. The table is
+- **Who**: 53 trainers, one or two of each place: 34 in Kanto and 19 in the
+  Sevii Islands. They are among the 85 that FireRed's VS. SEEKER list brings
+  back with a stronger team. All 85 gave their number at first; gpicart asked
+  for two on each route at most. Those chosen have the best last teams or the
+  best words, and the other 32 still come back with the VS. SEEKER. A save
+  with the number of one of those no longer has it. The table is
   `src/PhoneTrainers.lua`, with what only each of them would say, and
   `src/PhoneVoices.lua` has what their kinds say.
 - **The number comes with the first victory**, with a line that says so. It is
