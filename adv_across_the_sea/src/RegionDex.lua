@@ -13,13 +13,25 @@ local TURNS = { l = -1, r = 1 }
 -- Mew; Jirachi and Deoxys.
 local GIVEN = { region = 1, host = 2 }
 
--- `screen` is src/RegionMapScreen.lua; `rows` are main.lua's.
+local function numbersOf(order)
+  local out = {}
+  for number, national in ipairs(order or {}) do out[national] = number end
+  return order and out
+end
+
+-- `screen` is src/RegionMapScreen.lua; `rows` are main.lua's.  A region says
+-- in `dex` how many its list has, and in `dexOrder` which they are, unless
+-- they are the first of the national one; the last `dexGiven` are given away,
+-- and those from `dexFirst` on are its own and not of the regions before.
 function RegionDex.new(engine, screen, rows)
   local self = setmetatable({ engine = engine, screen = screen, travel = screen.travel,
     host = { name = screen.host.name } }, RegionDex)
   self.books = {}
   for _, row in ipairs(rows) do
-    self.books[row] = { name = row.region.name:upper(), row = row, last = row.region.dex }
+    local region = row.region
+    self.books[row] = { name = region.name:upper(), row = row, last = region.dex, order = region.dexOrder,
+      numbers = numbersOf(region.dexOrder), given = region.dexGiven or GIVEN.region, first = region.dexFirst or 1,
+      cover = region.dexCover }
   end
   self.rows = rows
   self.national = { name = "NATIONAL", short = "NAT'L", national = true }
@@ -36,10 +48,10 @@ function RegionDex:book()
   return self.open or self:home()
 end
 
--- A Pokemon's number in a book of ours; a region's list is the first ones of
--- the national one.
+-- A Pokemon's number in a book of ours.
 local function numberIn(book, national)
   national = tonumber(national)
+  if book.numbers then return book.numbers[national] end
   return national and national >= 1 and national <= book.last and national or nil
 end
 
@@ -55,7 +67,8 @@ function RegionDex:hasSeen(book, home)
   local session = self.engine.Runtime.getSession()
   for species, on in pairs(session.dex and session.dex.seen or {}) do
     species = on and on ~= 0 and tonumber(species)
-    if species and self:numberOf(book, species) and not self:numberOf(home, species) then return true end
+    local isOwn = species and species >= (book.first or 1) and self:numberOf(book, species)
+    if isOwn and not self:numberOf(home, species) then return true end
   end
   return false
 end
@@ -80,7 +93,7 @@ function RegionDex:context(own, state)
   local context, book = own(state), self:book()
   if not book.row then return context end
   local list = {}
-  for number = 1, book.last do list[number] = number end
+  for number = 1, book.last do list[number] = book.order and book.order[number] or number end
   context.orders = setmetatable({ numerical_hoenn = list }, { __index = context.orders })
   context.hoennNumber = function(national) return numberIn(book, national) end
   return context
@@ -185,7 +198,8 @@ local function wrapLooks(self, screen, gfx, kit)
   end
   function gfx.bgPalette(set)
     local own, state = palette(set), screen.active()
-    if state and openedBook(self, state).row then return RegionDexTabs.cover(own) end
+    local book = state and openedBook(self, state)
+    if book and book.row then return RegionDexTabs.cover(own, book.cover) end
     return own
   end
 end
@@ -226,21 +240,9 @@ function RegionDex:isComplete(row, dex)
     local number = on and on ~= 0 and self:numberOf(row and self.books[row] or self.host, tonumber(species))
     if number then have[number] = true end
   end
-  local needed = row and self.books[row].last - GIVEN.region or engine.Dex.regionalMax() - GIVEN.host
+  local needed = row and self.books[row].last - self.books[row].given or engine.Dex.regionalMax() - GIVEN.host
   for number = 1, needed do
     if not have[number] then return false end
-  end
-  return true
-end
-
--- The same for a region without a book of its own, whose list is the first
--- `last` of the national one: neither MEW nor the last one are needed.
-local MEW = 151
-function RegionDex.hasAll(last, dex)
-  local caught = dex and dex.caught or {}
-  for number = 1, last - GIVEN.region do
-    local on = caught[number]
-    if number ~= MEW and (not on or on == 0) then return false end
   end
   return true
 end
@@ -253,7 +255,8 @@ function RegionDex:exported(all)
     local row = book.row
     out[i] = {
       id = row and row.region.id or book.name:lower(), name = book.name,
-      game = row and row.import.game or self.engine.GameVersion.get(), family = row and "frlg" or "rse",
+      game = row and row.import and row.import.game or self.engine.GameVersion.get(),
+      family = row and row.import and "frlg" or "rse",
       numberOf = function(species) return self:numberOf(book, species) end,
       owns = function(mapId) return self:ownerOf(mapId) == book end,
       open = function() self.open, self.engine.Pokedex.lastSelected = book, 0 end,

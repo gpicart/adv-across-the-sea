@@ -22,3 +22,4 @@ Johto is in the code but closed (`open` in `adv_across_the_sea/src/Johto.lua`): 
 - Johto has its page on the MAP, with its towns, roads and caves by their names: on the wall, in the TOWN MAP, for FLY, which lands in the ten towns, at the League and at MT. SILVER once you have been there, and in the POKéDEX's AREA. ECRUTEAK CITY is its tower among maples there, VIOLET CITY its SPROUT TOWER, and the region has a tab beside the others. A save and the SUMMARY of a POKéMON say where it was.
 - SILVER is waiting in the DRAGON'S DEN for the CHAMPION, with what he learned. After that battle he trains there on TUESDAYS and THURSDAYS, and on MONDAYS and WEDNESDAYS he is at INDIGO PLATEAU for one battle a day; TODAY tells it.
 - The passport has Johto between Kanto and Hoenn, with its eight BADGES in colour, its two stars and the stamp of its LEAGUE.
+- The POKéDEX has a book of Johto, with its own order and a golden cover.

@@ -32,8 +32,20 @@ local function drawTab(font, name, x, width, isOpen)
   write(font, name, at, top, isOpen and INK or SHUT_INK, isOpen and PAPER_SHADE)
 end
 
+-- With four books, only the open one has room for its whole name.
+local FEW, WHOLE, SHORT, LETTERS = 3, 38, 22, 3
+
 -- `names` of the books in order, the open one by its place.
 function RegionDexTabs.drawList(font, names, open)
+  if #names > FEW then
+    local x = LEFT + 1
+    for at, name in ipairs(names) do
+      local width = at == open and WHOLE or SHORT
+      drawTab(font, at == open and name or name:sub(1, LETTERS), x, width - 1, at == open)
+      x = x + width
+    end
+    return
+  end
   local width = math.min(48, math.floor((RIGHT - LEFT) / #names))
   for at, name in ipairs(names) do
     drawTab(font, name, LEFT + 3 + (at - 1) * width, width - 2, at == open)
@@ -66,14 +78,19 @@ function RegionDexTabs.drawArea(font, name, turns)
 end
 
 -- Emerald's cover is green: with its red and green changed over, what is
--- green turns red and the rest stays.  Colours are the console's: five bits
--- each of red, green and blue.
-function RegionDexTabs.cover(palette)
+-- green turns red, or `gold` with both as high, and the rest stays.  Colours
+-- are the console's: five bits each of red, green and blue.
+local GOLD, BLUE = 0.88, 0.5 -- how much of its green and blue it keeps
+function RegionDexTabs.cover(palette, name)
   local out = {}
   for index, color in pairs(palette) do
     local red, green, blue = color % 32, math.floor(color / 32) % 32, math.floor(color / 1024) % 32
     local isGreen = green > red and green > blue
-    out[index] = isGreen and color + (green - red) * (1 - 32) or color
+    if isGreen and name == "gold" then
+      out[index] = green + math.max(red, math.floor(green * GOLD)) * 32 + math.floor(math.min(red, blue) * BLUE) * 1024
+    else
+      out[index] = isGreen and color + (green - red) * (1 - 32) or color
+    end
   end
   return out
 end

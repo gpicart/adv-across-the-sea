@@ -5,6 +5,7 @@
 local Kit = dofile(debug.getinfo(1, "S").source:match("^@(.*/)") .. "kit.lua")
 local M, check, equal = Kit.M, Kit.check, Kit.equal
 
+local CHIKORITA = 152
 local TREECKO, PIDGEY, PIKACHU, ZUBAT, GEODUDE, TORCHIC = 277, 16, 25, 41, 74, 280
 local VISITED_LITTLEROOT = 0x86F
 
@@ -82,4 +83,20 @@ local function national()
   tap("b")
 end
 
-return Kit.run("advdex", { covers, where, original, national })
+-- Johto's book, with the other three, in each of its looks.
+local function johto()
+  Kit.go("JO_VIOLET_CITY", 31, 43)
+  catch({ CHIKORITA })
+  local dex = Kit.game.mods.exports.adv_pokedex
+  for _, look in ipairs({ "device", "notebook", "dark" }) do
+    dex.setOption("dexStyle", look)
+    local own = open()
+    equal(books(own), "JOHTO,HOENN,KANTO,NAT'L", "in Johto its book is the first")
+    equal(#own.roster.list, 251, "with Johto's")
+    equal(own.roster.list[1], CHIKORITA, "from CHIKORITA on")
+    Kit.shot("advdex-7-johto-" .. look)
+    tap("b")
+  end
+end
+
+return Kit.run("advdex", { covers, where, original, national, Kit.inJohto(johto) })
