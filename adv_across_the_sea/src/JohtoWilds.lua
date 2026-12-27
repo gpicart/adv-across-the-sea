@@ -32,7 +32,7 @@ local function tinTower()
   return wild
 end
 
--- In a cave they are on any cell, too.
+-- In a cave, and in a dark wood, they are on any cell, too.
 local function cave(...)
   local wild = grass(...)
   wild.inside, wild.rate = true, 7
@@ -126,7 +126,7 @@ return {
       { "HOPPIP", 7 }, { "HOPPIP", 7 } }, nil,
     { { "RATTATA", 6 }, { "ZUBAT", 6 }, { "GEODUDE", 6 }, { "ZUBAT", 6 }, { "RATTATA", 7 },
       { "RATTATA", 7 }, { "RATTATA", 7 } }),
-  JO_ILEX_FOREST = water(grass(
+  JO_ILEX_FOREST = water(cave( -- it has no tall grass: they are all over the wood
     { { "CATERPIE", 5 }, { "WEEDLE", 5 }, { "METAPOD", 7 }, { "KAKUNA", 7 }, { "PIDGEY", 7 },
       { "PARAS", 6 }, { "PARAS", 6 } }, nil,
     { { "ODDISH", 5 }, { "VENONAT", 5 }, { "ODDISH", 7 }, { "PSYDUCK", 7 }, { "HOOTHOOT", 7 },

@@ -347,8 +347,16 @@ local byDay = first("JO_ROUTE_29")
 hour = 22
 wilds:refresh()
 t.check(byDay ~= first("JO_ROUTE_29"), "others come out at night")
+-- On how many kinds of block of a map they come out on land.
+local function landOf(map)
+  local count = 0
+  for _, kind in pairs(tables.types[Johto.tag .. map]) do if kind == 1 then count = count + 1 end end
+  return count
+end
+local NO_GRASS = { JO_LAKE_OF_RAGE = true } -- all bushes and water: its list waits for some
 for map, wild in pairs(Johto.wilds) do
   t.check(byId[map], map .. " is a map")
+  if wild.morning and not NO_GRASS[map] then t.check(landOf(map) > 0, map .. " has where to meet those of the land") end
   if wild.day then t.check(next(tables.types[Johto.tag .. map]), map .. " has where to meet them") end
   t.check(not wild.morning or wild.night, map .. " has somebody at night, too")
   -- Emerald looks at what is walked on: without this nobody comes out.
@@ -359,4 +367,6 @@ for map, wild in pairs(Johto.wilds) do
 end
 t.equal(tables._tables.JO_NATIONAL_PARK_CONTEST.land.slots[9].species, emerald.species.byName.SPECIES_SCYTHER,
   "twelve rows are the twelve slots")
+local _, tall = byId.JO_ROUTE_36.grid:gsub("g", "")
+t.equal(tall, 20, "Route 36 has its two patches of tall grass")
 t.finish()
