@@ -248,10 +248,11 @@ and gpicart picked tabs over folders and over titles in one list:
 
 ## What PR 8 settled
 
-- **Who**: the 111 trainers met outside, in caves and in the LIGHTHOUSE, from
-  JOEY to BETH. LEADERS, sages, dancers and TEAM ROCKET are left out. The
-  table is `src/PhoneJohto.lua`, by the name of each one's battle in
-  `src/JohtoStory.lua`; whoever writes a new road adds its people there.
+- **Who**: 32 trainers, those of our Johto who already gave their number in
+  Crystal or in HeartGold and SoulSilver. It was all 111 met outside at first;
+  gpicart picked the classic ones, so that a number is something special. The
+  others are beaten once. The table is `src/PhoneJohto.lua`, by the name of
+  each one's battle in `src/JohtoStory.lua`.
 - **Their later teams are made, not written** (`src/OwnRematches.lua`): the
   same POKéMON, grown, at level 22, 29 and 37 with four, six and eight badges.
   A team that would not be at least three levels stronger is left out. Stones,

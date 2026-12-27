@@ -114,7 +114,8 @@ local function firstWin()
   Kit.finish()
 end
 
-local function openPhone(downs)
+-- `button`: the one that goes to a tab.
+local function openPhone(button)
   local menu = require("src.ui.game3.start_menu")
   Kit.finish()
   Kit.tap("start", 30)
@@ -123,7 +124,7 @@ local function openPhone(downs)
   end
   Kit.tap("a", 20)
   check((M.Stack.top() or {}).id == "adv_phone", "the PHONE opens")
-  for _ = 1, downs do Kit.tap("down", 10) end
+  Kit.tap(button, 10)
 end
 
 local function closePhone()
@@ -143,7 +144,7 @@ end
 local function again()
   setBadges(4)
   function trainers:wantsBattle(one) return one == joey and not self:isReady(one) and self:hasStrongerTeam(one) end
-  openPhone(2)
+  openPhone("right")
   Kit.shot("johto-phone-3-list")
   Kit.tap("a", 4)
   listen("JOEY", "johto-phone-4-asks")
@@ -200,9 +201,13 @@ end
 
 local function everybody()
   for _, one in ipairs(trainers.people) do Kit.setFlag(M.Flags.trainerFlagId(one.id)) end
-  openPhone(0)
-  for number = 1, #trainers.people + 2 do
-    if number % 12 == 0 then Kit.shot(("johto-phone-all-%02d"):format(number)) end
+  local roads, names = 0, {}
+  for _, one in ipairs(trainers.people) do
+    if not names[one.place] then roads, names[one.place] = roads + 1, true end
+  end
+  openPhone("left")
+  for number = 1, roads do
+    Kit.shot(("johto-phone-all-%02d"):format(number))
     Kit.tap("down", 4)
   end
   closePhone()
