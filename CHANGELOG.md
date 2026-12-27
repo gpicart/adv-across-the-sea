@@ -2,6 +2,7 @@
 
 ## 0.10.0 (2026-12-27)
 
+- Kanto has more double battles: 25 pairs of trainers now fight together, from the S.S. ANNE to SEVAULT CANYON. When one of them sees you, or you talk to one, the other comes along too. With only one POKéMON that can battle, or once one of them has lost, they fight one at a time as before.
 - When MR. STONE gives you the POKéNAV, the game says where it is in the POKéPAD: MAP and CONTESTS. On leaving DEVON, the scientist adds MATCH CALL to your PHONE in a few words, without the lesson about opening the POKéNAV. MENU on CLASSIC has both scenes as in Emerald.
 - The POKéPAD has a colour, teal, for the HELD ITEMS pocket that Advance Items adds to the BAG after its 1.1.0.
 - The people of the DAY-CAREs give you their number when you talk to them: ROUTE 5's and FOUR ISLAND's in Kanto, ROUTE 117's in Hoenn. Call them from the PHONE and they say how much each POKéMON has grown and how the two get along. When there is an EGG, the DAY-CARE calls you.
@@ -9,6 +10,7 @@
 - Fixed: the man of FOUR ISLAND did not come out to meet you when he had an EGG.
 - In Kanto, one or two trainers of each route give their number, 53 in all; there were 85. The PHONE no longer has the others, also in a save that had them. They still fight again when the VS. SEEKER finds them.
 - The PHONE has three tabs in each region, and left and right go from one to the other. PEOPLE has those of the story. BATTLE has who wants a battle today: with a green mark those who are waiting for you, and with an orange one those who will ask for it if you call them. ROADS has the trainers by the place they are in, with a picture of it, and A opens one. L and R still turn to another region.
+- When Hoenn's calls are added to the PHONE, so are the numbers of the trainers you had already beaten there, with one message. Before, you had to go back and talk to each of them. In a save that already had the calls, they are added as soon as you load it.
 - For other mods: `regionMaps()` gives the pages of the new map, as pictures, with the squares of each place.
 - In the BAG and in shops, the card of a TM says if its move is physical, special or status, with the mark Advance Split has in battle and the SUMMARY. The new TMs of Advance Movesets say what their move does, as the others do: they repeated its name, its type and its power. Long words about a TM are no longer cut in a shop.
 - Fixed: with Advance Fairy, the SUMMARY said COOL in place of FAIRY, for POKéMON and for moves, also when choosing which move to forget. FAIRY's badge looks like those of the other types now, in the BAG and in shops too.
