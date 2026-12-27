@@ -161,7 +161,7 @@
 --     the currents of the sea (src/Currents.lua), its houses
 --     inside put together with Kanto's furniture (src/RoomBlocks.lua,
 --     src/RoomPainter.lua, src/Furniture.lua, src/TheatreStage.lua,
---     src/BurnedFloor.lua, src/GhostFloor.lua, src/TowerFloor.lua,
+--     src/BurnedFloor.lua, src/GhostFloor.lua, src/HoleFloor.lua, src/TowerFloor.lua,
 --     src/TowerRails.lua, src/SteelFloor.lua, src/IceFloor.lua,
 --     src/GymPieces.lua, src/HeartPicture.lua, src/RoomLetters.lua,
 --     src/FarmPieces.lua, src/HideoutPieces.lua, src/RocketMachine.lua,
@@ -287,7 +287,7 @@ local MODULES = {
   "SilverPass", "SilverWeek", "DrawnRegion", "NightLights", "SaffronStation", "TrainRide",
   "Apricorns", "KurtBalls", "KurtBallPainter", "KurtsWork", "CornerPrizes", "CornerFlip", "JohtoTrades",
   "FruitTrees", "OwnCalendar", "Boulders", "OwnRematches", "NewBarkFriend", "TitleScreen", "TitlePainter",
-  "MapLayouts", "RegionRules", "VoxelDiorama", "SuperVoxel", "SkyShaft",
+  "MapLayouts", "RegionRules", "VoxelDiorama", "SuperVoxel", "DeepMaps", "SkyShaft", "GhostDeep",
 }
 
 -- The engine's modules the steps below use, by the name they are given.
@@ -1325,7 +1325,7 @@ local function fitMapViewers(m, engine, mod, maps, kanto)
     local isRegions = pair:find(kanto.region.tag, 1, true) == 1 or pair:find(m.Johto.tag, 1, true) == 1
     return isRegions and kanto.import.game or nil
   end
-  m.SkyShaft.install(engine, m.Johto.tag .. m.SkyShaft.MAP)
+  m.DeepMaps.install(engine, m.Johto.tag, { m.SkyShaft, m.GhostDeep })
   if mod.find(m.VoxelDiorama.ID) then
     m.VoxelDiorama.install(engine, m.RegionRules.new(gameOf):answerFamily(engine.Family))
   end

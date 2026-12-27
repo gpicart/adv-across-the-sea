@@ -1,19 +1,16 @@
 -- What we draw for Violet City's GYM at the level one walks: a tower with
 -- nothing in its middle but walks of wood.  Below them there is no block at
--- all: src/SkyShaft.lua draws there how far down it goes.
+-- all (src/HoleFloor.lua): src/SkyShaft.lua draws there how far down it goes.
 --
 --   .  boards   x  boards nobody walks   o  nothing below   W  the tower
 local folder = (...):gsub("[^.]+$", "")
-local Picture = require(folder .. "Picture")
+local HoleFloor = require(folder .. "HoleFloor")
 local Pixels = require(folder .. "Pixels")
 
 local SkyGym = {}
 
 local CELL = 16
--- What a pixel with nothing is painted with, a black no other thing has: the
--- engine keeps no see-through ones, so src/SkyShaft.lua takes it away.
-SkyGym.HOLE = 1024
-SkyGym.ROWS = {
+local ROWS = {
   "WWWWWWWWWWWWWWWWWWWWWWW",
   "WWWWWWWWWWWWWWWWWWWWWWW",
   "WWWWWWWWWWWWWWWWWWWWWWW",
@@ -42,6 +39,9 @@ SkyGym.ROWS = {
   "WWWWWWWWWWWWWWWWWWWWWWW",
 }
 
+-- The cell past the door is the way out.
+SkyGym.FLOOR = HoleFloor.new(ROWS, ".", { "11,22" })
+
 local INK = { 57, 41, 49 }
 local BOARD = { { 222, 173, 115 }, { 198, 140, 90 }, { 173, 115, 74 }, { 132, 82, 57 }, { 90, 57, 49 } }
 local PALE = { { 247, 231, 181 }, { 239, 214, 156 }, { 222, 189, 123 }, { 189, 148, 90 }, { 123, 90, 66 } }
@@ -54,13 +54,8 @@ local BLUE = { { 123, 198, 206 }, { 82, 148, 189 }, { 57, 99, 148 } }
 local GOLD = { { 255, 239, 156 }, { 239, 198, 90 }, { 181, 132, 57 } }
 local THICK = 13 -- how many lines of the edge of a walk are seen
 
-function SkyGym.letter(x, y)
-  local row = SkyGym.ROWS[y + 1]
-  return row and x >= 0 and row:sub(x + 1, x + 1) or ""
-end
-
-function SkyGym.isWalk(x, y)
-  local letter = SkyGym.letter(x, y)
+local function isWalk(x, y)
+  local letter = SkyGym.FLOOR:letter(x, y)
   return letter == "." or letter == "x"
 end
 
@@ -89,20 +84,20 @@ end
 -- The line around the boards, and their edge towards us.
 local function rim(c, x, y)
   local tones, left, top = isLift(y) and PALE or BOARD, x * CELL, y * CELL
-  if not SkyGym.isWalk(x - 1, y) then
+  if not isWalk(x - 1, y) then
     c:box(INK, left, top, 1, CELL)
     c:box(tones[1], left + 1, top, 1, CELL)
   end
-  if not SkyGym.isWalk(x + 1, y) then
+  if not isWalk(x + 1, y) then
     c:box(tones[4], left + CELL - 2, top, 1, CELL)
     c:box(INK, left + CELL - 1, top, 1, CELL)
   end
-  if not SkyGym.isWalk(x, y - 1) then c:box(INK, left, top, CELL, 1) end
+  if not isWalk(x, y - 1) then c:box(INK, left, top, CELL, 1) end
 end
 
 local function edge(c, x, y)
   local tones, left, top = isLift(y) and PALE or BOARD, x * CELL, (y + 1) * CELL
-  local first, last = not SkyGym.isWalk(x - 1, y), not SkyGym.isWalk(x + 1, y)
+  local first, last = not isWalk(x - 1, y), not isWalk(x + 1, y)
   c:box(INK, left, top - 1, CELL, 1)
   c:box(tones[3], left, top, CELL, 2)
   c:box(tones[4], left, top + 2, CELL, 5)
@@ -118,15 +113,12 @@ local function edge(c, x, y)
 end
 
 local function walks(c)
-  for y = 0, #SkyGym.ROWS - 1 do
-    for x = 0, #SkyGym.ROWS[1] - 1 do
-      if SkyGym.isWalk(x, y) then
-        boards(c, x, y)
-        rim(c, x, y)
-        if not SkyGym.isWalk(x, y + 1) then edge(c, x, y) end
-      end
-    end
-  end
+  SkyGym.FLOOR:cells(function(x, y)
+    if not isWalk(x, y) then return end
+    boards(c, x, y)
+    rim(c, x, y)
+    if not isWalk(x, y + 1) then edge(c, x, y) end
+  end)
 end
 
 -- FALKNER's mat.
@@ -269,57 +261,19 @@ local function head(c, x, y)
   end
 end
 
-local function draw()
-  local wide, high = #SkyGym.ROWS[1] * CELL, #SkyGym.ROWS * CELL
-  local picture = Picture.draw(wide, high, function(c)
-    wall(c, wide)
-    sides(c, wide, high)
-    walks(c)
-    mat(c)
-    plate(c)
-    for _, post in ipairs(SkyGym.POSTS) do head(c, post[1], post[2]) end
-  end)
-  for spot = 0, wide * high - 1 do picture.pixels[spot] = picture.pixels[spot] or SkyGym.HOLE end
-  return picture
-end
-
-local DOOR = "11,22" -- what is past the door is the way out
-local NEAR = { { 0, -1 }, { 0, 1 }, { -1, 0 }, { 1, 0 } }
-
-local function isOpen(x, y)
-  if SkyGym.letter(x, y) ~= "o" or x .. "," .. y == DOOR then return false end
-  for _, way in ipairs(NEAR) do
-    if SkyGym.letter(x + way[1], y + way[2]) == "." then return true end
-  end
-  return false
-end
-
--- Every cell with nothing that is one step from a walk: there the player falls.
-function SkyGym.falls()
-  local out = {}
-  for y = 0, #SkyGym.ROWS - 1 do
-    for x = 0, #SkyGym.ROWS[1] - 1 do
-      if isOpen(x, y) then out[#out + 1] = { x, y } end
-    end
-  end
-  return out
-end
-
--- One can step where one falls (src/SkyFall.lua).
-local function solids()
-  local out = {}
-  for i, row in ipairs(SkyGym.ROWS) do out[i] = (row:gsub("[oWx]", "#")) end
-  for _, cell in ipairs(SkyGym.falls()) do
-    local row = out[cell[2] + 1]
-    out[cell[2] + 1] = row:sub(1, cell[1]) .. "." .. row:sub(cell[1] + 2)
-  end
-  return out
+local function draw(c)
+  local wide, high = SkyGym.FLOOR.wide, SkyGym.FLOOR.high
+  wall(c, wide)
+  sides(c, wide, high)
+  walks(c)
+  mat(c)
+  plate(c)
+  for _, post in ipairs(SkyGym.POSTS) do head(c, post[1], post[2]) end
 end
 
 -- `pieces`: those of src/Furniture.lua.
 function SkyGym.add(pieces)
-  pieces.skyWalks = { draw = draw, high = #SkyGym.ROWS, flat = true, worn = true,
-    solid = solids() }
+  pieces.skyWalks = SkyGym.FLOOR:piece(draw)
   return pieces
 end
 

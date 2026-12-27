@@ -3,17 +3,15 @@
 -- is a pile of slices, each smaller and slower than the one above it, so that
 -- walls, posts and floors move against each other as one walks.
 local folder = (...):gsub("[^.]+$", "")
+local DeepView = require(folder .. "DeepView")
 local Pixels = require(folder .. "Pixels")
-local SkyFall = require(folder .. "SkyFall")
 local SkyGym = require(folder .. "SkyGym")
 
-local SkyShaft = { MAP = "JO_VIOLET_GYM" }
+local SkyShaft = { MAP = "JO_VIOLET_GYM", FLOOR = SkyGym.FLOOR }
 
-local EYE = 190 -- from the eye to the walks, in pixels of the map
 local LAST = 0.27 -- how large the deepest slice is seen
 local SLICES = 120
 local STOREY, STOREYS = 128, 4
-local TILT = 30 -- how much lower the deepest is seen than it would be
 local ROOM = { x = 16, y = 48, w = 336, h = 352 } -- between its walls
 local LEDGE = 15 -- the floor each storey has around
 
@@ -107,20 +105,15 @@ local function load()
     quad = love.graphics.newQuad(0, 0, 1, 1, flat:getDimensions()) }
 end
 
-local function round(value) return math.floor(value + 0.5) end
+local round = DeepView.round
 
 -- The slices from the deepest up: how large each is, and how deep.
 local slices = {}
 for i = 0, SLICES do
   local size = LAST + (0.995 - LAST) * i / SLICES
-  slices[i + 1] = { size = size, deep = EYE * (1 / size - 1) }
+  slices[i + 1] = { size = size, deep = DeepView.depthOf(size) }
 end
 local DEEPEST = slices[1].deep
-
--- Where a point of the map is seen in a slice.
-local function seen(view, size, x, y)
-  return round(view.w / 2 + (x - view.x) * size), round(view.h / 2 + (y - view.y) * size + TILT * (1 - size))
-end
 
 local function tint(r, g, b, tone)
   love.graphics.setColor(r * tone[1] / 255, g * tone[2] / 255, b * tone[3] / 255, 1)
@@ -130,8 +123,8 @@ local THICK = 3 -- lines of a wall in each slice, so that no gap is seen
 
 local function drawWalls(view, slice, down)
   local g, size, quad = love.graphics, slice.size, art.quad
-  local left, top = seen(view, size, ROOM.x, ROOM.y)
-  local right, bottom = seen(view, size, ROOM.x + ROOM.w, ROOM.y + ROOM.h)
+  local left, top = view:seen(size, ROOM.x, ROOM.y)
+  local right, bottom = view:seen(size, ROOM.x + ROOM.w, ROOM.y + ROOM.h)
   local line = math.floor(down % STOREY)
   g.setColor(shade(size))
   quad:setViewport(0, line, ROOM.w, 1)
@@ -147,8 +140,8 @@ end
 local function drawLedge(view, slice, isTop)
   local g, size = love.graphics, slice.size
   local r, gr, b = shade(size)
-  local left, top = seen(view, size, ROOM.x, ROOM.y)
-  local right, bottom = seen(view, size, ROOM.x + ROOM.w, ROOM.y + ROOM.h)
+  local left, top = view:seen(size, ROOM.x, ROOM.y)
+  local right, bottom = view:seen(size, ROOM.x + ROOM.w, ROOM.y + ROOM.h)
   local deep = round(LEDGE * size)
   local function ring(tone, from, to)
     tint(r, gr, b, tone)
@@ -169,16 +162,16 @@ local function drawBeams(view, slice, isTop)
   local g, size = love.graphics, slice.size
   local r, gr, b = shade(size)
   local half = math.max(1, round(5 * size))
-  local left, top = seen(view, size, ROOM.x, ROOM.y)
-  local right, bottom = seen(view, size, ROOM.x + ROOM.w, ROOM.y + ROOM.h)
+  local left, top = view:seen(size, ROOM.x, ROOM.y)
+  local right, bottom = view:seen(size, ROOM.x + ROOM.w, ROOM.y + ROOM.h)
   local function beam(tone, thick)
     tint(r, gr, b, tone)
     for _, y in ipairs(ACROSS) do
-      local _, line = seen(view, size, 0, y)
+      local _, line = view:seen(size, 0, y)
       g.rectangle("fill", left, line - thick, right - left, thick * 2 + 1)
     end
     for _, x in ipairs(ALONG) do
-      local column = seen(view, size, x, 0)
+      local column = view:seen(size, x, 0)
       g.rectangle("fill", column - thick, top, thick * 2 + 1, bottom - top)
     end
   end
@@ -204,7 +197,7 @@ local function drawPost(view, post, isEdge, from, to)
     local slice = slices[i]
     local size = slice.size
     local half = math.max(1, round(post[3] * size))
-    local x, y = seen(view, size, post[1], post[2])
+    local x, y = view:seen(size, post[1], post[2])
     local r, g, b = shade(size)
     local up = (DEEPEST - slice.deep) % STOREY
     if isEdge then
@@ -239,29 +232,15 @@ end
 local SEEN = 1
 while shade(slices[SEEN].size) == 0 do SEEN = SEEN + 1 end
 
--- Nothing is seen past the map's own edges.
-local function drawAround(view)
-  local left, top = seen(view, 1, 0, 0)
-  local right, bottom = seen(view, 1, #SkyGym.ROWS[1] * 16, #SkyGym.ROWS * 16)
-  love.graphics.setColor(0, 0, 0, 1)
-  love.graphics.rectangle("fill", 0, 0, view.w, top)
-  love.graphics.rectangle("fill", 0, bottom, view.w, math.max(0, view.h - bottom))
-  love.graphics.rectangle("fill", 0, 0, left, view.h)
-  love.graphics.rectangle("fill", right, 0, math.max(0, view.w - right), view.h)
-end
-
 -- Who falls, over the slices that are deeper.
 local function drawFaller(view)
-  view.fall:draw(view.game, EYE / (EYE + view.fall:depth()),
-    function(size, x, y) return seen(view, size, x, y) end, shade)
+  view.fall:draw(view, DeepView.sizeAt(view.fall:depth()), shade)
 end
 
--- `view`: w and h of the screen, x and y the point of the map in its middle;
--- `fall` is src/SkyFall.lua's.
+-- `view`: src/DeepView.lua.
 function SkyShaft.draw(view)
   if not art then load() end
   local g = love.graphics
-  g.push("all")
   g.setColor(0, 0, 0, 1)
   g.rectangle("fill", 0, 0, view.w, view.h)
   local from, deep = SEEN, view.fall:depth()
@@ -284,54 +263,7 @@ function SkyShaft.draw(view)
   end
   drawPosts(view, from, #slices)
   if deep then drawFaller(view) end
-  drawAround(view)
-  g.pop()
-end
-
-local opened = setmetatable({}, { __mode = "k" })
-
--- Makes see-through the pixels of the map's blocks that have nothing.
-local function open(tiles)
-  if not tiles or not tiles.imageData or opened[tiles] then return end
-  opened[tiles] = true
-  tiles.imageData:mapPixel(function(_, _, r, g, b, a)
-    if r == 0 and g == 0 and b > 0 and b < 0.05 then return 0, 0, 0, 0 end
-    return r, g, b, a
-  end)
-  tiles.image:replacePixels(tiles.imageData)
-end
-
--- Runs `drawMap`, with the black the engine puts behind a map changed for
--- what `behind` draws.
-local function overShaft(behind, drawMap)
-  local fill = love.graphics.rectangle
-  love.graphics.rectangle = function()
-    love.graphics.rectangle = fill
-    behind()
-  end
-  local isDone, problem = pcall(drawMap)
-  love.graphics.rectangle = fill
-  if not isDone then error(problem, 0) end
-end
-
--- `engine`: FieldView, Map, OwSprites, Player, Task and Tiles; `pair` is the
--- name of the map's blocks.
-function SkyShaft.install(engine, pair)
-  local field, view = engine.FieldView.draw, engine.FieldView
-  local fall = SkyFall.new(engine, SkyShaft.MAP)
-  local function look(game, w, h)
-    local player = engine.Player
-    return { game = game, fall = fall, w = w, h = h,
-      x = math.floor(player.px + 8 - w / 2) + (view.cameraPanX or 0) + w / 2,
-      y = math.floor(player.py + 8 - h / 2) + (view.cameraPanY or 0) + h / 2 }
-  end
-  function view.draw(game, w, h, opts)
-    local isGround = not (opts and (opts.prepareOnly or opts.actorsOnly))
-    if not (isGround and w and engine.Map.current == SkyShaft.MAP) then return field(game, w, h, opts) end
-    open(engine.Tiles.get(pair))
-    fall:look()
-    overShaft(function() SkyShaft.draw(look(game, w, h)) end, function() field(game, w, h, opts) end)
-  end
+  view:blacken()
 end
 
 return SkyShaft
