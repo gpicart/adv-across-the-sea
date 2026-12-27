@@ -11,6 +11,8 @@
 - The three BADGES are for your first trip only: once you have sailed, the captain takes you to any region from every pier. Before, SLATEPORT CITY's and VERMILION CITY's asked again for three BADGES of their own region. When you have been to the city of a region's pier, the boat goes there and is no longer in the place where the first trip left you, whatever BADGES you have.
 - The first page of the POKéPAD has six tiles a line, with OPTIONS among them.
 - Hoenn's trainers ask for rematches from the second BADGE on, on their roads and in calls; they waited for the fifth. Each one does once their next team is no stronger than the next LEADER's best POKéMON: 3 of the 64 with two BADGES, 34 with three, 46 with four. From the fifth on it is as in Emerald.
+- The regions know of each other. The first time a nurse heals you after you were healed across the sea, she speaks of her cousin, who is a nurse there. The man who sells a MAGIKARP on ROUTE 4 has another one for ¥500 in the POKéMON CENTER of SLATEPORT CITY, and swears that he has never been to Kanto.
+- On the road out of your first town with a POKéMON, the shadow of a big bird passes over you, once. In a save that is past it, on reaching another region.
 
 ## 0.10.1 (2026-12-27)
 

@@ -237,7 +237,7 @@ local MODULES = {
   "RegionMusic", "RegionFloor", "RegionWhiteout", "RegionSaves", "RegionRoamers", "RoamingPack", "JohtoRoamers",
   "OneOfEach", "SecondRegion",
   "RegionOptions", "RegionLevels", "LevelLimit", "RegionLock", "LockedFoes", "LimitNotice",
-  "FreeHm", "RepelAgain", "QuickHeal", "LowHpBeep",
+  "FreeHm", "RepelAgain", "QuickHeal", "LowHpBeep", "NurseCousins", "FishSeller", "BirdShadow",
   "DoubleMoney", "HalfPrices", "GameCopy", "AutoSave", "AutoSaveRow",
   "RetryBosses",
   "RegionSafari", "RegionVsSeeker", "RegionFinds", "RegionLeague", "RegionTower", "RegionPlaces",
@@ -1249,6 +1249,14 @@ local function installComforts(m, engine, mod, options)
   mod.events:on("game.ready", function() quickHeal:add(engine.Space.ensureBundle(nil)) end)
 end
 
+-- What the regions have in common: the nurses, and who flies over them.
+local function installCommon(m, engine, mod, here)
+  local cousins = m.NurseCousins.new(engine, here)
+  cousins:install()
+  m.BirdShadow.new(engine, here, love.timer.getTime):install(mod.events)
+  mod.events:on("game.ready", function() cousins:add(engine.Space.ensureBundle(nil)) end)
+end
+
 -- What other mods can ask.
 local function addExports(mod, regionOf, dex, characters, starters)
   mod.exports.regionOf = regionOf
@@ -1342,6 +1350,7 @@ return function(mod)
   function mod.exports.regionMaps() return maps:list() end
   m.TextBoxes.new(engine, function() return options:get("boxes") == "paper" end):install()
   installComforts(m, engine, mod, options)
+  installCommon(m, engine, mod, here)
   installPassport(m, engine, regions, { here = here, save = mod.save, voyage = voyage, dex = dex })
   m.RegionSaves.install(mod.id, engine.SaveData, regionOf, engine.HealLocations)
   mod.events:on("game.ready", function(event)
@@ -1354,6 +1363,7 @@ return function(mod)
     local specials = regions[1].numbers.to.specials.byName
     mapmaker:addAll(specials, event.game.data.maps)
     later:addAll(specials, event.game.data.maps)
+    m.FishSeller.install(engine, regions[1], event.game.data.maps)
     m.NavScenes.install(engine, engine.Space.ensureBundle(nil),
       { flags = regions[1].numbers.to.flags.byName, specials = specials },
       function() return options:get("menu") == "pokepad" end)
