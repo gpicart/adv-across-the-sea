@@ -39,7 +39,12 @@ end
 -- Whether it is this mod that says the levels.
 function RegionLevels:isOurs() return self.find(SCALING) == nil end
 
-function RegionLevels:isOn() return self:isOurs() and self.options:get("levels") == "badges" end
+-- With REGION LOCK every region is at the levels of its game.
+function RegionLevels:isLocked() return self.options:get("regionLock") == "on" end
+
+function RegionLevels:isOn()
+  return self:isOurs() and not self:isLocked() and self.options:get("levels") == "badges"
+end
 
 -- What the badges of the other regions add up to in one, by its row.
 function RegionLevels:points(region) return BadgeLevels.points(self.rows:list(), region.id) end

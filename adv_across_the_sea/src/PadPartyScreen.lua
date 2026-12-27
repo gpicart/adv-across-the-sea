@@ -3,6 +3,7 @@
 -- one takes the place of the six, and what it holds is said at the bottom.
 local folder = (...):gsub("[^.]+$", "")
 local PadFrame = require(folder .. "PadFrame")
+local Padlock = require(folder .. "Padlock")
 local PadPainter = require(folder .. "PadPainter")
 local PadPartyKeys = require(folder .. "PadPartyKeys")
 local PadPieces = require(folder .. "PadPieces")
@@ -19,6 +20,8 @@ local BAR = { x = 186, y = 10, width = 36, height = 6 }
 local LIST = { x = 91, wide = 131, half = 65, column = 67 }
 local STAT = { x = 94, y = 35, column = 68, value = 56, pitch = 19 }
 local RIGHT, HELD_Y, HELD_SIZE = 221, 139, 16
+local LIMIT = { x = 74, y = 14 }
+local LOCKED = "a4463c"
 local READY = { x = 176, y = 132, width = 47, height = 15 }
 
 local INK = {
@@ -48,8 +51,21 @@ function PadPartyScreen:right(text, x, y, look)
   self.font.draw(text, x - self.font.measure(text, look), y, look)
 end
 
+-- How high they can be to battle here, beside the title.
+function PadPartyScreen:drawLimit(level)
+  local words = "MAX Lv" .. level
+  local width = self.font.measure(words, INK.order) + 19
+  love.graphics.draw(self.pieces:box(width, 13, C.brass, C.edge, 5), LIMIT.x, LIMIT.y)
+  love.graphics.draw(Padlock.small(), LIMIT.x + 4, LIMIT.y + 1)
+  self.font.draw(words, LIMIT.x + 15, LIMIT.y - 1, INK.order)
+end
+
 function PadPartyScreen:drawTitle(title)
-  if not title.text then return self.frame:drawTop("POKéMON") end
+  if not title.text then
+    self.frame:drawTop("POKéMON")
+    if title.limit then self:drawLimit(title.limit) end
+    return
+  end
   self.pieces:drawTitle(title.text)
   local look, held = PadFrame.INK.time, title.held
   if title.count then self:right(title.count, RIGHT, 13, look) end
@@ -85,6 +101,14 @@ function PadPartyScreen:drawMark(words, y)
   self.font.draw(words, ROW.mark + 5, y + 1, INK.mark)
 end
 
+-- In the place of its HP: it does not battle here.
+function PadPartyScreen:drawLock(row, y)
+  local width, edge = RIGHT - ROW.mark + 1, PadPainter.shaded(LOCKED, 0.6)
+  love.graphics.draw(self.pieces:box(width, 13, LOCKED, edge, 4), ROW.mark, y + 2)
+  love.graphics.draw(Padlock.small(), ROW.mark + 5, y + 3)
+  self:right("Lv" .. (row.level or "?"), RIGHT - 6, y + 1, INK.mark)
+end
+
 -- Which one it is of those chosen.
 function PadPartyScreen:drawOrder(order, y)
   love.graphics.draw(self.pieces:box(13, 13, C.brass, C.brown, 6), ROW.mark, y + 2)
@@ -105,9 +129,11 @@ function PadPartyScreen:drawRow(row, y)
     self.pieces:drawHeld(ROW.x, y, ROW.width, ROW.height)
     PadFrame.arrow(ROW.x + 3, y + 4)
   end
-  self.font.draw(row.name, ROW.name, y + 2, row.isChosen and INK.chosen or row.isOut and INK.out or INK.word)
+  local isDull = row.isOut or row.isLocked
+  self.font.draw(row.name, ROW.name, y + 2, row.isChosen and INK.chosen or isDull and INK.out or INK.word)
   if row.order then return self:drawOrder(row.order, y) end
   if row.mark then return self:drawMark(row.mark, y) end
+  if row.isLocked then return self:drawLock(row, y) end
   if not row.isEgg then self:drawHealth(row, y) end
 end
 
