@@ -3,6 +3,7 @@
 -- or, in a save that is past it, on reaching another region.
 local folder = (...):gsub("[^.]+$", "")
 local Art = require(folder .. "BirdShadowArt")
+local OverMap = require(folder .. "OverMap")
 
 local BirdShadow = {}
 BirdShadow.__index = BirdShadow
@@ -101,12 +102,8 @@ function BirdShadow:draw(camX, camY)
 end
 
 function BirdShadow:install(events)
-  local sheets, bird = self.engine.FieldSheets, self
-  local drawOverlay = sheets.drawOverlay
-  function sheets.drawOverlay(camX, camY, ...)
-    bird:draw(camX, camY)
-    return drawOverlay(camX, camY, ...)
-  end
+  local bird = self
+  OverMap.install(self.engine, function(camX, camY) bird:draw(camX, camY) end)
   events:on("map.entered", function() bird:enter() end)
   for _, event in ipairs({ "save.loading", "save.created" }) do events:on(event, function() bird:forget() end) end
 end

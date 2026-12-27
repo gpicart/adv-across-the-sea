@@ -36,7 +36,8 @@ EKANS, KOFFING and WEEPINBELL evolve when it is time.
 | Johto | EKANS, MEOWTH, WOBBUFFET | KOFFING, WEEPINBELL |
 
 They come in a balloon and leave through the air, or through the roof where a
-balloon does not fit. Their motto is our own, with none of the anime's words.
+balloon does not fit (`src/BlastOff.lua`). Where they are and what they say is in
+`src/RocketTrio.lua`, and `src/RocketScenes.lua` plays it. Their motto is our own, with none of the anime's words.
 
 ## The end
 
@@ -80,9 +81,9 @@ those would not appear.
 
 | PR | What | Branch |
 | --- | --- | --- |
-| 1 | JESSIE, JAMES, MEOWTH, the balloon and MT. MOON; story battles against two in Kanto and Hoenn | `main` |
+| 1 | JESSIE, JAMES, MEOWTH and MT. MOON; story battles against two in Kanto and Hoenn (done) | `main` |
 | 2 | The other three of Kanto | `main` |
-| 3 | The three of Hoenn | `main` |
+| 3 | The balloon and the three of Hoenn | `main` |
 | 4 | The small things in Kanto and Hoenn (done) | `main` |
 | 5 | The three of Johto, and its small things | `johto` |
 | 6 | The GS BALL and CELEBI | `johto` |
