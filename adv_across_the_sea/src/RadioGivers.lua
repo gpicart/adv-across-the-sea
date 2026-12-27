@@ -3,7 +3,8 @@
 -- is said inside the games' own scenes, right after what they give there; the
 -- scene is found from the map by the flag it sets, never by where it is in a
 -- ROM.  Johto's are in src/RadioStory.lua, and whoever was past them already
--- gets a call (src/CallList.lua).
+-- gets a call (src/CallList.lua).  `alone`: what is said in place of `gives`
+-- while Johto is closed.
 local folder = (...):gsub("[^.]+$", "")
 local ScriptRows = require(folder .. "ScriptRows")
 local StarterScripts = require(folder .. "StarterScripts")
@@ -20,6 +21,8 @@ RadioGivers.LIST = {
   { id = "kanto", map = "FR_OAKS_LAB", flag = "FLAG_SYS_POKEDEX_GET",
     gives = "OAK: And one more thing! In JOHTO I\ntalk on the RADIO with a girl, MARY.\\p"
       .. "Everybody should have one of these.\nI've put it in your POKéPAD.",
+    alone = "OAK: And one more thing! I always had\nthis on when I looked for POKéMON.\\p"
+      .. "Everybody should have a RADIO. I've\nput it in your POKéPAD.",
     after = "OAK: Each region has stations of its\nown. Turn it on wherever you are!",
     has = "OAK: Ah, you have a RADIO already!\nKANTO has its own stations, too.\\p"
       .. "Turn it on, and see what's on!" },
@@ -32,10 +35,12 @@ RadioGivers.LIST = {
 }
 RadioGivers.GOT = "{PLAYER} received the RADIO!"
 
--- The scripts of a row, by name, and its texts.
-function RadioGivers.scripts(row, given)
+-- The scripts of a row, by name, and its texts.  `hasJohto`: whether it is
+-- open.
+function RadioGivers.scripts(row, given, hasJohto)
   local key = "radio:" .. row.id
-  local texts = { [key .. ":gives"] = row.gives, [key .. ":got"] = RadioGivers.GOT, [key .. ":after"] = row.after,
+  local gives = not hasJohto and row.alone or row.gives
+  local texts = { [key .. ":gives"] = gives, [key .. ":got"] = RadioGivers.GOT, [key .. ":after"] = row.after,
     [key .. ":has"] = row.has }
   local scripts = {
     [key] = join({ op = "checkflag", flag = given, [1] = given },
@@ -68,11 +73,11 @@ end
 
 -- `given`: the number of the flag that says the player has one; `numbers`:
 -- src/RegionNumbers.lua's of Kanto, whose scripts have flags of its own.
-function RadioGivers.install(engine, bundle, given, numbers)
+function RadioGivers.install(engine, bundle, given, numbers, hasJohto)
   local flagOf = { hoenn = function(name) return numbers.to.flags.byName[name] end,
     kanto = function(name) return numbers:flag(numbers.from.flags.byName[name]) end }
   for _, row in ipairs(RadioGivers.LIST) do
-    local key, scripts, texts = RadioGivers.scripts(row, given)
+    local key, scripts, texts = RadioGivers.scripts(row, given, hasJohto)
     if RadioGivers.insert(bundle, row.map, flagOf[row.id](row.flag), key) == 0 then
       error("nobody gives the RADIO in " .. row.id, 0)
     end

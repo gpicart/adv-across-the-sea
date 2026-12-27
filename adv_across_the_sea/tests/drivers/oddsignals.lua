@@ -5,6 +5,7 @@
 --   EMERALD_ROM=<path> FIRERED_ROM=<path> tools/driver.sh adv_across_the_sea/tests/drivers/oddsignals.lua
 local RadioKit = dofile(debug.getinfo(1, "S").source:match("^@(.*/)") .. "radio_kit.lua")
 local J, Kit = RadioKit.J, RadioKit.Kit
+Kit.onlyJohto()
 local M, U, check, equal = Kit.M, Kit.U, Kit.check, Kit.equal
 local open, close, read = RadioKit.open, RadioKit.close, RadioKit.read
 

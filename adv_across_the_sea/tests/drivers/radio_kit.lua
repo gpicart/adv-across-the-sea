@@ -1,6 +1,6 @@
 -- What the drivers of the RADIO share: opening a line of START, reading the
 -- screen, where nothing goes past the page, and finding a station.
-local J = dofile(debug.getinfo(1, "S").source:match("^@(.*/)") .. "johto_kit.lua")
+local J = dofile(debug.getinfo(1, "S").source:match("^@(.*/)") .. "any_kit.lua")
 local Kit = J.Kit
 local M, U, check = Kit.M, Kit.U, Kit.check
 

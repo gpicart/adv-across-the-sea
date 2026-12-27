@@ -26,11 +26,10 @@ local function songs(region, kind)
 end
 
 local function setUp()
-  J.begin("JO_GOLDENROD_CITY", 14, 20)
+  J.begin("FR_PALLET_TOWN", 12, 3)
   Kit.setFlag(J.flagId("RADIO_GIVEN"))
   RadioKit.setClock(function() return hour end)
   require("src.core.game3.field_semantics").setVar(Kit.session(), "repelSteps", 60000)
-  Kit.go("FR_PALLET_TOWN", 12, 3, "up")
 end
 
 -- What sounds is of that list, and the screen says its name.

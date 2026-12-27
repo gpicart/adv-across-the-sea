@@ -3,6 +3,12 @@
 ## Unreleased
 
 - Three more pairs fight together in Kanto: the two guards of GIOVANNI's door in the ROCKET HIDEOUT, two GRUNTS of POKéMON TOWER, and the two ADMINS of the ROCKET WAREHOUSE of FIVE ISLAND.
+- 23 more pairs of trainers fight together in Kanto, from ROUTE 3 and MT. MOON to the TANOBY RUINS: on the S.S. ANNE, in ROCK TUNNEL, in POKéMON TOWER, and in the GYMS of VERMILION, CELADON and FUCHSIA too.
+- The POKéPAD has a RADIO, with stations of its own in Kanto and in Hoenn. PROF. OAK gives it with the POKéDEX and MR. STONE with the POKéNAV, and one is enough for both regions. In a save that is past them, they call you and send it.
+- Kanto's RADIO: SAFARI REPORT tells where wild POKéMON are, with the WARDEN, who is hard to understand until he has his GOLD TEETH back. In WHO'S THAT POKéMON? BILL plays a cry a day and gives three names; each third right answer sends a prize to your PC, and it is on TODAY. In PLACES AND PEOPLE, LILY talks about more of Kanto the more BADGES you have.
+- Hoenn's RADIO: in HOENN ON AIR, GABBY and TY tell the news of the day, such as an outbreak, a sale or the tide of SHOAL CAVE. PROF. BIRCH's FIELD NOTES tell where wild POKéMON are, while he runs away from them. CONTEST HOUR takes a kind of CONTEST at a time: which POKéBLOCKs and BERRIES raise it, a move for it, and two that go together.
+- CHILL MUSIC and BATTLE MUSIC, on the RADIO of both regions, play songs of the region one after another. The music goes on while you walk, from map to map, on the BICYCLE and over the water, and after CONTINUE; A is for the next song and SELECT turns it off. LET'S ALL SING! in Kanto and HOENN SOUND in Hoenn have a march, which brings out twice as many wild POKéMON, and a lullaby, for half as many. Programs of talk have a song under them while the RADIO is open.
+- The first page of the POKéPAD has six tiles a line, with OPTIONS among them.
 
 ## 0.10.0 (2026-12-27)
 

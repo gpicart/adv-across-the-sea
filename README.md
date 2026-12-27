@@ -27,6 +27,13 @@ This is a beta. The three regions can be played from start to end, but there may
 
 You do not need any other mod.
 
+## Roadmap
+
+What comes next. None of this is in the game yet.
+
+- **HeartGold and SoulSilver events**: the extra events of those two games.
+- **Elite All Stars**: a new final challenge, for those who have won the Leagues of all three regions.
+
 ## Fresh Start
 
 An option for starting over in each region, so you don't cross the sea with a team that beats everybody.
@@ -51,17 +58,22 @@ It is off by default. Turn it on in OPTIONS, under CHALLENGE.
 
 ## The POKéPAD
 
-START opens a new menu, the same in every region, with new screens for the bag, the team, the boxes, the map, the shops and the options. You can go back to the original ones in OPTIONS.
+START opens a new menu, the same in every region, with new screens for the bag, the team, the boxes, the PC, the map, the shops and the options. You can go back to the original ones in OPTIONS.
 
 - **Boxes** anywhere, without looking for a PC.
-- **A phone.** 53 trainers in Kanto and 32 in Johto can give you their number and ask for a rematch, and each Day Care calls you when there is an Egg.
+- **A phone** for each region. 53 trainers in Kanto and 32 in Johto give you their number and ask for a rematch, as in Hoenn. In Hoenn you also get the numbers of the trainers you beat before you could call. The Day Cares call you when there is an Egg.
+- **A radio**, with stations of its own in each region. Some tell where wild Pokemon are at that hour, some have prizes, and in Kanto and Hoenn two play the region's songs without a pause while you walk. Professor Oak gives it to you in Kanto, and Mr. Stone in Hoenn. In Johto it is the prize of the Radio Tower's questions.
+- **Contests**, which shows how good each of your Pokemon is at them, and its ribbons.
 - **Today**, a page with what there is to do each day in every region.
 
 ## Comfort
 
-- Use HMs without teaching them: having the HM and its badge is enough.
-- An autosave that does not touch your own save, and the option to retry a boss you lost to.
-- Smaller options: use another Repel when one ends, faster healing, double money and half prices.
+- Use HMs without teaching them: having the HM and its badge is enough. To fly, press A on a city of the map.
+- An autosave that does not touch your own save.
+- Retry a boss you lost to, with the HP, the bag and the money you had before the battle.
+- Use another Repel when one ends, heal faster, get double money or pay half prices.
+
+You can turn each one on or off in OPTIONS, under COMFORT.
 
 ## What you need
 
