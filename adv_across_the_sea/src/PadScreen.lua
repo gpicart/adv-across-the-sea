@@ -2,6 +2,7 @@
 -- (src/PadFrame.lua), and the line of words at the bottom.
 local folder = (...):gsub("[^.]+$", "")
 local PadFrame = require(folder .. "PadFrame")
+local PadPages = require(folder .. "PadPages")
 local PadPainter = require(folder .. "PadPainter")
 local PadTiles = require(folder .. "PadTiles")
 local PassPainter = require(folder .. "PassPainter")
@@ -10,7 +11,9 @@ local PadScreen = {}
 PadScreen.__index = PadScreen
 
 local S, C, INK, FOOT = PadPainter.SCREEN, PadPainter.COLORS, PadFrame.INK, PadFrame.FOOT
-local FIRST, PITCH = { x = S.x + 6, y = S.y + 22 }, { x = 42, y = 48 }
+-- Where the first tile is and how far the next, by the columns of the page.
+local ACROSS = { [5] = { first = S.x + 6, pitch = 42 }, [6] = { first = S.x + 5, pitch = 35 } }
+local TOP, DOWN = S.y + 22, 48
 local SHINE = 0.5 -- seconds between one look of the cursor and the other
 
 -- `groups`: the tiles there can be, START's unless told.
@@ -20,23 +23,23 @@ end
 
 -- Under the middle of its tile, but never off the paper.  A tile with `room`
 -- may be wider than its column.
-function PadScreen:drawName(tile, x, y, look)
-  local words = self.frame:fitted(tile.name, tile.room or PITCH.x, look)
+function PadScreen:drawName(tile, x, y, look, room)
+  local words = self.frame:fitted(tile.name, tile.room or room, look)
   local over = (self.frame.font.measure(words, look) - PadPainter.TILE.width) / 2
-  self.frame.font.draw(words, math.max(S.x + 2, math.floor(x - over)), y, look)
+  self.frame.font.draw(words, math.max(S.x + 1, math.floor(x - over) + (tile.aside or 0)), y, look)
 end
 
-function PadScreen:drawTile(place, held, isChosen)
-  local art, frame = self.art, self.frame
-  local x = FIRST.x + (place - 1) % PadTiles.COLUMNS * PITCH.x
-  local y = FIRST.y + math.floor((place - 1) / PadTiles.COLUMNS) * PITCH.y
+function PadScreen:drawTile(place, held, isChosen, columns)
+  local art, frame, across = self.art, self.frame, ACROSS[columns]
+  local x = across.first + (place - 1) % columns * across.pitch
+  local y = TOP + math.floor((place - 1) / columns) * DOWN
   if not held then return love.graphics.draw(art.pocket, x, y) end
   if isChosen then
     local look, margin = art.rings[math.floor(frame.age / SHINE) % 2 + 1], PadPainter.RING.margin
     love.graphics.draw(look, x - margin, y - margin)
   end
   love.graphics.draw(art.tiles[held.tile.icon], x, y)
-  self:drawName(held.tile, x, y + PadPainter.TILE.height + 1, isChosen and INK.chosen or INK.name)
+  self:drawName(held.tile, x, y + PadPainter.TILE.height + 1, isChosen and INK.chosen or INK.name, across.pitch)
 end
 
 -- A dot for each page, at the right of the bottom line.
@@ -54,9 +57,12 @@ end
 function PadScreen:paint(view)
   local number, chosen = view.pages:find(view.entry)
   local page = view.pages.pages[number or 1]
+  local columns = PadPages.columnsOf(page)
   self.frame:drawTop(view.title)
-  for place = 1, PadTiles.COLUMNS * PadTiles.LINES do
-    if number == nil or number == 1 or page[place] then self:drawTile(place, page[place], place == chosen) end
+  for place = 1, columns * PadTiles.LINES do
+    if number == nil or number == 1 or page[place] then
+      self:drawTile(place, page[place], place == chosen, columns)
+    end
   end
   if view.question then return self.frame:drawQuestion(view.question) end
   if page[chosen] then self.frame:drawWords(view.words or page[chosen].tile.hint) end

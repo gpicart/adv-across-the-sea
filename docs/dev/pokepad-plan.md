@@ -14,7 +14,7 @@ the `johto` branch, as Johto is, and reaches `main` with it. The rules of
    and something else in the other two.
 2. **It replaces the START menu.** START opens the POKéPAD.
 3. **A travel organizer**, wide like the screen: navy cover with brass
-   corners, as the passport, and ten tiles in two rows of five, each with its
+   corners, as the passport, and twelve tiles in two rows of six, each with its
    name under it. A compass and a flip phone were drawn and turned down.
    Its name in the game is the POKéPAD.
 4. **Full-colour icons and the game's own font.**
@@ -30,7 +30,7 @@ the `johto` branch, as Johto is, and reaches `main` with it. The rules of
 9. **People with no battle picture are seen at home** in their card, on a
    piece of their real map.
 
-## The ten tiles
+## The twelve tiles
 
 | Tile | Opens | There from |
 | --- | --- | --- |
@@ -39,11 +39,13 @@ the `johto` branch, as Johto is, and reaches `main` with it. The rules of
 | BAG | The bag | The start |
 | BOX | The stored POKéMON | The first POKéMON |
 | DEXNAV | adv_dex's DexNav | adv_dex is installed and its row would show |
+| RADIO | What is on the air | It is given |
 | PHONE | The contacts | The first number |
 | PASSPORT | The passport | The start |
 | SAVE | Saving | The start |
 | MAP | The map of the three regions | The start |
 | TODAY | The day's events | The start |
+| OPTIONS | Text speed, sound and rules | The start |
 
 A tile that is not there yet leaves its place empty, so the others never
 move and the hand learns where each one is.
@@ -71,7 +73,7 @@ what the tile under the cursor is for, or the news of the phone.
   tile runs the row's own `onSelect`. A game rule that hides a row hides its
   tile.
 - **Rows it does not know** (another mod's) get a plain tile with the row's
-  label, after the ten. Nothing another mod adds is lost.
+  label, on the second page. Nothing another mod adds is lost.
 - **Safari Zone, Battle Frontier, link rooms and the catching lesson** keep
   their own short lists, drawn inside the same cover as a list, not as tiles:
   they have three to six rows and some are words ("RETIRE", "REST").
@@ -97,11 +99,12 @@ what the tile under the cursor is for, or the news of the phone.
   and other mods' code go on as they were. `src/Pokepad.lua` changes its
   `draw`, `update` and `handleInput` when it opens and puts them back before
   the next time.
-- **BOX has MAP's old place** (gpicart, 2026-12-26), MAP is before TODAY and
-  OPTIONS went to the second page. BOX opens the stored POKéMON anywhere, healed as in a PC. Not while `frontier.challengeStatus` is set,
+- **BOX has MAP's old place** (gpicart, 2026-12-26), MAP is before TODAY.
+  RADIO and OPTIONS are the sixth column (gpicart, 2026-12-27): the other ten
+  stayed in their order. The second page has five columns, as OPTIONS'. BOX opens the stored POKéMON anywhere, healed as in a PC. Not while `frontier.challengeStatus` is set,
   since the team is then a copy that the real one replaces.
-- **A second page** holds the rows that are not among the ten: other mods',
-  and then OPTIONS, MODS and EXIT, always the last. L and R turn it, and so does going past the
+- **A second page** holds the rows that are not on the first: other mods',
+  and then MODS and EXIT, always the last. L and R turn it, and so does going past the
   last column.
 - **EXIT's question** is asked on the bottom line.
 - **The POKéNAV had the PHONE's place** until PR 3; now it is on the second
@@ -276,7 +279,7 @@ list:
 
 Each one sends its picture before it is coded, and has a driver.
 
-1. **The cover and the ten tiles.** START opens the POKéPAD on the map.
+1. **The cover and the tiles.** START opens the POKéPAD on the map.
    Cursor, labels, bottom line, top bar, rows of other mods, the option row.
 2. **The short lists**: Safari Zone, Battle Frontier, link rooms, the
    catching lesson, saving and its questions, inside the cover.
