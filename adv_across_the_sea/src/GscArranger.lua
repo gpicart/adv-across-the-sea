@@ -172,14 +172,18 @@ function Work:byLeader(notes)
 end
 
 -- Notes with the keys they are moved by: a list of { notes, shift }.  The tune
--- looks for its octave first, and who goes along finds one under it.
-function Work:octaves(role, name, instrument, notes, up)
+-- looks for its octave first, and who goes along finds one under it.  `only`
+-- is who a square is for: it plays the very same keys, because an octave under
+-- it the square is what is heard, and not the recording.
+function Work:octaves(role, name, instrument, notes, up, only)
   if role == "lead" and not self.layer then
     local along = self.row.second ~= false and self:byLeader(self.voices.second)[name] or {}
     local other = along[1] and self:player("second", self.row.second or "guitar", along[1].at)
     local moved = GscOctaves.lead(instrument, notes, GscBand.INSTRUMENTS[other or ""], along, up)
     self.tunes[name] = { notes = notes, moved = moved + up }
     return { { notes, moved } }
+  elseif self.layer == "also" and self.tunes[only] then
+    return { { notes, self.tunes[only].moved - up } }
   elseif role ~= "second" then
     return { { notes, GscBand.shift(instrument, notes) } }
   end
@@ -209,7 +213,8 @@ function Work:sing(role, who, share, shift, only, stays)
     local notes = parts[name] or {}
     local track = self:track(self.layer or role, role .. (self.layer or "") .. name, name, share, self:side(role))
     local center, lift = middle(notes), self:lift(role, notes)
-    for _, part in ipairs(stays and { { notes, 0 } } or self:octaves(role, name, track.instrument, notes, shift)) do
+    local moved = stays and { { notes, 0 } } or self:octaves(role, name, track.instrument, notes, shift, only)
+    for _, part in ipairs(moved) do
       GscBand.sing(track.instrument, part[1], shift + part[2], function(note, key)
         self:put(track, note.at, self:heard(note), key,
           force(note, note.number) * lift * (1 + RISE * (note.key - center)))

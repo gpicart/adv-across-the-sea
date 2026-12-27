@@ -173,6 +173,9 @@ t.check(violet.parts[1].on == 0 and violet.parts[2].on == 1, "held strings and w
 local turns = layered({ turn = 1, enters = 0, lead = { "flute", "horn" }, also = { "soft", 0, 1, "flute" },
   parts = { { "strings", "x===============", level = 1, on = 1 } } })
 t.equal(#turns.leadalsosoft, #turns.leadflute, "a square goes along with the flute, and only with it")
+local isUnison = true
+for i, note in ipairs(turns.leadalsosoft) do isUnison = isUnison and note.key == turns.leadflute[i].key end
+t.check(isUnison, "in the same octave, or the square is what is heard")
 t.check(turns.part1strings[1].at >= 96, "the strings wait for their turn")
 
 -- One that ends does.
