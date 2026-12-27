@@ -112,7 +112,7 @@ local function lost()
   mine[1].hp = 1
   begin("lance-lost")
   finish()
-  Kit.waitFor(function() return not Kit.busy() end, 900)
+  J.rest()
   Kit.equal(M.Map.current, CENTER, "when the player's faint, it is lost")
   Kit.equal(#M.Session.party, 1, "and DRAGONITE doesn't stay")
   Kit.equal(mine[1].hp, mine[1].maxHp, "the party is healed")

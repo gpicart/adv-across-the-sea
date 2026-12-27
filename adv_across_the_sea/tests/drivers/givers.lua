@@ -3,7 +3,7 @@
 -- that was past them, and the other prize of Goldenrod's questions.
 --
 --   EMERALD_ROM=<path> FIRERED_ROM=<path> tools/driver.sh adv_across_the_sea/tests/drivers/givers.lua
-local J = dofile(debug.getinfo(1, "S").source:match("^@(.*/)") .. "johto_kit.lua")
+local J = dofile(debug.getinfo(1, "S").source:match("^@(.*/)") .. "any_kit.lua")
 local Kit = J.Kit
 local M, U, check, equal = Kit.M, Kit.U, Kit.check, Kit.equal
 
@@ -41,7 +41,7 @@ local function toOak()
 end
 
 local function oak()
-  J.begin("JO_GOLDENROD_CITY", 14, 20)
+  J.begin(TOWN, 8, 12)
   Kit.setFlag(POKEDEX, false)
   toOak()
   hears("one more thing", "givers-1-oak")
@@ -106,4 +106,4 @@ local function questions()
   check(J.flag("QUIZ_WON"), "once")
 end
 
-return Kit.run("givers", { oak, oakAgain, stone, called, questions })
+return Kit.run("givers", { oak, oakAgain, stone, called, Kit.inJohto(questions) })

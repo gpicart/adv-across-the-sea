@@ -13,13 +13,12 @@ local STILL, open, close, whole, tune = RadioKit.STILL, RadioKit.open, RadioKit.
 local kanto, quiz
 
 local function setUp()
-  J.begin("JO_GOLDENROD_CITY", 14, 20)
+  J.begin(TOWN, 8, 12)
   Kit.setFlag(J.flagId("RADIO_GIVEN"))
   for _, row in ipairs(Kit.game.mods.exports.adv_across_the_sea.regions()) do
     if row.id == "kanto" then kanto = row end
   end
   quiz = own("RadioQuiz").new(own("Johto"), {}, own("RadioDays").new(os.time, function() return 12 end))
-  Kit.go(TOWN, 8, 12)
 end
 
 local function hears(text, shot) RadioKit.hears(text, "kantoair", shot) end

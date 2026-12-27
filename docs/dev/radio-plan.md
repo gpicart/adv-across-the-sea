@@ -12,7 +12,9 @@ of the region the player is in are heard. gpicart, 2026-12-27.
 - Words end when the page is closed. Songs go on while the player walks, through
   doors, on the BICYCLE and over the water; a battle and a scene have their own,
   and after it the station goes on from where it was.
-- It comes with Johto: while the region is closed there is no RADIO.
+- Kanto's and Hoenn's stations do not need Johto: while that region is closed
+  they are heard, and its own are not there. Whether the player has the RADIO
+  is kept among Johto's flags all the same, so a save has it when Johto opens.
 
 ## Who gives it
 
