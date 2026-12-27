@@ -15,6 +15,7 @@ PadOptionScreen.__index = PadOptionScreen
 
 local S, C, ink = PadPainter.SCREEN, PadPainter.COLORS, PadPainter.ink
 local LIST = { x = 17, y = 33, width = 206, pitch = 16, seen = PadOptionScreen.SEEN }
+PadOptionScreen.LIST = LIST -- the options of a mod are drawn on it too
 -- The list while the help of the row has two lines, which take the last one.
 local SHORT = { x = LIST.x, y = LIST.y, width = LIST.width, pitch = LIST.pitch, seen = LIST.seen - 1 }
 local HELP_Y = PadFrame.FOOT - PadFrame.LINE - 1 -- the first of the two
@@ -25,6 +26,7 @@ local ON, OFF = { fill = "48a860", edge = "287040" }, { fill = "b8ac88", edge = 
 local VOLUME = { most = 7, pitch = 5, width = 35, height = 9, lit = "48a860", top = "90d890", out = "d0c49c" }
 local VOLUMES = { musicVol = true, sfxVol = true }
 local ARROW = 9 -- what the arrow after a value takes
+local PAGE_KEYS = { { "<>", "Change" }, { "B", "Back" } }
 local INK = {
   word = PadPieces.INK.answer, chosen = PadPieces.INK.chosen, value = PadPieces.INK.word,
   on = ink("ffffff", nil, true), off = ink("6c6650", nil, true),
@@ -129,9 +131,19 @@ function PadOptionScreen:drawHelp(help, isLong)
   self.frame.font.draw(help, S.x + 6, HELP_Y, { colors = INK.word.colors, linePitch = PadFrame.LINE })
 end
 
--- `view`: sections, the rows of each; open, the number of the one shown;
+-- A page that a mod adds: `page`, its title and its rows.
+function PadOptionScreen:drawPage(page, view)
+  self.frame:draw(function()
+    self.pieces:drawTitle(self.frame:fitted(page.title, S.width - 12, PadFrame.INK.title))
+    self:drawList(LIST, page.rows, view.chosen, view.textOf)
+    self.pieces:drawKeys(PAGE_KEYS)
+  end)
+end
+
+-- `view`: page, when one is open; if not, sections, the rows of each; open, the number of the one shown;
 -- chosen, the row under the cursor; textOf(row), its value.
 function PadOptionScreen:draw(view)
+  if view.page then return self:drawPage(view.page, view) end
   local section, rows = OptionSections.LIST[view.open], view.sections[view.open]
   local help = OptionWords.HELP[rows[view.chosen].id] or section.hint
   local isLong = help:find("\n", 1, true) ~= nil

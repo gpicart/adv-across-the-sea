@@ -147,7 +147,7 @@ function SHAPES.choices(self, view)
 end
 
 function SHAPES.options(self, view)
-  self.options:drawList(view.options, view.chosen, view.textOf)
+  self.options:drawList(PadOptionScreen.LIST, view.options, view.chosen, view.textOf)
 end
 
 -- The engine's cursor goes along lines of its own: here it is how far down.
