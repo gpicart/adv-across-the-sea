@@ -12,6 +12,8 @@
 --           afterwards, after the steps of `won`; `found` is the item in a ball;
 --           `same` = { map, number } does what that person of the region across
 --           the sea does
+--           A tree, a rock or a boulder with none of these does what those
+--           of the region across the sea do
 --   buried  { x, y, item, hidden = <flag> }: what only an ITEMFINDER tells
 --   signs   { x, y, <text or steps> }, only for who looks to its `facing`, "left"
 --           or "right", if it has one; or `same` = { map, number }, as a person
@@ -72,7 +74,8 @@ local function scriptOf(writer, key, ids, row)
   if row.trainer then return writer:trainer(key, ids, writer.names.fightOf(row.trainer), row.talk, row.won) end
   if row.same then return writer.names.scriptOf(row.same[1], row.same[2]) end
   if row.found then return writer:ball(key, row.found) end
-  return row.talk and writer:talk(key, ids, row.talk)
+  if row.talk then return writer:talk(key, ids, row.talk) end
+  return writer.names.obstacle(row[1])
 end
 
 local function signOf(writer, key, ids, sign)
