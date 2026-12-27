@@ -15,7 +15,7 @@
       "source": "github",
       "repo": "gpicart/adv-challenge",
       "version": "1.1.0",
-      "sha256": "e807402ee577285ee8c7695fd8898fac4452938fb2ba026141d3b73f153483e2"
+      "sha256": "aa49c0bde759cc9276baf0bec1b0422a12daa8787e077cc9eed8973fa25156de"
     },
     {
       "id": "adv_day",
@@ -43,7 +43,7 @@
       "source": "github",
       "repo": "gpicart/adv-challenge",
       "version": "1.1.0",
-      "sha256": "62d90ac009e51316b0453614a045743e0fc3553e4f5cc985aca162ffe6da3039"
+      "sha256": "06ae2cb6c370e30673068f8c857e5d77e45dd83db7172684f3499498303b7e19"
     },
     {
       "id": "adv_items",
@@ -71,49 +71,49 @@
       "source": "github",
       "repo": "gpicart/adv-challenge",
       "version": "1.1.0",
-      "sha256": "abc29c4eff399349097c72f1306ef2cb926ce7f77850868ba1e87cad4644fa26"
+      "sha256": "66f0da3a8657690ce7e37cb0da5f39f303b2f18aa1c654bb54575a2a43987fa2"
     },
     {
       "id": "adv_difficulty",
       "source": "github",
       "repo": "gpicart/adv-challenge",
       "version": "1.1.0",
-      "sha256": "26488a53ae0c3128a253bd6b4f7b97a4b619bcf81c68abc3d2ffd7c3c243f6e5"
+      "sha256": "206beb97a800dbdf5775f45e40a5d5e623bc698df30e6bfd012e2c914d8b87bb"
     },
     {
       "id": "adv_evos",
       "source": "github",
       "repo": "gpicart/adv-dex",
       "version": "1.1.0",
-      "sha256": "e78fd31b76ba767b7af4febd80127b7c6396f6b0effe35d66902b9bdd3057ab2"
+      "sha256": "69d570dbd781a1956bec64d80c10d030530342b184b55751eb4d56239ef0a860"
     },
     {
       "id": "adv_shiny",
       "source": "github",
       "repo": "gpicart/adv-dex",
       "version": "1.1.0",
-      "sha256": "2b606db4b8f584bef1ddf5c3c5d85a21ea7d9cc3d971e2e42f32816ce16822a9"
+      "sha256": "36f4f56371f66a9f241c8e7e7a969873c26c623d89b1f4f73141898154db3ba4"
     },
     {
       "id": "adv_wild",
       "source": "github",
       "repo": "gpicart/adv-dex",
       "version": "1.1.0",
-      "sha256": "40672a3e841f3f55bceac834a91ef1defc5fee07f2766b8f64c860f0589ba899"
+      "sha256": "e553f52fdef630251ef45d37ed65c10ffb4a63663e2fbbafab6e9070f376df55"
     },
     {
       "id": "adv_dexnav",
       "source": "github",
       "repo": "gpicart/adv-dex",
       "version": "1.1.0",
-      "sha256": "ec01e4683ad0f1650553be1cff6c0fbd11816bddd42a5cadb18cd2b7b555bd47"
+      "sha256": "fdfc5576fac74de8372827dd1aa4f6a47ca6cbd29a96c1d4addbb98604553e08"
     },
     {
       "id": "adv_pokedex",
       "source": "github",
       "repo": "gpicart/adv-dex",
       "version": "1.1.0",
-      "sha256": "4c4c041e99f374e61936509714b9d1ca5ec635ecb6536bd136a5e5b1c9f1debf"
+      "sha256": "e2516a083277ef104241bf085d220dd581d4aa64daf5493b81874471a02245de"
     },
     {
       "id": "adv_across_the_sea"
