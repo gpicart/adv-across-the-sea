@@ -85,15 +85,25 @@
 --     POKéMON of its own (src/DayCares.lua), and the trainers in it, who
 --     fight again (src/Rematches.lua, src/PhoneTrainers.lua,
 --     src/PhoneJohto.lua, src/PhoneVoices.lua, src/PhoneNumber.lua,
---     src/OwnRematches.lua);
+--     src/OwnRematches.lua, src/HoennRematches.lua);
 --   * the trainers of a region who fight two against two
---     (src/TrainerPairs.lua, src/KantoPairs.lua, src/PairWalk.lua;
+--     (src/TrainerPairs.lua, src/KantoPairs.lua, src/PairWalk.lua,
+--     src/PairEndings.lua;
 --     docs/dev/double-battles-plan.md);
 --   * its TODAY, what there is on each day of the week (src/Today.lua,
 --     src/TodayBook.lua, src/TodayWeek.lua, src/TodayJohto.lua,
 --     src/TodayHoenn.lua, src/TodayRematches.lua, src/TodayBeasts.lua,
 --     src/TodayPlaces.lua, src/TodayScreen.lua, src/TodayPainter.lua,
 --     src/TodayIcons.lua);
+--   * its RADIO, with the stations of each region (src/Radio.lua,
+--     src/RadioDial.lua, src/RadioTalk.lua, src/RadioScreen.lua,
+--     src/RadioPainter.lua, src/RadioKanto.lua,
+--     src/RadioQuiz.lua, src/LilysNotes.lua, src/RadioHoenn.lua,
+--     src/HoennNews.lua, src/ContestHour.lua, src/WildNews.lua,
+--     src/RadioDays.lua), who gives it (src/RadioGivers.lua), and the
+--     music that goes on while the player walks (src/RadioStations.lua,
+--     src/RadioSongs.lua, src/RadioMusic.lua, src/RadioWaves.lua,
+--     src/RadioDisc.lua, src/RadioBackgrounds.lua);
 --   * what other mods ask of each region (src/RegionRows.lua);
 --   * the boat between the regions, and the professor who waits on the other
 --     side (src/Shores.lua, src/Voyage.lua, src/VoyageScenes.lua,
@@ -234,9 +244,11 @@ local MODULES = {
   "RegionTravel", "PadMap", "MapPictures", "RegionMapScreen", "RegionMapNav", "RegionTownMap",
   "RegionBadges", "RegionRows", "RegionItems", "RegionLessons", "RegionTutors", "RegionDex", "RegionDexArea",
   "PassLog", "PassPages", "Passport", "Pokepad", "NavScenes", "TextBoxes", "CallBox", "CallList", "Calls",
+  "Radio", "RadioKanto", "RadioQuiz", "RadioHoenn", "HoennNews", "ContestHour", "RadioMusic", "RadioWaves",
+  "RadioBackgrounds", "RadioGivers", "RadioDays", "WildNews",
   "Today", "TodayBook", "TodayHoenn", "TodayJohto", "TodayPlaces", "TodayRematches", "TodayBeasts",
   "DayCares", "Phone", "PhoneContacts", "PhoneHoenn", "PhonePictures", "PhoneProgress", "PhoneTrainers", "Rematches",
-  "TrainerPairs", "KantoPairs", "HoennNumbers",
+  "TrainerPairs", "KantoPairs", "HoennNumbers", "HoennRematches",
   "RegionRival", "RegionOpening", "RegionChoice", "ElmOpening", "NewGame",
   "Characters", "CharacterWalk", "CharacterPictures", "CharacterOpening", "CharacterChoice",
   "Starters", "StarterScenes", "ElmsTable",
@@ -261,6 +273,7 @@ local ENGINE = {
   CacheFs = "import.CacheFs", GameVersion = "core.GameVersion", Versions = "import.gba.versions",
   Collision = "core.game3.collision", ScriptCollision = "core.game3.scripting.collision",
   MapCatalog = "import.gba.map_catalog", Audio = "core.game3.audio", M4aPlayer = "core.game3.m4a_player",
+  M4aSeq = "core.game3.m4a_seq",
   AudioPolicy = "core.game3.audio_policy_rse",
   Experience = "core.game3.battle.experience",
   BattleBridge = "core.game3.battle_bridge", BattleProfile = "core.game3.battle.profile",
@@ -289,6 +302,8 @@ local ENGINE = {
   TrainerPic = "core.game3.trainer_pic", OwExtract = "import.gba.ow_extract",
   FieldSheets = "core.game3.field_effects",
   FieldEffects = "core.game3.field_effects_rse", Contest = "core.game3.rse.contest_util",
+  ContestRules = "core.game3.rse.contest",
+  Trend = "core.game3.rse.dewford_trend",
   FieldNatives = "core.game3.scripting.natives_field_rse", Rtc = "core.game3.rtc", Tv = "core.game3.rse.tv",
   CableCar = "ui.game3.rse.cable_car", StarterChoose = "ui.game3.rse.starter_choose",
   PicCoords = "core.game3.battle.pic_coords",
@@ -677,9 +692,18 @@ local function clockOf(mod)
     minute = read.minute and read.minute() or now.min }
 end
 
+-- Whether the player has the RADIO, and giving it.  Its flag is among Johto's
+-- numbers, which the save keeps also while the region is closed.
+local function heldRadio(m, engine)
+  local flags, id = engine.Flags, m.Johto.flags + m.Johto.story.flags.RADIO_GIVEN
+  return { id = id, isHeld = function() return flags.getFlag(engine.Space.store, nil, id) == true end,
+    give = function() flags.setFlag(engine.Space.store, nil, id, true) end }
+end
+
 -- The POKéPAD's TODAY.  `johto`: main.lua's row; `here()`: the id of the
 -- region the player is in; `trainers`: src/Rematches.lua's, by region.
-local function newToday(m, engine, mod, johto, here, trainers)
+-- `air`: Kanto's RADIO, of kantosAir.
+local function newToday(m, engine, mod, johto, here, trainers, air)
   local function clock() return clockOf(mod) end
   local book = m.TodayBook.new({ weekday = function() return clock().weekday end, region = here })
   local places = m.TodayPlaces.new(mod.save)
@@ -687,6 +711,8 @@ local function newToday(m, engine, mod, johto, here, trainers)
     m.TodayJohto.addTo(book, engine, johto.region, johto.daily, places, os.time)
     m.TodayBeasts.addTo(book, johto.region.id, johto.daily.pack)
   end
+  local radio = heldRadio(m, engine)
+  book:add(air.quiz:event(function() return radio.isHeld() and air.hasMetBill() end))
   m.TodayHoenn.addTo(book, engine)
   for region, rematches in pairs(trainers) do m.TodayRematches.addTo(book, region, rematches) end
   for _, event in ipairs({ "map.entered", "map.reloaded" }) do
@@ -696,7 +722,7 @@ local function newToday(m, engine, mod, johto, here, trainers)
   return m.Today.new(engine, book, clock)
 end
 
--- START's menu.  `own`: here(), as above, phone and today.
+-- START's menu.  `own`: here(), as above, phone, today and radio.
 local function installPokepad(m, engine, mod, options, own)
   local function facts()
     local out = clockOf(mod)
@@ -708,8 +734,8 @@ local function installPokepad(m, engine, mod, options, own)
     return other and other.exports and other.exports.category and other.exports
   end
   local function isOn() return options:get("menu") == "pokepad" end
-  m.Pokepad.new(engine, { facts = facts, split = split, phone = own.phone, today = own.today, limit = own.limit,
-    hooks = mod.hooks,
+  m.Pokepad.new(engine, { facts = facts, split = split, phone = own.phone, today = own.today, radio = own.radio,
+    limit = own.limit, hooks = mod.hooks,
     isOn = isOn, hasScreens = function() return isOn() and options:get("screens") == "pokepad" end }):install()
 end
 
@@ -734,6 +760,11 @@ local function installRematches(m, engine, mod, row, johto)
   return out
 end
 
+-- Hoenn's trainers.  `hoenn`: its row of RegionRows.
+local function installHoennRematches(m, engine, hoenn, limit)
+  m.HoennRematches.new(engine, hoenn.badges, function() return limit:ace(hoenn) end):install()
+end
+
 -- The trainers of `kanto` (a row of RegionRows) who fight together.
 local function installPairs(m, engine, mod, kanto)
   local pairsOf = m.TrainerPairs.new(engine)
@@ -755,7 +786,7 @@ end
 local function installCalls(m, engine, mod, region, known)
   local calls = m.Calls.new(engine, { box = m.CallBox.new(engine), list = m.CallList, save = mod.save, region = region,
     contacts = known.contacts, trainers = known.trainers, random = math.random,
-    hasSailed = function() return known.voyage:hasSailed() end,
+    radio = heldRadio(m, engine), hasSailed = function() return known.voyage:hasSailed() end,
     clock = function() return clockOf(mod) end, has = { newTMs = function() return hasNewTMs(mod) end } })
   calls:install()
   mod.events:on("save.loading", function() calls:open() end)
@@ -784,25 +815,91 @@ local function installDayCares(m, engine, mod, here, region, begun)
   return dayCares
 end
 
--- The POKéPAD's PHONE.  `own`: contacts, call, and here(), the region's id.
-local function newPhone(m, engine, kanto, own)
-  local contacts = own.contacts
-  local hoenn = m.PhoneHoenn.new(engine, function() return contacts:list(m.Starters.HOST.id) end)
-  local function page(id, name)
-    return { id = id, name = name, list = function() return contacts:list(id) end }
-  end
-  local pictures = m.PhonePictures.new(engine, {
+-- The pictures of who is on the PHONE or on the RADIO.
+local function newPictures(m, engine, kanto)
+  return m.PhonePictures.new(engine, {
     oak = function() return kanto.import:pixels("trainers/front/professor_oak.png") end,
     birch = function()
       local file = engine.Dataset.cache():read("data/generated/gba/birch/birch.png")
       return love.image.newImageData(love.filesystem.newFileData(file, "birch.png"))
     end,
   }, function() return engine.Field._game.data.maps end)
+end
+
+-- The numbers of the songs of the game that hosts the regions.
+local function engineSongs(engine) return engine.Constants.of(engine.GameVersion.get()).songs.byName end
+
+local function nameOfPlayer(engine)
+  local session = engine.Runtime.getSession()
+  return session.name or session.playerName
+end
+
+-- What Kanto's stations ask of the game.  `kanto`: its row, of
+-- src/RegionRows.lua; `sprites`: where its numbers of pictures start.
+local function kantosAir(m, engine, mod, kanto, sprites)
+  local days = m.RadioDays.new(os.time, function() return clockOf(mod).hour end)
+  local function isSet(name)
+    return engine.Flags.getFlag(engine.Space.store, nil, kanto.flag(name)) == true
+  end
+  return {
+    fronts = sprites, quiz = m.RadioQuiz.new(m.Johto, engine, days), random = math.random, name = engine.Pokemon.name,
+    wilds = m.WildNews.new(engine, m.RadioKanto.roads()),
+    badges = kanto.badges, isChampion = kanto.league, songs = engineSongs(engine),
+    weekday = function() return clockOf(mod).weekday end,
+    hasTeeth = function() return isSet("FLAG_GOT_HM04") end,
+    hasMetBill = function() return isSet("FLAG_HELPED_BILL_IN_SEA_COTTAGE") end,
+    player = function() return nameOfPlayer(engine) end,
+  }
+end
+
+-- And Hoenn's.  `hoenn`: its row, too.
+local function hoennsAir(m, engine, hoenn)
+  return {
+    news = m.HoennNews.new(engine), contest = m.ContestHour.new(engine), random = math.random,
+    name = engine.Pokemon.name, wilds = m.WildNews.new(engine, m.RadioHoenn.roads()),
+    badges = hoenn.badges, isChampion = hoenn.league, songs = engineSongs(engine),
+    player = function() return nameOfPlayer(engine) end,
+  }
+end
+
+-- The RADIO's music over the maps', from one game to the next.
+local function installWaves(m, engine, mod, radio, music)
+  m.RadioWaves.install(engine, music, engineSongs(engine))
+  for _, event in ipairs({ "save.loading", "save.created" }) do
+    mod.events:on(event, function() radio:forget() end)
+  end
+  mod.events:on("save.loaded", function() radio:resume() end)
+  mod.events:on("game.ready", function() m.RadioWaves.installRate(engine.Encounters.rules(), music) end)
+end
+
+-- The POKéPAD's RADIO, and its music.  `stations`: by the id of each region.
+local function newRadio(m, engine, mod, here, pictures, stations)
+  local radio
+  local player = m.RadioWaves.player(engine)
+  player.here, player.random = here, math.random
+  function player.onAir(region) return radio:onAir(region) end
+  function player.left() radio:keep() end
+  local music, numbers = m.RadioMusic.new(player), engineSongs(engine)
+  radio = m.Radio.new(engine, { here = here, pictures = pictures, facts = function() return clockOf(mod) end,
+    stations = stations, music = music, backgroundOf = function(name) return numbers[m.RadioBackgrounds[name]] end,
+    save = mod.save, isHeld = heldRadio(m, engine).isHeld })
+  installWaves(m, engine, mod, radio, music)
+  return radio, music
+end
+
+-- The POKéPAD's PHONE.  `own`: contacts, call, pictures, and here(), the
+-- region's id.
+local function newPhone(m, engine, own)
+  local contacts = own.contacts
+  local hoenn = m.PhoneHoenn.new(engine, function() return contacts:list(m.Starters.HOST.id) end)
+  local function page(id, name)
+    return { id = id, name = name, list = function() return contacts:list(id) end }
+  end
   local pages = {
     page("kanto", "KANTO"), { id = m.Starters.HOST.id, name = "HOENN", list = function() return hoenn:list() end },
   }
   if m.Johto.open then pages[#pages + 1] = page("johto", "JOHTO") end
-  return m.Phone.new(engine, { here = own.here, call = own.call, pictures = pictures, regions = pages })
+  return m.Phone.new(engine, { here = own.here, call = own.call, pictures = own.pictures, regions = pages })
 end
 
 -- The shores the boat goes to: Johto's is there once the region is open.
@@ -1219,6 +1316,7 @@ return function(mod)
   local function region(id) return rowOf(list, johto, id) end
   local kanto = region(regions[1].region.id)
   local trainers = installRematches(m, engine, mod, kanto, johto)
+  installHoennRematches(m, engine, region(m.Starters.HOST.id), lock.limit)
   local together = installPairs(m, engine, mod, kanto)
   local function here() return regionOf(engine.Map.current) or m.Starters.HOST.id end
   local contacts
@@ -1226,17 +1324,22 @@ return function(mod)
   contacts = newContacts(m, engine, mod, regions[1], kanto, johto,
     { trainers = trainers, mapmaker = function() return later:news() end, dayCares = dayCares })
   local calls = installCalls(m, engine, mod, region, { contacts = contacts, trainers = trainers, voyage = voyage })
+  local pictures = newPictures(m, engine, regions[1])
+  local air = kantosAir(m, engine, mod, kanto, regions[1].region.sprites)
+  local stations = { kanto = m.RadioKanto.stations(air),
+    [m.Starters.HOST.id] = m.RadioHoenn.stations(hoennsAir(m, engine, region(m.Starters.HOST.id))) }
+  local radio = newRadio(m, engine, mod, here, pictures, stations)
   installPokepad(m, engine, mod, options, { here = here, limit = lock.limit,
-    today = newToday(m, engine, mod, johto, here, trainers),
-    phone = newPhone(m, engine, regions[1], { contacts = contacts, here = here,
+    today = newToday(m, engine, mod, johto, here, trainers, air), radio = radio,
+    phone = newPhone(m, engine, { contacts = contacts, here = here, pictures = pictures,
       call = function(call) calls.box:start(call) end }) })
   m.HoennNumbers.new(engine, mod.save, function() return options:get("menu") == "pokepad" end):install(mod.hooks)
   local look = m.PadMap.new(engine, dex.screen, function()
     return options:get("menu") == "pokepad" and options:get("screens") == "pokepad"
   end)
   dex.screen:wear(look)
-  local pictures = m.MapPictures.new(engine, look, dex.screen, m.Starters.HOST.id)
-  function mod.exports.regionMaps() return pictures:list() end
+  local maps = m.MapPictures.new(engine, look, dex.screen, m.Starters.HOST.id)
+  function mod.exports.regionMaps() return maps:list() end
   m.TextBoxes.new(engine, function() return options:get("boxes") == "paper" end):install()
   installComforts(m, engine, mod, options)
   installPassport(m, engine, regions, { here = here, save = mod.save, voyage = voyage, dex = dex })
@@ -1244,6 +1347,8 @@ return function(mod)
   mod.events:on("game.ready", function(event)
     for _, row in ipairs(regions) do addRegion(m, engine, row, event.game) end
     if johto then addOwnRegion(m, engine, johto, event.game, regions[1]) end
+    m.RadioGivers.install(engine, engine.Space.ensureBundle(nil), heldRadio(m, engine).id, regions[1].numbers,
+      m.Johto.open)
     addStarters(scenes, engine, regions)
     addVoyage(m, engine, voyage, scenes, event.game.data.maps, lock.foretell)
     local specials = regions[1].numbers.to.specials.byName

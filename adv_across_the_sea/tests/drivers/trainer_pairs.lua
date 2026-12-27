@@ -14,6 +14,9 @@ local TRAINERS = 8000 -- Kanto's numbers here start there (src/Regions.lua)
 local ONLY = os.getenv("PAIRS")
 local SHARD, SHARDS = (os.getenv("SHARD") or "0/1"):match("^(%d+)/(%d+)$")
 
+-- What the ROCKETS leave written when they go away.
+local HIDDEN = { 8286, 8323, 8328, 8365 }
+
 local STEP = { up = { 0, -1 }, down = { 0, 1 }, left = { -1, 0 }, right = { 1, 0 } }
 local WAYS = { "up", "down", "left", "right" }
 -- Where they look, by their way of standing; the others look everywhere.
@@ -34,6 +37,7 @@ end
 
 local function reset(pair, count)
   M.Objects._perm = {}
+  for _, id in ipairs(HIDDEN) do Kit.setFlag(id, false) end
   resetTeam(count or 2)
   eachOf(pair, function(id) Kit.setFlag(flagOf(id), false) end)
 end
@@ -67,15 +71,19 @@ local function seenFrom(person)
   return out
 end
 
+-- Where there is no room for two beside the player: they fight one by one.
+local TIGHT = { FR_SSANNE_1F_ROOM2 = { ["5,5"] = true } }
+
 -- From how many of the cells the other one can come.
-local function checkWays(name, person, other)
-  local cells, open, player = seenFrom(person), 0, M.Player
+local function checkWays(name, map, person, other)
+  local cells, open, player, tight = seenFrom(person), 0, M.Player, TIGHT[map] or {}
   local x0, y0 = player.cellX, player.cellY
   local missing = {}
   for _, cell in ipairs(cells) do
     player.cellX, player.cellY = cell.x, cell.y
     local steps = together:wayOf(other, { x = cell.x - STEP[cell.dir][1], y = cell.y - STEP[cell.dir][2] })
     if steps then open, cell.steps = open + 1, #steps
+    elseif tight[cell.x .. "," .. cell.y] then open = open + 1
     else missing[#missing + 1] = cell.x .. "," .. cell.y end
   end
   player.cellX, player.cellY = x0, y0
@@ -124,13 +132,37 @@ local function checkBattle(name, pair, isDouble)
     Kit.check(one.cellX ~= other.cellX or one.cellY ~= other.cellY, name .. ": each on a cell of their own")
   end
   M.Bridge.finishPending("win")
+  if ONLY then
+    for i = 4, 24 do
+      U.wait(30)
+      picture(name, tostring(i))
+      Kit.tap("a")
+    end
+  end
   Kit.check(Kit.finish("a"), name .. ": and the player walks on")
 end
 
 local hasPhone = {}
 for _, row in ipairs(require("mods.adv_across_the_sea.src.PhoneTrainers").kanto) do hasPhone[row.trainer] = true end
 
+local function isGone(id)
+  local person = together:personOf(TRAINERS + id)
+  return not person or person.hidden or not person.visible
+end
+
+-- What is different on the map once both have lost.
+local AFTER = {
+  FR_ROCKET_HIDEOUT_B4F = { "GIOVANNI's door is open", function() return canStand(17, 13) and canStand(18, 13) end },
+  FR_POKEMON_TOWER_7F = { "both are gone", function(pair) return isGone(pair[1]) and isGone(pair[2]) end },
+  FR_FIVE_ISLAND_ROCKET_WAREHOUSE = { "every ROCKET is gone, and the way back is open", function(pair)
+    return pair[1] == 541 or isGone(541) and isGone(542) and isGone(543) and isGone(544)
+      and Kit.flag(8917) and Kit.flag(8328)
+  end },
+}
+
 local function checkBeaten(name, pair)
+  local after = AFTER[pair.map]
+  if after then Kit.check(after[2](pair), name .. ": " .. after[1]) end
   eachOf(pair, function(id)
     Kit.check(Kit.flag(flagOf(id)), name .. ": " .. id .. " has lost")
     if hasPhone[id - TRAINERS] then
@@ -140,12 +172,19 @@ local function checkBeaten(name, pair)
   end)
 end
 
+-- The one who sees, at the place from where that cell was seen: some of them
+-- walk about.
+local function putBack(person, cell)
+  M.Objects.setObjectXY(person.localId, cell.x - STEP[cell.dir][1] * cell.dist, cell.y - STEP[cell.dir][2] * cell.dist)
+  person.facing = cell.dir
+end
+
 -- Seen by the `i`th of them at a cell.
 local function playSeen(name, pair, i, cell, count, isDouble)
   arrive(pair, cell.x, cell.y)
   M.Player.currentElevation = together:personOf(TRAINERS + pair[i]).currentElevation
   local person = together:personOf(TRAINERS + pair[i])
-  person.facing = cell.dir
+  putBack(person, cell)
   Sight.isOff = false
   Sight.check(Kit.game, person)
   Sight.isOff = true
@@ -199,7 +238,7 @@ local function playPair(index, pair)
   for i = 1, 2 do people[i] = together:personOf(TRAINERS + pair[i]) end
   if not Kit.check(people[1] and people[2], name .. ": both are there") then return end
   local cells = {}
-  for i = 1, 2 do cells[i] = checkWays(name .. " " .. i, people[i], people[3 - i]) end
+  for i = 1, 2 do cells[i] = checkWays(name .. " " .. i, pair.map, people[i], people[3 - i]) end
   for i = 1, 2 do
     if cells[i] then
       reset(pair)

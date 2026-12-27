@@ -9,10 +9,12 @@
 --   starter     the variable that says which of the three was the first
 --               POKéMON there
 --   begun       the variable that says its opening is over, and from when
---   harbour     the pier the boat sails from after three of its badges
---   landing     where it lands before them, near the start of its story: the
+--   harbour     the pier the boat sails from: the first trip of all takes
+--               three of the region's badges, and the others none
+--   landing     where it lands until the player knows the way to the pier (or
+--               has three badges there), near the start of its story: the
 --               boat stays there, so that the player can always go back, until
---               the pier is open (Voyage:hasMoved)
+--               then (Voyage:hasMoved)
 --   welcome     what its professor says on the landing: `first` offers the
 --               first POKéMON of the region; `ask` ends with a question
 --               that the player answers with the rival's name;
