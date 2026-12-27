@@ -3,7 +3,7 @@
 Small helps on the way, as rows of OPTIONS. The first one is FREE HM: the moves
 of the HMs work on the map without teaching them.
 
-Status: approved by gpicart on 2026-12-26. PR 1 is written; the rest is not.
+Status: approved by gpicart on 2026-12-26. PRs 1 and 2 are written; the rest is not.
 
 ## What gpicart picked (2026-12-26)
 
@@ -56,8 +56,9 @@ none in the bag it asks nothing.
 
 ### QUICK HEAL
 
-One press: the nurse heals, the jingle plays, and she says one line. Pokerus
-is still told. It covers the Centers of the three regions, Johto's included.
+One press: the nurse heals, the jingle plays, and she says one line. Emerald's
+still tells once of the Pokerus. It covers the Centers of the three regions,
+Johto's included.
 
 ### AUTOSAVE
 
@@ -123,7 +124,8 @@ OPTION it is a page, COMFORT.
   `ops_a`'s `Ops.dispatch`. Rows: hook `ui.party.submenu`. Forgetting:
   `Pokemon.isHmMove`, which guards both screens that replace a move.
 - **REPEL AGAIN**: the `repel_wore_off` event of `step_events.lua`.
-- **QUICK HEAL**: the nurse's script in the imported scripts of each game.
+- **QUICK HEAL**: the one script that all the nurses of a game call, by its
+  address: `Ops.dispatch` sends the `call` to a short one of ours.
 - **AUTOSAVE**: no hook in Emerald's title menu. The game is written as
   `Game3:saveGame` builds it, into `mod.storage`. CONTINUE reads
   `SaveData.load`, which answers the copy once.

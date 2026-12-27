@@ -4,6 +4,9 @@ local OptionWords = {}
 
 OptionWords.HELP = {
   ["adv_across_the_sea.freeHm"] = "The HM and its badge are enough.",
+  ["adv_across_the_sea.repelAgain"] = "Asks to use another when one ends.",
+  ["adv_across_the_sea.quickHeal"] = "The nurse heals at once.",
+  ["adv_across_the_sea.lowHpBeep"] = "The alarm of the red HP bar.",
   textSpeed = "How fast the words come out.",
   speedOverworld = "How fast the world goes.",
   speedBattle = "How fast battles go.",
@@ -94,6 +97,7 @@ OptionWords.HELP = {
 
 -- They can be OFF, but have more than two values: no switch.
 OptionWords.IS_LONG = {
+  ["adv_across_the_sea.lowHpBeep"] = true,
   musicFilter = true, faithfulRes = true, tilt = true, shaderfx = true, shaderfx2 = true, haptics = true,
   ["adv_challenge.levelScaling"] = true, ["adv_challenge.levelCap"] = true, ["adv_challenge.rematch"] = true,
   ["adv_moves.trainers"] = true, ["adv_day.myLight"] = true,

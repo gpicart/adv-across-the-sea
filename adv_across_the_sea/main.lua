@@ -29,6 +29,8 @@
 --     src/RegionSheet.lua, src/MapLand.lua, src/MapRoads.lua,
 --     src/MapPainting.lua, src/MapMarks.lua), from where FREE HM of OPTIONS
 --     flies (src/MapFlight.lua, src/FreeHm.lua, src/FreeHmRows.lua);
+--   * the other small helps of COMFORT (src/RepelAgain.lua, src/QuickHeal.lua,
+--     src/LowHpBeep.lua);
 --   * what is one for the whole adventure: the badges (src/RegionBadges.lua),
 --     the bag's items (src/RegionItems.lua, src/RegionLessons.lua), the
 --     Pokedex (src/RegionDex.lua, src/RegionDexTabs.lua, src/RegionDexArea.lua)
@@ -210,7 +212,7 @@ local MODULES = {
   "RegionTiles", "RegionStory", "RegionBundle", "RegionSpecials", "RegionWarps", "RegionTrainers", "RegionWilds",
   "RegionMusic", "RegionFloor", "RegionWhiteout", "RegionSaves", "RegionRoamers", "RoamingPack", "JohtoRoamers",
   "OneOfEach", "SecondRegion",
-  "RegionOptions", "RegionLevels", "FreeHm",
+  "RegionOptions", "RegionLevels", "FreeHm", "RepelAgain", "QuickHeal", "LowHpBeep",
   "RegionSafari", "RegionVsSeeker", "RegionFinds", "RegionLeague", "RegionTower", "RegionPlaces",
   "RegionTravel", "PadMap", "RegionMapScreen", "RegionMapNav", "RegionTownMap",
   "RegionBadges", "RegionRows", "RegionItems", "RegionLessons", "RegionTutors", "RegionDex", "RegionDexArea",
@@ -270,6 +272,7 @@ local ENGINE = {
   CallWindow = "ui.game3.rse.pokenav.call_window", MatchCall = "core.game3.rse.match_call",
   CallTexts = "ui.game3.rse.pokenav.match_call", Rematch = "core.game3.rse.rematch",
   Options = "core.game3.options", StepEvents = "core.game3.step_events",
+  Choice = "ui.game3.choice",
   Message = "ui.game3.message", Fade = "ui.game3.fade", Stack = "ui.game3.stack", Party = "core.game3.party",
   PalFade = "core.game3.pal_fade", Evolution = "core.game3.evolution",
   Kit = "ui.game3.rse.scene_kit", Runtime = "core.game3.runtime",
@@ -1040,6 +1043,19 @@ local function addRegionExports(mod, m, list, voyage, calls)
   end
 end
 
+-- The small helps of COMFORT, in OPTIONS (docs/dev/comfort-plan.md).
+local function installComforts(m, engine, mod, options)
+  local function isOn(key)
+    return function() return options:get(key) == "on" end
+  end
+  m.FreeHm.new(engine, isOn("freeHm")):install(mod.hooks)
+  m.RepelAgain.new(engine, mod.save, isOn("repelAgain")):install()
+  m.LowHpBeep.new(function() return options:get("lowHpBeep") end, love.timer.getTime):install(mod.hooks)
+  local quickHeal = m.QuickHeal.new(engine, isOn("quickHeal"))
+  quickHeal:install()
+  mod.events:on("game.ready", function() quickHeal:add(engine.Space.ensureBundle(nil)) end)
+end
+
 -- What other mods can ask.
 local function addExports(mod, regionOf, dex, characters, starters)
   mod.exports.regionOf = regionOf
@@ -1116,7 +1132,7 @@ return function(mod)
     return options:get("menu") == "pokepad" and options:get("screens") == "pokepad"
   end))
   m.TextBoxes.new(engine, function() return options:get("boxes") == "paper" end):install()
-  m.FreeHm.new(engine, function() return options:get("freeHm") == "on" end):install(mod.hooks)
+  installComforts(m, engine, mod, options)
   installPassport(m, engine, regions, { here = here, save = mod.save, voyage = voyage, dex = dex })
   m.RegionSaves.install(mod.id, engine.SaveData, regionOf, engine.HealLocations)
   mod.events:on("game.ready", function(event)
