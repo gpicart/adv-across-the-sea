@@ -154,6 +154,18 @@ what the tile under the cursor is for, or the news of the phone.
 - **Where Emerald allows no call**, indoors, the PHONE opens and says that a
   call can't be made from there.
 
+Later, with 85 trainers in Kanto and up to 64 in Hoenn, one list was too long,
+and gpicart picked tabs over folders and over titles in one list:
+
+- **A region's page has three tabs** (`src/PhoneTabs.lua`): PEOPLE, those of
+  the story; BATTLE, who waits for one (green) and who will ask for one when
+  called (orange); and ROADS, the trainers by the place they are in. A contact
+  with a `road` is a trainer, and one without it is of the story.
+- **Left and right go to the tab beside, L and R to another region**, and B
+  closes an open road before it leaves.
+- **A road's picture** is a piece of its map with its trainers on it, where
+  most of them are together (`PhoneScene.middle`).
+
 ## What PR 4 settled
 
 - **The engine's window stays** (`rse/pokenav/call_window`): it is on the

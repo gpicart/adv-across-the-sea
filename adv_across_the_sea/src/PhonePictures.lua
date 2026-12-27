@@ -5,6 +5,8 @@
 --   { home = "<map>", person = 1, facing = "left" }
 --                         somebody of a map, in the place they are
 --                         (src/PhoneScene.lua)
+--   { spots = { { map, trainer }, ... } }
+--                         a road with its trainers on it
 local folder = (...):gsub("[^.]+$", "")
 local PhonePainter = require(folder .. "PhonePainter")
 local PhoneScene = require(folder .. "PhoneScene")
@@ -12,6 +14,7 @@ local PhoneScene = require(folder .. "PhoneScene")
 local PhonePictures = {}
 PhonePictures.__index = PhonePictures
 
+local WAYS = { up = true, down = true, left = true, right = true }
 local FRONT = "data/generated/gba/trainers/front/%d.rgba"
 local SIZE = 64
 
@@ -35,12 +38,41 @@ function PhonePictures:home(picture)
   local person = map and map.objects[picture.person]
   if not person then return end
   local window = PhonePainter.WINDOW
-  local place = { map = picture.home, x = person.x, y = person.y, facing = picture.facing }
-  return self.scene:paint(place, person.graphicsId, window.width, window.height)
+  local people = { { sprite = person.graphicsId, x = person.x, y = person.y, facing = picture.facing } }
+  return self.scene:paint(picture.home, people, window.width, window.height)
+end
+
+-- Of the maps of a road, the one with the most of its trainers, and who they
+-- are there.
+local function fullest(spots)
+  local byMap, best = {}, nil
+  for _, spot in ipairs(spots) do
+    local there = byMap[spot.map] or { map = spot.map, trainers = {}, count = 0 }
+    byMap[spot.map] = there
+    there.trainers[spot.trainer], there.count = true, there.count + 1
+    if not best or there.count > best.count then best = there end
+  end
+  return best
+end
+
+function PhonePictures:road(spots)
+  local place, people = fullest(spots), {}
+  local map = self.maps()[place.map]
+  for _, object in ipairs(map and map.objects or {}) do
+    local id = self.engine.TrainerSight.getTrainerId({ def = object, scriptKey = object.scriptKey })
+    if place.trainers[id or 0] then
+      local facing = tostring(object.facing):lower()
+      people[#people + 1] = { sprite = object.graphicsId, x = object.x, y = object.y,
+        facing = WAYS[facing] and facing or "down" }
+    end
+  end
+  local window = PhonePainter.WINDOW
+  return self.scene:paint(place.map, people, window.width, window.height)
 end
 
 function PhonePictures:make(picture)
   if picture.home then return { image = self:home(picture), whole = true } end
+  if picture.spots then return { image = self:road(picture.spots), whole = true } end
   if picture.file then return { image = self:file(picture.file) } end
   return { image = self.engine.Kit.rgbaImage(FRONT:format(picture.front), SIZE, SIZE) }
 end
