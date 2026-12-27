@@ -2,16 +2,36 @@
 -- regions: a flag, a variable or a trainer is the one of that name in the
 -- region the player is in.
 local S = require("tests.drivers.em_story_util")
-local regions
+local regions, drawn
 
 local function flags() return require("src.core.game3.scripting.flags") end
 local function store() return require("src.core.game3.scripting.space").store end
 
-function S.watch(game) regions = game.mods.exports.adv_across_the_sea.regions end
+function S.watch(game)
+  regions = game.mods.exports.adv_across_the_sea.regions
+  drawn = game.mods.exports.adv_across_the_sea.drawnRegions
+end
+
+-- Johto's row (src/DrawnRegion.lua) while the player is in it.
+local function johto()
+  for _, row in ipairs(drawn()) do
+    if row.here() then return row end
+  end
+end
+
+local function hoenn()
+  for _, row in ipairs(regions()) do
+    if row.id == "hoenn" then return row end
+  end
+end
 
 -- The row of the player's region (src/RegionRows.lua), and which it is:
--- "hoenn" also on the title.
-function S.here() return regions()[1] end
+-- "hoenn" also on the title.  Johto is no game's: what is asked there by an
+-- engine's name is Emerald's.
+function S.here()
+  if johto() then return setmetatable({ id = "johto" }, { __index = hoenn() }) end
+  return regions()[1]
+end
 function S.region() return S.here().id end
 
 -- A name that only Emerald has is Hoenn's own in Kanto too: the bot asks for some
@@ -19,9 +39,7 @@ function S.region() return S.here().id end
 local function flagOf(name)
   local here = S.here()
   if require("src.core.game3.constants").of(here.game).flags.byName[name] then return here.flag(name) end
-  for _, row in ipairs(regions()) do
-    if row.id == "hoenn" then return row.flag(name) end
-  end
+  return hoenn().flag(name)
 end
 
 function S.C() return require("src.core.game3.constants").of(S.here().game) end
@@ -29,7 +47,16 @@ function S.C() return require("src.core.game3.constants").of(S.here().game) end
 -- have given one by then.
 local NEEDS = { FLAG_SYS_RIBBON_GET = "FLAG_ADDED_MATCH_CALL_TO_POKENAV" }
 
+-- The badges and the League of Johto, by the names the bot asks for them.
+local function ofJohto(row, name)
+  local badge = name:match("^FLAG_BADGE0(%d)_GET$")
+  if badge then return row.hasBadge(tonumber(badge)) == true end
+  if name == "FLAG_SYS_GAME_CLEAR" then return row.league() == true end
+end
+
 function S.flag(name)
+  local own = johto()
+  if own and ofJohto(own, name) ~= nil then return ofJohto(own, name) end
   if NEEDS[name] and not S.flag(NEEDS[name]) then return false end
   return flags().getFlag(store(), nil, flagOf(name)) == true
 end

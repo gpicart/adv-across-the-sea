@@ -181,6 +181,12 @@ came later too: the engine takes a new kind of Ball as it does its own
 badge, and Routes 45 and 46 with the DARK CAVE. Every map follows the plan of
 the Game Boy's Johto.
 
+`JOURNEY=johto tools/journey/run.sh` plays Johto by itself, from NEW GAME to
+the HALL OF FAME, in about six minutes. The first time it found who and what
+shut the player in; `tests/trainer_ways_test.lua` and
+`tests/standing_people_test.lua` look for the same in every map. The run
+through the three regions in one game is still to be written.
+
 The DARK CAVE's ledges lead from Route 45 to Route 31 and not back, as there:
 `tests/hills_test.lua` walks both halves.
 

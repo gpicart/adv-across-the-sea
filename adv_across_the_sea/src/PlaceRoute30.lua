@@ -91,7 +91,7 @@ return {
         { "say", "Do I need more POKéMON to win?\\p"
           .. "No! My RATTATA is in the top\npercentage of RATTATA!" },
       } },
-    { "OBJ_EVENT_GFX_BOY", 7, 23, "down", name = "mikey", hidden = "ROAD_BUSY", trainer = "mikey", sight = 4,
+    { "OBJ_EVENT_GFX_BOY", 7, 23, "down", name = "mikey", hidden = "ROAD_BUSY", trainer = "mikey", sight = 1,
       talk = {
         { "say", "Being a good TRAINER is hard work.\\p"
           .. "I'll fight everybody who goes by.\nOne of them has to lose!" },

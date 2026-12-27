@@ -85,7 +85,7 @@ A driver plays the real game headless with the mod installed. It needs the playe
 
 The long run plays the whole story, both regions in one game, with the story bot of [adv-dex](https://github.com/gpicart/adv-dex). It takes about half an hour with our other mods, and leaves a save at every stop, so it can go on from any of them. `tools/journey/run.sh` says the rest at its top:
 
-    JOURNEY=hoenn STORY_BOT=../adv-dex tools/journey/run.sh ../adv-*/adv_*   # or JOURNEY=kanto
+    JOURNEY=hoenn STORY_BOT=../adv-dex tools/journey/run.sh ../adv-*/adv_*   # or JOURNEY=kanto, or JOURNEY=johto, from its NEW GAME to its HALL OF FAME
 
 With LeafGreen: `REGION_GAMES=leafgreen LEAFGREEN_ROM=<path>` for the first eight, `GAME=leafgreen` for the others. `without.lua` (a save opened without the mod) and `cart.lua` (the cartridge) say at their top how to run them.
 

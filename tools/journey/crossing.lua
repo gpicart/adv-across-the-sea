@@ -24,7 +24,8 @@ local function ready()
   Openings.start(Play, S.d, "opening_")
 end
 
-local PARTS = { hoenn = { "houses", "starter", "rival" }, kanto = { "starter", "rival", "pokedex" } }
+local PARTS = { hoenn = { "houses", "starter", "rival" }, kanto = { "starter", "rival", "pokedex" },
+  johto = { "starter", "rival" } }
 
 function Crossing.opening(region)
   return function(game)
