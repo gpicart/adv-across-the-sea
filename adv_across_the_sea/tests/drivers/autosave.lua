@@ -114,6 +114,7 @@ end
 
 local function hoenn() onMap("EM_ROUTE102", 10, 10, "hoenn") end
 local function kanto() onMap("FR_PALLET_TOWN", 8, 12, "kanto") end
+local function johto() onMap("JO_NEW_BARK_TOWN", 12, 10, "johto") end
 
 local function afterBattle()
   local had = copies
@@ -161,7 +162,7 @@ local function full()
   check(slowest < LONGEST, ("does not stop the game: %.3f s"):format(slowest))
 end
 
-local PARTS = { battle = afterBattle, full = full }
+local PARTS = { battle = afterBattle, full = full, johto = johto }
 local only = PARTS[os.getenv("PART") or ""]
 return Kit.run("autosave", only and { begin, only }
-  or { begin, withoutSave, hoenn, kanto, afterBattle, afterSave, off, full })
+  or { begin, withoutSave, hoenn, kanto, Kit.inJohto(johto), afterBattle, afterSave, off, full })
