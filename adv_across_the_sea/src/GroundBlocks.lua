@@ -84,21 +84,25 @@ local BANK = 0x133
 local ROCK, ROCK_TOP = 0x110, 0x108 -- a rock, and one under the rocks of the edge
 local CURRENT = HostTiles.RAPID + 0x12B
 local SEA_TIP = 0x10A -- the point of a tree, over the sea
+local OPEN_SEA = 0x12B
 
-local function rock(grid, x, y)
-  local top = grid:ground(x, y - 1) ~= "sea" and not isBeach(grid, x, y - 1)
-  return (top and ROCK_TOP or ROCK + y % 2 * ACROSS) + x % 2
+-- `column`: on which side the sea ends there, as `side` says it.
+local function rock(x, y, column, isTop)
+  local reef = column == 0 and HostTiles.REEF or column == 2 and HostTiles.REEF_RIGHT or 0
+  return reef + (isTop and ROCK_TOP or ROCK + y % 2 * ACROSS) + x % 2
 end
 
 local function water(grid, x, y, ground)
-  if grid:letter(x, y) == "r" then return rock(grid, x, y) end
   if grid:letter(x, y) == "%" then return CURRENT end
-  if ground == "sea" and grid:letter(x, y + 1) == "t" then return SEA_TIP + x % 2 end
   local function on(dx, dy)
     return grid:ground(x + dx, y + dy) == ground or isBeach(grid, x + dx, y + dy)
       or ground == "sea" and grid:ground(x + dx, y + dy) == "hill"
   end
-  return WATERS[ground] + (on(0, -1) and ACROSS or 0) + side(on(-1, 0), on(1, 0))
+  local column, isTop = side(on(-1, 0), on(1, 0)), not on(0, -1)
+  if grid:letter(x, y) == "r" then return rock(x, y, column, isTop) end
+  local block = WATERS[ground] + (isTop and 0 or ACROSS) + column
+  if block == OPEN_SEA and grid:letter(x, y + 1) == "t" then return SEA_TIP + x % 2 end
+  return block
 end
 
 -- A ledge ends in a point where whoever walks can go round it.
@@ -163,11 +167,14 @@ local function floor(grid, x, y)
   return grass(x, y)
 end
 
+-- The sea with the point of a tree on it is a block already.
+local function isSeaTip(block) return block == SEA_TIP or block == SEA_TIP + 1 end
+
 function GroundBlocks.at(grid, x, y)
   if grid.blockAt then return grid:blockAt(x, y) end
   if isTree(grid, x, y) then return tree(grid, x, y) end
   local block = floor(grid, x, y)
-  return grid:ground(x, y) ~= "sea" and GroundBlocks.withTip(grid, x, y, block) or block
+  return isSeaTip(block) and block or GroundBlocks.withTip(grid, x, y, block)
 end
 
 -- Any block with the tip of the tree that is before it, if there is one.

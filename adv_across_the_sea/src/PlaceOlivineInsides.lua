@@ -134,6 +134,7 @@ return {
         { "say", "In KANTO there are lots of POKéMON\nthat I've never seen. I'd love to go!" },
       } },
     },
+    buried = { { 14, 7, "ITEM_PROTEIN", hidden = "PORT_HIDDEN_PROTEIN" } },
     signs = { { 1, 1, "Outside, the sea shines." }, { 13, 1, "Outside, the sea shines." } },
   },
 }

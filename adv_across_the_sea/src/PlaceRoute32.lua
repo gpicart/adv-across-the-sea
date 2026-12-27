@@ -124,10 +124,10 @@ return {
     ttttgggg,,......tttt~~~~wwwwwwww
     ttttgg,,....tttttttt~~~~wwwwwwww
     ttttgg,,....tttttttt~~~~wwwwwwww
-    ttttttff..tttttttttt~~~~wwwwwwww
-    tttttt,f..tttttttttt~~~~wwwwwwww
-    tttttt,,..,,,,tttttt~~~~wwwwwwww
-    tttttt,,..,,,,tttttt~~~~wwwwwwww
+    ttttttff..ttbbbbbbtt~~~~wwwwwwww
+    tttttt,f..tt,,,,,,tt~~~~wwwwwwww
+    tttttt,,..bb,btttttt~~~~wwwwwwww
+    tttttt,,..bb,,tttttt~~~~wwwwwwww
     tttttt,,.....,,,,,tt~~~~wwwwwwww
     tttttt,,.....,,,,,tt~~~~wwwwwwww
     tttt^^^^^^,,.,,,,,tt~~~~wwwwwwww
@@ -194,14 +194,41 @@ return {
     { "OBJ_EVENT_GFX_CAMPER", 15, 84, "right", name = "peter", trainer = "peter", sight = 4, talk = {
       { "say", "FALKNER gave me that BADGE himself.\nI should train where he does." },
     } },
+    { "OBJ_EVENT_GFX_FISHER", 19, 15, "right", name = "roarer", talk = {
+      { "ifSet", "ROAR_GIVEN", yes = {
+        { "say", "GRAAAH!\nThat's how you do it!\\p"
+          .. "When it hears that, a wild POKéMON\ndoesn't wait to see who it was." },
+      }, no = {
+        { "say", "GRAAAH!\nI shout, and everybody runs away!\\p"
+          .. "But you came closer. I like that!\nHere, this is for you." },
+        { "item", "ITEM_TM05" },
+        { "set", "ROAR_GIVEN" },
+        { "say", "GRAAAH!\nIt's ROAR, what else?" },
+      } },
+    } },
+    { "OBJ_EVENT_GFX_LASS", 17, 69, "left", name = "frieda", talk = {
+      { "ifDay", "friday", yes = {
+        { "ifSet", "FRIEDA_GAVE", yes = {
+          { "say", "FRIEDA: Which day do you like best?\nMine is Friday, of course!" },
+        }, no = {
+          { "say", "FRIEDA: It's Friday, at last! I'm\nFRIEDA of Friday.\\p"
+            .. "You found me in here? Then this is\nyours!" },
+          { "item", "ITEM_POISON_BARB" },
+          { "set", "FRIEDA_GAVE" },
+          { "say", "FRIEDA: Give it to a POKéMON with\nPOISON-type moves. They get stronger!" },
+        } },
+      }, no = {
+        { "say", "FRIEDA: So it isn't Friday today?\nThen there's nothing to do…" },
+      } },
+    } },
     { "OBJ_EVENT_GFX_BALDING_MAN", 11, 72, "left", name = "seller", talk = TAIL },
     { "OBJ_EVENT_GFX_ITEM_BALL", 10, 55, "down", name = "ball1", hidden = "ROUTE_32_BALL",
       found = "ITEM_GREAT_BALL" },
     { "OBJ_EVENT_GFX_ITEM_BALL", 7, 32, "down", name = "ball2", hidden = "ROUTE_32_REPEL", found = "ITEM_REPEL" },
   },
   buried = {
-    { 15, 42, "ITEM_GREAT_BALL", hidden = "ROUTE_32_HIDDEN_BALL" },
-    { 13, 70, "ITEM_SUPER_POTION", hidden = "ROUTE_32_HIDDEN_POTION" },
+    { 16, 69, "ITEM_GREAT_BALL", hidden = "ROUTE_32_HIDDEN_BALL" },
+    { 15, 42, "ITEM_SUPER_POTION", hidden = "ROUTE_32_HIDDEN_POTION" },
   },
   signs = {
     { 17, 7, "ROUTE 32\nVIOLET CITY - AZALEA TOWN" },

@@ -102,11 +102,11 @@ local function line(y, from, to)
   return table.concat(out, " ")
 end
 t.equal(line(0, 0, 1) .. " " .. line(1, 0, 1), "01C 01F 024 027", "a tree with nothing to its right or below")
-t.equal(line(0, 6, 9), "122 123 108 109", "the sea begins under the trees of the border, with rocks")
-t.equal(line(1, 6, 9), "12A 12B 118 119", "a rock's lower half")
+t.equal(line(0, 6, 9), "122 123 108 130109", "the sea begins under the trees of the border, with rocks")
+t.equal(line(1, 6, 9), "12A 12B 118 130119", "a rock's lower half")
 local pond = MapGrid.new({ id = "X", grid = ",,,,\n,,,,\n,~rr\n,~rr\ntttt\ntttt" })
 t.equal(("%X %X %X"):format(GroundBlocks.at(pond, 1, 2), GroundBlocks.at(pond, 2, 2), GroundBlocks.at(pond, 1, 3)),
-  "122 108 10B", "the sea begins under rocks, and a tree in front of it is seen over it")
+  "122 108 F00012A", "the sea begins under rocks, and a tree in front of it is seen over it")
 t.equal(line(4, 6, 8), "133 133 133", "the grass below it")
 t.equal(line(2, 2, 3) .. " " .. line(3, 2, 3), "008 009 010 011", "the grass repeats two by two")
 t.equal(line(5, 2, 6), "0D3 0D4 0D4 0D4 0D5", "a path's upper side")
@@ -161,6 +161,21 @@ t.equal(tiles:block(3, "over")[0], nil, "and nothing over it")
 t.equal(tiles:motion(299), "water", "the sea moves")
 t.equal(tiles:motion(3), nil, "a sign does not")
 t.equal(tiles:frame("water", 299, 1)[0], Picture.color({ 32, 32, 32 }), "its second frame")
+
+-- A rock of the sea by a pier has the posts of the pier too, on its side only.
+local function shown(block) return tiles:block(block, "under")[0] end
+t.equal(shown(HostTiles.REEF + 0x110), shown(0x12A), "the posts are seen in front of the rock")
+t.equal(shown(HostTiles.REEF_RIGHT + 0x110), shown(0x12C), "also on the right")
+t.equal(shown(HostTiles.REEF + 0x1CE), shown(0x1CE), "but not over the front of a pier")
+t.equal(tiles:block(HostTiles.REEF + 0x1CE, "under")[255], shown(0x12A), "only below it")
+local quay = MapGrid.new({ id = "Q", grid = "==~~\n==rr\n==rr\n~=~~\n~=~~\ntttt\ntttt", border = "t" })
+local function blockOf(x, y) return GroundBlocks.at(quay, x, y) end
+t.equal(blockOf(2, 1), HostTiles.REEF + 0x118, "the rock beside the pier")
+t.equal(blockOf(3, 1), 0x119, "and its other half, as in the open sea")
+t.equal(blockOf(0, 3), HostTiles.REEF_RIGHT + 0x1CE, "the front of a pier, beside the rest of it")
+t.equal(blockOf(2, 4) % 0x1000000, 0x12A, "the sea by the pier, behind a tree")
+t.check(blockOf(2, 4) > 0x1000000, "with the tree's point over it")
+t.equal(blockOf(3, 4), 0x10B, "which in the open sea is a block of the game's")
 ok, why = pcall(function() HostTiles.new({ ROOT = "", read = function() end }):block(1, "under") end)
 t.check(not ok and why:find("import it again", 1, true), "an old import is told")
 

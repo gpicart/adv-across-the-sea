@@ -104,6 +104,16 @@ local function pier(grid, x, y)
   return PIER + side(grid:ground(x - 1, y) == "pier", grid:ground(x + 1, y) == "pier")
 end
 
+-- The front of a pier, over the water.  Where another part of it goes on
+-- beside that water, or there is land, its posts or its shore are seen too.
+local SHORELESS = { sea = true, hill = true, sand = true }
+
+local function pierFoot(grid, x, y)
+  local isLeft, isRight = not SHORELESS[grid:ground(x - 1, y)], not SHORELESS[grid:ground(x + 1, y)]
+  return PIER_FOOT + side(grid:ground(x - 1, y - 1) == "pier", grid:ground(x + 1, y - 1) == "pier")
+    + (isLeft and HostTiles.REEF or isRight and HostTiles.REEF_RIGHT or 0)
+end
+
 -- What is jumped down from in a cave: to the front, and to a side.
 local DROPS = { CAVE + 0x2BC, CAVE + 0x2C1, CAVE + 0x2BD }
 local SIDE_DROPS = { ["{"] = { CAVE + 0x083, CAVE + 0x085 }, ["}"] = { CAVE + 0x084, CAVE + 0x086 } }
@@ -128,7 +138,7 @@ function RockBlocks.at(grid, x, y)
   if SIDE_DROPS[grid:letter(x, y)] then return sideDrop(grid, x, y) end
   if ground == "pier" then return pier(grid, x, y) end
   if grid:ground(x, y - 1) == "pier" and ground == "sea" then
-    return PIER_FOOT + side(grid:ground(x - 1, y - 1) == "pier", grid:ground(x + 1, y - 1) == "pier")
+    return pierFoot(grid, x, y)
   end
   if ground == "cave" and grid:ground(x, y - 1) == "pool" then return POOL_BANK end
   return CAVES[ground]

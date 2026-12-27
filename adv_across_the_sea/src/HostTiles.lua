@@ -29,6 +29,9 @@ HostTiles.HIGH = 0xE0000 -- on top of a hill: rock where there is grass
 -- The Seafoam Islands', and again with ice where there is floor.
 HostTiles.FROST, HostTiles.ICY = 0xF0000, 0x100000
 HostTiles.RAPID = 0x110000 -- the sea with its currents
+-- A rock of the sea, or the front of a pier, beside what ends the sea on its
+-- left or on its right.
+HostTiles.REEF, HostTiles.REEF_RIGHT = 0x120000, 0x130000
 local STEP = 0x10000
 local PAIRS = { [0] = HostTiles.PAIR, "general__cave", "general__viridian_forest", "general__saffron_city",
   "general__celadon_city", [HostTiles.FROST / STEP] = "general__seafoam_islands",
@@ -40,6 +43,9 @@ HostTiles.MOVING = { "water", "flower" }
 local SIZE = 256 -- pixels of a block
 local CAVE_FLOOR = 0x281
 local ICE = 0x34B
+-- The sea, and as it is seen where it ends at a side.
+local SEA, ENDS = 0x12B, { [HostTiles.REEF] = 0x12A, [HostTiles.REEF_RIGHT] = 0x12C }
+local FRONTS, FRONT = { [0x1CD] = true, [0x1CE] = true, [0x1CF] = true }, 4 * 16 -- of a pier, and its pixels
 local FENCE, FENCED = 6 * 16, { [0x2B0] = true, [0x2B1] = true, [0x2B2] = true } -- pixels above a roof of Celadon's
 local GRASS = { 0x008, 0x009, 0x010, 0x011 }
 local GROUND = { 0x008, 0x009, 0x010, 0x011, 0x0DB, 0x0DC, 0x0DD } -- and that of a path
@@ -167,6 +173,16 @@ local function layer(sheet, own, name, from)
   return leaves and autumn(colors, sheet, own, name, leaves) or colors
 end
 
+-- One of those, with the shore or the posts of a pier that end the sea beside
+-- it: what the block of that side has and the sea has not.  `seen(block)` gives
+-- the colours of a block.
+local function reef(own, from, seen)
+  local out, sea, side = {}, seen(SEA), seen(ENDS[from])
+  local first = FRONTS[own] and FRONT or 0
+  for at, color in pairs(seen(own)) do out[at] = at >= first and side[at] ~= sea[at] and side[at] or color end
+  return out
+end
+
 -- What is over the people in a block with the tip of a tree.
 function HostTiles:withTip(block, tip)
   local out = {}
@@ -183,6 +199,9 @@ function HostTiles:block(number, name)
   local sheet, own = self:sheetOf(block)
   local from = block - own
   if name == "over" then return layer(sheet, own, "top", from) end
+  if ENDS[from] and not self.kept[block] then
+    self.kept[block] = reef(own, from, function(each) return self:block(each, name) end)
+  end
   if not self.kept[block] then
     local out, bottom, middle = {}, layer(sheet, own, "bottom", from), layer(sheet, own, "middle", from)
     for at = 0, SIZE - 1 do out[at] = middle[at] or bottom[at] end
@@ -194,12 +213,14 @@ function HostTiles:block(number, name)
   return self.kept[block]
 end
 
--- The number a block moves by: one with currents, as the sea it is.
+-- The number a block moves by, and the set it is of: one with currents moves
+-- as the sea it is, and a rock by a shore as the rock.
 local function movingAs(number)
   local block = TreeTips.split(number)
   local own = block % STEP
-  if block - own == HostTiles.RAPID then return own, true end
-  return block
+  local from = block - own
+  if from == HostTiles.RAPID or ENDS[from] then return own, from end
+  return block, 0
 end
 
 -- How a block moves: "water", "flower", or nil.  A cell of a house has none.
@@ -220,13 +241,14 @@ end
 -- A block that moves, as it is in a frame.
 function HostTiles:frame(kind, number, frame)
   self:load()
-  local row, block, isRapid = self.moving[kind], movingAs(number)
+  local row, block, from = self.moving[kind], movingAs(number)
+  if ENDS[from] then return reef(block, from, function(each) return self:frame(kind, each, frame) end) end
   row.file = row.file or self:sheet(HostTiles.PAIR):file("anim_" .. kind .. ".rgba")
   local start, out = (frame * row.count + row.slots[block]) * SIZE * 4, {}
   for at = 0, SIZE - 1 do
     out[at] = Picture.color({ row.file:byte(start + at * 4 + 1, start + at * 4 + 3) })
   end
-  return isRapid and Currents.over(out, frame) or out
+  return from == HostTiles.RAPID and Currents.over(out, frame) or out
 end
 
 return HostTiles

@@ -136,8 +136,8 @@ return {
     },
     buried = {
       { 33, 29, "ITEM_REVIVE", hidden = "DEN_HIDDEN_REVIVE" },
-      { 21, 23, "ITEM_MAX_POTION", hidden = "DEN_HIDDEN_POTION" },
-      { 31, 28, "ITEM_MAX_ELIXIR", hidden = "DEN_HIDDEN_ELIXIR" },
+      { 21, 17, "ITEM_MAX_POTION", hidden = "DEN_HIDDEN_POTION" },
+      { 31, 15, "ITEM_MAX_ELIXIR", hidden = "DEN_HIDDEN_ELIXIR" },
     },
     signs = { { 18, 24, "THE SHRINE OF THE DRAGON\nFor the dragons that lived here once" } },
     arrives = SilverWeek.DEN_ARRIVES,
