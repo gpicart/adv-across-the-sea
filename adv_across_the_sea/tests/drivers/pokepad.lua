@@ -7,12 +7,13 @@
 local Kit = dofile(debug.getinfo(1, "S").source:match("^@(.*/)") .. "kit.lua")
 local M, U, check, equal = Kit.M, Kit.U, Kit.check, Kit.equal
 
+local RADIO_GIVEN = 0x3000 + 0x1E4 -- Johto's (src/JohtoStory.lua)
 local POKEDEX, POKEMON, POKENAV = 0x861, 0x860, 0x862
 local CHAMPION = 2 ^ 15 -- the League's ribbon
 local LAB = "VAR_MAP_SCENE_PALLET_TOWN_PROFESSOR_OAKS_LAB"
 local OPENING = 200
 local TILES = { "pokedex", "pokemon", "bag", "box", "phone", "trainer", "save", "map", "today", "option" }
-local OTHERS = { mods = true, exit = true, adv_debug = true, contests = true, option = true } -- on the second page
+local OTHERS = { mods = true, exit = true, adv_debug = true, contests = true } -- on the second page
 
 local function menu() return require("src.ui.game3.start_menu") end
 local function layer() return (M.Stack.top() or {}).id end
@@ -162,6 +163,11 @@ end
 local function johto()
   Kit.go("JO_NEW_BARK_TOWN", 13, 12)
   tiles("johto")
+  Kit.setFlag(RADIO_GIVEN)
+  open()
+  visit("radio", "johto")
+  Kit.shot("pokepad-5-radio")
+  close()
   open()
   goTo("save")
   Kit.shot("pokepad-7b-johto")

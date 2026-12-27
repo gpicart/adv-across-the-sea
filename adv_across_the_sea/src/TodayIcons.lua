@@ -63,6 +63,16 @@ TodayIcons.ticket = {
   },
 }
 
+TodayIcons.microphone = {
+  colors = { A = "e8ecf4", B = "a8b0c4", C = "707a94", D = "e85870", E = "ffa0b0", K = "24223a" },
+  rows = {
+    ".....KKKKKK.....", "....KAABABCK....", "....KABABACK....", "....KAABABCK....",
+    "....KABABACK....", "....KDEDDDDK....", "..K.KAABABCK.K..", "..K.KABABACK.K..",
+    "..K.KBCBCCCK.K..", "..KK.KKKKKK.KK..", "...KK......KK...", "....KKKKKKKK....",
+    ".......KK.......", ".......KK.......", "....KKKKKKKK....", "....KBBBBCCK....",
+  },
+}
+
 TodayIcons.wave = {
   colors = { A = "ecf8ff", B = "4088d8", C = "88c4f8", K = "24223a" },
   rows = {

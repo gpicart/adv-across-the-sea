@@ -49,7 +49,7 @@ local BACK = { up = true, left = true }
 
 -- `own`: isOn(), whether the player wants it; hasScreens(), whether the bag, the
 -- team, the summary, OPTIONS, shops and the PC go in it too; facts(), for the top bar; phone
--- (src/Phone.lua); today (src/Today.lua); split(), Advance Split's exports; hooks, the mod's;
+-- (src/Phone.lua); today (src/Today.lua); radio (src/Radio.lua); split(), Advance Split's exports; hooks, the mod's;
 -- limit (src/LevelLimit.lua).
 function Pokepad.new(engine, own)
   -- What the window shows of the map past the game's own screen; the engine
@@ -89,6 +89,10 @@ function Pokepad:addRows(menu)
   local today = self.own.today
   if today then
     entries[#entries + 1] = { id = "today", label = "TODAY", onSelect = function() today:open() end }
+  end
+  local radio = self.own.radio
+  if radio and radio:isHeld() then
+    entries[#entries + 1] = { id = "radio", label = "RADIO", onSelect = function() radio:open() end }
   end
   self.boxes:addRow(entries, session)
   self.nav:addRows(entries, session)

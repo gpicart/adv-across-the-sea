@@ -159,6 +159,12 @@ t.equal(only({ needs = "newTMs" }), 1, "and is, whatever the badges since")
 t.equal(only({ ashore = true }), 1, "about the boat, to who has not taken it")
 hasSailed = true
 t.equal(only({ ashore = true }), 0, "and to nobody else")
+t.equal(only({ radio = true }), 0, "no RADIO to give")
+local hasRadio = false
+calls.own.radio = { isHeld = function() return hasRadio end, give = function() hasRadio = true end }
+t.equal(only({ radio = true }), 1, "the call of the RADIO")
+t.check(hasRadio, "gives it")
+t.equal(only({ radio = true }), 0, "to whoever has none")
 t.equal(only({ days = { "monday" } }) .. only({ days = { "monday", "tuesday" } }), "01", "its days")
 t.equal(only({ hours = { 6, 12 } }) .. only({ hours = { 12, 13 } }), "01", "its hours")
 clock.hour = 2

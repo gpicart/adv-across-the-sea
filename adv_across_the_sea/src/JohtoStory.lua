@@ -197,6 +197,9 @@ JohtoStory.flags = {
   KIYO_BEATEN = 0x1C7, TYROGUE_GIVEN = 0x1C8,
   WELL_TM = 0x1C9, KINGS_ROCK_GIVEN = 0x1CA, -- under the SLOWPOKE WELL
   TRADED_MUSCLE = 0x1CB, TRADED_ROCKY = 0x1CC, TRADED_VOLTY = 0x1CD, TRADED_DORIS = 0x1CE, -- src/JohtoTrades.lua
+  -- Given in the other regions too, and also while Johto is closed.  From 0x1CF
+  -- to 0x1E3 they are taken on the branch of Johto.
+  RADIO_GIVEN = 0x1E4,
 }
 JohtoStory.start = { "SILVER_OFF_ROAD", "FRIEND_OUTSIDE", "GUIDE_OUTSIDE", "ROAD_BUSY", "OFFICER_GONE",
   "EARL_OUTSIDE", "AIDE_AWAY", "KURT_IN_WELL", "SLOWPOKE_AWAY", "SILVER_OFF_AZALEA",
@@ -262,6 +265,7 @@ JohtoStory.vars = {
   RADIO = 0x82,
   KURT_JOB = 0x8C, KURT_DAY = 0x8D, -- what he is making, and since when (src/KurtsWork.lua)
   TRAIN = 0x8E, -- 1 the player is on it (src/TrainStation.lua)
+  QUIZ_DAY = 0x94, QUIZ_RIGHT = 0x95, -- the last one BILL asked, and the right answers (src/RadioQuiz.lua)
   HAIRCUT_1 = 0x83, HAIRCUT_2 = 0x84, -- the day of the last one of each brother
   -- The day each fruit tree was last picked.
   TREE_ROUTE_29 = 0x40, TREE_ROUTE_30 = 0x41, TREE_MR_POKEMON = 0x42, TREE_ROUTE_31 = 0x43, TREE_VIOLET = 0x44,
