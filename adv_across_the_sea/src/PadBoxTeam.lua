@@ -10,7 +10,8 @@ PadBoxTeam.__index = PadBoxTeam
 local S, C, SIX = PadPainter.SCREEN, PadPainter.COLORS, 6
 local FOOT = S.y + S.height - S.bottom
 local ROW = { x = 91, y = FOOT, wide = 22, high = S.bottom - 1 }
-local NAME = { x = S.x + 6, y = FOOT + 1, right = 87 }
+local HALF = 16 -- of a POKéMON's picture, which is wider than its place
+local NAME = { x = S.x + 6, y = FOOT + 1, right = ROW.x + ROW.wide / 2 - HALF - 4 }
 local FEET = 3 -- of the picture, under the middle of its place
 
 -- `screen`: src/PadBoxScreen.lua, which draws a POKéMON.
