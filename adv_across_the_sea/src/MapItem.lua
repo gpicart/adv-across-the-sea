@@ -10,7 +10,7 @@ local MapItem = {}
 MapItem.NUMBER = 950
 local ID = "MAPMAKERS_MAP"
 local RECORD = { name = "SEA MAP", index = MapItem.NUMBER, price = 0, pocket = "KEY_ITEMS",
-  description = "A map of KANTO and\nHOENN that marks\nlegendary POKéMON." }
+  description = "A map of the regions\nthat marks legendary\nPOKéMON." }
 
 local COLORS = {
   o = { 74, 52, 40 }, p = { 240, 224, 184 }, l = { 248, 240, 216 }, d = { 208, 180, 128 }, s = { 152, 200, 200 },

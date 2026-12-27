@@ -1,6 +1,6 @@
 -- The mapmaker's finished map on the whole screen (src/SeaChart.lua).  The
--- first time, the course between the regions is drawn from both ends until it
--- meets in the middle of the sea.  Afterwards it may have marks on it
+-- first time, the course between the regions is drawn from every pier until
+-- the lines meet in the middle of the sea.  Afterwards it may have marks on it
 -- (src/LegendMarks.lua).
 local folder = (...):gsub("[^.]+$", "")
 local SeaChart = require(folder .. "SeaChart")
@@ -10,11 +10,10 @@ local MapSheet = {}
 MapSheet.__index = MapSheet
 
 local LAYER = "across_the_sea_sheet"
-local TITLE = "KANTO & HOENN"
 local FADE = 16
 -- In frames: before the pen moves, how long it takes, and until the names.
 local PAUSE, DRAWING, SIGNING = 40, 150, 40
-local DASHES = 46 -- of the course, one drawn and one not
+local DASHES = 5 -- between two points of the course, one drawn and one not
 local INK, SOFT = SeaChart.COLORS.ink, SeaChart.COLORS.paper
 
 local function toImage(paint)
@@ -27,11 +26,12 @@ local function toImage(paint)
   return image
 end
 
--- `maps[region]` gives the ImageData of its game's own map.
+-- `maps[region]`: the ImageData of its game's own map, or what gives the red,
+-- green and blue of a place, up to 255.
 function MapSheet.picture(maps)
   local at = {}
   for id, data in pairs(maps) do
-    at[id] = function(x, y)
+    at[id] = type(data) == "function" and data or function(x, y)
       local r, g, b = data:getPixel(x, y)
       return r * 255, g * 255, b * 255
     end
@@ -88,19 +88,23 @@ function MapSheet:writeIn(text, place)
   self:write(text, math.floor(place.x + (place.width - self.engine.Font.measure(text)) / 2), place.y)
 end
 
+-- Each line from its pier to the middle of the sea.
 function MapSheet:drawCourse()
-  local reach = self:drawn() * SeaChart.MIDWAY
-  for dash = 0, DASHES do
-    local share = dash / DASHES
-    local isNear = share <= reach or 1 - share <= self:drawn() * (1 - SeaChart.MIDWAY)
-    local x, y = SeaChart.along(share)
-    if isNear and dash % 2 == 0 then box(SeaChart.COLORS.line, x, y, 2, 2) end
+  for _, line in ipairs(SeaChart.layout.courses) do
+    local dashes = (#line - 3) * DASHES
+    for dash = 0, dashes, 2 do
+      local share = dash / dashes
+      if share <= self:drawn() then
+        local x, y = SeaChart.along(line, share)
+        box(SeaChart.COLORS.line, x, y, 2, 2)
+      end
+    end
   end
 end
 
--- The spot, once both ends have met there, and the ship on her way to it.
+-- The spot, once every line has got there, and the ship on her way to it.
 function MapSheet:drawMiddle()
-  local x, y = SeaChart.along(SeaChart.MIDWAY)
+  local x, y = SeaChart.along(SeaChart.layout.courses[1], 1)
   local since = self.ticks - PAUSE - DRAWING
   if since < 0 then return end
   if since < 12 then
@@ -121,9 +125,9 @@ function MapSheet:draw()
   love.graphics.draw(self.picture, 0, 0)
   self:drawCourse()
   self:drawMiddle()
-  self:writeIn(TITLE, SeaChart.TITLE)
+  self:writeIn(SeaChart.layout.title.text, SeaChart.layout.title)
   if self.marks then self.marks:draw(function(...) self:write(...) end)
-  elseif self:isSigned() then self:writeIn(self.names, SeaChart.SIGNED) end
+  elseif self:isSigned() then self:writeIn(self.names, SeaChart.layout.signed) end
   self.engine.Kit.drawFade(self.pal, 0, SeaChart.WIDTH, SeaChart.HEIGHT)
   love.graphics.setColor(1, 1, 1, 1)
 end

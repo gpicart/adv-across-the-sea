@@ -17,6 +17,7 @@ local ITEM, AMOUNT = 0x8000, 0x8001 -- what OBTAIN gives
 local TO_BLACK = 1
 -- What `now` answers on the pier.
 MapmakerEnding.FIRST, MapmakerEnding.AGAIN, MapmakerEnding.TIRED, MapmakerEnding.OWED = 0, 1, 2, 3
+MapmakerEnding.MORE = 4
 
 local CLOSE = { op = "closemessage" }
 local WAIT = { op = "waitstate" }
@@ -31,16 +32,18 @@ local function call(target) return { op = "call", target = target, [1] = target 
 
 -- `specials`: `now` what he has to say, `sail`, `fight`, `sheet` shows the
 -- map, `owes` whether he still has the prize, `prize` says which one it is,
--- `heal`; `give` and `map` are the scripts that give.
-function MapmakerEnding.pierScripts(key, own, specials)
+-- `heal`; `give` and `map` are the scripts that give.  `done`: MapmakerFinale's;
+-- past 2 he can add a region to a map that he gave before.
+function MapmakerEnding.pierScripts(key, own, specials, done)
   local function one(name) return join({ say(key .. name, MESSAGE) }, over()) end
   local function fought(name)
     return join(steps.rest(key, specials.heal), { say(key .. name, MESSAGE) }, over())
   end
-  return {
+  local out = {
     [key .. "talk"] = join({ op = "lock" }, { op = "faceplayer" }, steps.SONG,
       { op = "specialvar", [1] = RESULT, [2] = specials.now }, { when(MapmakerEnding.AGAIN, key .. "rematch") },
       { when(MapmakerEnding.TIRED, key .. "rests") }, { when(MapmakerEnding.OWED, key .. "gives") },
+      done > 2 and { when(MapmakerEnding.MORE, key .. "adds") } or {},
       { say(key .. "ask", YES_NO) }, { when(NO, key .. "stays") }, { say(key .. "aboard", MESSAGE) },
       leave(specials.sail)),
     [key .. "stays"] = one("stay"), [key .. "rests"] = one("tired"), [key .. "ends"] = one("later"),
@@ -51,17 +54,23 @@ function MapmakerEnding.pierScripts(key, own, specials)
       { op = "specialvar", [1] = RESULT, [2] = specials.owes }, { when(NONE_LEFT, key .. "ends") },
       special(specials.prize), call(specials.give), jump(key .. "ends")),
   }
+  if done > 2 then
+    out[key .. "adds"] = join({ say(key .. "more", MESSAGE) }, CLOSE, dark(), steps.setVar(own.state, done),
+      special(specials.sheet), WAIT, { say(key .. "added", MESSAGE) }, over())
+  end
+  return out
 end
 
--- `him`: his number on the deck; `deck`: MapmakerFinale's.
-function MapmakerEnding.deckScripts(key, own, specials, him, deck)
+-- `finale`: MapmakerFinale's.
+function MapmakerEnding.deckScripts(key, own, specials, finale)
+  local him, deck, done = finale.person, finale.deck, finale.done
   return {
     [key .. "scene"] = join({ op = "lockall" }, steps.SONG, steps.setVar(own.scene, 0),
       steps.moves(him, steps.along(deck.comes)), steps.wait(him), { say(key .. "here", MESSAGE) }, CLOSE,
       jump(key .. "fight")),
     [key .. "fight"] = join(special(specials.fight), WAIT, { when(LOST, key .. "lose") },
       { say(key .. "won", MESSAGE) }, CLOSE, dark(), special(specials.sheet), WAIT, special(specials.heal),
-      { say(key .. "done", MESSAGE) }, steps.setVar(own.state, 2), call(specials.map),
+      { say(key .. "done", MESSAGE) }, steps.setVar(own.state, done), call(specials.map),
       { say(key .. "prize", MESSAGE) }, special(specials.prize), call(specials.give),
       { say(key .. "bye", MESSAGE) }, leave(specials.back)),
     [key .. "lose"] = join(steps.rest(key, specials.heal), { say(key .. "lost", YES_NO) },

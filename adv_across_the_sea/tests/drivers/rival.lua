@@ -1,4 +1,4 @@
--- Meets the mapmaker, the rival of both regions, everywhere he waits: the two
+-- Meets the mapmaker, the rival of every region, everywhere he waits: the two
 -- meetings of a region with their battles, and on the other side of the sea.
 --
 --   EMERALD_ROM=<path> FIRERED_ROM=<path> DRIVER_SHARDS=4 tools/driver.sh adv_across_the_sea/tests/drivers/rival.lua
@@ -7,7 +7,8 @@
 -- 3 and 4 lose them, step on another cell, and are a girl.  The player's first
 -- is grass in 1, fire in 2 and water in 3 and 4.  With Advance
 -- Difficulty beside it (its folder after the driver's name) odd copies play on
--- HARD and even ones on ULTRA, where his team is bigger.
+-- HARD and even ones on ULTRA, where his team is bigger.  With VIA=johto the
+-- odd ones begin in Johto, and the even ones sail there.
 local U = require("tests.drivers.util")
 local S = require("tests.drivers.em_story_util")
 local Play = dofile(os.getenv("ADV_MODS_ROOT") .. "/adv_across_the_sea/tests/drivers/lib/play.lua")
@@ -20,6 +21,7 @@ local RIVAL, LANDED, CAPTAIN = 111, 112, 101
 local STAGE = 0x2FF20
 local HORSEA, MAREEP, LOTAD = 116, 179, 295
 local HOUNDOUR, EXEGGCUTE, BAGON, HERACROSS = 228, 102, 395, 214
+local Johto = require("mods.adv_across_the_sea.src.Johto")
 local LARVITAR, BALTOY, BELDUM, SKARMORY = 246, 318, 398, 227
 local d = S.new("rival " .. SHARD, "/tmp")
 
@@ -48,6 +50,19 @@ local HOENN = {
   { map = "EM_SLATEPORT_CITY", from = 8, cells = { { 16, 5 }, { 20, 5 } }, teams = {
     [1] = { normal = { LARVITAR, BALTOY, 278 }, ultra = { LARVITAR, BELDUM, SKARMORY, BALTOY, 278 } },
     [2] = { normal = { HOUNDOUR, EXEGGCUTE, 281 }, ultra = { HOUNDOUR, BAGON, HERACROSS, EXEGGCUTE, 281 } },
+  } },
+}
+
+local JOHTO = {
+  starter = Johto.vars + Johto.story.vars.STARTER, badge = Johto.flags + Johto.story.flags.ZEPHYR_BADGE,
+  pier = { "JO_OLIVINE_CITY", 23, 24 }, landing = "JO_NEW_BARK_TOWN",
+  { map = "JO_ROUTE_30", from = 20, cells = { { 4, 17 }, { 5, 17 } }, teams = {
+    [0] = { normal = { HORSEA, 158 }, hard = { HORSEA, MAREEP, 158 } },
+    [1] = { normal = { LARVITAR, 152 }, hard = { LARVITAR, BALTOY, 152 } },
+  } },
+  { map = "JO_ROUTE_34", from = 14, cells = { { 16, 10 }, { 14, 10 } }, teams = {
+    [0] = { normal = { HORSEA, MAREEP, 158 }, hard = { HORSEA, LOTAD, MAREEP, 158 } },
+    [1] = { normal = { LARVITAR, BALTOY, 153 }, hard = { LARVITAR, BELDUM, BALTOY, 153 } },
   } },
 }
 
@@ -149,7 +164,9 @@ local function cross(game, from, to)
   for i = 0, 2 do M.Space.store.flags[from.badge + i] = true end
   warp(game, unpack(from.pier))
   S.talkTo(game, S.object(CAPTAIN))
-  Play.must(S.settle(game, { limit = 6000, choice = function() return "yes" end,
+  local name = to == KANTO and "KANTO" or to == HOENN and "HOENN" or "JOHTO"
+  local function where(choice) return #(choice.options or {}) > 2 and name or "yes" end
+  Play.must(S.settle(game, { limit = 6000, choice = where,
     until_ = function() return S.mapNow() == to.landing and not M.Warp._busy end }), "sails")
   Play.chooseTrio(game, 0, 0)
   local function no() return "no" end
@@ -176,6 +193,10 @@ end
 local function journey(game)
   local from, to = KANTO, HOENN
   if SHARD % 2 == 0 then from, to = to, from end
+  if os.getenv("VIA") == "johto" then
+    if SHARD % 2 == 1 then from = JOHTO else to = JOHTO end
+    if from == JOHTO then to = KANTO end
+  end
   begin(game, from)
   for index, at in ipairs(from) do meet(game, at, index) end
   cross(game, from, to)

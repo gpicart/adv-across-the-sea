@@ -6,7 +6,8 @@
 -- Copies 1 and 3 play Kanto's meetings and leave from its pier, 2 and 4
 -- Hoenn's.  1 and 2 win every battle; 3 and 4 lose them, turn back once on the
 -- deck, and have a full party when they win at last.  The player's first is
--- grass in 1, fire in 2 and water in 3 and 4.
+-- grass in 1, fire in 2 and water in 3 and 4.  With VIA=johto all of them play
+-- Johto's, and 1 goes on with a map that was finished before it had JOHTO.
 local U = require("tests.drivers.util")
 local S = require("tests.drivers.em_story_util")
 local Play = dofile(os.getenv("ADV_MODS_ROOT") .. "/adv_across_the_sea/tests/drivers/lib/play.lua")
@@ -33,6 +34,15 @@ local HOENN = {
   { map = "EM_ROUTE119", badges = 5, from = 29, cells = { { 27, 27 }, { 28, 27 } }, var = 0x2FF23, size = 5 },
   { map = "EM_EVER_GRANDE_CITY", badges = 8, from = 46, cells = { { 18, 42 }, { 18, 42 } }, var = 0x2FF25, size = 6 },
 }
+local Johto = require("mods.adv_across_the_sea.src.Johto")
+local JOHTO = {
+  starter = Johto.vars + Johto.story.vars.STARTER, badge = Johto.flags + Johto.story.flags.ZEPHYR_BADGE,
+  won = Johto.flags + Johto.story.flags.CHAMPION, babies = BABIES_HOENN,
+  pier = { map = "JO_OLIVINE_CITY", x = 23, y = 24, talk = { 26, 25 } },
+  { map = "JO_ROUTE_39", badges = 4, from = 33, cells = { { 12, 36 }, { 15, 36 } }, var = 0x2FF2A, size = 5 },
+  { map = "JO_ROUTE_26", badges = 8, from = 23, cells = { { 14, 20 }, { 15, 20 } }, var = 0x2FF2B, size = 6 },
+}
+local FINISHED = Johto.open and 3 or 2
 local FIRST = ({ 0, 1, 1, 2 })[SHARD] -- as the region counts them
 local LARVITAR = 246 -- the prize of who fights in the sand
 local foes, sand = {}, false
@@ -151,7 +161,8 @@ local function readSheet(game, shot)
 end
 
 local function talk(game)
-  S.goTo(game, { S.object(PARTNER).cellX - 1, S.object(PARTNER).cellY })
+  local him = S.object(PARTNER)
+  S.goTo(game, S.mapNow() == JOHTO.pier.map and JOHTO.pier.talk or { him.cellX - 1, him.cellY })
   S.talkTo(game, S.object(PARTNER))
 end
 
@@ -202,7 +213,7 @@ local function win(game, region)
   local count = #S.session().party
   Play.must(settle(game, function() return isOn(region.pier.map) end, nil, answers("no")), "the prize, and back")
   settle(game, function() return not S.busy() end)
-  d.check(var(STATE) == 2 and M.Space.store.flags[GAVE], "it is written")
+  d.check(var(STATE) == FINISHED and M.Space.store.flags[GAVE], "it is written")
   d.check(Play.waitFor(Songs.isTheMaps), "the map's song on the pier")
   local party = S.session().party
   d.check(require("src.core.game3.bag").has(S.session().bag, 950, 1), "the map is in the BAG")
@@ -222,18 +233,43 @@ local function rematch(game)
   d.check(Play.waitFor(Songs.isTheMaps), "and the map's song comes back")
 end
 
+-- Who finished the map of two regions plays on in Johto.
+local function mapGrows(game, region)
+  M.Space.store.vars[STATE], M.Space.store.flags[JOHTO.won] = 2, false
+  warp(game, region[1].map, region[1].cells[1][1], region[1].from)
+  warp(game, region.pier.map, region.pier.x, region.pier.y)
+  d.check(isHere(PARTNER), "still by the boat, though JOHTO's LEAGUE is not won")
+  M.Space.store.flags[JOHTO.won] = true
+  talk(game)
+  Play.must(settle(game, sheetIsOpen), "he adds JOHTO to the map")
+  readSheet(game, "finale" .. SHARD .. "_grown")
+  Play.must(settle(game, function() return not S.busy() end), "and says so")
+  d.check(var(STATE) == 3 and Play.wasSaid("legends of JOHTO"), "it is written, too")
+end
+
+local function othersOf(region)
+  local out = {}
+  for _, one in ipairs({ KANTO, HOENN, Johto.open and JOHTO or nil }) do
+    if one ~= region then out[#out + 1] = one end
+  end
+  return out
+end
+
 local function journey(game)
-  local region, other = KANTO, HOENN
-  if SHARD % 2 == 0 then region, other = other, region end
+  local region = SHARD % 2 == 0 and HOENN or KANTO
+  if os.getenv("VIA") == "johto" then region = JOHTO end
   begin(game, region)
   for _, at in ipairs(region) do meet(game, region, at) end
   M.Space.store.flags[region.won] = true
   warp(game, region.pier.map, region.pier.x, region.pier.y)
   d.check(not isHere(PARTNER), "not by the boat with one LEAGUE")
-  M.Space.store.flags[other.won] = true
-  warp(game, region[1].map, region[1].cells[1][1], region[1].from)
-  warp(game, region.pier.map, region.pier.x, region.pier.y)
-  d.check(isHere(PARTNER), "but with both")
+  local others = othersOf(region)
+  for i, other in ipairs(others) do
+    M.Space.store.flags[other.won] = true
+    warp(game, region[1].map, region[1].cells[1][1], region[1].from)
+    warp(game, region.pier.map, region.pier.x, region.pier.y)
+    d.check(isHere(PARTNER) == (i == #others), i + 1 .. " LEAGUES of " .. #others + 1)
+  end
   if IS_LOSING then
     turnBack(game, region)
     strong()
@@ -241,6 +277,7 @@ local function journey(game)
   end
   win(game, region)
   rematch(game)
+  if region == JOHTO and SHARD == 1 then mapGrows(game, region) end
 end
 
 return function(game)

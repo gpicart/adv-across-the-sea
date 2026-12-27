@@ -219,6 +219,13 @@ RED has Crystal's team, from Lv 73 to 81, and says nothing; whoever plays as
 him meets LEAF. Who was beaten is back when Johto's LEAGUE is won again. The
 credits do not run after it: the ending of the three regions is ATLAS's.
 
+**ATLAS** (15) has two meetings by his story and two by Johto's BADGES, and a
+pier in OLIVINE CITY (`src/MapmakerJohto.lua`). gpicart chose one ending, after
+the three LEAGUES; a map of two regions that was finished before gets Johto
+added on the pier. The sheet has a layout for each number of regions
+(`src/SeaLayoutTwo.lua`, `src/SeaLayoutThree.lua`), and none of this is there
+while Johto is closed.
+
 **Silver after the LEAGUE** (`src/SilverWeek.lua`) has Crystal's days and
 teams. His battle at Kanto's MT. MOON is in the DRAGON'S DEN instead, as that
 cave is FireRed's here.

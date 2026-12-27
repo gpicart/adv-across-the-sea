@@ -17,10 +17,12 @@ LegendHunt.CAUGHT, LegendHunt.GONE = "caught", "gone"
 local CAUGHT, GONE = LegendHunt.CAUGHT, LegendHunt.GONE
 
 -- `rows` are main.lua's; `roamers` is src/RegionRoamers.lua; `guests()` lists
--- another mod's as { name, map }; `maps()` are the game's.
+-- another mod's as { name, map }; `maps()` are the game's.  `own`: a region
+-- that is read from no game, with its `id`, `isSet(flag)`, `placeOf(mapId)`
+-- (src/PlaceChart.lua's) and `walkers()`, everyone who runs along its roads.
 function LegendHunt.new(engine, spots, rows, sources)
   local self = setmetatable({ engine = engine, spots = spots, rows = {}, roamers = sources.roamers,
-    guests = sources.guests, maps = sources.maps, screen = sources.screen }, LegendHunt)
+    guests = sources.guests, maps = sources.maps, screen = sources.screen, own = sources.own }, LegendHunt)
   for _, row in ipairs(rows) do self.rows[row.region.id] = row end
   self.names = engine.Constants.of(engine.GameVersion.get())
   return self
@@ -33,7 +35,10 @@ function LegendHunt:isCaught(species)
   return session ~= nil and self.engine.Dex.isCaught(session.dex, species)
 end
 
+function LegendHunt:isOwn(regionId) return self.own ~= nil and self.own.id == regionId end
+
 function LegendHunt:isGone(spot)
+  if self:isOwn(spot.region) then return self.own.isSet(spot.gone) end
   local row, flags = self.rows[spot.region], self.names.flags
   local id = row and row.numbers:flag(row.numbers.from.flags.byName[spot.gone]) or flags.byName[spot.gone]
   return self.engine.Flags.getFlag(self.engine.Space.store, nil, id) == true
@@ -53,10 +58,12 @@ end
 
 -- Where a map is on the sheet and the name of the place.
 function LegendHunt:locate(mapId)
+  local own = self.own and self.own.placeOf(mapId)
+  if own then return self.own.id, own.squares[math.ceil(#own.squares / 2)], own.name end
   local def = self.maps()[mapId]
   local sec = def and tonumber(def.regionMapSectionId)
   local entry = sec and self.engine.Mapsec.entry(sec)
-  if not entry or def.region and not self.rows[def.region] then return nil end -- the sheet has no Johto
+  if not entry or def.region and not self.rows[def.region] then return nil end -- Johto while it is closed
   for id, row in pairs(self.rows) do
     if row.owns(mapId) then
       self.screen:load()
@@ -72,10 +79,18 @@ local function mark(state, species, region, at, place)
   return { state = state, species = species, x = x, y = y, place = place }
 end
 
+-- The engine's own of a region, or the one that a spot is for.
+function LegendHunt:walkerOf(spot)
+  if not self:isOwn(spot.region) then return self.roamers:of(spot.region) end
+  for _, one in ipairs(self.own.walkers()) do
+    if tonumber(one.species) == self:species(spot.species) then return one end
+  end
+end
+
 -- The one that walks in a region: nobody has set it free yet, it walks, or a
 -- battle ended its walk.
 function LegendHunt:walker(spot)
-  local walker = self.roamers:of(spot.region)
+  local walker = self:walkerOf(spot)
   local species = walker and tonumber(walker.species) or self:species(spot.species)
   if walker and walker.active ~= false and type(walker.map) == "string" then
     local region, at, place = self:locate(walker.map)
@@ -103,7 +118,7 @@ function LegendHunt:addGuests(marks)
   for _, guest in ipairs(self.guests()) do
     local species = self:species("SPECIES_" .. tostring(guest.name))
     local region, at, place = self:locate(guest.map)
-    if species and region and not known[species] then
+    if species and region and SeaChart.has(region) and not known[species] then
       known[species] = true
       marks[#marks + 1] = mark(self:isCaught(species) and CAUGHT or LegendHunt.WAITS, species, region, at, place)
     end
@@ -124,7 +139,9 @@ end
 -- The marks of the map, from the left to the right.
 function LegendHunt:marks()
   local out = {}
-  for _, spot in ipairs(self.spots) do out[#out + 1] = spot.roams and self:walker(spot) or self:standing(spot) end
+  for _, spot in ipairs(self.spots) do
+    if SeaChart.has(spot.region) then out[#out + 1] = spot.roams and self:walker(spot) or self:standing(spot) end
+  end
   self:addGuests(out)
   spread(out)
   for i, one in ipairs(out) do one.order = i end

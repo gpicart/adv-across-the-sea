@@ -1,6 +1,7 @@
 -- The rival the two regions share: a young mapmaker who draws Kanto and Hoenn
 -- on one sheet.  Who he is, where he waits and what he says until the first
 -- trip; MapmakerRoad.lua goes on, and MapmakerFinale.lua is the end.
+-- MapmakerJohto.lua adds the third region.
 --
 -- `stage` counts how far his story is, one for both regions.  A meeting of
 -- `meetings` waits while the count is its own:
@@ -30,15 +31,18 @@ Mapmaker.OWN = {
 }
 Mapmaker.CROSSED = 2 -- the stage from the first trip on
 
-local FIRST_WORDS = "Don't move! You're standing right\non my map!\\p"
-  .. "I'm {NAME}. I'm drawing KANTO and\nHOENN on one big sheet.\\p"
+-- `plan`: what he is drawing.
+function Mapmaker.firstWords(plan)
+  return "Don't move! You're standing right\non my map!\\p" .. plan
+    .. "And you are… {PLAYER}?\nThere, I wrote it down.\\p"
+    .. "A good map says how strong the\nTRAINERS of a place are, too.\\p"
+    .. "Let me take your measure!"
+end
+local PLAN = "I'm {NAME}. I'm drawing KANTO and\nHOENN on one big sheet.\\p"
   .. "The two of them, and all the sea in\nbetween. Nobody has done it yet!\\p"
-  .. "And you are… {PLAYER}?\nThere, I wrote it down.\\p"
-  .. "A good map says how strong the\nTRAINERS of a place are, too.\\p"
-  .. "Let me take your measure!"
 
 local FIRST = {
-  hello = FIRST_WORDS,
+  hello = Mapmaker.firstWords(PLAN),
   defeat = "Oh, no! I have to draw\nthis part again!",
   victory = "That's one more line\nin my notes.",
   won = "{NAME}: You're off the scale!\nI need a bigger sheet, {PLAYER}.",
