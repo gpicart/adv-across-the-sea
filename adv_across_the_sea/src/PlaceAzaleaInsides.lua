@@ -120,7 +120,7 @@ return {
     } },
   }),
   TownInsides.mart("JO_AZALEA_MART", TOWN, 3, { { "shop", "azalea" } }, {
-    { "OBJ_EVENT_GFX_COOLTRAINER_M", 7, 5, "down", restless = true, talk = {
+    { "OBJ_EVENT_GFX_COOLTRAINER_M", 6, 5, "right", restless = true, talk = {
       { "say", "GREAT BALLS aren't sold here. I've\nasked. Twice." },
     } },
     { "OBJ_EVENT_GFX_BUG_CATCHER", 9, 3, "up", talk = {

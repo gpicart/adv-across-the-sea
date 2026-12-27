@@ -62,7 +62,7 @@ return {
     } },
   }),
   TownInsides.mart("JO_VIOLET_MART", TOWN, 2, { { "shop", "violet" } }, {
-    { "OBJ_EVENT_GFX_OLD_WOMAN", 7, 5, "down", restless = true, talk = {
+    { "OBJ_EVENT_GFX_OLD_WOMAN", 6, 5, "right", restless = true, talk = {
       { "say", "When you've just caught it, it may be\nweak. Give it time, and love!" },
     } },
     { "OBJ_EVENT_GFX_COOLTRAINER_M", 9, 3, "up", talk = {

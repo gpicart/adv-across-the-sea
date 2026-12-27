@@ -107,7 +107,7 @@ end
 
 local function houses()
   talkTo("JO_BLACKTHORN_CENTER", 9, 5, "right", "blackthorn-center")
-  talkTo("JO_BLACKTHORN_MART", 7, 6, "up", "blackthorn-mart")
+  talkTo("JO_BLACKTHORN_MART", 9, 6, "up", "blackthorn-mart")
   meets("JO_BLACKTHORN_DRAGON_HOUSE", "granny", "dragon-house")
   meets("JO_BLACKTHORN_DRAGON_HOUSE", "dratini", "dragon-house-dratini")
   meets("JO_BLACKTHORN_EMYS_HOUSE", "emy", "emys-house")

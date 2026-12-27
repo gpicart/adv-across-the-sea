@@ -21,7 +21,7 @@ return {
     } },
   }),
   TownInsides.mart("JO_BLACKTHORN_MART", TOWN, 4, { { "shop", "blackthorn" } }, {
-    { "OBJ_EVENT_GFX_COOLTRAINER_M", 7, 5, "down", name = "shopper", talk = {
+    { "OBJ_EVENT_GFX_COOLTRAINER_M", 9, 5, "left", name = "shopper", talk = {
       { "say", "I can't afford a MAX POTION, so I buy\nHYPER POTIONS. They do the job." },
     } },
     { "OBJ_EVENT_GFX_BLACK_BELT", 9, 3, "up", name = "planner", talk = {

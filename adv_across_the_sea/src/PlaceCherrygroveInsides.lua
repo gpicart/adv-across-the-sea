@@ -19,7 +19,7 @@ return {
       { "shop", "cherrygrove" },
     } },
   }, {
-    { "OBJ_EVENT_GFX_COOLTRAINER_M", 7, 5, "down", restless = true, talk = {
+    { "OBJ_EVENT_GFX_COOLTRAINER_M", 6, 5, "right", restless = true, talk = {
       { "ifSet", "BALLS_GIVEN", yes = {
         { "say", "The POKé BALLS came in! Now I can\ncatch what I saw last night." },
       }, no = {

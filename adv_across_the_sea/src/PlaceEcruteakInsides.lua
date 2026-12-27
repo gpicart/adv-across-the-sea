@@ -65,12 +65,12 @@ return {
       { "say", "The KIMONO GIRLS dance beautifully.\\p"
         .. "And they battle just as they dance.\nBe careful!" },
     } },
-    { "OBJ_EVENT_GFX_LASS", 11, 7, "left", talk = {
+    { "OBJ_EVENT_GFX_LASS", 13, 7, "left", talk = {
       { "say", "MORTY, the LEADER, is soooo cool!\nAnd his POKéMON give me the shivers." },
     } },
   }),
   TownInsides.mart("JO_ECRUTEAK_MART", TOWN, 2, { { "shop", "ecruteak" } }, {
-    { "OBJ_EVENT_GFX_GYM_GUY", 7, 5, "down", name = "shopper", restless = true, talk = {
+    { "OBJ_EVENT_GFX_GYM_GUY", 9, 5, "left", name = "shopper", restless = true, talk = {
       { "say", "A REVIVE wakes up a POKéMON that has\nfainted. Never go without one!" },
     } },
     { "OBJ_EVENT_GFX_WOMAN_2", 9, 3, "up", talk = {
