@@ -59,13 +59,12 @@ function PadScreen:paint(view)
     if number == nil or number == 1 or page[place] then self:drawTile(place, page[place], place == chosen) end
   end
   if view.question then return self.frame:drawQuestion(view.question) end
-  if page[chosen] then self.frame:drawWords(view.words or page[chosen].tile.hint) end
+  if page[chosen] then self.frame:drawWords(page[chosen].tile.hint) end
   drawPips(#view.pages.pages, number)
 end
 
--- `view`: pages (src/PadPages.lua), entry, the one under the cursor, `words`
--- in place of its hint, `title` in place of the region's name, and `question`
--- when there is one.
+-- `view`: pages (src/PadPages.lua), entry, the one under the cursor, `title`
+-- in place of the region's name, and `question` when there is one.
 function PadScreen:draw(view)
   self.art = self.art or PadPainter.all(self.groups)
   self.frame:draw(function() self:paint(view) end)
