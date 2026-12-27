@@ -22,10 +22,11 @@ local TEXTS = {
     .. "But the TRAINERS there are strong.\\pCome back with three BADGES of\n{HERE}, and I'll take you.",
 }
 
--- Before the pier of a region opens, the boat stops near where its story starts.
+-- Before the player knows the way to a region's pier, the boat stops near where
+-- its story starts.
 local WARNING = "I'll leave you {LANDING}.\\p"
-  .. "The boat can't go to {PIER}\nuntil you have three {THERE} BADGES.\\p"
-  .. "Until then, I'll wait there with the\nboat. You can come back any time.\\pShall we go?"
+  .. "I'll wait there with the boat, and\nyou can come back any time.\\p"
+  .. "Once you find the way to\n{PIER}, I'll be on its pier.\\pShall we go?"
 -- After what the captain says of the levels there (LimitNotice.captain), when
 -- there is no warning, which asks the same.
 local ASK = "Shall we go?"
