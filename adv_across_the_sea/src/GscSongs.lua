@@ -42,13 +42,19 @@ local function running(level, pattern, more)
   return rolled("arp", level or 0.7, pattern or ROCK, more)
 end
 
+-- As the game's own battles are: two voices that change instrument every four
+-- bars, a bass, kettledrums and a snare, and hardly anything of the chip.  With
+-- a square, a wave and held strings all the time, nobody can be told apart.
+local BRASS, WARM = { "trumpet", "strings", "horn", "strings" }, { "horn", "strings", "trumpet", "strings" }
+local ALONG = { trumpet = "strings", horn = "strings", strings = "horn" }
 local function battle(lead, row)
-  row.lead, row.second, row.bass = lead, row.second or "square", row.bass or "finger"
-  row.drums, row.crash = row.drums or "battle", true
-  if row.tenor == nil then row.tenor = "saw" end
-  row.also = { "echo", 0, 0.55 }
-  row.intro = { lead = "strings" } -- what runs is for strings: a trumpet stumbles
-  row.parts = row.parts or { held("strings", 0.9), drummed("r.......r.....r.") }
+  row.lead, row.second, row.bass = lead, {}, row.bass or "finger"
+  for i, name in ipairs(lead) do row.second[i] = ALONG[name] end
+  row.turn, row.even = 4, true
+  row.drums, row.crash, row.under = row.drums or "battle", "opening", false
+  row.also = { "echo", 0, 0.6, true }
+  row.intro = { lead = "strings", second = "horn" } -- what runs is for strings: a trumpet stumbles
+  row.parts = row.parts or { drummed("r=......r=..r=..") }
   return row
 end
 
@@ -140,20 +146,19 @@ local CAVES = {
   RuinsOfAlphRadio = { lead = "organ", second = "bells", bass = "tuba" },
 }
 
+local HARD = { drummed("r=....r=r=....r=") }
 local BATTLES = {
-  JohtoWildBattle = battle({ "trumpet", "strings" }, {}),
-  JohtoWildBattleNight = battle({ "horn", "strings" }, {}),
-  JohtoTrainerBattle = battle({ "trumpet", "horn" }, {}),
-  JohtoGymBattle = battle({ "trumpet", "strings" }, { drums = "fast" }),
-  ChampionBattle = battle({ "trumpet", "strings" }, { drums = "fast", second = "horn", bass = "low", tenor = false,
-    parts = { held("strings", 1), drummed("r..r..r.r..r..rr", 1), running(0.6, "1232123212321232") } }),
-  RivalBattle = battle({ "trumpet", "strings" }, { drums = "fast", second = "horn", bass = "low", tenor = false,
-    parts = { held("strings", 0.8), drummed("r.....r.r.......", 1), running(0.5, "1232123212321232") } }),
-  RocketBattle = battle({ "horn", "trumpet" }, { bass = "synth" }),
-  SuicuneBattle = battle({ "strings", "trumpet" }, { drums = "fast" }),
-  KantoWildBattle = battle({ "trumpet", "strings" }, {}),
-  KantoTrainerBattle = battle({ "trumpet", "horn" }, {}),
-  KantoGymBattle = battle({ "trumpet", "strings" }, { drums = "fast" }),
+  JohtoWildBattle = battle(BRASS, {}),
+  JohtoWildBattleNight = battle(WARM, {}),
+  JohtoTrainerBattle = battle(BRASS, {}),
+  JohtoGymBattle = battle(BRASS, { drums = "fast", parts = HARD }),
+  ChampionBattle = battle(BRASS, { drums = "fast", parts = HARD }),
+  RivalBattle = battle(WARM, { drums = "fast", parts = HARD }),
+  RocketBattle = battle(WARM, { bass = "synth" }),
+  SuicuneBattle = battle({ "strings", "trumpet", "strings", "horn" }, { drums = "fast", parts = HARD }),
+  KantoWildBattle = battle(BRASS, {}),
+  KantoTrainerBattle = battle(BRASS, {}),
+  KantoGymBattle = battle(BRASS, { drums = "fast", parts = HARD }),
 }
 
 local MEETINGS = {
@@ -275,7 +280,7 @@ end
 -- The game's songs always have a square under what is played, very low: it
 -- gives body to a recording that dies soon.
 local function supported(row)
-  if row.second ~= false and not row.under and not takesSquare(row) then row.under = { "lining", 0, 0.45 } end
+  if row.second ~= false and row.under == nil and not takesSquare(row) then row.under = { "lining", 0, 0.45 } end
 end
 
 -- A flute is thin by itself: in the game's songs a square plays along with it.
@@ -291,25 +296,25 @@ end
 
 local LEVELS = {
   AfterTheRivalFight = 1.25, AzaleaTown = 1.35, BattleTowerLobby = 1.29, BattleTowerTheme = 1.22, Bicycle = 1.11,
-  BuenasPassword = 1.23, BugCatchingContest = 1.15, BurnedTower = 1.14, CeladonCity = 1.31, ChampionBattle = 1.3,
+  BuenasPassword = 1.23, BugCatchingContest = 1.15, BurnedTower = 1.14, CeladonCity = 1.31, ChampionBattle = 1.11,
   CherrygroveCity = 1.1, Clair = 1.27, ContestResults = 1.44, Credits = 1.26, CrystalOpening = 1.03,
   DancingHall = 1.33, DarkCave = 1.05, DragonsDen = 1.1, EcruteakCity = 1.47, ElmsLab = 1.31, Evolution = 1.15,
   GameCorner = 1.17, GoldSilverOpening = 1.59, GoldSilverOpening2 = 1.02, GoldenrodCity = 1.38, Gym = 1.05,
-  GymLeaderVictory = 1.2, HallOfFame = 1.42, HealPokemon = 1.82, IndigoPlateau = 1.1, JohtoGymBattle = 1.27,
-  JohtoTrainerBattle = 1.29, JohtoWildBattle = 1.35, JohtoWildBattleNight = 1.35, KantoGymBattle = 1.28,
-  KantoTrainerBattle = 1.4, KantoWildBattle = 1.49, LakeOfRage = 1.12, LakeOfRageRocketRadio = 1.49,
+  GymLeaderVictory = 1.2, HallOfFame = 1.42, HealPokemon = 1.82, IndigoPlateau = 1.1, JohtoGymBattle = 1.07,
+  JohtoTrainerBattle = 1.07, JohtoWildBattle = 1.07, JohtoWildBattleNight = 1.05, KantoGymBattle = 1.09,
+  KantoTrainerBattle = 1.16, KantoWildBattle = 1.18, LakeOfRage = 1.12, LakeOfRageRocketRadio = 1.49,
   LavenderTown = 1.1, Lighthouse = 1.1, LookBeauty = 1.47, LookHiker = 1.32, LookKimonoGirl = 1.49, LookLass = 1.53,
-  LookMysticalMan = 1.26, LookOfficer = 1.3, LookPokemaniac = 1.5, LookRival = 1.27, LookRocket = 1.56,
-  LookSage = 1.47, LookYoungster = 1.53, MagnetTrain = 0.86, MainMenu = 1.48, MobileAdapter = 1.11,
+  LookMysticalMan = 1.26, LookOfficer = 1.3, LookPokemaniac = 1.5, LookRival = 1.39, LookRocket = 1.56,
+  LookSage = 1.47, LookYoungster = 1.53, MagnetTrain = 1, MainMenu = 1.48, MobileAdapter = 1.11,
   MobileAdapterMenu = 1.45, MobileCenter = 1.22, Mom = 1.57, MtMoon = 1.27, MtMoonSquare = 1.33, NationalPark = 1.14,
   NewBarkTown = 1.46, PalletTown = 1.27, PokeFluteChannel = 1.29, PokemonCenter = 1.23, PokemonChannel = 1.2,
   PokemonLullaby = 1.25, PokemonMarch = 1.22, PostCredits = 1.36, Printer = 3.23, ProfOak = 1.14,
-  ProfOaksPokemonTalk = 1.3, RivalBattle = 1.31, RocketBattle = 1.41, RocketHideout = 1.23, RocketTheme = 1.45,
+  ProfOaksPokemonTalk = 1.3, RivalBattle = 1.04, RocketBattle = 1.25, RocketHideout = 1.23, RocketTheme = 1.45,
   Route1 = 1.5, Route12 = 1.18, Route2 = 1.33, Route26 = 1.05, Route29 = 1.22, Route3 = 1.16, Route30 = 1.22,
   Route36 = 1.22, Route37 = 1.07, RuinsOfAlphInterior = 1.29, RuinsOfAlphRadio = 2.69, SSAqua = 1.36,
   Sfx_CaughtMon = 1.48, Sfx_GetBadge = 1.53, Sfx_GetTm = 1.72, Sfx_Item = 1.86, Sfx_KeyItem = 1.33,
   Sfx_LevelUp = 1.33, Sfx_RegisterPhoneNumber = 1.58, ShowMeAround = 1.4, SproutTower = 1.09,
-  SuccessfulCapture = 1.52, SuicuneBattle = 1.28, Surf = 1.08, TinTower = 1.1, TitleScreen = 1.18,
+  SuccessfulCapture = 1.52, SuicuneBattle = 1.04, Surf = 1.08, TinTower = 1.1, TitleScreen = 1.18,
   TrainerVictory = 1.3, UnionCave = 1.06, VermilionCity = 1.18, VictoryRoad = 1.26, VioletCity = 1.25,
   ViridianCity = 1.32, WildPokemonVictory = 1.56,
 }
