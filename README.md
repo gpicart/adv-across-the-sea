@@ -18,8 +18,8 @@ Johto is on the way. You cannot go there yet.
 - You can play as Red, Leaf, Ethan, Lyra, Brendan or May.
 - You can start with a Pokemon from Kanto, Johto or Hoenn, and you get another one when you reach the second region.
 - START opens the POKéPAD, a new menu that is the same in both regions. It has the bag, the team, the map, the phone, and a page with what there is to do each day.
-- Trainers you beat in Kanto give you their number, and some call you for a rematch.
 - Each region's DAY-CARE raises its own POKéMON. They give you their number too, and call you when there is an EGG.
+- Some trainers you beat in Kanto give you their number, and some call you for a rematch.
 - The trainer card is a passport with room for the 16 badges and both Leagues.
 
 You do not need any other mod.
