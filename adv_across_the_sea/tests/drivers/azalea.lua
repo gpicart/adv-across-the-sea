@@ -4,7 +4,8 @@
 --
 --   EMERALD_ROM=<path> FIRERED_ROM=<path> tools/driver.sh adv_across_the_sea/tests/drivers/azalea.lua
 --
--- SHOT_DIR gets a picture of each scene.  PART=<name> runs one part alone.
+-- SHOT_DIR gets a picture of each scene.  PART=<name> runs one part alone:
+-- `uturn` only so, with <adv_movesets> after the driver.
 local J = dofile(debug.getinfo(1, "S").source:match("^@(.*/)") .. "johto_kit.lua")
 local Kit, beat, cross, flag, var, has = J.Kit, J.beat, J.cross, J.flag, J.var, J.has
 local U, M = Kit.U, Kit.M
@@ -199,6 +200,29 @@ local function gym()
   Kit.equal(has("ITEM_TM43"), 1, "only once")
 end
 
+-- With Advance Movesets beside this mod: U-TURN for who beats BUGSY, and for
+-- who has SECRET POWER since before.
+local U_TURN = 768
+local function machines() return M.Bag.get(M.Session.bag, U_TURN) end
+local function asked(words, shot)
+  J.meet(GYM, "bugsy")
+  Kit.press("a", function() return Kit.wasSaid(words) end, 60)
+  M.Message.skipReveal()
+  Kit.shot(shot)
+  Kit.finish("a")
+end
+
+local function uturn()
+  beat(GYM, "bugsy")
+  Kit.equal(machines(), 1, "BUGSY gives U-TURN")
+  Kit.equal(has("ITEM_TM43"), 0, "and not SECRET POWER")
+  asked("There is so much", "bugsy-after")
+  Kit.equal(machines(), 1, "only once")
+  Kit.setFlag(J.flagId("BUGSY_U_TURN"), false)
+  asked("something new", "bugsy-u-turn")
+  Kit.equal(machines(), 2, "and gives it to who had the other")
+end
+
 local function town()
   Kit.setFlag(J.flagId("SLOWPOKE_AWAY"), false)
   Kit.setFlag(J.flagId("ROCKETS_GONE"))
@@ -211,7 +235,7 @@ local function town()
 end
 
 local PARTS = { guard = guard, road = road, cave = cave, well = well, kurt = kurt, deep = deep, silver = silver,
-  gym = gym, town = town }
+  gym = gym, uturn = uturn, town = town }
 local only = PARTS[os.getenv("PART") or ""]
 return Kit.run("azalea", only and { setUp, only }
   or { setUp, guard, road, cave, well, kurt, deep, silver, gym, town })

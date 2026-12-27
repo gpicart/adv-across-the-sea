@@ -217,6 +217,7 @@ JohtoStory.flags = {
   QUIZ_WON = 0x1E6, -- the three questions of the RADIO TOWER
   FRIEDA_GAVE = 0x1E7, ROAR_GIVEN = 0x1E8, PORT_HIDDEN_PROTEIN = 0x1E9, SOFT_SAND_GIVEN = 0x1EA,
   ODD_EGG_GIVEN = 0x1EB, -- by the DAY-CARE MAN
+  BUGSY_U_TURN = 0x1EC, -- his TM of it, that needs Advance Movesets
 }
 JohtoStory.start = { "SILVER_OFF_ROAD", "FRIEND_OUTSIDE", "GUIDE_OUTSIDE", "ROAD_BUSY", "OFFICER_GONE",
   "EARL_OUTSIDE", "AIDE_AWAY", "KURT_IN_WELL", "SLOWPOKE_AWAY", "SILVER_OFF_AZALEA",
