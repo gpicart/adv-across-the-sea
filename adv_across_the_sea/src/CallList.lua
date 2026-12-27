@@ -44,7 +44,7 @@ return {
     words = "{PLAYER}! With BROCK's BADGE, MT.\nMOON is your next stop.\\p"
       .. "It has POKéMON that never come out\ninto the sun.\\pFill a page of your POKéDEX there!" },
   { id = "kanto.oak.flash", name = "PROF. OAK", contact = "kanto.professor", region = "kanto", badges = 2, most = 4,
-    without = { "FLAG_GOT_HM05" },
+    flags = { "FLAG_GOT_HM01" }, without = { "FLAG_GOT_HM05" }, -- small trees close the way to him
     words = "One of my AIDES is on ROUTE 2, by\nDIGLETT'S CAVE.\\pShow him ten kinds of POKéMON, and\n"
       .. "he'll give you FLASH.\\pYou'll want it in ROCK TUNNEL. It's\nas dark as it gets in there!" },
   { id = "kanto.mom.ship", name = "MOM", contact = "kanto.mom", region = "kanto", badges = 3, most = 3,
