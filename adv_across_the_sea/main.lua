@@ -32,6 +32,7 @@
 --   * the other small helps of COMFORT (src/RepelAgain.lua, src/QuickHeal.lua,
 --     src/LowHpBeep.lua, src/DoubleMoney.lua, src/HalfPrices.lua,
 --     src/AutoSave.lua, src/AutoSaveRow.lua, src/RetryBosses.lua);
+--   * the big Poké Ball before a battle, whole (src/BigBall.lua);
 --   * what is one for the whole adventure: the badges (src/RegionBadges.lua),
 --     the bag's items (src/RegionItems.lua, src/RegionLessons.lua), the
 --     Pokedex (src/RegionDex.lua, src/RegionDexTabs.lua, src/RegionDexArea.lua)
@@ -237,7 +238,7 @@ local MODULES = {
   "RegionMusic", "RegionFloor", "RegionWhiteout", "RegionSaves", "RegionRoamers", "RoamingPack", "JohtoRoamers",
   "OneOfEach", "SecondRegion",
   "RegionOptions", "RegionLevels", "LevelLimit", "RegionLock", "LockedFoes", "LimitNotice",
-  "FreeHm", "RepelAgain", "QuickHeal", "LowHpBeep",
+  "FreeHm", "RepelAgain", "QuickHeal", "LowHpBeep", "BigBall",
   "DoubleMoney", "HalfPrices", "GameCopy", "AutoSave", "AutoSaveRow",
   "RetryBosses",
   "RegionSafari", "RegionVsSeeker", "RegionFinds", "RegionLeague", "RegionTower", "RegionPlaces",
@@ -281,7 +282,7 @@ local ENGINE = {
   Doors = "core.game3.doors", Encounters = "core.game3.encounters", Field = "core.game3.field",
   Flags = "core.game3.scripting.flags",
   ForcedMovement = "core.game3.forced_movement", HealLocations = "core.game3.heal_locations",
-  Title = "ui.game3.rse.title_rse",
+  Title = "ui.game3.rse.title_rse", TransitionChrome = "ui.game3.battle_transition_chrome",
   Birch = "ui.game3.rse.birch_speech",
   Font = "ui.game3.frlg_font", Chrome = "ui.game3.chrome", Window = "ui.game3.window",
   RomText = "core.game3.rom_text", Roamer = "core.game3.roamer",
@@ -1341,6 +1342,7 @@ return function(mod)
   local maps = m.MapPictures.new(engine, look, dex.screen, m.Starters.HOST.id)
   function mod.exports.regionMaps() return maps:list() end
   m.TextBoxes.new(engine, function() return options:get("boxes") == "paper" end):install()
+  m.BigBall.install(engine.TransitionChrome, love.graphics)
   installComforts(m, engine, mod, options)
   installPassport(m, engine, regions, { here = here, save = mod.save, voyage = voyage, dex = dex })
   m.RegionSaves.install(mod.id, engine.SaveData, regionOf, engine.HealLocations)
