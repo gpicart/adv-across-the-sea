@@ -1,4 +1,4 @@
--- REGION LOCK in the battles: those over the limit (LevelLimit.lua) do not
+-- FRESH START in the battles: those over the limit (LevelLimit.lua) do not
 -- enter them, and nobody goes over it by growing.  With nobody left the
 -- region is quiet, no wild POKéMON and no trainer who sees the player, and a
 -- battle of a scene is lost without a fight.

@@ -20,13 +20,13 @@ This is a beta. The three regions can be played from start to end, but there may
 - **Choose the order.** A region gets stronger with the badges you bring from the others.
 - **Start with any of nine Pokemon**, from Kanto, Johto or Hoenn. When you reach each of the other regions, its professor gives you another one.
 - **Play as Red, Leaf, Ethan, Lyra, Brendan or May**, in any region.
-- **Start over in each region, if you want.** With [Region Lock](#region-lock) on, Pokemon above a region's maximum level cannot battle there.
+- **Start over in each region, if you want.** With [Fresh Start](#fresh-start) on, Pokemon above a region's maximum level cannot battle there.
 - **Fill a passport.** The trainer card has room for the 24 badges and the three Leagues, and counts how many times you crossed the sea.
 - **Meet ATLAS**, a young mapmaker and your rival everywhere. After the three Leagues he has one last trip for you.
 
 You do not need any other mod.
 
-## Region Lock
+## Fresh Start
 
 An option for starting over in each region, so you don't cross the sea with a team that beats everybody.
 

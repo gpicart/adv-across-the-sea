@@ -1,8 +1,11 @@
-# Region lock: plan
+# Fresh Start: plan
 
 A row of OPTIONS, OFF by default. With it on, a region across the sea is
 played with POKéMON of its own levels: those over the limit of the region
 come along, but do not battle there.
+
+Its name was REGION LOCK until 0.10.0 came out, and its key in the save is
+still `regionLock`.
 
 Status: written on 2026-12-27 from gpicart's request. What follows are the
 decisions taken; each one is a line or two to change.
@@ -11,7 +14,7 @@ decisions taken; each one is a line or two to change.
 
 | | |
 | --- | --- |
-| Row | REGION LOCK, in CHALLENGE (REGIONS on the classic screen): OFF / ON |
+| Row | FRESH START, in CHALLENGE (REGIONS on the classic screen): OFF / ON |
 | Limit | the best level of the region's next LEADER, plus 5 |
 | Eight BADGES | the best level of its CHAMPION, plus 5 |
 | Its League won | no limit there any more |

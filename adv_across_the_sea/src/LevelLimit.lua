@@ -1,4 +1,4 @@
--- REGION LOCK (docs/dev/region-lock-plan.md): the level up to which a POKéMON
+-- FRESH START (docs/dev/region-lock-plan.md): the level up to which a POKéMON
 -- can battle in a region.  It is a little over the best one of the LEADER
 -- whom the region's badges say is next, and of its CHAMPION with eight; once
 -- its League is won there is none.  Nor is there before the first trip.

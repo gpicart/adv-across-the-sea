@@ -2,6 +2,8 @@
 -- does on the map.  Fails on a state of the engine's bag with no drawing.
 --
 --   EMERALD_ROM=<path> FIRERED_ROM=<path> tools/driver.sh adv_across_the_sea/tests/drivers/padbag.lua
+--
+-- With ../adv-moves/adv_items at the end there is one more pocket, HELD ITEMS.
 local Kit = dofile(debug.getinfo(1, "S").source:match("^@(.*/)") .. "kit.lua")
 local M, U, check, equal = Kit.M, Kit.U, Kit.check, Kit.equal
 
@@ -9,6 +11,7 @@ local ITEMS = { { 13, 5 }, { 22, 12 }, { 21, 4 }, { 19, 2 }, { 23, 3 }, { 24, 2 
   { 86, 6 }, { 4, 20 }, { 3, 11 }, { 2, 7 }, { 1, 1 }, { 139, 9 }, { 133, 4 }, { 142, 112 }, { 187, 1 }, { 220, 1 },
   { 259, 1 }, { 262, 1 }, { 289, 1 }, { 301, 1 }, { 312, 1 }, { 313, 1 }, { 339, 1 }, { 360, 1 }, { 42, 1 } }
 local POCKETS = { "ITEMS", "POKE_BALLS", "TM_CASE", "BERRY_POUCH", "KEY_ITEMS" }
+local HELD = "HELD_ITEMS"
 
 local function bag() return require("src.ui.game3.bag_menu") end
 local function start() return require("src.ui.game3.start_menu") end
@@ -70,8 +73,18 @@ local function open()
   return check(bag().open and not M.Stack.top().fullscreen, "the BAG opens on the POKéPAD at once")
 end
 
+-- Advance Items splits what is held from ITEMS.
+local function heldPocket()
+  if not Kit.game.mods.exports.adv_items then return end
+  table.insert(POCKETS, 2, HELD)
+  local names = {}
+  for index, row in ipairs(bag().list(HELD)) do names[index] = row.name end
+  equal(table.concat(names, ", "), "KING'S ROCK, SEA INCENSE", "HELD ITEMS has")
+end
+
 local function pockets()
   open()
+  heldPocket()
   for number, pocket in ipairs(POCKETS) do
     equal(bag().currentPocket(), pocket, "pocket " .. number)
     Kit.shot("padbag-1-" .. pocket)

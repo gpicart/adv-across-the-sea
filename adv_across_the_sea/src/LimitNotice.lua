@@ -1,4 +1,4 @@
--- REGION LOCK, told: the limit of a region on arriving, however it was, when a
+-- FRESH START, told: the limit of a region on arriving, however it was, when a
 -- badge raises it and when its League ends it.  With somebody locked it offers
 -- the BOXES, so that nobody has to walk without a team.  What was said last is
 -- kept in the save.
