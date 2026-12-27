@@ -4,6 +4,7 @@
 
 - Three more pairs fight together in Kanto: the two guards of GIOVANNI's door in the ROCKET HIDEOUT, two GRUNTS of POKéMON TOWER, and the two ADMINS of the ROCKET WAREHOUSE of FIVE ISLAND.
 - 23 more pairs of trainers fight together in Kanto, from ROUTE 3 and MT. MOON to the TANOBY RUINS: on the S.S. ANNE, in ROCK TUNNEL, in POKéMON TOWER, and in the GYMS of VERMILION, CELADON and FUCHSIA too.
+- Fixed: the big POKé BALL that comes before some trainers' battles in caves was cut into strips, one under the other. It is one, whole, in the middle of the screen.
 - The POKéPAD has a RADIO, with stations of its own in Kanto and in Hoenn. PROF. OAK gives it with the POKéDEX and MR. STONE with the POKéNAV, and one is enough for both regions. In a save that is past them, they call you and send it.
 - Kanto's RADIO: SAFARI REPORT tells where wild POKéMON are, with the WARDEN, who is hard to understand until he has his GOLD TEETH back. In WHO'S THAT POKéMON? BILL plays a cry a day and gives three names; each third right answer sends a prize to your PC, and it is on TODAY. In PLACES AND PEOPLE, LILY talks about more of Kanto the more BADGES you have.
 - Hoenn's RADIO: in HOENN ON AIR, GABBY and TY tell the news of the day, such as an outbreak, a sale or the tide of SHOAL CAVE. PROF. BIRCH's FIELD NOTES tell where wild POKéMON are, while he runs away from them. CONTEST HOUR takes a kind of CONTEST at a time: which POKéBLOCKs and BERRIES raise it, a move for it, and two that go together.
@@ -15,6 +16,12 @@
 - A mod that adds a page of its own to the game's OPTIONS, as Vivid Worlds does, has it on the POKéPAD too, in OPTIONS, on MODS.
 - START in the POKéPAD's BAG puts the pocket in order by TYPE, NAME or AMOUNT. TYPE goes by what the items are for: what heals, REPELS, items for a battle, stones, what a POKéMON holds, what is sold. The list shows each order before you keep it, and nothing moves unless you ask. It works in battle and in shops too, and in the HELD ITEMS pocket of Advance Items.
 - Fixed: ITEM and GIVE from the team opened the BAG as on the map, with USE and TOSS, and asked again whom to give the item to. Now A gives it to the POKéMON you had chosen and goes back to the team.
+
+## 0.10.1 (2026-12-27)
+
+- Fixed: on the POKéPAD, the options of a mod, inside MODS, were a blank page.
+- A mod that adds a page of its own to the game's OPTIONS, as Vivid Worlds does, has it on the POKéPAD too, in OPTIONS, on MODS.
+- A Tale Across the Sea Complete has Advance Dex 1.1.1 and Advance Challenge 1.1.1.
 
 ## 0.10.0 (2026-12-27)
 
