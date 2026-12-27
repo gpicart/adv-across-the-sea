@@ -87,4 +87,19 @@ local function classic()
   own.step(ctx, 1)
 end
 
-return Kit.run("padmap", { setUp, named, flying, classic, forest })
+-- What other mods get: each page has its picture, and each place its squares.
+local function lent()
+  local list = Kit.game.mods.exports.adv_across_the_sea.regionMaps()
+  Kit.equal(#list, HOME.pages, "a row for each page")
+  for _, page in ipairs(list) do
+    local width, height = page.image():getDimensions()
+    Kit.check(width == 224 and height == 120, page.name .. " has its picture")
+    Kit.check(page.region == "hoenn" or next(page.squares()) ~= nil, page.name .. " has its places")
+    if page.name == "KANTO" then
+      local wood, town = page.squares()["VIRIDIAN FOREST"], page.squares()["PALLET TOWN"]
+      Kit.check(wood and wood[1].inside and town and not town[1].inside, "a town, and what is inside a route")
+    end
+  end
+end
+
+return Kit.run("padmap", { setUp, named, flying, classic, forest, lent })

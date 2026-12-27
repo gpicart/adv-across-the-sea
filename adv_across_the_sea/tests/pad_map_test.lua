@@ -90,4 +90,29 @@ t.check(#tabs == 3 and open == 2 and tabs[2].name == "SEVII 4-5", "the Sevii Isl
 tabs, open = PadMap.tabs({ kanto, one, two, johto }, johto)
 t.check(open == 3 and tabs[2].name == "SEVII", "which is closed by its first word")
 
+-- What other mods get: a row for each page, and the squares of its places.
+local NONE = 213
+local NAMES = { "OLD TOWN", "THE CAVE", "HIDDEN ISLE", "OLD TOWN" }
+local function line(at, sec)
+  local out = {}
+  for x = 1, 28 do out[x] = x == at and sec or NONE end
+  return out
+end
+local under = {}
+for y = 1, 15 do under[y] = line(0) end
+under[3], under[5] = line(6, 2), line(9, 4)
+local page = { name = "KANTO", region = { id = "kanto" }, under = under, manifest = { mapsecs = { NONE = NONE } },
+  cells = { { sec = 1, x = 5, y = 4 }, { sec = 1, x = 6, y = 4 }, { sec = 3, x = 20, y = 10 } } }
+local pages = Kit.module("MapPictures").new({ MapScreen = { mapName = function(sec) return NAMES[sec] end } },
+  { picture = function(_, asked) return asked.name .. "'s" end },
+  { load = function() end, host = { name = "HOENN" }, rows = { { map = { pages = { page } } } },
+    isSecret = function(_, _, sec) return sec == 3 end }, "hoenn"):list()
+t.check(#pages == 2 and pages[1].region == "hoenn" and pages[1].squares() == nil, "Emerald's page has no squares")
+t.check(pages[2].region == "kanto" and pages[2].image() == "KANTO's", "the page of a region and its picture")
+local places = pages[2].squares()
+t.check(#places["OLD TOWN"] == 2 and places["OLD TOWN"][1].x == 4 and places["OLD TOWN"][1].y == 2,
+  "a place has its squares, from 0, and not the one inside another with its name")
+t.check(places["THE CAVE"][1].inside and places["THE CAVE"][1].x == 5, "a cave says that it is inside")
+t.equal(places["HIDDEN ISLE"], nil, "what is not told is left out")
+
 t.finish("pad_map_test")
