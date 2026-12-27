@@ -1,0 +1,150 @@
+# Comfort: plan
+
+Small helps on the way, as rows of OPTIONS. The first one is FREE HM: the moves
+of the HMs work on the map without teaching them.
+
+Status: approved by gpicart on 2026-12-26. PR 1 is written; the rest is not.
+
+## What gpicart picked (2026-12-26)
+
+1. FREE HM and five comforts of Gleaming Comforts, the mod for Gold, Silver and
+   Crystal.
+2. A row that doubles the money, and what CASUAL does there.
+3. All of it is part of this mod, not a mod of its own. So it works in A Tale
+   Across the Sea, in its three regions, and not in the five games alone.
+
+## The rows
+
+Every value is read when it is used, so a change counts at once. Values are
+kept per save, like the other options.
+
+| Row | Values | Default | What it does |
+| --- | --- | --- | --- |
+| FREE HM | OFF / ON | OFF | The HM in the bag and its badge are enough |
+| REPEL AGAIN | OFF / ON | ON | When a Repel ends, asks to use another one |
+| QUICK HEAL | OFF / ON | OFF | The nurse heals at once, with one line |
+| AUTOSAVE | OFF / ON | ON | Saves by itself, apart from your save |
+| RETRY BOSSES | OFF / ON | OFF | After losing to a boss, asks to try again |
+| LOW HP BEEP | SHORT / ALWAYS / OFF | SHORT | The alarm of the red bar lasts 3 seconds |
+| DOUBLE MONEY | OFF / ON | OFF | Trainers pay twice as much |
+| HALF PRICES | OFF / ON | OFF | Shops charge half |
+
+What changes the game's difficulty starts OFF. The defaults of the first six
+are Gleaming Comforts'.
+
+### FREE HM
+
+- Asks for the HM in the bag and the badge of the region the player is in.
+  `FieldMoves.hasBadge` already answers by region, Johto too. One HM serves the
+  three regions.
+- No Pokemon has to be able to learn it. The one shown is the first of the
+  party that could learn it, or else the first that is no Egg.
+- A on a tree, a rock, a boulder, the water or a waterfall asks as always.
+  FLY and FLASH show in every Pokemon's menu, and A on a visited city of the
+  POKéPAD's MAP flies.
+- With the row ON, an HM move can be forgotten like any other. Nobody gets
+  stuck: the HM stays in the bag. With the row OFF again, the move has to be
+  taught again, as always.
+- DIG, TELEPORT, SWEET SCENT, SECRET POWER and the rest still need a Pokemon
+  that knows them.
+
+### REPEL AGAIN
+
+After "REPEL's effect wore off", YES or NO to use another one. It offers the
+kind used last or, with none left, the weakest in the bag, and names it. With
+none in the bag it asks nothing.
+
+### QUICK HEAL
+
+One press: the nurse heals, the jingle plays, and she says one line. Pokerus
+is still told. It covers the Centers of the three regions, Johto's included.
+
+### AUTOSAVE
+
+After each change of map and each battle, once the player can walk, the game
+is kept in one of two copies of the mod's own, the older one each time.
+**The player's save is never written**: only SAVE does that. If the copy is
+newer than the save, and of the same game, the title's menu shows AUTOSAVE
+under CONTINUE. It keeps nothing where the game does not let one save: the
+Battle Frontier, the Trainer Tower, link rooms, the Safari Zone.
+
+### RETRY BOSSES
+
+Leaders, Elite Four, Champions, rivals, the heads of the villain teams, ATLAS
+and Johto's leaders. YES goes back to the moment before the scene: same tile,
+HP, PP, bag and money. NO is the game's loss. It never appears in the Frontier,
+nor in a battle the story lets one lose.
+
+### LOW HP BEEP
+
+SHORT: three seconds, then quiet until the bar leaves the red and comes back.
+
+### DOUBLE MONEY
+
+What a trainer pays, times two, and the battle's line says the doubled sum.
+The AMULET COIN doubles it again. PAY DAY and what one loses stay the same.
+
+### HALF PRICES
+
+CASUAL halves only what the Gleaming mods charge, and not Crystal's shops.
+Here the Advance mods' TMs and items are on the shelves of the game's own
+shops, and nobody could tell which ones are half. So it is **every shop**,
+rounded down, never under 1.
+
+- Selling pays what it always did, so buying and selling earns nothing. The
+  one exception is the PREMIER BALL given with ten POKé BALLS, which can
+  be sold.
+- Mr. EV, Mr. IV and Mrs. Nature (Advance Learning) charge half too. Their
+  CHEAP value stays as it is, 100.
+- Coins, Battle Points and entrance fees stay the same.
+
+CASUAL's third part, the people who train EVs and IVs, is already in Advance
+Learning (TRAINERS, with CHEAP).
+
+## Where it shows
+
+A COMFORT tile in OPTIONS. The cover holds ten tiles and all ten are taken, so
+it takes SPEED's place and the four speeds go at its end. On the game's own
+OPTION it is a page, COMFORT.
+
+## What stays out
+
+- Already in the Advance mods: trade evolutions, last ball, catch chance,
+  relearning, TMs that are not used up, EXP. SHARE, a bag without limit.
+- Already in the games: gifts to the PC with a full party, running.
+- INSTANT TEXT: TEXT SPEED is enough.
+- Battle marks (EFFECTIVENESS, STAT TAGS): they belong in adv_battle.
+
+## What the code has (gen1recomp v0.4.20)
+
+- **FREE HM**: the public hook `fieldmove.eligibility` answers who knows a
+  move. The games' own scripts (trees, rocks, boulders, waterfalls, DIVE and
+  Emerald's SURF) do not ask it: they run `checkpartymove`, answered after
+  `ops_a`'s `Ops.dispatch`. Rows: hook `ui.party.submenu`. Forgetting:
+  `Pokemon.isHmMove`, which guards both screens that replace a move.
+- **REPEL AGAIN**: the `repel_wore_off` event of `step_events.lua`.
+- **QUICK HEAL**: the nurse's script in the imported scripts of each game.
+- **AUTOSAVE**: no hook in Emerald's title menu. The game is written as
+  `Game3:saveGame` builds it, into `mod.storage`. CONTINUE reads
+  `SaveData.load`, which answers the copy once.
+- **RETRY BOSSES**: the loss is decided in `battle_bridge.lua`, before
+  `respawnAtHeal`. The list of bosses comes from adv_difficulty's `isBoss`
+  rule, which this mod carries as its own table, to work without it.
+- **LOW HP BEEP**: the public hook `battle.low_health_alarm`.
+- **DOUBLE MONEY**: `Prize.calcRse`, and `Prize.calc` in Kanto if it is asked there.
+- **HALF PRICES**: `shop_menu.lua`'s rows, read by `PadShop.lua` too. For other
+  mods, the export `price(n)`.
+
+## Pull requests
+
+| # | What | Tested by |
+| --- | --- | --- |
+| 1 | FREE HM, the COMFORT tile, FLY from MAP | `tests/drivers/free_hm.lua`: each HM in Hoenn, Kanto and Johto, with OFF, without the badge and with both; forgetting one |
+| 2 | REPEL AGAIN, QUICK HEAL, LOW HP BEEP | A driver with the nurses of the three regions |
+| 3 | DOUBLE MONEY, HALF PRICES, and Mr. EV's family (adv-moves) | A battle and a purchase in each region |
+| 4 | AUTOSAVE | Continue from the copy; the player's save has to stay byte for byte the same |
+| 5 | RETRY BOSSES | Losing to a leader, the rival, a Champion, and a battle that may be lost |
+| 6 | Closing: everything on at once, the guide, the test folders | The whole set with every Advance mod |
+
+2 to 5 do not wait for each other. Before AUTOSAVE's row in the title's menu and
+RETRY's question, their picture goes to gpicart first.

@@ -27,7 +27,7 @@ local sorted = OptionSections.sort({
   { id = "adv_moves.fairy" }, { label = "NAMELESS" }, { id = "adv_across_the_sea.levels" },
 }, GROUPS)
 t.equal(#sorted, 10, "a list for each section")
-t.equal(ids(sorted[NUMBER.speed]), "textSpeed speedMenu", "in our order")
+t.equal(ids(sorted[NUMBER.comfort]), "textSpeed speedMenu", "in our order")
 t.equal(ids(sorted[NUMBER.moves]), "adv_moves.fairy adv_moves.later", "a new row of a page of ours goes with it")
 t.equal(ids(sorted[NUMBER.mods]), "mods another.row NAMELESS", "and any other to MODS")
 t.equal(ids(sorted[NUMBER.challenge]), "adv_across_the_sea.levels", "LEVELS is a challenge")
@@ -110,7 +110,7 @@ end
 local function at() return OptionSections.LIST[options.open].id .. (options.isInside and options.chosen or "") end
 
 menu.show()
-t.equal(at(), "speed", "it opens on the cover")
+t.equal(at(), "comfort", "it opens on the cover")
 t.equal(stack._layers[1].fullscreen, false, "with the map behind")
 press("right")
 t.equal(at(), "battle", "right goes over the places with nothing")
@@ -137,7 +137,7 @@ t.equal(opened, nil, "right opens nothing")
 press("a")
 t.equal(opened, menu._st.ctx, "A opens what the row opens")
 press("r")
-t.equal(at(), "speed1", "past the last section is the first")
+t.equal(at(), "comfort1", "past the last section is the first")
 press("a")
 t.equal(written, 3, "what did not change is not written")
 isShader = true
@@ -145,7 +145,7 @@ press("b")
 t.check(passed, "SHADER FX has its own buttons")
 isShader = false
 press("b")
-t.equal(at() .. closed, "speed0", "B goes to the cover")
+t.equal(at() .. closed, "comfort0", "B goes to the cover")
 isOn = false
 press("b")
 t.equal(closed, 1, "it is ours until it closes, and B closes it")

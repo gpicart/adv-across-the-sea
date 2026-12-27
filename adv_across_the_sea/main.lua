@@ -27,7 +27,8 @@
 --     src/RegionMapNav.lua, src/RegionTownMap.lua, and src/OwnMapRow.lua for
 --     Johto's), drawn in the POKéPAD's look (src/PadMap.lua, src/MapCover.lua,
 --     src/RegionSheet.lua, src/MapLand.lua, src/MapRoads.lua,
---     src/MapPainting.lua, src/MapMarks.lua);
+--     src/MapPainting.lua, src/MapMarks.lua), from where FREE HM of OPTIONS
+--     flies (src/MapFlight.lua, src/FreeHm.lua, src/FreeHmRows.lua);
 --   * what is one for the whole adventure: the badges (src/RegionBadges.lua),
 --     the bag's items (src/RegionItems.lua, src/RegionLessons.lua), the
 --     Pokedex (src/RegionDex.lua, src/RegionDexTabs.lua, src/RegionDexArea.lua)
@@ -208,7 +209,7 @@ local MODULES = {
   "RegionTiles", "RegionStory", "RegionBundle", "RegionSpecials", "RegionWarps", "RegionTrainers", "RegionWilds",
   "RegionMusic", "RegionFloor", "RegionWhiteout", "RegionSaves", "RegionRoamers", "RoamingPack", "JohtoRoamers",
   "OneOfEach", "SecondRegion",
-  "RegionOptions", "RegionLevels",
+  "RegionOptions", "RegionLevels", "FreeHm",
   "RegionSafari", "RegionVsSeeker", "RegionFinds", "RegionLeague", "RegionTower", "RegionPlaces",
   "RegionTravel", "PadMap", "RegionMapScreen", "RegionMapNav", "RegionTownMap",
   "RegionBadges", "RegionRows", "RegionItems", "RegionLessons", "RegionTutors", "RegionDex", "RegionDexArea",
@@ -1114,6 +1115,7 @@ return function(mod)
     return options:get("menu") == "pokepad" and options:get("screens") == "pokepad"
   end))
   m.TextBoxes.new(engine, function() return options:get("boxes") == "paper" end):install()
+  m.FreeHm.new(engine, function() return options:get("freeHm") == "on" end):install(mod.hooks)
   installPassport(m, engine, regions, { here = here, save = mod.save, voyage = voyage, dex = dex })
   m.RegionSaves.install(mod.id, engine.SaveData, regionOf, engine.HealLocations)
   mod.events:on("game.ready", function(event)
