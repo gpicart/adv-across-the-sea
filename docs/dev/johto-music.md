@@ -40,6 +40,8 @@ The melody is the higher of the two squares unless it is much quieter, which is 
 
 All the songs of Crystal have their row. Kanto's are not placed anywhere, because Emerald and FireRed have the console's own versions of them, and neither are the title's and others that nothing in Johto asks for yet. The RADIO plays Johto's too: `src/RadioSongs.lua` has its lists, and `src/RadioBackgrounds.lua` the ones under who speaks.
 
+A battle is `even`, as the game's are: every recording at the same volume and near the middle, two voices that change instrument every four bars, a bass, kettledrums and a snare. The chip only sings along in some turns. An earlier version had a square, a wave, held strings, a kick and hats all the time, and the instruments could not be told apart.
+
 ## Checks
 
 `tests/gsc_music_test.lua` has a song of its own in Crystal's language and passes it through every row. The driver `tests/drivers/johto_music.lua` plays the game, with an import of Crystal (`CRYSTAL_ROM`, `REGION_GAMES="firered crystal"`) and without one (`NONE=1`), and `tests/drivers/johtoair.lua` the RADIO, in the same two ways.

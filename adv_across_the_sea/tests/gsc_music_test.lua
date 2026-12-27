@@ -177,6 +177,17 @@ local seen, twice = {}, false
 for _, note in ipairs(again.leadtrumpet) do twice, seen[note.at] = twice or seen[note.at], true end
 t.check(next(seen) and not twice, "the first one again, only once")
 
+-- A battle has all its recordings as loud, and none of Crystal's drums that hiss.
+local combat = Arranger.arrange(score, Songs.byName.JohtoWildBattle)
+local loud
+for _, track in ipairs(combat.tracks) do
+  if not track.instrument.isChip then
+    t.check(not loud or loud == track.volume, track.name .. " as loud as the others")
+    loud = track.volume
+  end
+  t.check(track.name ~= "hat" and track.name ~= "open", "no hats")
+end
+
 -- The tune stays over who goes along with it, as it was written.
 local Octaves = Kit.module("GscOctaves")
 local tune, along = {}, {}

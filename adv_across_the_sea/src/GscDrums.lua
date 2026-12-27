@@ -8,7 +8,7 @@
 local GscDrums = {}
 
 local KICK, SNARE, RIM, CLAP, HAT, OPEN, CRASH, TAMBOURINE, RIDE = 36, 38, 40, 39, 42, 46, 57, 54, 53
-local LOW_TOM, MID_TOM, HIGH_TOM = 43, 47, 50
+local LOW_TOM = 43
 GscDrums.HAT, GscDrums.OPEN, GscDrums.CRASH = HAT, OPEN, CRASH
 
 -- { key, how hard } by set and drum.
@@ -27,20 +27,18 @@ local PLAYED = {
 
 local LEVELS = { x = 88, X = 112, o = 64, ["-"] = 44 }
 
-local TOMS = { [SNARE] = "X.x.x...........", [HIGH_TOM] = "......x.x.......", [MID_TOM] = "..........x.x...",
-  [LOW_TOM] = "..............X.", [KICK] = "X.......x......." }
 local ROLL = { [SNARE] = "..........o.xxXX", [KICK] = "X.......x......." }
 
 GscDrums.OPENING = { [RIM] = "........o.o.xxxx" }
 
--- `isWhole`: all of it is played, whatever Crystal's drums do.
+-- `isWhole`: all of it is played, whatever Crystal's drums do; `isAlone`: and
+-- Crystal's are not.
 GscDrums.RHYTHMS = {
-  battle = { [KICK] = { "X..x..x...x..x..", "X..x..x...x.x.x." }, [SNARE] = "....X.......X..-",
-    [HAT] = "x-o-x-o-x-o-x-o-",
-    fill = TOMS },
-  fast = { [KICK] = { "X.x...x.X.x...x.", "X.x...x.X..x..x." }, [SNARE] = "....X..-....X.-.",
-    [HAT] = "x.o.x.o.x.o.x.o.",
-    fill = TOMS },
+  -- The game's battles have a snare and kettledrums, and nothing that hisses.
+  battle = { [SNARE] = { "....X.......X...", "....X.......X.o." }, fill = { [SNARE] = "....X...x.x.XxXX" },
+    isWhole = true, isAlone = true },
+  fast = { [SNARE] = { "....X..o....X...", "....X..o..o.X..o" }, fill = { [SNARE] = "X...x.x.XxxxXXXX" },
+    isWhole = true, isAlone = true },
   march = { [KICK] = "X.......x.......", [SNARE] = { "....x..o....x.oo", "....x..o..o.x.oo" },
     [HAT] = "o...o...o...o...",
     fill = ROLL },

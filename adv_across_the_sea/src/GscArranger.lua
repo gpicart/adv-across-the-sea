@@ -22,7 +22,9 @@
 --            where it joins, from 0
 --   drums    a rhythm of src/GscDrums.lua, or a list: one for each turn, and
 --            the last one for the rest
---   crash    a cymbal when the song turns; a number is the turn it begins with
+--   crash    a cymbal when the song turns; a number is the turn it begins with,
+--            and "opening" is only for before the song gets going
+--   even     as the game's battles: all the recordings as loud, and in the middle
 --   enters   the bar where what is added begins, if not with the round
 --   level    of all of it; `up`, in keys
 local folder = (...):gsub("[^.]+$", "")
@@ -40,6 +42,8 @@ local FRAMES = 59.7275 -- a second
 local LOUDEST = 127
 local VOLUME = { lead = 92, also = 48, second = 60, bass = 82, tenor = 34, part = 40, drums = 74, hiss = 34 }
 local PAN = { lead = 66, also = 84, second = 34, third = 94, bass = 64, tenor = 90, drums = 62 }
+local NEAR = { lead = 70, second = 56, part = 50 } -- of a row that is `even`
+local EVEN = 80 -- how loud all its recordings are
 local SIDES = { 98, 28, 108, 20 } -- of what is added
 local HISS = { [GscDrums.HAT] = { "hat", 80 }, [GscDrums.OPEN] = { "open", 76 } } -- and the key
 local ACCENT, FIRST, BETWEEN = 1, 1.1, 0.9 -- on a beat, the first of a bar, and off them
@@ -55,7 +59,8 @@ function Work:track(name, who, volume, pan)
   local found = self.tracks[name]
   if found then return found end
   local instrument = assert(GscBand.INSTRUMENTS[who], who)
-  local loud = volume * instrument.level * (self.row.level or 1)
+  local own = self.row.even and not instrument.isChip and EVEN or volume * instrument.level
+  local loud = own * (self.row.level or 1)
   local track = { name = name, instrument = instrument, notes = {}, group = instrument.group, voice = instrument.voice,
     chip = instrument.chip, tune = instrument.tune, pan = pan or 64,
     breathes = not instrument.short and not name:find("^bass"),
@@ -127,6 +132,10 @@ local function withOpener(names, opener)
   return out
 end
 
+function Work:side(role)
+  return self.row.even and not self.layer and NEAR[role] or PAN[self.layer or role] or PAN[role]
+end
+
 -- Who plays a role at a moment, when the row names a list or only one.
 function Work:player(role, names, at)
   local intro = self.row.intro
@@ -172,7 +181,7 @@ function Work:sing(role, who, volume, shift, only, stays)
   local parts = shared(self, role, names, only, opener)
   for _, name in ipairs(withOpener(names, opener)) do
     local notes = parts[name] or {}
-    local track = self:track(role .. (self.layer or "") .. name, name, volume, PAN[self.layer or role] or PAN[role])
+    local track = self:track(role .. (self.layer or "") .. name, name, volume, self:side(role))
     local center = middle(notes)
     for _, part in ipairs(stays and { { notes, 0 } } or self:octaves(role, name, track.instrument, notes, shift)) do
       GscBand.sing(track.instrument, part[1], shift + part[2], function(note, key)
@@ -260,7 +269,8 @@ function Work:figure(index, part)
       local length = (1 + #pattern:match("^=*", step + 1)) * STEP * (part.gate or DRAWN)
       for i, key in ipairs(self:struck(mark, at, chord, part)) do
         local who = names[i] or names[#names]
-        local track = self:track("part" .. index .. who, who, VOLUME.part * part.level, SIDES[index])
+        local track = self:track("part" .. index .. who, who, VOLUME.part * part.level,
+          self.row.even and NEAR.part or SIDES[index])
         self:put(track, at, length, key, STRUCK)
       end
     end
@@ -279,15 +289,16 @@ end
 function Work:drums()
   local drums = self:track("drums", "drums", VOLUME.drums * (self.row.beat or 1), PAN.drums)
   local there, taken = {}, {}
+  local isAlone = self.row.drums and self:rhythmOf(0).isAlone
   local function put(at, key, level)
     local track = drums
     if at < 0 or at >= self.finish or taken[at .. " " .. key] then return end
     taken[at .. " " .. key] = true
     local hiss = HISS[key]
     if hiss then track, key = self:track(hiss[1], hiss[1], VOLUME.hiss), hiss[2] end
-    self:put(track, at, STEP, key, level)
+    self:put(track, at, isAlone and 2 * STEP or STEP, key, level)
   end
-  for _, note in ipairs(self.played) do
+  for _, note in ipairs(isAlone and {} or self.played) do
     local family = FAMILY[note.key] or note.key
     if note.at >= self.start then there[family] = (there[family] or 0) + 1 end
     put(note.at, note.key, note.level)
@@ -305,7 +316,8 @@ local function ownPart(rhythm, isThere)
 end
 
 function Work:rhythm(put, isThere)
-  local crash = tonumber(self.row.crash) or self.row.crash and 0 or math.huge
+  local isOpening = self.row.crash == "opening"
+  local crash = tonumber(self.row.crash) or self.row.crash and not isOpening and 0 or math.huge
   for at = self.enters, self.finish - 1, self.bar do
     local bar = math.floor((at - self.start) / self.bar)
     local isLast = (bar + 1) % self.turn == 0 or at + self.bar >= self.finish
@@ -316,7 +328,7 @@ function Work:rhythm(put, isThere)
       if turn >= crash and (bar % self.turn == 0 or at == self.enters) then put(at, GscDrums.CRASH, 88) end
     end
   end
-  if self.enters > 0 and crash <= 0 then self:opening(put) end
+  if self.enters > 0 and (crash <= 0 or isOpening) then self:opening(put) end
 end
 
 -- Until the song gets going, a cymbal and the snares that come closer: more
