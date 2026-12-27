@@ -2,14 +2,14 @@
 -- it is doing.  What is not here has no drawing (src/PadBag.lua).
 local PadBagKeys = {}
 
-local BACK, POCKET, MOVE = { "B", "Back" }, { "<>", "Pocket" }, { "SELECT", "Move" }
+local BACK, MOVE, SORT = { "B", "Back" }, { "SELECT", "Move" }, { "START", "Sort" }
 local NEXT, CHOOSE = { { "A", "Next" } }, { { "A", "Choose" }, BACK }
 local MANY = { "^v", "How many" }
 
 -- Where the bag is opened: what A does on an item, whether it stays in one
 -- pocket, and whether an item must be chosen.
 local PLACES = {
-  map = { "Choose" }, battle = { "Choose" }, party = { "Choose" }, shop = { "Sell" },
+  map = { "Choose" }, battle = { "Choose" }, party = { "Give" }, shop = { "Sell" },
   itempc = { "Store", isLocked = true }, berry_tree = { "Choose", isLocked = true },
   blender = { "Choose", isLocked = true, isForced = true },
 }
@@ -27,26 +27,37 @@ function PadBagKeys.hasPlace(options) return PLACES[options.location or "map"] ~
 
 function PadBagKeys.isLocked(menu) return placeOf(menu).isLocked == true end
 
+-- While the order of the pocket is being chosen (src/PadBagSort.lua).
+PadBagKeys.SORTING = { { "^v", "See it" }, { "A", "Sort" }, BACK }
+
 function PadBagKeys.knows(menu)
   if menu.mode == "sell" then return menu._sell ~= nil and SELLING[menu._sell.state] ~= nil end
   return menu.mode == "list" or MODES[menu.mode] ~= nil
 end
 
--- An item is moved where the engine lets it, in a pocket it does not sort.
-local function canMove(menu, isItem, model)
+local function isEngines(menu, model)
   local pocket = menu.currentPocket()
-  return isItem and not menu._location and not (model.sortHmsFirst[pocket] or model.sortById[pocket])
+  return model.sortHmsFirst[pocket] or model.sortById[pocket]
 end
 
--- { button, what it does } each.  `isItem`: the cursor is on one; `model`:
--- the engine's ItemsData.BAG_MODEL.
-function PadBagKeys.of(menu, isItem, model)
+-- An item is moved where the engine lets it, in a pocket it does not sort.
+local function canMove(menu, isItem, model)
+  return isItem and not menu._location and not isEngines(menu, model)
+end
+
+-- A pocket of `count` items is put in order anywhere, unless the engine does.
+function PadBagKeys.canSort(menu, count, model) return count > 1 and not isEngines(menu, model) end
+
+-- { button, what it does } each; the arrows that change the pocket are beside
+-- its tabs.  `isItem`: the cursor is on one; `count`: of items in the pocket;
+-- `model`: the engine's ItemsData.BAG_MODEL.
+function PadBagKeys.of(menu, isItem, count, model)
   if menu.mode == "sell" then return SELLING[menu._sell.state] end
   if menu.mode ~= "list" then return MODES[menu.mode] end
   local place = placeOf(menu)
   local out = { { "A", isItem and place[1] or "Close" } }
-  if not place.isLocked then out[#out + 1] = POCKET end
   if canMove(menu, isItem, model) then out[#out + 1] = MOVE end
+  if PadBagKeys.canSort(menu, count, model) then out[#out + 1] = SORT end
   if not place.isForced then out[#out + 1] = BACK end
   return out
 end

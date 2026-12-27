@@ -6,6 +6,7 @@ local folder = (...):gsub("[^.]+$", "")
 local HeldArrows = require(folder .. "HeldArrows")
 local PadBagKeys = require(folder .. "PadBagKeys")
 local PadBagScreen = require(folder .. "PadBagScreen")
+local PadBagSort = require(folder .. "PadBagSort")
 local PadBagTalk = require(folder .. "PadBagTalk")
 local PadBagView = require(folder .. "PadBagView")
 
@@ -21,7 +22,8 @@ local LAST_STEP = 15 -- of the engine's way out, which darkens Emerald's screen
 -- `categories`: src/MoveCategory.lua.
 function PadBag.new(engine, frame, isOn, categories)
   return setmetatable({ engine = engine, frame = frame, isOn = isOn, view = PadBagView.new(engine, categories),
-    arrows = HeldArrows.new(), screen = PadBagScreen.new(frame, engine, categories) }, PadBag)
+    arrows = HeldArrows.new(), sort = PadBagSort.new(engine),
+    screen = PadBagScreen.new(frame, engine, categories) }, PadBag)
 end
 
 -- Everywhere the engine opens its bag, but in a place it did not have when
@@ -42,6 +44,7 @@ function PadBag:shows(menu) return self.isOurs and PadBagKeys.knows(menu) end
 
 function PadBag:draw(menu)
   if not menu.open then return end
+  if self.sort:isOpen() then return self.screen:draw(self.view:ofSort(menu, self.sort)) end
   local view = self.view:of(menu)
   self.engine.BagSkin._st.scroll[menu.pocketIdx] = view.above
   self.screen:draw(view)
@@ -65,6 +68,7 @@ function PadBag:step(menu, input, handle)
   self.frame:tick(FRAME)
   if menu._pokedude then return handle(input, menu) end -- a lesson, which goes by the frame
   menu._open = nil
+  if self.sort:handleInput(menu, input) then return end
   handle(self:translated(menu, input), menu)
   if menu._exit then menu._exit.k = LAST_STEP end
   local fade = self.engine.Fade
@@ -76,6 +80,7 @@ function PadBag:install()
   local show, draw, handle, shown = menu.show, skin.draw, skin.handleInput, skin.MAX_SHOWN
   function menu.show(bag, options, ...)
     self.isOurs = self:suits(options or {})
+    self.sort:close()
     skin.MAX_SHOWN = self.isOurs and PadBagView.ROWS or shown
     show(bag, options, ...)
     if self.isOurs then self:opened() end
