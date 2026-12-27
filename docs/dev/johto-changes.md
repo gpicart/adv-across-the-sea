@@ -32,6 +32,6 @@ Johto is in the code but closed (`open` in `adv_across_the_sea/src/Johto.lua`): 
 - The passport has Johto between Kanto and Hoenn, with its eight BADGES in colour, its two stars and the stamp of its LEAGUE.
 - The POKéDEX has a book of Johto, with its own order and a golden cover.
 - At night, with Advance Day & Night, the windows and lamps of Johto light up: its homes, POKéMON CENTERS and MARTS, Goldenrod's street lamps, the RADIO TOWER, TIN TOWER and Olivine's lighthouse.
-- REGION LOCK has its limits in Johto, by the BADGES won there: 14, 21, 25, 30, 35, 40, 40, 45, and 55 with the eight.
+- FRESH START has its limits in Johto, by the BADGES won there: 14, 21, 25, 30, 35, 40, 40, 45, and 55 with the eight.
 - With Advance Exp's LEVEL CAP on, the leaders of Johto set the cap there, and with Advance Difficulty and Advance Scaling they, the LEAGUE and TEAM ROCKET's EXECUTIVES are bosses, as those of the other regions.
 - The RADIO is in the POKéPAD, for whoever answers the three questions of Goldenrod's RADIO TOWER. In Johto, PROF. OAK and MARY tell where wild POKéMON are at that hour, and from 4 to 10 the POKéDEX SHOW talks about one you have caught. While TEAM ROCKET has the TOWER, only they are heard.

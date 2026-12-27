@@ -39,7 +39,7 @@ end
 -- Whether it is this mod that says the levels.
 function RegionLevels:isOurs() return self.find(SCALING) == nil end
 
--- With REGION LOCK every region is at the levels of its game.
+-- With FRESH START every region is at the levels of its game.
 function RegionLevels:isLocked() return self.options:get("regionLock") == "on" end
 
 function RegionLevels:isOn()

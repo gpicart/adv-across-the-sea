@@ -1,4 +1,4 @@
--- With REGION LOCK on, a region is as strong as its game made it.  The mods
+-- With FRESH START on, a region is as strong as its game made it.  The mods
 -- that measure the player are given what counts there:
 --
 --   * Advance Scaling, only those who can battle, never the BOXES, and never

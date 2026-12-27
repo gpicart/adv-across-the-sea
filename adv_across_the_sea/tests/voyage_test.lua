@@ -254,7 +254,7 @@ t.equal(news(), 0, "nor without that mod, when the badges change nothing")
 badgesRaise = true
 t.equal(news(), 2, "and then that the badges do")
 isLocked = true
-t.equal(news(), 0, "with REGION LOCK they do not")
+t.equal(news(), 0, "with FRESH START they do not")
 for id, events in pairs(bundle.events) do
   local lands = id == KANTO.landing.map or id == HOENN.landing.map or id == JOHTO.landing.map
   t.check(attached[id] and #events.objects == (lands and 3 or 2), "the people of " .. id)
