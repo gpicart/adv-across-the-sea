@@ -9,10 +9,10 @@ local SkyGym = require(folder .. "SkyGym")
 local SkyShaft = { MAP = "JO_VIOLET_GYM" }
 
 local EYE = 190 -- from the eye to the walks, in pixels of the map
-local LAST = 0.27 -- how large the ground is seen
+local LAST = 0.27 -- how large the deepest slice is seen
 local SLICES = 120
 local STOREY, STOREYS = 128, 4
-local TILT = 30 -- how much lower the ground is seen than it would be
+local TILT = 30 -- how much lower the deepest is seen than it would be
 local ROOM = { x = 16, y = 48, w = 336, h = 352 } -- between its walls
 local LEDGE = 15 -- the floor each storey has around
 
@@ -72,57 +72,17 @@ local function discs()
   return out
 end
 
--- What a lamp lights around it, and its flame.
-local function lampAt(c, x, y)
-  for line = -8, 8 do
-    for i = -8, 8 do
-      local far = math.sqrt(i * i + line * line)
-      if far <= 8.3 and (far <= 5 or (i + line) % 2 == 0) then c:dot({ 206, 173, 132 }, x + i, y + line) end
-    end
-  end
-  c:box(INK, x - 2, y - 2, 5, 5)
-  c:box(GLOW[2], x - 1, y - 1, 3, 3)
-  c:dot(GLOW[1], x, y)
-end
+local DAWN = { 0.84, 0.84, 0.94 } -- what is left of each tone in the first slice
+local NIGHT = { 1.25, 1.1, 0.8 } -- and how fast each goes out
+local BLACK_AT = 0.74 -- how far down, of all the way, nothing is seen
+local STEPS = 22
 
--- The ground floor as large as it is seen, with the lift's place in it.
-local function ground()
-  local wide, high = math.ceil(ROOM.w * LAST), math.ceil(ROOM.h * LAST)
-  return Pixels.image(wide, high, function(c)
-    for y = 0, high - 1 do
-      for x = 0, wide - 1 do
-        local seam = y % 5 == 4 or (x + math.floor(y / 5) * 7) % 19 == 0
-        c:dot(seam and { 140, 115, 107 } or { 173, 148, 123 }, x, y)
-      end
-    end
-    for _, lamp in ipairs({ { 0.17, 0.2 }, { 0.83, 0.2 }, { 0.17, 0.6 }, { 0.83, 0.6 } }) do
-      lampAt(c, math.floor(wide * lamp[1]), math.floor(high * lamp[2]))
-    end
-    local mx, my = math.floor(wide / 2), math.floor(high * 0.79)
-    c:box({ 107, 57, 74 }, mx - 5, 10, 11, high - 20)
-    c:box({ 173, 74, 82 }, mx - 4, 10, 9, high - 20)
-    for line = -9, 9 do
-      for i = -9, 9 do
-        local far = math.sqrt(i * i + line * line * 1.4)
-        if far <= 9 then
-          c:dot(far > 8 and INK or far > 5 and { 239, 222, 173 } or far > 3 and { 214, 107, 74 } or { 255, 247, 214 },
-            mx + i, my + line)
-        end
-      end
-    end
-  end)
-end
-
-local DAWN, DUSK = { 0.8, 0.82, 0.92 }, { 0.3, 0.33, 0.56 } -- what is left of each tone, first and last
-local STEPS = 14
-local LAMPLIT = { 0.7, 0.66, 0.74 } -- the ground, which has lamps
-
--- How much of each tone is seen of a slice, by its size.
+-- How much of each tone is seen of a slice, by its size: the light goes out
+-- on the way down, the blue last, and there is no ground to see.
 local function shade(size)
-  local far = math.floor((1 - size) / (1 - LAST) * STEPS) / STEPS
-  local share = far ^ 0.8
-  local out = {}
-  for i = 1, 3 do out[i] = DAWN[i] + (DUSK[i] - DAWN[i]) * share end
+  local far = math.floor((1 - size) / (1 - LAST) * STEPS) / STEPS / BLACK_AT
+  local light, out = math.max(0, 1 - far), {}
+  for i = 1, 3 do out[i] = DAWN[i] * light ^ NIGHT[i] end
   return unpack(out)
 end
 
@@ -130,13 +90,13 @@ local art
 
 local function load()
   local flat, tall = wallImages()
-  art = { flat = flat, tall = tall, discs = discs(), ground = ground(),
+  art = { flat = flat, tall = tall, discs = discs(),
     quad = love.graphics.newQuad(0, 0, 1, 1, flat:getDimensions()) }
 end
 
 local function round(value) return math.floor(value + 0.5) end
 
--- The slices from the ground up: how large each is, and how deep.
+-- The slices from the deepest up: how large each is, and how deep.
 local slices = {}
 for i = 0, SLICES do
   local size = LAST + (0.995 - LAST) * i / SLICES
@@ -225,8 +185,10 @@ end
 
 local BAND = 30 -- of iron, at the foot of each storey of a post
 
-local function drawPost(view, post, isEdge)
-  for _, slice in ipairs(slices) do
+-- From one slice to another.
+local function drawPost(view, post, isEdge, from, to)
+  for i = from, to do
+    local slice = slices[i]
     local size = slice.size
     local half = math.max(1, round(post[3] * size))
     local x, y = seen(view, size, post[1], post[2])
@@ -241,6 +203,28 @@ local function drawPost(view, post, isEdge)
     love.graphics.draw(art.discs[half], x - half, y - half)
   end
 end
+
+-- Those between two rows of beams, which hide what is below them.
+local function drawPosts(view, from, to)
+  for _, post in ipairs(POSTS) do
+    drawPost(view, post, true, from, to)
+    drawPost(view, post, false, from, to)
+  end
+end
+
+local BEAM = 8 -- how thick the beams and the floors are
+
+-- Whether a slice cuts the beams of a storey: "top" is where they end.
+local function beamAt(i)
+  local up = slices[i] and DEEPEST - slices[i].deep or 0
+  if up < STOREY / 2 or up >= STOREY * STOREYS or up % STOREY >= BEAM then return nil end
+  local above = slices[i + 1] or slices[i]
+  return up % STOREY + slices[i].deep - above.deep >= BEAM and "top" or "side"
+end
+
+-- The first slice that is not all black.
+local SEEN = 1
+while shade(slices[SEEN].size) == 0 do SEEN = SEEN + 1 end
 
 -- Nothing is seen past the map's own edges.
 local function drawAround(view)
@@ -260,22 +244,20 @@ function SkyShaft.draw(view)
   g.push("all")
   g.setColor(0, 0, 0, 1)
   g.rectangle("fill", 0, 0, view.w, view.h)
-  g.setColor(LAMPLIT)
-  g.draw(art.ground, seen(view, LAST, ROOM.x, ROOM.y))
-  for i, slice in ipairs(slices) do
-    local up = DEEPEST - slice.deep
-    drawWalls(view, slice, STOREY - 1 - up % STOREY)
-    local floor = up % STOREY
-    if up > STOREY / 2 and up < STOREY * STOREYS and floor < 8 then
-      local isTop = floor + (slice.deep - (slices[i + 1] or slice).deep) >= 8
-      drawBeams(view, slice, isTop)
-      drawLedge(view, slice, isTop)
+  local from = SEEN
+  for i = SEEN, #slices do
+    local beam = beamAt(i)
+    if beam and not beamAt(i - 1) then
+      drawPosts(view, from, i - 1)
+      from = i
+    end
+    drawWalls(view, slices[i], STOREY - 1 - (DEEPEST - slices[i].deep) % STOREY)
+    if beam then
+      drawBeams(view, slices[i], beam == "top")
+      drawLedge(view, slices[i], beam == "top")
     end
   end
-  for _, post in ipairs(POSTS) do
-    drawPost(view, post, true)
-    drawPost(view, post, false)
-  end
+  drawPosts(view, from, #slices)
   drawAround(view)
   g.pop()
 end
