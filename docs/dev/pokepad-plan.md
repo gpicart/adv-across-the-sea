@@ -126,10 +126,8 @@ what the tile under the cursor is for, or the news of the phone.
   `src/PadPostcard.lua`), picked by gpicart. What the engine said in a small
   window is under it: the Safari Zone's BALLS and steps, in Hoenn too, and the
   floor of the Battle Pyramid, which is lit in the picture.
-- **The lesson is Devon's**, about the POKéNAV, and it has the tiles, not a
-  list, since it teaches where things are. It goes by the number of the row, so
-  it has no rows of ours. The POKéNAV is on the second page, and the bottom line
-  says how to get there.
+- **Devon's lesson**, about the POKéNAV, had the tiles too. It is gone with a
+  POKéPAD: see what PR 7 settled.
 - **Saving** (`src/PadSave.lua`) is the engine's menu with our drawing: the
   photo, the place, badges, POKéDEX and time, its questions on two lines, and a
   stamp. The Battle Frontier's and the Union Room's saving look the same.
@@ -252,7 +250,12 @@ list:
   most.
 - **MODS is always the last tile**, after other mods' ones, with only EXIT
   after it.
-- **Devon's lesson and MENU on CLASSIC** have the POKéNAV as it was.
+- **MENU on CLASSIC** has the POKéNAV as it was, with Devon's lesson.
+- **Devon's scenes say where the POKéNAV went** (`src/NavScenes.lua`), added
+  later. MR. STONE has one box more when he gives it. Outside, the scientist
+  puts MATCH CALL in the PHONE in a few words, and the player opens nothing:
+  Emerald's lesson was about a POKéNAV that is not there. The flags it sets are
+  the same.
 
 ## What PR 8 settled
 
