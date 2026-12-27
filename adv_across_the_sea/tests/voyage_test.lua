@@ -94,6 +94,28 @@ giveBadges(store, 0x867, 3)
 voyage:sail({}, KANTO, HOENN)
 t.equal(warped.map, "EM_SLATEPORT_CITY", "with three badges there, the pier")
 
+-- Once the pier is open and the player knows the way there, nobody waits on the landing.
+local space = { objectVisible = function(person) return not engine.Space.store.flags[person.flag] end }
+voyage:installMove(space)
+local function waits(shore) return space.objectVisible({ flag = shore.own.noBoat }) end
+t.check(waits(HOENN), "three badges, but Slateport City was never seen: the way back stays")
+store.flags[0x877] = true
+t.check(not waits(HOENN), "seen: the boat is at the pier only")
+t.check(voyage:hasSailed(), "and the trip is not forgotten")
+t.check(space.objectVisible({ flag = 0x2F12 }) and space.objectVisible({ flag = 0 }), "nobody else goes")
+store = newGame(0)
+voyage:sail({}, KANTO, JOHTO)
+giveBadges(store, JOHTO_FLAGS + 0x100, 3)
+t.check(waits(JOHTO), "in Johto the odd tree still closes the way to Olivine City")
+store.flags[story.flags.TREE_FELL] = true
+t.check(not waits(JOHTO), "until it falls")
+voyage:sail({}, JOHTO, KANTO)
+giveBadges(store, KANTO_FLAGS + 0x820, 2)
+store.flags[KANTO_FLAGS + 0x895] = true
+t.check(waits(KANTO), "Vermilion City was seen, with two badges")
+giveBadges(store, KANTO_FLAGS + 0x820, 3)
+t.check(not waits(KANTO), "with three the landing is empty")
+
 -- A girl: hers is the house next door.
 store = newGame(1)
 voyage:sail({}, KANTO, HOENN)
@@ -152,6 +174,21 @@ t.check(old.flags[1] and old.flags[0x2F01] and old.flags[0x2F11], "nobody is on 
 old.flags[0x2F01] = false
 t.equal(flags.loadInto(old, {}).flags[0x2F01], false, "who came by boat still finds it")
 
+-- MOM is outside only while she waits with the RUNNING SHOES, in a save of
+-- before the boat left her inside too.
+local littleroot = voyage.ids[HOENN].var("VAR_LITTLEROOT_TOWN_STATE")
+local momInside = voyage.ids[HOENN].flag("FLAG_HIDE_LITTLEROOT_TOWN_MOM_OUTSIDE")
+for state = 0, 4 do
+  local save = Flags.newStore()
+  save.vars[littleroot] = state
+  t.equal(flags.loadInto(save, {}).flags[momInside] == true, state == 4, "MOM outside, with the town at " .. state)
+end
+for _, isGirl in ipairs({ false, true }) do
+  local arrived = Flags.newStore()
+  Kit.module("Arrival").apply(HOENN.after, voyage.ids[HOENN], arrived, isGirl)
+  t.check(arrived.flags[momInside], "whoever comes by boat finds the door free")
+end
+
 -- The scenes: every step leads somewhere.
 bundle.scripts.first = { { op = "end" } }
 Scenes.install(engine, voyage, KANTO, maps, function() return "first" end)
@@ -171,7 +208,7 @@ for key, rows in pairs(bundle.scripts) do
     end
   end
 end
-t.equal(count, 6 * 5 + 3 * 4 + 1, "a captain in six places, three professors, their news of two kinds and their gift")
+t.equal(count, 6 * 9 + 3 * 4 + 1, "a captain in six places, three professors, their news of two kinds and their gift")
 
 -- The captain's lists.
 local function listOf(key)
@@ -181,6 +218,16 @@ local function listOf(key)
 end
 t.equal(listOf("sea:KANTO:harbour:talk"), "HOENN JOHTO STAY HERE", "where to, from Kanto")
 t.equal(listOf("sea:JOHTO:landing:talk"), "KANTO HOENN STAY HERE", "and from Johto")
+
+-- Whether the captain says first that the boat does not go to the pier.
+local function warns(key)
+  local _, answer = engine.Natives.ALLOW["special:" .. bundle.scripts[key][1][2]]()
+  return answer
+end
+for _, there in ipairs({ HOENN, JOHTO }) do
+  t.equal(warns("sea:KANTO:harbour:to:" .. there.name) == 1, voyage:destination(there) == there.landing,
+    "a word before landing in " .. there.name)
+end
 
 -- The levels, for whoever arrives with a team that is far ahead: Advance
 -- Scaling's, or without it the ones that the badges make.

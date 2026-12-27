@@ -93,7 +93,8 @@
 --   * what other mods ask of each region (src/RegionRows.lua);
 --   * the boat between the regions, and the professor who waits on the other
 --     side (src/Shores.lua, src/Voyage.lua, src/VoyageScenes.lua,
---     src/VoyagePeople.lua, src/Arrival.lua), who has a word about the
+--     src/VoyagePeople.lua, src/Arrival.lua, src/FerryPicture.lua,
+--     src/FerryArt.lua, src/FerryHull.lua), who has a word about the
 --     levels there: Advance Scaling's (src/SecondRegion.lua), or without it
 --     the ones the badges of the other regions make (src/RegionLevels.lua,
 --     src/BadgeLevels.lua), in OPTIONS (src/RegionOptions.lua);
@@ -237,7 +238,7 @@ local MODULES = {
   "RegionRival", "RegionOpening", "RegionChoice", "ElmOpening", "NewGame",
   "Characters", "CharacterWalk", "CharacterPictures", "CharacterOpening", "CharacterChoice",
   "Starters", "StarterScenes", "ElmsTable",
-  "Shores", "Voyage", "VoyageScenes",
+  "Shores", "Voyage", "VoyageScenes", "FerryPicture", "FerryHull",
   "Mapmaker", "MapmakerPictures", "MapmakerWeather", "MapmakerTeam", "MapmakerScenes", "MapmakerVoyage",
   "MapmakerSongs", "SongDeck",
   "MapItem", "PerfectGift", "LegendSpots", "LegendHunt",
@@ -279,6 +280,7 @@ local ENGINE = {
   Interactions = "core.game3.scripting.interaction_scripts", Map = "core.game3.map", Marts = "core.game3.marts",
   Multichoice = "core.game3.scripting.multichoice", Natives = "core.game3.scripting.natives",
   NamingChrome = "ui.game3.naming_chrome", Naming = "ui.game3.naming", NewGameScene = "ui.game3.new_game_scene",
+  Ghosts = "core.game3.ghosts",
   Objects = "core.game3.objects", Opcodes = "core.game3.scripting.opcodes", OwSprites = "core.game3.ow_sprites",
   SaveData = "core.SaveData", Game = "core.Game3",
   TrainerPic = "core.game3.trainer_pic", OwExtract = "import.gba.ow_extract",
@@ -727,7 +729,7 @@ local function installCalls(m, engine, mod, region, known)
     hasSailed = function() return known.voyage:hasSailed() end,
     clock = function() return clockOf(mod) end, has = { newTMs = function() return hasNewTMs(mod) end } })
   calls:install()
-  mod.events:on("save.loading", function() calls:restart() end)
+  mod.events:on("save.loading", function() calls:open() end)
   return calls
 end
 
@@ -788,12 +790,15 @@ end
 local function installVoyage(m, engine, rows, find, levels)
   local voyage = m.Voyage.new(engine, openShores(m), rows, function() return m.SecondRegion.news(find, levels) end)
   voyage:installSeed(engine.Flags)
+  voyage:installMove(engine.Space)
   return voyage
 end
 
 -- Its people and scenes.  Whoever arrives gets a first POKéMON there too.
 local function addVoyage(m, engine, voyage, scenes, maps)
   local bundle = engine.Space.ensureBundle(nil)
+  m.FerryPicture.install(engine.Dataset.cache(), engine.OwExtract)
+  m.FerryHull.install(engine, voyage.shores, m.VoyageScenes.BOAT)
   m.VoyageScenes.install(engine, voyage, m.Shores[1], maps, function(shore)
     return scenes:addGift(shore.region or m.Starters.HOST.id, voyage.ids[shore].var(shore.starter),
       voyage.rows[1].numbers, bundle, function(kind) voyage:chosen(shore, kind) end)
@@ -1058,6 +1063,21 @@ local function mapFolders(m, engine, row, maps)
   end)
 end
 
+-- The ships of the regions by SuperVoxel69's models (src/SuperVoxel.lua): the
+-- fast ferry, also from its bow, and the S.S. ANNE.
+local function shipModels(m, kanto)
+  local hosts, own = kanto.numbers.to.event_objects.byName, kanto.numbers.from.event_objects.byName
+  local first = kanto.region.sprites
+  local ferry, anne = own.OBJ_EVENT_GFX_SEAGALLOP + first, own.OBJ_EVENT_GFX_SS_ANNE + first
+  local tidal, launch = hosts.OBJ_EVENT_GFX_SS_TIDAL, hosts.OBJ_EVENT_GFX_MR_BRINEYS_BOAT
+  return {
+    [ferry] = { kind = "ferry", as = tidal, paint = ferry },
+    [m.FerryPicture.NUMBER] = { kind = "ferry", as = launch, paint = ferry }, -- the one it turns
+    [m.FerryPicture.MOORED] = { kind = "ferry", as = launch, paint = ferry },
+    [anne] = { kind = "liner", as = tidal, paint = anne },
+  }
+end
+
 -- The mods that show the map in three dimensions, if one is there.  `maps` are
 -- the game's, and Johto's are made of the tiles of `kanto`'s game.
 local function fitMapViewers(m, engine, mod, maps, kanto)
@@ -1072,8 +1092,10 @@ local function fitMapViewers(m, engine, mod, maps, kanto)
   end
   local other = mod.find(m.SuperVoxel.ID)
   if other then
-    m.SuperVoxel.new(other.exports.lib, kanto.import, mapFolders(m, engine, kanto, maps), engine.Json.decode)
-      :install(m.RegionRules.new(gameOf):answerFamily(engine.Family):answerVersion(engine.GameVersion))
+    local folders = mapFolders(m, engine, kanto, maps)
+    local viewer = m.SuperVoxel.new(other.exports.lib, kanto.import, folders, engine.Json.decode)
+    local rules = m.RegionRules.new(gameOf):answerFamily(engine.Family):answerVersion(engine.GameVersion)
+    if viewer:install(rules) then viewer:installShips(engine.OwSprites, shipModels(m, kanto)) end
   end
 end
 

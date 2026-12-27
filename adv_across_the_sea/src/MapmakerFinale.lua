@@ -20,9 +20,9 @@ return {
   own = { state = 0x2FF26, scene = 0x2FF27, from = 0x2FF28, tired = 0x2FF29, hidden = 0x2F28, gave = 0x2F29 },
   person = 113,
   piers = {
-    { id = "pierkanto", region = "kanto", map = "FR_VERMILION_CITY", at = { x = 28, y = 29, facing = "left" },
+    { id = "pierkanto", region = "kanto", map = "FR_VERMILION_CITY", at = { x = 37, y = 29, facing = "left" },
       part = PART, level = LEVEL, texts = FIGHT },
-    { id = "pierhoenn", region = "hoenn", map = "EM_SLATEPORT_CITY", at = { x = 31, y = 45, facing = "left" },
+    { id = "pierhoenn", region = "hoenn", map = "EM_SLATEPORT_CITY", at = { x = 36, y = 41, facing = "left" },
       part = PART, level = LEVEL, texts = FIGHT },
   },
   deck = {

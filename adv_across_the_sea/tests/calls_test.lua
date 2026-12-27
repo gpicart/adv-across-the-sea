@@ -123,6 +123,7 @@ local function only(row)
   return walk(Calls.GAP)
 end
 
+calls:restart()
 t.equal(walk(Calls.GAP - 1) + asked, 0, "nobody calls in the gap, not even Emerald's")
 walk(1)
 t.equal(asked, 1, "after it Emerald is asked")
@@ -169,6 +170,25 @@ only({ id = "one" })
 list[2] = { id = "two", region = "kanto", words = "Hi!", name = "OAK" }
 t.equal(walk(Calls.GAP - 1) .. walk(1), "01", "the next one waits for the gap")
 t.check(bucket.calls.one and bucket.calls.two, "both are remembered")
+
+-- What just happened.
+list[1], list[2] = { id = "one", region = "kanto", words = "Hi!", name = "MOM" },
+  { id = "two", region = "kanto", words = "Hi!", name = "ATLAS", soon = true }
+bucket.calls = nil
+calls:restart()
+t.equal(walk(Calls.SOON_GAP - 1) .. walk(1), "01", "it is told soon after another call")
+t.check(bucket.calls.two and not bucket.calls.one, "before what can wait")
+t.equal(walk(Calls.GAP - 1) .. walk(1), "01", "which waits for the gap")
+bucket.calls, outside = nil, false
+walk(Calls.SOON_GAP)
+outside = true
+t.equal(walk(1), 1, "with the first step in the street")
+bucket.calls = { two = 1 }
+calls:open()
+t.equal(walk(Calls.SETTLE - 1) .. walk(1), "01", "a save that is opened does not wait for all of the gap")
+bucket.calls = nil
+calls:open()
+t.equal(walk(Calls.SETTLE - 1) .. walk(1), "01", "nor rings on its first steps, whatever it is")
 
 -- The trainers.
 list[1], list[2], bucket.calls = nil, nil, nil

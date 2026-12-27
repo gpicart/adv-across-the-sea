@@ -102,6 +102,26 @@ function Voyage:destination(shore)
   return self:badges(shore) >= Voyage.BADGES_TO_SAIL and shore.harbour or shore.landing
 end
 
+-- Whether the boat left the landing for good: the pier takes the player, who
+-- knows the way to it.
+function Voyage:hasMoved(shore)
+  local flag = self.ids[shore].flag(shore.harbour.known)
+  return self:canSail(shore, shore.harbour) and self:store().flags[flag] == true
+end
+
+-- The captain and the boat of a landing are not there any more.  It is asked
+-- when a map is entered, so nobody sees them go, and nothing is written: who
+-- has sailed (Voyage:hasSailed) is still known.
+function Voyage:installMove(space)
+  local isVisible, shoreOf = space.objectVisible, {}
+  for _, shore in ipairs(self.shores) do shoreOf[shore.own.noBoat] = shore end
+  function space.objectVisible(person, ...)
+    local shore = person and shoreOf[tonumber(person.flag) or 0]
+    if shore and self:store() and self:hasMoved(shore) then return false end
+    return isVisible(person, ...)
+  end
+end
+
 -- Nobody waits on a landing until the first trip there.
 function Voyage:seed(store)
   for _, shore in ipairs(self.shores) do
@@ -111,11 +131,23 @@ function Voyage:seed(store)
   end
 end
 
+-- What an older version of the mod left wrong in a save (`mended` in
+-- Shores.lua).
+function Voyage:mend(store)
+  for _, shore in ipairs(self.shores) do
+    local ids = self.ids[shore]
+    for _, row in ipairs(shore.mended or {}) do
+      if (store.vars[ids.var(row.var)] or 0) >= row.from then store.flags[ids.flag(row.set)] = true end
+    end
+  end
+end
+
 function Voyage:installSeed(flags)
   local own = flags.loadInto
   function flags.loadInto(store, saved)
     local loaded = own(store, saved)
     self:seed(store)
+    self:mend(store)
     return loaded
   end
 end

@@ -102,9 +102,17 @@ local function talkToCaptain(game, answer, until_)
   return S.settle(game, { limit = 6000, choice = function() return answer end, until_ = until_ })
 end
 
+-- Whether, since `spoken` boxes, the captain told that the boat stops elsewhere.
+local function wasWarned(spoken)
+  for i = spoken + 1, #Play.said do
+    if Play.said[i]:find("The boat can't go to", 1, true) then return true end
+  end
+  return false
+end
+
 -- From beside the captain to `map`, in the region `to`.
 local function sail(game, to, map, shot)
-  local crossed = false
+  local crossed, spoken = false, #Play.said
   Play.must(talkToCaptain(game, to.name, function()
     if M.Seagallop.isActive() and not crossed then
       crossed = true
@@ -114,9 +122,26 @@ local function sail(game, to, map, shot)
     return S.mapNow() == map and not M.Warp._busy
   end), "sails to " .. map)
   d.check(crossed, "with the crossing seen")
+  d.check(wasWarned(spoken) == (map == to.landing), "a word before it only when it is not the pier: " .. map)
 end
 
-local function refusals(game, from)
+-- Told where the boat stops, the player stays.
+local function changeOfMind(game, to)
+  local map, spoken, isAsked = S.mapNow(), #Play.said, false
+  S.talkTo(game, S.object(CAPTAIN))
+  S.settle(game, { limit = 6000, choice = function()
+    if not isAsked then
+      isAsked = true
+      return to.name
+    end
+    d.shot(game, "boat_warning_" .. to.name .. SHARD)
+    return "no"
+  end })
+  d.check(wasWarned(spoken) and S.mapNow() == map and Play.said[#Play.said]:find("Take your time"),
+    "told where the boat stops, the player can stay")
+end
+
+local function refusals(game, from, to)
   badges(from, 2)
   warp(game, unpack(from.pier))
   local map = S.mapNow()
@@ -129,6 +154,7 @@ local function refusals(game, from)
     d.check(S.mapNow() == map and Play.said[#Play.said]:find("Take your time") and #Play.said > before,
       "nor when the player stays: " .. answer)
   end
+  changeOfMind(game, to)
 end
 
 local function sayNo() return "no" end
@@ -210,8 +236,8 @@ end
 local function thereAndBack(game, from, to)
   sail(game, from, from.pier[1])
   d.check(isHere(CAPTAIN), "back at the pier")
-  local spoken = #Play.said
   sail(game, to, to.landing)
+  local spoken = #Play.said
   U.wait(120)
   d.check(not S.busy() and #Play.said - spoken <= 6, "the second landing has no welcome")
   Play.continue(game)
@@ -220,6 +246,16 @@ end
 
 local LITTLEROOT = "EM_LITTLEROOT_TOWN"
 local HOUSES = { LITTLEROOT .. "_BRENDANS_HOUSE_", LITTLEROOT .. "_MAYS_HOUSE_" }
+
+-- MOM does not stand at the door as when she waits with the RUNNING SHOES,
+-- nor in a save where an older version had left her there.
+local MOM_OUTSIDE, MOM_INSIDE = 4, 1
+local function theDoorIsFree(game)
+  d.check(not isHere(MOM_OUTSIDE), "MOM does not stand at the door")
+  S.setFlag("FLAG_HIDE_LITTLEROOT_TOWN_MOM_OUTSIDE", false)
+  Play.continue(game)
+  d.check(not isHere(MOM_OUTSIDE), "nor when an old save goes on")
+end
 
 -- Every place of the opening, to see that nothing of it is left to happen.
 local OLD_PLACES = {
@@ -233,8 +269,11 @@ local OLD_PLACES = {
   [HOENN] = function(game)
     Play.go(game, "EM_PETALBURG_CITY", "EM_ROUTE102", "EM_OLDALE_TOWN", "EM_ROUTE103", "EM_OLDALE_TOWN", "EM_ROUTE101",
       LITTLEROOT)
-    for _, house in ipairs(HOUSES) do
-      Play.go(game, house .. "1F", house .. "2F")
+    theDoorIsFree(game)
+    for i, house in ipairs(HOUSES) do
+      Play.go(game, house .. "1F")
+      d.check(isHere(MOM_INSIDE) == (i == (IS_GIRL and 2 or 1)), "MOM is in the player's house, not in the other")
+      Play.go(game, house .. "2F")
       d.shot(game, "boat_" .. house .. "2F" .. SHARD)
       Play.go(game, house .. "1F")
       d.shot(game, "boat_" .. house .. "1F" .. SHARD)
@@ -277,12 +316,35 @@ end
 
 local BADGE = { [KANTO] = Play.kantoBadge, [HOENN] = Play.hoennBadge, [JOHTO] = johtoBadge }
 
+local BOAT, TREE_FELL = 102, 0x3000 + 79
+local AT_LANDING = {
+  FR_PALLET_TOWN = { 9, 16 }, EM_ROUTE104 = { 16, 57 }, JO_NEW_BARK_TOWN = { 32, 17 },
+}
+
+-- With the pier open nobody waits where the first trip ended.
+local function landingIsEmpty(game, to)
+  if to == JOHTO then
+    warp(game, to.landing, unpack(AT_LANDING[to.landing]))
+    d.check(isHere(CAPTAIN) and isHere(BOAT), "with the tree on Route 36 the way back stays")
+    M.Space.store.flags[TREE_FELL] = true
+    warp(game, unpack(to.pier))
+  end
+  warp(game, to.landing, unpack(AT_LANDING[to.landing]))
+  d.check(not isHere(CAPTAIN) and not isHere(BOAT), "nobody waits on the landing any more")
+  d.shot(game, "boat_gone_" .. to.name .. SHARD)
+  Play.continue(game)
+  d.check(not isHere(CAPTAIN) and not isHere(BOAT), "nor after continuing")
+  warp(game, unpack(to.pier))
+  d.check(isHere(CAPTAIN), "the captain is at the pier")
+end
+
 local function piers(game, from, to)
   badges(to, 3)
   warp(game, unpack(to.pier))
   sail(game, from, from.pier[1])
   sail(game, to, to.pier[1])
   d.check(isHere(CAPTAIN), "from pier to pier, with three badges in both")
+  landingIsEmpty(game, to)
   Play.continue(game)
 end
 
@@ -298,7 +360,7 @@ local function journey(game)
   local from, to, third = unpack(TRIP)
   local starter = IS_GIRL and FIRE or GRASS
   begin(game, from)
-  refusals(game, from)
+  refusals(game, from, to)
   sail(game, to, to.landing, "boat_crossing_" .. to.name)
   welcome(game, to, starter[to])
   thereAndBack(game, from, to)

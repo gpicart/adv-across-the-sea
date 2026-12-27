@@ -5,9 +5,10 @@ local ScriptRows = require((...):gsub("[^.]+$", "") .. "ScriptRows")
 local VoyagePeople = {}
 
 local say, when = ScriptRows.say, ScriptRows.when
-local MESSAGE, RESULT = ScriptRows.MESSAGE, ScriptRows.RESULT
+local MESSAGE, YES_NO, RESULT = ScriptRows.MESSAGE, ScriptRows.YES_NO, ScriptRows.RESULT
 
 local CAPTAIN, BOAT, PROFESSOR = 101, 102, 103 -- no map has so many people
+VoyagePeople.BOAT = BOAT
 local FACING = { up = 7, down = 8, left = 9, right = 10 } -- MOVEMENT_TYPE_FACE_
 local OBTAIN = 0 -- Emerald's standard script
 local ITEM, AMOUNT = 0x8000, 0x8001 -- what OBTAIN gives
@@ -21,6 +22,10 @@ local TEXTS = {
     .. "But the TRAINERS there are strong.\\pCome back with three BADGES of\n{HERE}, and I'll take you.",
 }
 
+-- Before the pier of a region opens, the boat stops near where its story starts.
+local WARNING = "I'll leave you {LANDING}.\\p"
+  .. "The boat can't go to {PIER}\nuntil you have three {THERE} BADGES.\\p"
+  .. "Until then, I'll wait there with the\nboat. You can come back any time.\\pShall we go?"
 local ABOARD = "All aboard, then!\nNext stop, {THERE}!"
 VoyagePeople.STAY = "STAY HERE" -- the last one of the list
 local LIST = { left = 18, top = 5 } -- in tiles, over the captain's words
@@ -31,8 +36,26 @@ local function append(into, ...)
   for _, row in ipairs({ ... }) do into[#into + 1] = row end
 end
 
+local YES = 1
+
+-- To a region, once it is chosen: `warns` is the special that says whether the
+-- captain has to tell where the boat stops.
+local function chosen(key, name, warns)
+  local rows = script({ op = "specialvar", [1] = RESULT, [2] = warns })
+  append(rows, when(1, key .. "warn:" .. name))
+  append(rows, ScriptRows.jump(key .. "sail:" .. name))
+  return rows
+end
+
+local function warning(key, name)
+  local rows = script(say(key .. "warn:" .. name, YES_NO))
+  append(rows, when(YES, key .. "sail:" .. name))
+  append(rows, ScriptRows.jump(key .. "stay"))
+  return rows
+end
+
 local function sailing(key, name, special)
-  local rows = script(say(key .. "to:" .. name, MESSAGE))
+  local rows = script(say(key .. "sail:" .. name, MESSAGE))
   append(rows, { op = "closemessage" }, { op = "fadescreen", [1] = TO_BLACK }, { op = "special", [1] = special },
     { op = "waitstate" }, { op = "end" })
   return rows
@@ -40,7 +63,7 @@ end
 
 -- `key` starts the names of a captain's scripts and texts; `ask` is his
 -- special that says whether he sails, and `ends` the regions he sails to,
--- { name, sail = <special> }, in the order of the engine's list `list`.
+-- { name, sail = <special>, warns = <special> }, in the order of the engine's list `list`.
 function VoyagePeople.captainScripts(key, ask, ends, list)
   local talk = script({ op = "lock" }, { op = "faceplayer" }, { op = "specialvar", [1] = RESULT, [2] = ask })
   append(talk, when(0, key .. "refuse"))
@@ -49,7 +72,9 @@ function VoyagePeople.captainScripts(key, ask, ends, list)
   local out = { [key .. "talk"] = talk }
   for i, other in ipairs(ends) do
     append(talk, when(i - 1, key .. "to:" .. other.name))
-    out[key .. "to:" .. other.name] = sailing(key, other.name, other.sail)
+    out[key .. "to:" .. other.name] = chosen(key, other.name, other.warns)
+    out[key .. "warn:" .. other.name] = warning(key, other.name)
+    out[key .. "sail:" .. other.name] = sailing(key, other.name, other.sail)
   end
   append(talk, ScriptRows.jump(key .. "stay"))
   for _, name in ipairs({ "refuse", "stay" }) do
@@ -109,29 +134,36 @@ local function person(id, at, sprite, flag, key)
   }
 end
 
--- `sprites`: the captain's, the boat's and the professor's pictures, each
--- with the region its number is from.
+-- `sprites`: the captain's, the boat's (`bow`, `moored`: from its bow) and the
+-- professor's pictures, each with the region its number is from.
 function VoyagePeople.people(shore, place, sprites, key)
   local flag = place == shore.landing and shore.own.noBoat or 0
+  local boat = place.boat.isMoored and sprites.moored or place.boat.facing == "down" and sprites.bow or sprites.boat
   local out = {
     person(CAPTAIN, place.captain, sprites.captain.id, flag, key .. "talk"),
-    person(BOAT, place.boat, sprites.boat.id, flag),
+    person(BOAT, place.boat, boat.id, flag),
   }
   if place.professor then
     out[3] = person(PROFESSOR, place.professor, sprites.professor.id, shore.own.noProfessor)
     out[3].region = sprites.professor.region
   end
-  out[1].region, out[2].region = sprites.captain.region, sprites.boat.region
+  out[1].region, out[2].region = sprites.captain.region, boat.region
   return out
 end
 
--- The captain's words at `here`, for the boat to the regions called `names`.
-function VoyagePeople.captainTexts(key, here, names)
-  local out, there = {}, table.concat(names, " and ")
+-- The captain's words at `here`, for the boat to the shores `others`.
+function VoyagePeople.captainTexts(key, here, others)
+  local out, names = {}, {}
+  for i, other in ipairs(others) do names[i] = other.name end
+  local there = table.concat(names, " and ")
   for name, text in pairs(TEXTS) do
     out[key .. name] = text:gsub("{(%u+)}", { HERE = here, THERE = there })
   end
-  for _, name in ipairs(names) do out[key .. "to:" .. name] = ABOARD:gsub("{THERE}", name) end
+  for _, other in ipairs(others) do
+    local words = { THERE = other.name, LANDING = other.landing.name, PIER = other.harbour.name }
+    out[key .. "warn:" .. other.name] = WARNING:gsub("{(%u+)}", words)
+    out[key .. "sail:" .. other.name] = ABOARD:gsub("{(%u+)}", words)
+  end
   return out
 end
 
