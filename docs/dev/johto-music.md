@@ -14,6 +14,7 @@ Johto sounds with the songs of Crystal, arranged for this console: Emerald's ins
 | The instruments, with where each one is at home and how loud it is | `src/GscBand.lua` |
 | The arrangement: a row of `src/GscSongs.lua` and the notes become a song for this console | `src/GscArranger.lua` |
 | The octave of each one, with the tune over the rest | `src/GscOctaves.lua` |
+| Who sings under the tune of a jingle, in its chord | `src/GscChorus.lua` |
 | Which strokes of the drums have a voice left | `src/GscRoom.lua` |
 | How a held note trembles and dies away | `src/SongBreath.lua` |
 | Its bytes, and the engine playing them | `src/SongBytes.lua`, `src/SongDeck.lua` |
@@ -28,7 +29,7 @@ Edit its row in `GscSongs.TOWNS` and the other lists of `src/GscSongs.lua`; the 
 
 What limits it: the engine has five voices with recorded instruments and four of the old chip at once, and a sixth takes the place of another. That is why what is held is one note, why the hats are the chip's noise and why a struck chord shares its notes with a square.
 
-What makes an instrument sound poor: a recording played far slower or faster than the game plays it. Slower than about 8 kHz a harp, a marimba, a guitar or a plucked string is dull and noisy. So `home`, `low` and `high` in `src/GscBand.lua` are the keys Emerald's and FireRed's own songs give to each recording, and a melody is moved to them by whole phrases. The oboe, the koto, the church organ, the pan pipe and the whistle are not in the band: their recordings are rough and the game hardly uses them. What runs fast, such as the start of a battle, is for the strings, and a tune of short notes for the flute: the trumpet stumbles over both. A flute has a square with it, as in the game: `also` with its name. It is not for a tune that is held high: over `sweet` it is shrill, so it is played softer there, and a tune with much of its time over key 88 is for the strings, the accordion or a brass that has it at home.
+What makes an instrument sound poor: a recording played far slower or faster than the game plays it. Slower than about 8 kHz a harp, a marimba, a guitar or a plucked string is dull and noisy. So `home`, `low` and `high` in `src/GscBand.lua` are the keys Emerald's and FireRed's own songs give to each recording, and a melody is moved to them by whole phrases. The oboe, the koto, the church organ, the pan pipe and the whistle are not in the band: their recordings are rough and the game hardly uses them. What runs fast, such as the start of a battle, is for the strings, and a tune of short notes for the flute: the trumpet stumbles over both. A flute has a square with it, as in the game: `also` with its name. Every instrument has a height that nine tenths of what the game's songs give it do not pass (`sweet`: 82 for a flute, 84 for strings, 81 for a trumpet, 78 for a horn and 76 for an accordion). Over it they are shrill, so they are played softer there, and a tune that stays there is for another one.
 
 A song grows with `from`, the turn where a part joins, and with one rhythm for each turn. The bass, what runs and the second voice go to the chip when the kettledrums and the snare need the room.
 
@@ -43,6 +44,8 @@ All the songs of Crystal have their row. Kanto's are not placed anywhere, becaus
 `mix` is how loud each one is and where, as measured in the game's own songs. A battle has: every recording at the same volume and near the middle, two voices that change instrument every four bars, a bass, kettledrums and a snare. The chip only sings along in some turns. An earlier version had a square, a wave, held strings, a kick and hats all the time, and the instruments could not be told apart.
 
 Everything else is a `place`: the tune and the bass are as loud as each other, who goes along is lower and to one side, and there are about three recordings and one voice of the chip at a time, no more. What is added takes turns of four bars (`on`): the held strings in one, a few notes of a square to one side in the next. A square goes along only with the flute. Before, the strings, two squares and a second voice sounded all the time under a tune that was much louder than the bass, and everything was mud. When a tune changes who sings, look again at whether it is still over the second voice.
+
+A `jingle` has its own mix. The game's are a chord of one instrument that strikes together (three harps for an item, two flutes for a TM, two trumpets for a badge), a square and a bass, with nothing held under them. A trumpet alone over a horn and held strings sounds poor in so short a time. `chorus` adds the voice that Crystal had no channel for, out of the notes that are already there.
 
 ## Checks
 
