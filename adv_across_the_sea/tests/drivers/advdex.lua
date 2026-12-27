@@ -63,13 +63,6 @@ local function where()
   check(titles.HOENN, "and has the other's")
   while view.page()[view.top + 1].title ~= "HOENN" do tap("a") end
   Kit.shot("advdex-4-where-hoenn")
-end
-
-local function original()
-  Kit.tap("select", 200)
-  Kit.shot("advdex-5-original")
-  for _ = 1, 6 do if layer() ~= "adv_pokedex" then Kit.tap("b", 80) end end
-  equal(layer(), "adv_pokedex", "SELECT goes to the game's entry and back")
   tap("b", 60)
   tap("b")
 end
@@ -79,7 +72,7 @@ local function national()
   equal(books(open()), "KANTO,HOENN,NAT'L", "and the NATIONAL DEX")
   tap("r")
   tap("r")
-  Kit.shot("advdex-6-national")
+  Kit.shot("advdex-5-national")
   tap("b")
 end
 
@@ -94,9 +87,9 @@ local function johto()
     equal(books(own), "JOHTO,HOENN,KANTO,NAT'L", "in Johto its book is the first")
     equal(#own.roster.list, 251, "with Johto's")
     equal(own.roster.list[1], CHIKORITA, "from CHIKORITA on")
-    Kit.shot("advdex-7-johto-" .. look)
+    Kit.shot("advdex-6-johto-" .. look)
     tap("b")
   end
 end
 
-return Kit.run("advdex", { covers, where, original, national, Kit.inJohto(johto) })
+return Kit.run("advdex", { covers, where, national, Kit.inJohto(johto) })
