@@ -114,6 +114,7 @@ function Reader:note(byte)
   local step, units = math.floor(byte / 16), (byte % 16 + 1) * self.length
   local out = { at = self.now, length = units, volume = self.volume, fade = self.fade, wave = self.wave,
     duty = self.duty }
+  if self.number == 3 then out.fade = nil end -- the wave does not fade: what comes there is its shape
   self.now = self.now + units
   if step == 0 then return end
   if self.number == 4 then

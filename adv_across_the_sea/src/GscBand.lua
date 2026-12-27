@@ -51,17 +51,17 @@ GscBand.INSTRUMENTS = {
   tuba = from(15, 58, 0.8, { home = 50, low = 28, high = 58 }),
   horn = from(53, 60, 0.66, { home = 67, low = 46, high = 86, vibrato = 1 }),
   flute = from(15, 73, 0.84, { home = 82, low = 67, high = 95, vibrato = 2 }),
-  panpipe = from(166, 75, 1.45, { home = 81, low = 65, high = 91, octave = 1, vibrato = 2 }),
-  whistle = from(151, 78, 0.8, { home = 86, low = 72, high = 96, octave = 2, vibrato = 2 }),
   drums = from(128, 0, 1, { low = 0, high = 127, short = true }),
   square = chip(SongChips.square(1, 1, 5), 0.68),
   echo = chip(SongChips.square(2, 1, 5), 0.68),
   soft = from(52, 4, 1, { home = 78, low = 48, high = 100 }),
   lining = from(52, 7, 1, { home = 78, low = 48, high = 100 }), -- as soft, by the other square
   thin = chip(SongChips.square(1, 0, 4), 1),
+  arp = from(52, 7, 0.8, { home = 74, low = 55, high = 88 }),
   pluck = chip(SongChips.square(2, 2, 0), 0.68),
   hat = chip(SongChips.noise(1), 0.42, { low = 0, high = 127, short = true }),
   open = chip(SongChips.noise(3), 0.42, { low = 0, high = 127, short = true }),
+  low = from(23, 87, 0.68, { low = 28, high = 60 }),
   saw = chip(SongChips.saw(), 0.6, { low = 36 }),
 }
 

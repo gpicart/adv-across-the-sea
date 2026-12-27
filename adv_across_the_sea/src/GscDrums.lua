@@ -31,7 +31,10 @@ local TOMS = { [SNARE] = "X.x.x...........", [HIGH_TOM] = "......x.x.......", [M
   [LOW_TOM] = "..............X.", [KICK] = "X.......x......." }
 local ROLL = { [SNARE] = "..........o.xxXX", [KICK] = "X.......x......." }
 
--- `isLast`: the drums ask for a voice after everyone else.
+GscDrums.OPENING = { [RIM] = "........o.o.xxxx" }
+
+-- `isLast`: the drums ask for a voice after everyone else.  `isWhole`: all of it
+-- is played, whatever Crystal's drums do.
 GscDrums.RHYTHMS = {
   battle = { [KICK] = { "X..x..x...x..x..", "X..x..x...x.x.x." }, [SNARE] = "....X.......X..-",
     [HAT] = "x-o-x-o-x-o-x-o-",
@@ -42,6 +45,16 @@ GscDrums.RHYTHMS = {
   march = { [KICK] = "X.......x.......", [SNARE] = { "....x..o....x.oo", "....x..o..o.x.oo" },
     [HAT] = "o...o...o...o...",
     fill = ROLL, isLast = true },
+  -- The snare of the game's own marches, which never rests.
+  epic = { [KICK] = { "X.......x.x.....", "X.......x.....x." }, [RIM] = { "x.oox.oox.oox.oo", "x.oox.oox.ooxxxx" },
+    [TAMBOURINE] = "..o...o...o...o.", fill = { [RIM] = "x.oox.ooxxxxXXXX", [KICK] = "X.......x......." },
+    isLast = true, isWhole = true },
+  parade = { [KICK] = "x.......x.......", [RIM] = { "x.o.x.oox.o.x.oo", "x.o.x.oox.oox.oo" },
+    [TAMBOURINE] = "..o...o...o...o.",
+    fill = {}, isLast = true },
+  triple = { [KICK] = "X...........", [RIM] = { "x.oox.x.x.x.", "x.oox.x.xxxx" },
+    [TAMBOURINE] = "....o...o...", fill = {},
+    isLast = true, isWhole = true },
   pop = { [KICK] = { "X.....x.x.......", "X.....x.x..x...." }, [SNARE] = "....x.......x...", [HAT] = "o.-.o.-.o.-.o.-.",
     fill = ROLL, isLast = true },
   light = { [KICK] = "x.........x.....", [RIM] = "....o.......o...",
@@ -58,7 +71,7 @@ GscDrums.RHYTHMS = {
   sneak = { [KICK] = "x.....o...o.....", [RIM] = "....o..-....o...",
     [TAMBOURINE] = "o.--o.--o.--o.--", fill = {}, isLast = true },
   dark = { [KICK] = { "x...............", "x.........o....." }, [LOW_TOM] = "............-.o.", fill = {} },
-  waltz = { [KICK] = "x...........", [RIM] = "....-...-...", [HAT] = "o...-...-...", fill = {} },
+  waltz = { [KICK] = "x...........", [TAMBOURINE] = "....o...o...", fill = {}, isLast = true },
   ride = { [KICK] = "x.....x.........", [RIM] = "....x.......x...",
     [RIDE] = "o.o-o.o-o.o-o.o-", fill = ROLL, isLast = true },
 }

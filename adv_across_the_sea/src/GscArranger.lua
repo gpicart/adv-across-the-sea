@@ -5,6 +5,7 @@
 -- `row`, a row of src/GscSongs.lua:
 --
 --   beats    of a bar (4), and `half`, how long a chord lasts, in beats (2)
+--   intro    who plays each role before the song gets going, by its name
 --   turn     bars until the song turns: the next one sings, and the drums say
 --            so (8)
 --   lead     who sings; a list takes turns.  `also` sings along: { who,
@@ -15,8 +16,12 @@
 --   parts    what is added: { who, pattern, floor =, notes =, level = }.  A
 --            pattern is a bar in sixteenths: a number is that note of the
 --            chord, x is `notes` of them at once, one for each `who` when
---            it is a list, and = holds what sounds.  A single note is the
---            one that the song says the least
+--            it is a list, r is its root, and = holds what sounds.  A single
+--            note is the one that the song says the least.  `from` is the turn
+--            where it joins, from 0
+--   drums    a rhythm of src/GscDrums.lua, or a list: one for each turn, and
+--            the last one for the rest
+--   crash    a cymbal when the song turns; a number is the turn it begins with
 --   enters   the bar where what is added begins, if not with the round
 --   level    of all of it; `up`, in keys
 local folder = (...):gsub("[^.]+$", "")
@@ -62,9 +67,10 @@ function Work:put(track, at, length, key, level)
     level = math.max(1, math.min(LOUDEST, math.floor(level * on * track.force + 0.5))) }
 end
 
--- Which turn of the song a moment is in, from 0; it begins with the round.
+-- Which turn of the song a moment is in, from 0; it begins with the round
+-- and what comes before is of the first.
 function Work:turnAt(at)
-  return math.floor((at - self.start) / (self.bar * self.turn))
+  return math.max(0, math.floor((at - self.start) / (self.bar * self.turn)))
 end
 
 -- How long a note of Crystal is heard: the fast ones die before their end.
@@ -85,11 +91,11 @@ local function force(note, number)
 end
 
 -- Who plays each note of a role, taking turns.
-local function shared(self, role, names, only)
+local function shared(self, role, names, only, opener)
   local out = {}
   for _, note in ipairs(self.voices[role]) do
     local turn = self:turnAt(note.at)
-    local name = names[turn % #names + 1]
+    local name = opener and note.at < self.enters and opener or names[turn % #names + 1]
     if not only or turn % 2 == 1 then
       out[name] = out[name] or {}
       table.insert(out[name], note)
@@ -98,11 +104,20 @@ local function shared(self, role, names, only)
   return out
 end
 
+local function withOpener(names, opener)
+  local out = { opener or nil }
+  for _, name in ipairs(names) do
+    if name ~= opener then out[#out + 1] = name end
+  end
+  return out
+end
+
 -- `stays`: it is not moved to where the instrument is at home.
 function Work:sing(role, who, volume, shift, only, stays)
   local names = type(who) == "table" and who or { who }
-  local parts = shared(self, role, names, only)
-  for _, name in ipairs(names) do
+  local opener = self.row.intro and not self.layer and self.row.intro[role]
+  local parts = shared(self, role, names, only, opener)
+  for _, name in ipairs(withOpener(names, opener)) do
     local notes = parts[name] or {}
     local track = self:track(role .. (self.layer or "") .. name, name, volume, PAN[self.layer or role] or PAN[role])
     local own = stays and 0 or GscBand.shift(track.instrument, notes)
@@ -168,6 +183,7 @@ end
 -- The keys that a mark of a pattern strikes.
 function Work:struck(mark, at, chord, part)
   local floor = part.floor or 60
+  if mark == "r" then return { GscHarmony.root(chord, floor) } end
   if mark ~= "x" then
     local keys = GscHarmony.keys(chord, floor, tonumber(mark))
     return { keys[#keys] }
@@ -183,7 +199,7 @@ function Work:figure(index, part)
     local step = math.floor(at / STEP) % #pattern + 1
     local mark = pattern:sub(step, step)
     local chord = self.chords[math.floor(at / self.half) + 1]
-    if mark ~= "." and mark ~= HOLD and chord and self:sounds(at) then
+    if mark ~= "." and mark ~= HOLD and chord and self:sounds(at) and self:turnAt(at) >= (part.from or 0) then
       local length = (1 + #pattern:match("^=*", step + 1)) * STEP * (part.gate or DRAWN)
       for i, key in ipairs(self:struck(mark, at, chord, part)) do
         local who = names[i] or names[#names]
@@ -196,8 +212,14 @@ end
 
 local FAMILY = { [40] = 38, [39] = 38, [46] = 42, [53] = 42, [54] = 42 }
 
+-- The rhythm of a turn of the song.
+function Work:rhythmOf(turn)
+  local names = self.row.drums
+  if type(names) == "table" then names = names[math.max(1, math.min(#names, turn + 1))] end
+  return names and GscDrums.RHYTHMS[names]
+end
+
 function Work:drums()
-  local rhythm = GscDrums.RHYTHMS[self.row.drums]
   local drums = self:track("drums", "drums", VOLUME.drums * (self.row.beat or 1), PAN.drums)
   local there, taken = {}, {}
   local function put(at, key, level)
@@ -213,32 +235,39 @@ function Work:drums()
     if note.at >= self.start then there[family] = (there[family] or 0) + 1 end
     put(note.at, note.key, note.level)
   end
-  if rhythm then self:rhythm(rhythm, put, function(key) return (there[FAMILY[key] or key] or 0) > 8 end) end
+  if self.row.drums then self:rhythm(put, function(key) return (there[FAMILY[key] or key] or 0) > 8 end) end
 end
 
--- Our own rhythm, but for what Crystal's drums play already.
-function Work:rhythm(rhythm, put, isThere)
+-- A rhythm without what Crystal's drums play already, and its last bar.
+local function ownPart(rhythm, isThere)
   local own = {}
   for key, pattern in pairs(rhythm) do
-    if type(key) == "number" and not isThere(key) then own[key] = pattern end
+    if type(key) == "number" and (rhythm.isWhole or not isThere(key)) then own[key] = pattern end
   end
-  local fill = next(rhythm.fill) and not isThere(38) and rhythm.fill or own
+  return own, next(rhythm.fill) and (rhythm.isWhole or not isThere(38)) and rhythm.fill or own
+end
+
+function Work:rhythm(put, isThere)
+  local crash = tonumber(self.row.crash) or self.row.crash and 0 or math.huge
   for at = self.enters, self.finish - 1, self.bar do
     local bar = math.floor((at - self.start) / self.bar)
     local isLast = (bar + 1) % self.turn == 0 or at + self.bar >= self.finish
+    local turn = self:turnAt(at)
+    local own, fill = ownPart(self:rhythmOf(turn), isThere)
     if self:sounds(at) or self:sounds(at + self.bar / 2) then
       GscDrums.bar(isLast and fill or own, bar, at, STEP, put)
-      if self.row.crash and (bar % self.turn == 0 or at == self.enters) then put(at, GscDrums.CRASH, 88) end
+      if turn >= crash and (bar % self.turn == 0 or at == self.enters) then put(at, GscDrums.CRASH, 88) end
     end
   end
-  if self.row.crash and self.enters > 0 then self:opening(put) end
+  if self.enters > 0 and crash <= 0 then self:opening(put) end
 end
 
--- Until the song gets going, the beat alone.
+-- Until the song gets going, a cymbal and the snares that come closer: more
+-- would cover what runs.
 function Work:opening(put)
-  put(0, GscDrums.CRASH, 96)
-  for at = 0, self.enters - 1, BEAT do put(at, 36, at % self.bar == 0 and 104 or 84) end
-  GscDrums.bar(GscDrums.RHYTHMS.march.fill, 0, self.enters - self.bar, STEP, put)
+  put(0, GscDrums.CRASH, 92)
+  for at = 0, self.enters - 1, self.bar do put(at, 36, 92) end
+  GscDrums.bar(GscDrums.OPENING, 0, self.enters - self.bar, STEP, put)
 end
 
 -- What the harmony is found from: all that is sung, and less what runs.
@@ -288,7 +317,7 @@ function Work:arrange()
   local row = self.row
   local up = row.up or 0
   self:sing("lead", row.lead or "flute", VOLUME.lead * (row.leads or 1), up)
-  local isLast = row.drums and GscDrums.RHYTHMS[row.drums].isLast
+  local isLast = row.drums and self:rhythmOf(0).isLast
   if (row.drums or #self.played > 0) and not isLast then self:drums() end
   local shift = self:bassShift()
   if row.bass ~= false then

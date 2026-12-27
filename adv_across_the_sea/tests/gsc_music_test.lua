@@ -67,6 +67,9 @@ t.equal(score.channels[1].finish / QUARTER, 5, "and is four long")
 t.equal(#score.channels[3].notes >= 4, true, "what is said a number of times, and what is called")
 t.equal(told(score.channels[4].notes):sub(1, 7), "0:4 1:3", "the drums")
 
+t.equal(score.channels[3].notes[1].fade, nil, "the wave has a shape where the others have how they fade")
+t.check(score.channels[1].notes[1].fade, "and the others have it")
+
 -- All of it going round together.
 local song = Voices.straight(score, 4 * QUARTER)
 t.check(song.loop and song.finish > song.loop, "it goes round")
@@ -145,6 +148,19 @@ for name, row in pairs(Songs.byName) do
   end
 end
 t.check(count > 100, "all the songs")
+
+-- Who opens, who joins later and the root of a chord.
+local function layered(row)
+  local _, made = Arranger.arrange(score, row)
+  return made
+end
+local HELD = { "timpani", "r===============", level = 1, floor = 40 }
+local layers = layered({ turn = 1, enters = 1, intro = { lead = "horn" }, lead = "flute", drums = { "soft", "epic" },
+  parts = { HELD, { "strings", "x===============", level = 1, from = 200 } } })
+t.check(layers.leadhorn and layers.leadflute, "one opens and another sings")
+t.equal(layers.leadhorn[#layers.leadhorn].at < layers.leadflute[1].at, true, "in that order")
+t.equal(layers.part1timpani[1].key % 12, 0, "the kettledrum is on the root")
+t.equal(layers.part2strings, nil, "who has not joined yet is not heard")
 
 -- One that ends does.
 score.channels = { score.channels[1] }
