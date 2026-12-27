@@ -472,7 +472,7 @@ local function prepare(score, row)
   self.start = math.floor(self.start / bar + 0.5) * bar
   self.enters = row.enters and row.enters * bar or math.min(self.start, 2 * bar)
   self:listen()
-  self.voices = GscVoices.roles(song, bar * (row.window or 4), row.roles)
+  self.voices = GscVoices.roles(song, bar * (row.window or 4), row.roles, self.half)
   if row.split then splitBass(self.voices, row.split) end
   if row.mix == "jingle" then
     for _, role in ipairs({ "third", "bass" }) do self.voices[role] = held(self.voices[role], self.voices.lead) end
