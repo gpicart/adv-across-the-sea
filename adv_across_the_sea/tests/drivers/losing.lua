@@ -10,12 +10,12 @@ local J = dofile(debug.getinfo(1, "S").source:match("^@(.*/)") .. "johto_kit.lua
 local Kit = J.Kit
 local M = Kit.M
 local Story = require("tests.drivers.em_story_util")
-local Rush = require("src.ui.game3.whiteout_rush")
 local CENTER = "JO_AZALEA_CENTER"
 local WEAK, STRONG = 2, 100 -- levels
-local STILL, LONG = 60, 900 -- frames: nothing else comes, and a scene begins
+local LONG = 900 -- frames for a scene to begin
 local MONDAY = 2
 local HELPER = 149 -- DRAGONITE
+local FLAMETHROWER = 53
 
 local date = os.date
 rawset(os, "date", function(format, at)
@@ -90,25 +90,13 @@ local function start(row)
   return before
 end
 
--- The words of losing are read, over the black and at the CENTER.
-local function canWalk() return not Rush.isActive() and not Kit.busy() end
-
--- A talk may begin some frames after the one before it.
-local function rest()
-  local still = 0
-  Kit.waitFor(function()
-    still = canWalk() and still + 1 or 0
-    if still == 0 then Kit.tap("a") end
-    return still > STILL
-  end, LONG)
-  Kit.check(canWalk(), "and walks")
-end
-
 -- The first of the party, at that level.
 local function level(number, hp)
   local mon = M.Session.party[1]
   Story.setLevel(mon, number)
   mon.hp = hp or mon.maxHp
+  -- With another one the bot may not win.
+  mon.moves = { { id = FLAMETHROWER, pp = 15, ppUps = 0 } }
 end
 
 local function lose(row)
@@ -117,7 +105,7 @@ local function lose(row)
   level(WEAK, 1)
   local before = start(row)
   Story.settle(Kit.game, { limit = 20000 })
-  rest()
+  J.rest()
   Kit.shot(row.id .. "-lost")
   Kit.equal(M.Map.current, row.wakes or CENTER, row.id .. " wins, and the player wakes up")
   Kit.check(M.Session.party[1].hp > 1, "in health")
@@ -126,7 +114,7 @@ local function lose(row)
   for _ = 1, row.helpers or 0 do M.Party.giveMonToPlayer(M.Session, HELPER, STRONG) end
   start(row)
   Story.settle(Kit.game, { limit = 20000 })
-  rest()
+  J.rest()
   Kit.shot(row.id .. "-won")
   Kit.equal(M.Map.current, row.map, "and then loses")
   setUp()

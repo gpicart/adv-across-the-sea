@@ -16,12 +16,11 @@ local hoenn
 local function hears(text, shot) RadioKit.hears(text, "hoennair", shot) end
 
 local function setUp()
-  J.begin("JO_GOLDENROD_CITY", 14, 20)
+  J.begin(TOWN, 8, 9)
   Kit.setFlag(J.flagId("RADIO_GIVEN"))
   for _, row in ipairs(Kit.game.mods.exports.adv_across_the_sea.regions()) do
     if row.id == "hoenn" then hoenn = row end
   end
-  Kit.go(TOWN, 8, 9)
 end
 
 local function quietDay()

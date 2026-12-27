@@ -159,7 +159,7 @@ t.equal(only({ needs = "newTMs" }), 1, "and is, whatever the badges since")
 t.equal(only({ ashore = true }), 1, "about the boat, to who has not taken it")
 hasSailed = true
 t.equal(only({ ashore = true }), 0, "and to nobody else")
-t.equal(only({ radio = true }), 0, "no RADIO without Johto")
+t.equal(only({ radio = true }), 0, "no RADIO to give")
 local hasRadio = false
 calls.own.radio = { isHeld = function() return hasRadio end, give = function() hasRadio = true end }
 t.equal(only({ radio = true }), 1, "the call of the RADIO")
