@@ -70,6 +70,7 @@ A driver plays the real game headless with the mod installed. It needs the playe
     tools/driver.sh adv_across_the_sea/tests/drivers/devon.lua  # where the POKéNAV went: MR. STONE and the scientist outside, also with MENU on CLASSIC
     tools/driver.sh adv_across_the_sea/tests/drivers/summary.lua # the POKéPAD's summary of a POKéMON, every page
     tools/driver.sh adv_across_the_sea/tests/drivers/rematches.lua # Kanto's trainers in the PHONE: numbers, calls, rematches
+    DRIVER_SHARDS=4 tools/driver.sh adv_across_the_sea/tests/drivers/trainer_pairs.lua # Kanto's and Johto's trainers who fight together, each pair
     DRIVER_SHARDS=4 DRIVER_SPEED=6 tools/driver.sh adv_across_the_sea/tests/drivers/finale.lua # his later meetings, the middle of the sea and the rematch
     tools/driver.sh adv_across_the_sea/tests/drivers/legendmap.lua # the SEA MAP: its marks, the BAG and SELECT
     DRIVER_SPEED=6 DRIVER_SHARDS=2 tools/driver.sh adv_across_the_sea/tests/drivers/weather.lua # the mapmaker keeps his weather up

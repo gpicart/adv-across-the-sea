@@ -97,6 +97,7 @@ local LOST, NO_ROOM = 1, 2
 local NO_WARP = 0xFF
 local ALL_MONEY = 999999
 local GOES_ON = 1 -- the kind of battle that a script follows
+local DOUBLE = 4 -- and the one for two POKéMON at a time
 local PURSE_X, PURSE_Y = 20, 1 -- where the coins are seen, in tiles
 local AGAIN = 5 -- and that of somebody who was beaten and wants another
 
@@ -509,15 +510,18 @@ end
 
 -- A trainer who is met by their eyes, and what they say from then on; `won`:
 -- the steps right after losing to the player.  The second battle is the one of
--- those who come back; the engine passes over it until they want it.
+-- those who come back; the engine passes over it until they want it.  Two
+-- who are one trainer, TWINS, fight two against two: `few` is what they say to
+-- whoever has not got two POKéMON.
 function OwnScripts:trainer(key, people, fight, steps, won)
   self.key, self.people, self.count, self.before = key, people, 0, {}
   local after = won and self:beaten(key .. ":won", won)
   self:begin(key)
   local number, intro, defeat = named(self.names.trainers, fight.id), self:text(fight.texts.intro),
     self:text(fight.texts.defeat)
-  self:add({ op = "trainerbattle", type = after and GOES_ON or 0, trainer = number, localId = 0, introText = intro,
-    defeatText = defeat, eventScript = after, [1] = number, [2] = 0 })
+  local few = fight.few and self:text(fight.few)
+  self:add({ op = "trainerbattle", type = few and DOUBLE or after and GOES_ON or 0, trainer = number, localId = 0,
+    introText = intro, defeatText = defeat, notEnoughText = few, eventScript = after, [1] = number, [2] = 0 })
   if self.names.comesBack(fight.id) then
     self:add({ op = "trainerbattle", type = AGAIN, trainer = number, localId = 0, introText = intro,
       defeatText = defeat, [1] = number, [2] = 0 })

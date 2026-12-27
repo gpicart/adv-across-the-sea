@@ -496,6 +496,7 @@ JohtoStory.fights = {
   },
   {
     id = "amymay", name = "AMY & MAY", like = "TWINS", party = { { "SPINARAK", 10 }, { "LEDYBA", 10 } },
+    few = "AMY: You only have one POKéMON?\\pMAY: There are two of us!",
     texts = { intro = "AMY: You want to fight the LEADER?\\p"
       .. "MAY: We're first!",
       defeat = "AMY & MAY: Oh, no!" },
@@ -641,6 +642,7 @@ JohtoStory.fights = {
   },
   {
     id = "annanne", name = "ANN & ANNE", like = "TWINS", party = { { "CLEFAIRY", 16 }, { "JIGGLYPUFF", 16 } },
+    few = "ANN: We battle together.\\pANNE: So bring two POKéMON!",
     texts = { intro = "ANN: We do everything together!\\pANNE: Everything!",
       defeat = "ANN & ANNE: We lost\ntogether, too…" },
   },
