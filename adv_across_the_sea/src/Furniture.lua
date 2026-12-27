@@ -20,6 +20,9 @@
 --             draw   gives its picture, in place of `rows`: its last cell is
 --                    under the people and the rest over them, unless it is
 --                    `flat`; `high` is how many cells it has downwards
+--             frames it sways: how many pictures `draw(frame)` gives, from 0.
+--                    Only what is over the people moves, and nothing else is
+--                    drawn on top of it
 --
 -- Most blocks are the same in all of Kanto's houses; `pair` is the set of
 -- tiles of those that are not.
@@ -46,6 +49,7 @@ local TinPieces = require(folder .. "TinPieces")
 local TinRoof = require(folder .. "TinRoof")
 local TowerFloor = require(folder .. "TowerFloor")
 local TowerRails = require(folder .. "TowerRails")
+local TowerStairs = require(folder .. "TowerStairs")
 local UndergroundPieces = require(folder .. "UndergroundPieces")
 
 local Furniture = { PAIR = "player_house" }
@@ -151,10 +155,11 @@ Furniture.pieces = {
   longMats = { pair = DOJO, whole = true, rows = tatami(3, 7) },
   dojoMat = { pair = DOJO, whole = true, worn = true, rows = { { 0x2E0, 0x2E1, 0x2E2 }, { 0x01A, 0x01B, 0x01C } } },
   nightMat = { pair = DOJO, whole = true, rows = { { 0x2E0, 0x2E1, 0x2E2 }, { 0x01A, 0x01B, 0x01C } } },
-  pillar = { draw = SproutPillar.pillar, high = 11,
-    solid = { "..", "..", "..", "..", "..", "..", "..", "..", "##", "##", "##" } },
+  pillar = { draw = SproutPillar.pillar, high = 11, frames = SproutPillar.FRAMES,
+    solid = { "", "", "", "", "", "", "", "", ".##.", ".##.", ".##." } },
   stepsUp = { draw = SproutPillar.stepsUp, high = 2, flat = true },
-  pillarTop = { draw = SproutPillar.top, high = 5, solid = { "..", "..", "##", "##", "##" } },
+  pillarTop = { draw = SproutPillar.top, high = 5, frames = SproutPillar.FRAMES,
+    solid = { "", "", ".##.", ".##.", ".##." } },
   diningTable = { cut = { 3, 3, 90, 58 }, solid = { "......", "..##..", "..##..", "......" }, rows = {
     { 0x0C3, 0x0C4, 0x0C4, 0x0C4, 0x0C4, 0x0C5 }, { 0x0CB, 0x0C6, 0x0C8, 0x0C9, 0x0C7, 0x0CD },
     { 0x0CB, 0x0C6, 0x0D0, 0x0D1, 0x0C7, 0x0CD }, { 0x0D3, 0x0D4, 0x0D4, 0x0D4, 0x0D4, 0x0D5 },
@@ -195,7 +200,7 @@ Furniture.pieces = {
     rows = { { 0x015, 0x028, 0x028 }, { 0x005, 0x006, 0x007 }, { 0x00D, 0x00E, 0x00F } } },
 }
 for _, more in ipairs({ FarmPieces, HideoutPieces, SteelFloor, TowerFloor, IceFloor, RocketMachine, GymPieces,
-  TowerRails, RadioPieces, UndergroundPieces, DragonFloor, CasinoPieces,
+  TowerRails, TowerStairs, RadioPieces, UndergroundPieces, DragonFloor, CasinoPieces,
   LeagueRooms, TinPieces, TinRoof, RuinPieces }) do more.add(Furniture.pieces) end
 
 return Furniture
