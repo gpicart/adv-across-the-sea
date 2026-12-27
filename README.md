@@ -29,7 +29,7 @@ You do not need any other mod.
 
 An option for starting over in each region, so you don't cross the sea with a team that beats everybody.
 
-With it on, each region has a maximum level. A Pokemon above it cannot battle there. Every badge you win in that region raises the maximum:
+With it on, each region has a maximum level. A Pokemon above it cannot battle there. The badges you win in that region raise the maximum:
 
 | Badges in the region | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
