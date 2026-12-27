@@ -2,6 +2,7 @@
 -- once; with the cursor on one, or while one is being learned, a list with
 -- the words of the one under it.
 local folder = (...):gsub("[^.]+$", "")
+local MoveCategory = require(folder .. "MoveCategory")
 local PadPainter = require(folder .. "PadPainter")
 local PadTypes = require(folder .. "PadTypes")
 local SummaryMoves = require(folder .. "SummaryMoves")
@@ -16,7 +17,6 @@ local CARDS = { y = 34, height = 23, pitch = 24 }
 -- By how many rows there are.
 local ROWS = { [4] = { y = 33, height = 15, pitch = 14 }, [5] = { y = 32, height = 14, pitch = 12 } }
 local WORDS = { bottom = 129, pitch = 9, tight = 8 }
-local MARK = 16 -- how wide a category's is
 local HEART = 7
 local INK = {
   name = ink("383c54", nil, true), held = ink("be2c2c", nil, true), label = ink("8c8268", nil, true),
@@ -29,9 +29,9 @@ local function heart(body, light)
   return PadPainter.picture({ colors = { o = body, h = light }, rows = SHAPE })
 end
 
--- `drawCategory(category, x, y)`: another mod's.
-function SummaryMovesPage.new(engine, frame, pieces, drawCategory)
-  return setmetatable({ engine = engine, frame = frame, pieces = pieces, drawCategory = drawCategory },
+-- `categories`: src/MoveCategory.lua.
+function SummaryMovesPage.new(engine, frame, pieces, categories)
+  return setmetatable({ engine = engine, frame = frame, pieces = pieces, categories = categories },
     SummaryMovesPage)
 end
 
@@ -54,6 +54,7 @@ function SummaryMovesPage:hearts(kind, count, x, y)
 end
 
 function SummaryMovesPage:drawBadge(move, y)
+  if move.type then return PadTypes.drawBadge(self.engine, self.frame, move.type, INSIDE.left, y) end
   if move.badge then PadTypes.draw(self.engine, move.badge, INSIDE.left, y) end
 end
 
@@ -79,7 +80,9 @@ function SummaryMovesPage:drawCard(move, y)
     self:hearts("appeal", move.appeal, INSIDE.name, line)
     return self:hearts("jam", move.jam, INSIDE.right - move.jam * (HEART + 1), line)
   end
-  if move.category then self.drawCategory(move.category, INSIDE.left + (PadTypes.WIDTH - MARK) / 2, line + 3) end
+  if move.category then
+    self.categories:draw(move.category, INSIDE.left + (PadTypes.WIDTH - MoveCategory.WIDTH) / 2, line + 3)
+  end
   self:pair("POW", move.power, INSIDE.name, line)
   self:pair("ACC", move.accuracy, INSIDE.name + 50, line)
 end
@@ -120,8 +123,8 @@ function SummaryMovesPage:drawNumbers(move, y)
   end
   local x = INSIDE.left
   if move.category then
-    self.drawCategory(move.category, x, y + 2)
-    x = x + MARK + 4
+    self.categories:draw(move.category, x, y + 2)
+    x = x + MoveCategory.WIDTH + 4
   end
   self:pair("POWER", move.power, x, y)
   local width = self.frame.font.measure("ACC." .. move.accuracy, INK.label) + 4

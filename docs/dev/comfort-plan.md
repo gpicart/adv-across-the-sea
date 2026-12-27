@@ -1,29 +1,22 @@
 # Comfort: plan
 
-Small helps for the Gen 3 games on gen1recomp (Ruby, Sapphire, Emerald,
-FireRed, LeafGreen). The first one is FREE HM: the moves of the HMs work on
-the map without teaching them.
+Small helps on the way, as rows of OPTIONS. The first one is FREE HM: the moves
+of the HMs work on the map without teaching them.
 
-Two parts:
-
-- **adv_comfort** (Advance Comfort), a new mod in its own repository,
-  `gpicart/adv-comfort`, with the layout and harness of adv-day: every row
-  below. It works alone in the five games.
-- **adv_across_the_sea**, here, on the `johto` branch: the COMFORT tile in
-  OPTIONS, and FLY from the POKéPAD's MAP.
-
-Status: approved by gpicart on 2026-12-26. Once `adv-comfort` exists, its copy is the one kept up to date.
+Status: approved by gpicart on 2026-12-26. PR 1 is written; the rest is not.
 
 ## What gpicart picked (2026-12-26)
 
-1. A new mod with FREE HM and five comforts of Gleaming Comforts, its twin
-   for Gold, Silver and Crystal.
+1. FREE HM and five comforts of Gleaming Comforts, the mod for Gold, Silver and
+   Crystal.
 2. A row that doubles the money, and what CASUAL does there.
+3. All of it is part of this mod, not a mod of its own. So it works in A Tale
+   Across the Sea, in its three regions, and not in the five games alone.
 
 ## The rows
 
 Every value is read when it is used, so a change counts at once. Values are
-kept per save, like the other Advance mods.
+kept per save, like the other options.
 
 | Row | Values | Default | What it does |
 | --- | --- | --- | --- |
@@ -42,13 +35,13 @@ are Gleaming Comforts'.
 ### FREE HM
 
 - Asks for the HM in the bag and the badge of the region the player is in.
-  Tales already answers `FieldMoves.hasBadge` by region, Johto too. One HM
-  serves the three regions.
+  `FieldMoves.hasBadge` already answers by region, Johto too. One HM serves the
+  three regions.
 - No Pokemon has to be able to learn it. The one shown is the first of the
-  party that could, or else the first that is no Egg.
+  party that could learn it, or else the first that is no Egg.
 - A on a tree, a rock, a boulder, the water or a waterfall asks as always.
-  FLY and FLASH show in every Pokemon's menu. With Tales, A on a visited city
-  of MAP flies.
+  FLY and FLASH show in every Pokemon's menu, and A on a visited city of the
+  POKéPAD's MAP flies.
 - With the row ON, an HM move can be forgotten like any other. Nobody gets
   stuck: the HM stays in the bag. With the row OFF again, the move has to be
   taught again, as always.
@@ -77,10 +70,10 @@ Battle Frontier, the Trainer Tower, link rooms, the Safari Zone.
 
 ### RETRY BOSSES
 
-Leaders, Elite Four, Champions, rivals, the heads of the villain teams, and
-Tales' own (ATLAS, Johto's leaders). YES goes back to the moment before the
-scene: same tile, HP, PP, bag and money. NO is the game's loss. It never
-appears in the Frontier, nor in a battle the story lets one lose.
+Leaders, Elite Four, Champions, rivals, the heads of the villain teams, ATLAS
+and Johto's leaders. YES goes back to the moment before the scene: same tile,
+HP, PP, bag and money. NO is the game's loss. It never appears in the Frontier,
+nor in a battle the story lets one lose.
 
 ### LOW HP BEEP
 
@@ -110,10 +103,9 @@ Learning (TRAINERS, with CHEAP).
 
 ## Where it shows
 
-- **Alone**: a COMFORT page in OPTION, right after SPEED.
-- **With Tales**: a COMFORT tile. The cover holds ten tiles and all ten are
-  taken, so it takes SPEED's place and the four speeds go at its end.
-  Without adv_comfort the tile is still SPEED, as today.
+A COMFORT tile in OPTIONS. The cover holds ten tiles and all ten are taken, so
+it takes SPEED's place and the four speeds go at its end. On the game's own
+OPTION it is a page, COMFORT.
 
 ## What stays out
 
@@ -132,33 +124,27 @@ Learning (TRAINERS, with CHEAP).
   `Pokemon.isHmMove`, which guards both screens that replace a move.
 - **REPEL AGAIN**: the `repel_wore_off` event of `step_events.lua`.
 - **QUICK HEAL**: the nurse's script in the imported scripts of each game.
-- **AUTOSAVE**: no hook in Gen 3's title menus, and there are three (FR/LG,
-  Emerald, R/S). The game is written as `Game3:saveGame` builds it, into
-  `mod.storage`. CONTINUE reads `SaveData.load`, which answers the copy once.
+- **AUTOSAVE**: no hook in Emerald's title menu. The game is written as
+  `Game3:saveGame` builds it, into `mod.storage`. CONTINUE reads
+  `SaveData.load`, which answers the copy once.
 - **RETRY BOSSES**: the loss is decided in `battle_bridge.lua`, before
   `respawnAtHeal`. The list of bosses comes from adv_difficulty's `isBoss`
-  rule, which the mod carries as its own table to work alone.
+  rule, which this mod carries as its own table, to work without it.
 - **LOW HP BEEP**: the public hook `battle.low_health_alarm`.
-- **DOUBLE MONEY**: `Prize.calc` (FR/LG) and `Prize.calcRse`.
-- **HALF PRICES**: `shop_menu.lua`'s rows, read by Tales' shop too. For other
+- **DOUBLE MONEY**: `Prize.calcRse`, and `Prize.calc` in Kanto if it is asked there.
+- **HALF PRICES**: `shop_menu.lua`'s rows, read by `PadShop.lua` too. For other
   mods, the export `price(n)`.
-
-A prototype, not kept, did CUT in Hoenn, Kanto and Johto, refused it without
-the badge, SURF, and FLY from MAP, with one MAGIKARP. The rest is read in the
-code and not tried yet: STRENGTH, ROCK SMASH, WATERFALL, DIVE, using FLASH,
-forgetting an HM, and every other row.
 
 ## Pull requests
 
-| # | Where | What | Tested by |
-| --- | --- | --- | --- |
-| 1 | adv-comfort | The repository, the page and FREE HM | A driver for each HM in Hoenn, Kanto and Johto, with and without the badge, ON and OFF, and forgetting one; the five games alone |
-| 2 | here | The COMFORT tile, FLY from MAP | The options, map and FLY drivers, with and without adv_comfort, Johto open and closed |
-| 3 | adv-comfort | REPEL AGAIN, QUICK HEAL, LOW HP BEEP | A driver in each family of games; nurses of the three regions |
-| 4 | adv-comfort, adv-moves | DOUBLE MONEY, HALF PRICES, and Mr. EV's family | One battle and one purchase in each family; Tales' shop |
-| 5 | adv-comfort | AUTOSAVE | Continue from the copy in the three title menus; the player's save has to stay byte for byte the same |
-| 6 | adv-comfort | RETRY BOSSES | Losing to a leader, the rival, a Champion, and a battle that may be lost |
-| 7 | all | Closing: everything on at once, the guide, the test folders and the debug menu's rows | The whole set with every Advance mod |
+| # | What | Tested by |
+| --- | --- | --- |
+| 1 | FREE HM, the COMFORT tile, FLY from MAP | `tests/drivers/free_hm.lua`: each HM in Hoenn, Kanto and Johto, with OFF, without the badge and with both; forgetting one |
+| 2 | REPEL AGAIN, QUICK HEAL, LOW HP BEEP | A driver with the nurses of the three regions |
+| 3 | DOUBLE MONEY, HALF PRICES, and Mr. EV's family (adv-moves) | A battle and a purchase in each region |
+| 4 | AUTOSAVE | Continue from the copy; the player's save has to stay byte for byte the same |
+| 5 | RETRY BOSSES | Losing to a leader, the rival, a Champion, and a battle that may be lost |
+| 6 | Closing: everything on at once, the guide, the test folders | The whole set with every Advance mod |
 
-1 goes first. 2 to 6 do not wait for each other. Before AUTOSAVE's row in the
-title's menu and RETRY's question, their picture goes to gpicart first.
+2 to 5 do not wait for each other. Before AUTOSAVE's row in the title's menu and
+RETRY's question, their picture goes to gpicart first.

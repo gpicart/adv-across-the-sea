@@ -2,6 +2,7 @@
 -- left and, on the right, the card of the one under the cursor.  What can be
 -- done with it, and what the bag asks, are on the card too.
 local folder = (...):gsub("[^.]+$", "")
+local MoveCategory = require(folder .. "MoveCategory")
 local PadFrame = require(folder .. "PadFrame")
 local PadPainter = require(folder .. "PadPainter")
 local PadPieces = require(folder .. "PadPieces")
@@ -34,10 +35,11 @@ local INK = {
 -- A long name goes in smaller letters.
 local NAME_LOOKS = { INK.title, { font = "narrow", colors = INK.title.colors }, INK.chosen }
 
--- `engine`: BagChrome, for the pictures of the items, Kit and Types.
-function PadBagScreen.new(frame, engine)
+-- `engine`: BagChrome, for the pictures of the items, Kit and Types;
+-- `categories`: src/MoveCategory.lua, for a machine's.
+function PadBagScreen.new(frame, engine, categories)
   local function icon(id, x, y) engine.BagChrome.drawItemIcon(id, x, y) end
-  return setmetatable({ frame = frame, font = frame.font, engine = engine,
+  return setmetatable({ frame = frame, font = frame.font, engine = engine, categories = categories,
     pieces = PadPieces.new(frame.font, icon) }, PadBagScreen)
 end
 
@@ -110,7 +112,7 @@ function PadBagScreen:nameOf(name)
 end
 
 function PadBagScreen:drawMachine(move)
-  PadTypes.drawBadge(self.engine, self.frame, self.pieces, move.type, MACHINE.badge, NAME.y - 1)
+  PadTypes.drawBadge(self.engine, self.frame, move.type, MACHINE.badge, NAME.y - 1)
   self.font.draw(self.frame:fitted(move.name, NAME.width, INK.word), NAME.x, NAME.y + NAME.pitch + 1, INK.word)
 end
 
@@ -138,14 +140,23 @@ function PadBagScreen:drawText(text, y, pitch)
   end
 end
 
+-- The mark of its category, as in the summary, its power and its accuracy.
+function PadBagScreen:drawFacts(move)
+  local x, step = TEXT.x, 46
+  if move.category then
+    self.categories:draw(move.category, x, TEXT.y + 2)
+    x, step = x + MoveCategory.WIDTH + 3, 36
+  end
+  for _, fact in ipairs({ { "PWR", move.power }, { "ACC", move.accuracy } }) do
+    self.font.draw(fact[1], x, TEXT.y, INK.note)
+    self.font.draw(fact[2], x + self.font.measure(fact[1], INK.note) + 3, TEXT.y, INK.word)
+    x = x + step
+  end
+end
+
 function PadBagScreen:drawAbout(card)
   if not card.move then return self:drawText(card.text) end
-  local x = TEXT.x
-  for _, fact in ipairs({ { "PWR", card.move.power }, { "ACC", card.move.accuracy } }) do
-    self.font.draw(fact[1], x, TEXT.y, INK.note)
-    self.font.draw(fact[2], x + self.font.measure(fact[1], INK.note) + 4, TEXT.y, INK.word)
-    x = x + 46
-  end
+  self:drawFacts(card.move)
   self:drawText(card.text, MACHINE.text, MACHINE.pitch)
 end
 

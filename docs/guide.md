@@ -30,6 +30,8 @@ In a shop, the card on the right says what each thing does and how many you have
 
 OPTIONS has ten tiles, and L and R go from one to the next without leaving. The line at the bottom says what the option under the cursor does, and those of our other mods are there too. In BUTTONS, CONTROLS sets the keys and the gamepad's buttons. In MODS, SELECT turns a mod on or off, A opens it, and START applies the changes, which restarts the game.
 
+COMFORT has the small helps and the speeds. With **FREE HM** on ON, the HM in the BAG and its badge are enough: no POKéMON has to know the move. A on a tree, a rock, a boulder, the water or a waterfall works as always, and so does diving. FLY and FLASH are in the menu of every POKéMON, and A on a city of MAP flies there. The badge is the one the region you are in asks for. The move of an HM can be forgotten like any other while it is on. It starts on OFF.
+
 To have the game's own screens back, look in SCREEN:
 
 - **MENU** on CLASSIC gives back all of them, with the game's own list for START.

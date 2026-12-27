@@ -24,16 +24,14 @@ local TABS = { { name = "MOVES" }, { name = "CONTEST" } }
 local NOTHING = "There is no move for it to remember."
 local KEYS = { { "A", "Teach" }, { "<>", "Page" }, { "B", "Back" } }
 
--- `split()`: what Advance Split exports, if it is there.
-function PadRelearn.new(engine, darken, isOn, split)
+-- `categories`: src/MoveCategory.lua.
+function PadRelearn.new(engine, darken, isOn, categories)
   local frame = PadFrame.new(engine.Font, nil, darken)
   local pieces = PadPieces.new(engine.Font)
-  local function category(move) return split() and split().category(move) end
-  local function drawCategory(...) split().Mark.draw(love.graphics, ...) end
   return setmetatable({ engine = engine, isOn = isOn, frame = frame, pieces = pieces, arrows = HeldArrows.new(),
     facts = SummaryFacts.new(engine), card = SummaryCard.new(engine, frame, pieces),
-    moves = SummaryMoves.new(engine, category),
-    page = SummaryMovesPage.new(engine, frame, pieces, drawCategory) }, PadRelearn)
+    moves = SummaryMoves.new(engine, categories),
+    page = SummaryMovesPage.new(engine, frame, pieces, categories) }, PadRelearn)
 end
 
 function PadRelearn:opened(menu)
