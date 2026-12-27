@@ -3,35 +3,29 @@
 -- the bar of the pages.  Drawn for this mod.
 local OptionIcons = {}
 
-OptionIcons.speed = {
-  colors = { K = "24223a", a = "e4e8f4", b = "a8b0c8", c = "e0a030", d = "ffe08c", e = "805018", f = "f8fafc",
-    g = "8890a8", h = "ffc4b0", i = "30364c", j = "d83c34", k = "a86820" },
+OptionIcons.comfort = {
+  colors = { K = "24223a", a = "f88c70", b = "d8503c", c = "a83430", d = "fff4c8", e = "f8d488",
+    f = "c89448", g = "802428", h = "8c5830" },
   rows = {
-    "............................", "..........KKKKKKKK..........", "..........KaaaaaaK..........",
-    "..........KKbbbbKKs.........", "..........KKbbbbKKs.........", "........KKKccccccKKKKKK.....",
-    ".......KKccdddddcccKKbKK....", "......KKcdddddddccccbbbKK...", ".....KKcdddceeeecccccbbbK...",
-    "....KKcdddeeffffeeccccbKKs..", "....KcdddefffghhffeccccKss..", "...KKcddeffffihhhjfecccKKs..",
-    "...KcddceffffihhjhfeccccK...", "...KcddefffffihjhhhfecccKs..", "...KcddefgfffiihhhhfecccKs..",
-    "...KcccefgfffiifffgfecccKs..", "...KccceffffffffffffekkcKs..", "...KcccceffffffffffeckkcKs..",
-    "...KKccceffffffffffekkcKKs..", "....KccccefffggfffekkkcKss..", "....KKcccceeffffeekkkcKKss..",
-    ".....KKccccceeeeckkkcKKss...", ".....sKKcccckkkkkkkcKKsss...", "......sKKccckkkkkccKKsss....",
-    ".......sKKKccccccKKKsss.....", "........ssKKKKKKKKssss......", ".........ssssssssssss.......",
-    "...........ssssssss.........",
+    "............................", "............................", "........KKKKKKKKKKKK........",
+    ".......KKaaaaaaaaaaKK.......", "......KKabbbbbbbbbbbKK......", "......KbbbbbcabbcabbbK......",
+    "......KbbbbbcabbcabbcKs.....", "......KbbbbbcabbcabbcKs.....", "......KbbbbbcabbcabbcKs.....",
+    "......KbbbbbcabbcabbcKs.....", "...KKKKbbbbbcabbcabbcKKKK...", "..KKaaabbbbbcabbcabbcaaaKK..",
+    "..KbbbbbbbbbcabbcabbbbbbbK..", "..KabbbcbddddddddddbbbbbcKs.", "..KabbbceeeeeeeeeeeebbbbcKs.",
+    "..KabbbceeeeeeeeeeeebbbbcKs.", "..KabbbceeeeeeeeeeeebbbbcKs.", "..KabbbcKffffffffffKbbbbcKs.",
+    "..KabbbcggggggggggggbbbbcKs.", "..KabbbcbbbbbbbbbbbbbbbbcKs.", "..KabbbcbbbbbbbbbbbbbbbbcKs.",
+    "..KbbbbcccccccccccccbbbbcKs.", "..KKcccKKKKKKKKKKKKKKcccKKs.", "...KKhhKssssssssssssKhhKKss.",
+    "...sKhhKssssssssssssKhhKsss.", "....KKKKs...........KKKKss..", ".....ssss............ssss...",
+    ".....ssss............ssss...",
   },
 }
 
-OptionIcons.small_speed = {
-  colors = { A = "d89c24", B = "e4786c", C = "fcc0a8", D = "a87824", E = "e4a83c", F = "b48430", G = "c0c0cc",
-    H = "303048", I = "fcd8cc", J = "d8c0c0", K = "24223a", L = "c08424", M = "b49c84", N = "a86c18",
-    O = "905418", P = "a86018", Q = "b47824", R = "cc9024", a = "cccce4", b = "c0ccd8", c = "cc9c60",
-    d = "c0a878", e = "d89c30", f = "fcd884", g = "f0c054", h = "9ca8c0", i = "d8a854", j = "c09048",
-    k = "cc9c3c", l = "b4a89c", m = "f0cc6c", n = "b49c6c", o = "d8ccc0", p = "d8cccc", q = "d8c0a8",
-    r = "b48454", t = "c09c78", u = "e4b448", v = "784818", w = "f0f0fc", x = "907878", y = "f09c90",
-    z = "f0b4b4" },
+OptionIcons.small_comfort = {
+  colors = { K = "24223a", a = "f88c70", b = "d8503c", c = "a83430", d = "f8d488", e = "8c5830" },
   rows = {
-    ".....KKKKK.....", ".....KabaK.....", "....KKcdcKKKK..", "...KKeffgeKhKK.", "..KKgfijkeelhK.",
-    ".KKmfnopqreetK.", ".KumvwwxyzveAK.", ".KgjwwwxBCwDeK.", ".KEFwGwHIJwDeK.", ".KeLMwwwwwMNLK.",
-    ".KAeDowGwoOPAK.", ".KKeeDMwMOPLKK.", "..KKeeQONPLKK..", "...KKARLLAKK...", "....KKKKKKK....",
+    "...............", "...KKKKKKKKK...", "...KaaaaaaaK...", "...KbbbcbbbK...", "...KbbbcbbbK...",
+    "KKKKbbbcbbbKKKK", "KaaabbbcbbbaaaK", "KbbbdddddddbbbK", "KbbcdddddddbbcK", "KbbccccccccbbcK",
+    "KbbcbbbbbbbbbcK", "KbbcbbbbbbbbbcK", "KbbcKKKKKKKbbcK", "KKeKK.....KKeKK", ".KKK.......KKK.",
   },
 }
 
