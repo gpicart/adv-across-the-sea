@@ -13,7 +13,7 @@ local WALTZ = "x==========="
 local function held(who, level, pattern, more)
   local part = more or {}
   part[1], part[2], part.level = who, pattern or HALVES, level or 1
-  part.floor, part.notes = part.floor or 55, part.notes or 1
+  part.floor, part.notes = part.floor or 52, part.notes or 1
   return part
 end
 
@@ -27,7 +27,7 @@ end
 
 local function rolled(who, level, pattern, more)
   local part = held(who, level or 0.8, pattern or ROCK, more)
-  part.floor = part.floor == 55 and 60 or part.floor
+  part.floor = part.floor == 52 and 60 or part.floor
   return part
 end
 
@@ -60,7 +60,7 @@ local TOWNS = {
   NewBarkTown = { lead = { "flute", "strings" }, second = "piano", bass = "fretless", drums = "shaker",
     parts = { held("strings", 0.8, LONG) } },
   CherrygroveCity = { lead = { "flute", "horn" }, second = "guitar", bass = "fretless", drums = "light",
-    parts = { held("strings", 0.75, LONG), rolled("celesta", 0.45, RISE, { floor = 72 }) } },
+    parts = { held("strings", 0.75, LONG), running(0.4) } },
   VioletCity = { lead = { "flute", "horn" }, second = "guitar", bass = "finger", drums = "light",
     parts = { held("strings", 0.8, LONG) } },
   AzaleaTown = { lead = { "accordion", "horn" }, second = "marimba", bass = "tuba", drums = "walk",
@@ -91,7 +91,7 @@ local TOWNS = {
 
 local ROADS = {
   Route29 = { lead = { "flute", "trumpet" }, second = "pizzicato", bass = "finger", drums = "march",
-    parts = { held("strings", 0.75), struck("guitar", 0.5) } },
+    parts = { held("strings", 0.75) } },
   Route30 = { lead = { "trumpet", "flute" }, second = "horn", bass = "finger", drums = "march",
     parts = { held("strings", 0.75) } },
   Route36 = { lead = { "trumpet", "flute" }, second = "horn", bass = "finger", drums = "pop",
@@ -261,6 +261,22 @@ local KANTO = {
 }
 
 -- How loud each one has to be to sound like the game's own (measured).
+-- Who of a row plays on the first square of the chip.
+local ON_FIRST_SQUARE = { square = true, thin = true, lining = true, arp = true }
+local function takesSquare(row)
+  if ON_FIRST_SQUARE[row.second or ""] or row.also and ON_FIRST_SQUARE[row.also[1]] then return true end
+  for _, part in ipairs(row.parts or {}) do
+    if ON_FIRST_SQUARE[part[1]] then return true end
+  end
+  return false
+end
+
+-- The game's songs always have a square under what is played, very low: it
+-- gives body to a recording that dies soon.
+local function supported(row)
+  if row.second ~= false and not row.under and not takesSquare(row) then row.under = { "lining", 0, 0.45 } end
+end
+
 -- A flute is thin by itself: in the game's songs a square plays along with it.
 -- The other square is taken where there are struck chords.
 local function lined(row)
@@ -273,34 +289,35 @@ local function lined(row)
 end
 
 local LEVELS = {
-  AfterTheRivalFight = 1.13, AzaleaTown = 1.21, BattleTowerLobby = 1.22, BattleTowerTheme = 1.15, Bicycle = 1.05,
-  BuenasPassword = 1.21, BugCatchingContest = 1.02, BurnedTower = 1.03, CeladonCity = 1.23, ChampionBattle = 1.16,
-  CherrygroveCity = 1.02, Clair = 1.17, ContestResults = 1.3, Credits = 1.18, CrystalOpening = 0.98,
-  DancingHall = 1.23, DarkCave = 0.97, DragonsDen = 1.02, EcruteakCity = 1.37, ElmsLab = 1.21, Evolution = 1.17,
-  GameCorner = 1.16, GoldSilverOpening = 1.5, GoldSilverOpening2 = 0.91, GoldenrodCity = 1.22, Gym = 1.02,
-  GymLeaderVictory = 1.15, HallOfFame = 1.28, HealPokemon = 1.6, IndigoPlateau = 0.9, JohtoGymBattle = 1.15,
-  JohtoTrainerBattle = 1.19, JohtoWildBattle = 1.21, JohtoWildBattleNight = 1.22, KantoGymBattle = 1.17,
-  KantoTrainerBattle = 1.27, KantoWildBattle = 1.36, LakeOfRage = 1.07, LakeOfRageRocketRadio = 1.45,
-  LavenderTown = 1.05, Lighthouse = 1.02, LookBeauty = 1.37, LookHiker = 1.24, LookKimonoGirl = 1.39,
-  LookLass = 1.48, LookMysticalMan = 1.21, LookOfficer = 1.19, LookPokemaniac = 1.43, LookRival = 1.14,
-  LookRocket = 1.47, LookSage = 1.3, LookYoungster = 1.52, MagnetTrain = 0.87, MainMenu = 1.4, MobileAdapter = 1.09,
-  MobileAdapterMenu = 1.39, MobileCenter = 1.14, Mom = 1.48, MtMoon = 1.1, MtMoonSquare = 1.24, NationalPark = 0.99,
-  NewBarkTown = 1.36, PalletTown = 1.22, PokeFluteChannel = 1.21, PokemonCenter = 1.14, PokemonChannel = 1.15,
-  PokemonLullaby = 1.18, PokemonMarch = 1.12, PostCredits = 1.28, Printer = 3.02, ProfOak = 1.04,
-  ProfOaksPokemonTalk = 1.25, RivalBattle = 1.17, RocketBattle = 1.28, RocketHideout = 1.16, RocketTheme = 1.35,
-  Route1 = 1.38, Route12 = 1.12, Route2 = 1.25, Route26 = 1.02, Route29 = 1.17, Route3 = 1.13, Route30 = 1.18,
-  Route36 = 1.17, Route37 = 1.02, RuinsOfAlphInterior = 1.18, RuinsOfAlphRadio = 1.46, SSAqua = 1.29,
-  Sfx_CaughtMon = 1.3, Sfx_GetBadge = 1.38, Sfx_GetTm = 1.53, Sfx_Item = 1.69, Sfx_KeyItem = 1.25,
-  Sfx_LevelUp = 1.27, Sfx_RegisterPhoneNumber = 1.41, ShowMeAround = 1.36, SproutTower = 1.01,
-  SuccessfulCapture = 1.5, SuicuneBattle = 1.18, Surf = 1, TinTower = 1.05, TitleScreen = 1.09,
-  TrainerVictory = 1.28, UnionCave = 1.03, VermilionCity = 1.13, VictoryRoad = 1.17, VioletCity = 1.15,
-  ViridianCity = 1.23, WildPokemonVictory = 1.5,
+  AfterTheRivalFight = 1.25, AzaleaTown = 1.31, BattleTowerLobby = 1.29, BattleTowerTheme = 1.23, Bicycle = 1.11,
+  BuenasPassword = 1.3, BugCatchingContest = 1.1, BurnedTower = 1.14, CeladonCity = 1.29, ChampionBattle = 1.3,
+  CherrygroveCity = 1.09, Clair = 1.26, ContestResults = 1.43, Credits = 1.26, CrystalOpening = 1.03,
+  DancingHall = 1.33, DarkCave = 1.05, DragonsDen = 1.1, EcruteakCity = 1.47, ElmsLab = 1.29, Evolution = 1.17,
+  GameCorner = 1.19, GoldSilverOpening = 1.58, GoldSilverOpening2 = 1.02, GoldenrodCity = 1.31, Gym = 1.06,
+  GymLeaderVictory = 1.22, HallOfFame = 1.44, HealPokemon = 1.65, IndigoPlateau = 0.96, JohtoGymBattle = 1.27,
+  JohtoTrainerBattle = 1.29, JohtoWildBattle = 1.35, JohtoWildBattleNight = 1.35, KantoGymBattle = 1.3,
+  KantoTrainerBattle = 1.41, KantoWildBattle = 1.38, LakeOfRage = 1.12, LakeOfRageRocketRadio = 1.5,
+  LavenderTown = 1.1, Lighthouse = 1.08, LookBeauty = 1.46, LookHiker = 1.32, LookKimonoGirl = 1.45, LookLass = 1.53,
+  LookMysticalMan = 1.29, LookOfficer = 1.29, LookPokemaniac = 1.49, LookRival = 1.27, LookRocket = 1.57,
+  LookSage = 1.42, LookYoungster = 1.62, MagnetTrain = 0.92, MainMenu = 1.48, MobileAdapter = 1.15,
+  MobileAdapterMenu = 1.45, MobileCenter = 1.21, Mom = 1.57, MtMoon = 1.2, MtMoonSquare = 1.33, NationalPark = 1.11,
+  NewBarkTown = 1.43, PalletTown = 1.27, PokeFluteChannel = 1.29, PokemonCenter = 1.23, PokemonChannel = 1.2,
+  PokemonLullaby = 1.25, PokemonMarch = 1.21, PostCredits = 1.36, Printer = 3.23, ProfOak = 1.11,
+  ProfOaksPokemonTalk = 1.3, RivalBattle = 1.31, RocketBattle = 1.41, RocketHideout = 1.26, RocketTheme = 1.46,
+  Route1 = 1.48, Route12 = 1.19, Route2 = 1.33, Route26 = 1.07, Route29 = 1.22, Route3 = 1.17, Route30 = 1.25,
+  Route36 = 1.23, Route37 = 1.08, RuinsOfAlphInterior = 1.29, RuinsOfAlphRadio = 1.52, SSAqua = 1.36,
+  Sfx_CaughtMon = 1.48, Sfx_GetBadge = 1.53, Sfx_GetTm = 1.7, Sfx_Item = 1.88, Sfx_KeyItem = 1.33,
+  Sfx_LevelUp = 1.34, Sfx_RegisterPhoneNumber = 1.58, ShowMeAround = 1.39, SproutTower = 1.09,
+  SuccessfulCapture = 1.52, SuicuneBattle = 1.28, Surf = 1.1, TinTower = 1.11, TitleScreen = 1.17,
+  TrainerVictory = 1.3, UnionCave = 1.04, VermilionCity = 1.18, VictoryRoad = 1.24, VioletCity = 1.26,
+  ViridianCity = 1.32, WildPokemonVictory = 1.57,
 }
 
 GscSongs.byName = {}
 for _, list in ipairs({ TOWNS, ROADS, CAVES, BATTLES, MEETINGS, MOMENTS, JINGLES, KANTO }) do
   for name, row in pairs(list) do
     lined(row)
+    supported(row)
     row.level = LEVELS[name]
     GscSongs.byName[name] = row
   end

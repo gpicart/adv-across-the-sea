@@ -82,16 +82,18 @@ function GscVoices.straight(score, bar)
   return out
 end
 
--- How high a channel is, and how much it sings, from one moment to another.
+-- How high a channel is, how loud, and how much it sings, from one moment to another.
 local function look(notes, from, to)
-  local keys, time, count = 0, 0, 0
+  local keys, time, count, volume = 0, 0, 0, 0
   for _, note in ipairs(notes or {}) do
     if note.at >= from and note.at < to then
       keys, time, count = keys + note.key * note.length, time + note.length, count + 1
+      volume = volume + (note.volume or 0)
     end
   end
   if count == 0 then return nil end
-  return { height = keys / time, sings = math.min(1, time / (to - from)), pace = count * BEAT / (to - from) }
+  return { height = keys / time, sings = math.min(1, time / (to - from)), pace = count * BEAT / (to - from),
+    volume = volume / count }
 end
 
 local LOW_VOICE, HOLDS, HURRY = 66, 5, 3.2
@@ -105,13 +107,23 @@ local function lowest(seen, before)
   return best and best.number
 end
 
--- The higher of the others, if it does not run all the time.
+local QUIETER = 4 -- what each step of volume is worth, in keys
+-- How much quieter a square is than the other one: who only ornaments is.
+local function behind(seen, number)
+  if number == WAVE then return 0 end
+  local other = seen[3 - number]
+  return other and math.max(0, other.volume - seen[number].volume) or 0
+end
+
+-- The higher of the others, if it does not run all the time and is not there
+-- just to adorn.
 local function singer(seen, bass, before)
   local best
   for number, voice in pairs(seen) do
     if number ~= bass then
       local score = voice.height + 6 * voice.sings - OCTAVE * math.max(0, voice.pace - HURRY)
         + (before == number and HOLDS or 0) + (number == 2 and 1 or 0)
+        - QUIETER * behind(seen, number)
       if not best or score > best.score then best = { number = number, score = score } end
     end
   end

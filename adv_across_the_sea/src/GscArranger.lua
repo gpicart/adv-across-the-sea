@@ -12,6 +12,7 @@
 --            octave, how loud, only in the even turns }
 --   second, bass, tenor   who goes along, who has the bass, and who plays the
 --            bass where it was written, over it
+--   under    goes along with the second voice, as `also` with the first
 --   roles    which channel is each, when it is not found right by itself
 --   parts    what is added: { who, pattern, floor =, notes =, level = }.  A
 --            pattern is a bar in sixteenths: a number is that note of the
@@ -28,6 +29,7 @@ local folder = (...):gsub("[^.]+$", "")
 local GscBand = require(folder .. "GscBand")
 local GscDrums = require(folder .. "GscDrums")
 local GscHarmony = require(folder .. "GscHarmony")
+local GscRoom = require(folder .. "GscRoom")
 local GscVoices = require(folder .. "GscVoices")
 
 local GscArranger = {}
@@ -39,7 +41,8 @@ local VOLUME = { lead = 92, also = 48, second = 60, bass = 82, tenor = 34, part 
 local PAN = { lead = 66, also = 84, second = 34, third = 94, bass = 64, tenor = 90, drums = 62 }
 local SIDES = { 98, 28, 108, 20 } -- of what is added
 local HISS = { [GscDrums.HAT] = { "hat", 80 }, [GscDrums.OPEN] = { "open", 76 } } -- and the key
-local ACCENT, FIRST = 1.04, 1.1
+local ACCENT, FIRST, BETWEEN = 1, 1.1, 0.9 -- on a beat, the first of a bar, and off them
+local RISE = 0.008 -- louder for each key over the middle of what is sung
 local DRAWN, CLIPPED = 0.97, 0.9 -- how much of its length a note lasts
 local SHORTEST = 9 -- units
 local STRUCK = 96 -- how hard what is added is played
@@ -53,7 +56,8 @@ function Work:track(name, who, volume, pan)
   local instrument = assert(GscBand.INSTRUMENTS[who], who)
   local loud = volume * instrument.level * (self.row.level or 1)
   local track = { name = name, instrument = instrument, notes = {}, group = instrument.group, voice = instrument.voice,
-    chip = instrument.chip, vibrato = instrument.vibrato, tune = instrument.tune, pan = pan or 64,
+    chip = instrument.chip, tune = instrument.tune, pan = pan or 64,
+    breathes = not instrument.short and not name:find("^bass"),
     volume = math.min(LOUDEST, math.floor(loud + 0.5)), force = math.max(1, loud / LOUDEST) }
   self.tracks[name], self.order[#self.order + 1] = track, track
   return track
@@ -62,7 +66,7 @@ end
 function Work:put(track, at, length, key, level)
   if at >= self.finish then return end
   length = math.min(length, self.finish - at)
-  local on = at % self.bar == 0 and FIRST or at % BEAT == 0 and ACCENT or 1
+  local on = at % self.bar == 0 and FIRST or at % BEAT == 0 and ACCENT or BETWEEN
   track.notes[#track.notes + 1] = { at = at, length = length, key = GscBand.key(track.instrument, key),
     level = math.max(1, math.min(LOUDEST, math.floor(level * on * track.force + 0.5))) }
 end
@@ -104,6 +108,12 @@ local function shared(self, role, names, only, opener)
   return out
 end
 
+local function middle(notes)
+  local keys = 0
+  for _, note in ipairs(notes) do keys = keys + note.key end
+  return keys / math.max(1, #notes)
+end
+
 local function withOpener(names, opener)
   local out = { opener or nil }
   for _, name in ipairs(names) do
@@ -120,9 +130,10 @@ function Work:sing(role, who, volume, shift, only, stays)
   for _, name in ipairs(withOpener(names, opener)) do
     local notes = parts[name] or {}
     local track = self:track(role .. (self.layer or "") .. name, name, volume, PAN[self.layer or role] or PAN[role])
+    local center = middle(notes)
     local own = stays and 0 or GscBand.shift(track.instrument, notes)
     GscBand.sing(track.instrument, notes, shift + own, function(note, key)
-      self:put(track, note.at, self:heard(note), key, force(note, note.number))
+      self:put(track, note.at, self:heard(note), key, force(note, note.number) * (1 + RISE * (note.key - center)))
     end)
   end
 end
@@ -313,12 +324,28 @@ local function prepare(score, row)
   return self
 end
 
+-- The same voice again, by another instrument: `how` is { who, octave, level, times }.
+function Work:double(layer, voice, how, up)
+  if not how then return end
+  self.layer = layer
+  self:sing(voice, how[1], VOLUME.also * (how[3] or 1), up + 12 * (how[2] or 0), how[4])
+  self.layer = nil
+end
+
+function Work:layers(up)
+  self:double("also", "lead", self.row.also, up)
+  self:double("under", "second", self.row.under, up)
+  if self.row.tenor then
+    self.layer = "tenor"
+    self:sing("bass", self.row.tenor, VOLUME.tenor, up)
+    self.layer = nil
+  end
+end
+
 function Work:arrange()
   local row = self.row
   local up = row.up or 0
   self:sing("lead", row.lead or "flute", VOLUME.lead * (row.leads or 1), up)
-  local isLast = row.drums and self:rhythmOf(0).isLast
-  if (row.drums or #self.played > 0) and not isLast then self:drums() end
   local shift = self:bassShift()
   if row.bass ~= false then
     self:sing("bass", row.bass or "fretless", VOLUME.bass * (row.low or 1), shift + up, nil, true)
@@ -328,18 +355,9 @@ function Work:arrange()
     self:sing("second", row.second or "guitar", VOLUME.second * (row.seconds or 1), up)
     self:sing("third", row.third or row.second or "guitar", VOLUME.second * (row.seconds or 1), up)
   end
-  if row.also then
-    self.layer = "also"
-    self:sing("lead", row.also[1], VOLUME.also * (row.also[3] or 1), up + 12 * (row.also[2] or 0), row.also[4])
-    self.layer = nil
-  end
-  if row.tenor then
-    self.layer = "tenor"
-    self:sing("bass", row.tenor, VOLUME.tenor, up)
-    self.layer = nil
-  end
+  self:layers(up)
   for index, part in ipairs(row.parts or {}) do self:figure(index, part) end
-  if isLast then self:drums() end -- the last to come has no place if there are too many
+  if row.drums or #self.played > 0 then self:drums() end -- the last, so that they never take the voice of another
 end
 
 local function inOrder(a, b)
@@ -349,6 +367,17 @@ end
 
 -- Units to the ticks of the game's own songs: two to one.
 local function ticks(units) return math.floor(units / 2 + 0.5) end
+
+-- The drums, only where there is a voice left for them.
+local function makeRoom(tracks, notes)
+  if not notes.drums then return end
+  local others = {}
+  for _, track in ipairs(tracks) do
+    if track.name ~= "drums" and not track.instrument.isChip then others[#others + 1] = notes[track.name] end
+  end
+  notes.drums = GscRoom.fit(notes.drums, others)
+  table.sort(notes.drums, inOrder)
+end
 
 local function finished(self, score)
   local notes, tracks = {}, {}
@@ -363,6 +392,7 @@ local function finished(self, score)
     table.sort(list, inOrder)
     if #list > 0 then tracks[#tracks + 1], notes[track.name] = track, list end
   end
+  makeRoom(tracks, notes)
   local tempos = {}
   for i = 2, #score.tempos do
     tempos[#tempos + 1] = { at = ticks(score.tempos[i].at), tempo = math.floor(9600 / score.tempos[i].tempo + 0.5) }

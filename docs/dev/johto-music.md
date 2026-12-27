@@ -13,6 +13,8 @@ Johto sounds with the songs of Crystal, arranged for this console: Emerald's ins
 | The drums that were heard, and the rhythm we put under them | `src/GscDrums.lua` |
 | The instruments, with where each one is at home and how loud it is | `src/GscBand.lua` |
 | The arrangement: a row of `src/GscSongs.lua` and the notes become a song for this console | `src/GscArranger.lua` |
+| Which strokes of the drums have a voice left | `src/GscRoom.lua` |
+| How a held note trembles and dies away | `src/SongBreath.lua` |
 | Its bytes, and the engine playing them | `src/SongBytes.lua`, `src/SongDeck.lua` |
 | Which song is whose: places, battles, whoever sees you, jingles | `src/JohtoMusic.lua` |
 | The game asking for them | `src/GscMusic.lua`, `src/SongJingles.lua` |
@@ -29,7 +31,11 @@ What makes an instrument sound poor: a recording played far slower or faster tha
 
 A song grows with `from`, the turn where a part joins, and with one rhythm for each turn. The bass, what runs and the second voice go to the chip when the kettledrums and the snare need the room.
 
-The drums are the last to ask for a voice, except in battles and in the fastest songs: with too much at once a hit is lost, which is less noticeable than a chord that stops halfway.
+The drums come last, and only where there is a voice left: Emerald's own songs never ask for a sixth, so nothing in them is lost. Of the strokes of one moment the kick, the snare and the cymbal stay first; the tambourine is the first to go.
+
+A held note is not flat in Emerald's songs. It begins full, trembles from the middle on, and dies away, or swells back when another follows it; the next one begins full again. `src/SongBreath.lua` does the same for whatever sustains, except the bass. The second voice has a square under it (`under`), very low, as the game's have.
+
+The melody is the higher of the two squares unless it is much quieter, which is how Crystal writes an ornament over the tune. When that guess is wrong, `roles` in the row says who sings.
 
 All the songs of Crystal have their row. Kanto's are not placed anywhere, because Emerald and FireRed have the console's own versions of them, and neither are the radio's, the title's and others that nothing in Johto asks for yet.
 

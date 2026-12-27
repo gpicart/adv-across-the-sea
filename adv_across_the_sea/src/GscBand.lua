@@ -8,8 +8,8 @@
 --            to the nearest octave that is not
 --   home     the middle of what the game's songs give it: a melody far from it
 --            goes there by octaves
---   vibrato  for what is held
---   short    it dies by itself, so it is never cut
+--   isChip   it is one of the chip's voices, and takes none of the recordings'
+--   short    it dies by itself, so it neither trembles nor fades
 local SongChips = require((...):gsub("[^.]+$", "") .. "SongChips")
 
 local GscBand = {}
@@ -23,7 +23,7 @@ end
 
 local function chip(tone, level, more)
   local out = more or {}
-  out.chip, out.level = tone, level
+  out.chip, out.level, out.isChip = tone, level, true
   out.low, out.high = out.low or 40, out.high or 100
   return out
 end
@@ -35,10 +35,10 @@ GscBand.INSTRUMENTS = {
   glock = from(58, 9, 1.5, { home = 84, low = 67, short = true }),
   marimba = from(100, 13, 1.1, { home = 83, low = 67, short = true }),
   organ = from(64, 17, 0.62, { home = 68, octave = -1 }),
-  accordion = from(95, 21, 0.72, { home = 74, low = 47, vibrato = 1 }),
+  accordion = from(95, 21, 0.72, { home = 74, low = 47 }),
   guitar = from(81, 24, 0.92, { home = 71, low = 60, high = 88, short = true }),
   steel = from(174, 25, 1.35, { home = 71, low = 60, high = 90, short = true }),
-  rock = from(115, 29, 0.55, { home = 70, low = 40, high = 84, vibrato = 2 }),
+  rock = from(115, 29, 0.55, { home = 70, low = 40, high = 84 }),
   finger = from(158, 33, 0.72, { low = 28, high = 55 }),
   fretless = from(78, 35, 0.95, { low = 28, high = 55 }),
   slap = from(64, 36, 0.92, { low = 28, high = 55 }),
@@ -46,22 +46,22 @@ GscBand.INSTRUMENTS = {
   pizzicato = from(55, 45, 1.15, { home = 72, low = 60, high = 88, short = true }),
   harp = from(94, 46, 1.35, { home = 78, low = 67, high = 96, short = true }),
   timpani = from(118, 47, 0.9, { home = 42, low = 40, high = 55, short = true, tune = -16 }),
-  strings = from(55, 48, 0.8, { home = 74, low = 48, high = 93, vibrato = 1 }),
-  trumpet = from(53, 56, 1.3, { home = 72, low = 52, high = 88, vibrato = 2 }),
+  strings = from(55, 48, 0.8, { home = 74, low = 48, high = 93 }),
+  trumpet = from(53, 56, 1.3, { home = 72, low = 52, high = 88 }),
   tuba = from(15, 58, 0.8, { home = 50, low = 28, high = 58 }),
-  horn = from(53, 60, 0.66, { home = 67, low = 46, high = 86, vibrato = 1 }),
-  flute = from(15, 73, 0.84, { home = 82, low = 67, high = 95, vibrato = 2 }),
+  horn = from(53, 60, 0.66, { home = 67, low = 46, high = 86 }),
+  flute = from(15, 73, 0.84, { home = 82, low = 67, high = 95 }),
   drums = from(128, 0, 1, { low = 0, high = 127, short = true }),
   square = chip(SongChips.square(1, 1, 5), 0.68),
   echo = chip(SongChips.square(2, 1, 5), 0.68),
-  soft = from(52, 4, 1, { home = 78, low = 48, high = 100 }),
-  lining = from(52, 7, 1, { home = 78, low = 48, high = 100 }), -- as soft, by the other square
+  soft = from(52, 4, 1, { isChip = true, home = 78, low = 48, high = 100 }),
+  lining = from(52, 7, 1, { isChip = true, home = 78, low = 48, high = 100 }), -- as soft, by the other square
   thin = chip(SongChips.square(1, 0, 4), 1),
-  arp = from(52, 7, 0.8, { home = 74, low = 55, high = 88 }),
+  arp = from(52, 7, 0.8, { isChip = true, home = 74, low = 55, high = 88 }),
   pluck = chip(SongChips.square(2, 2, 0), 0.68),
   hat = chip(SongChips.noise(1), 0.42, { low = 0, high = 127, short = true }),
   open = chip(SongChips.noise(3), 0.42, { low = 0, high = 127, short = true }),
-  low = from(23, 87, 0.68, { low = 28, high = 60 }),
+  low = from(23, 87, 0.68, { isChip = true, low = 28, high = 60 }),
   saw = chip(SongChips.saw(), 0.6, { low = 36 }),
 }
 

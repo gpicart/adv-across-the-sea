@@ -170,6 +170,43 @@ t.equal(Bytes.tracks(once, notes)[1]:byte(-1), 0xB1, "a song that is played once
 once.tempos = { { at = 24, tempo = 99 } }
 t.check(Bytes.tracks(once, notes)[1]:find("\187\99", 1, true), "and changes its tempo")
 
+-- Only the strokes that fit beside four recordings, what matters first.
+local Room = Kit.module("GscRoom")
+local KICK, SNARE, RIM, SHAKEN = 36, 38, 40, 54
+local function strokes(...)
+  local out = {}
+  for _, key in ipairs({ ... }) do out[#out + 1] = { at = 6, length = 6, key = key, level = 90 } end
+  return out
+end
+local four = {}
+for i = 1, 4 do four[i] = { { at = 0, length = i == 4 and 6 or 24 } } end
+t.equal(#Room.fit(strokes(KICK, RIM, SHAKEN), four), 2, "two voices are free once the fourth ends")
+four[4][1].length = 7
+local left = Room.fit(strokes(SHAKEN, RIM, KICK), four)
+t.check(#left == 1 and left[1].key == KICK, "with one voice, the kick")
+t.equal(#Room.fit(strokes(SNARE, RIM), {}), 1, "a snare covers the rim")
+
+-- How a held note lives.
+local Breath = Kit.module("SongBreath")
+t.equal(#Breath.of({ at = 0, length = 12 }), 0, "a short note is left alone")
+local alone, joined = Breath.of({ at = 10, length = 48 }), Breath.of({ at = 10, length = 48 }, 58)
+t.check(alone[1].at > 28 and alone[1].tremble, "it trembles after a while")
+t.check(alone[#alone].volume < joined[#joined].volume, "and dies more when nothing follows")
+local long = Breath.of({ at = 0, length = 96 }, 96)
+local lowest = 1
+for _, change in ipairs(long) do lowest = math.min(lowest, change.volume or 1) end
+t.check(lowest < 0.5 and long[#long].volume > 0.8, "a long one comes back for the next")
+t.equal(#Breath.of({ at = 0, length = 48 }, 4), 0, "nothing after another begins")
+
+-- Who only adorns, higher and quieter, does not sing.
+local function voice(key, volume, length)
+  local out = {}
+  for at = 0, 191, length do out[#out + 1] = { at = at, length = length, key = key, volume = volume } end
+  return out
+end
+local heard = Voices.roles({ finish = 192, channels = { voice(83, 5, 24), voice(74, 9, 48), voice(50, 1, 48) } }, 192)
+t.equal(heard.lead[1].key, 74, "the louder square sings")
+
 -- Where each one is heard.
 local Johto = Kit.module("Johto")
 for _, place in ipairs(Johto.places) do
