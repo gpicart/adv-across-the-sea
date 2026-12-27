@@ -134,6 +134,13 @@ menu._location = "blender"
 t.equal(said(at(1, 1).keys), "A", "the BERRY BLENDER lets nobody out")
 menu._location = nil
 
+-- Another mod's pocket: Advance Items' has a colour of its own.
+table.insert(engine.ItemsData.BAG_POCKET_ORDER, 2, "HELD_ITEMS")
+pockets.HELD_ITEMS = {}
+seen = at(2, 1)
+t.equal(#seen.tabs .. " " .. seen.tabs[2].color, "4 38a0a8", "HELD ITEMS has its tab")
+table.remove(engine.ItemsData.BAG_POCKET_ORDER, 2)
+
 -- When it is the POKéPAD's.
 local isOn = true
 local bag = PadBag.new(engine, { font = {} }, function() return isOn end, categories)

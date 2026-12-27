@@ -2,6 +2,7 @@
 
 ## 0.10.0 (2026-12-27)
 
+- With Advance Items, the BAG has a HELD ITEMS pocket, and on the POKéPAD it has its own colour, teal.
 - The people of the DAY-CAREs give you their number when you talk to them: ROUTE 5's and FOUR ISLAND's in Kanto, ROUTE 117's in Hoenn. Call them from the PHONE and they say how much each POKéMON has grown and how the two get along. When there is an EGG, the DAY-CARE calls you.
 - Each region's DAY-CARE has its own POKéMON now, and they grow wherever you are. The two you left on FOUR ISLAND were on ROUTE 117 too, and there was room for no more. In a save with somebody in there, they are in the first DAY-CARE where you talk to somebody.
 - Fixed: the man of FOUR ISLAND did not come out to meet you when he had an EGG.
