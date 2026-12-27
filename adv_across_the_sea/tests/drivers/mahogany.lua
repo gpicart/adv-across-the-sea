@@ -219,12 +219,12 @@ end
 
 -- The way over the ice, by where each slide ends.
 local WAY = {
-  { "up", 4, 7 }, { "left", 2, 7 }, { "up", 2, 5 }, { "right", 6, 5 },
-  { "down", 6, 13 }, { "left", 3, 13 }, { "up", 3, 4 }, { "right", 5, 4 },
+  { "up", 12, 8 }, { "left", 10, 8 }, { "up", 10, 6 }, { "right", 14, 6 },
+  { "down", 14, 14 }, { "left", 11, 14 }, { "up", 11, 5 }, { "right", 13, 5 },
 }
 
 local function slide()
-  Kit.go(GYM, 4, 15, "up")
+  Kit.go(GYM, 12, 16, "up")
   Kit.shot("ice-gym")
   for i, row in ipairs(WAY) do
     Kit.step(row[1])

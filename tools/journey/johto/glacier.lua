@@ -45,7 +45,7 @@ end
 -- Each slide over the ice ends where the next one starts.
 local function gym(game)
   J.go(game, "ROCKET_HIDEOUT_B1F", "MAHOGANY_SHOP", "MAHOGANY_TOWN", "MAHOGANY_GYM")
-  J.at(game, 4, 15)
+  J.at(game, 12, 16)
   J.walk(game, "up", "left", "up", "right", "down", "left", "up", "right")
   J.badge(game, "pryce", 7)
 end
