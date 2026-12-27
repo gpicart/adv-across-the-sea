@@ -43,8 +43,8 @@ return {
       { 104, 80 }, { 130, 87 }, { 156, 94 }, { 180, 98 } },
     { { 158, 40 }, { 150, 53 }, { 134, 59 }, { 127, 70 }, { 138, 84 }, { 156, 94 }, { 180, 98 } },
   },
-  title = { x = 147, y = 118, width = 80, text = "ACROSS THE SEA" },
-  signed = { x = 147, y = 137, width = 80 },
+  title = { x = 145, y = 118, width = 82, text = "ACROSS THE SEA" },
+  signed = { x = 145, y = 137, width = 82 },
   card = { x = 120, y = 113 },
   rose = { x = 216, y = 91 }, ship = { x = 173, y = 72 },
 }
