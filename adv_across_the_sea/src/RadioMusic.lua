@@ -36,7 +36,7 @@ function RadioMusic:isOn() return self.program ~= nil and not self.isOff end
 
 -- What sounds instead of the map's song, or nil.
 function RadioMusic:song()
-  if not self:isOn() or self.own.here() ~= self.region then return end
+  if not self:isOn() or self.own.here() ~= self.region then return self.background end
   return self.list[self.at].id
 end
 
@@ -59,6 +59,13 @@ function RadioMusic:tune(program, region, isOff)
   end
 end
 
+-- The song under what is said, by its number; nil gives the map its own back.
+function RadioMusic:accompany(id)
+  if self.background == id then return end
+  self.background = id
+  self.own.play()
+end
+
 function RadioMusic:next()
   if self.at < #self.list then self.at = self.at + 1 else self:shuffle() end
   self:begin()
@@ -71,7 +78,9 @@ function RadioMusic:switch()
   if self.isOff then self.own.restore() else self:begin() end
 end
 
-function RadioMusic:reset() self.program, self.list, self.isOff = nil, nil, false end
+function RadioMusic:reset()
+  self.program, self.list, self.isOff, self.background = nil, nil, false, nil
+end
 
 -- { name, share of it that has sounded, isOnly, isOn }, or nil
 function RadioMusic:now()
@@ -82,10 +91,12 @@ function RadioMusic:now()
 end
 
 function RadioMusic:rate()
-  return self:song() and self.program.rate or 1
+  return self:song() and self.program and self.program.rate or 1
 end
 
-function RadioMusic:isCalling(who) return self:song() ~= nil and self.program.calls == who end
+function RadioMusic:isCalling(who)
+  return self:song() ~= nil and self.program ~= nil and self.program.calls == who
+end
 
 -- Another region has other stations, and at another hour there may be another
 -- program.  A song waits while a battle or a scene has its own.

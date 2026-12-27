@@ -13,7 +13,8 @@ Radio.__index = Radio
 local LAYER, KEY = "adv_radio", "radio"
 local TURNS, CHOICES = { l = -1, left = -1, r = 1, right = 1 }, { up = -1, down = 1 }
 
--- `own`: music (src/RadioMusic.lua), save, the mod's; facts(), as PadFrame asks; here(), the region's id; stations, a
+-- `own`: music (src/RadioMusic.lua), backgroundOf(name), the number of
+-- the song under a program, or nil; save, the mod's; facts(), as PadFrame asks; here(), the region's id; stations, a
 -- function by region that gives its list; pictures (src/PhonePictures.lua);
 -- isHeld(), whether the player has one.
 function Radio.new(engine, own)
@@ -60,8 +61,12 @@ function Radio:resume()
   self.own.music:tune(self:onAir(kept.region), kept.region, kept.isOff)
 end
 
+-- What is on the dial now is heard: its music, or the song under its words.
 function Radio:listen()
-  self.own.music:tune(self.dial.program, self.region)
+  local program, music = self.dial.program, self.own.music
+  self.heard = program
+  music:tune(program, self.region)
+  music:accompany(program and not program.songs and self.own.backgroundOf(program.name) or nil)
   self:keep()
 end
 
@@ -76,6 +81,7 @@ end
 
 function Radio:close()
   self.engine.Stack.pop(LAYER)
+  self.own.music:accompany(nil)
   self:sound("SE_POKENAV_OFF")
 end
 
@@ -84,6 +90,7 @@ function Radio:sound(name) self.engine.Kit.playSe(name) end
 function Radio:tick(dt)
   self.time = self.time + dt
   self.dial:tick(dt)
+  if self.dial.program ~= self.heard then self:listen() end -- the hour has changed
 end
 
 -- Which name, and the cry once more; whether it was one of those.
