@@ -197,6 +197,10 @@ t.equal(Chorus.under({ at = 0, length = 24, key = 81 }, CHORD, 0), 77, "the near
 t.equal(Chorus.under({ at = 24, length = 24, key = 81 }, CHORD, 0), 72, "another when it changes")
 t.equal(Chorus.under({ at = 0, length = 24, key = 83 }, CHORD, 2), 79, "all of it moved, too")
 t.equal(Chorus.under({ at = 48, length = 24, key = 81 }, CHORD, 0), nil, "alone, nobody")
+local TWO = { { { at = 0, length = 24, key = 77 } } }
+t.equal(Chorus.under({ at = 0, length = 24, key = 81 }, TWO, 0, { [77] = true }), 72, "F and A lack a C")
+t.equal(Chorus.under({ at = 0, length = 24, key = 76 }, CHORD, 0, {}), nil, "and what is no triad lacks nothing")
+t.equal(next(Chorus.struck({ at = 24 }, { { notes = CHORD[1] }, { notes = CHORD[2] } })), 60, "who strikes with it")
 
 -- In a jingle nobody strikes after the tune's last chord: Crystal's wave says
 -- its last key twice, and the one of a new level has no bass.
@@ -216,6 +220,10 @@ for _, list in pairs(learnt) do
 end
 t.equal(latest, 24, "the last chord is the last thing struck")
 t.equal(learnt.basstuba, nil, "with no bass under it")
+local _, badge = Arranger.arrange(score, { mix = "jingle", turn = 4, enters = 0, lead = "trumpet",
+  parts = { { "timpani", "r...r...r...r...", 1, level = 1 } } })
+local strikes = badge.part1timpani
+t.equal(strikes[#strikes].at, 24, "nor what is added")
 score.channels = kept
 
 -- Under its floor a trumpet leaves the tune to the square.
@@ -337,7 +345,8 @@ local engine = {
     install = function() end, pumpBgm = function() end, _bgmEpoch = 0, _fanfareSd = {},
     _pack = { voicegroups = setmetatable({}, { __index = function() return {} end }), songCache = {},
       index = { songs = {}, fanfares = {} } },
-    playSong = function(id) calls.song = id end, playFanfare = function(id) calls.jingle = id end },
+    playSong = function(id) calls.song = id end, playFanfare = function(id) calls.jingle = id end,
+    playSe = function(id) calls.sound = id end, waitSe = function(id, _, opts) calls.wait, calls.opts = id, opts end },
   BattleBridge = { start = function(_, _, _, opts) calls.battle = opts.song end },
   TrainerSight = { encounterMusic = function() return "theirs" end },
   Trainers = { get = function() return { className = "HIKER" } end },
@@ -357,6 +366,19 @@ t.equal(calls.battle, 5, "unless it has another")
 t.equal(engine.TrainerSight.encounterMusic(1), "theirs", "who is not of Johto keeps theirs")
 engine.Audio.playFanfare("MUS_OBTAIN_ITEM")
 t.equal(calls.jingle, "MUS_OBTAIN_ITEM", "a jingle that is not ready is the game's")
+engine.Audio.playSe("MUS_RG_CAUGHT_INTRO")
+t.equal(calls.sound, "MUS_RG_CAUGHT_INTRO", "nor the one of a catch, that is a sound")
+local Jingles = Kit.module("SongJingles")
+local mine = setmetatable({ audio = engine.Audio, here = function() return true end, ready = { [7] = { frames = 90 } },
+  of = function(_, id) return id == "MUS_RG_CAUGHT_INTRO" and 7 or nil end }, { __index = Jingles })
+mine:wrapSounds()
+engine.Audio.playSe("MUS_RG_CAUGHT_INTRO")
+t.equal(calls.jingle, 7, "ready, it is ours")
+engine.Audio.waitSe("MUS_RG_CAUGHT_INTRO")
+t.check(calls.wait == 7 and calls.opts.frames == 90, "and what comes after waits for it")
+engine.Audio.playSe(5)
+engine.Audio.waitSe(6)
+t.check(calls.sound == 5 and calls.wait == 6, "any other sound is the game's")
 isHere = false
 engine.BattleBridge.start(nil, nil, { species = 16 }, { wild = true })
 t.equal(calls.battle, nil, "and out of Johto nothing changes")

@@ -316,10 +316,16 @@ local function isIn(part, turn)
   return turn >= (part.from or 0) and (not part.on or turn % 2 == part.on)
 end
 
+-- Where what is added ends: in a jingle, with the last thing that is sung.
+function Work:lastStrike()
+  local tune = self.voices.lead
+  return self.row.mix == "jingle" and #tune > 0 and tune[#tune].at or self.finish - 1
+end
+
 local HOLD = "="
 function Work:figure(index, part)
   local pattern, names = part[2], type(part[1]) == "table" and part[1] or { part[1] }
-  for at = self.enters, self.finish - 1, STEP do
+  for at = self.enters, self:lastStrike(), STEP do
     local step = math.floor(at / STEP) % #pattern + 1
     local mark = pattern:sub(step, step)
     local chord = self.chords[math.floor(at / self.half) + 1]
@@ -422,9 +428,8 @@ local function delay(song, by)
   song.loop, song.finish = song.loop and song.loop + by, song.finish + by
 end
 
--- In a jingle everybody strikes with the tune.  Crystal's wave says its last
--- key again to let it die, and a harp would strike alone after the chord: it
--- holds the one that it has.
+-- In a jingle nobody strikes alone after the chord: Crystal's wave says its
+-- last key again to let it die, and here it holds the one that it has.
 local function held(notes, tune)
   local out, strikes = {}, {}
   for _, note in ipairs(tune) do strikes[note.at] = true end
@@ -453,7 +458,9 @@ local function prepare(score, row)
   self.enters = row.enters and row.enters * bar or math.min(self.start, 2 * bar)
   self:listen()
   self.voices = GscVoices.roles(song, bar * (row.window or 4), row.roles)
-  if row.mix == "jingle" then self.voices.third = held(self.voices.third, self.voices.lead) end
+  if row.mix == "jingle" then
+    for _, role in ipairs({ "third", "bass" }) do self.voices[role] = held(self.voices[role], self.voices.lead) end
+  end
   self.played = GscDrums.played(song.channels[4] or {})
   return self
 end
@@ -468,13 +475,14 @@ function Work:layers(up)
   self.layer = nil
 end
 
--- One more under the tune, note by note.
+-- One more under the tune, note by note, with what is missing of its chord.
 function Work:chorus(who, up)
   local voices = { self.voices.second, self.voices.third, self.voices.bass }
+  local others = { unpack(self.order) }
   local track = self:track("chorus", "chorus" .. who, who, 1, self:side("chorus"))
-  for _, tune in ipairs(self.order) do
+  for _, tune in ipairs(others) do
     for _, note in ipairs(tune.name:find("^lead") and not tune.instrument.isChip and tune.notes or {}) do
-      local key = GscChorus.under(note, voices, up)
+      local key = GscChorus.under(note, voices, up, GscChorus.struck(note, others))
       if key then
         track.notes[#track.notes + 1] = { at = note.at, length = note.length, key = key, level = note.level }
       end
