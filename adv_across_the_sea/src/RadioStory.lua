@@ -1,6 +1,7 @@
 -- What is said and done in the RADIO TOWER: on a day like any other, while
 -- TEAM ROCKET has it, and afterwards.  The variable RADIO says how far it is
--- (src/JohtoStory.lua).
+-- (src/JohtoStory.lua).  The shows that give prizes are in
+-- src/RadioPrizes.lua.
 local RadioStory = {}
 
 local OVER = 5 -- of RADIO: the TOWER is free again
@@ -11,6 +12,7 @@ local function say(words) return { "say", words } end
 local function byDay(before, during, after)
   return { { "ifIs", "RADIO", 0, yes = before, no = { { "ifIs", "RADIO", OVER, yes = after, no = during } } } }
 end
+RadioStory.byDay = byDay
 
 function RadioStory.foe(who, name, x, y, facing, sight, says)
   return { who, x, y, facing, name = name, trainer = name, sight = sight, hidden = "RADIO_ROCKETS_OFF",
@@ -22,11 +24,6 @@ RadioStory.RECORDS = "Records, tapes, and the cries of a\nlot of POKéMON."
 RadioStory.RECEPTION = byDay({ say("Welcome! The offices are upstairs,\nbut today only the second floor's\\lopen.") },
   { say("Hello. I'm so sorry, but there are no\nvisits today…\\p(Help us!)") },
   { say("Welcome! Thanks to you, all is well\nagain.") })
-
-RadioStory.LUCKY = byDay({ say("Is it for the LUCKY NUMBER SHOW? The\ndrum that gives the number broke.\\p"
-    .. "As soon as it turns again, we begin!") },
-  { say("The LUCKY NUMBER? I don't feel very\nlucky today…") },
-  { say("The drum is broken, still. They sat on\nit, can you believe it?") })
 
 -- The three questions, and the RADIO for whoever gets them right.
 local GIVEN = {
@@ -57,11 +54,6 @@ RadioStory.QUIZ = {
 
 RadioStory.GUARD = { say("Only those who work here go beyond\nthis point.\\p"
   .. "It wasn't like this before. Something\nis wrong with the DIRECTOR…") }
-
-RadioStory.BUENA = byDay({ say("BUENA: Hi! I'm BUENA! Every night I\nsay a PASSWORD on the air.\\p"
-    .. "Whoever remembers it wins a prize!") },
-  { say("BUENA: Today's PASSWORD?\nHELP, of course!") },
-  { say("BUENA: You were wonderful! Today's\nPASSWORD is your name!") })
 
 -- The third floor.
 

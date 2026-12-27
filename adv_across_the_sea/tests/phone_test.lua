@@ -122,12 +122,15 @@ local function progress(name, size)
   return { name = name, dex = size, badges = function() return badges end, isChampion = function() return champion end,
     begun = function() return began end }
 end
+local isFriend = false
 local contacts = PhoneContacts.new(engine, {
   save = { get = function(_, key) return kept[key] end, set = function(_, key, value) kept[key] = value end },
   progress = { kanto = progress("KANTO", 151), johto = progress("JOHTO", 251) },
   dayCares = { says = function(_, region, person)
     return cared[person.id] and { words = region, key = cared[person.id] }
   end },
+  buena = { isFriend = function() return isFriend end, isDone = function() return false end,
+    password = function() return "HONEY" end },
   mapmaker = function() return met end, trainers = { kanto = { contacts = function() return beaten end } },
 })
 local function names(region)
@@ -138,6 +141,10 @@ end
 t.equal(names("kanto"), "MOM! PROF. OAK!", "ATLAS has to be met first")
 met = "drawing"
 t.equal(names("johto"), "MOM! PROF. ELM! ATLAS", "and then he is on every page")
+isFriend = true
+t.equal(names("johto"), "MOM! PROF. ELM! ATLAS BUENA", "BUENA, for who filled her card")
+t.check(contacts:list("johto")[4].call().ir:find("begins with H%."), "a hint of the PASSWORD")
+isFriend = false
 local mother = contacts:list("kanto")[1]
 t.equal(mother.note, "Has news for you!", "news")
 t.equal(mother.call().ir, PhoneWords.mother.kanto[0], "her words")

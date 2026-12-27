@@ -1,9 +1,10 @@
 -- The RADIO TOWER of Goldenrod City: the entrance, where the shows are sold,
 -- the offices, the studios, and the DIRECTOR on top.  TEAM ROCKET takes it
 -- once the player has seven badges (src/RadioNews.lua), and what happens then
--- is in src/RadioStory.lua.
+-- is in src/RadioStory.lua; the shows with prizes are in src/RadioPrizes.lua.
 local folder = (...):gsub("[^.]+$", "")
 local RadioPlans = require(folder .. "RadioPlans")
+local RadioPrizes = require(folder .. "RadioPrizes")
 local RadioStory = require(folder .. "RadioStory")
 local TOWN = "JO_GOLDENROD_CITY"
 local UP, DOWN = "officeUp", "officeDown"
@@ -47,7 +48,7 @@ local first = floor(1, { { 16, UP, 2 } }, {
         .. "I've never seen her. Only heard her."),
     S.foe("OBJ_EVENT_GFX_ROCKET_M", "radio1", 15, 2, "down", 3,
       "You're too strong… You could ruin it\nall. I have to tell the others!"),
-    person("OBJ_EVENT_GFX_GENTLEMAN", 9, 7, "up", S.LUCKY, { name = "lucky" }),
+    person("OBJ_EVENT_GFX_GENTLEMAN", 9, 7, "up", RadioPrizes.LUCKY, { name = "lucky" }),
     person("OBJ_EVENT_GFX_WOMAN_2", 13, 7, "up", S.QUIZ, { name = "quiz" }),
   },
   signs = {
@@ -79,9 +80,8 @@ local second = floor(2, { { 1, UP, 1 }, { 16, DOWN, 3 } }, {
     person("OBJ_EVENT_GFX_POLICEMAN", 2, 2, "down", "Go up if you like! The DIRECTOR is\nhis old self again.",
       { name = "guardAside", hidden = "TOWER_GUARD_ASIDE_OFF" }),
     person("OBJ_EVENT_GFX_JIGGLYPUFF", 13, 2, "down", { { "cry", "JIGGLYPUFF" }, { "say", "JIGGLYPUFF: Jiggly…" } }),
-    person("OBJ_EVENT_GFX_BEAUTY", 15, 6, "down", S.BUENA, { name = "buena" }),
-    person("OBJ_EVENT_GFX_CABLE_CLUB_RECEPTIONIST", 13, 8, "up",
-      "These are the prizes of BUENA's show.\nEverybody wants them!"),
+    person("OBJ_EVENT_GFX_BEAUTY", 15, 6, "down", RadioPrizes.BUENA, { name = "buena" }),
+    person("OBJ_EVENT_GFX_CABLE_CLUB_RECEPTIONIST", 13, 8, "up", RadioPrizes.DESK, { name = "desk" }),
   },
   signs = {
     { 4, 1, "2F SALES" },

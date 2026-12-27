@@ -7,6 +7,7 @@
 --              caught: the last row whose `from` (a share) is reached
 --   mapmaker   by the meeting he waits at (src/MapmakerRoad.lua), or by how
 --              far his map is; `battle` is where he can be fought
+--   buena      whether her PASSWORD of the day was told
 --   dayCare    whoever has the player's POKéMON: how each has grown, how two of
 --              them get along (the last row whose `from`, a score of the
 --              game's, is reached), and `gives`, with their number
@@ -48,6 +49,14 @@ PhoneWords.professor = {
   { from = 0.75, says = "Wonderful! The ones that are left\nare the hardest to find." },
   { from = 0.9, says = "You're almost there! I tell everyone\nabout you and your POKéDEX." },
   { from = 1, says = "It's complete! I have waited all my\nlife to see this. Thank you!" },
+}
+
+-- BUENA: whether the PASSWORD was told already; {FIRST} is its first letter.
+PhoneWords.buena = {
+  open = "BUENA: {PLAYER}! I was just thinking\nof you!\\pI can't tell you the PASSWORD, but…\n"
+    .. "It begins with {FIRST}. Shh!",
+  done = "BUENA: You got it again today! Do you\never sleep?\\p"
+    .. "I'm writing tonight's show. Tune in\nat 18, all right?",
 }
 
 PhoneWords.mapmaker = {

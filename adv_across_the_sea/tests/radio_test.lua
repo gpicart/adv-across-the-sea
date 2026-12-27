@@ -78,7 +78,8 @@ t.check(WildNews.new({ Encounters = { tableFor = function() end } }, roads):pick
 -- What is on in Johto.
 local caught, isTaken = {}, false
 local wilds = { pick = function() return { species = 1, place = "ROUTE 35" } end }
-local list = RadioJohto.stations({ wilds = wilds,
+local tower = { written = function() return "04217" end, password = function() return "HONEY", "a sweet one" end }
+local list = RadioJohto.stations({ lucky = tower, buena = tower, wilds = wilds,
   random = function() return 1 end, name = function() return "YANMA" end, entry = function() return "It sees." end,
   caught = function() return caught end, isTaken = function() return isTaken end, rocket = { front = 1 } })
 dial = RadioDial.new({ hour = function() return hour end, count = string.len,
@@ -92,10 +93,19 @@ t.equal(dial.pages[1] .. dial.picture.mon, "Today's POKéMON is YANMA!193", "and
 hour = 15
 dial:open("johto", list())
 t.equal(dial.pages[3], "OAK: YANMA has been seen on ROUTE 35.", "PROF. OAK tells what there is")
+dial:turn(1)
+t.equal(dial.pages[3], "Once more! That's 0 4 2 1 7!", "the LUCKY NUMBER, a digit at a time")
+dial:turn(1)
+t.check(dial.pages[1]:find("only a tape"), "BUENA is not there by day")
+hour = 18
+dial:next()
+t.equal(dial.pages[3], "Are you ready? It's… HONEY!", "and at 18 she says the PASSWORD")
+dial:turn(1)
+hour = 15
 isTaken = true
 dial:open("johto", list())
 t.equal(dial.program.name, "TEAM ROCKET", "TEAM ROCKET on the air")
-t.equal(#list(), 1, "on every station")
+for _, station in ipairs(list()) do t.equal(station.programs[1].name, "TEAM ROCKET", "also on " .. station.at) end
 
 -- The questions that give it.
 local function ends(steps, answers)
