@@ -26,7 +26,8 @@ local LOOKS = {
   caught = { art = TICK, isOver = true, g = GREEN, p = PAPER },
   gone = { art = CROSS, isOver = true, a = INK, p = rgb(192, 176, 160) },
 }
-local CARD = { x = 13, y = 35, width = 114, height = 41, picture = 36, line = 12 }
+-- Its corner is the layout's of the sheet.
+local CARD = { width = 114, height = 41, picture = 36, line = 12 }
 local NOTES = { caught = "CAUGHT!", gone = "IT'S GONE FOR GOOD" }
 local STEPS = { left = -1, up = -1, right = 1, down = 1, a = 1 }
 local SWAY = 16 -- frames between one step of the chosen one and the next
@@ -90,25 +91,25 @@ function LegendMarks:drawCorners(one)
 end
 
 -- One that nobody has seen yet is only a shadow.
-function LegendMarks:drawPicture(one)
+function LegendMarks:drawPicture(one, at)
   local icon = self.engine.Pokemon.icon(one.species)
   if not icon then return end
   local shade = one.state == "unseen" and 0.25 or 1
   love.graphics.setColor(shade, shade * 0.8, shade * 0.7, 1)
   if shade == 1 then love.graphics.setColor(1, 1, 1, 1) end
   local frame = math.floor(self.ticks / SWAY) % icon.frames
-  love.graphics.draw(icon.image, icon.quads[LOOKS[one.state].isOver and 0 or frame], CARD.x + 2, CARD.y + 4)
+  love.graphics.draw(icon.image, icon.quads[LOOKS[one.state].isOver and 0 or frame], at.x + 2, at.y + 4)
 end
 
 -- `write(text, x, y, color)`.
 function LegendMarks:drawCard(one, write)
-  local pixels, font = self.pixels, self.engine.Font
-  pixels:box(INK, CARD.x, CARD.y, CARD.width, CARD.height)
-  pixels:box(PAPER, CARD.x + 1, CARD.y + 1, CARD.width - 2, CARD.height - 2)
-  pixels:box(SHADE, CARD.x + 1, CARD.y + CARD.height - 3, CARD.width - 2, 2)
-  self:drawPicture(one)
+  local pixels, font, at = self.pixels, self.engine.Font, SeaChart.layout.card
+  pixels:box(INK, at.x, at.y, CARD.width, CARD.height)
+  pixels:box(PAPER, at.x + 1, at.y + 1, CARD.width - 2, CARD.height - 2)
+  pixels:box(SHADE, at.x + 1, at.y + CARD.height - 3, CARD.width - 2, 2)
+  self:drawPicture(one, at)
   local lines = LegendMarks.wrap(NOTES[one.state] or one.place, CARD.width - CARD.picture - 1, font.measure)
-  local x, y = CARD.x + CARD.picture, CARD.y + (#lines > 1 and 1 or 7)
+  local x, y = at.x + CARD.picture, at.y + (#lines > 1 and 1 or 7)
   write(one.state == "unseen" and "? ? ?" or self.engine.Pokemon.name(one.species), x, y)
   for i, line in ipairs(lines) do
     write(line, x, y + i * CARD.line, one.state == "caught" and GREEN or nil)

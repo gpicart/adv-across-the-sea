@@ -104,13 +104,13 @@ MapmakerPeople.steps = { moves = moves, wait = wait, along = steps, setVar = set
   PLAYER = PLAYER, SONG = SONG }
 
 function MapmakerPeople.meetingTexts(key, meeting, story)
-  local out = { [key .. "rest"] = story.REST, [key .. "bye"] = meeting.bye }
+  local out = { [key .. "rest"] = meeting.rest or story.REST, [key .. "bye"] = meeting.bye }
   for name, text in pairs(meeting.texts) do out[key .. name] = text end
   return out
 end
 
 function MapmakerPeople.landingTexts(key, landing, story)
-  local words = story.LANDED
+  local words = landing.words or story.LANDED
   return { [key .. "friendHello"] = words.friend, [key .. "strangerHello"] = words.stranger,
     [key .. "look"] = words.show, [key .. "bye"] = landing.bye }
 end

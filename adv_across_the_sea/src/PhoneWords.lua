@@ -63,6 +63,14 @@ PhoneWords.mapmaker = {
     .. "I'm still drawing. Win more BADGES,\nand we'll meet on the road!" },
   pier = { battle = "the boat", says = "Two LEAGUES, {PLAYER}! Two!\\p"
     .. "I'm by the boat. There's one spot\nleft on my map. Will you help me?" },
+  route39 = { battle = "ROUTE 39", says = "I'm on ROUTE 39, {PLAYER}!\nI'm counting the MILTANK.\\p"
+    .. "Come and see me. My POKéMON want\nto show you their weather!" },
+  route26 = { battle = "ROUTE 26", says = "I'm on ROUTE 26, {PLAYER},\non the way to the LEAGUE.\\p"
+    .. "Don't go in without a battle!\nI have to measure you first." },
+  threeLeagues = { battle = "the boat", says = "Three LEAGUES, {PLAYER}! Three!\\p"
+    .. "I'm by the boat. There's one spot\nleft on my map. Will you help me?" },
+  more = { says = "{PLAYER}! CHAMPION of JOHTO, too!\\p"
+    .. "Come and see me by the boat. I have\nsomething new to show you!" },
   finished = { battle = "the boat", says = "{PLAYER}! I look at our map\nevery morning.\\p"
     .. "I'm by the boat, if you want a\nbattle. Any day, any weather!" },
 }

@@ -1,6 +1,6 @@
 -- What the bot does between one region's story and the other's: NEW GAME, the
 -- way from the League to the boat, the crossing with the professor's
--- welcome, and the mapmaker's last battle once both Leagues are won.
+-- welcome, and the mapmaker's last battle once every League is won.
 local S = require("tools.journey.helper")
 local U = require("tests.drivers.util")
 local LIB = os.getenv("ADV_MODS_ROOT") .. "/adv_across_the_sea/tests/drivers/lib/"
@@ -134,7 +134,9 @@ local function mapmaker(region)
     ready()
     local Stack = require("src.ui.game3.stack")
     local him = Play.must(S.object(MAPMAKER), "the mapmaker waits by the boat") or S.object(MAPMAKER)
-    S.goTo(game, { him.cellX - 1, him.cellY }, { settle = Play.LONG })
+    -- In OLIVINE CITY the captain is at his side.
+    local cell = region == "johto" and { him.cellX, him.cellY + 1 } or { him.cellX - 1, him.cellY }
+    S.goTo(game, cell, { settle = Play.LONG })
     S.talkTo(game, him)
     Play.must(S.settle(game, { limit = 60000, until_ = function() return Stack.has("across_the_sea_sheet") end }),
       "wins, and the map of the sea opens")

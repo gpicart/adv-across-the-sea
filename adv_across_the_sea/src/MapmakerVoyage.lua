@@ -7,6 +7,8 @@ local MapmakerSongs = require(folder .. "MapmakerSongs")
 local StarterGift = require(folder .. "StarterGift")
 local SeaDeck = require(folder .. "SeaDeck")
 local MapSheet = require(folder .. "MapSheet")
+local SeaChart, SeaLayoutTwo = require(folder .. "SeaChart"), require(folder .. "SeaLayoutTwo")
+local SeaLayoutThree = require(folder .. "SeaLayoutThree")
 local LegendMarks = require(folder .. "LegendMarks")
 local MapItem = require(folder .. "MapItem")
 
@@ -14,12 +16,13 @@ local MapmakerVoyage = {}
 MapmakerVoyage.__index = MapmakerVoyage
 
 local FIRST_SPECIAL = 30121 -- past his battles' (MapmakerScenes.lua)
-local WAITS, DONE = 1, 2
+local WAITS, DONE = 1, 2 -- of a meeting on the road
+local FINISHED = 2 -- his map, with two regions or with more
 local SAILOR = "OBJ_EVENT_GFX_SAILOR"
 local DECK, GIFT = "mapmaker:deck:", "mapmaker:gift:"
 
--- `scenes`: MapmakerScenes.  `maps()`: each region's own map, as ImageData.
--- `gift`: PerfectGift, for the prize; `hunt`: LegendHunt, for the map's marks.
+-- `scenes`: MapmakerScenes.  `maps()`: each region's own map, as
+-- src/MapSheet.lua takes them.  `gift`: PerfectGift, for the prize; `hunt`: LegendHunt, for the map's marks.
 function MapmakerVoyage.new(scenes, voyage, maps, gift, hunt)
   local self = setmetatable({ scenes = scenes, engine = scenes.engine, story = scenes.story, team = scenes.team,
     voyage = voyage, maps = maps, gift = gift,
@@ -29,9 +32,17 @@ function MapmakerVoyage.new(scenes, voyage, maps, gift, hunt)
   return self
 end
 
-function MapmakerVoyage:hasWonBoth()
-  return self.voyage:hasWon(self.shores.kanto) and self.voyage:hasWon(self.shores.hoenn)
+function MapmakerVoyage:hasWonAll()
+  for _, shore in pairs(self.shores) do
+    if not self.voyage:hasWon(shore) then return false end
+  end
+  return true
 end
+
+function MapmakerVoyage:isFinished() return self:value("state") >= FINISHED end
+
+-- He finished it before there was a third region.
+function MapmakerVoyage:lacksOne() return self:isFinished() and self:value("state") < self.finale.done end
 
 -- Who waits where, as things are: before each map.
 function MapmakerVoyage:refresh(store)
@@ -43,7 +54,8 @@ function MapmakerVoyage:refresh(store)
     end
   end
   local own = self.finale.own
-  store.flags[own.hidden], store.vars[own.tired] = not self:hasWonBoth(), 0
+  local isThere = (store.vars[own.state] or 0) >= FINISHED or self:hasWonAll()
+  store.flags[own.hidden], store.vars[own.tired] = not isThere, 0
 end
 
 function MapmakerVoyage:install()
@@ -75,29 +87,33 @@ end
 
 -- What he has to say on the pier.
 function MapmakerVoyage:now()
-  if self:value("state") ~= DONE then return MapmakerEnding.FIRST end
+  if not self:isFinished() then return MapmakerEnding.FIRST end
+  if self:lacksOne() and self:hasWonAll() then return MapmakerEnding.MORE end
   if not (self:hasGiven() and self:hasMap()) then return MapmakerEnding.OWED end
   return self:value("tired") > 0 and MapmakerEnding.TIRED or MapmakerEnding.AGAIN
 end
 
 -- How far he is, for the PHONE (src/PhoneWords.lua): the meeting he waits at,
--- "pier", "finished" or "drawing"; nil before the first one.
+-- that he waits by the
+-- boat, "finished", "more" or "drawing"; nil before the first one.
 function MapmakerVoyage:news()
   local vars = self.engine.Space.store.vars
   if (vars[self.story.OWN.stage] or 0) == 0 then return nil end
   for _, meeting in ipairs(self.story.road) do
     if vars[meeting.own.var] == WAITS then return meeting.id end
   end
-  if self:value("state") == DONE then return "finished" end
-  return self:hasWonBoth() and "pier" or "drawing"
+  if self:isFinished() then return self:lacksOne() and self:hasWonAll() and "more" or "finished" end
+  return self:hasWonAll() and self.finale.news or "drawing"
 end
 
--- His battles' places among `battles` follow the piers'.
-function MapmakerVoyage:battleOf(pier) return #self.story.battles - #self.finale.piers + pier end
-
--- With the marks on it, or while it is being finished.
+-- With the marks on it, or while it is being finished.  Its regions are those
+-- that he has drawn.
 function MapmakerVoyage:showSheet(isMarked, done)
-  self.sheet = self.sheet or MapSheet.picture(self.maps())
+  local layout = self.finale.done > FINISHED and not self:lacksOne() and SeaLayoutThree or SeaLayoutTwo
+  if SeaChart.layout ~= layout or not self.sheet then
+    SeaChart.layout = layout
+    self.sheet = MapSheet.picture(self.maps())
+  end
   local session = self.engine.Runtime.getSession()
   local marks = isMarked and LegendMarks.new(self.engine, self.hunt:marks()) or nil
   MapSheet.open(self.engine, { picture = self.sheet, marks = marks,
@@ -127,10 +143,10 @@ function MapmakerVoyage:shared(heal, pierNow)
   }
 end
 
--- The shore of a pier, and that of the other one.
+-- The shore of a pier, and that of another one.
 function MapmakerVoyage:ends(pier)
   local piers = self.finale.piers
-  return self.shores[piers[pier].region], self.shores[piers[#piers + 1 - pier].region]
+  return self.shores[piers[pier].region], self.shores[piers[pier == 1 and 2 or 1].region]
 end
 
 function MapmakerVoyage:sail(ctx, pier)
@@ -148,14 +164,14 @@ end
 function MapmakerVoyage:addPier(index, pier, heal)
   local key, own, finale = "mapmaker:" .. pier.id .. ":", self.finale.own, self.finale
   local specials = self:shared(heal, function() return index end)
-  specials.fight = self.scenes:addFight(self:battleOf(index), pier)
+  specials.fight = self.scenes:addFight(self.scenes:indexOf(pier), pier)
   specials.now = self:special(function() return false, self:now() end)
   specials.owes = self:special(function() return false, self:hasGiven() and 0 or 1 end)
   specials.sail = self:special(function(ctx)
     self:sail(ctx, index)
     return false
   end)
-  self.scenes:add(MapmakerEnding.pierScripts(key, own, specials),
+  self.scenes:add(MapmakerEnding.pierScripts(key, own, specials, finale.done),
     MapmakerEnding.texts(key, finale.pierTexts, self.story.REST))
   self.scenes:addPerson(finale.person, pier, own.hidden, key .. "talk")
 end
@@ -177,7 +193,7 @@ function MapmakerVoyage:addDeck(heal, bundle, maps)
     self:goBack(ctx)
     return false
   end)
-  self.scenes:add(MapmakerEnding.deckScripts(DECK, own, specials, finale.person, finale.deck),
+  self.scenes:add(MapmakerEnding.deckScripts(DECK, own, specials, finale),
     MapmakerEnding.texts(DECK, finale.deckTexts, self.story.REST))
   SeaDeck.install(self.engine, maps, bundle, {
     objects = self:deckPeople(), bgEvents = {}, coordEvents = {},
@@ -187,8 +203,8 @@ end
 
 -- The battle of the pier they left.
 function MapmakerVoyage:fightOnDeck(ctx, adapters)
-  local pier = self:value("from")
-  return self.scenes:fight(self:battleOf(pier), self.finale.piers[pier], ctx, adapters, MapmakerSongs.FINAL)
+  local pier = self.finale.piers[self:value("from")]
+  return self.scenes:fight(self.scenes:indexOf(pier), pier, ctx, adapters, MapmakerSongs.FINAL)
 end
 
 -- After MapmakerScenes:addAll.  `names`: Emerald's specials by name.
@@ -197,8 +213,8 @@ function MapmakerVoyage:addAll(names, maps)
   scenes:add(MapmakerEnding.giving(GIFT, self.finale.own, names), StarterGift.texts(GIFT))
   scenes:add(MapmakerEnding.mapScripts(GIFT, MapItem.NUMBER),
     MapmakerEnding.texts(GIFT, self.finale.mapTexts, self.story.REST))
-  for i, meeting in ipairs(self.story.road) do
-    scenes:addMeeting(#self.story.meetings + i, meeting, names.HealPlayerParty)
+  for _, meeting in ipairs(self.story.road) do
+    scenes:addMeeting(meeting, names.HealPlayerParty)
     touched[meeting.map] = maps[meeting.map]
   end
   for i, pier in ipairs(self.finale.piers) do

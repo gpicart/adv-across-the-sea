@@ -107,7 +107,7 @@
 --     src/StarterScenes.lua, src/StarterScripts.lua, src/StarterGift.lua,
 --     src/TrioChoice.lua, src/TrioPicture.lua, src/RegionStrips.lua), also
 --     on Professor Elm's table (src/ElmsTable.lua);
---   * the rival of both regions, a mapmaker (src/Mapmaker.lua is his story;
+--   * the rival of every region, a mapmaker (src/Mapmaker.lua is his story;
 --     src/MapmakerArt.lua, src/MapmakerPictures.lua, src/MapmakerTeam.lua,
 --     src/MapmakerPeople.lua, src/MapmakerScenes.lua), with songs of his own
 --     (src/MapmakerSongs.lua, src/MapmakerFinalSong.lua; src/SongNotes.lua,
@@ -116,7 +116,9 @@
 --     src/MapmakerVoyage.lua, src/SeaDeck.lua), and the map he finishes
 --     (src/MapSheet.lua, src/SeaChart.lua), a KEY ITEM that marks the
 --     legendary POKéMON (src/MapItem.lua, src/LegendSpots.lua,
---     src/LegendHunt.lua, src/LegendMarks.lua);
+--     src/LegendHunt.lua, src/LegendMarks.lua), and what changes in all of
+--     that with Johto (src/MapmakerJohto.lua, src/LegendSpotsJohto.lua, src/SeaLayoutTwo.lua,
+--     src/SeaLayoutThree.lua);
 --   * the mods that show the map in three dimensions, which read a map by
 --     the rules of the game it is from (src/MapLayouts.lua,
 --     src/RegionRules.lua, src/VoxelDiorama.lua, src/SuperVoxel.lua);
@@ -247,7 +249,7 @@ local MODULES = {
   "Shores", "Voyage", "VoyageScenes", "FerryPicture", "FerryHull",
   "Mapmaker", "MapmakerPictures", "MapmakerWeather", "MapmakerTeam", "MapmakerScenes", "MapmakerVoyage",
   "MapmakerSongs", "SongDeck",
-  "MapItem", "PerfectGift", "LegendSpots", "LegendHunt",
+  "MapItem", "PerfectGift", "LegendSpots", "LegendSpotsJohto", "LegendHunt", "MapmakerJohto", "OwnMapPicture",
   "Johto", "JohtoItems", "OwnBadges", "OwnImport", "OwnMaps", "OwnMapRow", "OwnPictures",
   "OwnStory", "OwnTrainers", "OwnWilds",
   "MapThings", "HostTiles", "BugContest", "OddWilds", "RuinSecrets", "LaprasSong", "Haircuts", "OwnLeague",
@@ -831,31 +833,46 @@ local function addVoyage(m, engine, voyage, scenes, maps, foretell)
   end, foretell)
 end
 
--- Each region's own map, as its game draws it.
-local function ownMaps(engine, row)
+-- Each region's own map, as its game draws it, and Johto's as this mod does.
+local function ownMaps(m, engine, row, johto)
   local host = engine.Dataset.cache():read("data/generated/gba/rse/region_map/map.png")
   return {
     [row.region.id] = row.import:pixels("region_map/kanto_map.png"),
     hoenn = love.image.newImageData(love.filesystem.newFileData(host, "map.png")),
+    johto = johto and m.OwnMapPicture.colors(johto.region.map.land, johto.chart.places),
+  }
+end
+
+-- What src/LegendHunt.lua asks of Johto.
+local function ownLegends(engine, johto)
+  return {
+    id = johto.region.id, walkers = function() return johto.daily.pack:all() end,
+    placeOf = function(mapId) return johto.owns(mapId) and johto.chart.places:of(mapId) or nil end,
+    isSet = function(name)
+      return engine.Flags.getFlag(engine.Space.getStore(), nil, johto.progress.flag(name)) == true
+    end,
   }
 end
 
 -- The legendary POKéMON for the mapmaker's map: the games' own, and those
--- of Advance Wild.
+-- of Advance Wild.  `parts`: roamers, screen, and johto.
 local function newHunt(m, engine, rows, mod, parts)
   local function guests()
     local wild = mod.find("adv_wild")
     local legends = wild and wild.exports and wild.exports.legends
     return legends and legends() or {}
   end
-  return m.LegendHunt.new(engine, m.LegendSpots, rows, {
-    roamers = parts.roamers, screen = parts.screen, guests = guests,
+  local spots, johto = { unpack(m.LegendSpots) }, parts.johto
+  for _, spot in ipairs(johto and m.LegendSpotsJohto or {}) do spots[#spots + 1] = spot end
+  return m.LegendHunt.new(engine, spots, rows, {
+    roamers = parts.roamers, screen = parts.screen, guests = guests, own = johto and ownLegends(engine, johto),
     maps = function() return engine.Field._game.data.maps end,
   })
 end
 
--- The rival who is in both regions.
-local function installMapmaker(m, engine, voyage, starters, mod, hunt, limit)
+-- The rival who is in every region.  `own`: johto, and `limit` of REGION LOCK.
+local function installMapmaker(m, engine, voyage, starters, mod, hunt, own)
+  local story, limit = own.johto and m.MapmakerJohto.join(m.Mapmaker) or m.Mapmaker, own.limit
   local picture, starterVars = m.MapmakerPictures.NUMBER, {}
   m.MapmakerPictures.install(engine.Dataset.cache(), engine.OwExtract)
   for shore, ids in pairs(voyage.ids) do
@@ -866,17 +883,17 @@ local function installMapmaker(m, engine, voyage, starters, mod, hunt, limit)
     local option = other and other.exports and other.exports.option
     return option and option("difficulty")
   end
-  local team = m.MapmakerTeam.new(engine, m.Mapmaker, starters, starterVars,
+  local team = m.MapmakerTeam.new(engine, story, starters, starterVars,
     { picture = picture, difficulty = difficulty, layers = { m.MapmakerWeather.ID },
       able = function(party) return limit:able(party) end })
   m.MapmakerWeather.new(engine, function(trainer) return team:owns(trainer) end):install(mod)
   m.SongDeck.new(engine.Audio, engine.M4aPlayer, m.MapmakerSongs.byNumber):install()
   m.MapmakerSongs.install(engine.BattleBridge, function(trainer) return team:songOf(trainer) end)
   -- A person of a region keeps a number that Emerald has not got.
-  local scenes = m.MapmakerScenes.new(engine, m.Mapmaker, team, { id = picture, region = m.Shores[1].region })
+  local scenes = m.MapmakerScenes.new(engine, story, team, { id = picture, region = m.Shores[1].region })
   scenes:install(voyage)
-  local later = m.MapmakerVoyage.new(scenes, voyage, function() return ownMaps(engine, voyage.rows[1]) end,
-    m.PerfectGift.new(engine), hunt)
+  local later = m.MapmakerVoyage.new(scenes, voyage,
+    function() return ownMaps(m, engine, voyage.rows[1], own.johto) end, m.PerfectGift.new(engine), hunt)
   local refused = m.MapItem.register(mod.content)
   if refused then error("the map is not an item: " .. refused, 0) end
   later:install()
@@ -1240,7 +1257,8 @@ return function(mod)
   local lock = installLock(m, engine, everywhere, mod, options, voyage)
   installStarters(scenes, engine, regions)
   local mapmaker, later = installMapmaker(m, engine, voyage, scenes.starters, mod,
-    newHunt(m, engine, regions, mod, { roamers = roamers, screen = dex.screen }), lock.limit)
+    newHunt(m, engine, regions, mod, { roamers = roamers, screen = dex.screen, johto = johto }),
+    { johto = johto, limit = lock.limit })
   if johto then installJohtoItems(m, engine, mod) end
   local function region(id) return rowOf(list, johto, id) end
   local kanto = region(regions[1].region.id)
