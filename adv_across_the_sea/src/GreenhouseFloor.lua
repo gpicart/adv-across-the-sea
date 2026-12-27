@@ -1,5 +1,5 @@
 -- What does not move in Goldenrod City's GYM, a greenhouse: tiles with the
--- sun that comes in through the roof, hearts of small stones, the maze of
+-- sun that comes in through the roof, a heart of small stones, the maze of
 -- flowers (src/GreenhouseBeds.lua) and the iron and glass around
 -- (src/GreenhouseWall.lua), by which the garden is seen.
 --
@@ -88,20 +88,17 @@ local function heartAt(x, y)
   return math.sqrt(a)
 end
 
--- { middle x, middle y, half its width }
-local MOSAICS = { { 256, 121, 19 }, { 160, 306, 13 } }
+-- The heart where one comes in: its middle, and half its width.
+local MOSAIC = { x = 160, y = 306, half = 13 }
 
 local function mosaicAt(x, y)
-  for _, one in ipairs(MOSAICS) do
-    local far = heartAt((x - one[1]) / one[3], (one[2] - y) / one[3])
-    if far <= 1.12 then
-      local small = (x % 4 == 0 or (y + math.floor(x / 4) % 2 * 2) % 4 == 0)
-      if far > 1 then return HEARTS[4] end
-      if far > 0.86 then return HEARTS[5] end
-      local tone = far > 0.62 and 3 or far > 0.34 and 2 or 1
-      return small and HEARTS[math.min(4, tone + 1)] or HEARTS[tone]
-    end
-  end
+  local far = heartAt((x - MOSAIC.x) / MOSAIC.half, (MOSAIC.y - y) / MOSAIC.half)
+  if far > 1.12 then return nil end
+  if far > 1 then return HEARTS[4] end
+  if far > 0.86 then return HEARTS[5] end
+  local isJoint = x % 4 == 0 or (y + math.floor(x / 4) % 2 * 2) % 4 == 0
+  local tone = far > 0.62 and 3 or far > 0.34 and 2 or 1
+  return HEARTS[isJoint and tone + 1 or tone]
 end
 
 local function floorPart(c, wide, high)
