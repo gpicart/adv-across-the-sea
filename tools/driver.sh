@@ -23,6 +23,8 @@
 #   SAPPHIRE_ROM     any English Sapphire's: the one for VERSION is imported into
 #                    the identity below the first time.  Each game keeps its
 #                    own import, so importing one never touches another's.
+#   CRYSTAL_ROM      any English Crystal's, for the songs of Johto: asked for
+#                    only when REGION_GAMES names it.
 #   REGION_GAMES     the games the mod reads its regions from, a space list
 #                    (default firered); their ROMs are imported the same way.
 #   DRIVER_IDENTITY  the LOVE identity (save folder) the runs use
@@ -56,7 +58,8 @@ game_rom() {
     leafgreen) ROM_VAR=LEAFGREEN_ROM; GAME="LeafGreen" ;;
     ruby)      ROM_VAR=RUBY_ROM;      GAME="Ruby" ;;
     sapphire)  ROM_VAR=SAPPHIRE_ROM;  GAME="Sapphire" ;;
-    *) echo "error: no such game: \"$1\" (emerald, firered, leafgreen, ruby or sapphire)" >&2; exit 2 ;;
+    crystal)   ROM_VAR=CRYSTAL_ROM;   GAME="Crystal" ;;
+    *) echo "error: no such game: \"$1\" (emerald, firered, leafgreen, ruby, sapphire or crystal)" >&2; exit 2 ;;
   esac
   ROM="${!ROM_VAR:-}"
 }
