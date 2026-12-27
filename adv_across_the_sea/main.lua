@@ -44,7 +44,9 @@
 --     places (src/PadPlaces.lua, src/PadListScreen.lua, src/PadPostcard.lua,
 --     src/PadPictures.lua) and saving (src/PadSave.lua,
 --     src/PadSaveScreen.lua), the bag (src/PadBag.lua, src/PadBagView.lua,
---     src/PadBagTalk.lua, src/PadBagKeys.lua, src/PadBagScreen.lua), the
+--     src/PadBagTalk.lua, src/PadBagKeys.lua, src/PadBagScreen.lua,
+--     src/PadBagSort.lua, src/PadBagKinds.lua), the
+--     item given from the team (src/TeamGive.lua), the
 --     team (src/PadParty.lua, src/PadPartyView.lua, src/PadPartyKeys.lua,
 --     src/PadPartyScreen.lua, src/PadSmallIcon.lua), the
 --     summary of a POKéMON (src/PadSummary.lua, src/SummaryFacts.lua,
@@ -267,7 +269,8 @@ local MODULES = {
   "RegionSafari", "RegionVsSeeker", "RegionFinds", "RegionLeague", "RegionTower", "RegionPlaces",
   "RegionTravel", "PadMap", "MapPictures", "RegionMapScreen", "RegionMapNav", "RegionTownMap",
   "RegionBadges", "RegionRows", "RegionItems", "RegionLessons", "RegionTutors", "RegionDex", "RegionDexArea",
-  "PassLog", "PassPages", "Passport", "JohtoBadges", "Pokepad", "NavScenes", "TextBoxes", "CallBox", "CallList",
+  "PassLog", "PassPages", "Passport", "JohtoBadges", "Pokepad", "TeamGive", "NavScenes", "TextBoxes",
+  "CallBox", "CallList",
   "Calls", "Radio", "RadioJohto", "RadioKanto", "RadioQuiz", "RadioHoenn", "HoennNews", "ContestHour",
   "RadioMusic", "RadioWaves", "RadioSignals", "RadioBackgrounds",
   "RadioGivers", "WildNews", "RadioDays", "LuckyNumber", "BuenaShow",
@@ -761,6 +764,7 @@ local function installPokepad(m, engine, mod, options, own)
     return other and other.exports and other.exports.category and other.exports
   end
   local function isOn() return options:get("menu") == "pokepad" end
+  m.TeamGive.new(engine):install()
   m.Pokepad.new(engine, { facts = facts, split = split, phone = own.phone, today = own.today, radio = own.radio,
     limit = own.limit, hooks = mod.hooks,
     isOn = isOn, hasScreens = function() return isOn() and options:get("screens") == "pokepad" end }):install()

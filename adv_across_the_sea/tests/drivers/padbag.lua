@@ -8,7 +8,7 @@ local Kit = dofile(debug.getinfo(1, "S").source:match("^@(.*/)") .. "kit.lua")
 local M, U, check, equal = Kit.M, Kit.U, Kit.check, Kit.equal
 
 local ITEMS = { { 13, 5 }, { 22, 12 }, { 21, 4 }, { 19, 2 }, { 23, 3 }, { 24, 2 }, { 14, 3 }, { 68, 1 }, { 96, 2 },
-  { 86, 6 }, { 4, 20 }, { 3, 11 }, { 2, 7 }, { 1, 1 }, { 139, 9 }, { 133, 4 }, { 142, 112 }, { 187, 1 }, { 220, 1 },
+  { 86, 6 }, { 4, 20 }, { 3, 11 }, { 2, 7 }, { 1, 1 }, { 139, 9 }, { 133, 4 }, { 142, 112 }, { 187, 1 }, { 220, 2 },
   { 259, 1 }, { 262, 1 }, { 289, 1 }, { 301, 1 }, { 312, 1 }, { 313, 1 }, { 339, 1 }, { 360, 1 }, { 42, 1 } }
 local POCKETS = { "ITEMS", "POKE_BALLS", "TM_CASE", "BERRY_POUCH", "KEY_ITEMS" }
 local HELD = "HELD_ITEMS"
@@ -153,6 +153,47 @@ local function move()
   equal(bag().list()[3].name, "POTION", "two places lower")
 end
 
+local function names()
+  local out = {}
+  for index, row in ipairs(bag().list()) do out[index] = row.name end
+  return table.concat(out, ", ")
+end
+
+-- START puts the pocket in order: B leaves it as it was, A keeps it.
+local function sort()
+  local before, potions = names(), count(13)
+  Kit.tap("start", 4)
+  Kit.shot("padbag-9-sort-type")
+  Kit.tap("down", 4)
+  Kit.shot("padbag-9-sort-name")
+  Kit.tap("down", 4)
+  Kit.shot("padbag-9-sort-amount")
+  Kit.tap("b", 4)
+  check(bag().open and names() == before, "B leaves the pocket as it was")
+  Kit.tap("start", 4)
+  Kit.tap("a", 4)
+  Kit.shot("padbag-9-sorted")
+  local held = Kit.game.mods.exports.adv_items and "" or ", KING'S ROCK, SEA INCENSE"
+  equal(names(), "POTION, SUPER POTION, HYPER POTION, FULL RESTORE, ANTIDOTE, FULL HEAL, REVIVE, REPEL, "
+    .. "BLACK FLUTE, RARE CANDY, THUNDERSTONE" .. held, "by what they are for")
+  equal(bag().cursor .. " " .. count(13), "1 " .. potions, "from the top, with all there was")
+end
+
+-- Those of Advance Items' pocket are kept among the ITEMS.
+local function sortHeld()
+  if not Kit.game.mods.exports.adv_items then return end
+  local items = names()
+  Kit.tap("right", 20)
+  Kit.tap("start", 4)
+  Kit.tap("down", 4)
+  Kit.tap("down", 4)
+  Kit.tap("a", 4)
+  Kit.shot("padbag-9-sorted-held")
+  equal(names(), "SEA INCENSE, KING'S ROCK", "HELD ITEMS by how many there are")
+  Kit.tap("left", 20)
+  equal(names(), items, "and ITEMS as it was")
+end
+
 -- Registering, and a use that is not for here.
 local function keys()
   Kit.press("left", function() return bag().currentPocket() == "KEY_ITEMS" end, 6)
@@ -198,4 +239,4 @@ local function close()
   check(M.Player.biking and not M.Stack.top(), "using the bike goes back to the map")
 end
 
-return Kit.run("padbag", { setup, fits, pockets, list, toss, move, keys, team, close })
+return Kit.run("padbag", { setup, fits, pockets, list, toss, move, sort, sortHeld, keys, team, close })
