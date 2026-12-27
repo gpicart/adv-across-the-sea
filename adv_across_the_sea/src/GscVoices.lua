@@ -7,17 +7,24 @@ local BEAT = 48 -- units
 local LONGEST = 640 * BEAT -- of what goes round
 local OCTAVE = 12
 
+local function nameOf(note, at)
+  return at .. " " .. (note.key or note.kit * 16 + note.drum) .. " " .. note.length
+end
+
 -- The channel's round begun as early as it can be: a whole round, then bars.
+-- What comes before it has to be what the round ends with, no more and no
+-- less: a voice that joins late is silent until then.
 local function earliest(channel, bar)
   local period, last = channel.finish - channel.loop, channel.loop
-  local later = {}
+  local isThere, first = {}, 0
+  for _, note in ipairs(channel.notes) do isThere[nameOf(note, note.at)] = true end
   for _, note in ipairs(channel.notes) do
-    later[note.at .. " " .. (note.key or note.kit * 16 + note.drum) .. " " .. note.length] = true
-  end
-  local first = 0
-  for _, note in ipairs(channel.notes) do
-    local name = (note.at + period) .. " " .. (note.key or note.kit * 16 + note.drum) .. " " .. note.length
-    if note.at < last and not later[name] then first = math.max(first, note.at + note.length) end
+    local before = note.at - period
+    if note.at < last and not isThere[nameOf(note, note.at + period)] then
+      first = math.max(first, note.at + note.length)
+    elseif before >= 0 and before < last and not isThere[nameOf(note, before)] then
+      first = math.max(first, before + 1)
+    end
   end
   while last - period >= first do last = last - period end
   while last - bar >= first do last = last - bar end

@@ -39,6 +39,10 @@ A held note is not flat in Emerald's songs. It begins full, trembles from the mi
 
 The melody is the higher of the two squares unless it is much quieter, which is how Crystal writes an ornament over the tune. It also stays over who goes along with it wherever Crystal wrote it so: the home of a harp is higher than a horn's, and with each at home the tune would be covered. A phrase changes octave only after a rest of a beat, and as a whole. When the guess of who has the tune is wrong, `roles` in the row says who sings.
 
+Who has each role is decided every four bars. The songs of a trainer who sees you are so short that the opening and the tune fall in the same four, so some of them have `window = 1`: without it the tune of a KIMONO GIRL was on a piano in the background, and an OFFICER's trumpet held a low note. In some the channel of the bass also strikes the chords between its notes, and as one instrument it leapt two octaves back and forth: with `split`, what is over that key is for a third player.
+
+The channels of a song go round at different moments, and `GscVoices.straight` writes them all out to one end. One that joins late has a silence before it that is not in its round, and its beginning cannot be moved there.
+
 All the songs of Crystal have their row. Kanto's are not placed anywhere, because Emerald and FireRed have the console's own versions of them, and neither are the title's and others that nothing in Johto asks for yet. The RADIO plays Johto's too: `src/RadioSongs.lua` has its lists, and `src/RadioBackgrounds.lua` the ones under who speaks.
 
 `mix` is how loud each one is and where, as measured in the game's own songs. A battle has: every recording at the same volume and near the middle, two voices that change instrument every four bars, a bass, kettledrums and a snare. The chip only sings along in some turns. An earlier version had a square, a wave, held strings, a kick and hats all the time, and the instruments could not be told apart.

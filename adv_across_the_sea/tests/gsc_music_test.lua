@@ -314,6 +314,27 @@ end
 local heard = Voices.roles({ finish = 192, channels = { voice(83, 5, 24), voice(74, 9, 48), voice(50, 1, 48) } }, 192)
 t.equal(heard.lead[1].key, 74, "the louder square sings")
 
+-- Who joins late is silent until then, and is heard.
+local function rounds(from, loop, finish, key)
+  local out = {}
+  for at = from, finish - 1, 48 do
+    out[#out + 1] = { at = at, length = 48, key = key + at / 48 % 4, volume = 9, number = 1 }
+  end
+  return { notes = out, loop = loop, finish = finish }
+end
+local whole = Voices.straight({ channels = { rounds(0, 384, 768, 74), rounds(384, 384, 576, 50) } }, 192)
+local late = whole.channels[2]
+t.check(late[1] and late[1].at == 384, "a voice that joins late does not begin before")
+t.equal(whole.finish - late[#late].at, 48, "and goes on to the end")
+
+-- A channel that is both the bass and the chords is two players.
+local both = rounds(0, 0, 384, 40)
+for i, note in ipairs(both.notes) do if i % 2 == 0 then note.key = 64 end end
+local _, two = Arranger.arrange({ tempo = 256, tempos = {}, channels = { rounds(0, 0, 384, 74), both } },
+  { lead = "flute", second = "marimba", bass = "slap", split = 60, roles = { lead = 1, bass = 2 } })
+t.check(#two.bassslap == 4 and #two.thirdmarimba == 4, "each has its notes")
+for _, note in ipairs(two.bassslap) do t.check(note.key < 52, "the bass is only a bass") end
+
 -- Where each one is heard.
 local Johto = Kit.module("Johto")
 for _, place in ipairs(Johto.places) do
