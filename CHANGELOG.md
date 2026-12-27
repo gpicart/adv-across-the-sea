@@ -2,6 +2,7 @@
 
 ## 0.10.0 (2026-12-27)
 
+- Kanto has more double battles: 25 pairs of trainers now fight together, from the S.S. ANNE to SEVAULT CANYON. When one of them sees you, or you talk to one, the other comes along too. With only one POKéMON that can battle, or once one of them has lost, they fight one at a time as before.
 - When MR. STONE gives you the POKéNAV, the game says where it is in the POKéPAD: MAP and CONTESTS. On leaving DEVON, the scientist adds MATCH CALL to your PHONE in a few words, without the lesson about opening the POKéNAV. MENU on CLASSIC has both scenes as in Emerald.
 - The POKéPAD has a colour, teal, for the HELD ITEMS pocket that Advance Items adds to the BAG after its 1.1.0.
 - The people of the DAY-CAREs give you their number when you talk to them: ROUTE 5's and FOUR ISLAND's in Kanto, ROUTE 117's in Hoenn. Call them from the PHONE and they say how much each POKéMON has grown and how the two get along. When there is an EGG, the DAY-CARE calls you.
