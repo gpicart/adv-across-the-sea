@@ -64,7 +64,8 @@ function OwnImport:files(mapId)
 end
 
 local FILES = { ["mids.idx"] = true, ["mids_over.idx"] = true, ["palettes.bin"] = true,
-  ["anim_manifest.lua"] = true, ["anim_water.idx"] = true, ["anim_flower.idx"] = true }
+  ["anim_manifest.lua"] = true, ["anim_water.idx"] = true, ["anim_flower.idx"] = true,
+  ["anim_sway_under.idx"] = true, ["anim_sway_over.idx"] = true }
 
 -- The map and the file a path is about; nil when there is no such file.
 function OwnImport:find(rel)

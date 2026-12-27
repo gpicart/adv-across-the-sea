@@ -6,13 +6,15 @@ local RoomLetters = require(folder .. "RoomLetters")
 
 local TOWN = "JO_VIOLET_CITY"
 local STATUE = "The figure of a POKéMON.\nIt looks very noble."
-local PILLAR = { "pillar", 7, -1 }
+local PILLAR = { "pillar", 6, -1 }
 
 -- `rows` begin on the first row of floor.  The pillar is before them all.
 local function floor(place, rows, pillar)
   place.mapType, place.song = 8, "MUS_RG_POKE_TOWER"
-  place.room = { walls = "dojo", width = 16, height = 17 }
+  place.room = { walls = "dojo", width = 16, height = place.height or 17 }
   place.things = RoomLetters.of(rows, 2, "logs", place.things)
+  for _, stairs in ipairs(place.stairs) do place.things[#place.things + 1] = stairs end
+  place.things[#place.things + 1] = { "pillarHole", 6, 7 }
   place.things[#place.things + 1] = pillar
   return place
 end
@@ -36,10 +38,10 @@ local SCENE = { cells = { { 6, 8 }, { 9, 8 } }, var = "TOWER", is = 0, steps = {
 local FIRST = {
   "................",
   "..============..",
-  "..|..........|.U",
-  "..|.U........|..",
   "..|..........|..",
-  "U.|..........|..",
+  "..|..........|..",
+  "..|..........|..",
+  "..|..........|..",
   "..|..........|..",
   "==|..........|==",
   "..|..........|..",
@@ -52,10 +54,10 @@ local FIRST = {
 local SECOND = {
   "..|..........|..",
   "..|.........==..",
-  "..|............D",
-  "..|.D.oooo......",
+  "..|.............",
   "..|...oooo......",
-  "D.|.oo....oo....",
+  "..|...oooo......",
+  "..|.oo....oo....",
   "..|.oo....oo....",
   "..==oo....oo====",
   "..|.oo....oo.|..",
@@ -63,7 +65,7 @@ local SECOND = {
   "..|...oooo...|..",
   "..|..........|..",
   "..============..",
-  "........U.......",
+  "................",
 }
 
 local THIRD = {
@@ -80,7 +82,8 @@ local THIRD = {
   "oooo.|....|.oooo",
   "oo...|....|...oo",
   "oo====....====oo",
-  "oo......D.....oo",
+  "oo............oo",
+  "oo............oo",
   "oo............oo",
 }
 
@@ -91,22 +94,23 @@ return {
       { "fan", 1, 0 }, { "scroll", 4, 0 }, { "scroll", 11, 0 }, { "fan", 14, 0 },
       { "lowStatue", 5, 15 }, { "lowStatue", 10, 15 }, { "gymMat", 7, 16 },
     },
+    stairs = { { "heldUpLeft", 2, 4 }, { "railsUpLeft", 0, 5 }, { "railsUpRight", 14, 3 } },
     doors = {
       { 7, 16, "down", to = TOWN, at = 5 },
-      { 4, 5, "ladder", to = "JO_SPROUT_TOWER_2F", at = 1 },
-      { 0, 7, "ladder", to = "JO_SPROUT_TOWER_2F", at = 2 },
-      { 15, 4, "ladder", to = "JO_SPROUT_TOWER_2F", at = 3 },
+      { 4, 5, "stairsLeft", to = "JO_SPROUT_TOWER_2F", at = 1 },
+      { 1, 6, "stairsLeft", to = "JO_SPROUT_TOWER_2F", at = 2 },
+      { 14, 4, "stairsUp", to = "JO_SPROUT_TOWER_2F", at = 3 },
       { 8, 16, "down", to = TOWN, at = 5, aside = true },
     },
     people = {
-      { "sage", 5, 5, "down", name = "greeter", talk = {
+      { "sage", 5, 4, "down", name = "greeter", talk = {
         { "say", "At the top the ELDER waits. If he\nsees you're worthy, he'll give you\\l"
           .. "something against the dark." },
       } },
       { "sage", 4, 8, "right", talk = {
         { "say", "Climb with care. A clear mind is\nlighter than an empty one." },
       } },
-      { "sage", 1, 6, "up", name = "chow", trainer = "chow", sight = 3, talk = {
+      { "sage", 0, 4, "up", name = "chow", trainer = "chow", sight = 3, talk = {
         { "say", "We all live by helping one another.\nBe thankful for it, every day." },
       } },
       { "OBJ_EVENT_GFX_OLD_WOMAN", 9, 13, "left", talk = {
@@ -124,16 +128,18 @@ return {
     id = "JO_SPROUT_TOWER_2F",
     things = {
       { "fan", 0, 0 }, { "scroll", 4, 0 }, { "scroll", 11, 0 }, { "fan", 14, 0 },
-      { "lowStatue", 10, 15 },
+      { "lowStatue", 12, 15 },
     },
+    height = 18, -- a row more, to walk by the stairs
+    stairs = { { "wellLeft", 3, 5 }, { "wellLeft", 0, 6 }, { "wellRight", 14, 4 }, { "heldUpRight", 8, 14 } },
     doors = {
-      { 4, 5, "ladder", to = "JO_SPROUT_TOWER_1F", at = 2 },
-      { 0, 7, "ladder", to = "JO_SPROUT_TOWER_1F", at = 3 },
-      { 15, 4, "ladder", to = "JO_SPROUT_TOWER_1F", at = 4 },
-      { 8, 15, "ladder", to = "JO_SPROUT_TOWER_3F", at = 1 },
+      { 4, 5, "stairsDown", to = "JO_SPROUT_TOWER_1F", at = 2 },
+      { 1, 6, "stairsDown", to = "JO_SPROUT_TOWER_1F", at = 3 },
+      { 14, 4, "stairsRight", to = "JO_SPROUT_TOWER_1F", at = 4 },
+      { 8, 15, "stairsUp", to = "JO_SPROUT_TOWER_3F", at = 1 },
     },
     people = {
-      { "sage", 7, 15, "left", name = "nico", trainer = "nico", sight = 3, talk = {
+      { "sage", 7, 16, "left", name = "nico", trainer = "nico", sight = 3, talk = {
         { "say", "However hard we fight in here, the\ntower stays standing." },
       } },
       { "sage", 10, 4, "left", name = "edmond", trainer = "edmond", sight = 4, talk = {
@@ -141,7 +147,7 @@ return {
       } },
       { "OBJ_EVENT_GFX_ITEM_BALL", 1, 2, "down", hidden = "TOWER_2F_ITEM", found = "ITEM_X_ACCURACY" },
     },
-    signs = { { 10, 16, STATUE } },
+    signs = { { 12, 16, STATUE } },
   }, SECOND, PILLAR),
   floor({
     id = "JO_SPROUT_TOWER_3F",
@@ -149,7 +155,9 @@ return {
       { "scroll", 4, 0 }, { "scroll", 11, 0 }, { "scroll", 7, 0 }, { "scroll", 8, 0 },
       { "lowStatue", 6, 1 }, { "lowStatue", 9, 1 }, { "lowStatue", 3, 15 }, { "lowStatue", 12, 15 },
     },
-    doors = { { 8, 15, "ladder", to = "JO_SPROUT_TOWER_2F", at = 4 } },
+    height = 18,
+    stairs = { { "wellRight", 8, 15 } },
+    doors = { { 8, 15, "stairsRight", to = "JO_SPROUT_TOWER_2F", at = 4 } },
     people = {
       { "sage", 8, 3, "down", name = "elder", trainer = "li", won = {
         { "say", "ELDER: You and your POKéMON will use\nthis well. Take it!" },
@@ -179,5 +187,5 @@ return {
       { 7, 1, "A BELLSPROUT, in four strokes of ink.\nIt looks strong." },
       { 8, 1, "“First the root, and then the leaf.”" } },
     scenes = { SCENE },
-  }, THIRD, { "pillarTop", 7, 5 }),
+  }, THIRD, { "pillarTop", 6, 5 }),
 }
