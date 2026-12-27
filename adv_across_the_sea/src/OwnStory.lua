@@ -23,7 +23,8 @@ OwnStory.__index = OwnStory
 function OwnStory.new(region, engine, trainers, pictures, host, firsts, others)
   local names = engine.Constants.of(engine.GameVersion.get())
   local self = setmetatable({ region = region, engine = engine, trainers = trainers, pictures = pictures, host = host,
-    firsts = firsts, others = others, comesBack = {}, flags = {}, vars = {}, names = names }, OwnStory)
+    firsts = firsts, others = others, comesBack = {}, flags = {}, vars = {}, names = names,
+    songs = names.songs.byName }, OwnStory)
   for _, person in ipairs(PhoneTrainers[region.id]) do self.comesBack[person.trainer] = true end
   for name, id in pairs(region.story.flags) do self.flags[name] = region.flags + id end
   for name, id in pairs(region.story.vars) do self.vars[name] = region.vars + id end
@@ -123,7 +124,7 @@ function OwnStory:words(key, bundle, out)
     vars = self.vars, firstVar = self.region.vars, firstList = self.region.lists, fights = self.trainers:specials(),
     trainers = self.trainers:numbers(), fightOf = function(id) return self.trainers:named(id) end,
     items = setmetatable(JohtoItems.numbers(), { __index = names.items.byName }),
-    species = names.species.byName, songs = names.songs.byName,
+    species = names.species.byName, songs = self.songs,
     specials = names.specials.byName,
     mapNumber = function(id) return self.region.mapGroups, RegionWarps.numberOf(self.region, id) end,
     scriptOf = function(map, number) return bundle.events[map].objects[number].scriptKey end,
@@ -148,7 +149,7 @@ function OwnStory:arrival(place, writer, arrives)
     local after = key .. "After"
     rows[#rows + 1] = { op = "checkflag", [1] = assert(self.flags[busy.unless], busy.unless) }
     rows[#rows + 1] = { op = "goto_if", cond = 1, target = after, [1] = 1, [2] = after }
-    rows[#rows + 1] = { op = "savebgm", [1] = assert(self.names.songs.byName[busy.song], busy.song) }
+    rows[#rows + 1] = { op = "savebgm", [1] = assert(self.songs[busy.song], busy.song) }
     writer.out.scripts[after] = { last }
   end
   if #rows == 0 then return arrives end

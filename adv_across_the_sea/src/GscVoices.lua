@@ -1,0 +1,148 @@
+-- The three voices of a song of Crystal, put in order before it is arranged:
+-- all of them going round together, and who sings, who goes along and who has
+-- the bass at each moment, since they change places.
+local GscVoices = {}
+
+local BEAT = 48 -- units
+local LONGEST = 640 * BEAT -- of what goes round
+local OCTAVE = 12
+
+-- The channel's round begun as early as it can be: a whole round, then bars.
+local function earliest(channel, bar)
+  local period, last = channel.finish - channel.loop, channel.loop
+  local later = {}
+  for _, note in ipairs(channel.notes) do
+    later[note.at .. " " .. (note.key or note.kit * 16 + note.drum) .. " " .. note.length] = true
+  end
+  local first = 0
+  for _, note in ipairs(channel.notes) do
+    local name = (note.at + period) .. " " .. (note.key or note.kit * 16 + note.drum) .. " " .. note.length
+    if note.at < last and not later[name] then first = math.max(first, note.at + note.length) end
+  end
+  while last - period >= first do last = last - period end
+  while last - bar >= first do last = last - bar end
+  return last, period
+end
+
+local function divisor(a, b) return b == 0 and a or divisor(b, a % b) end
+
+local NOISE = 4
+
+-- Where the whole song goes back to and from; no `loop` when it ends.  The
+-- drums go round when the voices do.
+local function together(score, bar)
+  local loop, period, finish = nil, 1, 0
+  for number, channel in pairs(score.channels) do
+    if channel.loop then
+      channel.loop, channel.period = earliest(channel, bar)
+    end
+    if channel.loop and number ~= NOISE then
+      loop = math.max(loop or 0, channel.loop)
+      local both = period * channel.period / divisor(period, channel.period)
+      period = both <= LONGEST and both or math.max(period, channel.period)
+    end
+    finish = math.max(finish, channel.finish)
+  end
+  return loop, loop and loop + period or finish
+end
+
+local function copy(note, at, finish)
+  local out = {}
+  for key, value in pairs(note) do out[key] = value end
+  out.at, out.length = at, math.min(note.length, finish - at)
+  return out
+end
+
+local function unrolled(channel, finish)
+  local out = {}
+  for _, note in ipairs(channel.notes) do
+    if note.at < finish and (not channel.loop or note.at < channel.loop + channel.period) then
+      out[#out + 1] = copy(note, note.at, finish)
+    end
+  end
+  if not channel.loop then return out end
+  local round, turn = #out, 1
+  local first = 1
+  while first <= round and out[first].at < channel.loop do first = first + 1 end
+  while first <= round and out[first].at + turn * channel.period < finish do
+    for i = first, round do
+      local at = out[i].at + turn * channel.period
+      if at < finish then out[#out + 1] = copy(out[i], at, finish) end
+    end
+    turn = turn + 1
+  end
+  return out
+end
+
+-- The song with every channel written from 0 to `finish`.
+function GscVoices.straight(score, bar)
+  local loop, finish = together(score, bar)
+  local out = { loop = loop, finish = finish, channels = {} }
+  for number, channel in pairs(score.channels) do out.channels[number] = unrolled(channel, finish) end
+  return out
+end
+
+-- How high a channel is, and how much it sings, from one moment to another.
+local function look(notes, from, to)
+  local keys, time, count = 0, 0, 0
+  for _, note in ipairs(notes or {}) do
+    if note.at >= from and note.at < to then
+      keys, time, count = keys + note.key * note.length, time + note.length, count + 1
+    end
+  end
+  if count == 0 then return nil end
+  return { height = keys / time, sings = math.min(1, time / (to - from)), pace = count * BEAT / (to - from) }
+end
+
+local LOW_VOICE, HOLDS, HURRY = 66, 5, 3.2
+local WAVE, WAVES = 3, 4 -- the wave has the bass more often than the squares
+local function lowest(seen, before)
+  local best
+  for number, voice in pairs(seen) do
+    local height = voice.height - (before == number and HOLDS or 0) - (number == WAVE and WAVES or 0)
+    if height < LOW_VOICE and (not best or height < best.height) then best = { number = number, height = height } end
+  end
+  return best and best.number
+end
+
+-- The higher of the others, if it does not run all the time.
+local function singer(seen, bass, before)
+  local best
+  for number, voice in pairs(seen) do
+    if number ~= bass then
+      local score = voice.height + 6 * voice.sings - OCTAVE * math.max(0, voice.pace - HURRY)
+        + (before == number and HOLDS or 0) + (number == 2 and 1 or 0)
+      if not best or score > best.score then best = { number = number, score = score } end
+    end
+  end
+  return best and best.number
+end
+
+-- { lead = notes, second = notes, bass = notes }, and `third` when nobody has
+-- the bass.  `length` is how often they can change places; `roles`, when
+-- given, says who is who all the time, as { lead = 2, second = 1, bass = 3 }.
+function GscVoices.roles(song, length, roles)
+  local out, before = { lead = {}, second = {}, third = {}, bass = {} }, {}
+  for from = 0, song.finish - 1, length do
+    local seen, now = {}, roles
+    for number = 1, 3 do seen[number] = look(song.channels[number], from, from + length) end
+    if not now then
+      now = { bass = lowest(seen, before.bass) }
+      now.lead = singer(seen, now.bass, before.lead)
+      for number = 1, 3 do
+        if seen[number] and number ~= now.bass and number ~= now.lead then
+          now[now.second and "third" or "second"] = number
+        end
+      end
+      before = now
+    end
+    for role, number in pairs(now) do
+      for _, note in ipairs(song.channels[number] or {}) do
+        if note.at >= from and note.at < from + length then out[role][#out[role] + 1] = note end
+      end
+    end
+  end
+  return out
+end
+
+return GscVoices

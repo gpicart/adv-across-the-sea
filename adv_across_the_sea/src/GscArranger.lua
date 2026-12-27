@@ -1,0 +1,351 @@
+-- A song of Crystal for the band of GscBand.lua.  Its notes come from the
+-- player's import; what is added here is who plays them, the chords under
+-- them, the bass where there was none, and the drums.
+--
+-- `row`, a row of src/GscSongs.lua:
+--
+--   beats    of a bar (4), and `half`, how long a chord lasts, in beats (2)
+--   turn     bars until the song turns: the next one sings, and the drums say
+--            so (8)
+--   lead     who sings; a list takes turns.  `also` sings along: { who,
+--            octave, how loud, only in the even turns }
+--   second, bass, tenor   who goes along, who has the bass, and who plays the
+--            bass where it was written, over it
+--   roles    which channel is each, when it is not found right by itself
+--   parts    what is added: { who, pattern, floor =, notes =, level = }.  A
+--            pattern is a bar in sixteenths: a number is that note of the
+--            chord, x is `notes` of them at once, one for each `who` when
+--            it is a list, and = holds what sounds.  A single note is the
+--            one that the song says the least
+--   enters   the bar where what is added begins, if not with the round
+--   level    of all of it; `up`, in keys
+local folder = (...):gsub("[^.]+$", "")
+local GscBand = require(folder .. "GscBand")
+local GscDrums = require(folder .. "GscDrums")
+local GscHarmony = require(folder .. "GscHarmony")
+local GscVoices = require(folder .. "GscVoices")
+
+local GscArranger = {}
+
+local BEAT, STEP = 48, 12 -- units, of a quarter and of a sixteenth
+local FRAMES = 59.7275 -- a second
+local LOUDEST = 127
+local VOLUME = { lead = 92, also = 48, second = 60, bass = 82, tenor = 34, part = 40, drums = 74, hiss = 34 }
+local PAN = { lead = 66, also = 84, second = 34, third = 94, bass = 64, tenor = 90, drums = 62 }
+local SIDES = { 98, 28, 108, 20 } -- of what is added
+local HISS = { [GscDrums.HAT] = { "hat", 88 }, [GscDrums.OPEN] = { "open", 84 } } -- and the key
+local ACCENT, FIRST = 1.04, 1.1
+local DRAWN, CLIPPED = 0.97, 0.9 -- how much of its length a note lasts
+local SHORTEST = 9 -- units
+local STRUCK = 96 -- how hard what is added is played
+
+local Work = {}
+Work.__index = Work
+
+function Work:track(name, who, volume, pan)
+  local found = self.tracks[name]
+  if found then return found end
+  local instrument = assert(GscBand.INSTRUMENTS[who], who)
+  local loud = volume * instrument.level * (self.row.level or 1)
+  local track = { name = name, instrument = instrument, notes = {}, group = instrument.group, voice = instrument.voice,
+    chip = instrument.chip, vibrato = instrument.vibrato, tune = instrument.tune, pan = pan or 64,
+    volume = math.min(LOUDEST, math.floor(loud + 0.5)), force = math.max(1, loud / LOUDEST) }
+  self.tracks[name], self.order[#self.order + 1] = track, track
+  return track
+end
+
+function Work:put(track, at, length, key, level)
+  if at >= self.finish then return end
+  length = math.min(length, self.finish - at)
+  local on = at % self.bar == 0 and FIRST or at % BEAT == 0 and ACCENT or 1
+  track.notes[#track.notes + 1] = { at = at, length = length, key = GscBand.key(track.instrument, key),
+    level = math.max(1, math.min(LOUDEST, math.floor(level * on * track.force + 0.5))) }
+end
+
+-- Which turn of the song a moment is in, from 0; it begins with the round.
+function Work:turnAt(at)
+  return math.floor((at - self.start) / (self.bar * self.turn))
+end
+
+-- How long a note of Crystal is heard: the fast ones die before their end.
+function Work:heard(note)
+  local length = note.length
+  if note.fade and note.fade > 0 and note.fade < 8 and note.volume then
+    length = math.min(length, note.volume * note.fade / 64 * FRAMES * 256 / self.tempo)
+  end
+  length = math.max(length, math.min(note.length, SHORTEST))
+  return length * (length < note.length and CLIPPED or DRAWN)
+end
+
+-- How hard it is played: the wave has four levels, the squares sixteen.
+local WAVE_LEVELS = { [0] = 0, 100, 74, 58 }
+local function force(note, number)
+  if number == 3 then return WAVE_LEVELS[note.volume] or 100 end
+  return 58 + 3.2 * math.min(15, note.volume)
+end
+
+-- Who plays each note of a role, taking turns.
+local function shared(self, role, names, only)
+  local out = {}
+  for _, note in ipairs(self.voices[role]) do
+    local turn = self:turnAt(note.at)
+    local name = names[turn % #names + 1]
+    if not only or turn % 2 == 1 then
+      out[name] = out[name] or {}
+      table.insert(out[name], note)
+    end
+  end
+  return out
+end
+
+-- `stays`: it is not moved to where the instrument is at home.
+function Work:sing(role, who, volume, shift, only, stays)
+  local names = type(who) == "table" and who or { who }
+  local parts = shared(self, role, names, only)
+  for _, name in ipairs(names) do
+    local notes = parts[name] or {}
+    local track = self:track(role .. (self.layer or "") .. name, name, volume, PAN[self.layer or role] or PAN[role])
+    local own = stays and 0 or GscBand.shift(track.instrument, notes)
+    for _, note in ipairs(notes) do
+      self:put(track, note.at, self:heard(note), note.key + shift + own, force(note, note.number))
+    end
+  end
+end
+
+local BASS_LOW, BASS_HIGH = 33, 46 -- where the bass is a bass
+
+-- The bass of Crystal is high, for a small speaker: it goes down as a whole,
+-- so it keeps its jumps.
+function Work:bassShift()
+  local keys, time = 0, 0
+  for _, note in ipairs(self.voices.bass) do keys, time = keys + note.key * note.length, time + note.length end
+  if time == 0 then return 0 end
+  local height, shift = keys / time, 0
+  while height + shift > BASS_HIGH do shift = shift - 12 end
+  while height + shift < BASS_LOW do shift = shift + 12 end
+  return shift
+end
+
+local FULL = 0.25 -- of a chord that the bass has to sound in, not to be helped
+
+-- The roots of the chords, where nobody has the bass.
+function Work:roots(who)
+  local track, time = nil, {}
+  for _, note in ipairs(self.voices.bass) do
+    local i = math.floor(note.at / self.bar)
+    time[i] = (time[i] or 0) + note.length
+  end
+  for i, chord in ipairs(self.chords) do
+    local at = (i - 1) * self.half
+    if at >= self.enters and (time[math.floor(at / self.bar)] or 0) < FULL * self.bar and self:sounds(at) then
+      track = track or self:track("bass" .. who, who, VOLUME.bass, PAN.bass)
+      local root = GscHarmony.root(chord, BASS_LOW)
+      self:put(track, at, self.half * 0.7, root, 92)
+      if self.row.drums then self:put(track, at + self.half * 0.75, self.half * 0.22, root, 80) end
+    end
+  end
+end
+
+-- Is anything of the song itself heard around a moment?
+function Work:sounds(at)
+  return self.busy[math.floor(at / self.half)] == true
+end
+
+-- The note of a chord that the song itself says the least, from `floor` up,
+-- and that is not beside one that it does say.
+local BESIDE = 4 -- how much worse that is
+function Work:missing(at, chord, floor)
+  local first = math.floor(at / self.half) * 12
+  local function said(key) return self.said[first + key % 12] or 0 end
+  local best, least
+  for _, key in ipairs(GscHarmony.keys(chord, floor, 3)) do
+    local time = said(key) + BESIDE * (said(key - 1) + said(key + 1))
+    if not best or time < least then best, least = key, time end
+  end
+  return best
+end
+
+-- The keys that a mark of a pattern strikes.
+function Work:struck(mark, at, chord, part)
+  local floor = part.floor or 60
+  if mark ~= "x" then
+    local keys = GscHarmony.keys(chord, floor, tonumber(mark))
+    return { keys[#keys] }
+  end
+  if part.notes == 1 then return { self:missing(at, chord, floor) } end
+  return GscHarmony.keys(chord, floor, part.notes or 2)
+end
+
+local HOLD = "="
+function Work:figure(index, part)
+  local pattern, names = part[2], type(part[1]) == "table" and part[1] or { part[1] }
+  for at = self.enters, self.finish - 1, STEP do
+    local step = math.floor(at / STEP) % #pattern + 1
+    local mark = pattern:sub(step, step)
+    local chord = self.chords[math.floor(at / self.half) + 1]
+    if mark ~= "." and mark ~= HOLD and chord and self:sounds(at) then
+      local length = (1 + #pattern:match("^=*", step + 1)) * STEP * (part.gate or DRAWN)
+      for i, key in ipairs(self:struck(mark, at, chord, part)) do
+        local who = names[i] or names[#names]
+        local track = self:track("part" .. index .. who, who, VOLUME.part * part.level, SIDES[index])
+        self:put(track, at, length, key, STRUCK)
+      end
+    end
+  end
+end
+
+local FAMILY = { [40] = 38, [39] = 38, [46] = 42, [53] = 42, [54] = 42 }
+
+function Work:drums()
+  local rhythm = GscDrums.RHYTHMS[self.row.drums]
+  local drums = self:track("drums", "drums", VOLUME.drums * (self.row.beat or 1), PAN.drums)
+  local there, taken = {}, {}
+  local function put(at, key, level)
+    local track = drums
+    if at < 0 or at >= self.finish or taken[at .. " " .. key] then return end
+    taken[at .. " " .. key] = true
+    local hiss = HISS[key]
+    if hiss then track, key = self:track(hiss[1], hiss[1], VOLUME.hiss), hiss[2] end
+    self:put(track, at, STEP, key, level)
+  end
+  for _, note in ipairs(self.played) do
+    local family = FAMILY[note.key] or note.key
+    if note.at >= self.start then there[family] = (there[family] or 0) + 1 end
+    put(note.at, note.key, note.level)
+  end
+  if rhythm then self:rhythm(rhythm, put, function(key) return (there[FAMILY[key] or key] or 0) > 8 end) end
+end
+
+-- Our own rhythm, but for what Crystal's drums play already.
+function Work:rhythm(rhythm, put, isThere)
+  local own = {}
+  for key, pattern in pairs(rhythm) do
+    if type(key) == "number" and not isThere(key) then own[key] = pattern end
+  end
+  local fill = next(rhythm.fill) and not isThere(38) and rhythm.fill or own
+  for at = self.enters, self.finish - 1, self.bar do
+    local bar = math.floor((at - self.start) / self.bar)
+    local isLast = (bar + 1) % self.turn == 0 or at + self.bar >= self.finish
+    if self:sounds(at) or self:sounds(at + self.bar / 2) then
+      GscDrums.bar(isLast and fill or own, bar, at, STEP, put)
+      if self.row.crash and (bar % self.turn == 0 or at == self.enters) then put(at, GscDrums.CRASH, 88) end
+    end
+  end
+  if self.row.crash and self.enters > 0 then self:opening(put) end
+end
+
+-- Until the song gets going, the beat alone.
+function Work:opening(put)
+  put(0, GscDrums.CRASH, 96)
+  for at = 0, self.enters - 1, BEAT do put(at, 36, at % self.bar == 0 and 104 or 84) end
+  GscDrums.bar(GscDrums.RHYTHMS.march.fill, 0, self.enters - self.bar, STEP, put)
+end
+
+-- What the harmony is found from: all that is sung, and less what runs.
+function Work:listen()
+  local all, busy, said = {}, {}, {}
+  for number = 1, 3 do
+    for _, note in ipairs(self.song.channels[number] or {}) do
+      note.number = number
+      all[#all + 1] = { at = note.at, length = note.length, key = note.key, weight = number == 3 and 1.2 or 1 }
+      for i = math.floor(note.at / self.half), math.floor((note.at + note.length - 1) / self.half) do
+        busy[i] = true
+        said[i * 12 + note.key % 12] = (said[i * 12 + note.key % 12] or 0) + note.length
+      end
+    end
+  end
+  self.busy, self.said = busy, said
+  self.chords = GscHarmony.find(all, self.half, self.finish)
+end
+
+-- Everything later by `by` units, so that bars begin where they are counted.
+local function delay(song, by)
+  for _, notes in pairs(song.channels) do
+    for _, note in ipairs(notes) do note.at = note.at + by end
+  end
+  song.loop, song.finish = song.loop and song.loop + by, song.finish + by
+end
+
+local function prepare(score, row)
+  local beats = row.beats or 4
+  local bar = beats * BEAT
+  local song = GscVoices.straight(score, bar)
+  local origin = row.origin and row.origin * BEAT or (song.loop or 0) % bar
+  local by = (bar - origin) % bar
+  delay(song, by)
+  local self = setmetatable({ row = row, song = song, bar = bar, half = (row.half or beats / 2) * BEAT,
+    turn = row.turn or 8, tempo = score.tempo, start = song.loop or by, finish = song.finish, by = by,
+    tracks = {}, order = {} }, Work)
+  self.start = math.floor(self.start / bar + 0.5) * bar
+  self.enters = row.enters and row.enters * bar or math.min(self.start, 2 * bar)
+  self:listen()
+  self.voices = GscVoices.roles(song, bar * (row.window or 4), row.roles)
+  self.played = GscDrums.played(song.channels[4] or {})
+  return self
+end
+
+function Work:arrange()
+  local row = self.row
+  local up = row.up or 0
+  self:sing("lead", row.lead or "flute", VOLUME.lead * (row.leads or 1), up)
+  if row.drums or #self.played > 0 then self:drums() end
+  local shift = self:bassShift()
+  if row.bass ~= false then
+    self:sing("bass", row.bass or "fretless", VOLUME.bass * (row.low or 1), shift + up, nil, true)
+    self:roots(row.bass or "fretless")
+  end
+  if row.second ~= false then
+    self:sing("second", row.second or "guitar", VOLUME.second * (row.seconds or 1), up)
+    self:sing("third", row.third or row.second or "guitar", VOLUME.second * (row.seconds or 1), up)
+  end
+  if row.also then
+    self.layer = "also"
+    self:sing("lead", row.also[1], VOLUME.also * (row.also[3] or 1), up + 12 * (row.also[2] or 0), row.also[4])
+    self.layer = nil
+  end
+  if row.tenor then
+    self.layer = "tenor"
+    self:sing("bass", row.tenor, VOLUME.tenor, up)
+    self.layer = nil
+  end
+  for index, part in ipairs(row.parts or {}) do self:figure(index, part) end
+end
+
+local function inOrder(a, b)
+  if a.at ~= b.at then return a.at < b.at end
+  return a.key < b.key
+end
+
+-- Units to the ticks of the game's own songs: two to one.
+local function ticks(units) return math.floor(units / 2 + 0.5) end
+
+local function finished(self, score)
+  local notes, tracks = {}, {}
+  for _, track in ipairs(self.order) do
+    local list = {}
+    for _, note in ipairs(track.notes) do
+      local at = ticks(note.at - self.by)
+      if at >= 0 then
+        list[#list + 1] = { at = at, length = math.max(1, ticks(note.length)), key = note.key, level = note.level }
+      end
+    end
+    table.sort(list, inOrder)
+    if #list > 0 then tracks[#tracks + 1], notes[track.name] = track, list end
+  end
+  local tempos = {}
+  for i = 2, #score.tempos do
+    tempos[#tempos + 1] = { at = ticks(score.tempos[i].at), tempo = math.floor(9600 / score.tempos[i].tempo + 0.5) }
+  end
+  return { tempo = math.floor(9600 / score.tempo + 0.5), tempos = tempos, steps = 1, ticks = 1, tracks = tracks,
+    loop = self.song.loop and ticks(self.song.loop - self.by), bars = ticks(self.finish - self.by) }, notes
+end
+
+-- The song as src/SongBytes.lua takes it, and its notes by track.  `score` is
+-- of src/GscScore.lua.
+function GscArranger.arrange(score, row)
+  local self = prepare(score, row)
+  self:arrange()
+  return finished(self, score)
+end
+
+return GscArranger

@@ -26,3 +26,4 @@ Johto is in the code but closed (`open` in `adv_across_the_sea/src/Johto.lua`): 
 - The POKéDEX has a book of Johto, with its own order and a golden cover.
 - At night, with Advance Day & Night, the windows and lamps of Johto light up: its homes, POKéMON CENTERS and MARTS, Goldenrod's street lamps, the RADIO TOWER, TIN TOWER and Olivine's lighthouse.
 - With Advance Exp's LEVEL CAP on, the leaders of Johto set the cap there, and with Advance Difficulty and Advance Scaling they, the LEAGUE and TEAM ROCKET's EXECUTIVES are bosses, as those of the other regions.
+- Johto has the music of Crystal, arranged for this console with instruments, bass, chords and drums, in its towns, roads, caves, battles and jingles. It needs Crystal, Gold or Silver imported; without them the music is what it was.

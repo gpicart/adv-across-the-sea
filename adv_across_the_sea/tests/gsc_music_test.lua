@@ -1,0 +1,210 @@
+-- The songs of Crystal for the band of Emerald, with a song of our own in
+-- Crystal's language: nothing of Crystal's is here.
+local Kit = dofile("adv_across_the_sea/tests/kit.lua")
+local t = Kit.new()
+local _, emerald = Kit.constants()
+local Audio, Score, Voices = Kit.module("GscAudio"), Kit.module("GscScore"), Kit.module("GscVoices")
+local Harmony, Drums, Band = Kit.module("GscHarmony"), Kit.module("GscDrums"), Kit.module("GscBand")
+local Arranger, Songs, Bytes = Kit.module("GscArranger"), Kit.module("GscSongs"), Kit.module("SongBytes")
+local JohtoMusic, GscMusic = Kit.module("JohtoMusic"), Kit.module("GscMusic")
+local QUARTER = 48
+
+-- A song: C E G C in quarters over a held C, that goes round after a bar of
+-- its own; what is said twice, and a drum.
+local BANK, START = 0x3A, 0x4000
+local HEADER = 3 * 3
+local TEMPO, LENGTH, ROUND, AGAIN, CALL, DONE = 0xDA, 0xD8, 0xFD, 0xFD, 0xFE, 0xFF
+local function word(address) return address % 256, math.floor(address / 256) end
+local function put(out, ...) for _, byte in ipairs({ ... }) do out[#out + 1] = byte end end
+
+local function program()
+  local tune, low, hits = {}, {}, {}
+  local first = START + HEADER
+  put(tune, TEMPO, 0, 160, LENGTH, 12, 0xF3, 0xD4, 0x13) -- a quarter of C
+  local loop = first + #tune
+  put(tune, 0x13, 0x53, 0x83, 0x13, ROUND, 0, word(loop))
+  local second = first + #tune
+  put(low, LENGTH, 12, 0x10, 0xD6)
+  local again = second + #low
+  put(low, 0x17, AGAIN, 2, word(again)) -- half a bar, twice
+  put(low, CALL, 0, 0, ROUND, 0, word(again))
+  local sub = second + #low
+  low[#low - 5], low[#low - 4] = word(sub)
+  put(low, 0x13, 0x13, DONE)
+  local third = second + #low
+  put(hits, 0xE3, 3, LENGTH, 12, 0x43, 0x33, ROUND, 0, word(third + 4))
+  local out = {}
+  put(out, 0x80, word(first))
+  put(out, 0x02, word(second))
+  put(out, 0x03, word(third))
+  for _, part in ipairs({ tune, low, hits }) do put(out, unpack(part)) end
+  for i, byte in ipairs(out) do out[i] = string.char(byte) end
+  local bytes = table.concat(out)
+  return bytes .. ("\0"):rep(0x4000 - #bytes)
+end
+
+local function import(files)
+  return { game = "crystal", read = function(_, name) return files[name] end }
+end
+local TABLE = ([[return { generation = 2, programFile = "programs.bin", bankOrder = { %d },
+  songs = { Music_NewBarkTown = { bank = %d, address = %d }, Music_JohtoWildBattle = { bank = %d, address = %d } },
+  sfx = { Sfx_Item = { bank = %d, address = %d } } }]]):format(BANK, BANK, START, BANK, START, BANK, START)
+local own = import({ ["data/generated/audio.lua"] = TABLE, ["programs.bin"] = program() })
+
+-- What is read.
+t.equal(Audio.new(import({})), nil, "an import with no songs")
+local audio = Audio.new(own)
+local score = Score.read(audio, audio:find("Music_NewBarkTown"))
+local function told(notes)
+  local out = {}
+  for i, note in ipairs(notes) do out[i] = note.at / QUARTER .. ":" .. (note.key or note.drum) end
+  return table.concat(out, " ")
+end
+t.equal(score.tempo, 160, "its tempo")
+t.equal(told(score.channels[1].notes), "0:72 1:72 2:76 3:79 4:72", "the tune")
+t.equal(score.channels[1].loop / QUARTER, 1, "goes round after its first note")
+t.equal(score.channels[1].finish / QUARTER, 5, "and is four long")
+t.equal(#score.channels[3].notes >= 4, true, "what is said a number of times, and what is called")
+t.equal(told(score.channels[4].notes):sub(1, 7), "0:4 1:3", "the drums")
+
+-- All of it going round together.
+local song = Voices.straight(score, 4 * QUARTER)
+t.check(song.loop and song.finish > song.loop, "it goes round")
+for number = 1, 3, 2 do
+  local last = song.channels[number][#song.channels[number]]
+  t.equal(last.at + last.length, song.finish, "channel " .. number .. " is written to the end")
+end
+for number, notes in pairs(song.channels) do for _, note in ipairs(notes) do note.number = number end end
+local roles = Voices.roles(song, 4 * QUARTER)
+t.equal(roles.lead[1].number, 1, "the high one sings")
+t.equal(roles.bass[1].number, 3, "the low one is the bass")
+
+-- The chords.
+local function chordOf(...)
+  local notes = {}
+  for i, key in ipairs({ ... }) do notes[i] = { at = 0, length = 96, key = key } end
+  local chord = Harmony.find(notes, 96, 96)[1]
+  return chord.root .. " " .. chord.third .. " " .. chord.fifth
+end
+t.equal(chordOf(48, 64, 67), "0 4 7", "C major")
+t.equal(chordOf(45, 60, 64), "9 3 7", "A minor")
+t.equal(chordOf(47, 62, 65), "11 3 6", "B diminished")
+local chord = { root = 9, third = 3, fifth = 7 }
+t.equal(table.concat(Harmony.keys(chord, 60, 3), " "), "60 64 69", "its notes from a key up")
+t.equal(Harmony.root(chord, 33), 33, "and its root")
+
+-- The drums and the band.
+for name, rhythm in pairs(Drums.RHYTHMS) do
+  local steps
+  for _, part in ipairs({ rhythm, rhythm.fill }) do
+    for key, patterns in pairs(part) do
+      if type(patterns) ~= "table" then patterns = { patterns } end
+      for _, pattern in ipairs(type(key) == "number" and patterns or {}) do
+        steps = steps or #pattern
+        t.equal(#pattern, steps, "a bar of " .. name)
+      end
+    end
+  end
+end
+for name, instrument in pairs(Band.INSTRUMENTS) do
+  local moved = 12 * (instrument.octave or 0)
+  for _, key in ipairs({ 20, 60, 120 }) do
+    local given = Band.key(instrument, key) + moved
+    t.check(given >= instrument.low and given <= instrument.high and (given - key) % 12 == 0, name .. " can play it")
+  end
+end
+local HIGH = { { key = 90, length = 10 } }
+t.equal(Band.shift(Band.INSTRUMENTS.cello, HIGH) < 0, true, "a melody goes where the instrument is at home")
+t.equal(Band.shift(Band.INSTRUMENTS.drums, HIGH), 0, "but not the drums")
+
+-- Every row can be played, also with this song.
+local count = 0
+for name, row in pairs(Songs.byName) do
+  count = count + 1
+  t.check(row.level, name .. " has its level")
+  local ready, notes = Arranger.arrange(score, row)
+  local tracks = Bytes.tracks(ready, notes)
+  t.check(#tracks > 1 and #tracks <= 16, name .. " has no more tracks than there can be")
+  for i, bytes in ipairs(tracks) do
+    local track = ready.tracks[i]
+    t.check(track.chip or track.group and track.voice, name .. ": an instrument for " .. track.name)
+    t.check(track.volume > 0 and track.volume <= 127, name .. ": its volume")
+    local to = bytes:byte(-4) + bytes:byte(-3) * 256
+    t.check(bytes:byte(-5) == 0xB2 and to > 0 and to < #bytes, track.name .. " goes back")
+    local last = 0
+    for _, note in ipairs(notes[track.name]) do
+      t.check(note.at >= last and note.key >= 0 and note.key <= 127 and note.level <= 127, name .. ": a note")
+      last = note.at
+    end
+  end
+end
+t.check(count > 100, "all the songs")
+
+-- One that ends does.
+score.channels = { score.channels[1] }
+score.channels[1].loop = nil
+local once, notes = Arranger.arrange(score, Songs.byName.Sfx_Item)
+t.equal(Bytes.tracks(once, notes)[1]:byte(-1), 0xB1, "a song that is played once ends")
+once.tempos = { { at = 24, tempo = 99 } }
+t.check(Bytes.tracks(once, notes)[1]:find("\187\99", 1, true), "and changes its tempo")
+
+-- Where each one is heard.
+local Johto = Kit.module("Johto")
+for _, place in ipairs(Johto.places) do
+  local name = JohtoMusic.ofPlace(place.id)
+  t.check(name and Songs.byName[name] or place.id:sub(1, 3) ~= "JO_", place.id .. " has a song")
+end
+for _, list in ipairs({ JohtoMusic.INSTEAD, JohtoMusic.JINGLES }) do
+  for name, song_ in pairs(list) do
+    t.check(Songs.byName[song_], song_)
+    t.check(emerald.songs.byName["MUS_" .. name] or emerald.songs.byName["MUS_RG_" .. name], name .. " is a song")
+  end
+end
+t.equal(JohtoMusic.ofBattle(16, nil, false), "JohtoWildBattle", "something wild")
+t.equal(JohtoMusic.ofBattle(16, nil, true), "JohtoWildBattleNight", "at night")
+t.equal(JohtoMusic.ofBattle(245, nil, true), "SuicuneBattle", "SUICUNE")
+t.equal(JohtoMusic.ofBattle(nil, "LEADER"), "JohtoGymBattle", "a leader")
+t.equal(JohtoMusic.ofBattle(nil, "HIKER"), "JohtoTrainerBattle", "anybody")
+for _, fight in ipairs(Johto.story.fights) do
+  local kind = fight.title or fight.like or "TRAINER"
+  t.check(Songs.byName[JohtoMusic.ofBattle(nil, kind)] and Songs.byName[JohtoMusic.ofMeeting(kind)], kind)
+end
+
+-- In the engine.
+local calls, isHere = {}, true
+local ids = emerald.songs.byName
+local engine = {
+  M4aPlayer = { bakeSong = function() coroutine.yield() return io.stdout end },
+  Audio = { songs = function() return ids end, resolveSong = function(id) return ids[id] or id end,
+    install = function() end, pumpBgm = function() end, _bgmEpoch = 0, _fanfareSd = {},
+    _pack = { voicegroups = setmetatable({}, { __index = function() return {} end }), songCache = {},
+      index = { songs = {}, fanfares = {} } },
+    playSong = function(id) calls.song = id end, playFanfare = function(id) calls.jingle = id end },
+  BattleBridge = { start = function(_, _, _, opts) calls.battle = opts.song end },
+  TrainerSight = { encounterMusic = function() return "theirs" end },
+  Trainers = { get = function() return { className = "HIKER" } end },
+}
+t.equal(GscMusic.new(Johto, engine, nil), nil, "without Crystal there is nothing")
+local music = GscMusic.new(Johto, engine, own, function() return isHere end, function() return 12 end)
+local new, wild, item = music.numbers.NewBarkTown, music.numbers.JohtoWildBattle, music.numbers.Sfx_Item
+t.check(new < 0x4000 and wild < 0x4000 and item < 0x4000, "a script takes them for songs")
+music:install()
+engine.Audio.playSong(new)
+t.equal(calls.song, new, "one of ours is played")
+t.check(engine.Audio._pack.songCache[new] and not engine.Audio._pack.songCache[wild], "and read only then")
+engine.BattleBridge.start(nil, nil, { species = 16 }, { wild = true })
+t.equal(calls.battle, wild, "a battle has its song")
+engine.BattleBridge.start(nil, nil, { species = 16 }, { wild = true, song = 5 })
+t.equal(calls.battle, 5, "unless it has another")
+t.equal(engine.TrainerSight.encounterMusic(1), "theirs", "who is not of Johto keeps theirs")
+engine.Audio.playFanfare("MUS_OBTAIN_ITEM")
+t.equal(calls.jingle, "MUS_OBTAIN_ITEM", "a jingle that is not ready is the game's")
+isHere = false
+engine.BattleBridge.start(nil, nil, { species = 16 }, { wild = true })
+t.equal(calls.battle, nil, "and out of Johto nothing changes")
+local maps = {}
+for _, place in ipairs(Johto.places) do maps[place.id] = { music = 1 } end
+music:placeSongs(maps)
+t.equal(maps.JO_NEW_BARK_TOWN.music, new, "a place has its song")
+t.equal(maps.JO_ROUTE_29.music, 1, "or the one it had, when ours is missing")
+t.finish()

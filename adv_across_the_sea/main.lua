@@ -117,6 +117,12 @@
 --   * the mods that show the map in three dimensions, which read a map by
 --     the rules of the game it is from (src/MapLayouts.lua,
 --     src/RegionRules.lua, src/VoxelDiorama.lua, src/SuperVoxel.lua);
+--   * Johto's music, for whoever has Crystal, Gold or Silver imported: their
+--     songs read from there and arranged for this console's instruments
+--     (docs/dev/johto-music.md; src/GscMusic.lua, with src/GscAudio.lua,
+--     src/GscScore.lua, src/GscVoices.lua, src/GscHarmony.lua,
+--     src/GscDrums.lua, src/GscBand.lua, src/GscArranger.lua,
+--     src/GscSongs.lua, src/JohtoMusic.lua and src/SongJingles.lua);
 --   * Johto, which no game has for this console (docs/dev/johto-plan.md): its
 --     maps are written with letters and painted when they are walked
 --     (src/Johto.lua, src/OwnImport.lua, src/OwnMaps.lua, src/OwnPlaces.lua,
@@ -240,7 +246,7 @@ local MODULES = {
   "Starters", "StarterScenes", "ElmsTable",
   "Shores", "Voyage", "VoyageScenes", "FerryPicture", "FerryHull",
   "Mapmaker", "MapmakerPictures", "MapmakerWeather", "MapmakerTeam", "MapmakerScenes", "MapmakerVoyage",
-  "MapmakerSongs", "SongDeck",
+  "MapmakerSongs", "SongDeck", "GscMusic",
   "MapItem", "PerfectGift", "LegendSpots", "LegendHunt",
   "Johto", "JohtoItems", "OwnBadges", "OwnImport", "OwnMaps", "OwnMapRow", "OwnPictures",
   "OwnStory", "OwnTrainers", "OwnWilds",
@@ -922,10 +928,19 @@ local function newTrain(m, engine, mod)
     function() return hourOf(mod) end)
 end
 
--- What Johto shares with `kanto`: its songs of battle, and the way of waking
--- up in front of a nurse.
-local function lendToOwnRegion(m, engine, region, kanto, owns)
-  m.RegionMusic.lend(region, kanto.region, kanto.numbers, engine, function() return owns(engine.Map.current) end)
+-- The songs of Crystal, if the player has it, or Gold or Silver.
+local function newGscMusic(m, engine, region, mod, owns)
+  local import = m.RegionImport.find({ games = m.GscMusic.GAMES }, engine)
+  return m.GscMusic.new(region, engine, import, function() return owns(engine.Map.current) end,
+    function() return hourOf(mod) end)
+end
+
+-- What Johto shares with `kanto`: its songs of battle, but for those that
+-- `music` has, and the way of waking up in front of a nurse.
+local function lendToOwnRegion(m, engine, region, kanto, owns, music)
+  local function here() return owns(engine.Map.current) end
+  m.RegionMusic.lend(region, kanto.region, music and music:regional(kanto.numbers) or kanto.numbers, engine, here)
+  if music then music:install() end
   for id, place in pairs(m.OwnStory.heals(region)) do kanto.heals[id] = place end
 end
 
@@ -1012,9 +1027,11 @@ local function installOwnRegion(m, engine, region, kanto, mod, scenes, looks)
       ruins, m.LaprasSong.new(region, engine), m.KurtsWork.new(region, engine),
       m.CornerPrizes.new(region, engine, mod.find),
       m.CornerFlip.new(region, engine, scenes), trades, newTrain(m, engine, mod), pass, silver })
+  local music = newGscMusic(m, engine, region, mod, owns)
+  if music then story.songs = music:songs(story.songs) end
   story:install({ friend = function() return friend:name() end, peak = function() return pass:name() end })
   m.Boulders.install(region, engine.Field, story.flags, function() return engine.Map.current end)
-  lendToOwnRegion(m, engine, region, kanto, owns)
+  lendToOwnRegion(m, engine, region, kanto, owns, music)
   local progress = m.PhoneProgress.ofJohto(engine, region, owns)
   local again = m.OwnRematches.new(region, engine, story.trainers, m.PhoneTrainers[region.id], progress.badges)
   again:install()
@@ -1025,7 +1042,7 @@ local function installOwnRegion(m, engine, region, kanto, mod, scenes, looks)
   return { region = region, import = import, pictures = pictures, owns = owns, story = story, wilds = wilds,
     again = again, progress = progress, chart = chart, lights = m.NightLights.new(region, import),
     drawn = m.DrawnRegion.new(region, progress, function() return engine.Map.current end),
-    trainer = function(name) return numbers[name] end,
+    trainer = function(name) return numbers[name] end, music = music,
     daily = { contest = contest, haircuts = haircuts, silver = silver } }
 end
 
@@ -1035,6 +1052,7 @@ local function addOwnRegion(m, engine, row, game, kanto)
   row.again:addTeams()
   m.OwnMaps.install(row.region, row.import, engine, songs, game.data.maps, bundle,
     function(id) return row.chart.places:numberOf(id) end)
+  if row.music then row.music:placeSongs(game.data.maps) end
   m.SaffronStation.build(game.data.maps, engine.Interactions, kanto.region.tag)
   row.wilds:install(row.import.blocks)
 end
