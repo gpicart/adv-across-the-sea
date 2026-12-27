@@ -61,6 +61,19 @@ local function checkFall(place)
   if place.id == "JO_BURNED_TOWER_B1F" then Reach.all(t, place, 14, 13, "the fall") end
 end
 
+-- What is buried is got to from some door, too.  The TIN TOWER and the ICE
+-- PATH are not only walked: one falls and slides in them.
+local function checkBuried(place, step)
+  if place.id:find("TIN_TOWER") or place.id:find("ICE_PATH") then return end
+  for _, thing in ipairs(place.buried or {}) do
+    local isReached = false
+    for _, door in ipairs(place.doors) do
+      isReached = isReached or Reach.near(Reach.among(step, {}, Reach.standsBefore(door)), thing[1], thing[2])
+    end
+    t.check(isReached or #place.doors == 0, ("%s: what is buried at %d,%d"):format(place.id, thing[1], thing[2]))
+  end
+end
+
 local maps = 0
 for _, place in ipairs(Kit.module("Johto").places) do
   local step = place.people and place.doors and Reach.floorOf(place, RoomBlocks)
@@ -70,6 +83,7 @@ for _, place in ipairs(Kit.module("Johto").places) do
     checkDoor(place, step, door)
   end
   checkFall(place)
+  if step then checkBuried(place, step) end
   maps = maps + (step and 1 or 0)
 end
 t.check(maps > 100, "the maps of Johto")

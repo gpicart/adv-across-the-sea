@@ -74,6 +74,9 @@ return {
       { "fence", 21, 21 }, { "fence", 22, 21 }, { "fence", 23, 21 }, { "fence", 24, 21 }, { "fence", 25, 21 },
       { "fence", 26, 21 }, { "sideFence", 20, 16 }, { "sideFence", 20, 18 }, { "sideFence", 20, 19 },
       { "sideFence", 20, 20 },
+      -- The beach behind it is only got to over the water.
+      { "sideFence", 17, 25 }, { "sideFence", 17, 26 }, { "sideFence", 17, 27 }, { "sideFence", 17, 28 },
+      { "sideFence", 17, 29 }, { "sideFence", 17, 30 }, { "sideFence", 17, 31 },
     },
     doors = {
       { 21, 37, "down", to = "JO_ROUTE_34_GATE", at = 2 },
@@ -104,6 +107,7 @@ return {
         { "say", "All quiet today. Behave yourself, and\nit will stay that way.\\p"
           .. "If you see anybody dressed in black,\ncall me." },
       } },
+      { "OBJ_EVENT_GFX_ITEM_BALL", 15, 30, "down", name = "ball1", hidden = "ROUTE_34_NUGGET", found = "ITEM_NUGGET" },
     },
     buried = {
       { 16, 31, "ITEM_RARE_CANDY", hidden = "ROUTE_34_HIDDEN_CANDY" },
