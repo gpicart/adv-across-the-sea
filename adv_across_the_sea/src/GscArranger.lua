@@ -106,9 +106,9 @@ function Work:sing(role, who, volume, shift, only, stays)
     local notes = parts[name] or {}
     local track = self:track(role .. (self.layer or "") .. name, name, volume, PAN[self.layer or role] or PAN[role])
     local own = stays and 0 or GscBand.shift(track.instrument, notes)
-    for _, note in ipairs(notes) do
-      self:put(track, note.at, self:heard(note), note.key + shift + own, force(note, note.number))
-    end
+    GscBand.sing(track.instrument, notes, shift + own, function(note, key)
+      self:put(track, note.at, self:heard(note), key, force(note, note.number))
+    end)
   end
 end
 

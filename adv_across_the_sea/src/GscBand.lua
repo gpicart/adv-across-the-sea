@@ -31,12 +31,12 @@ end
 GscBand.INSTRUMENTS = {
   piano = from(1, 1, 0.86, { home = 68, low = 40, short = true }),
   bells = from(161, 14, 1.35, { home = 76, low = 55, octave = 1, short = true }),
-  celesta = from(163, 4, 0.95, { home = 82, low = 55, short = true }),
+  celesta = from(163, 4, 0.95, { home = 82, low = 67, high = 93, octave = 1, short = true }),
   glock = from(58, 9, 1.5, { home = 84, low = 67, short = true }),
   marimba = from(100, 13, 1.1, { home = 72, low = 48, short = true }),
   organ = from(64, 17, 0.62, { home = 68, octave = -1 }),
-  church = from(113, 19, 1.05, { home = 70 }),
-  accordion = from(95, 21, 0.72, { home = 74, low = 52, vibrato = 1 }),
+  church = from(113, 19, 1.05, { home = 64, high = 76 }),
+  accordion = from(95, 21, 0.72, { home = 74, low = 47, vibrato = 1 }),
   guitar = from(81, 24, 0.92, { home = 65, low = 40, high = 88, short = true }),
   steel = from(174, 25, 1.35, { home = 62, low = 40, high = 90, short = true }),
   rock = from(115, 29, 0.55, { home = 70, low = 40, high = 84, vibrato = 2 }),
@@ -49,15 +49,14 @@ GscBand.INSTRUMENTS = {
   timpani = from(118, 47, 0.9, { home = 42, low = 36, high = 55, short = true, tune = -16 }),
   strings = from(55, 48, 0.8, { home = 74, low = 48, high = 93, vibrato = 1 }),
   cello = from(55, 48, 0.8, { home = 52, low = 36, high = 60 }),
-  trumpet = from(53, 56, 1.3, { home = 74, low = 55, high = 86, vibrato = 2 }),
+  trumpet = from(53, 56, 1.3, { home = 72, low = 52, high = 88, vibrato = 2 }),
   tuba = from(15, 58, 0.8, { home = 50, low = 28, high = 58 }),
-  horn = from(53, 60, 0.66, { home = 67, low = 46, high = 82, vibrato = 1 }),
-  brass = from(157, 62, 0.8, { home = 68, low = 46, high = 84, octave = -1 }),
-  oboe = from(149, 68, 1.25, { home = 66, low = 54, high = 79, vibrato = 2 }),
-  flute = from(15, 73, 0.84, { home = 79, low = 60, high = 96, vibrato = 2 }),
-  panpipe = from(166, 75, 1.45, { home = 77, low = 60, high = 91, vibrato = 2 }),
+  horn = from(53, 60, 0.66, { home = 67, low = 46, high = 86, vibrato = 1 }),
+  oboe = from(149, 68, 1.25, { home = 66, low = 54, high = 75, vibrato = 2 }),
+  flute = from(15, 73, 0.84, { home = 79, low = 55, high = 95, vibrato = 2 }),
+  panpipe = from(166, 75, 1.45, { home = 81, low = 65, high = 91, octave = 1, vibrato = 2 }),
   whistle = from(151, 78, 0.8, { home = 80, low = 60, high = 96, octave = 2, vibrato = 2 }),
-  koto = from(106, 107, 1.05, { home = 72, low = 48, high = 88, short = true }),
+  koto = from(106, 107, 1.05, { home = 60, low = 41, high = 72, short = true }),
   drums = from(128, 0, 1, { low = 0, high = 127, short = true }),
   square = chip(SongChips.square(1, 1, 5), 0.68),
   echo = chip(SongChips.square(2, 1, 5), 0.68),
@@ -87,10 +86,49 @@ function GscBand.shift(instrument, notes)
   return best
 end
 
+local REST = 24 -- units of silence that end a phrase
+local REACH = 4 -- keys past its best ones that it can still play
+
+local function outside(instrument, notes, shift)
+  local out = 0
+  for _, note in ipairs(notes) do
+    local key = note.key + shift
+    if key > instrument.high or key < instrument.low then out = out + note.length end
+  end
+  return out
+end
+
+-- The octaves that a phrase goes up or down to be all of it where the
+-- instrument sounds like itself.  It goes as a whole: a note alone in another
+-- octave breaks the tune.
+local function octaves(instrument, notes, shift)
+  local best, least = 0, outside(instrument, notes, shift)
+  for _, more in ipairs({ -12, 12 }) do
+    local out = outside(instrument, notes, shift + more)
+    if out < least then best, least = more, out end
+  end
+  return best
+end
+
+-- Calls `play(note, key)` for each of `notes`, moved by `shift`.
+function GscBand.sing(instrument, notes, shift, play)
+  local phrase, finish = {}, nil
+  local function close()
+    local more = shift + octaves(instrument, phrase, shift)
+    for _, note in ipairs(phrase) do play(note, note.key + more) end
+    phrase = {}
+  end
+  for _, note in ipairs(notes) do
+    if finish and note.at - finish >= REST then close() end
+    phrase[#phrase + 1], finish = note, note.at + note.length
+  end
+  close()
+end
+
 -- The key it is given to sound as `key`.
 function GscBand.key(instrument, key)
-  while key < instrument.low do key = key + 12 end
-  while key > instrument.high do key = key - 12 end
+  while key < instrument.low - REACH do key = key + 12 end
+  while key > instrument.high + REACH do key = key - 12 end
   return key - 12 * (instrument.octave or 0)
 end
 

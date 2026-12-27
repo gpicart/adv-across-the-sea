@@ -110,12 +110,17 @@ for name, instrument in pairs(Band.INSTRUMENTS) do
   local moved = 12 * (instrument.octave or 0)
   for _, key in ipairs({ 20, 60, 120 }) do
     local given = Band.key(instrument, key) + moved
-    t.check(given >= instrument.low and given <= instrument.high and (given - key) % 12 == 0, name .. " can play it")
+    local reached = given >= instrument.low - 4 and given <= instrument.high + 4
+    t.check(reached and (given - key) % 12 == 0, name .. " can play it")
   end
 end
 local HIGH = { { key = 90, length = 10 } }
 t.equal(Band.shift(Band.INSTRUMENTS.cello, HIGH) < 0, true, "a melody goes where the instrument is at home")
 t.equal(Band.shift(Band.INSTRUMENTS.drums, HIGH), 0, "but not the drums")
+local OBOE, played = Band.INSTRUMENTS.oboe, {}
+local PHRASES = { { at = 0, length = 24, key = 70 }, { at = 24, length = 48, key = 80 }, { at = 120, length = 24, key = 70 } }
+Band.sing(OBOE, PHRASES, 0, function(_, key) played[#played + 1] = key end)
+t.equal(table.concat(played, " "), "58 68 70", "a phrase that is too high goes down whole, and only that one")
 
 -- Every row can be played, also with this song.
 local count = 0
