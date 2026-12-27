@@ -38,8 +38,8 @@ A held note is not flat in Emerald's songs. It begins full, trembles from the mi
 
 The melody is the higher of the two squares unless it is much quieter, which is how Crystal writes an ornament over the tune. It also stays over who goes along with it wherever Crystal wrote it so: the home of a harp is higher than a horn's, and with each at home the tune would be covered. A phrase changes octave only after a rest of a beat, and as a whole. When the guess of who has the tune is wrong, `roles` in the row says who sings.
 
-All the songs of Crystal have their row. Kanto's are not placed anywhere, because Emerald and FireRed have the console's own versions of them, and neither are the radio's, the title's and others that nothing in Johto asks for yet.
+All the songs of Crystal have their row. Kanto's are not placed anywhere, because Emerald and FireRed have the console's own versions of them, and neither are the title's and others that nothing in Johto asks for yet. The RADIO plays Johto's too: `src/RadioSongs.lua` has its lists, and `src/RadioBackgrounds.lua` the ones under who speaks.
 
 ## Checks
 
-`tests/gsc_music_test.lua` has a song of its own in Crystal's language and passes it through every row. The driver `tests/drivers/johto_music.lua` plays the game, with an import of Crystal (`CRYSTAL_ROM`, `REGION_GAMES="firered crystal"`) and without one (`NONE=1`).
+`tests/gsc_music_test.lua` has a song of its own in Crystal's language and passes it through every row. The driver `tests/drivers/johto_music.lua` plays the game, with an import of Crystal (`CRYSTAL_ROM`, `REGION_GAMES="firered crystal"`) and without one (`NONE=1`), and `tests/drivers/johtoair.lua` the RADIO, in the same two ways.

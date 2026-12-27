@@ -856,8 +856,11 @@ end
 -- The numbers of the songs of the game that hosts the regions.
 local function engineSongs(engine) return engine.Constants.of(engine.GameVersion.get()).songs.byName end
 
--- What Johto's stations ask of the game.  `johto`: main.lua's row.
-local function johtosAir(m, engine, johto)
+-- And of Crystal's, or nil.  `johto`: main.lua's row, or nil.
+local function crystalSongs(johto) return johto and johto.music and johto.music.numbers end
+
+-- What Johto's stations ask of the game.  `air`: Kanto's, as below.
+local function johtosAir(m, engine, johto, air)
   local region, places = johto.region, johto.chart.places
   local function isSet(flag)
     return engine.Flags.getFlag(engine.Space.store, nil, region.flags + region.story.flags[flag]) == true
@@ -878,7 +881,9 @@ local function johtosAir(m, engine, johto)
       return out
     end,
     isTaken = function() return not isSet("RADIO_ROCKETS_OFF") end,
-    signal = m.RadioSignals.new({ map = function() return engine.Map.current end, songs = engineSongs(engine),
+    songs = air.songs, crystal = crystalSongs(johto), weekday = air.weekday, fronts = air.fronts,
+    signal = m.RadioSignals.new({ map = function() return engine.Map.current end, songs = air.songs,
+      crystal = crystalSongs(johto),
       isHideoutEmpty = function() return isSet("HIDEOUT_GONE") end }),
     rocket = { front = region.sprites + johto.pictures.numbers.archer },
   }
@@ -918,8 +923,8 @@ local function hoennsAir(m, engine, hoenn)
 end
 
 -- The RADIO's music over the maps', from one game to the next.
-local function installWaves(m, engine, mod, radio, music)
-  m.RadioWaves.install(engine, music, engineSongs(engine))
+local function installWaves(m, engine, mod, radio, music, crystal)
+  m.RadioWaves.install(engine, music, engineSongs(engine), crystal)
   for _, event in ipairs({ "save.loading", "save.created" }) do
     mod.events:on(event, function() radio:forget() end)
   end
@@ -927,8 +932,9 @@ local function installWaves(m, engine, mod, radio, music)
   mod.events:on("game.ready", function() m.RadioWaves.installRate(engine.Encounters.rules(), music) end)
 end
 
--- The POKéPAD's RADIO, and its music.  `stations`: by the id of each region.
-local function newRadio(m, engine, mod, here, pictures, stations)
+-- The POKéPAD's RADIO, and its music.  `stations`: by the id of each region;
+-- `crystal`: Johto's songs, or nil.
+local function newRadio(m, engine, mod, here, pictures, stations, crystal)
   local radio
   local player = m.RadioWaves.player(engine)
   player.here, player.random = here, math.random
@@ -936,9 +942,10 @@ local function newRadio(m, engine, mod, here, pictures, stations)
   function player.left() radio:keep() end
   local music, numbers = m.RadioMusic.new(player), engineSongs(engine)
   radio = m.Radio.new(engine, { here = here, pictures = pictures, facts = function() return clockOf(mod) end,
-    stations = stations, music = music, backgroundOf = function(name) return numbers[m.RadioBackgrounds[name]] end,
+    stations = stations, music = music,
+    backgroundOf = function(name) return m.RadioBackgrounds.of(name, numbers, crystal) end,
     save = mod.save, isHeld = heldRadio(m, engine).isHeld })
-  installWaves(m, engine, mod, radio, music)
+  installWaves(m, engine, mod, radio, music, crystal)
   return radio, music
 end
 
@@ -947,7 +954,7 @@ end
 local function newStations(m, engine, johto, region, air)
   local host = m.Starters.HOST.id
   return { kanto = m.RadioKanto.stations(air), [host] = m.RadioHoenn.stations(hoennsAir(m, engine, region(host))),
-    [m.Johto.id] = johto and m.RadioJohto.stations(johtosAir(m, engine, johto)) }
+    [m.Johto.id] = johto and m.RadioJohto.stations(johtosAir(m, engine, johto, air)) }
 end
 
 -- The POKéPAD's PHONE.  `own`: contacts, call, pictures, and here(), the
@@ -1459,7 +1466,8 @@ return function(mod)
   local calls = installCalls(m, engine, mod, region, { contacts = contacts, trainers = trainers, voyage = voyage })
   local pictures = newPictures(m, engine, regions[1])
   local air = kantosAir(m, engine, mod, kanto, regions[1].region.sprites)
-  local radio, music = newRadio(m, engine, mod, here, pictures, newStations(m, engine, johto, region, air))
+  local radio, music = newRadio(m, engine, mod, here, pictures, newStations(m, engine, johto, region, air),
+    crystalSongs(johto))
   if johto then function johto.daily.ruins.isCalling() return music:isCalling(m.RadioSignals.UNOWN) end end
   installPokepad(m, engine, mod, options, { here = here, limit = lock.limit,
     today = newToday(m, engine, mod, johto, here, trainers, air),

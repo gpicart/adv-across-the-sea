@@ -1,9 +1,12 @@
 -- What is on the air in Johto, from Goldenrod City's RADIO TOWER, and what
 -- TEAM ROCKET says on every station while the TOWER is theirs.  Where there is
 -- an odd signal (src/RadioSignals.lua) nothing else is heard.
+local RadioStations = require((...):gsub("[^.]+$", "") .. "RadioStations")
+
 local RadioJohto = {}
 
-local TALK, LUCKY, BUENA = 4.5, 8.5, 10.5
+local TALK, BENS, LUCKY, BUENA, CHILL, BATTLE = 4.5, 7.5, 8.5, 10.5, 14.5, 17
+local BEN = 101 -- his picture, among FireRed's
 local MORNING, DAY, EVENING, MIDNIGHT = 4, 10, 18, 24
 local REED, BUENAS = 35, 22 -- their pictures, among Emerald's
 
@@ -87,27 +90,50 @@ function RadioJohto.buenasShow(buena)
     end }
 end
 
+-- Crystal's songs if they are there, or the ones that Johto has without them:
+-- which list of src/RadioSongs.lua, and its numbers.
+local function songsOf(own)
+  if own.crystal then return "johto", own.crystal end
+  return "johtoLent", own.songs
+end
+
+-- BEN's march on SUNDAY, TUESDAY, THURSDAY and SATURDAY, and his lullaby on
+-- the others.  `own`: songs, the engine's by name; crystal, src/GscMusic.lua's
+-- or nil; weekday(), 1 on SUNDAY; fronts, where FireRed's pictures begin.
+function RadioJohto.bensMusic(own)
+  local list, numbers = songsOf(own)
+  local march, lullaby = RadioStations.marchAndLullaby(list, numbers,
+    { name = "POKéMON MUSIC", host = "With BEN", picture = { front = own.fronts + BEN } })
+  return function() return own.weekday() % 2 == 1 and march or lullaby end
+end
+
 function RadioJohto.takeover(picture)
   return { name = "TEAM ROCKET", host = "On every station", round = function() return ROCKETS end,
     picture = function() return picture end }
 end
 
--- `own`: as the two above ask, with isTaken() and rocket, the picture of who
+-- `own`: as those above ask, with isTaken() and rocket, the picture of who
 -- speaks for TEAM ROCKET; lucky and buena; signal(), the odd one that covers
 -- the others here, or nil.
-function RadioJohto.stations(own)
-  local show, talk, rockets = RadioJohto.pokedexShow(own), RadioJohto.oaksTalk(own), RadioJohto.takeover(own.rocket)
-  local list = { { at = TALK, programs = { show, talk } },
-    { at = LUCKY, programs = { RadioJohto.luckyShow(own.lucky) } },
-    { at = BUENA, programs = { RadioJohto.buenasShow(own.buena) } } }
-  local function everywhere(program)
-    local out = {}
-    for i, station in ipairs(list) do out[i] = { at = station.at, programs = { program } } end
-    return out
-  end
+local function always(own)
+  local show, talk = RadioJohto.pokedexShow(own), RadioJohto.oaksTalk(own)
+  local list, numbers = songsOf(own)
+  local chill, battle = RadioStations.chill(list, "JOHTO", numbers), RadioStations.battle(list, "JOHTO", numbers)
+  local ben, lucky = RadioJohto.bensMusic(own), RadioJohto.luckyShow(own.lucky)
+  local buenas = { RadioJohto.buenasShow(own.buena) }
   return function()
-    local program = own.signal() or own.isTaken() and rockets
-    return program and everywhere(program) or list
+    return { { at = TALK, programs = { show, talk } }, { at = BENS, programs = { ben() } },
+      { at = LUCKY, programs = { lucky } }, { at = BUENA, programs = buenas },
+      { at = CHILL, programs = { chill } }, { at = BATTLE, programs = { battle } } }
+  end
+end
+
+function RadioJohto.stations(own)
+  local stations, rockets = always(own), RadioJohto.takeover(own.rocket)
+  return function()
+    local list, program = stations(), own.signal() or own.isTaken() and rockets
+    for _, station in ipairs(program and list or {}) do station.programs = { program } end
+    return list
   end
 end
 

@@ -10,21 +10,11 @@ local Songs = dofile(HERE .. "lib/songs.lua")
 local Kit, U, M = J.Kit, J.Kit.U, J.Kit.M
 local Audio = require("src.core.game3.audio")
 local SOURCE = "mods.adv_across_the_sea.src."
-local GscMusic, JohtoMusic = require(SOURCE .. "GscMusic"), require(SOURCE .. "JohtoMusic")
+local JohtoMusic = require(SOURCE .. "JohtoMusic")
 local Johto = require(SOURCE .. "Johto")
 local IS_NONE = os.getenv("NONE") == "1"
 
--- The numbers that the mod gave them, worked out again.
-local function numbers()
-  local Importer, Fs = require("src.import.RomImporter"), require("src.import.CacheFs")
-  local import = require(SOURCE .. "RegionImport").find({ games = GscMusic.GAMES }, {
-    isReady = Importer.isReady, CacheFs = Fs, GameVersion = require("src.core.GameVersion") })
-  local engine = { Audio = Audio, M4aPlayer = require("src.core.game3.m4a_player") }
-  local music = GscMusic.new(Johto, engine, import, function() return true end, os.time)
-  return assert(music, "Crystal is not imported").numbers
-end
-
-local own = IS_NONE and {} or numbers()
+local own = IS_NONE and {} or assert(dofile(HERE .. "lib/crystal_songs.lua"), "Crystal is not imported")
 
 local function hear(song, what)
   Kit.check(own[song] and Songs.isHeard(own[song]), what .. ": " .. song)

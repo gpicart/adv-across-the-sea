@@ -37,11 +37,15 @@ local caught, isTaken = {}, false
 local wilds = { pick = function() return { species = 1, place = "on ROUTE 35" } end }
 local tower = { written = function() return "04217" end, password = function() return "HONEY", "a sweet one" end }
 local map, isEmpty, RadioSignals = "JO_VIOLET_CITY", false, Kit.module("RadioSignals")
-local list = RadioJohto.stations({ lucky = tower, buena = tower, wilds = wilds,
+local weekday = 1 -- SUNDAY
+local named = setmetatable({}, { __index = function(_, name) return name end })
+local function stations(crystal) return RadioJohto.stations({ lucky = tower, buena = tower, wilds = wilds,
   random = function() return 1 end, name = function() return "YANMA" end, entry = function() return "It sees." end,
+  weekday = function() return weekday end, songs = named, crystal = crystal, fronts = 10000,
   caught = function() return caught end, isTaken = function() return isTaken end, rocket = { front = 1 },
   signal = RadioSignals.new({ map = function() return map end, songs = { MUS_SEALED_CHAMBER = 7 },
-    isHideoutEmpty = function() return isEmpty end }) })
+    isHideoutEmpty = function() return isEmpty end }) }) end
+local list = stations()
 local dial = RadioDial.new({ hour = function() return hour end, count = string.len,
   pages = function(words) return words end })
 hour = 9
@@ -53,6 +57,8 @@ t.equal(dial.pages[1] .. dial.picture.mon, "Today's POKéMON is YANMA!193", "and
 hour = 15
 dial:open("johto", list())
 t.equal(dial.pages[3], "OAK: YANMA has been seen on ROUTE 35.", "PROF. OAK tells what there is")
+dial:turn(1)
+t.equal(dial.program.host, "With BEN", "BEN after them")
 dial:turn(1)
 t.equal(dial.pages[3], "Once more! That's 0 4 2 1 7!", "the LUCKY NUMBER, a digit at a time")
 dial:turn(1)
@@ -66,6 +72,20 @@ isTaken = true
 dial:open("johto", list())
 t.equal(dial.program.name, "TEAM ROCKET", "TEAM ROCKET on the air")
 for _, station in ipairs(list()) do t.equal(station.programs[1].name, "TEAM ROCKET", "also on " .. station.at) end
+
+isTaken = false
+
+-- Its music.
+local function program(at, crystal) return stations(crystal)()[at].programs[1] end
+t.equal(program(2).rate, 2, "BEN's march on SUNDAY")
+weekday = 2
+t.equal(program(2).rate, 0.5, "and his lullaby on MONDAY")
+local gold = setmetatable({ SuicuneBattle = false }, { __index = named })
+t.equal(#program(6, named).songs() - #program(6, gold).songs(), 1, "Gold has no song for SUICUNE")
+t.equal(program(2, named).songs()[1].id, "PokemonLullaby", "with Crystal the songs are Crystal's")
+t.check(program(5).songs()[1].id:find("^MUS_"), "and without it, the game's")
+
+isTaken = true
 
 -- The questions that give it.
 local function ends(steps, answers)

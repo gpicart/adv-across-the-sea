@@ -62,7 +62,7 @@ START opens a new menu, the same in every region, with new screens for the bag, 
 
 - **Boxes** anywhere, without looking for a PC.
 - **A phone** for each region. 53 trainers in Kanto and 32 in Johto give you their number and ask for a rematch, as in Hoenn, where they start with your second badge instead of the fifth. In Hoenn you also get the numbers of the trainers you beat before you could call. The Day Cares call you when there is an Egg.
-- **A radio**, with stations of its own in each region. Some tell where wild Pokemon are at that hour, some have prizes, and in Kanto and Hoenn two play the region's songs without a pause while you walk. Professor Oak gives it to you in Kanto, and Mr. Stone in Hoenn. In Johto it is the prize of the Radio Tower's questions.
+- **A radio**, with stations of its own in each region. Some tell where wild Pokemon are at that hour, some have prizes, and in each region two play its songs without a pause while you walk. Professor Oak gives it to you in Kanto, and Mr. Stone in Hoenn. In Johto it is the prize of the Radio Tower's questions.
 - **Contests**, which shows how good each of your Pokemon is at them, and its ribbons.
 - **Today**, a page with what there is to do each day in every region.
 

@@ -26,16 +26,19 @@ local function rockets(own)
   return { name = NAME, host = "On every station", round = round, picture = function() end }
 end
 
-local function ruins(songs)
-  local song = { { id = assert(songs.MUS_SEALED_CHAMBER), name = "It's not a voice…" } }
+-- Crystal has a song for it.
+local function ruins(songs, crystal)
+  local id = crystal and crystal.RuinsOfAlphRadio or assert(songs.MUS_SEALED_CHAMBER)
+  local song = { { id = id, name = "It's not a voice…" } }
   return { name = NAME, host = "On every station", note = "Somebody answers it.", calls = RadioSignals.UNOWN,
     songs = function() return song end, picture = function() return { mon = QUESTION_MARK } end }
 end
 
 -- What is heard on every station of the map, or nil.  `own`: map(), songs,
--- the engine's numbers by name, and isHideoutEmpty().
+-- the engine's numbers by name, crystal, src/GscMusic.lua's or nil, and
+-- isHideoutEmpty().
 function RadioSignals.new(own)
-  local ofRockets, ofRuins = rockets(own), ruins(own.songs)
+  local ofRockets, ofRuins = rockets(own), ruins(own.songs, own.crystal)
   return function()
     local map = own.map() or ""
     if isIn(map, RUINS) then return ofRuins end

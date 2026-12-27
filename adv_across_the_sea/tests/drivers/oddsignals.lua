@@ -14,7 +14,10 @@ local SPUN = 70 -- frames
 local FIRST = 10 -- the letters of the first picture that the player gets here, of eleven
 
 local function heard() return require("src.core.game3.audio").currentMapMusic() end
-local function signal() return M.Constants.of("emerald").songs.byName.MUS_SEALED_CHAMBER end
+local crystal = dofile(debug.getinfo(1, "S").source:match("^@(.*/)") .. "lib/crystal_songs.lua")
+local function signal()
+  return crystal and crystal.RuinsOfAlphRadio or M.Constants.of("emerald").songs.byName.MUS_SEALED_CHAMBER
+end
 
 local function setUp()
   J.begin("JO_MAHOGANY_TOWN", 15, 12)
