@@ -102,9 +102,17 @@ local function talkToCaptain(game, answer, until_)
   return S.settle(game, { limit = 6000, choice = function() return answer end, until_ = until_ })
 end
 
+-- Whether, since `spoken` boxes, the captain told that the boat stops elsewhere.
+local function wasWarned(spoken)
+  for i = spoken + 1, #Play.said do
+    if Play.said[i]:find("The boat can't go to", 1, true) then return true end
+  end
+  return false
+end
+
 -- From beside the captain to `map`, in the region `to`.
 local function sail(game, to, map, shot)
-  local crossed = false
+  local crossed, spoken = false, #Play.said
   Play.must(talkToCaptain(game, to.name, function()
     if M.Seagallop.isActive() and not crossed then
       crossed = true
@@ -114,9 +122,26 @@ local function sail(game, to, map, shot)
     return S.mapNow() == map and not M.Warp._busy
   end), "sails to " .. map)
   d.check(crossed, "with the crossing seen")
+  d.check(wasWarned(spoken) == (map == to.landing), "a word before it only when it is not the pier: " .. map)
 end
 
-local function refusals(game, from)
+-- Told where the boat stops, the player stays.
+local function changeOfMind(game, to)
+  local map, spoken, isAsked = S.mapNow(), #Play.said, false
+  S.talkTo(game, S.object(CAPTAIN))
+  S.settle(game, { limit = 6000, choice = function()
+    if not isAsked then
+      isAsked = true
+      return to.name
+    end
+    d.shot(game, "boat_warning_" .. to.name .. SHARD)
+    return "no"
+  end })
+  d.check(wasWarned(spoken) and S.mapNow() == map and Play.said[#Play.said]:find("Take your time"),
+    "told where the boat stops, the player can stay")
+end
+
+local function refusals(game, from, to)
   badges(from, 2)
   warp(game, unpack(from.pier))
   local map = S.mapNow()
@@ -129,6 +154,7 @@ local function refusals(game, from)
     d.check(S.mapNow() == map and Play.said[#Play.said]:find("Take your time") and #Play.said > before,
       "nor when the player stays: " .. answer)
   end
+  changeOfMind(game, to)
 end
 
 local function sayNo() return "no" end
@@ -210,8 +236,8 @@ end
 local function thereAndBack(game, from, to)
   sail(game, from, from.pier[1])
   d.check(isHere(CAPTAIN), "back at the pier")
-  local spoken = #Play.said
   sail(game, to, to.landing)
+  local spoken = #Play.said
   U.wait(120)
   d.check(not S.busy() and #Play.said - spoken <= 6, "the second landing has no welcome")
   Play.continue(game)
@@ -298,7 +324,7 @@ local function journey(game)
   local from, to, third = unpack(TRIP)
   local starter = IS_GIRL and FIRE or GRASS
   begin(game, from)
-  refusals(game, from)
+  refusals(game, from, to)
   sail(game, to, to.landing, "boat_crossing_" .. to.name)
   welcome(game, to, starter[to])
   thereAndBack(game, from, to)

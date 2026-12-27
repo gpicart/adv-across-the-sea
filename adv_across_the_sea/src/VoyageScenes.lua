@@ -3,13 +3,14 @@
 local folder = (...):gsub("[^.]+$", "")
 local VoyagePeople = require(folder .. "VoyagePeople")
 local RegionOpening = require(folder .. "RegionOpening")
+local FerryPicture = require(folder .. "FerryPicture")
 
-local VoyageScenes = {}
+local VoyageScenes = { BOAT = VoyagePeople.BOAT }
 VoyageScenes.__index = VoyageScenes
 
 local FIRST_SPECIAL = 30001 -- past every game's and every region's
 local FIRST_LIST = 3001 -- and so are these
-local CAPTAIN, BOAT = "OBJ_EVENT_GFX_CAPTAIN", "OBJ_EVENT_GFX_MR_BRINEYS_BOAT"
+local CAPTAIN, BOAT = "OBJ_EVENT_GFX_CAPTAIN", "OBJ_EVENT_GFX_SEAGALLOP"
 local NAME_LENGTH = 7
 
 local function newSpecials(natives)
@@ -52,10 +53,10 @@ function VoyageScenes:addCaptain(shore, place, key)
     ends[i] = { name = other.name, sail = self.special(function(ctx)
       voyage:sail(ctx, shore, other)
       return false
-    end) }
+    end), warns = self.special(function() return false, voyage:destination(other) == other.landing and 1 or 0 end) }
   end
   self:add(VoyagePeople.captainScripts(key, ask, ends, self:addList(names)),
-    VoyagePeople.captainTexts(key, shore.name, names))
+    VoyagePeople.captainTexts(key, shore.name, voyage:across(shore)))
 end
 
 -- The captain's list of regions, among the engine's: its number.
@@ -82,7 +83,7 @@ function VoyageScenes:addWelcome(shore, key)
 end
 
 function VoyageScenes:addPeople(shore, place, key)
-  local pictures = { captain = self.captain, boat = self.boat }
+  local pictures = { captain = self.captain, boat = self.boat, bow = self.bow, moored = self.moored }
   if place.professor then
     pictures.professor = { id = self.voyage.ids[shore].sprite(place.professor.sprite), region = shore.region }
   end
@@ -101,13 +102,16 @@ local function newsOf(voyage)
   end
 end
 
--- `maps`: the game's; `captainOf` is the region whose game has a captain;
+-- `maps`: the game's; `captainOf` is the region whose game has the captain
+-- and his boat;
 -- `gift(shore)` names the script that gives the first POKéMON there.
 function VoyageScenes.install(engine, voyage, captainOf, maps, gift)
   local self = setmetatable({
     engine = engine, voyage = voyage, bundle = engine.Space.ensureBundle(nil), special = newSpecials(engine.Natives),
     captain = { id = voyage.ids[captainOf].sprite(CAPTAIN), region = captainOf.region },
-    boat = { id = voyage.host.sprite(BOAT) }, gift = gift,
+    boat = { id = voyage.ids[captainOf].sprite(BOAT), region = captainOf.region }, gift = gift,
+    bow = { id = FerryPicture.NUMBER, region = captainOf.region }, -- of a region: Emerald has not got it
+    moored = { id = FerryPicture.MOORED, region = captainOf.region },
   }, VoyageScenes)
   self.news = self.special(newsOf(voyage))
   local touched = {}

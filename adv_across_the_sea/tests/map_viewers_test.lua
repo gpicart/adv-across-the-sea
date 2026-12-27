@@ -63,7 +63,8 @@ local function newLib()
   function tex.source(...) return { made = table.concat({ ... }, "|", 1, 4), split = select(5, ...) } end
   local modules = { ModelTex = tex, Snapshot = { build = function() return Version.get() end },
     Scene = { source = { prepare = function() return Version.get() end } } }
-  local lib = { gen3 = function(name) return modules[name] end }
+  local lib = { gen3 = function(name) return modules[name] end, ships = { place = function(boats) return #boats end } }
+  function lib.require() return lib.ships end
   function lib.read() return "78 3_0\n79 3_1\n" end
   return lib, tex, modules
 end
@@ -103,4 +104,31 @@ parts.ModelTex.tilesFromPng = nil
 local own = parts.ModelTex.sourceFor
 t.check(not SuperVoxel.new(other, import, folders, decode):install(rules), "so is one with something else in it")
 t.equal(parts.ModelTex.sourceFor, own, "and nothing of it is changed")
+
+-- The regions' ships by its models.  It puts a drawing of its own in the
+-- engine's place while it looks for them, and knows Emerald's numbers only.
+local sheets = { [88] = { image = "launch" }, [108] = { image = "ferry" }, [901] = { image = "bow" } }
+local drawn, sprites = {}, { getDraw = function(id) return sheets[id] end }
+function sprites.draw(id, x) drawn[#drawn + 1] = id .. " at " .. x return true end
+SuperVoxel.new(lib, import, folders, decode):installShips(sprites,
+  { [108] = { kind = "ferry", as = 140, paint = 108 }, [901] = { kind = "ferry", as = 88, paint = 108 } })
+sprites.draw(108, 5)
+t.equal(drawn[1], "108 at 5", "the map without it draws the ship's picture")
+local flat, seen3d, vessels = sprites.draw, {}, {}
+function sprites.draw(id, x)
+  if id ~= 88 and id ~= 140 then return flat(id, x) end
+  seen3d[#seen3d + 1] = id
+  vessels[#vessels + 1] = { kind = "tidal", texture = sprites.getDraw(id).image }
+end
+for _, id in ipairs({ 108, 901, 88, 7 }) do sprites.draw(id, 1) end
+t.equal(table.concat(seen3d, " "), "140 88 88", "it is shown the ships with Emerald's numbers")
+t.equal(drawn[2], "7 at 1", "and nobody else")
+t.equal(lib.ships.place(vessels), 3, "it puts them on the water")
+t.check(vessels[1].kind == "ferry" and vessels[2].kind == "ferry" and vessels[2].texture == "ferry",
+  "the ferry by its own model and in its colors, also from its bow")
+t.check(vessels[3].kind == "tidal" and vessels[3].texture == "launch", "Emerald's boats as they were")
+lib.ships = nil
+local before = sprites.draw
+SuperVoxel.new(lib, import, folders, decode):installShips(sprites, {})
+t.equal(sprites.draw, before, "a version without ships is left alone")
 t.finish()

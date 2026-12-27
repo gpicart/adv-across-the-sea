@@ -171,7 +171,7 @@ for key, rows in pairs(bundle.scripts) do
     end
   end
 end
-t.equal(count, 6 * 5 + 3 * 4 + 1, "a captain in six places, three professors, their news of two kinds and their gift")
+t.equal(count, 6 * 9 + 3 * 4 + 1, "a captain in six places, three professors, their news of two kinds and their gift")
 
 -- The captain's lists.
 local function listOf(key)
@@ -181,6 +181,16 @@ local function listOf(key)
 end
 t.equal(listOf("sea:KANTO:harbour:talk"), "HOENN JOHTO STAY HERE", "where to, from Kanto")
 t.equal(listOf("sea:JOHTO:landing:talk"), "KANTO HOENN STAY HERE", "and from Johto")
+
+-- Whether the captain says first that the boat does not go to the pier.
+local function warns(key)
+  local _, answer = engine.Natives.ALLOW["special:" .. bundle.scripts[key][1][2]]()
+  return answer
+end
+for _, there in ipairs({ HOENN, JOHTO }) do
+  t.equal(warns("sea:KANTO:harbour:to:" .. there.name) == 1, voyage:destination(there) == there.landing,
+    "a word before landing in " .. there.name)
+end
 
 -- The levels, for whoever arrives with a team that is far ahead: Advance
 -- Scaling's, or without it the ones that the badges make.
