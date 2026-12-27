@@ -237,11 +237,13 @@ local MOMENTS = {
 local function jingle(who, second, more)
   local row = more or {}
   row.lead, row.chorus, row.second, row.mix = who, who, second or who, "jingle"
-  row.also, row.bass, row.turn, row.enters = { "soft", 0, 0.5, who }, row.bass or "tuba", 4, 0
+  if row.bass == nil then row.bass = "tuba" end
+  row.also, row.turn, row.enters = { "soft", 0, 0.5, who }, 4, 0
   return row
 end
 local JINGLES = {
-  Sfx_Item = jingle("harp"), Sfx_KeyItem = jingle("harp"), Sfx_LevelUp = jingle("harp"),
+  Sfx_Item = jingle("harp"), Sfx_KeyItem = jingle("harp"),
+  Sfx_LevelUp = jingle("harp", nil, { bass = false }), -- it has none, in Crystal nor in the game's
   Sfx_GetTm = jingle("flute"),
   Sfx_GetBadge = jingle("trumpet", "square", { floor = 60, parts = { drummed("r...r...r...r...", 0.8) } }),
   Sfx_CaughtMon = jingle("harp", "piano"), Sfx_RegisterPhoneNumber = jingle("flute", "piano"),
@@ -326,7 +328,7 @@ local LEVELS = {
   Route1 = 1.1, Route12 = 1.04, Route2 = 1.05, Route26 = 0.94, Route29 = 1.02, Route3 = 1.01, Route30 = 0.91,
   Route36 = 0.93, Route37 = 1.05, RuinsOfAlphInterior = 1.02, RuinsOfAlphRadio = 2.06, SSAqua = 1.3,
   Sfx_CaughtMon = 1.16, Sfx_GetBadge = 1.59, Sfx_GetTm = 1.47, Sfx_Item = 1.79, Sfx_KeyItem = 1.28,
-  Sfx_LevelUp = 1.25, Sfx_RegisterPhoneNumber = 1, ShowMeAround = 1.3, SproutTower = 0.98, SuccessfulCapture = 1.33,
+  Sfx_LevelUp = 1.6, Sfx_RegisterPhoneNumber = 1, ShowMeAround = 1.3, SproutTower = 0.98, SuccessfulCapture = 1.33,
   SuicuneBattle = 1.05, Surf = 1.03, TinTower = 0.9, TitleScreen = 0.95, TrainerVictory = 1.14, UnionCave = 0.9,
   VermilionCity = 1.05, VictoryRoad = 1.01, VioletCity = 0.99, ViridianCity = 1.06, WildPokemonVictory = 1.33,
 }

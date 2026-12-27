@@ -198,6 +198,26 @@ t.equal(Chorus.under({ at = 24, length = 24, key = 81 }, CHORD, 0), 72, "another
 t.equal(Chorus.under({ at = 0, length = 24, key = 83 }, CHORD, 2), 79, "all of it moved, too")
 t.equal(Chorus.under({ at = 48, length = 24, key = 81 }, CHORD, 0), nil, "alone, nobody")
 
+-- In a jingle nobody strikes after the tune's last chord: Crystal's wave says
+-- its last key twice, and the one of a new level has no bass.
+local kept = score.channels
+score.channels = {
+  { notes = { { at = 0, length = 16, key = 71, volume = 12 }, { at = 48, length = 96, key = 80, volume = 12 } },
+    finish = 144 },
+  { notes = { { at = 0, length = 16, key = 76, volume = 12 }, { at = 48, length = 96, key = 83, volume = 12 } },
+    finish = 144 },
+  { notes = { { at = 0, length = 8, key = 68, volume = 1 }, { at = 48, length = 40, key = 76, volume = 1 },
+    { at = 88, length = 24, key = 76, volume = 1 } }, finish = 144 },
+}
+local _, learnt = Arranger.arrange(score, Songs.byName.Sfx_LevelUp)
+local latest = 0
+for _, list in pairs(learnt) do
+  for _, note in ipairs(list) do latest = math.max(latest, note.at) end
+end
+t.equal(latest, 24, "the last chord is the last thing struck")
+t.equal(learnt.basstuba, nil, "with no bass under it")
+score.channels = kept
+
 -- Under its floor a trumpet leaves the tune to the square.
 local floored = layered({ turn = 1, enters = 0, lead = "trumpet", floor = 200, also = { "soft", 0, 1, "trumpet" } })
 t.check(not floored.leadtrumpet and #floored.leadalsosoft > 0, "only the square is heard")

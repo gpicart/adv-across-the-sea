@@ -422,6 +422,23 @@ local function delay(song, by)
   song.loop, song.finish = song.loop and song.loop + by, song.finish + by
 end
 
+-- In a jingle everybody strikes with the tune.  Crystal's wave says its last
+-- key again to let it die, and a harp would strike alone after the chord: it
+-- holds the one that it has.
+local function held(notes, tune)
+  local out, strikes = {}, {}
+  for _, note in ipairs(tune) do strikes[note.at] = true end
+  for _, note in ipairs(notes) do
+    local last = out[#out]
+    if last and last.key == note.key and last.at + last.length == note.at and not strikes[note.at] then
+      last.length = last.length + note.length
+    else
+      out[#out + 1] = note
+    end
+  end
+  return out
+end
+
 local function prepare(score, row)
   local beats = row.beats or 4
   local bar = beats * BEAT
@@ -436,6 +453,7 @@ local function prepare(score, row)
   self.enters = row.enters and row.enters * bar or math.min(self.start, 2 * bar)
   self:listen()
   self.voices = GscVoices.roles(song, bar * (row.window or 4), row.roles)
+  if row.mix == "jingle" then self.voices.third = held(self.voices.third, self.voices.lead) end
   self.played = GscDrums.played(song.channels[4] or {})
   return self
 end

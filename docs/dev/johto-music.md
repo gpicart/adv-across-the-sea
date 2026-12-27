@@ -45,7 +45,7 @@ All the songs of Crystal have their row. Kanto's are not placed anywhere, becaus
 
 Everything else is a `place`: the tune and the bass are as loud as each other, who goes along is lower and to one side, and there are about three recordings and one voice of the chip at a time, no more. What is added takes turns of four bars (`on`): the held strings in one, a few notes of a square to one side in the next. A square goes along only with the flute. Before, the strings, two squares and a second voice sounded all the time under a tune that was much louder than the bass, and everything was mud. When a tune changes who sings, look again at whether it is still over the second voice.
 
-A `jingle` has its own mix. The game's are a chord of one instrument that strikes together (three harps for an item, two flutes for a TM, two trumpets for a badge), a square and a bass, with nothing held under them. A trumpet alone over a horn and held strings sounds poor in so short a time. `chorus` adds the voice that Crystal had no channel for, out of the notes that are already there.
+A `jingle` has its own mix. The game's are a chord of one instrument that strikes together (three harps for an item, two flutes for a TM, two trumpets for a badge), a square and a bass, with nothing held under them. A trumpet alone over a horn and held strings sounds poor in so short a time. `chorus` adds the voice that Crystal had no channel for, out of the notes that are already there. Nothing strikes after the last chord: the key that Crystal's wave says again at the end is held, and the one of a new level (which is also heard when a POKéMON learns a move) has no bass.
 
 ## Checks
 
