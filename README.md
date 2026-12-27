@@ -2,27 +2,68 @@
 
 A mod for gen1recomp. Based on the Pokemon Gen 1 Recompilation Project by BOIS CLUB GAMES, LLC (https://github.com/bryanthaboi/gen1recomp).
 
-Play Kanto and Hoenn in the same save. Pick the region you want to start in, and once you have three badges you can take a boat to the other one. After that you can go back and forth whenever you want.
+![The cartridge's label: a ship at sunset between Kanto and Hoenn](carts/across_the_sea/label.png)
+
+Play all of Kanto and all of Hoenn in the same save, with the same team. Start in the region you want. With three badges you can take a boat to the other one, and from then on you go back and forth whenever you like.
+
+That is 16 gyms, two Leagues, the Sevii Islands and the Battle Frontier on one trainer card.
+
+**[Download](https://github.com/gpicart/adv-across-the-sea/releases/latest)** · **[How to install](#installing)** · **[Pictures](https://github.com/gpicart/adv-across-the-sea/releases/latest/download/across-the-sea-pictures.png)** · **[Guide](docs/guide.md)** · **[Changelog](CHANGELOG.md)**
 
 This is a beta. Both regions can be played from start to end, but there may be bugs. If you find one, open an [issue](https://github.com/gpicart/adv-across-the-sea/issues).
 
-Johto is on the way. You cannot go there yet.
+## What you can do
 
-[Pictures](https://github.com/gpicart/adv-across-the-sea/releases/latest/download/across-the-sea-pictures.png)
-
-## Features
-
-- Both regions are complete, with their stories, gyms and Leagues. The Sevii Islands are in too.
-- You keep your team and your bag when you cross.
-- You can do the regions in either order. Trainers and wild Pokemon in the second one get stronger with the badges you bring.
-- You can play as Red, Leaf, Ethan, Lyra, Brendan or May.
-- You can start with a Pokemon from Kanto, Johto or Hoenn, and you get another one when you reach the second region.
-- START opens the POKéPAD, a new menu that is the same in both regions. It has the bag, the team, the map, the phone, and a page with what there is to do each day.
-- Each region's DAY-CARE raises its own POKéMON. They give you their number too, and call you when there is an EGG.
-- Some trainers you beat in Kanto give you their number, and some call you for a rematch.
-- The trainer card is a passport with room for the 16 badges and both Leagues.
+- **Play two whole games as one.** Both stories, every gym, the Safari Zones, both Game Corners and the Trainer Tower. Each region remembers how far you got.
+- **Take everything with you.** Your team, your bag, your money and your boxes cross with you.
+- **Choose the order.** The second region gets stronger with the badges you bring. Arrive in Hoenn with three from Kanto and the first trainers are at level 22. Arrive as Kanto's champion and they are at 54.
+- **Start with any of nine Pokemon**, from Kanto, Johto or Hoenn. When you reach the second region, its professor gives you another one.
+- **Play as Red, Leaf, Brendan or May**, in either region.
+- **Fill a passport.** The trainer card has room for the 16 badges and both Leagues, and counts how many times you crossed the sea.
+- **Look for the legendaries of both.** Latias or Latios roams Hoenn while Raikou, Entei or Suicune roams Kanto.
 
 You do not need any other mod.
+
+## In the next version
+
+This is finished and already in the code here, but **the Release you download today (0.9.0 beta) does not have it yet**.
+
+### Region Lock
+
+The first time you cross, your team is usually too strong for the place you arrive in. With REGION LOCK on, you have to build a team for each region.
+
+From your first boat trip on, a Pokemon over a region's limit cannot battle there. The limit is five levels over the best Pokemon of the next gym leader, so it goes up with each badge you win in that region:
+
+| Badges in the region | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Kanto | 19 | 26 | 29 | 34 | 48 | 48 | 52 | 55 | 68 |
+| Hoenn | 20 | 24 | 29 | 34 | 36 | 38 | 47 | 51 | 63 |
+
+- A locked Pokemon stays in your team with a padlock on it. It can still Cut, Surf and Fly.
+- It can battle again when a badge raises the limit, or when you sail to a region where it fits. Once you win a region's League, that region has no limit.
+- Experience and Rare Candies stop at the limit too.
+- The captain tells you the limit before you sail, and you can change your team from the boxes when you arrive.
+- With [Advance Scaling](https://github.com/gpicart/adv-challenge/blob/main/adv_scaling/README.md), trainers go by the Pokemon you can use, not by the locked ones.
+
+It is off by default. Turn it on in OPTIONS, under CHALLENGE.
+
+### The POKéPAD
+
+START opens a new menu, the same in both regions, with new screens for the bag, the team, the boxes, the map, the shops and the options. You can go back to the original ones in OPTIONS.
+
+- **Boxes** anywhere, without looking for a PC.
+- **A phone.** 53 trainers in Kanto can give you their number and ask for a rematch, and each Day Care calls you when there is an Egg.
+- **Today**, a page with what there is to do each day in both regions.
+
+### Also
+
+- Play as Ethan or Lyra.
+- Use HMs without teaching them: having the HM and its badge is enough.
+- An autosave that does not touch your own save, and the option to retry a boss you lost to.
+- Smaller options: use another Repel when one ends, faster healing, double money and half prices.
+- Kanto in 3D too, with a 3D mod (see [Works with](#works-with)).
+
+**Johto** is on the way as a third region. You cannot go there yet, and it is not in the next version either.
 
 ## What you need
 
@@ -45,9 +86,9 @@ It does the same as `two_shores` and `kanto_hoenn`: use only one of them.
 
 These are optional and work in both regions. The complete cartridge has them all: [Advance Dex](https://github.com/gpicart/adv-dex), [Advance Moves](https://github.com/gpicart/adv-moves), [Advance Challenge](https://github.com/gpicart/adv-challenge) and [Advance Day](https://github.com/gpicart/adv-day).
 
-With a mod that shows the map in 3D, [Voxel Diorama](https://github.com/Tooandorisu/Voxel-Diorama) or [SuperVoxel69](https://github.com/bryanthaboi/supervoxel69), Kanto is in 3D too. Use only one of them.
+With a mod that shows the map in 3D, [Voxel Diorama](https://github.com/Tooandorisu/Voxel-Diorama) or [SuperVoxel69](https://github.com/bryanthaboi/supervoxel69), Kanto is in 3D too from the next version on. Use only one of them.
 
-What changed: [CHANGELOG.md](CHANGELOG.md). How to work on it: [CONTRIBUTING.md](CONTRIBUTING.md).
+How to work on it: [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Credits
 
