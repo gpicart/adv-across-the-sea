@@ -41,7 +41,7 @@ end
 local function roads()
   look(ROAD_35, { { 12, 34 }, { 12, 26 }, { 5, 9 }, { 14, 9 } }, "route-35")
   look(PARK, { { 13, 47 }, { 20, 38 }, { 20, 25 }, { 20, 12 }, { 36, 19 } }, "park")
-  look(ROAD_36, { { 19, 8 }, { 28, 8 }, { 34, 9 }, { 46, 9 }, { 57, 9 } }, "route-36")
+  look(ROAD_36, { { 19, 8 }, { 28, 8 }, { 34, 9 }, { 46, 9 }, { 57, 9 }, { 46, 6 } }, "route-36")
   look(ROAD_37, { { 12, 15 }, { 14, 8 }, { 15, 2 } }, "route-37")
   J.cross(ROAD_36, "JO_VIOLET_CITY")
   J.cross(ROAD_36, ROAD_37)
@@ -51,6 +51,11 @@ local function roads()
   Kit.equal(#M.Session.party, 2, "one POKéMON more")
   meets("JO_ROUTE_31", "sleepy", "sleeper")
   Kit.equal(has("ITEM_TM44"), 1, "REST from who is always asleep")
+end
+
+local function grass()
+  J.wild(ROAD_36, 42, 4, "wild-36-east")
+  J.wild(ROAD_36, 25, 12, "wild-36-west")
 end
 
 local function tree()
@@ -175,8 +180,8 @@ local function gym()
   Kit.shot("morty-after")
 end
 
-local PARTS = { roads = roads, tree = tree, trainers = trainers, town = town, theater = theater, tower = tower,
-  gym = gym }
+local PARTS = { roads = roads, grass = grass, tree = tree, trainers = trainers, town = town, theater = theater,
+  tower = tower, gym = gym }
 local only = PARTS[os.getenv("PART") or ""]
 return Kit.run("ecruteak", only and { setUp, only }
-  or { setUp, roads, tree, trainers, town, theater, tower, gym })
+  or { setUp, roads, grass, tree, trainers, town, theater, tower, gym })
