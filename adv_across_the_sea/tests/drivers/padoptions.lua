@@ -78,7 +78,9 @@ local function rows()
   end
   for id, from in pairs(engine) do
     check(here[id], id .. " is in a section")
-    if from ~= "added" and (id:find("^adv_") or not id:find("[%.:]")) then check(Words.HELP[id], id .. " has its line of help") end
+    if from ~= "added" and (id:find("^adv_") or not id:find("[%.:]")) then
+      check(Words.HELP[id], id .. " has its line of help")
+    end
   end
   check(count > 30, count .. " rows")
   shut()
