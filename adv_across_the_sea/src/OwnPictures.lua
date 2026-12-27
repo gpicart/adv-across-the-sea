@@ -127,8 +127,8 @@ end
 -- The frames of a back, one under the other.
 function OwnPictures:back(name)
   local art = self.backs[name].back
-  local source, skin = self.backOf(art.body), {}
-  for letter in art.skin:gmatch(".") do skin[#skin + 1] = art.colors[letter] end
+  local source, skin = art.body and self.backOf(art.body), {}
+  for letter in (art.skin or ""):gmatch(".") do skin[#skin + 1] = art.colors[letter] end
   return paint(FRONT, FRONT * #art.frames, function(pixels)
     for i, frame in ipairs(art.frames) do
       if frame.hand then lendHand(pixels, i - 1, frame.hand, source, skin) end

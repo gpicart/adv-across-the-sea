@@ -167,8 +167,9 @@
 --     src/SeaFights.lua, src/RocketFights.lua, src/RadioFights.lua,
 --     src/DragonFights.lua, src/HillFights.lua,
 --     src/LeagueRoadFights.lua, src/LeagueFights.lua,
---     src/RuinFights.lua, src/MortarFights.lua, src/SilverFights.lua,
---     src/OwnEvents.lua, src/OwnScripts.lua, src/OwnTrainers.lua, src/OwnBadges.lua, the
+--     src/RuinFights.lua, src/MortarFights.lua, src/SilverFights.lua, src/DuoFights.lua,
+--     src/OwnEvents.lua, src/OwnScripts.lua, src/OwnTrainers.lua, src/OwnDuos.lua (two at a time, and
+--     LANCE beside the player: src/LanceBack.lua), src/OwnBadges.lua, the
 --     places' files (src/Place*.lua) and what some of them share
 --     (src/TollSteps.lua, src/HideoutTraps.lua, src/HideoutBoss.lua,
 --     src/OddWilds.lua, src/RadioNews.lua, src/RadioStory.lua,
@@ -1085,7 +1086,10 @@ local function newOwnStory(m, engine, region, pictures, kanto, others)
   local firsts = firstsOf(m, region.id)
   local trainers = m.OwnTrainers.new(region, engine, firsts, function(name)
     return region.sprites + pictures.numbers[name]
-  end, kanto.region)
+  end, kanto.region, {
+    lanceBeside = { emerald = region.sprites + pictures.numbers.lance,
+      firered = region.sprites + pictures.numbers.lanceAsRed },
+  })
   return m.OwnStory.new(region, engine, trainers, pictures,
     { region = kanto.region, event_objects = kanto.numbers.from.event_objects }, firsts, others)
 end

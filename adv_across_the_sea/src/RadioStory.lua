@@ -147,12 +147,17 @@ local ARCHER = {
   { "walk", "archer", "look right", "!", "wait" },
   { "walk", "archer", "right", "right" },
   { "walk", "player", "look left" },
-  { "walk", "archer", "look right" },
   { "say", "ARCHER: So you got this far. You must\nbe quite a TRAINER.\\p"
     .. "From here we call GIOVANNI, wherever\nhe is. He'll hear us, and come back.\\p"
     .. "And TEAM ROCKET will be again what it\nwas!\\p"
     .. "I won't let you spoil it." },
+  { "walk", "ariana", "!", "left", "down", "down" },
+  { "walk", "player", "look up", "wait" },
+  { "say", "ARIANA: {PLAYER}, isn't it? In the\nhideout I went easy on you.\\p"
+    .. "Not today. ARCHER, this one is for the\ntwo of us!" },
+  { "walk", "player", "look left" },
   { "fight", "archer", won = {
+    { "say", "ARIANA: You'll never understand how\ngreat TEAM ROCKET is. A pity.\\pBecause you are, too." },
     { "say", "ARCHER: So it was only a dream…\\p"
       .. "I wasn't the man for it, after all.\\p"
       .. "As GIOVANNI did three years ago, today\nI put an end to TEAM ROCKET.\\p"
@@ -219,9 +224,8 @@ function RadioStory.topPeople()
       say("PETREL: They told me I was born for\nthe stage. And to lose…"),
     } },
     { "archer", 14, 6, "left", name = "archer", hidden = "RADIO_ROCKETS_OFF", talk = { say("ARCHER: …") } },
-    { "ariana", 18, 3, "left", name = "ariana", trainer = "ariana2", sight = 1, hidden = "RADIO_ROCKETS_OFF", talk = {
-      say("ARIANA: {PLAYER}, isn't it?\\p"
-        .. "You'll never understand how great TEAM\nROCKET is. A pity.\\pBecause you are, too."),
+    { "ariana", 18, 3, "left", name = "ariana", hidden = "RADIO_ROCKETS_OFF", talk = {
+      say("ARIANA: ARCHER is waiting for you.\nAnd so am I."),
     } },
     { "OBJ_EVENT_GFX_ROCKER", 14, 7, "left", name = "ben", hidden = "CITY_AWAY", talk = {
       say("BEN: Do you like our music?"),

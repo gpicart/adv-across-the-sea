@@ -9,7 +9,8 @@
 --                in the order of the story, and of its champion.  Some leaders
 --                can be fought in another order: a level is never below the one
 --                before it
---   trainer(id)  of one of its own, { boss, untouched }; nil for the rest
+--   trainer(id)  of one of its own, { boss, untouched }; nil for the rest.
+--                Who fights beside a boss (src/OwnDuos.lua) is one, too
 local DrawnRegion = {}
 
 local LEADERS = { "falkner", "bugsy", "whitney", "morty", "chuck", "jasmine", "pryce", "clair", "lance" }
@@ -40,7 +41,10 @@ end
 
 -- `progress`: its row of src/PhoneProgress.lua; `current()`: the map.
 function DrawnRegion.new(region, progress, current)
-  local fights = region.story.fights
+  local fights, helpers = region.story.fights, {}
+  for _, fight in ipairs(fights) do
+    if fight.beside then helpers[fight.beside] = true end
+  end
   local out = { aces = DrawnRegion.aces(fights) }
   for _, name in ipairs({ "id", "name", "owns", "badges", "hasBadge", "league" }) do out[name] = progress[name] end
   function out.here() return progress.owns(current()) == true end
@@ -48,7 +52,8 @@ function DrawnRegion.new(region, progress, current)
     local own = progress.ownTrainer(id)
     if not own then return nil end
     local fight = fights[own]
-    return { boss = fight ~= nil and isBoss(fight), untouched = fight ~= nil and fight.id == FIRST }
+    if not fight then return { boss = false, untouched = false } end
+    return { boss = isBoss(fight) or helpers[fight.id] == true, untouched = fight.id == FIRST }
   end
   return out
 end
