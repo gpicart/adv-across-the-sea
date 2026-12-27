@@ -9,6 +9,7 @@
 - Hoenn's RADIO: in HOENN ON AIR, GABBY and TY tell the news of the day, such as an outbreak, a sale or the tide of SHOAL CAVE. PROF. BIRCH's FIELD NOTES tell where wild POKéMON are, while he runs away from them. CONTEST HOUR takes a kind of CONTEST at a time: which POKéBLOCKs and BERRIES raise it, a move for it, and two that go together.
 - CHILL MUSIC and BATTLE MUSIC, on the RADIO of both regions, play songs of the region one after another. The music goes on while you walk, from map to map, on the BICYCLE and over the water, and after CONTINUE; A is for the next song and SELECT turns it off. LET'S ALL SING! in Kanto and HOENN SOUND in Hoenn have a march, which brings out twice as many wild POKéMON, and a lullaby, for half as many. Programs of talk have a song under them while the RADIO is open.
 - The first page of the POKéPAD has six tiles a line, with OPTIONS among them.
+- Hoenn's trainers ask for rematches from the second BADGE on, on their roads and in calls; they waited for the fifth. Each one does once their next team is no stronger than the next LEADER's best POKéMON: 3 of the 64 with two BADGES, 34 with three, 46 with four. From the fifth on it is as in Emerald.
 
 ## 0.10.0 (2026-12-27)
 

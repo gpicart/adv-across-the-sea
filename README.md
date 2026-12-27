@@ -60,7 +60,7 @@ It is off by default. Turn it on in OPTIONS, under CHALLENGE.
 START opens a new menu, the same in both regions, with new screens for the bag, the team, the boxes, the PC, the map, the shops and the options. You can go back to the original ones in OPTIONS.
 
 - **Boxes** anywhere, without looking for a PC.
-- **A phone** for each region. 53 trainers in Kanto give you their number and ask for a rematch, as in Hoenn. In Hoenn you also get the numbers of the trainers you beat before you could call. The Day Cares call you when there is an Egg.
+- **A phone** for each region. 53 trainers in Kanto give you their number and ask for a rematch, as in Hoenn, where they start with your second badge instead of the fifth. In Hoenn you also get the numbers of the trainers you beat before you could call. The Day Cares call you when there is an Egg.
 - **A radio**, with stations of its own in each region. Some tell where wild Pokemon are at that hour, one has prizes, and two play the region's songs without a pause while you walk. Professor Oak gives it to you in Kanto, and Mr. Stone in Hoenn.
 - **Contests**, which shows how good each of your Pokemon is at them, and its ribbons.
 - **Today**, a page with what there is to do each day in both regions.
