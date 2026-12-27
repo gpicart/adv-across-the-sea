@@ -26,6 +26,8 @@
 --               was different between NEW GAME and the POKéDEX with the
 --               first rival beaten.  `girl` is what changes for her.  In
 --               Johto, what its scenes write until Elm has the EGG.
+--   mended      what every save has to have, for those of before `after` was
+--               right: the flag `set` once `var` got to `from`
 --
 -- A place has the player's cell (`lands`), the captain's and the boat's: the
 -- ship is drawn around that one (FerryHull.lua says how far).  With `facing`
@@ -142,11 +144,11 @@ return {
         "FLAG_HIDE_LITTLEROOT_TOWN_BRENDANS_HOUSE_2F_POKE_BALL", "FLAG_HIDE_LITTLEROOT_TOWN_MAYS_HOUSE_2F_POKE_BALL",
         "FLAG_SET_WALL_CLOCK", "FLAG_RESCUED_BIRCH", "FLAG_MET_RIVAL_MOM", "FLAG_ADVENTURE_STARTED",
         "FLAG_DEFEATED_RIVAL_ROUTE103", "FLAG_SYS_TV_HOME", "FLAG_SYS_CLOCK_SET", "FLAG_RECEIVED_POKEDEX_FROM_BIRCH",
-        "FLAG_RECEIVED_RUNNING_SHOES", "FLAG_SYS_B_DASH",
+        "FLAG_RECEIVED_RUNNING_SHOES", "FLAG_SYS_B_DASH", "FLAG_HIDE_LITTLEROOT_TOWN_MOM_OUTSIDE",
       },
       clear = {
-        "FLAG_HIDE_LITTLEROOT_TOWN_BIRCHS_LAB_BIRCH", "FLAG_HIDE_LITTLEROOT_TOWN_MOM_OUTSIDE",
-        "FLAG_HIDE_LITTLEROOT_TOWN_FAT_MAN", "FLAG_HIDE_LITTLEROOT_TOWN_BIRCHS_LAB_RIVAL", "FLAG_HIDE_ROUTE_101_BOY",
+        "FLAG_HIDE_LITTLEROOT_TOWN_BIRCHS_LAB_BIRCH", "FLAG_HIDE_LITTLEROOT_TOWN_FAT_MAN",
+        "FLAG_HIDE_LITTLEROOT_TOWN_BIRCHS_LAB_RIVAL", "FLAG_HIDE_ROUTE_101_BOY",
       },
       vars = {
         VAR_LITTLEROOT_TOWN_STATE = 4, VAR_OLDALE_TOWN_STATE = 1, VAR_ROUTE101_STATE = 3, VAR_BIRCH_LAB_STATE = 5,
@@ -154,6 +156,10 @@ return {
         VAR_OLDALE_RIVAL_STATE = 2,
       },
       girl = { BRENDAN = "MAY", MAY = "BRENDAN" },
+    },
+    -- MOM goes back inside once she has given the RUNNING SHOES.
+    mended = {
+      { var = "VAR_LITTLEROOT_TOWN_STATE", from = 4, set = "FLAG_HIDE_LITTLEROOT_TOWN_MOM_OUTSIDE" },
     },
   },
   {

@@ -247,6 +247,16 @@ end
 local LITTLEROOT = "EM_LITTLEROOT_TOWN"
 local HOUSES = { LITTLEROOT .. "_BRENDANS_HOUSE_", LITTLEROOT .. "_MAYS_HOUSE_" }
 
+-- MOM does not stand at the door as when she waits with the RUNNING SHOES,
+-- nor in a save where an older version had left her there.
+local MOM_OUTSIDE, MOM_INSIDE = 4, 1
+local function theDoorIsFree(game)
+  d.check(not isHere(MOM_OUTSIDE), "MOM does not stand at the door")
+  S.setFlag("FLAG_HIDE_LITTLEROOT_TOWN_MOM_OUTSIDE", false)
+  Play.continue(game)
+  d.check(not isHere(MOM_OUTSIDE), "nor when an old save goes on")
+end
+
 -- Every place of the opening, to see that nothing of it is left to happen.
 local OLD_PLACES = {
   [KANTO] = function(game)
@@ -259,8 +269,11 @@ local OLD_PLACES = {
   [HOENN] = function(game)
     Play.go(game, "EM_PETALBURG_CITY", "EM_ROUTE102", "EM_OLDALE_TOWN", "EM_ROUTE103", "EM_OLDALE_TOWN", "EM_ROUTE101",
       LITTLEROOT)
-    for _, house in ipairs(HOUSES) do
-      Play.go(game, house .. "1F", house .. "2F")
+    theDoorIsFree(game)
+    for i, house in ipairs(HOUSES) do
+      Play.go(game, house .. "1F")
+      d.check(isHere(MOM_INSIDE) == (i == (IS_GIRL and 2 or 1)), "MOM is in the player's house, not in the other")
+      Play.go(game, house .. "2F")
       d.shot(game, "boat_" .. house .. "2F" .. SHARD)
       Play.go(game, house .. "1F")
       d.shot(game, "boat_" .. house .. "1F" .. SHARD)

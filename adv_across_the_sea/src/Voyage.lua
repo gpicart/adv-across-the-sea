@@ -111,11 +111,23 @@ function Voyage:seed(store)
   end
 end
 
+-- What an older version of the mod left wrong in a save (`mended` in
+-- Shores.lua).
+function Voyage:mend(store)
+  for _, shore in ipairs(self.shores) do
+    local ids = self.ids[shore]
+    for _, row in ipairs(shore.mended or {}) do
+      if (store.vars[ids.var(row.var)] or 0) >= row.from then store.flags[ids.flag(row.set)] = true end
+    end
+  end
+end
+
 function Voyage:installSeed(flags)
   local own = flags.loadInto
   function flags.loadInto(store, saved)
     local loaded = own(store, saved)
     self:seed(store)
+    self:mend(store)
     return loaded
   end
 end

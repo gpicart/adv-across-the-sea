@@ -152,6 +152,21 @@ t.check(old.flags[1] and old.flags[0x2F01] and old.flags[0x2F11], "nobody is on 
 old.flags[0x2F01] = false
 t.equal(flags.loadInto(old, {}).flags[0x2F01], false, "who came by boat still finds it")
 
+-- MOM is outside only while she waits with the RUNNING SHOES, in a save of
+-- before the boat left her inside too.
+local littleroot = voyage.ids[HOENN].var("VAR_LITTLEROOT_TOWN_STATE")
+local momInside = voyage.ids[HOENN].flag("FLAG_HIDE_LITTLEROOT_TOWN_MOM_OUTSIDE")
+for state = 0, 4 do
+  local save = Flags.newStore()
+  save.vars[littleroot] = state
+  t.equal(flags.loadInto(save, {}).flags[momInside] == true, state == 4, "MOM outside, with the town at " .. state)
+end
+for _, isGirl in ipairs({ false, true }) do
+  local arrived = Flags.newStore()
+  Kit.module("Arrival").apply(HOENN.after, voyage.ids[HOENN], arrived, isGirl)
+  t.check(arrived.flags[momInside], "whoever comes by boat finds the door free")
+end
+
 -- The scenes: every step leads somewhere.
 bundle.scripts.first = { { op = "end" } }
 Scenes.install(engine, voyage, KANTO, maps, function() return "first" end)
