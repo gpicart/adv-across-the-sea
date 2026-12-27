@@ -30,7 +30,8 @@
 --     src/MapPainting.lua, src/MapMarks.lua; src/MapPictures.lua for others), from where FREE HM of OPTIONS
 --     flies (src/MapFlight.lua, src/FreeHm.lua, src/FreeHmRows.lua);
 --   * the other small helps of COMFORT (src/RepelAgain.lua, src/QuickHeal.lua,
---     src/LowHpBeep.lua, src/DoubleMoney.lua, src/HalfPrices.lua);
+--     src/LowHpBeep.lua, src/DoubleMoney.lua, src/HalfPrices.lua,
+--     src/AutoSave.lua, src/AutoSaveRow.lua);
 --   * what is one for the whole adventure: the badges (src/RegionBadges.lua),
 --     the bag's items (src/RegionItems.lua, src/RegionLessons.lua), the
 --     Pokedex (src/RegionDex.lua, src/RegionDexTabs.lua, src/RegionDexArea.lua)
@@ -225,7 +226,7 @@ local MODULES = {
   "RegionMusic", "RegionFloor", "RegionWhiteout", "RegionSaves", "RegionRoamers", "RoamingPack", "JohtoRoamers",
   "OneOfEach", "SecondRegion",
   "RegionOptions", "RegionLevels", "FreeHm", "RepelAgain", "QuickHeal", "LowHpBeep",
-  "DoubleMoney", "HalfPrices",
+  "DoubleMoney", "HalfPrices", "AutoSave", "AutoSaveRow",
   "RegionSafari", "RegionVsSeeker", "RegionFinds", "RegionLeague", "RegionTower", "RegionPlaces",
   "RegionTravel", "PadMap", "MapPictures", "RegionMapScreen", "RegionMapNav", "RegionTownMap",
   "RegionBadges", "RegionRows", "RegionItems", "RegionLessons", "RegionTutors", "RegionDex", "RegionDexArea",
@@ -278,7 +279,8 @@ local ENGINE = {
   Multichoice = "core.game3.scripting.multichoice", Natives = "core.game3.scripting.natives",
   NamingChrome = "ui.game3.naming_chrome", Naming = "ui.game3.naming", NewGameScene = "ui.game3.new_game_scene",
   Objects = "core.game3.objects", Opcodes = "core.game3.scripting.opcodes", OwSprites = "core.game3.ow_sprites",
-  SaveData = "core.SaveData", TrainerPic = "core.game3.trainer_pic", OwExtract = "import.gba.ow_extract",
+  SaveData = "core.SaveData", Game = "core.Game3",
+  TrainerPic = "core.game3.trainer_pic", OwExtract = "import.gba.ow_extract",
   FieldSheets = "core.game3.field_effects",
   FieldEffects = "core.game3.field_effects_rse", Contest = "core.game3.rse.contest_util",
   FieldNatives = "core.game3.scripting.natives_field_rse", Rtc = "core.game3.rtc", Tv = "core.game3.rse.tv",
@@ -1114,6 +1116,9 @@ local function installComforts(m, engine, mod, options)
   half:install()
   -- For what another mod charges: `price(n)` is what the player pays.
   function mod.exports.price(amount) return half:price(amount) end
+  local autosave = m.AutoSave.new(engine, mod.storage, isOn("autosave"))
+  autosave:install(mod.events, mod.hooks)
+  m.AutoSaveRow.install(engine, autosave)
   local quickHeal = m.QuickHeal.new(engine, isOn("quickHeal"))
   quickHeal:install()
   mod.events:on("game.ready", function() quickHeal:add(engine.Space.ensureBundle(nil)) end)
