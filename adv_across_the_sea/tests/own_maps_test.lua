@@ -177,6 +177,21 @@ t.equal(isleAt(2, 40), first(0x1AF), "its left side is the lake's right one")
 t.equal(isleAt(45, 36), first(0x1AD), "and its right side the left one")
 t.equal(isleAt(7, 40), first(0x008), "there is grass within")
 
+-- The bridge of the same lake: what is higher than its cells goes over the
+-- people, so there is nothing of it above the two columns that are walked.
+local crossing = Kit.module("LakeThings").add({}).bridge
+local bridge = crossing.draw(tiles)
+local above, inTheWay, boards = bridge.height - crossing.cells[2] * 16, 0, 0
+for y = 0, bridge.height - 1 do
+  for x = 16, 47 do
+    local drawn = bridge.pixels[y * bridge.width + x] ~= nil
+    if drawn and y < above then inTheWay = inTheWay + 1 elseif drawn then boards = boards + 1 end
+  end
+end
+t.check(above > 0 and bridge.pixels[10] ~= nil, "its posts are higher than its boards")
+t.equal(inTheWay, 0, "nobody loses the head on coming onto the bridge")
+t.equal(boards, 32 * 64, "and there are boards under every step")
+
 -- What is past the edges: the next map where there is one, and the border.
 local yard = { id = "Y", border = "^", grid = ",,\n,,", connections = { { map = "Z", dir = "south", offset = 1 } } }
 local edged = MapGrid.new(yard, { Z = { grid = "tf\ntt" } })
