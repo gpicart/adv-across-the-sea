@@ -162,6 +162,7 @@
 --     places' files (src/Place*.lua) and what some of them share
 --     (src/TollSteps.lua, src/HideoutTraps.lua, src/HideoutBoss.lua,
 --     src/OddWilds.lua, src/RadioNews.lua, src/RadioStory.lua,
+--     src/RadioPrizes.lua, src/RadioDays.lua, src/LuckyNumber.lua, src/BuenaShow.lua,
 --     src/UndergroundStory.lua, src/SwitchDoors.lua, src/Haircuts.lua,
 --     src/Whirlpool.lua, src/RuinWords.lua, src/LaprasSong.lua), with the
 --     puzzles of the RUINS OF ALPH and their UNOWN (src/RuinSecrets.lua,
@@ -244,7 +245,7 @@ local MODULES = {
   "RegionTravel", "PadMap", "MapPictures", "RegionMapScreen", "RegionMapNav", "RegionTownMap",
   "RegionBadges", "RegionRows", "RegionItems", "RegionLessons", "RegionTutors", "RegionDex", "RegionDexArea",
   "PassLog", "PassPages", "Passport", "JohtoBadges", "Pokepad", "TextBoxes", "CallBox", "CallList", "Calls",
-  "Radio", "RadioJohto", "WildNews",
+  "Radio", "RadioJohto", "WildNews", "RadioDays", "LuckyNumber", "BuenaShow",
   "Today", "TodayBook", "TodayHoenn", "TodayJohto", "TodayPlaces", "TodayRematches", "TodayBeasts",
   "DayCares", "Phone", "PhoneContacts", "PhoneHoenn", "PhonePictures", "PhoneProgress", "PhoneTrainers", "Rematches",
   "RegionRival", "RegionOpening", "RegionChoice", "ElmOpening", "NewGame",
@@ -340,7 +341,7 @@ local ENGINE = {
   MailRead = "ui.game3.rse.mail", Mail = "core.game3.mail",
   Bag = "core.game3.bag", Catching = "core.game3.battle.catching",
   PokedexData = "core.game3.pokedex_data",
-  Storage = "core.game3.storage", Capabilities = "core.game3.capabilities",
+  Lottery = "core.game3.rse.lottery", Storage = "core.game3.storage", Capabilities = "core.game3.capabilities",
   FameChecker = "core.game3.fame_checker", FameScreen = "ui.game3.fame_checker", TeachyTv = "core.game3.teachy_tv",
   BattleKinds = "core.game3.battle.kinds",
   Battle = "core.game3.battle", FieldMoves = "core.game3.field_moves", BattleEngine = "core.game3.battle.engine",
@@ -772,7 +773,7 @@ local function newContacts(m, engine, mod, kanto, row, johto, own)
     [row.id] = m.PhoneProgress.ofGame(engine, row, kanto.region, m.Shores[1].begun),
     [m.Starters.HOST.id] = { begun = function() return m.PhoneHoenn.isOn(engine) end } }
   return m.PhoneContacts.new(engine, { save = mod.save, progress = progress, trainers = own.trainers,
-    mapmaker = own.mapmaker, dayCares = own.dayCares })
+    mapmaker = own.mapmaker, dayCares = own.dayCares, buena = johto and johto.daily.buena })
 end
 
 -- Each region's DAY-CARE.  `region(id)`: its row; `begun(id)`: whether it has
@@ -807,6 +808,7 @@ local function johtosAir(m, engine, johto)
     return place and place.name
   end)
   return {
+    lucky = johto.daily.lucky, buena = johto.daily.buena,
     wilds = m.WildNews.new(engine, roads), random = math.random, name = engine.Pokemon.name,
     entry = function(species) return (engine.PokedexData.getEntry(species).description:gsub("%s+", " ")) end,
     caught = function()
@@ -1011,6 +1013,13 @@ local function newTrain(m, engine, mod)
     function() return hourOf(mod) end)
 end
 
+-- The shows of the RADIO TOWER that give prizes.
+local function newShows(m, engine, mod, region)
+  local days = m.RadioDays.new(os.time, function() return hourOf(mod) end)
+  return m.LuckyNumber.new(region, engine, days),
+    m.BuenaShow.new(region, engine, days, m.JohtoItems.numbers()[m.BuenaShow.CARD])
+end
+
 -- What Johto shares with `kanto`: its songs of battle, and the way of waking
 -- up in front of a nurse.
 local function lendToOwnRegion(m, engine, region, kanto, owns)
@@ -1096,11 +1105,12 @@ local function installOwnRegion(m, engine, region, kanto, mod, scenes, looks)
   league:install(mod.events)
   local pass = newSilverPass(m, engine, league, kanto, mod.save)
   local silver = m.SilverWeek.new(region, engine)
+  local lucky, buena = newShows(m, engine, mod, region)
   local story = newOwnStory(m, engine, region, pictures, kanto,
     { contest, league, m.OddWilds.new(engine), haircuts, trees, m.ElmsTable.new(region, scenes), friend,
       ruins, m.LaprasSong.new(region, engine), m.KurtsWork.new(region, engine),
       m.CornerPrizes.new(region, engine, mod.find),
-      m.CornerFlip.new(region, engine, scenes), trades, newTrain(m, engine, mod), pass, silver })
+      m.CornerFlip.new(region, engine, scenes), trades, newTrain(m, engine, mod), pass, silver, lucky, buena })
   story:install({ friend = function() return friend:name() end, peak = function() return pass:name() end })
   m.Boulders.install(region, engine.Field, story.flags, function() return engine.Map.current end)
   lendToOwnRegion(m, engine, region, kanto, owns)
@@ -1117,7 +1127,7 @@ local function installOwnRegion(m, engine, region, kanto, mod, scenes, looks)
     again = again, progress = progress, chart = chart, lights = m.NightLights.new(region, import),
     drawn = drawn,
     trainer = function(name) return numbers[name] end,
-    daily = { contest = contest, haircuts = haircuts, silver = silver } }
+    daily = { contest = contest, haircuts = haircuts, silver = silver, lucky = lucky, buena = buena } }
 end
 
 local function addOwnRegion(m, engine, row, game, kanto)

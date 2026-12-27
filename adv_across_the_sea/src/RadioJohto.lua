@@ -2,8 +2,9 @@
 -- TEAM ROCKET says on every station while the TOWER is theirs.
 local RadioJohto = {}
 
-local TALK = 4.5
-local MORNING, DAY = 4, 10
+local TALK, LUCKY, BUENA = 4.5, 8.5, 10.5
+local MORNING, DAY, EVENING, MIDNIGHT = 4, 10, 18, 24
+local REED, BUENAS = 35, 22 -- their pictures, among Emerald's
 
 -- What MARY says of a POKéMON, two at a time.
 local MARY = { "So cute!", "So quick!", "I'd run away!", "I'd hug it!", "What a face!", "I want one!",
@@ -54,16 +55,49 @@ function RadioJohto.pokedexShow(own)
     picture = function() return species and { mon = species } or { file = "oak" } end }
 end
 
+-- `lucky`: src/LuckyNumber.lua's.
+function RadioJohto.luckyShow(lucky)
+  local function round()
+    local number = lucky:written()
+    return { "REED: It's time for the LUCKY NUMBER SHOW!", ("This week's number is %s!"):format(number),
+      ("Once more! That's %s!"):format(number:gsub("%d", "%0 "):sub(1, -2)),
+      "Look at the ID No. of all your POKéMON, those in the BOXES too.",
+      "Are the last digits the same? Then come to the RADIO TOWER, on the first floor!",
+      "There's a new number every Friday. Good luck!" }
+  end
+  return { name = "LUCKY NUMBER SHOW", host = "With REED", round = round,
+    picture = function() return { front = REED } end }
+end
+
+-- The evenings of 10.5, and what is heard there by day.  `buena`:
+-- src/BuenaShow.lua's.
+function RadioJohto.buenasShow(buena)
+  local function picture() return { front = BUENAS } end
+  local function round()
+    local word, about = buena:password()
+    return { "BUENA: Hi, everybody! It's me, BUENA!", ("Tonight's PASSWORD is %s!"):format(about),
+      ("Are you ready? It's… %s!"):format(word), ("Don't forget it! %s!"):format(word),
+      "Come and tell me in the RADIO TOWER, before 18 tomorrow!" }
+  end
+  return { name = "BUENA's PASSWORD", host = "From 18 to 24", from = EVENING, to = MIDNIGHT, round = round,
+    picture = picture },
+    { name = "BUENA's PASSWORD", host = "From 18 to 24", picture = picture, round = function()
+      return { "BUENA: You're early! This is only a tape.", "The PASSWORD is on the air from 18 to 24." }
+    end }
+end
+
 function RadioJohto.takeover(picture)
   return { name = "TEAM ROCKET", host = "On every station", round = function() return ROCKETS end,
     picture = function() return picture end }
 end
 
 -- `own`: as the two above ask, with isTaken() and rocket, the picture of who
--- speaks for TEAM ROCKET.
+-- speaks for TEAM ROCKET; lucky and buena.
 function RadioJohto.stations(own)
   local show, talk, rockets = RadioJohto.pokedexShow(own), RadioJohto.oaksTalk(own), RadioJohto.takeover(own.rocket)
-  local list, taken = { { at = TALK, programs = { show, talk } } }, {}
+  local list, taken = { { at = TALK, programs = { show, talk } },
+    { at = LUCKY, programs = { RadioJohto.luckyShow(own.lucky) } },
+    { at = BUENA, programs = { RadioJohto.buenasShow(own.buena) } } }, {}
   for i, station in ipairs(list) do taken[i] = { at = station.at, programs = { rockets } } end
   return function() return own.isTaken() and taken or list end
 end

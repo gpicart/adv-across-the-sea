@@ -18,9 +18,13 @@ of the region the player is in are heard. gpicart, 2026-12-27.
 
 | Region | Who | From when |
 | --- | --- | --- |
-| Johto | The three questions of Goldenrod's RADIO TOWER | Arriving there |
-| Kanto | A technician in LAVENDER TOWN | TEAM ROCKET is out of the POKéMON TOWER |
-| Hoenn | A scientist of DEVON, in RUSTBORO CITY | The POKéNAV was given |
+| Johto | The three questions of Goldenrod's RADIO TOWER, or the DIRECTOR | Arriving there, or the TOWER is free |
+| Kanto | PROF. OAK | He gives the POKéDEX |
+| Hoenn | MR. STONE | He gives the POKéNAV |
+
+Nobody can go on without meeting them (gpicart, 2026-12-27). It is one RADIO
+for the three regions: whoever has it is told that there are stations there,
+too, and the questions have another prize.
 
 ## Stations
 
@@ -82,4 +86,6 @@ RUINS OF ALPH, where it brings the UNOWN that are still missing.
 (pure Lua; a station is described there), `src/RadioTalk.lua` cuts what is said
 in pages, `src/RadioScreen.lua` and `src/RadioPainter.lua` draw it,
 `src/RadioJohto.lua` has Johto's stations and `src/WildNews.lua` tells where a
-wild POKéMON is.
+wild POKéMON is. `src/LuckyNumber.lua` and `src/BuenaShow.lua` are the two shows
+with prizes, by the days of `src/RadioDays.lua`, and `src/RadioPrizes.lua` what
+is said of them in the TOWER.

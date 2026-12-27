@@ -53,13 +53,15 @@ PhoneContacts.PEOPLE = {
     { id = "johto.professor", name = "PROF. ELM", place = "NEW BARK TOWN", kind = "professor",
       picture = { home = "JO_ELMS_LAB", person = 1, facing = "down" } },
     ATLAS,
+    { id = "johto.buena", name = "BUENA", place = "GOLDENROD CITY", kind = "buena",
+      picture = { home = "JO_RADIO_TOWER_2F", person = 10, facing = "down" } },
     dayCare("johto.dayCare", "ROUTE 34", "JO_ROUTE_34", 1),
   },
 }
 
 -- `own`: progress (src/PhoneProgress.lua, by region), trainers
 -- (src/Rematches.lua, by region; not every one has them), save, dayCares
--- (src/DayCares.lua), and mapmaker(), which says how far ATLAS is, or nil before he is met.
+-- (src/DayCares.lua), buena (src/BuenaShow.lua), and mapmaker(), which says how far ATLAS is, or nil before he is met.
 function PhoneContacts.new(engine, own)
   return setmetatable({ engine = engine, own = own }, PhoneContacts)
 end
@@ -96,6 +98,14 @@ function SAYS.mapmaker(self)
 end
 
 function SAYS.dayCare(self, region, _, person) return self.own.dayCares:says(region, person) end
+
+-- Whoever filled her BLUE CARD has her number.
+function SAYS.buena(self)
+  local buena = self.own.buena
+  if not buena:isFriend() then return end
+  local word = buena:password()
+  return { words = PhoneWords.buena[buena:isDone() and "done" or "open"]:gsub("{FIRST}", word:sub(1, 1)) }
+end
 
 function PhoneContacts:heard(id) return (self.own.save:get(HEARD) or {})[id] end
 

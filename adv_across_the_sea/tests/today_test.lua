@@ -132,12 +132,21 @@ places = TodayPlaces.new(newSave())
 local cuts = 2
 local SilverWeek = Kit.module("SilverWeek")
 local silver = { where = function() return SilverWeek.DAYS[weekday] end, hasFought = function() return over end }
+local lucky, buena = { written = function() return "04217" end }, { points = function() return 7 end }
+function lucky.isDone() return over end
+function buena.isDone() return over end
+local hasCard = false
+function buena.hasCard() return hasCard end
 TodayJohto.addTo(johto, engine, Johto,
-  { contest = contest, haircuts = { left = function() return cuts end }, silver = silver }, places, now)
+  { contest = contest, haircuts = { left = function() return cuts end }, silver = silver,
+    lucky = lucky, buena = buena }, places, now)
 t.equal(#johto:list(3), 0, "nothing of Johto before going there")
 for _, place in ipairs(Johto.places) do places:entered(place.id) end
 weekday = 3
-t.equal(said(johto:list(3)), "BUG CONTEST, TUSCANY, HAIRCUTS, FRUIT TREES", "a Tuesday in Johto")
+t.equal(said(johto:list(3)), "BUG CONTEST, TUSCANY, HAIRCUTS, LUCKY NUMBER, FRUIT TREES", "a Tuesday in Johto")
+t.equal(statusOf(johto:list(3), "LUCKY NUMBER"), "04217", "the week's number")
+hasCard = true
+t.equal(statusOf(johto:list(3), "BUENA"), "7 points", "BUENA, once there is a BLUE CARD")
 t.equal(statusOf(johto:list(3), "HAIRCUTS"), "2 left", "the two brothers of the salon")
 cuts = 0
 t.equal(statusOf(johto:list(3), "HAIRCUTS"), "Done*", "when both have done it")
@@ -146,6 +155,7 @@ running = {}
 t.equal(statusOf(johto:list(3), "BUG CONTEST"), "On now", "while the player is in it")
 running, over = nil, true
 t.equal(statusOf(johto:list(3), "BUG CONTEST"), "Done*", "and after it")
+t.equal(statusOf(johto:list(3), "LUCKY NUMBER"), "Done*", "the number was looked for")
 for day = 1, 7 do
   t.equal(rowOf(johto:list(day), "BUG CONTEST") ~= nil, BugContest.DAYS[day] == true, "the contest's days: " .. day)
 end

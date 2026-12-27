@@ -117,7 +117,7 @@ local names = { flags = setmetatable(numbered(Johto.story.flags, Johto.flags), {
     Kit.module("RuinSecrets").NAMES, Kit.module("LaprasSong").NAMES,
     Kit.module("KurtsWork").NAMES, Kit.module("CornerPrizes").NAMES, Kit.module("CornerFlip").NAMES,
     Kit.module("JohtoTrades").NAMES, Kit.module("TrainRide").NAMES, Kit.module("SilverPass").NAMES,
-    Kit.module("SilverWeek").NAMES),
+    Kit.module("SilverWeek").NAMES, Kit.module("LuckyNumber").NAMES, Kit.module("BuenaShow").NAMES),
   scriptOf = function(map, number) return map .. ":" .. number end,
   signOf = function(map, number) return map .. ":sign" .. number end,
   obstacle = function(who) return Kit.module("OwnObstacles").KINDS[who] and "FR_" .. who end,

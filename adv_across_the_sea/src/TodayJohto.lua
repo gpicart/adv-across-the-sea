@@ -91,8 +91,28 @@ local function haircutsEvent(haircuts, seen)
     end }
 end
 
+local function luckyEvent(lucky, seen)
+  return { region = "johto", name = "LUCKY NUMBER", icon = "ticket", known = seen,
+    hint = "RADIO TOWER 1F. A new one every Friday.",
+    state = function()
+      if lucky:isDone() then return { status = "Done", done = true } end
+      return { status = lucky:written(), hint = "RADIO TOWER 1F, until Thursday." }
+    end }
+end
+
+-- Once the player has her BLUE CARD.
+local function buenaEvent(buena)
+  return { region = "johto", name = "BUENA", icon = "microphone", known = function() return buena:hasCard() end,
+    hint = "Her PASSWORD is on 10.5, from 18 to 24.",
+    state = function()
+      if buena:isDone() then return { status = "Done", done = true } end
+      local points = buena:points()
+      return { status = points .. (points == 1 and " point" or " points") }
+    end }
+end
+
 -- `own`: contest (src/BugContest.lua), haircuts (src/Haircuts.lua) and silver
--- (src/SilverWeek.lua);
+-- (src/SilverWeek.lua), lucky (src/LuckyNumber.lua) and buena (src/BuenaShow.lua);
 -- `places`: src/TodayPlaces.lua's; `now()`: the time, as os.time gives it.
 function TodayJohto.addTo(book, engine, region, own, places, now)
   local flags, store = engine.Flags, engine.Space
@@ -110,6 +130,8 @@ function TodayJohto.addTo(book, engine, region, own, places, now)
   local trees = TodayJohto.trees(region.places)
   for _, tree in ipairs(trees) do tree.seen = places:watch(tree.map) end
   book:add(haircutsEvent(own.haircuts, places:watch("JO_GOLDENROD_UNDERGROUND")))
+  book:add(luckyEvent(own.lucky, places:watch("JO_RADIO_TOWER_1F")))
+  book:add(buenaEvent(own.buena))
   book:add(treesEvent(trees, ripe))
 end
 
