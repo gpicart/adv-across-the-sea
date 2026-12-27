@@ -67,8 +67,11 @@ local seen = at(1, 1)
 t.equal(seen.rows[1].note, "x5", "an item says how many there are")
 t.equal(seen.rows[2].name, "CLOSE BAG", "the way out is the last row")
 t.equal(seen.card.text, "Restores HP.", "the card's words are on one line")
-t.equal(said(seen.keys), "A <> SELECT B", "it can be moved")
-t.equal(said(at(1, 2).keys), "A <> B", "the way out cannot")
+t.equal(said(seen.keys), "A SELECT B", "it can be moved")
+t.equal(said(PadBagKeys.of(menu, true, 2, engine.ItemsData.BAG_MODEL)), "A SELECT START B",
+  "and two can be put in order")
+t.equal(tostring(seen.tabs[1].before) .. tostring(seen.tabs[3].after), "<>", "the arrows are beside the tabs")
+t.equal(said(at(1, 2).keys), "A B", "the way out cannot")
 t.equal(at(1, 2).card.icon, 377, "and has the game's arrow")
 
 seen = at(2, 1)
@@ -79,7 +82,7 @@ t.equal(seen.card.move.type .. " " .. seen.card.move.power .. " " .. seen.card.m
   "with its type and numbers")
 t.equal(at(2, 2).card.move.power .. at(2, 2).card.move.accuracy, "------", "a move with neither has dashes")
 t.equal(at(2, 2).card.note, nil, "there is only one of an HM")
-t.equal(said(seen.keys), "A <> B", "the engine sorts that pocket")
+t.equal(said(seen.keys), "A B", "the engine sorts that pocket")
 t.equal(seen.card.text, "Snow-and-wind.", "the game's own machines keep their words")
 t.equal(seen.card.move.category, nil, "nobody says a category without Advance Split")
 split = { category = function(move) return move == 1 and "physical" or nil end }
@@ -111,7 +114,7 @@ t.check(PadBagKeys.knows({ mode = "flute_wait" }) and not PadBagKeys.knows({ mod
 -- In a shop.
 menu._location, menu._session.money = "shop", 3000
 seen = at(1, 1)
-t.equal(said(seen.keys) .. " " .. seen.keys[1][2], "A <> B Sell", "in a shop A sells, and nothing is moved")
+t.equal(said(seen.keys) .. " " .. seen.keys[1][2], "A B Sell", "in a shop A sells, and nothing is moved")
 t.equal(seen.money, "$3000", "the money is in sight")
 menu._sell = { state = "qty", text = "How\nmany?", qty = 2, total = function() return 300 end }
 asked = at(1, 1, "sell").question
@@ -128,6 +131,7 @@ t.check(not PadBagKeys.knows(menu), "a new part of a sale is not ours")
 -- Where the bag stays in one pocket.
 menu._location = "itempc"
 seen = at(3, 1)
+t.equal(seen.tabs[1].before, nil, "with no arrows")
 t.equal(#seen.tabs .. " " .. seen.open .. " " .. said(seen.keys), "1 1 A B", "the item PC has one pocket")
 t.equal(at(1, 1, "deposit").question.note, "of 5", "how many to store")
 menu._location = "blender"

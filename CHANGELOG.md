@@ -13,6 +13,7 @@
 - Hoenn's trainers ask for rematches from the second BADGE on, on their roads and in calls; they waited for the fifth. Each one does once their next team is no stronger than the next LEADER's best POKéMON: 3 of the 64 with two BADGES, 34 with three, 46 with four. From the fifth on it is as in Emerald.
 - Fixed: on the POKéPAD, the options of a mod, inside MODS, were a blank page.
 - A mod that adds a page of its own to the game's OPTIONS, as Vivid Worlds does, has it on the POKéPAD too, in OPTIONS, on MODS.
+- START in the POKéPAD's BAG puts the pocket in order by TYPE, NAME or AMOUNT. TYPE goes by what the items are for: what heals, REPELS, items for a battle, stones, what a POKéMON holds, what is sold. The list shows each order before you keep it, and nothing moves unless you ask. It works in battle and in shops too, and in the HELD ITEMS pocket of Advance Items.
 
 ## 0.10.0 (2026-12-27)
 

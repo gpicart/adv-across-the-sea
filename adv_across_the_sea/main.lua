@@ -44,7 +44,8 @@
 --     places (src/PadPlaces.lua, src/PadListScreen.lua, src/PadPostcard.lua,
 --     src/PadPictures.lua) and saving (src/PadSave.lua,
 --     src/PadSaveScreen.lua), the bag (src/PadBag.lua, src/PadBagView.lua,
---     src/PadBagTalk.lua, src/PadBagKeys.lua, src/PadBagScreen.lua), the
+--     src/PadBagTalk.lua, src/PadBagKeys.lua, src/PadBagScreen.lua,
+--     src/PadBagSort.lua, src/PadBagKinds.lua), the
 --     team (src/PadParty.lua, src/PadPartyView.lua, src/PadPartyKeys.lua,
 --     src/PadPartyScreen.lua, src/PadSmallIcon.lua), the
 --     summary of a POKéMON (src/PadSummary.lua, src/SummaryFacts.lua,

@@ -27,6 +27,14 @@ local CHOICE = { x = 138, y = 76, wide = 41, pitch = 16, height = 56 }
 -- over what the move does.
 local MACHINE = { badge = 188, text = 85, pitch = 10 }
 
+-- What the slot of the card has while the pocket is put in order: lines from
+-- the longest to the shortest, and an arrow down.
+local SORT_PICTURE = { colors = { r = RED, d = "8c1c24", n = NAVY, s = "7c84a4" }, rows = {
+  "....rr............", "....rr...nnnnnnnnn", "....rr...nnnnnnnnn", "....rr...sssssssss", "....rr............",
+  "....rr...nnnnnnn..", "....rr...nnnnnnn..", "....rr...sssssss..", "....rr............", "....rr...nnnnn....",
+  "rrrrrrrr.nnnnn....", "drrrrrrd.sssss....", ".drrrrd...........", "..drrd...nnn......", "...dd....nnn......",
+  ".........sss......" } }
+
 local INK = {
   word = ink(NAVY, nil, true), chosen = ink(RED, nil, true), note = ink("7c7c84", nil, true),
   way = ink("8c8468", nil, true), title = ink(RED, SHADE),
@@ -116,10 +124,16 @@ function PadBagScreen:drawMachine(move)
   self.font.draw(self.frame:fitted(move.name, NAME.width, INK.word), NAME.x, NAME.y + NAME.pitch + 1, INK.word)
 end
 
+function PadBagScreen:drawPicture(card, x, y)
+  if not card.isSort then return self.pieces:drawItem(card.icon, x + ICON, y + ICON) end
+  self.sortPicture = self.sortPicture or PadPainter.picture(SORT_PICTURE)
+  love.graphics.draw(self.sortPicture, x + ICON + 3, y + ICON + 4)
+end
+
 function PadBagScreen:drawHead(card)
   local x, y = CARD.x + CARD.margin, CARD.y + CARD.margin
   self.pieces:drawSlot(x, y)
-  self.pieces:drawItem(card.icon, x + ICON, y + ICON)
+  self:drawPicture(card, x, y)
   local lines, look = self:nameOf(card.name)
   for index, line in ipairs(lines) do self.font.draw(line, NAME.x, NAME.y + (index - 1) * NAME.pitch, look) end
   if card.move then
