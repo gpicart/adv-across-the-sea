@@ -53,6 +53,7 @@ PhoneContacts.PEOPLE = {
     { id = "johto.professor", name = "PROF. ELM", place = "NEW BARK TOWN", kind = "professor",
       picture = { home = "JO_ELMS_LAB", person = 1, facing = "down" } },
     ATLAS,
+    dayCare("johto.dayCare", "ROUTE 34", "JO_ROUTE_34", 1),
   },
 }
 

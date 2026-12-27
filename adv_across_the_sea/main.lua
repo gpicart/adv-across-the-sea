@@ -738,6 +738,7 @@ end
 local function installDayCares(m, engine, mod, here, region, begun)
   local host, flags, regions = m.Starters.HOST.id, {}, { "kanto", "hoenn", m.Johto.open and "johto" or nil }
   for _, id in ipairs({ "kanto", "hoenn" }) do flags[id] = region(id).flag("FLAG_PENDING_DAYCARE_EGG") end
+  flags.johto = m.Johto.open and flags.kanto or nil -- its people are FOUR ISLAND's
   local dayCares = m.DayCares.new(engine, { host = host, here = here, regions = regions, eggFlags = flags,
     hasPhone = begun, save = mod.save })
   dayCares:install()

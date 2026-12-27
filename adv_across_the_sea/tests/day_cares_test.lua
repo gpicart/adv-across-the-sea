@@ -61,8 +61,8 @@ local function newGame(modData)
     Message = { show = function(_, opts) opts.done() end },
   }
   local cares = DayCares.new(engine, {
-    host = "hoenn", here = function() return here end, regions = { "kanto", "hoenn" },
-    eggFlags = { kanto = "K", hoenn = "H" }, hasPhone = function() return phone end,
+    host = "hoenn", here = function() return here end, regions = { "kanto", "hoenn", "johto" },
+    eggFlags = { kanto = "K", hoenn = "H", johto = "K" }, hasPhone = function() return phone end,
     save = { get = function(_, key) return bucket[key] end, set = function(_, key, value) bucket[key] = value end },
   })
   cares:install()
@@ -91,6 +91,11 @@ t.equal(cares:state("hoenn").steps[2], 0, "an empty place does not grow")
 here, eggs = "hoenn", true
 engine.DayCare.step(session)
 t.check(cares:state("kanto").eggPending and not cares:state("hoenn").eggPending, "an EGG in Kanto, from Hoenn")
+here = "johto"
+engine.DayCare.step(session)
+t.check(not flags.K, "Johto's man, who has Kanto's flag, has none")
+here = "hoenn"
+engine.DayCare.step(session)
 t.check(flags.K == true and flags.H == false, "with the flag of its region only")
 
 -- The numbers.

@@ -85,13 +85,15 @@ function DayCares:grow(region, session)
   self.engine.Breeding.tryProduceEgg(session, state, count)
 end
 
--- The engine only raises the flag of its own game.
+-- The engine only raises the flag of its own game.  Kanto and Johto have the
+-- same one: it is of the region the player is in.
 function DayCares:raiseFlags(session)
-  local engine = self.engine
-  for region, flag in pairs(self.own.eggFlags) do
-    local waits = engine.DayCare.isEggPending(self:state(region, session))
-    engine.Flags.setFlag(engine.Space.getStore(), nil, flag, waits)
-  end
+  local engine, flags, raised = self.engine, self.own.eggFlags, {}
+  local function waits(region) return engine.DayCare.isEggPending(self:state(region, session)) end
+  for region, flag in pairs(flags) do raised[flag] = raised[flag] or waits(region) end
+  local here = self.own.here()
+  if flags[here] then raised[flags[here]] = waits(here) end
+  for flag, on in pairs(raised) do engine.Flags.setFlag(engine.Space.getStore(), nil, flag, on) end
 end
 
 function DayCares:stepAway(session)
