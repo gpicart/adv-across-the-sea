@@ -38,6 +38,8 @@ In the BOXES of POKéMON, SELECT takes the one under the cursor and A puts it so
 
 MAP shows the whole region, and L and R turn to the others you have been to, once you have won a League. The name at the bottom is of the place under the cursor. The TOWN MAP and the maps on the walls are the same one. So is FLY's, where the cities you have not been to are grey.
 
+The RADIO comes with the story: PROF. OAK gives it with the POKéDEX in Kanto, MR. STONE with the POKéNAV in Hoenn, and in Johto it is the prize of the RADIO TOWER's questions. One is enough for the three regions, and each has its own stations, which L and R turn to. A shows the whole page, or the next one. Some programs tell where wild POKéMON are at that hour, some have prizes, and some are only there at certain hours. The music stations go on when you close the page and walk, on the BICYCLE and over the water too: A is for the next song and SELECT turns the music off. A march brings out twice as many wild POKéMON, and a lullaby half as many. In another region the music stops until you open the RADIO there. In a few places of Johto something else covers every station.
+
 In a shop, the card on the right says what each thing does and how many you have, and what you cannot pay is pale. When names are written, L and R turn to capitals, small letters or numbers.
 
 OPTIONS has ten tiles, and L and R go from one to the next without leaving. The line at the bottom says what the option under the cursor does, and those of our other mods are there too. In BUTTONS, CONTROLS sets the keys and the gamepad's buttons. In MODS, SELECT turns a mod on or off, A opens it, and START applies the changes, which restarts the game.
@@ -54,7 +56,7 @@ To have the game's own screens back, look in SCREEN:
 
 On the game's own OPTION the three are on the page REGIONS.
 
-TODAY is what there is each day in every region: Hoenn's lottery, tides, berries and outbreaks; Johto's BUG-CATCHING CONTEST, haircuts, fruit trees and who gives a present that day of the week; and the trainers who want a rematch. Left and right go to another day. Something is on the list once you have been to its place.
+TODAY is what there is each day in every region: Hoenn's lottery, tides, berries and outbreaks; Johto's BUG-CATCHING CONTEST, haircuts, fruit trees, LUCKY NUMBER, PASSWORD and who gives a present that day of the week; the POKéMON of Kanto's RADIO that has to be guessed; and the trainers who want a rematch. Left and right go to another day. Something is on the list once you have been to its place.
 
 ## With our other mods
 

@@ -93,7 +93,8 @@ RUINS OF ALPH, where it brings the UNOWN that are still missing.
 3. LUCKY NUMBER, BUENA, and both on TODAY.
 4. What is said in Kanto.
 5. What is said in Hoenn.
-6. A run through the three regions with it, and the public text.
+6. A run through the three regions with it, and the public text (`docs/guide.md`,
+   and the lines of `johto-changes.md`).
 
 ## Where things are
 
