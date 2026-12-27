@@ -16,6 +16,11 @@ local INK, FADED = hex("4a3428"), hex("8a6a50")
 local PAPER, PALE, STAIN = hex("f0e0b8"), hex("f8ecd0"), hex("dcc490")
 local SEA, SHOAL, WAVE = hex("b8d4cc"), hex("98c0c0"), hex("a4c8c4")
 local LAND = { hex("88a868"), hex("a0bc78"), hex("bccc8c"), hex("d8d8a4") } -- the higher, the lighter
+-- The same for a region that has one of its own, `wash` in its layout.
+local WASHES = {
+  autumn = { hex("b89850"), hex("ccb068"), hex("dcc888"), hex("ecdcac") },
+  tropic = { hex("60a088"), hex("7cb49c"), hex("9cc8b0"), hex("c0dcc4") },
+}
 local ROAD, TOWN, SEAL = hex("e0a860"), hex("c84830"), hex("f8e8c8")
 
 -- Where the paper ends and the frame starts.
@@ -101,20 +106,29 @@ local function addIsles(kinds)
 end
 
 -- Where two regions meet: the line between them is not a straight one.
-local function isJoined(region, there, x, y)
-  if not region.joins or there == WATER then return false end
-  return there == ROUTE or x < region.joins * (0.6 + 0.6 * Pixels.rough(y, 3, 9))
+local function isWest(region, x, y)
+  return region.joins ~= nil and x < region.joins * (0.6 + 0.6 * Pixels.rough(y, 3, 9))
 end
 
--- The kinds of the whole sheet by place, WATER where no region is.
+local function isJoined(region, there, x, y)
+  if not region.joins or there == WATER then return false end
+  return there == ROUTE or isWest(region, x, y)
+end
+
+-- The kinds of the whole sheet by place, WATER where no region is, and the
+-- region of each.
 function SeaChart.survey(maps)
-  local kinds = {}
+  local kinds, lands = {}, {}
   for i = 0, SeaChart.WIDTH * SeaChart.HEIGHT - 1 do kinds[i] = WATER end
-  for _, region in ipairs(SeaChart.layout.regions) do
+  for number, region in ipairs(SeaChart.layout.regions) do
+    local before = SeaChart.layout.regions[number - 1] -- the one to the west of who `joins`
     for y = 0, math.floor(region.height / SCALE) - 1 do
       for x = 0, math.floor(region.width / SCALE) - 1 do
         local kind, i = commonest(region, maps[region.id], x, y), (region.y + y) * SeaChart.WIDTH + region.x + x
-        if kind ~= WATER and not isJoined(region, kinds[i], x, y) then kinds[i] = kind end
+        if kind ~= WATER and not isJoined(region, kinds[i], x, y) then
+          kinds[i] = kind
+        end
+        lands[i] = isWest(region, x, y) and before or kind ~= WATER and region or lands[i]
       end
     end
   end
@@ -123,7 +137,10 @@ function SeaChart.survey(maps)
     if region.fades then fade(kinds, region) end
   end
   addIsles(kinds)
-  return function(x, y) return kinds[y * SeaChart.WIDTH + x] or WATER end
+  return function(x, y)
+    local i = y * SeaChart.WIDTH + x
+    return kinds[i] or WATER, lands[i]
+  end
 end
 
 -- How far the nearest land is, up to `most`.
@@ -154,13 +171,23 @@ local function mistColor(x, y)
   return Pixels.tone({ SEA, PAPER, PAPER }, math.min(share * 1.4, 1) * lower, x, y, 1.2)
 end
 
+local function washOf(region) return region and WASHES[region.wash] or LAND end
+
+-- Whether a country ends here: a dash of the pen on three rows of every five.
+local function isBorder(at, x, y, region)
+  local kind, beside = at(x + 1, y)
+  return kind > 0 and region ~= nil and beside ~= nil and beside ~= region and y % 5 < 3
+end
+
 local function landColor(at, x, y)
-  local kind = at(x, y)
+  local kind, region = at(x, y)
+  local wash = washOf(region)
   if kind == BLANK then return mistColor(x, y) end
   if kind == ROUTE then return ROAD end
+  if isBorder(at, x, y, region) then return INK end
   -- The side in the shade of a higher one.
-  if at(x - 1, y - 1) > kind and at(x - 1, y - 1) < ROUTE then return LAND[math.max(1, kind - 1)] end
-  return LAND[kind]
+  if at(x - 1, y - 1) > kind and at(x - 1, y - 1) < ROUTE then return wash[math.max(1, kind - 1)] end
+  return wash[kind]
 end
 
 local function paper(pixels)
@@ -213,7 +240,11 @@ local function relief(pixels, at)
   for y = FRAME + 1, SeaChart.HEIGHT - FRAME - 4, 5 do
     for x = FRAME + 2 + y % 2 * 4, SeaChart.WIDTH - FRAME - 6, 8 do
       if free(x, y, 3) then pixels:stamp(PEAK, colors, x, y)
-      elseif free(x, y, 1) then pixels:stamp(TREE, colors, x + 1, y) end
+      elseif free(x, y, 1) then
+        local _, region = at(x + 1, y)
+        colors.t = washOf(region)[2]
+        pixels:stamp(TREE, colors, x + 1, y)
+      end
     end
   end
 end
@@ -299,6 +330,13 @@ local function ribbon(pixels, x, y, width)
   pixels:box(STAIN, x + 2, y + 13, width - 4, 1)
 end
 
+-- What a country's name is written on.
+local function tag(pixels, name)
+  pixels:box(INK, name.x, name.y, name.width, name.height)
+  pixels:box(PALE, name.x + 1, name.y + 1, name.width - 2, name.height - 2)
+  pixels:box(STAIN, name.x + 1, name.y + name.height - 2, name.width - 2, 1)
+end
+
 local VOLCANO = { "...rr...", "..iffi..", ".illffi.", "illfffdi" }
 
 -- The sheet before the last line is drawn.  `maps[region](x, y)`: the red,
@@ -314,6 +352,7 @@ function SeaChart.paint(pixels, maps)
   pixels:stamp(VOLCANO, { i = INK, l = PALE, f = FADED, d = STAIN, r = TOWN }, isle.x + 6, isle.y + 1)
   rose(pixels, layout.rose.x, layout.rose.y)
   pixels:stamp(SHIP, { i = INK, s = PALE, a = STAIN, t = ROAD, r = TOWN, d = SHOAL }, layout.ship.x, layout.ship.y)
+  for _, name in ipairs(layout.names or {}) do tag(pixels, name) end
   ribbon(pixels, layout.title.x, layout.title.y, layout.title.width)
 end
 

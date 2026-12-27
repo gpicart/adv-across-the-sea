@@ -11,6 +11,7 @@ local WEATHER, KYOGRE_ROUTE_125 = 0x4037, 11
 local FOUGHT_MEWTWO = 0x2000 + 0x2BC
 local INIT_ROAMER = 20000 + 0x129
 
+local NAMES = { KANTO = true, JOHTO = true, HOENN = true } -- written on the map itself
 local function isOpen() return M.Stack.has("across_the_sea_sheet") end
 
 -- What the map writes on its card, for each mark from the first.
@@ -18,7 +19,8 @@ local function read(shot)
   local Font, lines, all = require("src.ui.game3.frlg_font"), {}, {}
   local draw = Font.draw
   function Font.draw(text, ...)
-    if text == "KANTO & HOENN" or text == "ACROSS THE SEA" then lines = {} else lines[#lines + 1] = text end
+    if text == "KANTO & HOENN" or text == "ACROSS THE SEA" then lines = {}
+    elseif not NAMES[text] then lines[#lines + 1] = text end
     return draw(text, ...)
   end
   Kit.U.wait(40)

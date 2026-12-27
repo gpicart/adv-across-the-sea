@@ -126,6 +126,7 @@ function MapSheet:draw()
   self:drawCourse()
   self:drawMiddle()
   self:writeIn(SeaChart.layout.title.text, SeaChart.layout.title)
+  for _, name in ipairs(SeaChart.layout.names or {}) do self:writeIn(name.text, name) end
   if self.marks then self.marks:draw(function(...) self:write(...) end)
   elseif self:isSigned() then self:writeIn(self.names, SeaChart.layout.signed) end
   self.engine.Kit.drawFade(self.pal, 0, SeaChart.WIDTH, SeaChart.HEIGHT)

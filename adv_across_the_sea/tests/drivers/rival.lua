@@ -56,11 +56,11 @@ local HOENN = {
 local JOHTO = {
   starter = Johto.vars + Johto.story.vars.STARTER, badge = Johto.flags + Johto.story.flags.ZEPHYR_BADGE,
   pier = { "JO_OLIVINE_CITY", 23, 24 }, landing = "JO_NEW_BARK_TOWN",
-  { map = "JO_ROUTE_30", from = 20, cells = { { 4, 17 }, { 5, 17 } }, teams = {
+  { map = "JO_ROUTE_30", says = { "thicker pen", "In pencil" }, from = 20, cells = { { 4, 17 }, { 5, 17 } }, teams = {
     [0] = { normal = { HORSEA, 158 }, hard = { HORSEA, MAREEP, 158 } },
     [1] = { normal = { LARVITAR, 152 }, hard = { LARVITAR, BALTOY, 152 } },
   } },
-  { map = "JO_ROUTE_34", from = 14, cells = { { 16, 10 }, { 14, 10 } }, teams = {
+  { map = "JO_ROUTE_34", says = { "little crown", "bad turn" }, from = 14, cells = { { 16, 10 }, { 14, 10 } }, teams = {
     [0] = { normal = { HORSEA, MAREEP, 158 }, hard = { HORSEA, LOTAD, MAREEP, 158 } },
     [1] = { normal = { LARVITAR, BALTOY, 153 }, hard = { LARVITAR, BELDUM, BALTOY, 153 } },
   } },
@@ -151,7 +151,8 @@ local function meet(game, at, index)
   local mon = S.session().party[1]
   d.check(S.mapNow() == at.map and mon.hp == mon.maxHp, "on the same map and in health")
   d.check(Songs.hasHealed(), "with the music of a CENTER, and the one before it goes on")
-  d.check(Play.wasSaid(IS_LOSING and (index == 1 and "upside down" or "finger away")
+  local says = at.says and at.says[IS_LOSING and 2 or 1]
+  d.check(Play.wasSaid(says or IS_LOSING and (index == 1 and "upside down" or "finger away")
     or (index == 1 and "off the scale" or "capital")), "he says who won")
   d.check(not isHere(RIVAL), "and goes")
   d.check(Play.waitFor(Songs.isTheMaps), "and the map's song comes back")
@@ -175,7 +176,7 @@ local function cross(game, from, to)
     Play.writeName(game, 2, 2)
   end
   d.check(isHere(LANDED), "he is on the other side already")
-  local function hasSpoken() return Play.wasSaid("knew that boat") end
+  local function hasSpoken() return Play.wasSaid(to == JOHTO and "slept on the boat" or "knew that boat") end
   Play.must(S.settle(game, { limit = 9000, choice = no, until_ = hasSpoken }), "after the professor he speaks")
   comesOver(game, LANDED, "rival_landing" .. SHARD)
   Play.must(S.settle(game, { limit = 6000, until_ = M.MapScreen.active }), "shows his map")

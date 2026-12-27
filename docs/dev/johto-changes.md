@@ -19,8 +19,8 @@ Johto is in the code but closed (`open` in `adv_across_the_sea/src/Johto.lua`): 
 - The PHONE has a page for Johto, with MOM, PROF. ELM, ATLAS and the trainers who gave their number: the 32 who already called in Crystal or in HeartGold and SoulSilver, JOEY among them.
 - There is one of each of RAIKOU, ENTEI, SUICUNE, LUGIA and HO-OH: once one is caught, the ones of the other regions are gone.
 - Johto is in 3D with SuperVoxel69 and with Voxel Diorama.
-- ATLAS is in Johto, too, with his own words and battles: on Routes 30, 34, 39 and 26, and where the boat stops in NEW BARK TOWN. He draws three regions now, and says so in all of them, on the PHONE too.
-- ATLAS's last battle is for the CHAMPION of the three regions, from the pier of VERMILION, SLATEPORT or OLIVINE. His finished map has Johto and Kanto side by side, with HOENN to the south.
+- ATLAS is in Johto, too, with words and battles that he has nowhere else: on Routes 30, 34, 39 and 26, and where the boat stops in NEW BARK TOWN. He draws three regions now, and says so in all of them, on the PHONE too.
+- ATLAS's last battle is for the CHAMPION of the three regions, from the pier of VERMILION, SLATEPORT or OLIVINE. His finished map has Johto and Kanto side by side, with HOENN to the south, each with its colour and its name.
 - Whoever finished ATLAS's map before Johto opened still finds him by the boat. After winning Johto's LEAGUE he adds the region to it.
 - The SEA MAP marks LUGIA, HO-OH, SUICUNE, RAIKOU and ENTEI of Johto, too.
 - PROF. OAK and PROF. BIRCH no longer take for granted from which region the player comes.

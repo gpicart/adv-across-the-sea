@@ -287,6 +287,34 @@ local function speaksOfTwo(value, name)
   end
 end
 for _, part in ipairs({ "meetings", "road", "landings", "finale" }) do speaksOfTwo(Joined[part], part) end
+-- In Johto he has words of his own: no sentence is heard in another region.
+local function sentencesOf(row, into)
+  local function add(text)
+    if type(text) == "table" then for _, inner in pairs(text) do add(inner) end return end
+    text = text:gsub("\\\\p", " "):gsub("%s+", " "):gsub("{NAME}: ", "")
+    for sentence in text:gmatch("[^.!?]+[.!?]") do
+      local words = sentence:gsub("^ ", "")
+      if words ~= "{PLAYER}!" then into[words] = row.id or row.map end
+    end
+  end
+  for _, name in ipairs({ "texts", "bye", "rest", "words" }) do add(row[name] or {}) end
+  return into
+end
+local heard, johto = {}, {}
+for _, list in ipairs({ Joined.meetings, Joined.road, Joined.landings }) do
+  for _, row in ipairs(list) do
+    if row.region == "johto" then
+      for sentence, id in pairs(sentencesOf(row, {})) do
+        t.check(not johto[sentence], id .. " says twice in Johto: " .. sentence)
+        johto[sentence] = id
+      end
+    else sentencesOf(row, heard) end
+  end
+end
+sentencesOf({ map = "every region", bye = Story.REST, words = Story.LANDED }, heard)
+for sentence, id in pairs(johto) do
+  t.check(not heard[sentence], id .. " says what is said elsewhere: " .. sentence)
+end
 t.check(joinedScenes:waitsIn("johto"), "with Johto he is by its boat, too")
 
 local begun

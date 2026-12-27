@@ -10,9 +10,11 @@
 --   spots       the cells that start it: `walk` is his way to the player's
 --               side, `turn` how the player looks at him then
 --   leaves      his way out of the screen
+--   rest        what he says before he heals the team, when it is not REST
 --   level       of his POKéMON (src/MapmakerParties.lua)
 --
--- `landings` are where he waits for the boat's first trip to a region.
+-- `landings` are where he waits for the boat's first trip to a region; `words`, what
+-- he says there when it is not LANDED.
 local folder = (...):gsub("[^.]+$", "")
 local Mapmaker = {
   parties = require(folder .. "MapmakerParties"), road = require(folder .. "MapmakerRoad"),
