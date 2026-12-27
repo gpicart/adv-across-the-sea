@@ -1,4 +1,4 @@
--- The padlock of REGION LOCK: a small one for lists, a big one for over a
+-- The padlock of FRESH START: a small one for lists, a big one for over a
 -- picture, and Emerald's team with it on whom it keeps out.
 local folder = (...):gsub("[^.]+$", "")
 local PadPainter = require(folder .. "PadPainter")
