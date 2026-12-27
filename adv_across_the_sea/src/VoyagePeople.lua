@@ -25,7 +25,7 @@ local TEXTS = {
 -- Before the pier of a region opens, the boat stops near where its story starts.
 local WARNING = "I'll leave you {LANDING}.\\p"
   .. "The boat can't go to {PIER}\nuntil you have three {THERE} BADGES.\\p"
-  .. "I'll wait there with the boat, and\nyou can come back any time.\\pShall we go?"
+  .. "Until then, I'll wait there with the\nboat. You can come back any time.\\pShall we go?"
 local ABOARD = "All aboard, then!\nNext stop, {THERE}!"
 VoyagePeople.STAY = "STAY HERE" -- the last one of the list
 local LIST = { left = 18, top = 5 } -- in tiles, over the captain's words

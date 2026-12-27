@@ -303,12 +303,35 @@ end
 
 local BADGE = { [KANTO] = Play.kantoBadge, [HOENN] = Play.hoennBadge, [JOHTO] = johtoBadge }
 
+local BOAT, TREE_FELL = 102, 0x3000 + 79
+local AT_LANDING = {
+  FR_PALLET_TOWN = { 9, 16 }, EM_ROUTE104 = { 16, 57 }, JO_NEW_BARK_TOWN = { 32, 17 },
+}
+
+-- With the pier open nobody waits where the first trip ended.
+local function landingIsEmpty(game, to)
+  if to == JOHTO then
+    warp(game, to.landing, unpack(AT_LANDING[to.landing]))
+    d.check(isHere(CAPTAIN) and isHere(BOAT), "with the tree on Route 36 the way back stays")
+    M.Space.store.flags[TREE_FELL] = true
+    warp(game, unpack(to.pier))
+  end
+  warp(game, to.landing, unpack(AT_LANDING[to.landing]))
+  d.check(not isHere(CAPTAIN) and not isHere(BOAT), "nobody waits on the landing any more")
+  d.shot(game, "boat_gone_" .. to.name .. SHARD)
+  Play.continue(game)
+  d.check(not isHere(CAPTAIN) and not isHere(BOAT), "nor after continuing")
+  warp(game, unpack(to.pier))
+  d.check(isHere(CAPTAIN), "the captain is at the pier")
+end
+
 local function piers(game, from, to)
   badges(to, 3)
   warp(game, unpack(to.pier))
   sail(game, from, from.pier[1])
   sail(game, to, to.pier[1])
   d.check(isHere(CAPTAIN), "from pier to pier, with three badges in both")
+  landingIsEmpty(game, to)
   Play.continue(game)
 end
 
