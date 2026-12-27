@@ -1,8 +1,9 @@
 -- What stands in the lake before SPROUT TOWER, as src/MapThings.lua has it,
--- in the colours of the towns (src/HouseParts.lua): a bridge of dark planks,
--- the stone it rests on halfway, an islet with a pine, and lanterns of stone.
+-- in the colours of the towns (src/HouseParts.lua): a wooden bridge, the stone
+-- it rests on halfway, an islet with a pine, and lanterns of stone.
 local folder = (...):gsub("[^.]+$", "")
 local Parts = require(folder .. "HouseParts")
+local LakeBridge = require(folder .. "LakeBridge")
 local Picture = require(folder .. "Picture")
 local PineIsle = require(folder .. "PineIsle")
 local Pixels = require(folder .. "Pixels")
@@ -10,51 +11,9 @@ local Pixels = require(folder .. "Pixels")
 local LakeThings = {}
 
 local INK, GRAY = Parts.INK, Parts.GRAY
-local PLANK = { { 173, 173, 214 }, { 148, 148, 189 }, { 123, 123, 165 }, { 99, 99, 140 } }
 local STONE = { { 214, 214, 222 }, { 189, 189, 206 }, { 156, 156, 181 }, { 123, 123, 156 } }
 
 local CELL = 16
-local BRIDGE = { left = 13, w = 38, board = 6, lift = 6 }
-
-local function rail(c, x, h)
-  c:box(INK, x, 0, 6, h)
-  c:box(PLANK[2], x + 1, 1, 4, h - 2)
-  c:box(PLANK[1], x + 1, 1, 1, h - 2)
-  c:box(PLANK[4], x + 4, 1, 1, h - 2)
-  for _, y in ipairs({ 0, h - 13 }) do
-    c:box(INK, x - 1, y, 8, 13)
-    c:box(STONE[2], x, y + 1, 6, 4)
-    c:box(STONE[1], x, y + 1, 6, 1)
-    c:box(STONE[4], x, y + 5, 6, 7)
-    c:box(STONE[3], x, y + 5, 3, 7)
-  end
-end
-
--- It is lighter in the middle, where it rises.
-local function boards(c, h)
-  for line = 0, h - 1 do
-    local middle = 1 - math.abs(line - h / 2) / (h / 2)
-    local seam = line % BRIDGE.board
-    for column = 0, BRIDGE.w - 1 do
-      local grain = Pixels.chance(math.floor(column / 7), line, 3)
-      local tone = math.min(3, 3 - math.floor(middle * 1.6) + (grain > 0.82 and -1 or 0))
-      c:dot(seam == 0 and PLANK[4] or PLANK[math.max(1, tone)], BRIDGE.left + column, line)
-    end
-  end
-end
-
--- `rows` cells long and four wide: the two of the middle are walked.
-local function bridge(rows)
-  local h = rows * CELL + BRIDGE.lift
-  return function()
-    return Picture.draw(4 * CELL, h, function(c)
-      boards(c, h)
-      rail(c, 8, h)
-      rail(c, 50, h)
-    end)
-  end
-end
-
 local function brick(column, line, seed)
   local row = math.floor(line / 4)
   if line % 4 == 3 or (column + row % 2 * 4) % 8 == 7 then return STONE[4] end
@@ -71,13 +30,26 @@ local function isleTone(column, line, w, h)
   return Pixels.chance(column, line, 4) > 0.985 and STONE[3] or STONE[2]
 end
 
-local function stoneIsle(columns, rows)
+-- The way down to the bridge that goes on towards us, `x` pixels from the left.
+local STAIRS = { w = 36, step = 5 }
+
+local function stairs(c, x, h)
+  c:box(INK, x - 1, h - FACE, STAIRS.w + 2, FACE)
+  for line = 0, FACE - 1 do
+    local step = line % STAIRS.step
+    c:box(step == 0 and STONE[1] or step == STAIRS.step - 1 and STONE[4] or STONE[2], x, h - FACE + line, STAIRS.w, 1)
+  end
+end
+
+-- `way`: how far from its left the stairs are.
+local function stoneIsle(columns, rows, way)
   local w, h = columns * CELL, rows * CELL
   return function()
     return Picture.draw(w, h, function(c)
       for line = 0, h - 1 do
         for column = 0, w - 1 do c:dot(isleTone(column, line, w, h), column, line) end
       end
+      stairs(c, way, h)
     end)
   end
 end
@@ -112,8 +84,8 @@ local function walked(from, to, rows)
 end
 
 local THINGS = {
-  bridge = { cells = { 4, 4 }, high = 5, draw = bridge(4), steps = walked(1, 2, 4) },
-  stoneIsle = { cells = { 12, 4 }, high = 4, draw = stoneIsle(12, 4), steps = walked(0, 11, 4) },
+  bridge = { cells = { 4, 4 }, high = 5, draw = LakeBridge.new(4), steps = walked(1, 2, 4) },
+  stoneIsle = { cells = { 8, 4 }, high = 4, draw = stoneIsle(8, 4, 46), steps = walked(0, 7, 4) },
   pineIsle = { cells = { 3, 3 }, high = 4, draw = PineIsle.draw },
   stoneLamp = { cells = { 1, 1 }, high = 2, draw = lamp },
 }

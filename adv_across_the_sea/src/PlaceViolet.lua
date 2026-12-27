@@ -60,7 +60,7 @@ return {
     tttttttttttttt,,tttttttttttttttttttttttttttttt
   ]],
   things = {
-    { "tower", 20, 9 }, { "bridge", 22, 17 }, { "stoneIsle", 16, 21 }, { "bridge", 22, 25 },
+    { "tower", 20, 9 }, { "bridge", 22, 17 }, { "stoneIsle", 20, 21 }, { "bridge", 22, 25 },
     { "pineIsle", 30, 24 }, { "stoneLamp", 19, 12 }, { "stoneLamp", 28, 12 }, { "stoneLamp", 21, 26 },
     { "stoneLamp", 26, 26 }, { "stoneLamp", 21, 19 }, { "stoneLamp", 26, 19 },
     { "gym", 16, 33 }, { "gymSign", 15, 33 }, { "mart", 8, 33 }, { "oldHome", 1, 31 },
