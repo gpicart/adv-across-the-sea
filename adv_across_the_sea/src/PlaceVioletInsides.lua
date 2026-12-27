@@ -1,7 +1,8 @@
 -- The insides of Violet City, but the tower.
 local folder = (...):gsub("[^.]+$", "")
+local DeepFall = require(folder .. "DeepFall")
+local HoleFloor = require(folder .. "HoleFloor")
 local JohtoTrades = require(folder .. "JohtoTrades")
-local SkyFall = require(folder .. "SkyFall")
 local SkyGym = require(folder .. "SkyGym")
 local TownInsides = require(folder .. "TownInsides")
 local TOWN = "JO_VIOLET_CITY"
@@ -156,10 +157,10 @@ return {
     id = "JO_VIOLET_GYM",
     mapType = 8,
     song = "MUS_RG_GYM",
-    room = { open = SkyGym.HOLE, width = 23, height = 26 },
+    room = { open = HoleFloor.COLOR, width = 23, height = 26 },
     things = { { "skyWalks", 0, 0 }, { "lowStatue", 9, 18 }, { "lowStatue", 13, 18 } },
     doors = { { 11, 21, "down", to = TOWN, at = 3 } },
-    scenes = { { cells = SkyGym.falls(), var = "GYM_FLOOR", is = 0, steps = SkyFall.STEPS } },
+    scenes = { DeepFall.scene(SkyGym.FLOOR, "JO_VIOLET_GYM", 11, 20) },
     people = {
       { "falkner", 11, 4, "down", trainer = "falkner", won = {
         { "say", "FALKNER: Father's beloved birds…\\p"

@@ -142,8 +142,6 @@ Furniture.pieces = {
   seat = { draw = TheatreStage.seat, high = 1, flat = true },
   smallPit = { draw = BurnedFloor.smallPit, high = 1, flat = true },
   ladderHole = { draw = BurnedFloor.ladder, high = 1, flat = true },
-  ghostFloor = { draw = GhostFloor.draw, high = #GhostFloor.ROWS, flat = true },
-  candle = { draw = GhostFloor.candle, high = 2, solid = { ".", "#" } },
   heartPicture = { draw = HeartPicture.draw, high = 2, flat = true },
   dragonShrine = { draw = DragonHall.inside, high = 10, flat = true, solid = DragonHall.SOLID },
   -- On the floor.
@@ -203,6 +201,6 @@ Furniture.pieces = {
 }
 for _, more in ipairs({ FarmPieces, HideoutPieces, SteelFloor, TowerFloor, IceFloor, RocketMachine, GymPieces,
   TowerRails, TowerStairs, RadioPieces, UndergroundPieces, DragonFloor, CasinoPieces,
-  LeagueRooms, TinPieces, TinRoof, RuinPieces, SkyGym }) do more.add(Furniture.pieces) end
+  LeagueRooms, TinPieces, TinRoof, RuinPieces, SkyGym, GhostFloor }) do more.add(Furniture.pieces) end
 
 return Furniture

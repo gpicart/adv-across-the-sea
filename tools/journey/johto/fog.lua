@@ -48,7 +48,7 @@ end
 
 local function gym(game)
   J.go(game, "ECRUTEAK_GYM")
-  J.round(game, 5, 3, "GYM_FLOOR")
+  J.round(game, 13, 4, "GYM_FLOOR")
   J.badge(game, "morty", 4)
 end
 
