@@ -27,7 +27,7 @@ local WALKS = {
   { "bridget", "JO_GOLDENROD_GYM", 15, 8, "down", who = "bridget", steps = 2, vars = { WHITNEY = 1 } },
   { "eusine-hello", "JO_BURNED_TOWER_1F", 7, 16, "up", who = "eusine", steps = 10, vars = { EUSINE_MET = 0 },
     comes = "JO_ECRUTEAK_CITY" },
-  { "burned-silver", "JO_BURNED_TOWER_1F", 10, 10, "left", who = "silver", steps = 8,
+  { "burned-silver", "JO_BURNED_TOWER_1F", 10, 10, "left", who = "silver", steps = 3,
     vars = { BURNED = 0, EUSINE_MET = 1 } },
   { "burned-fall", "JO_BURNED_TOWER_1F", 9, 10, "left", who = "silver", steps = 0, far = true,
     vars = { BURNED = 1, EUSINE_MET = 1 } },

@@ -27,6 +27,7 @@
 --   appear    a person who was hidden by a flag of theirs, and back: leave
 --   go        to a map of the region: its name and the cell; the last step,
 --             since what happens there is a scene of its own
+--   drop      to the floor below, by a hole, as `go` (src/HoleDrop.lua)
 --   fight     a battle of the region; then the steps of `won`.  Who loses it
 --             wakes up at a CENTER, and it all waits for them as it was; if
 --             the battle `goesOn`, the steps of `lost` and those after it
@@ -64,6 +65,7 @@
 --   heal      they are, with the machine's song
 --   dark      the steps after it, while nothing is seen
 --   song      by the engine's name; without one, back to the map's
+--   silence   no song, until the next one
 --   sound     by the engine's name
 --   ride      the MAGNET TRAIN to a region, by its name (src/TrainRide.lua); the
 --             last step, as `go`
@@ -290,6 +292,16 @@ function STEPS:go(step)
     { op = "warp", [1] = group, [2] = number, [3] = NO_WARP, [4] = step[3], [5] = step[4] }, { op = "waitstate" })
 end
 
+-- Where to is said in the variables that src/HoleDrop.lua reads.
+function STEPS:drop(step)
+  local group, number = self.names.mapNumber(step[2])
+  self:add({ op = "closemessage" })
+  for i, value in ipairs({ group, number, step[3], step[4] }) do
+    self:add({ op = "setvar", [1] = ARGUMENT + i - 1, [2] = value })
+  end
+  self:add({ op = "special", [1] = named(self.names.own, "playerDrops") }, { op = "waitstate" })
+end
+
 function STEPS:fight(step)
   -- Nothing of a script is left after a battle that ends at a CENTER.
   for flag, was in pairs(self.before) do self.names.takesBack(step[2], flag, was) end
@@ -499,6 +511,8 @@ function STEPS:song(step)
   local song = step[2] and named(self.names.songs, step[2])
   self:add(song and { op = "playbgm", [1] = song, [2] = 0 } or { op = "fadedefaultbgm" })
 end
+
+function STEPS:silence() self:add({ op = "fadeoutbgm", [1] = 0 }) end
 
 function STEPS:ride(step)
   self:add({ op = "closemessage" }, { op = "fadescreen", [1] = TO_BLACK },
