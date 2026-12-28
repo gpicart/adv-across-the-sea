@@ -78,10 +78,11 @@ return {
     { 3, 2, "stairsLeft", to = id("3F"), at = 2 },
     { 9, 2, "stairsUp", to = id("5F"), at = 1 },
   }, {
-    { CLERK, 3, 13, "up", talk = { { "shop", "storeStones" } } },
+    { CLERK, 3, 13, "up", talk = { { "shop", "storeVitamins" } } },
+    { CLERK, 5, 13, "up", name = "stones", talk = { { "shop", "storeStones" } } },
     { "OBJ_EVENT_GFX_COOLTRAINER_M", 6, 6, "right", restless = true, talk = {
       { "say", "PROTEIN is for ATTACK, and IRON for\nDEFENSE. I give mine both.\\p"
-        .. "And with a stone from the same clerk,\nsome POKéMON evolve on the spot!" },
+        .. "And with a stone from the other clerk,\nsome POKéMON evolve on the spot!" },
     } },
     { "OBJ_EVENT_GFX_BUG_CATCHER", 10, 11, "down", restless = true, talk = {
       { "say", "There are POKéMON that evolve only if\nyou trade them.\\p"

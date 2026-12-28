@@ -62,26 +62,37 @@ local function buys(floor, x, y, way)
   for _ = 1, 12 do Kit.tap("b", 20) end
 end
 
--- The six stones come first and once, also beside Advance Evolutions, and the
--- MOON STONE, which has no price in the games, costs what the others do.
-local STONES, STONE_PRICE, MONEY = { 95, 97, 96, 98, 93, 94 }, 2100, 5000
-
-local function buysMoonStone()
+-- The items of the clerk of 4F in front of that column, with the list open.
+local function stock(x)
   local shop = require("src.ui.game3.shop_menu")
-  Kit.session().money = MONEY
-  Kit.go(STORE .. "4F", 3, 11, "down")
+  Kit.go(STORE .. "4F", x, 11, "down")
   Kit.tap("a", 90)
   Kit.press("a", function() return shop.state == "list" end, 20)
-  local times = {}
-  for _, id in ipairs(shop._items) do times[id] = (times[id] or 0) + 1 end
-  for i, id in ipairs(STONES) do
-    Kit.check(shop._items[i] == id and times[id] == 1, "stone " .. id .. " is on sale, once")
-  end
+  local sold = {}
+  for _, id in ipairs(shop._items) do sold[id] = true end
+  return shop._items, sold
+end
+
+local function leavesShop() for _ = 1, 12 do Kit.tap("b", 20) end end
+
+-- The six stones have a clerk of their own, also beside Advance Evolutions, and
+-- the MOON STONE, which has no price in the games, costs what the others do.
+local STONES, STONE_PRICE, MONEY = { 95, 97, 96, 98, 93, 94 }, 2100, 5000
+
+local function stones()
+  local _, vitamins = stock(3)
+  leavesShop()
+  Kit.session().money = MONEY
+  local items = stock(5)
+  Kit.equal(table.concat(items, " "), table.concat(STONES, " "), "the clerk of the stones")
+  for _, id in ipairs(STONES) do Kit.check(not vitamins[id], "stone " .. id .. " is only there") end
   for _ = 2, #STONES do Kit.tap("down", 10) end
   Kit.shot("store-stones")
   Kit.press("a", function() return has("ITEM_MOON_STONE") == 1 end, 20)
   Kit.equal(Kit.session().money, MONEY - STONE_PRICE, "what a MOON STONE costs")
-  for _ = 1, 12 do Kit.tap("b", 20) end
+  leavesShop()
+  U.wait(STILL)
+  Kit.shot("store-clerks")
 end
 
 local function store()
@@ -91,7 +102,7 @@ local function store()
   buys("2F", 3, 8, "left")
   buys("3F", 10, 7, "down")
   buys("4F", 3, 11, "down")
-  buysMoonStone()
+  stones()
   buys("5F", 3, 7, "left")
   talks(STORE .. "ROOF", 11, 4, "up", "store-roof")
 end
