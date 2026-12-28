@@ -265,7 +265,7 @@ list:
   others are beaten once. The table is `src/PhoneJohto.lua`, by the name of
   each one's battle in `src/JohtoStory.lua`.
 - **Their later teams are made, not written** (`src/OwnRematches.lua`): the
-  same POKéMON, grown, at level 22, 29 and 37 with four, six and eight badges.
+  same POKéMON, grown, at level 27, 36 and 43 with four, six and eight badges.
   A team that would not be at least three levels stronger is left out. Stones,
   trades and friendship have done their work from level 30 on.
 - Those teams have numbers of their own, 1000 past the region's first trainer

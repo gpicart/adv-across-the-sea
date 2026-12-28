@@ -226,7 +226,7 @@ local function electrode(number, x, y, isMine)
   return { "electrode", x, y, "down", name = name, hidden = flag, talk = isMine and {
     { "ifIs", "ROCKETS", 7, yes = {
       { "cry", "ELECTRODE" },
-      { "wild", "ELECTRODE", 23 },
+      { "wild", "ELECTRODE", 32 },
       { "set", flag },
       { "leave", name },
       { "more", "ELECTRODES" },

@@ -28,7 +28,7 @@ t.check(not of("joey").boss and not of("li").boss and not of("rocket1").boss
   and not of("lanceBeside").boss, "and the others are not")
 t.check(not region.trainer(FIRST + 1000).boss, "nor a stronger team of somebody of the PHONE")
 t.equal(region.trainer(265), nil, "ROXANNE is not from here")
-t.equal(table.concat(region.aces, " "), "9 16 20 25 30 35 35 40 50", "the levels of the leaders, never down")
+t.equal(table.concat(region.aces, " "), "14 19 23 28 33 37 40 45 58", "the levels of the leaders, never down")
 t.check(region.here() and region.badges() == 3, "the player is there")
 current = "EM_ROUTE104"
 t.check(not region.here(), "or not")

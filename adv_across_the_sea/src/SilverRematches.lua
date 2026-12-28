@@ -16,8 +16,8 @@ local function grownUp(id, levels, bat, first)
 end
 
 return {
-  grownUp("silver6", { 41, 43, 45 },
-    { "GOLBAT", 42, moves = { "LEECH_LIFE", "BITE", "CONFUSE_RAY", "WING_ATTACK" } }, "THUNDER_SHOCK"),
-  grownUp("silver7", { 45, 46, 50 },
-    { "CROBAT", 48, moves = { "TOXIC", "BITE", "CONFUSE_RAY", "WING_ATTACK" } }, "THUNDERBOLT"),
+  grownUp("silver6", { 54, 56, 58 },
+    { "GOLBAT", 55, moves = { "LEECH_LIFE", "BITE", "CONFUSE_RAY", "WING_ATTACK" } }, "THUNDER_SHOCK"),
+  grownUp("silver7", { 58, 59, 62 },
+    { "CROBAT", 60, moves = { "TOXIC", "BITE", "CONFUSE_RAY", "WING_ATTACK" } }, "THUNDERBOLT"),
 }

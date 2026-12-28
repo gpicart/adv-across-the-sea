@@ -141,9 +141,14 @@ trainers.
   badge crosses the whirlpools.
 - **Days.** No event waits for a day of the week. With Advance Day, wild
   POKéMON change at night; without it, both lists are mixed.
-- **Levels.** The Game Boy's: CLAIR's best at 40 and LANCE's at 50. The first
-  plan had them higher, with LANCE's at 58; no stretch did it. With another
-  region played before, the levels by badges raise them, as in the other two.
+- **Levels.** Closer to Kanto's and Hoenn's than to the Game Boy's: the best
+  of the eight leaders at 14, 19, 23, 28, 33, 37, 40 and 45, and LANCE's at 58
+  (they were 9, 16, 20, 25, 30, 35, 31, 40 and 50). Trainers and wild POKéMON
+  of each road go with them, and the trainers' have evolved by then. The rods,
+  the legendaries, the gifts and MT. SILVER keep theirs. With another region
+  played before, the levels by badges raise them, as in the other two.
+  Advance Difficulty names Johto's bosses by the level of their best, so a new
+  level here is a new key in its `teams/johto.lua` and `teams/rocket.lua`.
 - **Teams** are written for the third generation: natures, abilities, held
   items, and moves of the ROM's own lists.
 

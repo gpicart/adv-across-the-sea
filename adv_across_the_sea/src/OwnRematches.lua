@@ -12,7 +12,7 @@ local OwnRematches = {}
 OwnRematches.__index = OwnRematches
 
 -- From how many badges on, and the level of the strongest one then.
-OwnRematches.STAGES = { { badges = 4, level = 22 }, { badges = 6, level = 29 }, { badges = 8, level = 37 } }
+OwnRematches.STAGES = { { badges = 4, level = 27 }, { badges = 6, level = 36 }, { badges = 8, level = 43 } }
 local STRONGER = 3 -- levels: less than this is not worth another battle
 local LAST = 5 -- those that whoever was strong already has more in the last one
 local FIRST, EACH = 1000, 4 -- of the region's trainers; four numbers for each battle
