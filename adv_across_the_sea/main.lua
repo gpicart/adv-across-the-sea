@@ -1289,6 +1289,7 @@ end
 local function installOwnRegion(m, engine, region, kanto, mod, scenes, looks)
   local cache, owns, pictures, import = engine.Dataset.cache(), ownsMap(m, region), looks.pictures, looks.import
   m.SaffronStation.lend(cache, kanto.region.tag)
+  import.doors:lend(kanto.doors)
   m.SaffronStation.addDoor(kanto.doors, import.doors, region.places)
   m.RegionMaps.addPrefixes(region, engine.Profile.active().map.prefixes)
   m.RegionDoors.install(engine.Doors, function(mapId) return import.doors:list(mapId) end, owns,

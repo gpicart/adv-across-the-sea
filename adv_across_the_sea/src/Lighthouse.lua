@@ -146,7 +146,6 @@ local function doorway(c)
   c:box(INK, 55, 195, 2, 9)
   c:light("light", 50, 196, 12, 8)
   Parts.door(c, DOOR, 48, 204, 23, true)
-  c:box(GOLD[2], 60, 215, 2, 2)
 end
 
 -- Two lanterns beside the door.

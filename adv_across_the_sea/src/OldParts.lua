@@ -241,6 +241,7 @@ function OldParts.door(c, tones, x, y, h)
   c:box(tones[3], x + 1, y + 1, 14, 2)
   c:box(tones[3], x + 1, y + h - 2, 14, 1)
   c:box(tones[3], x + 3, y + math.floor(h / 2), 2, 4)
+  c:door("slide", x + 1, y + 1, 14, h - 2)
 end
 
 -- One of two leaves, with a ring on each.
@@ -255,20 +256,7 @@ function OldParts.doubleDoor(c, tones, x, y, h, w)
   c:box(TIMBER[3], x + half - 1, y + 1, 2, h - 2)
   c:box(INK, x + half - 3, y + math.floor(h / 2), 2, 3)
   c:box(INK, x + half + 1, y + math.floor(h / 2), 2, 3)
-end
-
--- What shows of a side of the roof that comes towards us.
-function OldParts.gable(c, x, y, w, h, tones)
-  local middle = (w - 1) / 2
-  for line = 0, h - 1 do
-    local half = (line / (h - 1)) ^ 1.2 * (w / 2 - 1) + 1
-    for column = 0, w - 1 do
-      local inside = half - math.abs(column - middle)
-      local tone = inside < 1 and INK or inside < 2 and tones[1] or inside < 4 and tones[3] or inside < 5 and INK
-        or PLASTER
-      if inside >= 0 then c:dot(tone, x + column, y + line) end
-    end
-  end
+  c:door("pair", x + 1, y + 1, half * 2 - 2, h - 2)
 end
 
 local RAIL = 5

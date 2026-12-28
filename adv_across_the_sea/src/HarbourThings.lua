@@ -168,7 +168,9 @@ end
 local WIDE = Lighthouse.CELLS
 
 local THINGS = {
-  lighthouse = { cells = { WIDE, 3 }, high = Lighthouse.HIGH, draw = Lighthouse.draw },
+  -- One goes up its stairs to the door.
+  lighthouse = { cells = { WIDE, 4 }, high = Lighthouse.HIGH, draw = Lighthouse.draw,
+    steps = { { 3, 0, 0 }, { 3, 1, 0 } } },
   lighthouseLamp = { cells = { WIDE, 0 }, high = Lighthouse.TOP, draw = Lighthouse.top, frames = Lighthouse.FRAMES },
   olivineQuay = { cells = { OlivineQuay.WIDE, OlivineQuay.HIGH }, high = OlivineQuay.HIGH, flat = true,
     draw = OlivineQuay.draw, seen = OlivineQuay.seen },

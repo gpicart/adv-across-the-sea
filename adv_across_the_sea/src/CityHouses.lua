@@ -47,6 +47,7 @@ local function entrance(c, x, y, h)
   c:box(GLASS[3], x + 1, y + h - 4, 6, 3)
   c:box(GLASS[3], x + 9, y + h - 4, 6, 3)
   c:light("light", x + 1, y + 2, 14, h - 3)
+  c:door("glass", x + 1, y + 2, 14, h - 3)
 end
 
 local function canopy(c, tones, x, y, w)

@@ -161,7 +161,7 @@ local function trainers()
 end
 
 local function town()
-  look(TOWN, { { 13, 14 }, { 45, 16 }, { 26, 20 }, { 31, 30 }, { 15, 36 }, { 31, 36 },
+  look(TOWN, { { 13, 14 }, { 44, 17 }, { 26, 20 }, { 31, 30 }, { 15, 36 }, { 31, 36 },
     { 10, 27 }, { 42, 34 } }, "ecruteak")
   talkTo("JO_ECRUTEAK_CENTER", 9, 5, "right", "bill")
   Kit.check(flag("BILL_AWAY"), "BILL goes home")

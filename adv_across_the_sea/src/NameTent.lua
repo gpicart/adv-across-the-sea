@@ -142,6 +142,7 @@ local function wayIn(c)
   curtain(c, -1)
   curtain(c, 1)
   c:light("light", 31, 68, 18, 24)
+  c:door("open", 32, 76, 16, 16)
 end
 
 -- A lantern hanging from the eaves.
