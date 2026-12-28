@@ -29,6 +29,12 @@ local function things(names, all)
   return out
 end
 
+-- A street that comes to the main one, closed at its other end.
+local function crossStreet(across, closed)
+  return CityStreets.thing({ across = across, down = 2,
+    kerbs = { { "top", 0, across }, { "bottom", 0, across }, { closed, 0, 2 } } })
+end
+
 local CityThings = {
   -- The doors of these four are on the second cell.
   cityHome = { cells = { 4, 4 }, high = 5, draw = CityHomes.home },
@@ -56,12 +62,12 @@ local CityThings = {
   mainStreet = CityStreets.thing({ across = 4, down = 39, meetings = { 4, 14, 30 }, kerbs = {
     { "left", 0, 4 }, { "right", 0, 4 }, { "left", 6, 14 }, { "right", 6, 14 }, { "left", 16, 30 },
     { "right", 16, 30 }, { "left", 32, 39 }, { "right", 32, 39 } } }),
-  streetNorthWest = CityStreets.thing({ across = 12, down = 2, kerbs = { { "top", 0, 12 }, { "bottom", 0, 12 }, { "left", 0, 2 } } }),
-  streetNorthEast = CityStreets.thing({ across = 12, down = 2, kerbs = { { "top", 0, 12 }, { "bottom", 0, 12 }, { "right", 0, 2 } } }),
-  streetWest = CityStreets.thing({ across = 18, down = 2, kerbs = { { "top", 0, 18 }, { "bottom", 0, 18 }, { "left", 0, 2 } } }),
-  streetEast = CityStreets.thing({ across = 14, down = 2, kerbs = { { "top", 0, 14 }, { "bottom", 0, 14 }, { "right", 0, 2 } } }),
-  streetSouthWest = CityStreets.thing({ across = 6, down = 2, kerbs = { { "top", 0, 6 }, { "bottom", 0, 6 }, { "left", 0, 2 } } }),
-  streetSouthEast = CityStreets.thing({ across = 10, down = 2, kerbs = { { "top", 0, 10 }, { "bottom", 0, 10 }, { "right", 0, 2 } } }),
+  streetNorthWest = crossStreet(12, "left"),
+  streetNorthEast = crossStreet(12, "right"),
+  streetWest = crossStreet(18, "left"),
+  streetEast = crossStreet(14, "right"),
+  streetSouthWest = crossStreet(6, "left"),
+  streetSouthEast = crossStreet(10, "right"),
   lamp = { cells = { 1, 1 }, high = 2, draw = CityHomes.lamp },
   -- One walks between its two feet.
   cityArch = { cells = { 4, 1 }, high = 3, draw = CityHomes.arch, steps = { { 1, 0, 0 }, { 2, 0, 0 } } },

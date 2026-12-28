@@ -79,7 +79,8 @@ return {
   things = {
     { "mainStreet", 30, 44 }, { "streetNorthWest", 18, 11 }, { "streetNorthEast", 34, 11 }, { "streetWest", 12, 21 },
     { "streetEast", 34, 21 }, { "streetSouthWest", 24, 37 }, { "streetSouthEast", 34, 37 },
-    { "track", 26, 15 }, { "track", 28, 15 }, { "track", 34, 15 }, { "track", 36, 15 }, { "track", 38, 15 }, { "track", 40, 15 },
+    { "track", 26, 15 },
+    { "track", 28, 15 }, { "track", 34, 15 }, { "track", 36, 15 }, { "track", 38, 15 }, { "track", 40, 15 },
     { "track", 42, 15 }, { "track", 44, 15 }, { "track", 46, 15 }, { "track", 48, 15 }, { "track", 50, 15 },
     { "track", 52, 15 }, { "track", 54, 15 }, { "crossing", 30, 15 }, { "crossing", 32, 15 },
     -- North of the railway.

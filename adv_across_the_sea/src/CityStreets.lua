@@ -1,7 +1,6 @@
 -- The streets of a big city: dark stones between two kerbs.  They lie on the
 -- ground (`flat` in src/MapThings.lua) and take nothing of it.
 local folder = (...):gsub("[^.]+$", "")
-local Parts = require(folder .. "HouseParts")
 local Picture = require(folder .. "Picture")
 local Pixels = require(folder .. "Pixels")
 
@@ -28,7 +27,8 @@ end
 local function kerb(from, to, put)
   for along = from * CELL, to * CELL - 1 do
     for away = 0, KERB - 1 do
-      local tone = away == KERB - 1 and STONE[4] or away == KERB - 2 and EDGE[3] or EDGE[along % 8 == 7 and 3 or away < 1 and 1 or 2]
+      local stone = EDGE[along % 8 == 7 and 3 or away < 1 and 1 or 2]
+      local tone = away == KERB - 1 and STONE[4] or away == KERB - 2 and EDGE[3] or stone
       put(along, away, tone)
     end
   end

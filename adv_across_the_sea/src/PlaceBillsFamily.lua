@@ -7,7 +7,7 @@ local MOTHER = {
     { "say", "He's home at last! He ate three\nplates, and went on with his machine.\\p"
       .. "At the table, {PLAYER}! He brought it\nto the table!" },
   }, no = {
-    { "say", "You like POKéMON? My son BILL knows\nall there is to know about them!\\p"
+    { "say", "You like POKéMON? My boy BILL knows\nall there is to know about them!\\p"
       .. "They called him to ECRUTEAK CITY,\nto mend the PCs of its CENTER." },
   } },
 }
