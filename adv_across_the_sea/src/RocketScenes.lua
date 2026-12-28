@@ -10,7 +10,7 @@ local RocketScenes = {}
 RocketScenes.__index = RocketScenes
 
 local say, jump, join = ScriptRows.say, ScriptRows.jump, ScriptRows.join
-local MESSAGE = ScriptRows.MESSAGE
+local MESSAGE, EQUAL = ScriptRows.MESSAGE, 1
 local steps = MapmakerPeople.steps
 local FIRST = 30701 -- two specials a meeting: the battle and the way out
 local NOTICE = 21 -- SE_PIN
@@ -22,6 +22,7 @@ local SKILL, CLEVER = 12, 7 -- how good their POKéMON are, of 31, and the AI of
 local LIKE = 351 -- FireRed's GRUNT of MT. MOON: their class, their prize and their music
 local FIRST_TRAINER = 900 -- past FireRed's own
 local SONG = "MUS_ENCOUNTER_ROCKET"
+local AHEAD = { down = "up", up = "down" }
 
 -- `region`: main.lua's row of the region they are in; `foes`: TwoFoes, `blast`:
 -- BlastOff.
@@ -94,38 +95,92 @@ local function all(bytes)
   return out
 end
 
--- `specials`: the battle and the way out.
-function RocketScenes:scripts(key, meeting, specials)
+-- They greet the player as somebody they have met that many times.
+local function greet(key, out)
+  local met, last, asks = RocketTrio.MET, #RocketTrio.greetings, {}
+  for times = 1, last do
+    local mine = key .. "greets" .. times
+    out[mine] = join({ say(RocketScenes.greeting(times), MESSAGE) }, jump(key .. "scheme"))
+    asks[#asks + 1] = { op = "compare_var_to_value", var = met, value = times - 1, [1] = met, [2] = times - 1 }
+    asks[#asks + 1] = { op = "goto_if", cond = EQUAL, target = mine, [1] = EQUAL, [2] = mine }
+  end
+  out[key .. "talk"] = join(asks, jump(key .. "greets" .. last))
+end
+
+function RocketScenes.greeting(times) return "rocket:greeting" .. times end
+
+local function walkOf(meeting)
+  local way = {}
+  for i = 1, meeting.walk or 1 do way[i] = meeting.facing or "down" end
+  return steps.along(way)
+end
+
+-- `specials`: the battle and the way out; `ending`: the rows of who was there
+-- in the region's game, after losing.
+function RocketScenes:scripts(key, meeting, specials, ending)
   local song = self.region.numbers:song(self.region.numbers.from.songs.byName[SONG])
   local play = { op = "playbgm", [1] = song, [2] = 0 }
   local starts = join({ op = "lockall" }, { op = "playse", [1] = NOTICE }, play)
-  return {
-    [key .. "seen"] = join(starts, steps.moves(steps.PLAYER, { steps.LOOK.up }), all({ SURPRISE, WAIT, WAIT }),
-      all(steps.along({ "down" })), jump(key .. "talk")),
+  local out = {
+    [key .. "seen"] = join(starts, steps.moves(steps.PLAYER, { steps.LOOK[AHEAD[meeting.facing or "down"]] }),
+      all({ SURPRISE, WAIT, WAIT }), all(walkOf(meeting)), jump(key .. "talk")),
     -- From behind, where nobody comes from on foot.
     [key .. "spoken"] = join(starts, { op = "faceplayer" }, jump(key .. "talk")),
-    [key .. "talk"] = join({ say(key .. "hello", MESSAGE) }, { op = "closemessage" },
+    [key .. "scheme"] = join({ say(key .. "hello", MESSAGE) }, { op = "closemessage" },
       { op = "special", [1] = specials.fight }, { op = "waitstate" }, { say(key .. "won", MESSAGE) },
       { op = "closemessage" }, { op = "special", [1] = specials.leave }, { op = "waitstate" },
-      steps.setVar(meeting.var, 1), { op = "setflag", [1] = meeting.hidden },
-      { op = "addvar", [1] = RocketTrio.MET, [2] = 1 }, { say(key .. "away", MESSAGE) },
-      { op = "fadedefaultbgm" }, { op = "releaseall" }, { op = "end" }),
+      steps.setVar(meeting.var, 1), { op = "setflag", [1] = meeting.hidden }, self:beaten(meeting),
+      { op = "addvar", [1] = RocketTrio.MET, [2] = 1 }, { say(key .. "away", MESSAGE) }, { op = "closemessage" },
+      ending, { op = "fadedefaultbgm" }, { op = "releaseall" }, { op = "end" }),
   }
+  greet(key, out)
+  return out
 end
 
-local function takeOut(objects, at)
-  for i = #objects, 1, -1 do
-    if objects[i].x == at.x and objects[i].y == at.y then table.remove(objects, i) end
+-- Who they stand in for.
+function RocketScenes:beaten(meeting)
+  local rows = {}
+  for i, one in ipairs(meeting.instead or {}) do
+    rows[i] = { op = "settrainerflag", [1] = self.region.numbers:trainer(one.trainer) }
   end
+  return rows
+end
+
+-- Takes who was there out of the map, and answers what comes after beating the
+-- one that `ending` says, without its goodbye.
+local function takeOut(bundle, meeting)
+  local objects, ending = bundle.events[meeting.map].objects, {}
+  for index, one in ipairs(meeting.instead or {}) do
+    for i = #objects, 1, -1 do
+      if objects[i].x == one.x and objects[i].y == one.y then
+        local gone = table.remove(objects, i)
+        if index == meeting.ending then ending = RocketScenes.sceneOf(bundle.scripts, gone.scriptKey) end
+      end
+    end
+  end
+  return ending
+end
+
+function RocketScenes.sceneOf(scripts, key)
+  for _, row in ipairs(scripts[key]) do
+    if row.op == "trainerbattle" then
+      local scene = {}
+      for _, step in ipairs(scripts[row.eventScript]) do
+        if step.op == "release" or step.op == "end" then break end
+        scene[#scene + 1] = step
+      end
+      return scene
+    end
+  end
+  error("nobody to beat in " .. key, 0)
 end
 
 function RocketScenes:addPeople(key, meeting, events)
-  if meeting.instead then takeOut(events.objects, meeting.instead) end
   local host = self.region
   local sprites = { meowth = host.numbers.from.event_objects.byName[RocketTrio.MEOWTH] + host.region.sprites }
   for who, picture in pairs(RocketTrio.PICTURES) do sprites[who] = picture.number end
   for _, who in ipairs(ORDER) do
-    local at = { x = meeting.at[who].x, y = meeting.at[who].y, facing = "down" }
+    local at = { x = meeting.at[who].x, y = meeting.at[who].y, facing = meeting.facing or "down" }
     events.objects[#events.objects + 1] = MapmakerPeople.person(RocketTrio.PERSON[who], at,
       { id = sprites[who], region = host.region.id }, meeting.hidden, key .. "spoken")
   end
@@ -144,7 +199,8 @@ function RocketScenes:addMeeting(index, meeting, bundle)
     self.foes:fight(self:foe(index, meeting, "jessie"), self:foe(index, meeting, "james"), over)
   end)
   self:addSpecial(specials.leave, function(over) self:leave(over) end)
-  for name, rows in pairs(self:scripts(key, meeting, specials)) do rawset(bundle.scripts, name, rows) end
+  local ending = takeOut(bundle, meeting)
+  for name, rows in pairs(self:scripts(key, meeting, specials, ending)) do rawset(bundle.scripts, name, rows) end
   for _, name in ipairs({ "hello", "won", "away" }) do bundle.text[key .. name] = self:text(meeting.texts[name]) end
   self:addPeople(key, meeting, bundle.events[meeting.map])
 end
@@ -152,6 +208,9 @@ end
 -- When the game is ready; `maps`: the game's.
 function RocketScenes:addAll(maps)
   local bundle, touched = self.engine.Space.ensureBundle(nil), {}
+  for times, words in ipairs(RocketTrio.greetings) do
+    bundle.text[RocketScenes.greeting(times)] = self:text(words)
+  end
   for i, meeting in ipairs(RocketTrio.meetings) do
     self:addMeeting(i, meeting, bundle)
     touched[meeting.map] = maps[meeting.map]
@@ -159,11 +218,19 @@ function RocketScenes:addAll(maps)
   self.engine.Space.attachEventsToMaps(touched, bundle)
 end
 
+function RocketScenes:isPast(store, meeting)
+  local numbers = self.region.numbers
+  if store.flags[numbers:flag(numbers.from.flags.byName[meeting.past])] then return true end
+  for _, one in ipairs(meeting.instead or {}) do
+    if not store.flags[self.engine.Flags.trainerFlagId(numbers:trainer(one.trainer))] then return false end
+  end
+  return meeting.instead ~= nil
+end
+
 -- A save that has gone by a place does not find them there.
 function RocketScenes:skip(store)
   for _, meeting in ipairs(RocketTrio.meetings) do
-    local past = self.region.numbers:flag(self.region.numbers.from.flags.byName[meeting.past])
-    if store.flags[past] and not store.flags[meeting.hidden] then
+    if not store.flags[meeting.hidden] and self:isPast(store, meeting) then
       store.flags[meeting.hidden], store.vars[meeting.var] = true, 1
     end
   end

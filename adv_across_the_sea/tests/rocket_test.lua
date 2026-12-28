@@ -49,25 +49,42 @@ engine.GameVersion = { get = function() return "emerald" end }
 engine.Trainers.pack = function() return pack end
 engine.TextIR = { fromAscii = function(text) return text end }
 engine.Natives = { ALLOW = {} }
-engine.Flags = { loadInto = function(into, saved) into.flags, into.vars = saved.flags, saved.vars end }
+engine.Flags = { trainerFlagId = function(id) return "trainer" .. id end,
+  loadInto = function(into, saved) into.flags, into.vars = saved.flags, saved.vars end }
 engine.Space = { ensureBundle = function() return bundle end, attachEventsToMaps = function() end }
 for _, meeting in ipairs(Trio.meetings) do
-  bundle.events[meeting.map] = { objects = { { x = meeting.instead.x, y = meeting.instead.y }, { x = 1, y = 1 } } }
+  local there = { { x = 1, y = 1 } }
+  for i, one in ipairs(meeting.instead) do
+    there[i + 1] = { x = one.x, y = one.y, scriptKey = "guard" }
+  end
+  bundle.events[meeting.map] = { objects = there }
 end
+bundle.scripts.guard = { { op = "lock" }, { op = "trainerbattle", eventScript = "beaten" } }
+bundle.scripts.beaten = { { op = "door" }, { op = "release" }, { op = "end" } }
 local scenes = Scenes.new(engine, { region = region, numbers = numbers }, foes, { install = function() end })
 scenes:addAll({})
 for name, rows in pairs(bundle.scripts) do
   for _, row in ipairs(rows) do
-    if row.op == "goto" then t.check(bundle.scripts[row.target], name .. " goes to " .. row.target) end
+    local jumps = row.op == "goto" or row.op == "goto_if"
+    if jumps then t.check(bundle.scripts[row.target], name .. " goes to " .. row.target) end
     if row.op == "loadword" then t.check(bundle.text[row.value], name .. " says " .. row.value) end
     if row.op == "special" then t.check(engine.Natives.ALLOW["special:" .. row[1]], name .. " can do " .. row[1]) end
   end
 end
+local function has(meeting, op)
+  local times = 0
+  for _, row in ipairs(bundle.scripts["rocket:" .. meeting.id .. ":scheme"]) do
+    if row.op == op then times = times + 1 end
+  end
+  return times
+end
 local seen = {}
 for i, meeting in ipairs(Trio.meetings) do
   local events = bundle.events[meeting.map]
-  t.equal(#events.objects, 4, meeting.id .. ": the three, and one less of the region's")
+  t.equal(#events.objects, 4, meeting.id .. ": the three, and nobody they stand in for")
   t.equal(#events.coordEvents, #meeting.spots, meeting.id .. ": a trigger a cell")
+  t.equal(has(meeting, "settrainerflag"), #meeting.instead, meeting.id .. ": who was there counts as beaten")
+  t.equal(has(meeting, "door"), meeting.ending and 1 or 0, meeting.id .. ": the door opens where there is one")
   t.check(not seen[meeting.var] and not seen[meeting.hidden], meeting.id .. ": numbers of its own")
   seen[meeting.var], seen[meeting.hidden] = true, true
   for _, who in ipairs({ "jessie", "james" }) do
@@ -77,6 +94,7 @@ for i, meeting in ipairs(Trio.meetings) do
   end
 end
 
+for times, words in ipairs(Trio.greetings) do Kit.fits(t, words, "greeting " .. times) end
 for _, meeting in ipairs(Trio.meetings) do
   for name, words in pairs(meeting.texts) do
     for who, one in pairs(type(words) == "table" and words or { words }) do Kit.fits(t, one, name .. " " .. who) end
@@ -90,6 +108,15 @@ engine.Flags.loadInto(store, { flags = {}, vars = {} })
 t.check(not store.flags[moon.hidden], "in a new save they wait")
 engine.Flags.loadInto(store, { flags = { [region.flags + 0x232] = true }, vars = {} })
 t.check(store.flags[moon.hidden] and store.vars[moon.var] == 1, "with the fossil they do not")
+local hideout = Trio.meetings[2]
+local function guards(...)
+  local flags = {}
+  for _, id in ipairs({ ... }) do flags["trainer" .. numbers:trainer(id)] = true end
+  engine.Flags.loadInto(store, { flags = flags, vars = {} })
+  return store.flags[hideout.hidden]
+end
+t.check(not guards(366), "with one of the two guards beaten they are there")
+t.check(guards(366, 367), "with both they are not")
 
 -- The way out.
 local x, y, size = BlastOff.flight(-1, 1)

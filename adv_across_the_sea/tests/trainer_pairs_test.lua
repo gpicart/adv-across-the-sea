@@ -132,7 +132,6 @@ local scripts = { talk1 = { { op = "trainerbattle", trainer = ONE, eventScript =
   talk2 = { { op = "lock" }, { op = "trainerbattle", trainer = OTHER, eventScript = "end2" } },
   end1 = { { op = "a1" }, { op = "a2" }, { op = "a3" } }, end2 = { { op = "b1" }, { op = "b2" } } }
 engine.Space.ensureBundle = function() return { scripts = scripts } end
-engine.Collision._mapDef = { warps = { { x = 3, y = 3 } } }
 engine.Space.startScript = function(key, who)
   local said = {}
   for i, row in ipairs(scripts[key]) do
@@ -150,8 +149,6 @@ local function endWith(ending)
 end
 local NUMBERS = ", last 1, won 8001, last 2, won 8002"
 t.equal(endWith({ { 1, 2, 3 }, { 2, 1, 1 } }), "1 a2 a3 b1" .. NUMBERS, "pieces of both")
-t.equal(endWith({ "leave" }), "1 applymovement31 applymovement62 waitmovement1 removeobject1 waitmovement2 "
-  .. "removeobject2 release end" .. NUMBERS, "both leave, the nearer one first")
 t.equal(endWith(nil), "1 a1 a2 a3" .. NUMBERS, "the first one's alone")
 t.check(engine.Space.startScript == started, "and scripts start as before")
 

@@ -2,14 +2,15 @@
 -- that starts the scene, with a team, with a single POKéMON, losing with it,
 -- and in a save that has gone by.
 --
---   EMERALD_ROM=<path> FIRERED_ROM=<path> DRIVER_SHARDS=4 tools/driver.sh adv_across_the_sea/tests/drivers/rocket.lua
+--   EMERALD_ROM=<path> FIRERED_ROM=<path> DRIVER_SHARDS=7 tools/driver.sh adv_across_the_sea/tests/drivers/rocket.lua
 --
--- With four copies each plays a part.  SHOT_DIR gets a picture of each scene.
+-- With seven copies each plays a part.  SHOT_DIR gets a picture of each scene.
 -- PART=<name> runs one part alone.
 local Kit = dofile(debug.getinfo(1, "S").source:match("^@(.*/)") .. "kit.lua")
 local M, U, check, equal = Kit.M, Kit.U, Kit.check, Kit.equal
 local Trio = require("mods.adv_across_the_sea.src.RocketTrio")
-local MOON = Trio.meetings[1]
+local MOON, HIDEOUT, TOWER, SILPH = unpack(Trio.meetings)
+local KANTO = require("mods.adv_across_the_sea.src.Regions")[1]
 local BLASTOISE, MAGIKARP, SURF = 9, 129, 57
 local HEALED_AT = { "FR_PEWTER_CITY_POKEMON_CENTER_1F", 7, 4 }
 local fights = {}
@@ -33,10 +34,10 @@ end
 
 local function var(id) return M.Flags.getVar(M.Space.store, nil, id) or 0 end
 
-local function again(meeting)
+local function again(meeting, met)
   Kit.setFlag(meeting.hidden, false)
   M.Flags.setVar(M.Space.store, nil, meeting.var, 0)
-  M.Flags.setVar(M.Space.store, nil, Trio.MET, 0)
+  M.Flags.setVar(M.Space.store, nil, Trio.MET, met or 0)
   fights = {}
 end
 
@@ -45,16 +46,19 @@ local function isThere(who)
   return person ~= nil and person.visible and not person.hidden
 end
 
--- Walks onto one of the cells, from the south.
-local function meet(meeting, spot, name)
+local OPPOSITE = { up = "down", down = "up" }
+
+-- Walks onto one of the cells, towards them.  `met`: how many times they have.
+local function meet(meeting, spot, name, met)
   Kit.finish("b")
-  again(meeting)
-  Kit.go(meeting.map, spot.x, spot.y + 1, "up")
+  again(meeting, met)
+  local way = OPPOSITE[meeting.facing or "down"]
+  Kit.go(meeting.map, spot.x, spot.y + (way == "up" and 1 or -1), way)
   Kit.finish()
   check(isThere("jessie") and isThere("james") and isThere("meowth"), name .. ": the three wait")
   U.wait(120)
   Kit.shot(name .. "-1-wait")
-  Kit.step("up")
+  Kit.step(way)
   check(Kit.waitFor(M.Message.isOpen, 400), name .. ": they come and speak")
   U.wait(100)
   Kit.shot(name .. "-2-hello")
@@ -78,7 +82,7 @@ local function battle(name)
   check(over(), name .. ": it ends")
 end
 
-local function leaves(meeting, name)
+local function leaves(meeting, name, met)
   check(Kit.waitFor(M.Message.isOpen, 900), name .. ": beaten, they speak")
   Kit.press("a", function() return not isThere("jessie") end, 100)
   local start = love.timer.getTime()
@@ -89,7 +93,7 @@ local function leaves(meeting, name)
   check(Kit.waitFor(M.Message.isOpen, 400), name .. ": and are heard far away")
   Kit.finish("a")
   check(not isThere("jessie") and not isThere("james") and not isThere("meowth"), name .. ": nobody is left")
-  equal(var(meeting.var) .. " " .. var(Trio.MET), "1 1", name .. ": it is kept")
+  equal(var(meeting.var) .. " " .. var(Trio.MET), "1 " .. (met or 0) + 1, name .. ": it is kept")
   Kit.step("down")
   Kit.step("up")
   check(not Kit.busy(), name .. ": and the player walks on")
@@ -127,11 +131,43 @@ local function loses()
   check(isThere("jessie"), "in the same place")
 end
 
+-- The whole of one, as the time number `met` + 1.
+local function whole(meeting, name, met)
+  team(BLASTOISE, 70, 2)
+  meet(meeting, meeting.spots[1], name, met)
+  battle(name)
+  leaves(meeting, name, met)
+  for _, one in ipairs(meeting.instead) do
+    check(M.Flags.getFlag(M.Space.store, nil, M.Flags.trainerFlagId(KANTO.trainers + one.trainer)),
+      name .. ": GRUNT " .. one.trainer .. " counts as beaten")
+  end
+end
+
+local function hideout()
+  whole(HIDEOUT, "hideout", 1)
+  local isOpen = M.Collision.isWalkable(17, 13)
+  check(isOpen, "GIOVANNI's door is open")
+  Kit.go("FR_ROCKET_HIDEOUT_B3F", 12, 12)
+  Kit.go(HIDEOUT.map, 17, 15, "up")
+  U.wait(60)
+  Kit.shot("hideout-5-door")
+  check(M.Collision.isWalkable(17, 13), "and stays so")
+end
+
+local function tower() whole(TOWER, "tower", 2) end
+
+local function silph()
+  whole(SILPH, "silph", 4)
+  Kit.go(SILPH.map, 2, 17, "down")
+  Kit.step("down")
+  check(not Kit.busy(), "the way to the BOSS is free")
+end
+
 local function past()
   Kit.finish("b")
   again(MOON)
   Kit.go("FR_PEWTER_CITY", 20, 20)
-  Kit.setFlag(require("mods.adv_across_the_sea.src.Regions")[1].flags + 562)
+  Kit.setFlag(KANTO.flags + 562)
   Kit.saveAndContinue()
   Kit.go(MOON.map, 13, 21, "up")
   check(not isThere("jessie"), "who has the fossil does not find them")
@@ -139,7 +175,9 @@ local function past()
   check(not Kit.busy(), "nor the scene")
 end
 
-local PARTS = { two = two, alone = alone, loses = loses, past = past }
+local PARTS = { two = two, alone = alone, loses = loses, past = past,
+  hideout = hideout, tower = tower, silph = silph }
+local ALL = { two, alone, loses, past, hideout, tower, silph }
 local shard, shards = (os.getenv("SHARD") or "0/1"):match("(%d+)/(%d+)")
-local only = PARTS[os.getenv("PART") or ""] or shards == "4" and ({ two, alone, loses, past })[shard + 1]
-return Kit.run("rocket", only and { begin, only } or { begin, two, alone, loses, past })
+local only = PARTS[os.getenv("PART") or ""] or shards == "7" and ALL[shard % #ALL + 1]
+return Kit.run("rocket", only and { begin, only } or { begin, unpack(ALL) })
