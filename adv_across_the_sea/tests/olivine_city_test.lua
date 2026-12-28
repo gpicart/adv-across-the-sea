@@ -16,7 +16,7 @@ t.equal(quay.WIDE .. "x" .. quay.HIGH, grid.width .. "x" .. grid.height, "the gr
 t.check(quay.seen(20, 13), "the town is of stone")
 t.check(grid:letter(10, 14) == "." and grid:letter(23, 16) == "." and grid:letter(24, 16) == "~",
   "from house to house and as far as the sea, as in Crystal")
-for y = 8, 16 do t.equal(grid:cell(22, y, solids).coll, 7, "the fence goes down to the MART: row " .. y) end
+for y = 8, 19 do t.equal(grid:cell(22, y, solids).coll, 7, "the fence goes down beside the MART: row " .. y) end
 t.check(not quay.seen(8, 26), "the beach is not")
 
 local swum = 0
