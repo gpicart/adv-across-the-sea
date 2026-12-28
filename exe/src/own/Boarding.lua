@@ -3,6 +3,7 @@
 -- picking it.  When both are on board it calls back and the game starts.
 -- main.lua shows it in the launcher's place (exe/patches/start.diff).
 local Extraction = require("src.own.Extraction")
+local OldSaves = require("src.own.OldSaves")
 local RomFile = require("src.own.RomFile")
 
 local Boarding = {}
@@ -17,6 +18,7 @@ local ASK = { "DROP YOUR ROM FILES HERE", "or press A to pick one" }
 local SHIP_SPEED = 0.35     -- of the whole way, a second
 local LEAVING = 1.2         -- seconds the full screen stays before the game starts
 local PICK_KEYS = { ["return"] = true, kpenter = true, space = true, z = true, x = true }
+local YES_KEYS, NO_KEYS = { ["return"] = true, kpenter = true }, { escape = true }
 local ROM_FILES = { label = "Game Boy Advance ROM", exts = { "gba", "zip", "7z" }, tempName = "tale_rom_pick" }
 
 local function shown(version)
@@ -30,11 +32,12 @@ local function aboard(pass)
   end
 end
 
+-- A ROM is missing, or the player has saves in gen1recomp and was not asked.
 function Boarding.needed()
   for _, pass in ipairs(PASSES) do
     if not aboard(pass) then return true end
   end
-  return false
+  return OldSaves.offer() ~= nil
 end
 
 local function newPass(row)
@@ -52,6 +55,7 @@ function Boarding.new(onDone, files)
   for _, path in ipairs(files or {}) do
     if require("src.core.FilePicker").matches(path, ROM_FILES) then self:read(path) end
   end
+  if self:allAboard() then self:embark() end
   return self
 end
 
@@ -106,7 +110,7 @@ function Boarding:filedropped(file)
 end
 
 function Boarding:pick()
-  if self.job or self.leaving then return end
+  if self.job or self.leaving or self.offer then return end
   local FilePicker = require("src.core.FilePicker")
   if not FilePicker.available() then return end
   local path = FilePicker.open("Choose your ROM", ROM_FILES)
@@ -116,12 +120,43 @@ function Boarding:pick()
   if love.system.getOS() == "Windows" then require("src.core.SaveData").removeNative(path) end
 end
 
+-- Both games are on board: the old saves are offered once, if there are
+-- any, and then the ship leaves.
+function Boarding:embark()
+  self.offer = OldSaves.offer()
+  if not self.offer then
+    self.leaving = LEAVING
+    return self:say("ALL ABOARD", "")
+  end
+  self:say("YOUR OLD SAVES WERE FOUND", "ENTER or A: bring them   ESC or B: no")
+end
+
+-- The player's answer about the saves found in gen1recomp's folder.
+function Boarding:answer(yes)
+  local place = self.offer
+  self.offer = nil
+  OldSaves.answered()
+  self.leaving = LEAVING
+  if not yes then return self:say("ALL ABOARD", "") end
+  local copied, why = OldSaves.bring(place)
+  if not copied then return self:say("THE SAVES STAYED BEHIND", tostring(why), "bad") end
+  self:say("ALL ABOARD", "with your " .. place.label .. " saves")
+end
+
 function Boarding:keypressed(key)
-  if PICK_KEYS[key] then self:pick() end
+  if self.offer then
+    if YES_KEYS[key] or NO_KEYS[key] then self:answer(YES_KEYS[key] == true) end
+  elseif PICK_KEYS[key] then
+    self:pick()
+  end
 end
 
 function Boarding:gamepadpressed(_, button)
-  if button == "a" or button == "start" then self:pick() end
+  if self.offer then
+    if button == "a" or button == "b" then self:answer(button == "a") end
+  elseif button == "a" or button == "start" then
+    self:pick()
+  end
 end
 
 function Boarding:mousepressed()
@@ -140,10 +175,7 @@ function Boarding:finished(state, why)
   self.job, self.jobPass = nil, nil
   if state == "failed" then return self:refuse("THAT DID NOT WORK", tostring(why), pass) end
   pass.state = "ready"
-  if self:allAboard() then
-    self.leaving = LEAVING
-    return self:say("ALL ABOARD", "")
-  end
+  if self:allAboard() then return self:embark() end
   self:say(ASK[1], ASK[2])
 end
 
@@ -152,7 +184,7 @@ function Boarding:work()
     local state, why = Extraction.poll(self.job)
     if state ~= "working" then return self:finished(state, why) end
     self.jobPass.fraction, self.detail = self.job.fraction, self.job.stage
-  elseif #self.waiting > 0 and not self.leaving then
+  elseif #self.waiting > 0 and not self.leaving and not self.offer then
     local file = table.remove(self.waiting, 1)
     self:take(file.data, file.name)
   end
