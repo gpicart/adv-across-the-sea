@@ -203,10 +203,6 @@ function JohtoItems.numbers()
   return out
 end
 
--- The games give the MOON STONE no price, as nobody sells it: in Goldenrod it
--- would be free.  This is the other stones'.
-local STONE_PRICE = 2100
-
 -- Returns why not when the game refuses one.
 function JohtoItems.register(content)
   for _, item in ipairs(JohtoItems.LIST) do
@@ -214,7 +210,6 @@ function JohtoItems.register(content)
       pocket = "KEY_ITEMS", description = item.description })
     if not ok then return item.id .. ": " .. tostring(reason) end
   end
-  content.items:patch("MOON_STONE", { price = STONE_PRICE })
 end
 
 function JohtoItems.install(engine)

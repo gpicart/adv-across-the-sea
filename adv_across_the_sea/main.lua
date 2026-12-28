@@ -265,7 +265,8 @@
 -- (src/DrawnRegion.lua), and `exports.nightLights(pair)` what shines on its
 -- maps at night (src/NightLights.lua).  `exports.wildHours(mapId)` is who comes
 -- out there at each part of the day (OwnWilds:hours).  `exports.regionMaps()` are the pages
--- of the map as pictures (src/MapPictures.lua).
+-- of the map as pictures (src/MapPictures.lua).  `exports.hasStoneClerk(id)` is
+-- whether a clerk of the region's sells the six stones (src/StoneClerk.lua).
 -- `exports.today.add(event)` puts something of another
 -- mod on TODAY's list, from "game.ready" on; src/TodayBook.lua says what an
 -- event is.
@@ -278,7 +279,7 @@ local MODULES = {
   "RegionMusic", "RegionFloor", "RegionWhiteout", "RegionSaves", "RegionRoamers", "RoamingPack", "JohtoRoamers",
   "OneOfEach", "SecondRegion",
   "RegionOptions", "RegionLevels", "LevelLimit", "RegionLock", "LockedFoes", "LimitNotice",
-  "FreeHm", "RepelAgain", "QuickHeal", "LowHpBeep", "NurseCousins", "FishSeller", "BirdShadow",
+  "FreeHm", "RepelAgain", "QuickHeal", "LowHpBeep", "NurseCousins", "FishSeller", "StoneClerk", "BirdShadow",
   "BigBall",
   "DoubleMoney", "HalfPrices", "PremierGift", "GameCopy", "AutoSave", "AutoSaveRow",
   "RetryBosses",
@@ -1095,6 +1096,7 @@ local function installMapmaker(m, engine, voyage, starters, mod, hunt, own)
     function() return ownMaps(m, engine, voyage.rows[1], own.johto) end, m.PerfectGift.new(engine), hunt)
   local refused = m.MapItem.register(mod.content)
   if refused then error("the map is not an item: " .. refused, 0) end
+  m.StoneClerk.register(mod.content)
   later:install()
   return scenes, later
 end
@@ -1442,6 +1444,8 @@ local function addRegionExports(mod, m, list, every, voyage, tests, johto)
   function mod.exports.nightLights(pair) return johto and johto.lights(pair) or nil end
   function mod.exports.wildHours(mapId) return johto and johto.wilds:hours(mapId) end
   function mod.exports.regions() return list:list() end
+  -- Whether somebody in the region's DEPT. STORE sells only the six stones.
+  function mod.exports.hasStoneClerk(id) return id == m.Starters.HOST.id or id == "johto" and johto ~= nil end
   mod.exports.badges = badgeExports(every)
   mod.exports.tests = tests
   tests.hasJohto = m.Johto.open
@@ -1606,6 +1610,7 @@ return function(mod)
       rematch:addAll(event.game.data.maps)
     end
     m.FishSeller.install(engine, regions[1], event.game.data.maps)
+    m.StoneClerk.install(engine, event.game.data.maps)
     m.NavScenes.install(engine, engine.Space.ensureBundle(nil),
       { flags = regions[1].numbers.to.flags.byName, specials = specials },
       function() return options:get("menu") == "pokepad" end)
