@@ -93,7 +93,7 @@ return {
     { 2, 31, "door", to = "JO_VIOLET_NAMES_HOUSE", at = 1 },
     { 21, 45, "door", to = "JO_VIOLET_TRADES_HOUSE", at = 1 },
     { 38, 40, "right", to = "JO_ROUTE_31_GATE", at = 1 },
-    { 24, 9, "door", to = "JO_SPROUT_TOWER_1F", at = 1, leaf = "right", aside = true },
+    { 24, 9, "door", to = "JO_SPROUT_TOWER_1F", at = 1, aside = true },
   },
   connections = {
     { map = "JO_ROUTE_32", dir = "south", offset = -4 },

@@ -176,7 +176,7 @@ local function homes()
 end
 
 local function town()
-  look(TOWN, { { 13, 14 }, { 45, 16 }, { 26, 20 }, { 13, 26 }, { 21, 26 }, { 13, 32 },
+  look(TOWN, { { 13, 14 }, { 44, 17 }, { 26, 20 }, { 13, 26 }, { 21, 26 }, { 13, 32 },
     { 31, 32 }, { 15, 38 }, { 31, 38 }, { 37, 38 }, { 10, 27 }, { 42, 36 } }, "ecruteak")
   talkTo("JO_ECRUTEAK_CENTER", 9, 5, "right", "bill")
   Kit.check(flag("BILL_AWAY"), "BILL goes home")

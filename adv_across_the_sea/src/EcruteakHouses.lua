@@ -7,6 +7,7 @@ local OldParts = require(folder .. "OldParts")
 local Parts = require(folder .. "HouseParts")
 local Picture = require(folder .. "Picture")
 local Pixels = require(folder .. "Pixels")
+local SagesPorch = require(folder .. "SagesPorch")
 
 local EcruteakHouses = {}
 
@@ -148,15 +149,15 @@ end
 
 local ROOFS, STEP, FOOT = 9, 21, 188 -- of the tower: its roofs, and how far apart
 
--- TIN TOWER: nine roofs, each a little narrower, and its door on the third
--- cell.
+-- TIN TOWER: nine roofs, each a little narrower, and in its
+-- middle a door of two leaves, one on each cell.
 function EcruteakHouses.bellTower()
   local clay = DeepRoof.tones(TERRACOTTA)
   return Picture.draw(96, 240, function(c)
-    wall(c, 10, FOOT + 17, 75, 32, { 1, 25, 47, 71 })
-    window(c, 15, FOOT + 29, 18, 10)
-    window(c, 62, FOOT + 29, 18, 10)
-    door(c, OldParts.OAK, 40, FOOT + 31, 18)
+    wall(c, 10, FOOT + 17, 75, 32, { 1, 19, 53, 71 })
+    window(c, 13, FOOT + 29, 15, 10)
+    window(c, 68, FOOT + 29, 15, 10)
+    door(c, OldParts.OAK, 34, FOOT + 31, 18, 28)
     for floor = 0, ROOFS - 1 do
       local w, y = 95 - floor * 4, FOOT - floor * STEP
       local x = math.floor((95 - w) / 2)
@@ -269,13 +270,14 @@ end
 
 local SAGES = { x = 0, y = 9, w = 128, flat = 86, high = 10, deep = 46, thick = 6, base = 3, bend = 1.4, skin = folds }
 
--- The hall of the sages: a long roof in dark red ribs, a gable over its double
--- door, which is on the fourth cell.
+-- The hall of the sages: a long roof in dark red ribs, and a porch whose door
+-- is on the fourth cell.
 function EcruteakHouses.sagesHall()
   return Picture.draw(128, 102, function(c)
-    wall(c, 5, 52, 118, 48, { 32, 80 })
+    wall(c, 5, 52, 118, 48, {})
     DeepRoof.shade(c, DARKER, SAGES, 6, 121, 5)
-    for _, x in ipairs({ 13, 91 }) do window(c, x, 76, 23, 11) end
+    window(c, 12, 76, 15, 11)
+    window(c, 87, 76, 28, 11)
     DeepRoof.draw(c, DeepRoof.tones(BRICK), SAGES)
     OldParts.ridge(c, { BRICK[2], BRICK[4], BRICK[4] }, 21, 7, 86)
     for _, x in ipairs({ 25, 61, 97 }) do
@@ -283,12 +285,11 @@ function EcruteakHouses.sagesHall()
       c:box(TIMBER[2], x + 1, 2, 4, 7)
       c:box(TIMBER[1], x + 1, 2, 1, 7)
     end
-    c:box(INK, 40, 70, 32, 30)
-    door(c, OldParts.OAK, 45, 77, 22, 22)
-    OldParts.gable(c, 30, 44, 53, 28, BRICK)
-    c:box(GOLD[2], 53, 58, 7, 7)
-    c:box(GOLD[1], 54, 59, 5, 3)
-    for _, x in ipairs({ 37, 71 }) do lantern(c, x, 78) end
+    SagesPorch.draw(c, BRICK, 56, 39, 99)
+    for _, x in ipairs({ 28, 78 }) do
+      lantern(c, x, 75)
+      c:box(INK, x < 56 and x + 3 or x + 2, 72, 1, 3)
+    end
   end)
 end
 

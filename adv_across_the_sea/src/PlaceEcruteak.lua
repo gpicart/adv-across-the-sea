@@ -11,6 +11,8 @@ local KEEPER = {
     { "sound", "SE_DOOR" },
     { "walk", "keeper", "up" },
     { "leave", "keeper" },
+    { "walk", "partner", "up" },
+    { "leave", "partner" },
     { "set", "TIN_KEEPER_ASIDE" },
   }, no = {
     { "say", "Nine roofs, and a bell that has not\nrung for years.\\p"
@@ -99,12 +101,14 @@ return {
     { 13, 25, "door", to = "JO_ECRUTEAK_WALKERS_HOUSE", at = 1 },
     { 21, 25, "door", to = "JO_ECRUTEAK_KIMONO_HOUSE", at = 1 },
     { 37, 37, "door", to = "JO_ECRUTEAK_TEA_HOUSE", at = 1 },
+    { 45, 15, "door", to = "JO_TIN_TOWER_1F", at = 1, aside = true },
   },
   connections = {
     { map = "JO_ROUTE_37", dir = "south", offset = 9 },
   },
   people = {
     { "sage", 46, 16, "down", name = "keeper", hidden = "TIN_KEEPER_ASIDE", talk = KEEPER },
+    { "sage", 45, 16, "down", name = "partner", hidden = "TIN_KEEPER_ASIDE", talk = KEEPER },
     { "OBJ_EVENT_GFX_OLD_MAN_1", 26, 23, "right", name = "gramps", talk = {
       { "say", "ECRUTEAK had two towers once, one in\nthe east and one in the west." },
     } },

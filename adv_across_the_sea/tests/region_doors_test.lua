@@ -33,6 +33,22 @@ engine._activeAnim = { mapId = "FR_PALLET_TOWN", tile = "General" }
 engine.draw()
 t.equal(engine.drawn, "emerald's", "and Emerald's from its own")
 
+-- One of ours is told where it is on its cell; the engine draws one higher
+-- than a cell from the cell above it on.
+function engine.getDoorEntryAt() return { tile = "Ours" } end
+function engine.draw(x, y) engine.at = x .. "," .. y end
+RegionDoors.install(engine, { doors = { Ours = { left = -5, down = -4, frame_height = 20 } } }, owns,
+  function() return current end)
+RegionDoors.install(engine, { doors = { Ours = { left = 1, down = 2, frame_height = 13 } } },
+  function(id) return id == "JO_A" end, function() return current end)
+engine._activeAnim = { tile = "Ours" }
+for _, row in ipairs({ { "FR_A", "105,88" }, { "JO_A", "99,98" }, { "FR_A", "105,88" } }) do
+  current = row[1]
+  engine.getDoorEntryAt(current, 1, 1)
+  engine.draw(100, 100)
+  t.equal(engine.at, row[2], "a door that two regions have is moved once, on " .. current)
+end
+
 local entered, clock = {}, nil
 local animation = { _rse = "emerald's clock" }
 function animation.enterMap(pair) entered[#entered + 1] = pair end

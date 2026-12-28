@@ -119,7 +119,7 @@ return {
     { 30, 11, "door", to = "JO_OLIVINE_FAMILY_HOUSE", at = 1 },
     { 25, 11, "door", to = "JO_OLIVINE_HEALED_HOUSE", at = 1 },
     { 13, 17, "door", to = "JO_OLIVINE_FISHERS_HOUSE", at = 1 },
-    { 31, 29, "door", to = "JO_LIGHTHOUSE_1F", at = 1 },
+    { 31, 27, "door", to = "JO_LIGHTHOUSE_1F", at = 1 },
     { 19, 29, "down", to = "JO_OLIVINE_PORT", at = 1 },
     { 20, 29, "down", to = "JO_OLIVINE_PORT", at = 1, aside = true },
   },

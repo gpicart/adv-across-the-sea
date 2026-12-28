@@ -187,6 +187,7 @@ local function entrance(c)
   c:box(GLASS[1], 49, 198, 2, 20)
   c:box(GLASS[1], 57, 198, 2, 20)
   c:light("light", 45, 194, 22, 28)
+  c:door("glass", 49, 198, 14, 24)
 end
 
 return { draw = function()

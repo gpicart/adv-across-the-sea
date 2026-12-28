@@ -44,6 +44,7 @@ function HouseParts.door(c, tones, x, y, h, glass)
   end
   c:box(WHITE, x + 1, y + h - 6, 2, 3)
   c:box(DUSK, x + 3, y + h - 5, 1, 2)
+  c:door("swing", x + 1, y + 1, 14, h - 2)
 end
 
 -- A roof whose ridge comes towards us: a flat middle, `flat` wide, and two
