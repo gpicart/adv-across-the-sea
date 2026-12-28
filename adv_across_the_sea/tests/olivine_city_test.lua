@@ -11,14 +11,15 @@ local things, quay = Kit.module("MapThings"), Kit.module("OlivineQuay")
 local city, tower = Kit.module("PlaceOlivine"), Kit.module("PlaceLighthouse")
 
 local grid = MapGrid.new(city, {})
-local blocks = MapBlocks.new(grid, things)
+local blocks, solids = MapBlocks.new(grid, things), grid:solids(things)
 t.equal(quay.WIDE .. "x" .. quay.HIGH, grid.width .. "x" .. grid.height, "the ground is as large as the city")
 t.check(quay.seen(20, 13), "the town is of stone")
 t.check(grid:letter(10, 14) == "." and grid:letter(23, 16) == "." and grid:letter(24, 16) == "~",
   "from house to house and as far as the sea, as in Crystal")
+for y = 8, 16 do t.equal(grid:cell(22, y, solids).coll, 7, "the fence goes down to the MART: row " .. y) end
 t.check(not quay.seen(8, 26), "the beach is not")
 
-local solids, swum = grid:solids(things), 0
+local swum = 0
 for y = 0, grid.height - 1 do
   for x = 0, grid.width - 1 do
     local isSea = grid:letter(x, y) == "~"
