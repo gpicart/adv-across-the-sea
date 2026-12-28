@@ -7,8 +7,8 @@
 local Kit = dofile(debug.getinfo(1, "S").source:match("^@(.*/)") .. "kit.lua")
 local M, U, check, equal = Kit.M, Kit.U, Kit.check, Kit.equal
 
-local BALL, PREMIER, POTION, SUPER, FLAMETHROWER, HIDDEN_POWER = 4, 12, 13, 22, 323, 298
-local STOCK = { BALL, 3, POTION, SUPER, 14, 18, 86, FLAMETHROWER, HIDDEN_POWER, 305 }
+local GREAT, BALL, PREMIER, POTION, SUPER, FLAMETHROWER, HIDDEN_POWER = 3, 4, 12, 13, 22, 323, 298
+local STOCK = { BALL, GREAT, POTION, SUPER, 14, 18, 86, FLAMETHROWER, HIDDEN_POWER, 305 }
 local MONEY = 12500
 -- An icon of its own, dolls, a poster of two blocks, a mat, and big things.
 local DECOR = { 19, 77, 83, 101, 72, 48, 59, 38, 34, 112, 33, 3 }
@@ -126,6 +126,30 @@ local function buyTen()
   equal(count(BALL), 10, "ten are bought")
   equal(count(PREMIER), 1, "and one is a present")
   Kit.tap("a", 6)
+end
+
+-- Thirty of one kind at once.
+local function buyThirty(item, name)
+  local before = count(PREMIER)
+  Kit.session().money = 30000
+  cursorTo(item)
+  Kit.tap("a", 6)
+  for _ = 1, 3 do Kit.tap("right", 6) end
+  Kit.tap("down", 6)
+  equal(menu().qty, 30, "thirty are asked for")
+  Kit.tap("a", 6)
+  Kit.tap("a", 6)
+  Kit.tap("a", 6)
+  shot("premier-" .. name)
+  equal(count(PREMIER) - before, 3, "three presents with thirty " .. name)
+  Kit.tap("a", 6)
+  equal(menu().state, "list", "the list is back")
+  Kit.session().money = MONEY
+end
+
+local function buyMany()
+  buyThirty(BALL, "poke")
+  buyThirty(GREAT, "great")
 end
 
 local function heldArrow()
@@ -287,5 +311,5 @@ local function clerks()
   end
 end
 
-return Kit.run("padshop", { setup, clerks, list, buyOne, buyTen, heldArrow, refusals, selling, decorations, everyShop,
-  sale, classic })
+return Kit.run("padshop", { setup, clerks, list, buyOne, buyTen, buyMany, heldArrow, refusals, selling, decorations,
+  everyShop, sale, classic })

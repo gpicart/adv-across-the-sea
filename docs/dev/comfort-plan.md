@@ -99,8 +99,9 @@ shops, and nobody could tell which ones are half. So it is **every shop**,
 rounded down, never under 1.
 
 - Selling pays what it always did, so buying and selling earns nothing. The
-  one exception is the PREMIER BALL given with ten POKé BALLS, which can
-  be sold.
+  one exception is the PREMIER BALL given with every ten Balls
+  (`src/PremierGift.lua`), which can be sold. That is why PREMIER BALLS
+  themselves bring none.
 - Mr. EV, Mr. IV and Mrs. Nature (Advance Learning) charge half too. Their
   CHEAP value stays as it is, 100.
 - Coins, Battle Points and entrance fees stay the same.
