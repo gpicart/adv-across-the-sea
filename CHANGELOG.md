@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- When JESSIE, JAMES and MEOWTH are blown away without their balloon, each flies to where their star twinkles. Before, they went straight up and the stars were in the corner of the screen.
 - The move of an HM can always be forgotten like any other: when a POKéMON levels up, with a TM, with a tutor and when it remembers a move. Before, FREE HM had to be on and the HM in the BAG.
 - The BADGES of Kanto and Hoenn on the TRAINER PASS are in several colours each. Each had a single colour before, and Hoenn's first two looked almost the same.
 - The two ADMINS of the ROCKET WAREHOUSE of FIVE ISLAND fight together.

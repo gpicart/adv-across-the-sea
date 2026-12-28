@@ -90,7 +90,7 @@ function RocketScenes:leave(isOutside, over)
   end
   for _, who in ipairs(ORDER) do self.engine.Objects.removeObject(RocketTrio.PERSON[who]) end
   if not isOutside then return self.blast:start(people, over) end
-  self.balloon:start(people, function(flying, far) self.blast:start(flying, over, far) end)
+  self.balloon:start(people, function(flying, far) self.blast:start(flying, over, { balloon = far }) end)
 end
 
 local function all(bytes)
