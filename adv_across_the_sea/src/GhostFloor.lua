@@ -3,6 +3,7 @@
 --
 --   I  a floor of the shrine      x  the same, with a rope   s  a stone in the air
 --   p  the way, not seen          o  the dark                W  a wall
+--   q  not seen either, and leads nowhere
 local folder = (...):gsub("[^.]+$", "")
 local GhostWall = require(folder .. "GhostWall")
 local GymRoom = require(folder .. "GymRoom")
@@ -20,7 +21,7 @@ GhostFloor.FLOOR = HoleFloor.new({
   "oooooooxxIIIIIIIIxxooooooo",
   "oooooooxxIIIIIIIIxxooooooo",
   "ooooooooooooopoooooooooooo",
-  "ooooooooooppopssoooooooooo",
+  "ooooooooooqqopssoooooooooo",
   "oooooooooooooopooooooooooo",
   "oooooooooosppppooooooooooo",
   "ooooooooooopoooooooooooooo",
@@ -28,16 +29,16 @@ GhostFloor.FLOOR = HoleFloor.new({
   "ooooooooooopoopooooooooooo",
   "oooooooooooppppooooooooooo",
   "oooooooooooooopooooooooooo",
-  "oooooooooopspppooooooooooo",
+  "ooooooooooqspppooooooooooo",
   "oooooooxIIIIIIIIIIxooooooo",
   "oooooooxIIIIIIIIIIxooooooo",
   "oooooooxIIIIIIIIIIxooooooo",
   "oooooooxIIIIIIIIIIxooooooo",
   "WWWWWWWWWWWWWWWWWWWWWWWWWW",
-}, "Ips")
+}, "Ipqs")
 
 local INK, WHITE = { 41, 24, 57 }, { 255, 255, 255 }
-local DEEP = { { 74, 57, 123 }, { 57, 41, 99 }, { 49, 33, 82 }, { 140, 115, 198 } }
+local DEEP = { { 74, 57, 123 }, { 57, 41, 99 }, { 49, 33, 82 } }
 local BOARD = { { 148, 123, 173 }, { 123, 99, 156 }, { 99, 74, 132 }, { 74, 49, 107 } }
 local FRONT = { { { 99, 66, 107 }, 0, 7 }, { { 74, 49, 90 }, 4, 3 }, { INK, 7, 1 }, { INK, 0, 1 } }
 local CLOTH = { { 189, 82, 115 }, { 165, 57, 99 }, { 198, 82, 107 }, { 90, 33, 74 } }
@@ -46,10 +47,10 @@ local PAPER = { { 231, 222, 255 }, { 198, 189, 231 } }
 local GOLD = GymRoom.GOLD
 
 -- The dark, in slow waves with a mote here and there: one tile of two cells.
+-- The motes are dim, for what shines there is the way (src/GhostSteps.lua).
 local function dark(x, y)
   local column, line = x % 32, y % 32
-  if column == 7 and line == 9 or column == 23 and line == 22 then return DEEP[4] end
-  if math.abs(column - 7) + math.abs(line - 9) == 1 then return DEEP[1] end
+  if column == 7 and line == 9 or column == 23 and line == 22 then return DEEP[1] end
   local wave = 2.5 * math.sin(column / 32 * 6.283)
   wave = wave < 0 and math.ceil(wave) or math.floor(wave)
   return (line + wave) % 16 < 5 and DEEP[2] or DEEP[3]
@@ -123,16 +124,9 @@ local PINK = { k = { 74, 33, 99 }, a = { 140, 66, 181 }, b = { 206, 107, 222 }, 
 local WISPS = { { 130, 110, BLUE }, { 268, 196, PINK, true }, { 24, 150, PINK }, { 384, 140, BLUE, true },
   { 96, 214, BLUE, true }, { 288, 104, PINK }, { 120, 168, PINK, true }, { 382, 282, PINK }, { 14, 286, BLUE },
   { 270, 236, BLUE } }
-local SPARKS = { { 160, 136 }, { 250, 150 }, { 186, 212 }, { 100, 140 }, { 310, 150 }, { 64, 66 }, { 350, 72 },
-  { 210, 170 } }
 
 local function spirits(c)
   for _, one in ipairs(WISPS) do c:placed(WISP, one[3], one[1], one[2], one[4]) end
-  for _, one in ipairs(SPARKS) do
-    c:box({ 189, 165, 239 }, one[1] - 2, one[2], 5, 1)
-    c:box({ 189, 165, 239 }, one[1], one[2] - 2, 1, 5)
-    c:dot(WHITE, one[1], one[2])
-  end
 end
 
 local WAX, FLAME = { 255, 247, 222 }, { { 255, 239, 148 }, { 247, 148, 66 } }
@@ -162,7 +156,7 @@ local function pillar(c, x, y)
 end
 
 local function draw(c)
-  c:tiles("opsWIx", dark)
+  c:tiles("opqsWIx", dark)
   c:tiles("Ix", boards)
   c:rims("Ix", INK, BOARD[1], c:front(FRONT, INK, 8, 5, { 0.7, 0.7, 0.7 }))
   wear(c)
