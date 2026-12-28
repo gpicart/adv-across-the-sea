@@ -64,8 +64,7 @@ local function pit(c, x, y, high, reach)
   end
 end
 
-local CRACKS = { { -9, 4, -20, 1 }, { -8, 12, -17, 17 }, { 8, 3, 19, -3 }, { 8, 12, 21, 14 }, { -2, 15, -5, 22 },
-  { 3, 0, 6, -7 } }
+local CRACKS = { { -9, 4, -20, 1 }, { -8, 12, -17, 17 }, { 8, 3, 19, 1 }, { 8, 12, 21, 14 }, { -2, 15, -5, 22 } }
 
 local function weakSpot(c)
   local x, y = PIT[1] + 8, PIT[2]
@@ -141,9 +140,28 @@ local function whole()
   end)
 end
 
+local NEAR = 16 -- from the hole to the ends of its cracks, at each side
+
+-- The floor where the hole will be: only what the hole changes is painted.
+local function unbroken()
+  local wide, high = NEAR * 2 + 16, 32
+  local broken = GymRoom.new(BurnedPlan)
+  broken.pixels = {}
+  weakSpot(broken)
+  return Picture.draw(wide, high, function(c)
+    for y = 0, high - 1 do
+      for x = 0, wide - 1 do
+        local column, line = PIT[1] - NEAR + x, PIT[2] + y
+        if broken.pixels[line * broken.width + column] then c:dot(boardAt(column, line), x, y) end
+      end
+    end
+  end)
+end
+
 -- `pieces`: those of src/Furniture.lua.
 function BurnedFloor.add(pieces)
   pieces.wholeBoards = { draw = whole, high = 1, flat = true, solid = { "." } }
+  pieces.soundBoards = { draw = unbroken, high = 2, flat = true, solid = { "...", "..." } }
   return pieces
 end
 

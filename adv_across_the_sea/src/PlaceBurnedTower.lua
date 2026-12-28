@@ -1,5 +1,6 @@
 -- BURNED TOWER: Silver is looking for what sleeps under it, and it is the
--- player who falls and wakes it up.  The ladder between the two floors is only
+-- player who falls and wakes it up: the floor is whole until Silver loses,
+-- and then it breaks under them.  The ladder between the two floors is only
 -- there once the three have gone, as in Crystal: before, the way down is the
 -- hole, and the way out is past them.
 local TOWN, CELLAR = "JO_ECRUTEAK_CITY", "JO_BURNED_TOWER_B1F"
@@ -10,37 +11,47 @@ local SCORN = {
     .. "And you'd never catch a POKéMON of\nlegend anyway." },
 }
 
+-- The flag that opens the hole takes Silver away, too, the next time.
+local BREAK = { "ifSet", "SILVER_LEFT_BURNED", no = {
+  { "silence" },
+  { "sound", "SE_M_EARTHQUAKE" },
+  { "watch", "floorShakes" },
+  { "walk", "player", "!", "wait", "wait", "wait" },
+  { "set", "SILVER_LEFT_BURNED" },
+  { "sound", "SE_BREAKABLE_DOOR" },
+  { "gates" },
+  { "watch", "boardsBreak" },
+  { "sound", "SE_FALL" },
+  { "watch", "playerSinks" },
+  { "walk", "silver", "!", "wait" },
+  { "say", "SILVER: Humph! What are you doing,\nfalling into a hole?" },
+} }
+local SINK = { "drop", CELLAR, 14, 13 }
+
 local MEETING = {
-  { "walk", "player", "look left" },
   { "walk", "silver", "look right", "!", "wait" },
   { "song", "MUS_RG_ENCOUNTER_RIVAL" },
-  -- Round the hole, to the cell below the player's.
-  { "walk", "silver", "down", "right", "right", "right", "look up" },
-  { "walk", "player", "look down" },
+  -- To the boards that will not hold.
+  { "walk", "player", "left" },
+  { "walk", "silver", "right" },
   { "say", "SILVER: ……\n…Oh. It's you.\\p"
     .. "They say that POKéMON of legend sleep\nhere. I came for them.\\p"
     .. "And there's nothing! All this way to\nan old ruin for nothing!\\p"
     .. "It's your fault. You bring bad luck!" },
   { "fight", "silver3", won = SCORN },
-  { "walk", "silver", "left", "left", "left", "up", "look right" },
   { "var", "BURNED", 1 },
-  { "song" },
-  { "sound", "SE_M_EARTHQUAKE" },
-  { "walk", "player", "look left", "!", "wait" },
-  { "say", "The floor creaks.\\pAround that hole, the boards look\nvery weak…" },
+  BREAK,
+  SINK,
 }
 
--- Silver sees the first fall; whoever comes back later falls alone.
+-- Whoever comes back later finds the hole, and falls alone; and who beat
+-- Silver when the floor did not break yet, breaks it now.
 local FALL = {
-  { "ifSet", "SILVER_LEFT_BURNED", no = {
-    { "walk", "player", "!", "look down", "wait" },
-    { "walk", "silver", "look right", "!", "wait" },
-    { "say", "SILVER: Humph! What are you doing,\nfalling into a hole?" },
-    { "set", "SILVER_LEFT_BURNED" },
+  { "ifSet", "SILVER_LEFT_BURNED", yes = { { "sound", "SE_FALL" }, { "watch", "playerSinks" } }, no = {
+    { "walk", "silver", "look right" },
+    BREAK,
   } },
-  { "sound", "SE_FALL" },
-  { "say", "The boards break!" },
-  { "go", CELLAR, 14, 13 },
+  SINK,
 }
 
 -- EUSINE introduces himself to whoever comes in, and goes back to his search.
@@ -57,24 +68,36 @@ local HELLO = {
   { "var", "EUSINE_MET", 1 },
 }
 
+local LEAPS = { "sound", "SE_WARP_OUT" }
+
+-- In silence, but for what each one cries when it wakes up.
 local AWAKE = {
   { "walk", "player", "look up" },
+  { "silence" },
   { "say", "…!" },
   { "walk", "raikou", "!", "look down", "wait", "wait" },
-  { "sound", "SE_THUNDER" },
+  { "cry", "RAIKOU" },
+  LEAPS,
   { "walk", "raikou", "leap left", "leap left", "leap left" },
   { "leave", "raikou" },
   { "walk", "entei", "!", "look down", "wait", "wait" },
+  { "cry", "ENTEI" },
+  LEAPS,
   { "walk", "entei", "leap right", "leap right", "leap right" },
   { "leave", "entei" },
-  { "walk", "suicune", "down", "wait", "wait", "wait" },
+  { "walk", "suicune", "down", "wait" },
+  { "cry", "SUICUNE" },
+  { "walk", "suicune", "wait", "wait" },
   { "say", "SUICUNE looks at you for a moment,\nas if it knew you." },
   -- Round the player, and past them.
+  LEAPS,
   { "walk", "suicune", "leap right", "leap down", "leap down", "leap left" },
   { "walk", "player", "look down" },
   { "cry", "SUICUNE" },
+  LEAPS,
   { "walk", "suicune", "leap down", "leap down", "leap down" },
   { "leave", "suicune" },
+  { "song" },
   { "set", "BEASTS_GONE" },
   { "gates" },
   { "set", "SEARCHERS_OFF_TOWER" },
@@ -111,7 +134,7 @@ return {
     song = "MUS_RG_POKE_TOWER",
     room = { walls = "burned", width = 16, height = 17 },
     things = { { "burnedRuins", 0, 0 } },
-    gates = { { "BEASTS_GONE", "wholeBoards", 5, 16 } },
+    gates = { { "BEASTS_GONE", "wholeBoards", 5, 16 }, { "SILVER_LEFT_BURNED", "soundBoards", 7, 10 } },
     doors = {
       { 7, 16, "down", to = TOWN, at = 5 },
       { 5, 16, "ladder", to = CELLAR, at = 1 },

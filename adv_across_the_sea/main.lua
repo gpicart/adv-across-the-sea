@@ -313,7 +313,7 @@ local MODULES = {
   "Apricorns", "KurtBalls", "KurtBallPainter", "KurtsWork", "CornerPrizes", "CornerFlip", "JohtoTrades",
   "FruitTrees", "OwnCalendar", "Boulders", "OwnRematches", "NewBarkFriend", "TitleScreen", "TitlePainter",
   "MapLayouts", "RegionRules", "VoxelDiorama", "SuperVoxel", "DeepMaps", "RoomPcs", "KurtsGlow", "FlatFall",
-  "GhostSteps",
+  "GhostSteps", "HoleDrop",
 }
 
 -- The engine's modules the steps below use, by the name they are given.
@@ -1329,6 +1329,8 @@ local function installOwnRegion(m, engine, region, kanto, mod, scenes, looks)
     { league = function() return league:isWon() end, badges = progress.badges })
   local oddEgg = m.OddEgg.new(engine)
   oddEgg:install()
+  local hole = m.HoleDrop.new(engine)
+  hole:install()
   local story = newOwnStory(m, engine, region, pictures, kanto,
     { contest, league, m.OddWilds.new(engine), oddEgg,
       m.BugsysMachine.new(engine, mod.find), m.KenyaLetter.new(engine),
@@ -1336,7 +1338,7 @@ local function installOwnRegion(m, engine, region, kanto, mod, scenes, looks)
       ruins, m.LaprasSong.new(region, engine), m.KurtsWork.new(region, engine),
       m.CornerPrizes.new(region, engine, mod.find),
       m.CornerFlip.new(region, engine, scenes), trades, newTrain(m, engine, mod), pass, silver, lucky, buena,
-      gsBall, m.StoreLift.new(region, engine) })
+      gsBall, m.StoreLift.new(region, engine), hole })
   local music = newGscMusic(m, engine, region, mod, owns)
   if music then story.songs = music:songs(story.songs) end
   story:install({ friend = function() return friend:name() end, peak = function() return pass:name() end })

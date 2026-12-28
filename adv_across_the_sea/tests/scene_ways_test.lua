@@ -117,7 +117,7 @@ function ACTS.leave(_, state, step) state.at[step[2]].isThere = false end
 -- The one who runs through the trees of ILEX has a suite of his own
 -- (farfetchd_test.lua): where he stands is in a variable.
 local ELSEWHERE = { duck = true }
-local ENDS = { go = true, stop = true, ride = true, theirs = true }
+local ENDS = { go = true, drop = true, stop = true, ride = true, theirs = true }
 
 local function branchesOf(step, state)
   if step[1] == "ifFacing" and state.facing then return { (state.facing == step[2] and step.yes or step.no) or {} } end
@@ -192,7 +192,7 @@ end
 
 local function findArrivals(steps)
   if type(steps) ~= "table" then return end
-  if steps[1] == "go" then arrives(steps[2], steps[3], steps[4]) end
+  if steps[1] == "go" or steps[1] == "drop" then arrives(steps[2], steps[3], steps[4]) end
   for _, inner in pairs(steps) do findArrivals(inner) end
 end
 
