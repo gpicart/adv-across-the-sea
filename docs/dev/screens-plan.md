@@ -118,9 +118,9 @@ cards.
 - **Right**, a row for each: name, level or the badge of its state, HP and its
   bar. The actions take the place of the rows, in two columns past six.
 - **The held item**, icon and name, at the bottom right for the one under the
-  cursor. Only where the team is looked at: not in battle, not while an item
-  is used or given, not where one is chosen. Never over a picture or beside
-  the names.
+  cursor. Only where the team is looked at and where an item is given, which
+  would take its place: not in battle, not while an item is used, not where
+  one is chosen. Never over a picture or beside the names.
 - **No CANCEL.** The engine's cursor has a seventh place for it; ours goes
   round the six and B leaves. Where several are chosen, the seventh is READY.
 - **The option** is BAG & SUMMARY.
