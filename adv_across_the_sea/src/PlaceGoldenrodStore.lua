@@ -47,7 +47,7 @@ return {
     { "OBJ_EVENT_GFX_LITTLE_BOY", 3, 6, "left", talk = {
       { "say", "Mum always finds it cheaper.\nAlways. It takes all day." },
     } },
-  }, { 8, "1F RECEPTION\n2F FOR TRAINERS\\l3F FOR BATTLES\\l4F MEDICINE\\l5F MACHINES\\lROOF TO REST" }),
+  }, { 8, "1F RECEPTION\n2F FOR TRAINERS\\l3F FOR BATTLES\\l4F STONES, VITAMINS\\l5F MACHINES\\lROOF TO REST" }),
   floor("2F", {
     { 3, 2, "stairsLeft", to = id("1F"), at = 3 },
     { 9, 2, "stairsUp", to = id("3F"), at = 1 },
@@ -78,15 +78,16 @@ return {
     { 3, 2, "stairsLeft", to = id("3F"), at = 2 },
     { 9, 2, "stairsUp", to = id("5F"), at = 1 },
   }, {
-    { CLERK, 3, 13, "up", talk = { { "shop", "storeVitamins" } } },
+    { CLERK, 3, 13, "up", talk = { { "shop", "storeStones" } } },
     { "OBJ_EVENT_GFX_COOLTRAINER_M", 6, 6, "right", restless = true, talk = {
-      { "say", "PROTEIN is for ATTACK, and IRON for\nDEFENSE. I give mine both." },
+      { "say", "PROTEIN is for ATTACK, and IRON for\nDEFENSE. I give mine both.\\p"
+        .. "And with a stone from the same clerk,\nsome POKéMON evolve on the spot!" },
     } },
     { "OBJ_EVENT_GFX_BUG_CATCHER", 10, 11, "down", restless = true, talk = {
       { "say", "There are POKéMON that evolve only if\nyou trade them.\\p"
         .. "I know four: MACHOKE, KADABRA,\nHAUNTER and… GRAVELER!" },
     } },
-  }, { 4, "4F  MEDICINE\nFor POKéMON in top form" }),
+  }, { 4, "4F  STONES AND VITAMINS\nFor POKéMON that grow" }),
   floor("5F", {
     { 9, 2, "stairsUp", to = id("4F"), at = 2 },
     { 3, 2, "stairsLeft", to = id("ROOF"), at = 1 },

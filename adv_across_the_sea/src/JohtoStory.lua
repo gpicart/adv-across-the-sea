@@ -784,7 +784,10 @@ JohtoStory.marts = {
     "ITEM_POKE_DOLL" },
   storeBattle = { "ITEM_X_SPEED", "ITEM_X_SPECIAL", "ITEM_X_DEFEND", "ITEM_X_ATTACK", "ITEM_DIRE_HIT",
     "ITEM_GUARD_SPEC", "ITEM_X_ACCURACY" },
-  storeVitamins = { "ITEM_PROTEIN", "ITEM_IRON", "ITEM_CARBOS", "ITEM_ZINC", "ITEM_CALCIUM", "ITEM_HP_UP" },
+  -- One clerk for both: Advance Evolutions adds its items to who sells the six
+  -- vitamins, and leaves out what is on the list already.
+  storeStones = { "ITEM_FIRE_STONE", "ITEM_WATER_STONE", "ITEM_THUNDER_STONE", "ITEM_LEAF_STONE", "ITEM_SUN_STONE",
+    "ITEM_MOON_STONE", "ITEM_PROTEIN", "ITEM_IRON", "ITEM_CARBOS", "ITEM_ZINC", "ITEM_CALCIUM", "ITEM_HP_UP" },
   storeMachines = { "ITEM_TM10", "ITEM_TM16", "ITEM_TM17", "ITEM_TM20", "ITEM_TM27", "ITEM_TM33" },
 }
 
