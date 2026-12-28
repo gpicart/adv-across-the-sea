@@ -27,20 +27,12 @@ local function shade(rgb, much)
   return tones[rgb]
 end
 
--- The boards: a joint here and there, and a vein along some.
+-- The boards: a joint here and there.
 local function boardAt(x, y)
   local row, line = math.floor(y / PLANK), y % PLANK
   local along = x + math.floor(Pixels.chance(row, 3, 1) * 64)
-  local plank = math.floor(along / 64)
-  if line == PLANK - 1 then return BOARD[4] end
-  if along % 64 == 0 then return BOARD[4] end
-  if line == 0 then return BOARD[1] end
-  local tone = Pixels.chance(plank, row, 4) < 0.35 and 1 or 2
-  local vein = Pixels.chance(plank, row, 7) * 5
-  if line == 2 + math.floor(vein / 2) and (along + row * 13) % 64 > 18 + vein * 3 and (along + row * 13) % 64 < 46 then
-    return BOARD[3]
-  end
-  return BOARD[tone]
+  if line == PLANK - 1 or along % 64 == 0 then return BOARD[3] end
+  return BOARD[line == 0 and 1 or 2]
 end
 
 -- Flat stones without a rule, by which of their middles is the nearest.
@@ -75,8 +67,7 @@ local function reedAt(along, across, wide)
     return CLOTH[(across == 0 or across == wide - 1) and 3 or (along + across) % 4 == 0 and 1 or 2]
   end
   if along == 0 then return TATAMI[3] end
-  local isKnot = (along + across * 3) % 11 == 0
-  return TATAMI[(across % 2 == 0 or isKnot) and 2 or 1]
+  return TATAMI[across % 4 == 0 and 2 or 1]
 end
 
 local function matAt(x, y)
@@ -135,7 +126,7 @@ function KurtsRoom.floor(c, high, shadows)
   for y = WALL, high - 1 do
     for x = 0, c.width - 1 do
       local tone = groundAt(x, y)
-      if isShaded(x, y) then tone = shade(tone, 0.8) elseif isSunny(x, y) then tone = shade(tone, 1.13) end
+      if isShaded(x, y) then tone = shade(tone, 0.8) elseif isSunny(x, y) then tone = shade(tone, 1.06) end
       c:dot(tone, x, y)
     end
   end
@@ -146,7 +137,6 @@ local function post(c, x)
   c:box(TIMBER[2], x + 1, 6, 5, WALL - 6)
   c:box(TIMBER[1], x + 1, 6, 1, WALL - 6)
   c:box(TIMBER[3], x + 4, 6, 2, WALL - 6)
-  for i = 0, 2 do c:box(TIMBER[3], x + 2 + i % 2, 10 + i * 7, 1, 4) end
 end
 
 local function beam(c)

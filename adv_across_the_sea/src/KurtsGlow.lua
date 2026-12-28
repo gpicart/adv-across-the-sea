@@ -1,6 +1,6 @@
 -- What moves in KURT's workshop (src/KurtsWorkshop.lua): the fire in its
 -- hearth and the garden by the window, both behind the wall, and over the
--- room their light, sparks, dust in the sun and the steam of the tea.
+-- room a little of their light, some sparks and the steam of the tea.
 local folder = (...):gsub("[^.]+$", "")
 local FoundryGlow = require(folder .. "FoundryGlow")
 local KurtsHearth = require(folder .. "KurtsHearth")
@@ -107,18 +107,6 @@ local function drawSparks(view, time, x, y, count, high, wide)
   end
 end
 
--- Dust, from the window down to the sun on the boards.
-local function drawDust(view, time)
-  for i = 1, 14 do
-    local turn = time / (7 + i % 4) + Pixels.chance(i, 1, 2)
-    local share = turn % 1
-    local x = WINDOW.x + share * 26 + (Pixels.chance(i, 3, 2) - 0.5) * 18 + math.sin(time * 0.7 + i) * 2
-    local left, top = view:seen(1, x, WINDOW.y + 14 + share * 32)
-    love.graphics.setColor(1, 1, 0.86, math.sin(share * math.pi) * 0.75)
-    love.graphics.rectangle("fill", left, top, 1, 1)
-  end
-end
-
 local function drawSteam(view, time)
   for i = 1, 5 do
     local share = (time / 2.6 + i / 5) % 1
@@ -134,14 +122,13 @@ function KurtsGlow.over(view)
   g.setScissor(left, top, view.floor.wide, view.floor.high)
   local flicker = 0.03 * math.sin(time * 9) + 0.02 * math.sin(time * 23)
   local x, y = view:seen(1, MOUTH.x + MOUTH.w / 2, MOUTH.y + MOUTH.h - 4)
-  FoundryGlow.glow(46, x, y, { 1, 0.45, 0.15 }, 0.2 + flicker)
+  FoundryGlow.glow(46, x, y, { 1, 0.45, 0.15 }, 0.09 + flicker / 2)
   x, y = view:seen(1, ANVIL.x, ANVIL.y + 7)
-  FoundryGlow.glow(14, x, y, { 1, 0.5, 0.15 }, 0.2 + 0.07 * math.sin(time * 2.2))
+  FoundryGlow.glow(14, x, y, { 1, 0.5, 0.15 }, 0.08 + 0.04 * math.sin(time * 2.2))
   x, y = view:seen(1, LAMP.x, LAMP.y)
-  FoundryGlow.glow(20, x, y, { 1, 0.8, 0.4 }, 0.2 + flicker / 2)
-  drawSparks(view, time, MOUTH.x + 10, MOUTH.y + 14, 12, 26, 26)
+  FoundryGlow.glow(20, x, y, { 1, 0.8, 0.4 }, 0.08 + flicker / 4)
+  drawSparks(view, time, MOUTH.x + 10, MOUTH.y + 14, 5, 22, 20)
   drawSparks(view, time, ANVIL.x, ANVIL.y + 4, 4, 12, 14)
-  drawDust(view, time)
   drawSteam(view, time)
   g.setScissor()
 end
