@@ -43,9 +43,10 @@ A save where nobody touched a row takes its default, whatever it was before.
 - A on a tree, a rock, a boulder, the water or a waterfall asks as always.
   FLY and FLASH show in every Pokemon's menu, and A on a visited city of the
   POKéPAD's MAP flies.
-- With the row ON, an HM move can be forgotten like any other. Nobody gets
-  stuck: the HM stays in the bag. With the row OFF again, the move has to be
-  taught again, as always.
+- An HM move can be forgotten like any other, with the row ON or OFF and with
+  or without the HM (gpicart, 2026-12-28; before, only with ON and the HM in
+  the bag). Nobody gets stuck: an HM never leaves the bag and can teach its
+  move again.
 - DIG, TELEPORT, SWEET SCENT, SECRET POWER and the rest still need a Pokemon
   that knows them.
 
