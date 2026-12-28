@@ -31,7 +31,24 @@ function MapBlocks.new(grid, things)
     for x = 0, grid.width - 1 do self.numbers[#self.numbers + 1] = self:number(x, y) end
   end
   self.border = self:borderOf(grid.place)
+  self.gates = self:gatesOf(grid.place)
   return self
+end
+
+-- What is there only `later`, once its flag is set, as src/RoomGates.lua has
+-- those of a room: until then its cells are nothing but ground, and walked.
+function MapBlocks:gatesOf(place)
+  local out = {}
+  for i, row in ipairs(place.later or {}) do
+    local cells = {}
+    for at, cell in ipairs(row[2]) do
+      local x, y = cell[1], cell[2]
+      cells[at] = { x, y, bridge = true, open = self.numbers[self:key(x, y) + 1],
+        shut = self:plainNumber(GroundBlocks.at(self.grid, x, y), self.grid:cell(x, y, {}).behavior) }
+    end
+    out[i] = { row[1], cells = cells }
+  end
+  return out
 end
 
 function MapBlocks:key(x, y) return y * self.grid.width + x end

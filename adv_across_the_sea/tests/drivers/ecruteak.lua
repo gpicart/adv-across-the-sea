@@ -213,11 +213,42 @@ local function theater()
   Kit.equal(has("ITEM_HM03"), 1, "SURF")
 end
 
+-- The ladder is only there once the three have gone; before, whoever steps on
+-- its place stays on that floor.
+local function noLadder()
+  Kit.go(TOWER, 5, 15, "down")
+  Kit.shot("no-ladder-down")
+  Kit.step("down")
+  U.wait(60)
+  Kit.equal(Kit.where(), TOWER .. " 5,16", "no ladder goes down yet")
+  Kit.go(CELLAR, 12, 19, "left")
+  Kit.shot("no-ladder-up")
+  Kit.step("left")
+  U.wait(60)
+  Kit.equal(M.Map.current, CELLAR, "nor up")
+  Kit.check(M.Player.cellX <= 11, "from its place, which is walked")
+end
+
+local function ladder()
+  Kit.go(CELLAR, 12, 19, "left")
+  Kit.shot("ladder-up")
+  Kit.step("left")
+  Kit.waitFor(function() return M.Map.current == TOWER end, 300)
+  Kit.equal(M.Map.current, TOWER, "the ladder goes up")
+  U.wait(60)
+  Kit.shot("ladder-down")
+  Kit.go(TOWER, 5, 15, "down")
+  Kit.step("down")
+  Kit.waitFor(function() return M.Map.current == CELLAR end, 300)
+  Kit.equal(M.Map.current, CELLAR, "and down")
+end
+
 local function tower()
   Kit.go(TOWER, 7, 15, "up")
   Kit.shot("burned-tower")
   talkTo(TOWER, 10, 14, "up", "eusine")
   talkTo(TOWER, 11, 15, "right", "morty-out")
+  noLadder()
   Kit.go(TOWER, 10, 10, "left")
   Kit.step("left")
   Kit.waitFor(M.Message.isOpen, 400)
@@ -246,6 +277,7 @@ local function tower()
   Kit.shot("eusine-thanks")
   Kit.finish("a")
   Kit.equal(var("BEASTS"), 2, "EUSINE follows SUICUNE")
+  ladder()
 end
 
 local function gym()
