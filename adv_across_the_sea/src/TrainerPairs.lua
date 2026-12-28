@@ -74,12 +74,6 @@ function TrainerPairs:wayOf(person, taken)
   return PairWalk.find(cellOf(person), cellOf(self.engine.Player), taken, self:canStep(person))
 end
 
--- To the door or the stairs they leave by.
-function TrainerPairs:wayOut(person)
-  local door = self.engine.Collision._mapDef.warps[1]
-  return PairWalk.to(cellOf(person), door, cellOf(self.engine.Player), self:canStep(person)) or {}
-end
-
 -- Both against the player, `first` from `dist` cells away.  False when it
 -- cannot be: then `first` fights alone.
 function TrainerPairs:call(game, first, dist, facing)
@@ -155,7 +149,7 @@ function TrainerPairs:finish(ids, done, ...)
   local start = space.startScript
   function space.startScript()
     local people = { self:personOf(ids[1]), self:personOf(ids[2]) }
-    local key = PairEndings.write(space.ensureBundle(), ending, people, function(who) return self:wayOut(who) end)
+    local key = PairEndings.write(space.ensureBundle(), ending, people)
     return start(key, people[1].localId)
   end
   local ok, why = pcall(done, ...)

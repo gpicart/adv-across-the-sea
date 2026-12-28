@@ -69,7 +69,7 @@ A driver plays the real game headless with the mod installed. It needs the playe
     tools/driver.sh adv_across_the_sea/tests/drivers/phone.lua  # the POKéPAD's PHONE: contacts of the three regions, calling them
     tools/driver.sh adv_across_the_sea/tests/drivers/devon.lua  # where the POKéNAV went: MR. STONE and the scientist outside, also with MENU on CLASSIC
     tools/driver.sh adv_across_the_sea/tests/drivers/seapeople.lua # the nurses who are cousins, the MAGIKARP salesman of SLATEPORT CITY and the bird's shadow
-    DRIVER_SHARDS=4 tools/driver.sh adv_across_the_sea/tests/drivers/rocket.lua # JESSIE, JAMES and MEOWTH: with a team, with one POKéMON, losing, and past them
+    DRIVER_SHARDS=7 tools/driver.sh adv_across_the_sea/tests/drivers/rocket.lua # JESSIE, JAMES and MEOWTH: each meeting, with a team, with one POKéMON, losing, and past them
     tools/driver.sh adv_across_the_sea/tests/drivers/summary.lua # the POKéPAD's summary of a POKéMON, every page
     tools/driver.sh adv_across_the_sea/tests/drivers/rematches.lua # Kanto's trainers in the PHONE: numbers, calls, rematches
     DRIVER_SHARDS=4 tools/driver.sh adv_across_the_sea/tests/drivers/trainer_pairs.lua # Kanto's and Johto's trainers who fight together, each pair

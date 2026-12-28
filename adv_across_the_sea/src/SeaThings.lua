@@ -2,8 +2,10 @@
 -- the barn of the MOOMOO FARM, Olivine City's lighthouse and the hall of its
 -- port.  Drawn here, in the colours of the towns (src/HouseParts.lua).
 local folder = (...):gsub("[^.]+$", "")
+local DeepRoof = require(folder .. "DeepRoof")
 local Parts = require(folder .. "HouseParts")
 local Picture = require(folder .. "Picture")
+local RoofSkins = require(folder .. "RoofSkins")
 
 local SeaThings = {}
 
@@ -22,18 +24,25 @@ local function gambrel(away)
   return math.floor(away < 22 and away * 0.45 or 10 + (away - 22) * 1.35 + 0.5)
 end
 
-local BARN = { w = 96, middle = 47.5, wall = 14, foot = 76 }
+local BARN = { w = 96, middle = 47.5, deep = 32, wall = 30, foot = 92 }
+
+-- It is as deep as the barn is long, with a white board along its front edge.
+local function barnRoofTone(left, line, away)
+  local up = BARN.deep - 1 - line
+  if line == 0 or up == 0 then return INK end
+  if up < 4 then return left and WHITE or SLATE[1] elseif up == 4 then return SLATE[4] end
+  local steep = away >= 22 and 1 or 0
+  if math.floor(away) == 22 then return SLATE[left and 1 or 2] end
+  local tone = (left and 1 or 2) + steep
+  return SLATE[(math.floor(away) % 6 == 5 or line % 12 == 11) and tone + 1 or tone]
+end
 
 local function barnRoof(c)
   for column = 0, BARN.w - 1 do
-    local away, left = math.abs(column - BARN.middle), column < BARN.middle
-    local top = gambrel(away)
-    for line = 0, 15 do
-      local tone = SLATE[left and 1 or 3]
-      if line % 5 == 4 then tone = SLATE[left and 2 or 4] end
-      if line == 0 or line == 15 or column == 0 or column == BARN.w - 1 then tone = INK end
-      if line > 11 and line < 15 then tone = left and WHITE or SLATE[1] end
-      c:dot(tone, column, top + line)
+    local away = math.abs(column - BARN.middle)
+    local top, border = gambrel(away), column == 0 or column == BARN.w - 1
+    for line = 0, BARN.deep - 1 do
+      c:dot(border and INK or barnRoofTone(column < BARN.middle, line, away), column, top + line)
     end
   end
 end
@@ -76,17 +85,17 @@ end
 
 -- The barn, its door on the third cell.
 function SeaThings.barn()
-  return Picture.draw(96, 78, function(c)
+  return Picture.draw(96, 94, function(c)
     barnWall(c)
-    loft(c, 38, 24)
-    crossed(c, 10, 52, 18, 24)
-    crossed(c, 68, 52, 18, 24)
-    c:box(WHITE, 29, 45, 38, 2)
-    c:box(WHITE, 29, 47, 3, 29)
-    c:box(WHITE, 49, 47, 3, 29)
-    c:box(INK, 32, 47, 17, 29)
-    c:box(DUSK, 34, 49, 13, 27)
-    crossed(c, 52, 49, 14, 27)
+    loft(c, 38, 40)
+    crossed(c, 10, 68, 18, 24)
+    crossed(c, 68, 68, 18, 24)
+    c:box(WHITE, 29, 61, 38, 2)
+    c:box(WHITE, 29, 63, 3, 29)
+    c:box(WHITE, 49, 63, 3, 29)
+    c:box(INK, 32, 63, 17, 29)
+    c:box(DUSK, 34, 65, 13, 27)
+    crossed(c, 52, 65, 14, 27)
     barnRoof(c)
   end)
 end
@@ -214,14 +223,7 @@ function SeaThings.lighthouse()
   end)
 end
 
-local function hallRoof(c)
-  for line = 0, 27 do
-    local inset = math.max(0, 6 - math.floor(line / 2))
-    c:box(INK, inset, line, 96 - inset * 2, 1)
-    local tone = line < 3 and BLUE[1] or line > 23 and BLUE[5] or line % 6 == 5 and BLUE[3] or BLUE[2]
-    if line > 0 and line < 27 then c:box(tone, inset + 1, line, 94 - inset * 2, 1) end
-  end
-end
+local HALL = { x = 0, y = 0, w = 96, flat = 56, high = 9, deep = 36, thick = 5, base = 3, skin = RoofSkins.boards }
 
 local function anchor(c, x, y)
   c:box(INK, x - 1, y - 1, 21, 17)
@@ -240,19 +242,20 @@ function SeaThings.portHall()
     for column = 5, 90 do
       c:box(TOWER[column < 9 and 1 or column < 78 and 2 or 3], column, 26, 1, 45)
     end
-    c:box(GRAY, 5, 28, 86, 3)
     c:box(STONE[2], 5, 65, 86, 6)
     c:box(STONE[1], 5, 65, 86, 1)
-    Parts.window(c, 10, 42, 3, 8, 14)
-    Parts.window(c, 57, 42, 3, 8, 14)
-    hallRoof(c)
+    Parts.window(c, 12, 48, 3, 8, 11)
+    Parts.window(c, 55, 48, 3, 8, 11)
+    DeepRoof.shade(c, { STONE[2], GRAY }, HALL, 5, 90, 4)
+    DeepRoof.draw(c, DeepRoof.tones(BLUE), HALL)
+    c:box(BLUE[4], 40, 9, 20, 16)
     anchor(c, 38, 7)
     c:box(GRAY, 5, 72, 86, 1)
   end)
 end
 
 local THINGS = {
-  barn = { cells = { 6, 3 }, high = 5, draw = SeaThings.barn },
+  barn = { cells = { 6, 3 }, high = 6, draw = SeaThings.barn },
   lighthouse = { cells = { 7, 3 }, high = 14, draw = SeaThings.lighthouse },
   portHall = { cells = { 6, 3 }, high = 5, draw = SeaThings.portHall },
 }

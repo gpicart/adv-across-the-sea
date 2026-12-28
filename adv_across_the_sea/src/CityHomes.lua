@@ -2,9 +2,11 @@
 -- timber houses under a roof of grey sheets, dark flats with a pale rooftop,
 -- a tent, two small shops, and the ways into the UNDERGROUND.  And what stands in its streets.
 local folder = (...):gsub("[^.]+$", "")
+local DeepRoof = require(folder .. "DeepRoof")
 local OldParts = require(folder .. "OldParts")
 local Parts = require(folder .. "HouseParts")
 local Picture = require(folder .. "Picture")
+local RoofSkins = require(folder .. "RoofSkins")
 
 local CityHomes = {}
 
@@ -34,22 +36,14 @@ local function shadow(c, x, y, w, h)
   c:box(GRAY, x + 2, y + h, w - 1, 1)
 end
 
--- Sheets of metal side by side, bent over the front.
-local function sheets(c, x, y, w, h)
-  c:box(INK, x, y, w, h)
-  for column = 1, w - 2 do
-    local rib = column % 6
-    local tone = SHEET[rib == 0 and 4 or rib == 1 and 1 or rib == 5 and 3 or 2]
-    c:box(tone, x + column, y + 1, 1, h - 2)
-  end
-  c:box(SHEET[1], x + 1, y + 1, w - 2, 2)
-  c:box(SHEET[4], x + 1, y + h - 9, w - 2, 1)
-  for column = 1, w - 2 do
-    local rib = column % 6
-    c:box(SHEET[rib == 0 and 4 or 3], x + column, y + h - 8, 1, 5)
-  end
-  c:box(CREAM[1], x + 1, y + h - 3, w - 2, 1)
-  c:box(CREAM[3], x + 1, y + h - 2, w - 2, 1)
+-- Sheets of metal side by side, over a roof whose two sides fall.
+local SHEETS = { WHITE, SHEET[1], SHEET[2], SHEET[3], SHEET[4], { 107, 107, 140 } }
+local METAL = { x = 0, y = 1, w = 64, flat = 36, high = 8, deep = 37, thick = 5, base = 3, skin = RoofSkins.sheets }
+
+-- `shade`: what it darkens of the wall, two tones.
+local function sheets(c, shade)
+  DeepRoof.shade(c, shade, METAL, 4, 58, 3)
+  DeepRoof.draw(c, SHEETS, METAL)
 end
 
 -- Boards between beams, one storey over another.
@@ -74,11 +68,11 @@ end
 local function house(doorAt)
   return function()
     return Picture.draw(64, 80, function(c)
-      timber(c, 3, 35, 57, 43)
-      sheets(c, 0, 2, 63, 36)
-      for _, x in ipairs({ 10, 38 }) do pane(c, x, 42, 16, 10) end
-      if not doorAt then pane(c, 10, 63, 16, 10) end
-      pane(c, 38, 63, 16, 10)
+      timber(c, 3, 37, 57, 41)
+      sheets(c, { WOOD[3], WOOD[4] })
+      for _, x in ipairs({ 11, 36 }) do pane(c, x, 44, 16, 10) end
+      if not doorAt then pane(c, 11, 64, 16, 10) end
+      pane(c, 36, 64, 16, 10)
       if doorAt then OldParts.door(c, OAK, doorAt, 60, 18) end
     end)
   end
@@ -87,21 +81,28 @@ end
 CityHomes.house = house()
 CityHomes.home = house(16) -- its door is on the second cell
 
+-- The rooftop, seen from above: a wall around it, tiles, and the water tank,
+-- which throws its shadow on them.
 local function flatRoof(c, w)
-  c:box(INK, 0, 2, w, 34)
-  c:box(TEAL[2], 1, 3, w - 2, 32)
-  c:box(TEAL[1], 1, 3, w - 2, 1)
-  c:box(TEAL[4], 1, 33, w - 2, 2)
-  c:box(INK, 5, 7, w - 10, 24)
-  c:box(CREAM[2], 6, 8, w - 12, 22)
-  for line = 12, 28, 5 do c:box(CREAM[3], 6, line, w - 12, 1) end
-  for column = 14, w - 12, 9 do c:box(CREAM[3], column, 8, 1, 22) end
-  c:box(CREAM[4], 6, 8, w - 12, 2)
-  c:box(INK, w - 28, 10, 17, 13)
-  c:box(SHEET[2], w - 27, 11, 15, 6)
-  c:box(SHEET[1], w - 27, 11, 15, 2)
-  c:box(SHEET[4], w - 27, 17, 15, 5)
-  for column = w - 25, w - 14, 3 do c:box(INK, column, 18, 1, 3) end
+  c:box(INK, 0, 1, w, 47)
+  c:box(TEAL[2], 1, 2, w - 2, 45)
+  c:box(TEAL[1], 1, 2, w - 2, 2)
+  c:box(TEAL[1], 1, 2, 2, 38)
+  c:box(TEAL[1], 1, 39, w - 2, 1)
+  c:box(TEAL[3], 1, 41, w - 2, 4)
+  c:box(TEAL[4], 1, 45, w - 2, 2)
+  c:box(INK, 5, 6, w - 10, 33)
+  c:box(CREAM[2], 6, 7, w - 12, 31)
+  for line = 14, 34, 6 do c:box(CREAM[3], 6, line, w - 12, 1) end
+  for column = 14, w - 12, 9 do c:box(CREAM[3], column, 7, 1, 31) end
+  c:box(CREAM[4], 6, 7, w - 12, 3)
+  c:box(CREAM[4], w - 9, 7, 3, 31)
+  c:box(CREAM[4], w - 26, 27, 17, 3)
+  c:box(INK, w - 28, 10, 17, 18)
+  c:box(SHEET[1], w - 27, 11, 15, 9)
+  c:box(SHEET[2], w - 25, 13, 11, 5)
+  c:box(SHEET[4], w - 27, 20, 15, 7)
+  for column = w - 25, w - 14, 3 do c:box(INK, column, 21, 1, 5) end
 end
 
 -- Four storeys of flats under a rooftop with its water tank.
@@ -111,15 +112,14 @@ function CityHomes.flats()
     c:box(SLATE[2], 3, 34, 72, 59)
     c:box(SLATE[1], 3, 34, 3, 59)
     c:box(SLATE[3], 68, 34, 7, 59)
-    c:box(SLATE[4], 3, 36, 72, 3)
-    for line = 41, 71, 15 do
+    c:box(SLATE[4], 3, 48, 72, 3)
+    for line = 52, 76, 12 do
       for _, x in ipairs({ 9, 29, 49 }) do
-        if line < 71 or x ~= 29 then pane(c, x, line, 17, 9) end
+        if line < 76 or x ~= 29 then pane(c, x, line, 17, 8) end
       end
-      c:box(INK, 7, line + 10, 62, 3)
-      c:box(SLATE[1], 8, line + 11, 60, 1)
+      c:box(SLATE[4], 7, line + 9, 62, 1)
     end
-    c:box(SLATE[4], 3, 86, 72, 7)
+    c:box(SLATE[4], 3, 88, 72, 5)
     OldParts.doubleDoor(c, OAK, 32, 76, 18)
     shadow(c, 2, 34, 74, 60)
     flatRoof(c, 79)
@@ -161,9 +161,9 @@ local function shop(tones, goods, sign)
       c:box(CREAM[1], 4, 32, 55, 45)
       c:box(CREAM[3], 54, 32, 5, 45)
       c:box(CREAM[4], 4, 73, 55, 4)
-      sheets(c, 0, 6, 63, 30)
-      pane(c, 35, 56, 22, 14)
-      awning(c, tones, 2, 40, 59, 13)
+      sheets(c, { CREAM[3], CREAM[4] })
+      pane(c, 35, 59, 22, 12)
+      awning(c, tones, 2, 45, 59, 11)
       c:box(INK, 15, 58, 18, 20)
       c:box(GLASS[2], 17, 60, 6, 17)
       c:box(GLASS[2], 25, 60, 6, 17)
@@ -184,12 +184,12 @@ local function board(c, x, y, w)
 end
 
 local function bloom(c)
-  board(c, 22, 20, 19)
-  for _, at in ipairs({ { 30, 22 }, { 26, 25 }, { 34, 25 }, { 28, 29 }, { 32, 29 } }) do
+  board(c, 22, 21, 19)
+  for _, at in ipairs({ { 30, 23 }, { 26, 26 }, { 34, 26 }, { 28, 30 }, { 32, 30 } }) do
     c:box(PINK[2], at[1], at[2], 3, 3)
     c:box(PINK[1], at[1], at[2], 2, 1)
   end
-  c:box(GOLD[2], 30, 26, 3, 2)
+  c:box(GOLD[2], 30, 27, 3, 2)
 end
 
 local function wheel(c, x, y)
@@ -214,9 +214,9 @@ CityHomes.flowerShop = shop(RED, function(c)
   flowers(c, 4, 67, 2)
 end, bloom)
 
-CityHomes.bikeShop = shop(TEAL, function(c) bicycle(c, 38, 58) end, function(c)
-  board(c, 20, 20, 23)
-  bicycle(c, 23, 22)
+CityHomes.bikeShop = shop(TEAL, function(c) bicycle(c, 38, 60) end, function(c)
+  board(c, 20, 21, 23)
+  bicycle(c, 23, 23)
 end)
 
 -- The steps that go down into the dark.
@@ -240,14 +240,14 @@ function CityHomes.underground()
     for column = 8, 56, 8 do c:box(SHEET[3], column, 32, 1, 41) end
     c:box(SHEET[1], 4, 32, 2, 45)
     c:box(SHEET[4], 4, 73, 55, 4)
-    sheets(c, 0, 6, 63, 32)
+    sheets(c, { SHEET[4], SLATE[3] })
     wayDown(c, 13, 58, 22, 20)
-    c:box(INK, 7, 39, 49, 16)
-    c:box(SLATE[3], 8, 40, 47, 14)
-    c:box(SLATE[1], 8, 40, 47, 1)
-    for step = 0, 3 do c:box(WHITE, 12 + step * 4, 43 + step * 2, 4, 9 - step * 2) end
-    for line = 0, 2 do c:box(GOLD[1], 41 + line, 48 + line, 7 - line * 2, 1) end
-    c:box(GOLD[1], 43, 43, 3, 5)
+    c:box(INK, 13, 41, 38, 15)
+    c:box(SLATE[3], 14, 42, 36, 13)
+    c:box(SLATE[1], 14, 42, 36, 1)
+    for step = 0, 3 do c:box(WHITE, 17 + step * 4, 45 + step * 2, 4, 8 - step * 2) end
+    for line = 0, 2 do c:box(GOLD[1], 39 + line, 50 + line, 7 - line * 2, 1) end
+    c:box(GOLD[1], 41, 45, 3, 5)
     pane(c, 40, 60, 14, 10)
     shadow(c, 3, 32, 57, 46)
   end)
