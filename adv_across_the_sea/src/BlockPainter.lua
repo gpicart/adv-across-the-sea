@@ -19,7 +19,7 @@ local function copy(colors)
 end
 
 -- Whether a cell is above those a thing stands on.
-local function isAbove(thing, cell) return cell.y <= thing.y - thing.kind.cells[2] end
+local function isAbove(thing, cell) return not thing.kind.flat and cell.y <= thing.y - thing.kind.cells[2] end
 
 -- The part of a picture that falls on a cell.  Above the cells it stands on
 -- it goes over the people; on them it hides whatever was over them.

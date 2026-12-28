@@ -6,22 +6,22 @@ return {
   border = "t",
   grid = [[
     tttttttttttt,,,,,,,,,,,,,,,,,,tttttttttttttttttt
-    tttttttttttt,,,,,,,,,,,,,,,,,,tttttttttttttttttt
+    tttttttttttt,,ff,,,,,,,,ff,,,,tttttttttttttttttt
     tttttttttt,,,HHHHHHHHHHHHHHH,,,,tttttttttttttttt
-    tttttttttt,,,HlllllllllllllH,,,,tttttttttttttttt
-    tttttt,,,,,HHHlllllllllllllH,H,,,,tttttttttttttt
-    tttttt,,,,HHlllllllllllllllllHH,,,tttttttttttttt
+    ttttttttttff,HlllllllllllllH,ff,tttttttttttttttt
+    tttttt,ff,,HHHlllllllllllllH,H,,,,tttttttttttttt
+    tttttt,,f,HHlllllllllllllllllHHf,,tttttttttttttt
     tttttt,,HHHllgggggggggggggggllHHH,,,tttttttttttt
     tttttt,,HlllggggggggggggggggglllH,,,tttttttttttt
-    tttt,,,HHllgggggggggggggggggggllHH,,,,tttttttttt
+    tttt,f,HHllgggggggggggggggggggllHH,,,,tttttttttt
     tttt,,HHllgggggggggggggggggggggllHH,,,tttttttttt
     tt,,,HHllgggggggggggggggggggggggllHH,,tttttttttt
-    tt,,HHllgggggggggglllllggggggggggllHH,tttttttttt
+    tt,fHHllgggggggggglllllggggggggggllHH,tttttttttt
     tt,,HllgggggggggglllllllggggggggggllH,tttttttttt
     tt,HHlggggggggglllllllllllggggggggglHHtttttttttt
     tt,HllgggggggglllooooooolllggggggggllHtttttttttt
     tt,HllgggggggllllooooooollllgggggggllHtttttttttt
-    tt,HllgggggglllooooooooooolllggggggllH,,,,tttttt
+    tt,HllgggggglllooooooooooolllggggggllHff,,tttttt
     tt,HllgggggglllooooooooooolllggggggllHHHH,tttttt
     tt,HlllllllllooooooooooooooollllllllllllH,tttttt
     tt,HlllllllllooooooooooooooollllllllllllH,tttttt
@@ -31,32 +31,32 @@ return {
     tt,HllgggggggllllooooooollllgggggggllHtttttttttt
     tt,HHlgggggggglllooooooolllgggggggglHHtttttttttt
     tt,,HlggggggggglllllllllllggggggggglH,tttttttttt
-    tt,,HHlgggggggggglllllllgggggggggglHH,tttttttttt
+    ttffHHlgggggggggglllllllgggggggggglHH,tttttttttt
     tt,,,HllgggggggggggggggggggggggggllH,,tttttttttt
-    tt,,,HHllgggggggggggggggggggggggllHHtttttttttttt
+    tt,ffHHllgggggggggggggggggggggggllHHtttttttttttt
     tt,,,,HHllgggggggggggggggggggggllHH,tttttttttttt
-    tt,,,,,HHllgggggggggggggggggggllHHtttttttttttttt
+    tt,,ff,HHllgggggggggggggggggggllHHtttttttttttttt
     tt,,,,,,HHllgggggggggggggggggllHH,tttttttttttttt
-    tt,,tt,,,HHllgggggggggggggggllHHtttttttttttttttt
+    tt,,ttff,HHllgggggggggggggggllHHtttttttttttttttt
     tt,,tt,,,,HHlllllllllllllllllHH,tttttttttttttttt
     tt,,tttt,,,HHlllllllllllllllHHtttttttttttttttttt
     tt,,tttt,,,,HHHHHHlllllHHHHHH,tttttttttttttttttt
     tt,,tttttt,,,,,,,HlllllHtttttttttttttttttttttttt
-    tt,,tttttt,,,,,,,HlllllHtttttttttttttttttttttttt
-    tt,,tt,,,,,,,,,,,HlllllHtttttttttttttttttttttttt
+    tt,,tttttt,fff,f,HlllllHtttttttttttttttttttttttt
+    tt,,tt,,,,,,fff,,HlllllHtttttttttttttttttttttttt
     tt,,tt,,,,,,,,,,,HlllllHtttttttttttttttttttttttt
     tt,,tt,HHHHHHHHHHHlllllHHHHHHHHHHHtttttttttttttt
     tt,,tt,HlllllllllllllllllllllllllHtttttttttttttt
     tt,,tt,HlllllllllllllllllllllllllHtttttttttttttt
     tt,,tt,HlllllllllllllllllllllllllHtttttttttttttt
     tt,,tt,HlllllllllllllllllllllllllHtttttttttttttt
-    tt,,tt,HlllllllllllllllffffffffllHtttttttttttttt
-    tttttt,HlllllllllllllllffffffffllHtttttttttttttt
+    tt,,tt,HlllllllllllllllllllllllllHtttttttttttttt
+    tttttt,HlllllllllllllllllllllllllHtttttttttttttt
     tttttt,HlllllllllllllllllllllllllHtttttttttttttt
     tttttt,HlllllllllllllllllllllllllHtttttttttttttt
     tttttt,HHlllllllHHHHHHHHHHHHHHHHHHtttttttttttttt
     ttttttttHHHHHHHHH,tttttttttttttttttttttttttttttt
-    tttttttt,,,,,,,,,,tttttttttttttttttttttttttttttt
+    tttttttt,,f,,ff,,,tttttttttttttttttttttttttttttt
     tttttttttttttttttttttttttttttttttttttttttttttttt
     tttttttttttttttttttttttttttttttttttttttttttttttt
     tttttttttttttttttttttttttttttttttttttttttttttttt
@@ -65,9 +65,14 @@ return {
     tttttttttttttttttttttttttttttttttttttttttttttttt
   ]],
   things = {
-    { "gateBehind", 9, 57 }, { "parkGateLight", 10, 49 }, { "parkGate", 39, 20 }, { "fountain", 19, 20 },
-    { "bench", 9, 42 }, { "bench", 12, 42 }, { "bench", 24, 42 }, { "bench", 27, 42 },
-    { "parkSign", 14, 46 }, { "parkSign", 25, 33 },
+    { "gateBehind", 9, 57 }, { "parkGateLight", 10, 49 }, { "parkGate", 39, 20 },
+    { "pool", 13, 24 }, { "fountain", 19, 20 }, { "parkEmblem", 18, 46 }, { "roseArch", 17, 40 },
+    { "parkLamp", 13, 16 }, { "parkLamp", 27, 16 }, { "parkLamp", 13, 22 }, { "parkLamp", 27, 22 },
+    { "parkLamp", 18, 34 }, { "parkLamp", 22, 34 }, { "parkLamp", 8, 47 }, { "parkLamp", 32, 47 },
+    { "urn", 14, 3 }, { "bench", 16, 3 }, { "urn", 20, 3 }, { "bench", 23, 3 }, { "urn", 26, 3 },
+    { "bench", 8, 41 }, { "bench", 11, 41 }, { "parkBin", 14, 41 }, { "urn", 16, 41 },
+    { "urn", 24, 41 }, { "parkBin", 26, 41 }, { "bench", 28, 41 }, { "bench", 31, 41 },
+    { "flowerBed", 23, 46 }, { "parkSign", 14, 46 }, { "parkSign", 25, 33 },
   },
   doors = {
     { 11, 49, "down", to = "JO_NATIONAL_PARK_GATE", at = 2 },
