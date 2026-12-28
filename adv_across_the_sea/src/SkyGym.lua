@@ -1,11 +1,11 @@
--- What we draw for Violet City's GYM at the level one walks: a tower with
--- nothing in its middle but walks of wood.  Below them there is no block at
--- all (src/HoleFloor.lua): src/SkyShaft.lua draws there how far down it goes.
+-- What we draw for Violet City's GYM: a tower with nothing in its middle but
+-- walks of wood, over beams that are far below.  Who steps off falls
+-- (src/DeepFall.lua).
 --
---   .  boards   x  boards nobody walks   o  nothing below   W  the tower
+--   .  boards   o  nothing below   W  the tower
 local folder = (...):gsub("[^.]+$", "")
+local GymRoom = require(folder .. "GymRoom")
 local HoleFloor = require(folder .. "HoleFloor")
-local Pixels = require(folder .. "Pixels")
 
 local SkyGym = {}
 
@@ -42,238 +42,166 @@ local ROWS = {
 -- The cell past the door is the way out.
 SkyGym.FLOOR = HoleFloor.new(ROWS, ".", { "11,22" })
 
-local INK = { 57, 41, 49 }
-local BOARD = { { 222, 173, 115 }, { 198, 140, 90 }, { 173, 115, 74 }, { 132, 82, 57 }, { 90, 57, 49 } }
-local PALE = { { 247, 231, 181 }, { 239, 214, 156 }, { 222, 189, 123 }, { 189, 148, 90 }, { 123, 90, 66 } }
-local RED = { { 247, 148, 90 }, { 231, 107, 57 }, { 198, 74, 41 }, { 148, 49, 41 }, { 99, 33, 41 } }
-local IRON = { { 140, 148, 165 }, { 90, 90, 107 }, { 66, 66, 82 }, { 41, 41, 57 } }
-local LIME = { { 255, 255, 255 }, { 239, 239, 247 }, { 214, 214, 231 }, { 173, 173, 206 } }
-local SKY = { { 107, 181, 247 }, { 140, 206, 255 }, { 189, 231, 255 }, { 231, 247, 255 } }
-local GREEN = { { 206, 247, 189 }, { 181, 231, 165 }, { 148, 206, 148 } }
-local BLUE = { { 123, 198, 206 }, { 82, 148, 189 }, { 57, 99, 148 } }
-local GOLD = { { 255, 239, 156 }, { 239, 198, 90 }, { 181, 132, 57 } }
-local THICK = 13 -- how many lines of the edge of a walk are seen
+local INK = { 82, 57, 57 }
+local PIT = { { 49, 57, 99 }, { 41, 49, 82 }, { 33, 41, 66 } }
+local BOARD = { { 239, 198, 132 }, { 222, 173, 107 }, { 198, 148, 90 }, { 148, 99, 66 } }
+local FRONT = { { { 165, 115, 74 }, 0, 6 }, { { 132, 90, 66 }, 4, 2 }, { INK, 6, 1 }, { INK, 0, 1 },
+  { { 107, 74, 57 }, 2, 2, 4, 1 }, { { 107, 74, 57 }, 2, 2, 11, 1 } }
+local POST = { { 123, 90, 82 }, { 99, 74, 74 }, { 66, 49, 66 } }
+local SIDE = { { 206, 165, 115 }, { 173, 132, 99 }, { 132, 90, 66 } }
+local RED = { { 247, 140, 90 }, { 214, 90, 66 }, { 165, 57, 57 } }
+local LIME = { { 239, 231, 206 }, { 198, 181, 165 } }
+local IRON = { { 148, 140, 156 }, { 99, 90, 107 } }
+local SKY = { { 165, 214, 247 }, { 123, 189, 239 } }
+local WHITE, GOLD = { 255, 255, 255 }, GymRoom.GOLD
+local MIDDLE = 184 -- of the room, in pixels
 
-local function isWalk(x, y)
-  local letter = SkyGym.FLOOR:letter(x, y)
-  return letter == "." or letter == "x"
+-- Beams far below, one tile of two cells.
+local function beams(x, y)
+  local column, line = x % 32, y % 32
+  if column > 3 and line > 3 then return PIT[2] end
+  return (column == 3 or line == 3) and PIT[3] or PIT[1]
 end
 
-local function isLift(y) return y >= 19 and y <= 21 end
+local function boards(x, y)
+  local line, row = y % 8, math.floor(y / 8)
+  if line == 7 then return BOARD[3] end
+  if line == 0 then return BOARD[1] end
+  return (x + row % 2 * 16) % 32 == 0 and BOARD[3] or BOARD[2]
+end
 
--- A cell of boards that lie across, with their grain.
-local function boards(c, x, y)
-  local tones, left, top = isLift(y) and PALE or BOARD, x * CELL, y * CELL
-  c:box(tones[2], left, top, CELL, CELL)
-  for line = 0, 1 do
-    local from = top + line * 8
-    c:box(tones[1], left, from, CELL, 1)
-    c:box(tones[4], left, from + 7, CELL, 1)
-    for i = 0, 2 do
-      local spot = math.floor(Pixels.chance(x * 3 + i, y * 2 + line, 5) * 13)
-      c:box(tones[3], left + spot, from + 2 + i * 2 - (i > 1 and 1 or 0), math.min(3 + spot % 4, CELL - spot), 1)
+-- What holds the walks, from their front down.
+local function posts(c)
+  c:cells(".", function(x, y, left, top)
+    if x % 5 ~= 3 or c:is(".", x, y + 1) or c:is(".", x, y + 2) then return end
+    local from, long = top + 23, 0
+    while long < 40 and from + long < c.height - CELL and c:is("o", x, math.floor((from + long) / CELL)) do
+      long = long + 1
     end
-    if (x + y * 2 + line) % 3 == 0 then
-      c:box(tones[4], left + 5 + line * 6, from + 1, 1, 6)
-      c:dot(INK, left + 3 + line * 6, from + 3)
-      c:dot(INK, left + 7 + line * 6, from + 3)
-    end
-  end
-end
-
--- The line around the boards, and their edge towards us.
-local function rim(c, x, y)
-  local tones, left, top = isLift(y) and PALE or BOARD, x * CELL, y * CELL
-  if not isWalk(x - 1, y) then
-    c:box(INK, left, top, 1, CELL)
-    c:box(tones[1], left + 1, top, 1, CELL)
-  end
-  if not isWalk(x + 1, y) then
-    c:box(tones[4], left + CELL - 2, top, 1, CELL)
-    c:box(INK, left + CELL - 1, top, 1, CELL)
-  end
-  if not isWalk(x, y - 1) then c:box(INK, left, top, CELL, 1) end
-end
-
-local function edge(c, x, y)
-  local tones, left, top = isLift(y) and PALE or BOARD, x * CELL, (y + 1) * CELL
-  local first, last = not isWalk(x - 1, y), not isWalk(x + 1, y)
-  c:box(INK, left, top - 1, CELL, 1)
-  c:box(tones[3], left, top, CELL, 2)
-  c:box(tones[4], left, top + 2, CELL, 5)
-  c:box(tones[5], left, top + 7, CELL, 1)
-  c:box(tones[5], left, top + 8, CELL, THICK - 9)
-  for spot = 2, CELL - 1, 8 do -- the beams it lies on
-    c:box(tones[4], left + spot, top + 8, 4, 3)
-    c:box(INK, left + spot + 4, top + 8, 1, 3)
-  end
-  c:box(INK, left, top + THICK - 1, CELL, 1)
-  if first then c:box(INK, left, top, 1, THICK) end
-  if last then c:box(INK, left + CELL - 1, top, 1, THICK) end
-end
-
-local function walks(c)
-  SkyGym.FLOOR:cells(function(x, y)
-    if not isWalk(x, y) then return end
-    boards(c, x, y)
-    rim(c, x, y)
-    if not isWalk(x, y + 1) then edge(c, x, y) end
+    c:boxes({ { POST[2], 0, 0, 8, long }, { POST[1], 1, 0, 2, long }, { POST[3], 7, 0, 1, long },
+      { POST[3], 0, 0, 1, long } }, left + 4, from)
   end)
 end
 
--- FALKNER's mat.
-local function mat(c)
-  local x, y, w, h = 8 * CELL, 4 * CELL, 7 * CELL, 3 * CELL
-  c:box(BOARD[4], x + 1, y + h, w, 1)
-  c:box(INK, x, y, w, h)
-  c:box(BLUE[1], x + 1, y + 1, w - 2, h - 2)
-  c:box(GREEN[1], x + 1, y + 1, w - 2, 1)
-  local right, bottom = x + w - 13, y + h - 9
-  for _, corner in ipairs({ { x + 1, y + 1 }, { right, y + 1 }, { x + 1, bottom }, { right, bottom } }) do
-    c:box(BLUE[2], corner[1], corner[2], 12, 8)
-  end
-  c:box(GREEN[3], x + 9, y + 6, w - 18, h - 12)
-  c:box(GREEN[1], x + 10, y + 7, w - 20, h - 14)
-  for line = y + 10, y + h - 9, 4 do c:box(GREEN[2], x + 10, line, w - 20, 1) end
-end
-
--- The plate of the lift.
-local function plate(c)
-  local x, y = 11 * CELL + 8, 20 * CELL + 8
-  local rings = { { 15, INK }, { 14, PALE[4] }, { 12, PALE[1] }, { 9, RED[3] }, { 8, RED[1] }, { 5, INK },
-    { 4, PALE[1] } }
-  for line = -15, 15 do
-    for column = -15, 15 do
-      local far, tone = math.sqrt(column * column + line * line * 1.7), nil
-      for _, ring in ipairs(rings) do
-        if far <= ring[1] + 0.3 then tone = ring[2] end
-      end
-      if tone then c:dot(tone, x + column, y + line) end
-    end
-  end
-end
-
-local function column(c, x, w)
-  c:box(INK, x, 0, w, 48)
-  for line = 0, w - 3 do
-    local tone = line < 2 and RED[2] or line < 5 and RED[1] or line < w * 0.55 and RED[2]
-      or line < w - 5 and RED[3] or RED[4]
-    c:box(tone, x + 1 + line, 0, 1, 48)
-  end
-  for _, band in ipairs({ { 0, 5 }, { 30, 18 } }) do
-    c:box(INK, x - 1, band[1], w + 2, band[2])
-    c:box(IRON[3], x, band[1] + 1, w, band[2] - 2)
-    c:box(IRON[2], x + 2, band[1] + 1, 4, band[2] - 2)
-    c:box(IRON[1], x + 3, band[1] + 1, 1, band[2] - 2)
-    c:box(IRON[4], x + w - 4, band[1] + 1, 4, band[2] - 2)
-  end
-  c:box(IRON[2], x, 38, w, 2)
-  c:box(INK, x, 40, w, 1)
+local function walks(c)
+  c:tiles("Wo.", beams)
+  c:tiles(".", boards)
+  c:rims(".", INK, BOARD[1], c:front(FRONT, INK, 7, 5, { 0.72, 0.72, 0.72 }))
+  posts(c)
 end
 
 local CLOUD = { "...WWW......", ".WWWWWW.WW..", "WWWWWWWWWWW.", ".wwwwwwwwwww" }
 
--- Open to the sky, with the clouds at its height.
-local function window(c, x, y, w, h)
-  c:box(INK, x, y, w, h)
-  c:box(RED[3], x + 1, y + 1, w - 2, h - 2)
-  c:box(RED[1], x + 1, y + 1, w - 2, 1)
-  c:box(INK, x + 3, y + 3, w - 6, h - 6)
-  for line = 0, h - 9 do
-    for i = 0, w - 9 do c:dot(Pixels.tone(SKY, line / (h - 8), x + i, line, 0.6), x + 4 + i, y + 4 + line) end
-  end
-  local own = { dot = function(_, rgb, px, py)
-    if px >= x + 4 and px < x + w - 4 and py < y + h - 4 then c:dot(rgb, px, py) end
-  end }
-  Pixels.stamp(own, CLOUD, { W = LIME[1], w = SKY[4] }, x + 5, y + h - 11)
-  Pixels.stamp(own, CLOUD, { W = LIME[1], w = SKY[4] }, x + w - 13, y + 7)
-  for bar = 1, 2 do c:box(INK, x + math.floor(bar * w / 3), y + 3, 1, h - 6) end
+-- Open to the sky, as high as the clouds.
+local function window(c, x, cloudAt)
+  c:boxes({ { SKY[2], x, 15, 38, 17 }, { SKY[1], x, 15, 38, 4 } })
+  c:stamp(CLOUD, { W = WHITE, w = { 214, 231, 247 } }, x + cloudAt, 23)
+  c:boxes({ { RED[3], 12, 15, 1, 17 }, { RED[3], 25, 15, 1, 17 }, { RED[3], 0, 20, 38, 1 } }, x)
+  c:frame(RED[2], x - 1, 14, 40, 19)
+  c:frame(INK, x - 2, 13, 42, 21)
 end
 
--- A pair of wings, half of it.
-local WING = { "........kkkk", "...kkkkkgggk", ".kkgggggGGgk", "kggGGGGGGkgk", ".kkkGGGGkGgk", "..kggkkkGGgk",
-  "...kkGGGGkgk", "....kkkkGGgk", "......kggkgk", ".......kkkgk", ".........kgk", "..........kk" }
-
-local function emblem(c, x, y)
-  for line = -17, 17 do
-    for i = -17, 17 do
-      local far = math.sqrt(i * i + line * line)
-      local tone = far <= 13.5 and LIME[1] or far <= 14.5 and BLUE[3] or far <= 16.2 and BLUE[1] or INK
-      if far <= 17.2 then c:dot(tone, x + i, y + line) end
-    end
-  end
-  local colors = { k = BLUE[3], g = BLUE[2], G = BLUE[1] }
-  for line, row in ipairs(WING) do
-    for i = 1, #row do
-      local tone = colors[row:sub(i, i)]
-      c:dot(tone, x - 13 + i, y - 7 + line)
-      c:dot(tone, x + 12 - i, y - 7 + line)
-    end
-  end
+local function pillar(c, x)
+  c:boxes({ { INK, 0, 0, 11, 47 }, { RED[2], 1, 0, 9, 47 }, { RED[1], 2, 0, 3, 47 }, { RED[3], 8, 0, 2, 47 },
+    { INK, -1, 33, 13, 15 }, { IRON[2], 0, 34, 11, 13 }, { IRON[1], 1, 34, 3, 13 }, { GOLD[2], 0, 34, 11, 1 },
+    { GOLD[2], 0, 45, 11, 1 } }, x - 5)
 end
 
-local function wall(c, wide)
-  c:box(LIME[2], 0, 0, wide, 48)
-  for line = 0, 6 do c:box(line < 3 and LIME[4] or LIME[3], 0, 6 + line, wide, 1) end
-  for _, beam in ipairs({ { 0, 6 }, { 38, 10 } }) do
-    c:box(INK, 0, beam[1], wide, beam[2])
-    c:box(RED[3], 0, beam[1] + 1, wide, beam[2] - 2)
-    c:box(RED[1], 0, beam[1] + 1, wide, 1)
-    c:box(RED[4], 0, beam[1] + beam[2] - 3, wide, 1)
-  end
-  c:box(LIME[4], 0, 36, wide, 2)
-  for _, x in ipairs({ 52, 272 }) do window(c, x, 10, 44, 25) end
-  emblem(c, 184, 21)
-  for _, x in ipairs({ 0, 114, 232, 346 }) do column(c, x, 22) end
+local WINGS = { "ww.........ww", "wwww.....wwww", ".wwwww.wwwww.", ".wwwwwbwwwww.", "..wwwwbwwww..",
+  "....wwbww....", ".....wbw.....", "......b......" }
+
+local function wall(c)
+  local wide = c.width
+  c:boxes({ { INK, 0, 0, wide, 48 }, { LIME[1], 0, 8, wide, 30 }, { LIME[2], 0, 8, wide, 2 },
+    { RED[2], 0, 39, wide, 8 }, { RED[1], 0, 39, wide, 2 }, { RED[3], 0, 44, wide, 3 },
+    { RED[2], 0, 1, wide, 5 }, { RED[1], 0, 1, wide, 1 }, { RED[3], 0, 5, wide, 2 } })
+  for i, x in ipairs({ 37, 99, 231, 293 }) do window(c, x, (i == 2 or i == 3) and 5 or 19) end
+  for _, x in ipairs({ -160, -97, -33, 34, 98, 161 }) do pillar(c, MIDDLE + x) end
+  c:rings(MIDDLE, 23, 16, 16, { { INK, 1 }, { { 132, 189, 206 }, 0.94 }, { { 74, 132, 165 }, 0.82 },
+    { { 239, 247, 247 }, 0.75 } })
+  c:stamp(WINGS, { w = { 74, 107, 173 }, b = { 41, 74, 132 } }, MIDDLE - 6, 19)
 end
 
--- The top of the tower's own walls, at the sides and before us.
-local function sides(c, wide, high)
-  for _, box in ipairs({ { 0, 48, 16, high - 48 }, { wide - 16, 48, 16, high - 48 }, { 0, high - 16, wide, 16 } }) do
-    local x, y, w, h = unpack(box)
-    c:box(RED[4], x, y, w, h)
-    c:box(RED[5], x, y, w, 1)
-    if w > h then
-      c:box(INK, 14, y, w - 28, 1)
-      c:box(RED[1], 15, y + 1, w - 30, 2)
-      c:box(RED[3], 15, y + 3, w - 30, 6)
-    else
-      local inner = x == 0 and 15 or 0
-      local from = x == 0 and 5 or 3
-      c:box(RED[3], x + from, y, 8, h - 8)
-      c:box(RED[1], x + (x == 0 and 13 or 1), y, 2, h - 14)
-      c:box(INK, x + inner, y, 1, h - 15)
+local LANTERN = { "..kkkk..", ".kGGGGk.", "kwwwyywk", "kwwyyywk", "kRRRRRRk", "kwwyyywk", "kwwwyywk", ".kGGGGk.",
+  "..kkkk..", "...RR...", "...RR..." }
+
+-- The tower at both sides, with paper lanterns, and the rail before us.
+local function sides(c)
+  local wide, high = c.width, c.height
+  for _, side in ipairs({ { 0, 15, 17 }, { wide - CELL, 0, wide - 25 } }) do
+    c:boxes({ { SIDE[2], 0, 48, CELL, high - 64 }, { SIDE[1], 2, 48, 3, high - 64 },
+      { INK, side[2], 48, 1, high - 64 } }, side[1])
+    for y = 92, high - 17 + 44, 48 do c:boxes({ { SIDE[3], 0, y, CELL, 3 }, { INK, 0, y + 3, CELL, 1 } }, side[1]) end
+    for y = 84, high - 61, 64 do
+      c:box(INK, side[3] + 3, y - 4, 2, 4)
+      c:stamp(LANTERN, { k = INK, G = GOLD[2], w = { 255, 239, 206 }, y = { 255, 222, 140 }, R = RED[2] }, side[3], y)
     end
   end
 end
 
--- The heads of the great posts at the sides.
-SkyGym.POSTS = { { 24, 120 }, { 344, 120 }, { 24, 216 }, { 344, 216 }, { 24, 312 }, { 344, 312 } }
+local function rail(c)
+  local wide, high = c.width, c.height
+  c:boxes({ { INK, 0, -24, wide, 1 }, { RED[1], 0, -23, wide, 2 }, { RED[2], 0, -21, wide, 4 },
+    { RED[3], 0, -17, wide, 2 }, { INK, 0, -15, wide, 1 }, { GymRoom.BLACK, 0, -14, wide, 14 } }, 0, high)
+  for x = 3, wide - 1, 32 do c:box(GOLD[2], x, high - 21, 4, 3) end
+end
 
-local function head(c, x, y)
-  for line = -11, 11 do
-    for i = -11, 11 do
-      local far = math.sqrt(i * i + line * line)
-      local lit = far <= 7 and (i + line < -4 and GOLD[1] or i + line > 5 and GOLD[3] or GOLD[2])
-      local tone = lit or far <= 8 and INK or (i + line < -6 and IRON[1] or i + line > 6 and IRON[4] or IRON[3])
-      if far <= 11.4 then c:dot(far > 10.2 and INK or tone, x + i, y + line) end
+-- FALKNER's mats.
+local function mats(c)
+  local x, y, w, h = 128, 62, 112, 50
+  c:boxes({ { INK, -1, -1, w + 2, h + 2 }, { { 82, 165, 189 }, 0, 0, w, h }, { { 115, 198, 214 }, 0, 0, w, 1 },
+    { { 57, 123, 156 }, 0, h - 1, w, 1 }, { { 181, 222, 148 }, 6, 6, w - 12, h - 12 } }, x, y)
+  for line = y + 7, y + h - 7, 3 do c:box({ 198, 239, 165 }, x + 6, line, w - 12, 1) end
+  for column = x + 31, x + w - 11, 25 do c:box({ 140, 189, 123 }, column, y + 6, 1, h - 12) end
+  for _, corner in ipairs({ { 2, 2 }, { w - 5, 2 }, { 2, h - 5 }, { w - 5, h - 5 } }) do
+    c:box({ 156, 222, 231 }, x + corner[1], y + corner[2], 3, 3)
+  end
+  c:boxes({ { WHITE, 30, 25, 18, 1 }, { WHITE, w - 48, 25, 18, 1 }, { WHITE, w / 2 - 1, 24, 3, 3 } }, x, y)
+end
+
+-- The plate of the lift, where one comes in.
+local function plate(c)
+  local cream, red = { 255, 239, 206 }, { 222, 99, 74 }
+  c:rings(MIDDLE, 328, 21, 14, { { BOARD[4], 1 }, { cream, 0.93 }, { red, 0.74 }, { cream, 0.5 }, { red, 0.28 } })
+end
+
+local FEATHER = { "....ww", "..wwb.", ".wwb..", "wwb...", "k....." }
+local LAMPS = { { 34, 178 }, { 66, 306 }, { 290, 162 }, { 322, 274 }, { 98, 370 }, { 258, 354 }, { 34, 82 },
+  { 322, 98 } } -- far below
+
+local function details(c)
+  c:cells(".", function(x, y, left, top)
+    for half = 0, 1 do
+      local line = half * 8 + 3
+      if (x + y + line) % 2 == 1 then
+        c:dot(BOARD[4], left + ((half + y) % 2 == 1 and 2 or 13), top + line)
+      end
     end
+  end)
+  for _, lamp in ipairs(LAMPS) do
+    c:box({ 132, 115, 99 }, lamp[1] - 1, lamp[2] - 1, 4, 4)
+    c:box({ 222, 181, 107 }, lamp[1], lamp[2], 2, 2)
+  end
+  for i, spot in ipairs({ { 232, 116 }, { 134, 268 }, { 150, 306 } }) do
+    c:placed(FEATHER, { w = WHITE, b = { 165, 206, 239 }, k = { 107, 140, 189 } }, spot[1], spot[2], i == 1)
   end
 end
 
 local function draw(c)
-  local wide, high = SkyGym.FLOOR.wide, SkyGym.FLOOR.high
-  wall(c, wide)
-  sides(c, wide, high)
   walks(c)
-  mat(c)
+  wall(c)
+  c:shade(CELL, 48, c.width - 32, 6, { 0.7, 0.7, 0.7 })
+  c:shade(CELL, 54, 12, c.height - 70, { 0.8, 0.8, 0.8 })
+  details(c)
+  mats(c)
   plate(c)
-  for _, post in ipairs(SkyGym.POSTS) do head(c, post[1], post[2]) end
+  sides(c)
+  rail(c)
 end
 
 -- `pieces`: those of src/Furniture.lua.
 function SkyGym.add(pieces)
-  pieces.skyWalks = SkyGym.FLOOR:piece(draw)
+  pieces.skyWalks = GymRoom.piece(SkyGym.FLOOR, draw)
   return pieces
 end
 

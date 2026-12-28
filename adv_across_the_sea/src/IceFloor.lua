@@ -1,16 +1,15 @@
 -- The room of Mahogany Town's GYM: a frozen lake, with snow at the door.  On
--- the ice, which is see-through (src/LakeDeep.lua has what is under it), the
--- player slides until a rock or some snow stops them.  With the
+-- the ice the player slides until a rock or some snow stops them.  With the
 -- trainers of src/PlaceMahoganyGym.lua where they are there is always a way on
 -- (adv_across_the_sea/tests/ice_floor_test.lua).
 --
 --   .  snow   i  ice   R  a rock   T  snow under a fir   W  a wall
---   S  a bank of snow, up to the water that is not frozen: o   K  rock
+--   S  a bank of snow, up to the water that is not frozen: o   K  ice at the
+--   sides of the room
 local folder = (...):gsub("[^.]+$", "")
-local FrostPieces = require(folder .. "FrostPieces")
+local GymRoom = require(folder .. "GymRoom")
 local HoleFloor = require(folder .. "HoleFloor")
 local IceWall = require(folder .. "IceWall")
-local Pixels = require(folder .. "Pixels")
 
 local IceFloor = {}
 
@@ -39,113 +38,168 @@ IceFloor.FLOOR = HoleFloor.new({
   "WWWWWWWWWWWWWWWWWWWWWWWWWW",
 }, ".i", "all")
 
-local INK = { 49, 82, 132 }
-local SNOW = { { 255, 255, 255 }, { 231, 239, 255 }, { 206, 222, 247 }, { 165, 189, 231 } }
-local ROCK = { { 206, 239, 255 }, { 132, 189, 231 }, { 90, 148, 206 }, { 66, 107, 173 } }
-local EDGE = { 74, 132, 198 } -- of the ice, where snow lies on it
+local INK, EDGE = { 49, 82, 148 }, { 123, 173, 222 }
+local WATER = { { 99, 148, 222 }, { 74, 123, 198 }, { 57, 99, 173 } }
+local ICE = { { 206, 247, 255 }, { 173, 231, 247 }, { 140, 206, 231 } }
+local SNOW = { { 255, 255, 255 }, { 231, 239, 255 }, { 206, 222, 247 } }
+local GLINT, DIM, FISH = { 239, 255, 255 }, { 123, 181, 214 }, { 132, 189, 222 }
 
 function IceFloor.letter(x, y) return IceFloor.FLOOR:letter(x, y) end
 
--- Snow with a few soft steps on it.
-local function snow(c, x, y)
-  local left, top = x * CELL, y * CELL
-  c:box(SNOW[2], left, top, CELL, CELL)
-  for i = 0, 2 do
-    local dx, dy = math.floor(Pixels.chance(x, y, i) * 12), math.floor(Pixels.chance(y, x, i + 5) * 13)
-    c:box(SNOW[3], left + dx, top + dy + 1, 4, 1)
-    c:box(SNOW[1], left + dx, top + dy, 3, 1)
+local function water(x, y)
+  local column, line = (x + math.floor(y / CELL) % 2 * 8) % CELL, y % CELL
+  local isCrest = line == 4 and column > 1 and column < 7 or line == 5 and (column == 1 or column == 7)
+    or line == 11 and column > 8 and column < 13
+  return WATER[isCrest and 1 or 2]
+end
+
+local function ice(x, y)
+  local across = (x % CELL + y % CELL) % CELL
+  if across == 4 or across == 5 or across == 7 then return ICE[1] end
+  return (x % CELL == 0 or y % CELL == 0) and ICE[3] or ICE[2]
+end
+
+local DENTS = { ["3,4"] = true, ["4,5"] = true, ["5,5"] = true, ["6,4"] = true, ["10,11"] = true, ["11,12"] = true,
+  ["12,12"] = true, ["13,11"] = true }
+
+local function snow(x, y) return SNOW[DENTS[x % CELL .. "," .. y % CELL] and 2 or 1] end
+
+-- The sides of a cell: the next one, its shade and its line.
+local SIDES = { { 0, -1, { 0, 0, 16, 2 }, { 0, 0, 16, 1 } }, { 0, 1, { 0, 13, 16, 3 }, { 0, 15, 16, 1 } },
+  { -1, 0, { 0, 0, 2, 16 }, { 0, 0, 1, 16 } }, { 1, 0, { 14, 0, 2, 16 }, { 15, 0, 1, 16 } } }
+
+local function box(c, rgb, left, top, at) c:box(rgb, left + at[1], top + at[2], at[3], at[4]) end
+
+-- The snow ends on the ice with a soft edge and round corners.
+local function snowEdge(c, x, y, left, top)
+  for _, side in ipairs(SIDES) do
+    if c:is("iR", x + side[1], y + side[2]) then
+      box(c, SNOW[3], left, top, side[3])
+      box(c, EDGE, left, top, side[4])
+    end
   end
 end
 
-local INSET = 5 -- the snow of a cell is as round as if it grew from this far inside it
-
-local SOFT = 0.5 -- the less, the rounder where two banks meet
-
--- How far a pixel is from the snow nearest to it.
-local function toSnow(px, py)
-  local cx, cy, near = math.floor(px / CELL), math.floor(py / CELL), 0
-  for y = cy - 1, cy + 1 do
-    for x = cx - 1, cx + 1 do
-      local letter = IceFloor.letter(x, y)
-      if letter ~= "" and not letter:find("[iRo]") then
-        local dx = math.max(x * CELL + INSET - px, 0, px - x * CELL - CELL + 1 + INSET)
-        local dy = math.max(y * CELL + INSET - py, 0, py - y * CELL - CELL + 1 + INSET)
-        near = near + math.exp(-SOFT * math.sqrt(dx * dx + dy * dy))
+local function snowCorners(c, x, y, left, top)
+  for right = 0, 1 do
+    for low = 0, 1 do
+      if c:is("iR", x + right * 2 - 1, y) and c:is("iR", x, y + low * 2 - 1) then
+        for i = 0, 3 do
+          for j = 0, 3 - i do
+            c:dot(i + j < 3 and ICE[2] or EDGE, left + (right == 1 and 15 - i or i), top + (low == 1 and 15 - j or j))
+          end
+        end
       end
     end
   end
-  return near > 0 and -math.log(near) / SOFT or CELL
 end
 
--- The snow of a cell goes on a little over the ice beside it.
-local function banks(c, x, y)
-  for py = y * CELL, y * CELL + CELL - 1 do
-    for px = x * CELL, x * CELL + CELL - 1 do
-      local reach = INSET + 2.6 + Pixels.rough(px + py * 0.6, 3, 8) * 1.5 + Pixels.rough(px * 0.5 - py, 4, 8) * 1.2
-      local over = toSnow(px, py) - reach
-      c:dot(over < -1 and SNOW[2] or over < 0 and SNOW[4] or over < 1 and EDGE or nil, px, py)
+local function bank(c, x, y, left, top)
+  local isLeft = c:is("o", x - 1, y)
+  c:box({ 99, 132, 189 }, isLeft and left or left + 15, top, 1, CELL)
+  c:box(SNOW[3], isLeft and left + 1 or left + 12, top, 3, CELL)
+  c:box(WATER[3], isLeft and left - 5 or left + CELL, top, 5, CELL)
+end
+
+local ROCK = { "......kkkk......", "....kkWWWWkk....", "...kWWWWWWWWk...", "..kWWWWwWWWWwk..", ".kWWWWWWWWwwwsk.",
+  ".kWWwWWWWwwwssk.", "kwWWaWWwwawsaack", "kwaaaaawaaaabbck", "kaaaaaaaaabbbcck", "kaabaaabbbbbbcck",
+  "kaabbaabbbbbcccc", ".kabbbbbbbccccd.", ".kbbbbbcccccddk.", "..kcccccccdddk..", "...kkddddddkk...",
+  ".....kkkkkk....." }
+local ROCKS = { k = INK, W = SNOW[1], w = SNOW[2], s = SNOW[3], a = { 148, 206, 239 }, b = { 107, 165, 222 },
+  c = { 82, 132, 198 }, d = { 66, 107, 173 } }
+
+local function ground(c)
+  c:tiles("oWK", water)
+  c:tiles("iR", ice)
+  c:tiles(".TS", snow)
+  c:cells(".TS", function(x, y, left, top) snowEdge(c, x, y, left, top) end)
+  c:cells("S", function(x, y, left, top) bank(c, x, y, left, top) end)
+  c:cells("R", function(_, _, left, top) c:stamp(ROCK, ROCKS, left, top) end)
+  c:cells("S", function(x, y, left, top)
+    if y % 3 == 1 then IceWall.crystals(c, left + 2, top + 1, x > 13) end
+  end)
+end
+
+-- Only on the ice: `c` for what is under it.
+local function under(c)
+  return { dot = function(_, rgb, x, y)
+    if c:is("i", math.floor(x / CELL), math.floor(y / CELL)) then c:dot(rgb, x, y) end
+  end }
+end
+
+local SHAPE = { "....##....#..", "..#######.##.", ".###########.", "############.", ".###########.",
+  "..#######.##.", "....##....#.." }
+
+local function fish(c, x, y, isTurned)
+  for line, row in ipairs(SHAPE) do
+    row = isTurned and row:reverse() or row
+    for i = 0, #row * 2 - 1 do
+      local at = math.floor(i / 2) + 1
+      if row:sub(at, at) == "#" then under(c):dot(FISH, x + i, y + line - 1) end
     end
   end
 end
 
-local BOULDER = {
-  "....######......", "..##WWWWWW##....", ".#WWWWWWWWWW#...", ".#WWwWWWWWWWw#..", "#WWWWWWwWWWWWw#.",
-  "#WwWWWWWWWwWWs#.", "#awWWwaWWWWwsb#.", "#aawwaaawwsabbc#", "#abaaaabbaabbcc#", "#aabaaabbbabbcc#",
-  "#aabbaabbbbbccd#", "#abbbbabbbbbccd#", "#bbbbbbbbbccccd#", ".#cbbbccccccdd#.", ".##ccccccddddd#.",
-  "...##########...",
-}
+local CRACKS = { { { 146, 84 }, { 154, 92 }, { 152, 100 }, { 166, 112 }, { 178, 110 } }, { { 154, 92 }, { 166, 90 } },
+  { { 240, 150 }, { 228, 160 }, { 232, 172 }, { 218, 184 }, { 204, 180 } }, { { 232, 172 }, { 246, 178 } },
+  { { 150, 226 }, { 164, 220 }, { 172, 230 }, { 188, 226 } }, { { 262, 84 }, { 254, 92 }, { 258, 102 } } }
 
-local function boulder(c, x, y)
-  c:stamp(BOULDER, { ["#"] = INK, W = SNOW[1], w = SNOW[3], s = SNOW[4], a = ROCK[1], b = ROCK[2], c = ROCK[3],
-    d = ROCK[4] }, x * CELL, y * CELL)
-end
-
--- The rock of the cave with snow on it, at the sides.
-local function rock(c, x, y)
-  for line = 0, CELL - 1 do
-    local rough = math.floor(Pixels.rough(y * CELL + line, x + 3, 22) * 3 + 0.5)
-    for column = 0, CELL - 1 do
-      local deep = (x == 0 and CELL - 1 - column or column) + rough
-      local grain = Pixels.chance(math.floor(column / 3), math.floor((y * CELL + line) / 4), 8)
-      local tone = deep < 1 and INK or deep < 4 and SNOW[1] or deep < 5 and SNOW[4] or ROCK[grain < 0.4 and 3 or 4]
-      c:dot(tone, x * CELL + column, y * CELL + line)
+local function cracks(c)
+  for _, points in ipairs(CRACKS) do
+    for i = 2, #points do
+      local from, to = points[i - 1], points[i]
+      c.line(under(c), DIM, from[1], from[2] + 1, to[1], to[2] + 1)
+      c.line(under(c), SNOW[1], from[1], from[2], to[1], to[2])
     end
   end
 end
 
--- The wall before us, from above.
-local function front(c, wide, high)
-  c:box(SNOW[1], 0, high - CELL, wide, 5)
-  c:box(SNOW[3], 0, high - CELL + 5, wide, 1)
-  c:box(ROCK[2], 0, high - CELL + 6, wide, 3)
-  c:box(ROCK[3], 0, high - CELL + 9, wide, 3)
-  c:box(INK, 0, high - CELL + 12, wide, 4)
+local BUBBLES = { { 168, 72 }, { 232, 120 }, { 200, 200 }, { 150, 170 }, { 262, 126 }, { 244, 206 }, { 180, 92 } }
+local PRINTS = { { 196, 284 }, { 200, 277 }, { 196, 270 }, { 202, 263 }, { 236, 276 }, { 232, 270 } }
+
+local function marks(c)
+  c:cells(".TS", function(x, y, left, top)
+    snowCorners(c, x, y, left, top)
+    if GymRoom.pick(x, y, 5) == 0 then
+      c:box(SNOW[3], left + 5, top + 6, 5, 1)
+      c:box(SNOW[3], left + 8, top + 8, 3, 1)
+    end
+  end)
+  fish(c, 184, 152)
+  fish(c, 150, 202, true)
+  fish(c, 216, 120, true)
+  cracks(c)
+  for _, one in ipairs(BUBBLES) do
+    c:boxes({ { GLINT, 0, 0, 2, 1 }, { DIM, 1, 1, 1, 1 }, { GLINT, 4, 3, 1, 1 } }, one[1], one[2])
+  end
+  for _, one in ipairs(PRINTS) do c:box(SNOW[3], one[1], one[2], 2, 2) end
 end
 
-local function cell(c, x, y, letter)
-  if letter == "i" or letter == "R" or letter == "o" then banks(c, x, y) end
-  if letter == "R" then
-    boulder(c, x, y)
-  elseif letter == "K" then
-    rock(c, x, y)
-  elseif letter:find("[.TS]") then
-    snow(c, x, y)
+-- Ice that floats: its middle, and half its width and height.
+local FLOES = { { 40, 80, 16, 8 }, { 76, 140, 13, 7 }, { 34, 196, 15, 8 }, { 80, 250, 16, 8 }, { 44, 286, 12, 6 },
+  { 376, 76, 14, 7 }, { 332, 128, 15, 8 }, { 382, 186, 13, 7 }, { 340, 236, 16, 8 }, { 384, 280, 13, 6 } }
+local SEAL = { "...kkkk...", "..kwwbbk..", ".kwbbbbbk.", ".kbkbbkbk.", ".kbbkkbbk.", "kkbwwwwbkk", "WWWWWWWWWW" }
+
+local function lake(c)
+  for _, one in ipairs(FLOES) do
+    local x, y, wide, high = unpack(one)
+    c:oval(WATER[3], x, y + 4, wide + 1, high)
+    c:oval(EDGE, x, y + 2, wide, high)
+    c:oval(SNOW[3], x, y + 1, wide - 1, high - 1)
+    c:oval(SNOW[1], x, y - 1, wide - 1, high - 1.5)
+    c:box(SNOW[3], x - 3, y, 6, 1)
+  end
+  for i, one in ipairs({ { 58, 108 }, { 352, 204 }, { 24, 238 } }) do
+    c:placed(SEAL, { k = { 57, 74, 115 }, w = { 239, 247, 255 }, b = { 189, 206, 231 }, W = { 165, 206, 247 } },
+      one[1], one[2], i > 1)
   end
 end
-
-local MIDDLE = 216 -- of the waterfall, behind PRYCE
-
--- Crystals on the banks, between the lake and the water: where their foot is,
--- and which cluster.
-local CRYSTALS = { { 119, 86, 1 }, { 122, 134, 3 }, { 118, 182, 2 }, { 121, 238, 1 }, { 118, 284, 3 },
-  { 297, 74, 3 }, { 295, 120, 2 }, { 298, 170, 1 }, { 294, 214, 3 }, { 296, 262, 2 } }
 
 local function draw(c)
-  local floor = IceFloor.FLOOR
-  floor:cells(function(x, y, letter) cell(c, x, y, letter) end)
-  IceWall.draw(c, floor.wide, MIDDLE)
-  front(c, floor.wide, floor.high)
-  for _, one in ipairs(CRYSTALS) do FrostPieces.crystals(c, one[1], one[2], one[3]) end
+  ground(c)
+  marks(c)
+  IceWall.draw(c)
+  lake(c)
 end
 
 -- What each cell does: rows for `solid` in src/Furniture.lua.
@@ -159,7 +213,7 @@ end
 
 -- `pieces`: those of src/Furniture.lua.
 function IceFloor.add(pieces)
-  pieces.iceRoom = IceFloor.FLOOR:piece(draw)
+  pieces.iceRoom = GymRoom.piece(IceFloor.FLOOR, draw)
   pieces.iceRoom.solid = solids()
   return pieces
 end

@@ -1,93 +1,95 @@
--- What stands at the back of the frozen lake in Mahogany Town's GYM: blocks
--- of ice, a waterfall that froze as it fell, and crystals at their
--- foot (src/IceFloor.lua).
+-- The walls of Mahogany Town's GYM (src/IceFloor.lua): bricks of ice under the
+-- snow, with icicles, and a waterfall that froze.
 local folder = (...):gsub("[^.]+$", "")
-local FrostPieces = require(folder .. "FrostPieces")
-local Pixels = require(folder .. "Pixels")
+local GymRoom = require(folder .. "GymRoom")
 
 local IceWall = {}
 
-IceWall.HIGH = 48
-local INK = { 41, 66, 115 }
-local SNOW = { { 255, 255, 255 }, { 231, 239, 255 }, { 206, 222, 247 }, { 165, 189, 231 } }
-local BLOCK = { { 165, 206, 239 }, { 115, 165, 214 }, { 82, 132, 189 }, { 57, 99, 156 }, { 41, 74, 132 } }
-local FALL = { { 247, 255, 255 }, { 206, 239, 255 }, { 165, 222, 247 }, { 115, 181, 231 }, { 74, 140, 206 },
-  { 49, 107, 173 } }
+local CELL, HIGH = 16, 48
+local INK = { 49, 82, 148 }
+local SNOW = { { 255, 255, 255 }, { 206, 222, 247 } }
+local BRICK = { { 189, 231, 255 }, { 148, 198, 239 }, { 107, 165, 222 }, { 82, 132, 198 } }
+local FALL = { { 222, 247, 255 }, { 173, 222, 247 }, { 123, 181, 231 }, { 90, 140, 206 } }
 
--- Blocks of ice, darker towards the floor, with the light that goes through.
-local function blocks(c, wide)
-  for y = 0, IceWall.HIGH - 1 do
-    for x = 0, wide - 1 do
-      local row = math.floor(y / 12)
-      local block = math.floor((x + row % 2 * 13) / 26)
-      local at, line = (x + row % 2 * 13) % 26, y % 12
-      local deep = Pixels.chance(block, row, 3) < 0.35 and 1 or 0
-      local tone = (line == 11 or at == 25) and 5 or (line == 0 or at == 0) and 1
-        or (at + line) % 21 < 2 and 2 or 3 + deep
-      c:dot(BLOCK[tone], x, y)
-    end
-  end
+local CRYSTAL = { "....kk......", "...kWak.....", "...kWak.kk..", "..kWaabkWak.", "..kWaabkWabk", ".kWWaabkWabk",
+  "kakWaabkabbk", "kakWabbkabck", "kabkabbkbbck", "kabkabckbcck", ".kbkbbckcck.", "..kkkkkkkk.." }
+
+function IceWall.crystals(c, x, y, isTurned)
+  c:placed(CRYSTAL, { k = INK, W = SNOW[1], a = { 148, 206, 239 }, b = BRICK[3], c = BRICK[4] }, x, y, isTurned)
 end
 
--- What hangs from the ceiling, under some snow.
-local function icicles(c, wide)
-  c:box(INK, 0, 0, wide, 1)
+-- How far down the snow of the top comes at each column.
+local FRINGE = { 3, 5, 7, 6, 4, 3, 4, 7, 10, 8, 5, 3, 2, 4, 5, 4 }
+
+local function bricks(c)
+  local wide = c.width
+  c:box(FALL[3], 0, 0, wide, HIGH)
+  for row = 1, 4 do
+    for x = -8, wide - 1, CELL do
+      c:boxes({ { BRICK[2], 1, 1, 14, 6 }, { BRICK[1], 1, 1, 14, 1 }, { BRICK[4], 0, 7, 16, 1 },
+        { BRICK[4], 0, 0, 1, 8 } },
+        x + row % 2 * 8, row * 8)
+    end
+  end
+  c:box(SNOW[1], 0, 0, wide, 7)
   for x = 0, wide - 1 do
-    local which = math.floor(x / 9)
-    local long = 1 + math.floor(Pixels.chance(which, 2, 3) * 4)
-    local across = x % 9
-    local spike = across > 6 and 0 or (3.5 - math.abs(across - 3)) * long
-    local deep = 4 + math.floor(Pixels.rough(x, 21, 9) * 1.5)
-    c:box(SNOW[1], x, 1, 1, deep)
-    c:box(SNOW[4], x, 1 + deep, 1, 1)
-    for line = 0, math.floor(spike) - 1 do
-      c:dot(across < 3 and FALL[1] or across < 5 and FALL[3] or FALL[5], x, 2 + deep + line)
-    end
+    local long = FRINGE[x % CELL + 1]
+    c:box(SNOW[1], x, 6, 1, long)
+    c:dot(SNOW[2], x, 6 + long)
   end
+  c:boxes({ { SNOW[1], 0, 40, wide, 7 }, { SNOW[2], 0, 44, wide, 3 }, { BRICK[4], 0, 47, wide, 1 } })
 end
 
-local HALF = 34 -- half the width of the fall at its foot
-
--- Strands that came down side by side and froze, each to a drop of its own.
-local function frozenFall(c, middle)
-  for x = -HALF, HALF do
-    local wave = Pixels.rough(x, 5, 6)
-    local strand = math.floor((x + HALF) / 6 + wave * 0.6)
-    local across = ((x + HALF) / 6 + wave * 0.6) % 1
-    local foot = 45 - math.floor(math.abs(x) / HALF * 6 + Pixels.chance(strand, 1, 6) * 7)
-    for y = 0, foot do
-      if math.abs(x) <= HALF - 8 + y * 0.18 then
-        local band = math.floor((y + Pixels.chance(strand, 4, 2) * 20) / 9)
-        local step = Pixels.chance(strand, band, 8) < 0.3 and 1 or 0
-        local tone = across < 0.18 and 1 or across < 0.45 and 2 or across < 0.7 and 3 or across < 0.88 and 4 or 6
-        c:dot(FALL[math.min(6, tone + step)], middle + x, y)
+local function icicles(c)
+  for x = 20, c.width - 17, 10 do
+    if x < 156 or x > 261 then
+      local long = 6 + GymRoom.pick(x, 3, 8)
+      for line = 0, long - 1 do
+        local wide = math.max(1, 3 - math.floor(line * 3 / long))
+        c:box(FALL[line < long - 2 and 1 or 2], x, 8 + line, wide, 1)
+        c:dot(FALL[4], x + wide, 8 + line)
       end
     end
   end
 end
 
--- Snow heaped at the foot of the wall.
-local function drift(c, wide, middle)
-  for x = 0, wide - 1 do
-    local near = math.max(0, 1 - math.abs(x - middle) / 60)
-    local high = 4 + math.floor(Pixels.rough(x, 31, 15) * 2.5 + near * 7)
-    c:box(SNOW[1], x, IceWall.HIGH - high, 1, 2)
-    c:box(SNOW[2], x, IceWall.HIGH - high + 2, 1, math.max(0, high - 4))
-    c:box(SNOW[3], x, IceWall.HIGH - 2, 1, 1)
-    c:box(SNOW[4], x, IceWall.HIGH - 1, 1, 1)
+local ENDS = { 40, 42, 44, 45, 44, 42, 40, 38, 39, 43, 46, 41 } -- of its columns of ice
+local CAP = { 1, 2, 3, 2, 1, 1, 2, 4, 3, 1 } -- of the snow on it
+local LEFT, RIGHT = 164, 251
+
+local function frozenFall(c)
+  for x = LEFT, RIGHT do
+    local at = (x - LEFT) % #ENDS
+    for y = 2, ENDS[at + 1] - 1 do
+      local tone = (at == 11 or x == LEFT or x == RIGHT) and 4 or (at == 2 or at == 3) and 1
+        or at > 7 and at < 11 and 3 or (y + at * 3) % 17 == 0 and 1 or 2
+      c:dot(FALL[tone], x, y)
+    end
+    c:dot(INK, x, ENDS[at + 1])
   end
+  c:box(SNOW[1], LEFT - 6, 0, 100, 5)
+  for x = LEFT - 6, RIGHT + 6 do c:box(SNOW[1], x, 5, 1, CAP[x % #CAP + 1]) end
+  c:oval(SNOW[2], 208, 45, 52, 4)
+  c:oval(SNOW[1], 208, 44, 50, 3)
 end
 
--- `middle`: where the waterfall is.
-function IceWall.draw(c, wide, middle)
-  blocks(c, wide)
-  frozenFall(c, middle)
-  icicles(c, wide)
-  drift(c, wide, middle)
-  for i, away in ipairs({ 56, 84, 120, 158 }) do
-    FrostPieces.crystals(c, middle - away, IceWall.HIGH - 3, i % 3 + 1)
-    FrostPieces.crystals(c, middle + away + 3, IceWall.HIGH - 3, (i + 1) % 3 + 1)
-  end
+local function sides(c)
+  c:cells("K", function(x, _, left, top)
+    c:boxes({ { BRICK[2], 0, 0, 16, 16 }, { BRICK[1], 1, 1, 14, 2 }, { BRICK[3], 1, 10, 14, 5 },
+      { BRICK[4], 0, 15, 16, 1 },
+      { BRICK[4], x == 0 and 15 or 0, 0, 1, 16 } }, left, top)
+  end)
+  c:box(GymRoom.BLACK, 0, c.height - CELL, c.width, CELL)
+  c:box({ 99, 132, 189 }, 0, c.height - 17, c.width, 2)
+end
+
+function IceWall.draw(c)
+  bricks(c)
+  c:shade(7 * CELL, HIGH, 12 * CELL, 5, { 0.82, 0.88, 0.95 })
+  sides(c)
+  icicles(c)
+  frozenFall(c)
+  for i, x in ipairs({ 30, 76, 138, 264, 320, 372 }) do IceWall.crystals(c, x, 32, i % 2 == 0) end
 end
 
 return IceWall

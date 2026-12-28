@@ -45,6 +45,12 @@ while #queue > 0 do
 end
 for key in pairs(moves) do t.check(back[key], "nobody is left without a way at " .. key) end
 
+-- The room in the game slides where its letters say so.
+local rows = IceFloor.add({}).iceRoom.solid
+IceFloor.FLOOR:cells(function(x, y, letter)
+  t.equal(rows[y + 1]:sub(x + 1, x + 1) == "i", letter == "i", "ice at " .. x .. "," .. y)
+end)
+
 -- A number that is of the other colour for its trainer.
 local bit = require("bit")
 for i = 1, 20 do

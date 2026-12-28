@@ -1,80 +1,80 @@
--- Webs of thread and masses of leaves, for the treetop of Azalea Town's GYM
--- (src/TreeFloor.lua, src/TreeDeep.lua).
-local folder = (...):gsub("[^.]+$", "")
-local Pixels = require(folder .. "Pixels")
-
+-- The webs of Azalea Town's GYM (src/TreeFloor.lua): those one walks on, tied
+-- to white cords, and those of the spiders that live in the trees.
 local TreeWebs = {}
 
-local THREAD = { { 255, 255, 255 }, { 214, 231, 247 }, { 156, 181, 214 } }
-local LEAVES = { { 16, 66, 41 }, { 24, 99, 49 }, { 49, 140, 57 }, { 90, 181, 66 }, { 156, 222, 90 } }
-local INK = { 16, 41, 33 }
+local INK, WHITE, SILK = { 90, 57, 49 }, { 255, 255, 255 }, { 198, 222, 222 }
+local LEAVES = { 41, 99, 82 } -- seen through a web
+local FAR = { { 181, 231, 206 }, { 140, 198, 173 } }
+local THREADS = 8
 
-local ROUND = 2 * math.pi
-
--- Which thread of a web passes at dx, dy from its middle; nil where none.
--- `spokes`: how many go out; `apart`: pixels between two turns.
-local function threadAt(dx, dy, spokes, apart)
-  local far = math.sqrt(dx * dx + dy * dy)
-  if ROUND * far / spokes < 2.6 then spokes = spokes / 2 end -- not all of them get to the middle
-  local at = (math.atan2(dy, dx) / ROUND + 0.02) * spokes
-  local off = at - math.floor(at + 0.5)
-  if math.abs(off) / spokes * ROUND * far < 0.5 or far < 1 then return THREAD[1] end
-  -- Each turn hangs a little towards the middle, from spoke to spoke.
-  local turn = far * (1 + 0.55 * (0.25 - off * off)) % apart
-  return turn < 1 and THREAD[2] or nil
-end
-
--- A round web with nothing between its threads.
-function TreeWebs.round(c, x, y, half, spokes, apart)
-  for dy = -half, half do
-    for dx = -half, half do
-      if dx * dx + dy * dy <= half * half then c:dot(threadAt(dx, dy, spokes, apart), x + dx, y + dy) end
+-- A web from its middle: half its width and height, the tones of its threads
+-- and of its rings, and where each ring is, of 1.  Only what is inside `box`
+-- (x, y, w, h) is drawn, if there is one.
+local function web(c, x, y, wide, high, look)
+  local box, points = look.box, {}
+  local own = { dot = function(_, rgb, px, py)
+    px, py = math.floor(px), math.floor(py)
+    if not box or px >= box[1] and px < box[1] + box[3] and py >= box[2] and py < box[2] + box[4] then
+      c:dot(rgb, px, py)
+    end
+  end }
+  local function thread(rgb, from, to, share)
+    c.line(own, rgb, x + from[1] * share, y + from[2] * share, x + to[1] * share, y + to[2] * share)
+  end
+  for i = 0, THREADS do
+    local angle = 2 * math.pi * i / THREADS + 0.39
+    points[i] = { math.cos(angle) * wide, math.sin(angle) * high }
+  end
+  for _, share in ipairs(look.rings) do
+    for i = 1, THREADS do
+      local from, to = points[i - 1], points[i]
+      local middle = { (from[1] + to[1]) / 2 * 0.86, (from[2] + to[2]) / 2 * 0.86 }
+      thread(look[2], from, middle, share)
+      thread(look[2], middle, to, share)
     end
   end
+  for i = 1, THREADS do thread(look[1], { 0, 0 }, points[i], box and 1.6 or 1) end
 end
 
--- A twisted rope of thread, from one point to another.
-local function rope(c, x1, y1, x2, y2)
-  local long = math.max(math.abs(x2 - x1), math.abs(y2 - y1))
-  local isFlat = math.abs(x2 - x1) >= math.abs(y2 - y1)
-  for i = 0, long do
-    local x, y = x1 + (x2 - x1) * i / long, y1 + (y2 - y1) * i / long
-    for wide = 0, 2 do
-      local tone = THREAD[wide == 2 and 3 or (i + wide * 2) % 5 < 2 and 2 or 1]
-      c:dot(tone, x + (isFlat and 0 or wide), y + (isFlat and wide or 0))
-    end
-  end
-end
+-- x, y, w, h, and whether one goes up and down by it.
+local WAYS = { { 176, 64, 64, 32 }, { 192, 96, 32, 16, true }, { 192, 172, 32, 20, true }, { 128, 128, 16, 32, true },
+  { 272, 128, 16, 32, true } }
 
--- One that is walked, over a gap { x, y, w, h }, with its ropes along the way
--- one goes, and tied to the wood at both ends.
-function TreeWebs.bridge(c, gap, isUpright)
-  local x, y, w, h = unpack(gap)
-  for line = 0, h - 1 do
-    for column = 0, w - 1 do
-      c:dot(threadAt(column - w / 2, line - h / 2, w > 40 and 16 or 12, 5), x + column, y + line)
-    end
-  end
-  local TIE = 6
+local function cords(c, x, y, w, h, isUpright)
   if isUpright then
-    rope(c, x, y - TIE, x, y + h + TIE)
-    rope(c, x + w - 3, y - TIE, x + w - 3, y + h + TIE)
+    c:boxes({ { INK, -1, 0, 1, h }, { WHITE, 0, 0, 2, h }, { INK, w, 0, 1, h }, { WHITE, w - 2, 0, 2, h } }, x, y)
   else
-    rope(c, x - TIE, y, x + w + TIE, y)
-    rope(c, x - TIE, y + h - 3, x + w + TIE, y + h - 3)
+    c:boxes({ { INK, 0, -1, w, 1 }, { WHITE, 0, 0, w, 2 }, { WHITE, 0, h - 2, w, 2 }, { INK, 0, h, w, 1 } }, x, y)
   end
 end
 
--- Leaves in one mass around x, y; `half` is about half how wide.
-function TreeWebs.leaves(c, x, y, half, seed)
-  local balls = { { x, y, half * 0.62 } }
-  for i = 1, 6 do
-    local angle = (i + Pixels.chance(i, seed, 1) * 0.6) / 6 * ROUND
-    local far = half * (0.45 + Pixels.chance(seed, i, 2) * 0.2)
-    balls[i + 1] = { x + math.cos(angle) * far, y + math.sin(angle) * far * 0.85,
-      half * (0.36 + Pixels.chance(seed, i, 3) * 0.12) }
+function TreeWebs.walked(c)
+  for _, way in ipairs(WAYS) do
+    local x, y, w, h = unpack(way)
+    local isLong = w >= h
+    local count = math.floor((isLong and w / h or h / w) + 0.5)
+    local wide, high = isLong and w / count or w, isLong and h or h / count
+    local rings = math.min(wide, high) * 0.62 < 11 and { 0.42, 0.82, 1.2 } or { 0.28, 0.55, 0.82, 1.1 }
+    c:box(LEAVES, x, y, w, h)
+    for i = 0, count - 1 do
+      web(c, x + (isLong and i or 0) * wide + wide / 2, y + (isLong and 0 or i) * high + high / 2, wide * 0.62,
+        high * 0.62, { WHITE, SILK, rings = rings, box = way })
+    end
+    cords(c, unpack(way))
   end
-  c:balls(LEAVES, balls, { edge = INK, leaves = 0.5, soft = 0.7 })
+end
+
+local SPIDER = { "k.kk.k", ".kyyk.", "kkrykk", ".kyyk.", "k.kk.k" }
+
+function TreeWebs.hung(c)
+  for _, one in ipairs({ { 60, 58, 30 }, { 352, 74, 32 }, { 48, 196, 26 }, { 366, 214, 28 }, { 208, 24, 24 } }) do
+    local x, y, half = unpack(one)
+    web(c, x, y, half, half, { FAR[1], FAR[2], rings = { 0.3, 0.62, 0.94 } })
+    if y > half then
+      c:line(FAR[1], x + 6, y + 8, x + 6, y + 20)
+      c:stamp(SPIDER, { k = { 33, 57, 49 }, y = { 222, 198, 74 }, r = { 198, 74, 66 } }, x + 4, y + 19)
+    end
+  end
 end
 
 return TreeWebs

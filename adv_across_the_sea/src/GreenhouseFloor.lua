@@ -1,13 +1,15 @@
--- What does not move in Goldenrod City's GYM, a greenhouse: tiles with the
--- sun that comes in through the roof, a heart of small stones, the maze of
--- flowers (src/GreenhouseBeds.lua) and the iron and glass around
--- (src/GreenhouseWall.lua), by which the garden is seen.
+-- Goldenrod City's GYM, a greenhouse: pink tiles, the maze of flowers
+-- (src/GreenhouseBeds.lua), a heart where one comes in, the garden at both
+-- sides (src/GreenhouseGarden.lua) and the wall with its windows
+-- (src/GreenhouseWall.lua).
 --
---   .  tiles    F  flowers    S  a statue    W  the glass at the end
---   L  the glass at the sides
+--   .  tiles    F  flowers    S  a statue    W  the wall
+--   L  the garden
 local folder = (...):gsub("[^.]+$", "")
 local GreenhouseBeds = require(folder .. "GreenhouseBeds")
+local GreenhouseGarden = require(folder .. "GreenhouseGarden")
 local GreenhouseWall = require(folder .. "GreenhouseWall")
+local GymRoom = require(folder .. "GymRoom")
 local HoleFloor = require(folder .. "HoleFloor")
 
 local GreenhouseFloor = {}
@@ -42,85 +44,68 @@ local function rows()
   return out
 end
 
-GreenhouseFloor.FLOOR = HoleFloor.new(rows(), ".FS", "all")
-GreenhouseFloor.BEDS = GreenhouseBeds.new(GreenhouseFloor.MAZE)
+GreenhouseFloor.FLOOR = HoleFloor.new(rows(), ".S", "all")
 
-local TILE = { { 255, 239, 214 }, { 247, 222, 198 }, { 231, 198, 181 }, { 247, 156, 165 }, { 231, 115, 140 } }
-local HEARTS = { { 255, 206, 214 }, { 255, 140, 165 }, { 231, 74, 115 }, { 173, 41, 90 }, { 255, 247, 239 } }
-local SHADE = { 0.87, 0.84, 0.95 } -- of the roof's iron and of the flowers
+local TILE = { { 255, 239, 231 }, { 255, 222, 222 }, { 247, 198, 206 }, { 247, 156, 173 } }
+local HEART = { { 255, 165, 181 }, { 247, 115, 140 }, { 222, 82, 115 }, { 255, 255, 255 }, { 206, 74, 115 } }
 
-local shaded = {}
+-- Square tiles in two tones, with a small dark one where four meet.
+local function tiles(x, y)
+  local column, line = x % CELL, y % CELL
+  if column == 0 or line == 0 then return TILE[3] end
+  if math.min(column, CELL - column) + math.min(line, CELL - line) < 4 then return TILE[4] end
+  local isOdd = (math.floor(x / CELL) + math.floor(y / CELL)) % 2 == 1
+  return (isOdd and column > 1 and line > 1) and TILE[2] or TILE[1]
+end
 
-local function shade(rgb)
-  if not shaded[rgb] then
-    shaded[rgb] = { rgb[1] * SHADE[1], rgb[2] * SHADE[2], rgb[3] * SHADE[3] }
+-- Whether a point from its middle is inside a heart of such a size.
+local function isHeart(dx, dy, size)
+  local x, y = (dx + 0.5) / size, 0.15 - (dy + 0.5) / size
+  return (x * x + y * y - 1) ^ 3 - x * x * y ^ 3 <= 0
+end
+
+local function heartTone(dx, dy)
+  if not isHeart(dx, dy, 13) then return nil end
+  if not isHeart(dx, dy, 11.8) then return HEART[5] end
+  if not isHeart(dx, dy, 9.8) then return HEART[4] end
+  if dx % 6 == 0 or dy % 6 == 0 then return HEART[3] end
+  return HEART[dx + dy < -10 and 1 or 2]
+end
+
+-- Of small stones, between the statues.
+local function heart(c, x, y)
+  for dy = -17, 17 do
+    for dx = -17, 17 do c:dot(heartTone(dx, dy), x + dx, y + dy) end
   end
-  return shaded[rgb]
 end
 
--- Tiles with eight sides, and a small pink one between them.
-local function tileAt(x, y)
-  local dx, dy = x % CELL, y % CELL
-  local cx, cy = math.min(dx, CELL - dx), math.min(dy, CELL - dy)
-  local corner = cx + cy
-  if corner < 4 then return TILE[corner < 2 and 4 or 5] end
-  if corner == 4 or dx == 0 or dy == 0 then return TILE[3] end
-  if dx == 1 or dy == 1 then return TILE[1] end
-  return TILE[(math.floor(x / CELL) + math.floor(y / CELL)) % 2 == 0 and 1 or 2]
-end
+local PETALS = { { 130, 120 }, { 150, 230 }, { 230, 160 }, { 300, 206 }, { 250, 310 }, { 330, 120 }, { 410, 170 },
+  { 214, 246 }, { 390, 330 }, { 190, 98 } }
 
-local PANE = { w = 52, h = 60, line = 5 } -- the glass of the roof, as the sun draws it
-
-local function isUnderIron(x, y)
-  return (x + y * 0.55) % PANE.w < PANE.line or (y - x * 0.12) % PANE.h < PANE.line
-end
-
--- The light comes from the upper left, over the flowers.
-local function isBeside(x, y)
-  local column = math.floor((x - 5) / CELL) - GreenhouseFloor.LEFT
-  local row = math.floor((y - 3) / CELL) - GreenhouseFloor.TOP
-  return GreenhouseFloor.BEDS:has(column, row)
-end
-
--- How far a point is inside a heart as wide as 2: up to 1.
-local function heartAt(x, y)
-  local a = x * x + (y - 0.62 * math.sqrt(math.abs(x))) ^ 2
-  return math.sqrt(a)
-end
-
--- The heart where one comes in: its middle, and half its width.
-local MOSAIC = { x = 160, y = 306, half = 13 }
-
-local function mosaicAt(x, y)
-  local far = heartAt((x - MOSAIC.x) / MOSAIC.half, (MOSAIC.y - y) / MOSAIC.half)
-  if far > 1.12 then return nil end
-  if far > 1 then return HEARTS[4] end
-  if far > 0.86 then return HEARTS[5] end
-  local isJoint = x % 4 == 0 or (y + math.floor(x / 4) % 2 * 2) % 4 == 0
-  local tone = far > 0.62 and 3 or far > 0.34 and 2 or 1
-  return HEARTS[isJoint and tone + 1 or tone]
-end
-
-local function floorPart(c, wide, high)
-  for y = GreenhouseFloor.TOP * CELL, high - 1 do
-    for x = GreenhouseFloor.LEFT * CELL, wide - GreenhouseFloor.LEFT * CELL - 1 do
-      local tone = mosaicAt(x, y) or tileAt(x, y)
-      if isUnderIron(x, y) or isBeside(x, y) or y < GreenhouseFloor.TOP * CELL + 5 then tone = shade(tone) end
-      c:dot(tone, x, y)
-    end
+local function loose(c)
+  for _, one in ipairs(PETALS) do
+    c:box({ 255, 132, 173 }, one[1], one[2], 2, 1)
+    c:dot({ 255, 198, 214 }, one[1] + 1, one[2] + 1)
   end
+  c:butterflies({ { 180, 204, { 255, 198, 99 }, { 231, 132, 66 } }, { 356, 170, { 173, 206, 255 }, { 107, 140, 222 } },
+    { 286, 250, { 255, 255, 255 }, { 214, 189, 231 } } }, { 74, 57, 82 })
 end
 
 local function draw(c)
-  local floor = GreenhouseFloor.FLOOR
-  floorPart(c, floor.wide, floor.high)
-  GreenhouseWall.draw(c, floor.wide, floor.high)
+  local left, top = GreenhouseFloor.LEFT * CELL, GreenhouseFloor.TOP * CELL
+  c:tiles(".FS", tiles)
+  GreenhouseGarden.draw(c)
+  c:shade(left, top, CELL, c.height - top, { 0.93, 0.9, 0.95 })
+  GreenhouseWall.draw(c)
+  c:shade(left, top - 1, c.width - left * 2, 6)
+  heart(c, 160, 297)
+  GreenhouseBeds.draw(c)
+  loose(c)
 end
 
 -- `pieces`: those of src/Furniture.lua.
 function GreenhouseFloor.add(pieces)
-  pieces.greenhouse = GreenhouseFloor.FLOOR:piece(draw)
-  GreenhouseFloor.BEDS:add(pieces)
+  pieces.greenhouse = GymRoom.piece(GreenhouseFloor.FLOOR, draw)
   return pieces
 end
 

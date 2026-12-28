@@ -1,6 +1,6 @@
 -- A room without a ground below what is walked, written in rows of letters.
 -- Its empty cells have a colour of their own, which src/DeepMaps.lua makes
--- see-through to draw there how deep it is.  Who steps on one falls
+-- see-through to draw there what is behind.  Who steps on one falls
 -- (src/DeepFall.lua).
 local folder = (...):gsub("[^.]+$", "")
 local Picture = require(folder .. "Picture")
