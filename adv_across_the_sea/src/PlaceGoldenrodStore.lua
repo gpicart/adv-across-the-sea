@@ -63,7 +63,7 @@ return {
     { 9, 2, "stairsUp", to = id("2F"), at = 2 },
     { 3, 2, "stairsLeft", to = id("4F"), at = 1 },
   }, {
-    { CLERK, 10, 10, "down", talk = { { "shop", "storeBattle" } } },
+    { CLERK, 10, 9, "up", talk = { { "shop", "storeBattle" } } },
     { "OBJ_EVENT_GFX_LITTLE_BOY", 4, 9, "up", talk = {
       { "say", "I can't wait, I can't wait!\\pWith X SPEED my POKéMON goes first.\nI can't wait!" },
     } },
