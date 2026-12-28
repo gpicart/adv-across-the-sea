@@ -50,7 +50,7 @@ return {
     wwwwwwww~~hssssssssssssssssssssssssssssssssssssssssstttt
     wwwwwwrr~~hssssssssssssssssssssssssssssssssssssssssstttt
     wwwwwwrr~~hssssssssssssssssssssssssssssssssssssssssstttt
-    wwwwwwww~~sssssssssssssssssssssssssssssssssssssssssstttt
+    wwwwwwww~~hssssssssssssssssssssssssssssssssssssssssstttt
     wwwwwwww~~hhhhhssssssssssssssssssssssssssssssssssssstttt
     wwrrwwww~~~~~~sssssssssssssssssssssssssssssssssssssstttt
     wwrrwwww~~~~~~sssssssssssssssssssssssssssssssssssssstttt
