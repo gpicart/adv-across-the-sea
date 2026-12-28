@@ -11,77 +11,104 @@ local KimonoThings = {}
 local INK, BEAM, CHEST, CHINA, GOLD = Joinery.INK, Joinery.BEAM, Joinery.CHEST, Joinery.CHINA, Joinery.GOLD
 
 -- Each with what it says of who wears it: its cloth from the light to the
--- shade, what is painted low on it, and the colours of that by its letters.
+-- shade, its collar and what shows `under` it (white if it doesn't say), and
+-- what is painted low on its two sleeves and on it, with the colours by letter.
 local ROBES = {
-  flame = { cloth = { { 247, 148, 107 }, { 214, 90, 74 }, { 156, 58, 66 } }, collar = GOLD[1],
-    inks = { a = GOLD[1], b = GOLD[2], c = { 255, 206, 148 } },
-    low = { "...a........a...", "..aa...a...ab...", ".abba.aa..abba.a", "abcbbabbaabcbbab", "bccccbbcbbccccbb" } },
+  flame = { cloth = { { 247, 148, 107 }, { 214, 90, 74 }, { 156, 58, 66 } }, collar = GOLD[2],
+    inks = { a = GOLD[1], b = GOLD[2] },
+    sleeve = { { "b..b", "bb.b", "abab" },
+      { "b..b", "b.bb", "baba" } },
+    low = { ".b...b..", ".b...bb.", "bbb.bab.", "babbbaab", "baabaaab", "aaaaaaaa" } },
   dawn = { cloth = { { 239, 206, 239 }, { 214, 165, 214 }, { 165, 115, 173 } }, collar = Joinery.RED[2],
-    inks = { a = GOLD[1], b = { 239, 123, 107 }, c = CHINA[1] },
-    low = { "......bbbb......", ".cc..bbaabb.....", "ccccbbaaaabbccc.", "...bbbaaaabbbccc", "cccccbbbbbbccc.." } },
+    inks = { a = GOLD[1], b = { 239, 123, 107 }, c = CHINA[1], d = { 189, 140, 198 } },
+    sleeve = { { ".cc.", "cccc", "dccd" },
+      { ".cc.", "cccc", "dccd" } },
+    low = { "..bbbb..", ".bbaabb.", ".baaaab.", "cbaaaabc", "cccaaccc", "dccccccd" } },
   moon = { cloth = { { 115, 115, 156 }, { 74, 74, 115 }, { 49, 49, 82 } }, collar = GOLD[2],
-    inks = { a = GOLD[1], b = GOLD[2], c = { 148, 148, 189 } },
-    low = { ".a....aaaa....c.", ".....ab..ba.....", "..c..a....a..a..", ".....ab..ba.....", ".a....aaaa....c." } },
+    inks = { a = GOLD[1], b = GOLD[2], c = { 181, 181, 222 } },
+    sleeve = { { ".c..", "...a", ".a.." },
+      { "..c.", "a...", "..a." } },
+    low = { "..aaa..c", ".aa.ab..", ".a...b..", ".a...b..", ".ab.bb..", "c.bbb..c", "........" } },
   wave = { cloth = { { 156, 206, 239 }, { 99, 156, 214 }, { 66, 107, 173 } }, collar = CHINA[1],
+    under = Joinery.INDIGO[1],
     inks = { a = CHINA[1], b = { 189, 222, 247 }, c = Joinery.INDIGO[3] },
-    low = { "..aaa.....aaa...", ".ab.aa...ab.aa..", "ab...a..ab...a..", "bb..bbaabb..bbaa", "cbbbbccbbbbbccbb" } },
+    sleeve = { { ".aa.", "a.ca", "cccc" },
+      { ".aa.", "ac.a", "cccc" } },
+    low = { "..aaa...", ".aa.aa..", ".ac..a..", "aacc..aa", "acccccac", "cccbbccc" } },
   spark = { cloth = { { 255, 239, 148 }, { 239, 206, 90 }, { 198, 148, 66 } }, collar = Joinery.INDIGO[2],
-    inks = { a = CHINA[1], b = Joinery.INDIGO[2], c = Joinery.RED[2] },
-    low = { "...bb.......bb..", "..bb.......bb...", ".bbbb.....bbbb..", "...bb..a....bb..", "..bb..a.a..bb..." } },
+    inks = { b = Joinery.INDIGO[2] },
+    sleeve = { { "..b.", ".bb.", "..b." },
+      { ".b..", ".bb.", ".b.." } },
+    low = { "....bb..", "...bb...", "..bbbb..", "....bb..", "...bb...", "...b....", "........" } },
 }
 
--- Two posts on their feet, and the rod the sleeves hang from.
+-- As big as the sisters: LEFT to RIGHT are the sleeves, TOP the shoulders and
+-- FOOT the hem.
+local LEFT, RIGHT, TOP, FOOT = 6, 25, 14, 34
+
+-- The stand: one post on its foot, and the rod that goes through the sleeves.
 local function stand(c)
-  c:box(Joinery.SHADOW, 4, 42, 27, 2)
-  for _, x in ipairs({ 3, 27 }) do
-    c:box(INK, x - 1, 6, 4, 36)
-    c:box(BEAM[1], x, 7, 1, 34)
-    c:box(BEAM[2], x + 1, 7, 1, 34)
-    c:box(INK, x - 2, 40, 6, 3)
-    c:box(BEAM[2], x - 1, 41, 4, 1)
-  end
-  c:box(INK, 0, 7, 32, 4)
-  c:box(BEAM[1], 1, 8, 30, 1)
-  c:box(BEAM[3], 1, 9, 30, 1)
+  c:box(Joinery.SHADOW, 12, 39, 10, 1)
+  c:box(INK, 14, 33, 4, 4)
+  c:box(BEAM[1], 15, 33, 1, 3)
+  c:box(BEAM[2], 16, 33, 1, 3)
+  c:box(INK, 11, 36, 10, 3)
+  c:box(BEAM[1], 12, 37, 8, 1)
+  c:box(INK, 3, 15, 26, 3)
+  c:box(BEAM[1], 4, 16, 24, 1)
 end
 
--- A sleeve, with its fold and the hem in the colour of the collar.
-local function sleeve(c, robe, x, isLit)
-  local cloth = robe.cloth
-  c:box(INK, x, 9, 9, 21)
-  c:box(cloth[2], x + 1, 10, 7, 19)
-  c:box(cloth[1], x + 1, 10, isLit and 2 or 1, 17)
-  c:box(cloth[3], x + 7, 11, 1, 17)
-  c:box(robe.collar, x + 1, 27, 7, 1)
-  c:box(cloth[3], x + 1, 28, 7, 1)
-  c:box(robe.inks.a, x + 3, 21, 2, 1)
-  c:box(robe.inks.a, x + 4, 23, 2, 1)
+-- Sleeves and body in one piece of cloth, as a T; under the arms the sleeves
+-- hang loose.
+local function cloth(c, robe)
+  local tones = robe.cloth
+  c:box(INK, LEFT + 1, TOP - 1, 18, 1)
+  c:box(INK, LEFT, TOP, 20, 11)
+  c:box(INK, LEFT + 1, TOP + 11, 18, 1)
+  c:box(tones[2], LEFT + 1, TOP, 18, 11)
+  c:box(INK, 11, TOP + 6, 10, FOOT - TOP - 5)
+  c:box(tones[2], 12, TOP + 6, 8, FOOT - TOP - 6)
 end
 
--- Its back, wider at the foot, with the sash that will tie it.
-local function back(c, robe)
-  local cloth = robe.cloth
-  c:box(INK, 7, 8, 18, 31)
-  c:box(cloth[2], 8, 9, 16, 29)
-  c:box(cloth[1], 8, 9, 2, 28)
-  c:box(cloth[1], 14, 14, 1, 16)
-  c:box(cloth[3], 16, 14, 1, 22)
-  c:box(cloth[3], 22, 10, 2, 28)
-  c:stamp(robe.low, robe.inks, 8, 31)
-  c:box(cloth[3], 8, 36, 16, 1)
-  c:box(robe.collar, 8, 37, 16, 1)
-  c:box(INK, 12, 8, 8, 4)
-  c:box(robe.collar, 13, 8, 6, 3)
-  c:box(cloth[3], 14, 8, 4, 2)
+-- The light along the shoulders and on the left of each fold; the shade
+-- where the sleeves are sewn on.
+local function folds(c, robe)
+  local tones = robe.cloth
+  c:box(tones[1], LEFT + 1, TOP, 18, 1)
+  c:box(tones[1], LEFT + 1, TOP, 1, 10)
+  c:box(tones[1], 12, TOP + 6, 1, 8)
+  c:box(tones[3], 11, TOP + 2, 1, 4)
+  c:box(tones[3], 20, TOP + 2, 1, 4)
+  c:box(tones[3], RIGHT - 1, TOP + 1, 1, 10)
+  c:box(tones[3], 19, TOP + 6, 1, FOOT - TOP - 6)
+end
+
+-- What is painted on it: low on both sleeves, and climbing from the hem.
+local function painting(c, robe)
+  c:stamp(robe.sleeve[1], robe.inks, LEFT + 1, 21)
+  c:stamp(robe.sleeve[2], robe.inks, 21, 21)
+  c:stamp(robe.low, robe.inks, 12, FOOT - 1 - #robe.low)
+  c:box(robe.collar, LEFT + 1, TOP + 10, 4, 1)
+  c:box(robe.collar, 21, TOP + 10, 4, 1)
+  c:box(robe.collar, 12, FOOT - 1, 8, 1)
+end
+
+-- The left side lies over the right one, as it is worn: a "y".  `w` is the
+-- white of the robe below, `r` the collar, `s` the lining at the neck.
+local COLLAR = { "rwssssrk", "rrwssrrk", ".rrwrrk.", "..rrrk..", "..rrk...", "..rk...." }
+
+local function collar(c, robe)
+  c:stamp(COLLAR, { k = robe.cloth[3], r = robe.collar, w = robe.under or CHINA[1], s = robe.cloth[3] }, 12, TOP)
 end
 
 local function kimono(robe)
   return function()
     return Picture.draw(32, 48, function(c)
       stand(c)
-      sleeve(c, robe, 0, true)
-      sleeve(c, robe, 23, false)
-      back(c, robe)
+      cloth(c, robe)
+      folds(c, robe)
+      painting(c, robe)
+      collar(c, robe)
     end)
   end
 end
