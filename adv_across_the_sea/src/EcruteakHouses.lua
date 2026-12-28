@@ -13,7 +13,7 @@ local EcruteakHouses = {}
 
 local INK, GRAY, WHITE = Parts.INK, Parts.GRAY, Parts.WHITE
 local GOLD, RED, STONE, TIMBER = OldParts.GOLD, OldParts.RED, OldParts.STONE, OldParts.TIMBER
-local wall, window, door, roofed = OldParts.wall, OldParts.window, OldParts.doubleDoor, OldParts.roofed
+local wall, window, door = OldParts.wall, OldParts.window, OldParts.doubleDoor
 local TERRACOTTA = { { 255, 198, 156 }, { 222, 132, 99 }, { 189, 99, 82 }, { 148, 66, 66 }, { 107, 49, 58 } }
 
 local BLUE = { { 148, 189, 247 }, { 82, 123, 214 }, { 57, 90, 173 }, { 49, 66, 132 }, { 33, 41, 90 } }
@@ -279,21 +279,51 @@ function EcruteakHouses.sagesHall()
   end)
 end
 
--- The gate where the road from the south comes in: a tiled roof on two posts.
--- One walks between them.
-function EcruteakHouses.arch()
-  return Picture.draw(64, 58, function(c)
-    for _, x in ipairs({ 5, 51 }) do
-      c:box(GRAY, x + 8, 30, 3, 28)
-      c:box(INK, x, 24, 8, 33)
-      c:box(TIMBER[2], x + 1, 24, 6, 32)
-      c:box(TIMBER[1], x + 1, 24, 2, 32)
-      c:box(STONE[1], x + 1, 51, 6, 5)
-    end
-    c:box(INK, 3, 29, 58, 6)
-    c:box(TIMBER[1], 4, 30, 56, 2)
-    c:box(TIMBER[2], 4, 32, 56, 2)
-    roofed(c, BRICK, 0, 2, { w = 63, h = 27, top = 5 })
+local VERMILION = { { 247, 140, 90 }, { 222, 82, 57 }, { 173, 49, 49 }, { 115, 33, 49 } }
+local LACQUER = { { 107, 99, 123 }, { 66, 57, 82 } }
+local TORII = 96 -- pixels: its width
+
+-- A pillar of the torii, on a black foot, and its shadow on the ground.
+local function pillar(c, x)
+  c:box(GRAY, x + 9, 58, 3, 4)
+  c:box(INK, x, 12, 9, 50)
+  for i, tone in ipairs({ 1, 2, 2, 2, 3, 3, 4 }) do c:box(VERMILION[tone], x + i, 12, 1, 43) end
+  c:box(INK, x - 1, 54, 11, 9)
+  c:box(LACQUER[2], x, 55, 9, 7)
+  c:box(LACQUER[1], x + 1, 55, 2, 7)
+end
+
+-- A beam from `x` to the same distance of the other side, in `tones` from its
+-- top line to the lowest, whose ends turn up by `bend` pixels.
+local function beam(c, x, y, tones, bend)
+  local middle = (TORII - 1) / 2
+  for column = x, TORII - 1 - x do
+    local up = round(bend * (math.abs(column - middle) / (middle - x)) ^ 3)
+    local ending = column == x or column == TORII - 1 - x
+    for line, tone in ipairs(tones) do c:dot(ending and INK or tone, column, y - up + line - 1) end
+  end
+end
+
+-- The tablet between the two beams.
+local function tablet(c)
+  c:box(INK, 42, 15, 12, 15)
+  c:box(GOLD[2], 43, 16, 10, 13)
+  c:box(GOLD[1], 43, 16, 10, 1)
+  c:box(LACQUER[2], 45, 18, 6, 9)
+  c:box(GOLD[1], 47, 19, 2, 3)
+  c:box(GOLD[1], 47, 23, 2, 3)
+end
+
+-- The torii where the road from the south comes in.  One walks between its
+-- pillars, on the third cell and the fourth, and its beam ends over the trees.
+function EcruteakHouses.torii()
+  local red, black = VERMILION, LACQUER
+  return Picture.draw(TORII, 64, function(c)
+    for _, x in ipairs({ 19, 68 }) do pillar(c, x) end
+    beam(c, 11, 26, { INK, red[1], red[2], red[2], red[3], INK }, 0)
+    tablet(c)
+    beam(c, 6, 10, { INK, red[1], red[2], red[2], red[3], red[4], INK }, 4)
+    beam(c, 2, 5, { INK, black[1], black[1], black[2], black[2], INK }, 5)
   end)
 end
 

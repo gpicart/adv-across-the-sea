@@ -153,15 +153,16 @@ local function chain()
   end)
 end
 
--- Where the stairs of the pier go down: a red carpet edged in gold.
+-- Where the stairs of the pier go down: a red carpet edged in gold, that goes
+-- on under the roof of the port.
 local function mat()
-  return Picture.draw(32, 16, function(c)
-    c:box(INK, 0, 0, 32, 16)
-    c:box(RED[3], 1, 1, 30, 15)
-    c:box(GOLD[2], 3, 2, 26, 14)
-    c:box(RED[2], 4, 3, 24, 13)
-    for line = 0, 3 do c:box(GOLD[1], 13 + line, 8 + line, 6 - line * 2, 1) end
-    c:box(GOLD[1], 15, 5, 2, 4)
+  return Picture.draw(32, 32, function(c)
+    c:box(INK, 0, 0, 32, 32)
+    c:box(RED[3], 1, 1, 30, 31)
+    c:box(GOLD[2], 3, 2, 26, 30)
+    c:box(RED[2], 4, 3, 24, 29)
+    for line = 0, 3 do c:box(GOLD[1], 13 + line, 11 + line, 6 - line * 2, 1) end
+    c:box(GOLD[1], 15, 8, 2, 4)
   end)
 end
 
@@ -181,7 +182,7 @@ local THINGS = {
   blueParasol = { cells = { 2, 1 }, high = 2, draw = parasol(BLUE) },
   harbourSign = { cells = { 1, 1 }, high = 2, draw = board },
   chain = { cells = { 1, 1 }, high = 1, draw = chain },
-  pierMat = { cells = { 2, 1 }, high = 1, flat = true, draw = mat },
+  pierMat = { cells = { 2, 2 }, high = 2, flat = true, draw = mat },
   -- The doors of these are on the second cell.
   harbourCafe = { cells = { 5, 3 }, high = 6, draw = HarbourHomes.cafe },
   fishersHome = { cells = { 5, 3 }, high = 5, draw = HarbourHomes.fishers },

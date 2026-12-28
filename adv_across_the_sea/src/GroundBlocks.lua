@@ -102,7 +102,7 @@ local function water(grid, x, y, ground)
   if grid:letter(x, y) == "r" then return rock(x, y, column, isTop) end
   local block = WATERS[ground] + (isTop and 0 or ACROSS) + column
   if block == OPEN_SEA and grid:letter(x, y + 1) == "t" then return SEA_TIP + x % 2 end
-  return block
+  return (ground == "sea" and CityBlocks.isShore(grid, x, y) and HostTiles.PAVED or 0) + block
 end
 
 -- A ledge ends in a point where whoever walks can go round it.
