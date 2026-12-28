@@ -17,7 +17,7 @@ return {
         .. "Only the clan of BLACKTHORN goes in." },
     } },
     { "OBJ_EVENT_GFX_COOLTRAINER_M", 4, 7, "right", name = "trainer", talk = {
-      { "say", "A move that a POKéMON learned from an\nHM can't be forgotten so easily.\\p"
+      { "say", "Want a POKéMON to forget a move, with\nnothing new to learn?\\p"
         .. "For that there's the MOVE DELETER." },
     } },
   }),
