@@ -32,6 +32,7 @@
 --   * the other small helps of COMFORT (src/RepelAgain.lua, src/QuickHeal.lua,
 --     src/LowHpBeep.lua, src/DoubleMoney.lua, src/HalfPrices.lua,
 --     src/AutoSave.lua, src/AutoSaveRow.lua, src/RetryBosses.lua);
+--   * the clerks' PREMIER BALLS, one for every ten Balls (src/PremierGift.lua);
 --   * the big Poké Ball before a battle, whole (src/BigBall.lua);
 --   * what is one for the whole adventure: the badges (src/RegionBadges.lua),
 --     the bag's items (src/RegionItems.lua, src/RegionLessons.lua), the
@@ -270,7 +271,7 @@ local MODULES = {
   "RegionOptions", "RegionLevels", "LevelLimit", "RegionLock", "LockedFoes", "LimitNotice",
   "FreeHm", "RepelAgain", "QuickHeal", "LowHpBeep", "NurseCousins", "FishSeller", "BirdShadow",
   "BigBall",
-  "DoubleMoney", "HalfPrices", "GameCopy", "AutoSave", "AutoSaveRow",
+  "DoubleMoney", "HalfPrices", "PremierGift", "GameCopy", "AutoSave", "AutoSaveRow",
   "RetryBosses",
   "RegionSafari", "RegionVsSeeker", "RegionFinds", "RegionLeague", "RegionTower", "RegionPlaces",
   "RegionTravel", "PadMap", "MapPictures", "RegionMapScreen", "RegionMapNav", "RegionTownMap",
@@ -1415,6 +1416,7 @@ local function installComforts(m, engine, mod, options)
   m.DoubleMoney.install(engine.Prize, isOn("doubleMoney"))
   local half = m.HalfPrices.new(engine, isOn("halfPrices"))
   half:install()
+  m.PremierGift.new(engine):install()
   -- For what another mod charges: `price(n)` is what the player pays.
   function mod.exports.price(amount) return half:price(amount) end
   local gameCopy = m.GameCopy.new(engine)
