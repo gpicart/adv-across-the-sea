@@ -35,18 +35,27 @@ local tunnel = {
   id = TUNNEL,
   mapType = 8,
   song = "MUS_RG_GAME_CORNER",
-  room = { walls = "basement", plan = Plans.tunnel, tint = "tunnel" },
+  room = { walls = "underground", plan = Plans.tunnel, floor = "arcade",
+    zones = { { 17, 24, 9, 9, "works" }, { 6, 11, 2, 3, "boards" }, { 6, 15, 2, 3, "salon" },
+      { 6, 21, 2, 4, "straw" } } },
   gates = { { "BASEMENT_OPEN", "ironDoor", 18, 6 } },
   things = {
-    { "cellarUp", 3, 3 }, { "cellarUp", 3, 35 }, { "darkWay", 18, 6 }, { "noEntry", 19, 6 }, { "cellarDown", 22, 28 },
-    { "streetMat", 21, 32 },
-    { "plantBox2", 5, 3 }, { "plantBox2", 7, 9 }, { "plantBox2", 2, 11 }, { "flowerBox2", 2, 13 },
-    { "plantBox2", 2, 15 }, { "longTable", 6, 11 }, { "longTable", 6, 15 }, { "longTable", 6, 21 },
-    { "redSeat", 5, 11 }, { "redSeat", 5, 12 }, { "redSeat", 7, 12 }, { "redSeat", 5, 15 }, { "redSeat", 5, 16 },
-    { "redSeat", 7, 16 }, { "redSeat", 5, 21 }, { "redSeat", 5, 22 }, { "redSeat", 7, 22 },
-    { "flowerBox1", 7, 14 }, { "flowerBox1", 7, 18 }, { "plantBox2", 7, 19 }, { "flowerBox1", 7, 24 },
-    { "plantBox2", 2, 21 }, { "flowerBox2", 2, 23 }, { "plantBox2", 2, 25 },
-    { "redSeat", 5, 29 }, { "redSeat", 5, 30 }, { "redSeat", 5, 31 }, { "redSeat", 5, 32 },
+    -- From the street to the first stall.
+    { "notePosterLeft", 2, 0 }, { "streetUp", 3, 0 }, { "ballPoster", 5, 0 }, { "drinksMachine", 5, 2 },
+    { "lightTube", 6, 6 }, { "cityMap", 8, 6 }, { "storeAdvert", 11, 6 }, { "lightTube", 15, 6 },
+    { "darkWay", 18, 6 }, { "noEntry", 19, 6 }, { "trafficCone", 19, 8 }, { "redDrum", 19, 9 }, { "fuseBox", 17, 6 },
+    { "palmWall", 2, 10 }, { "wallBench", 2, 12 }, { "capsules", 2, 14 }, { "canBin", 2, 16 },
+    { "treeWall", 2, 20 }, { "wallBench", 2, 22 }, { "palmWall", 2, 24 }, { "canBin", 2, 26 },
+    -- The bargains, the salon and the herbs.
+    { "junk", 7, 9 }, { "bargainCounter", 6, 11 }, { "blueStool", 5, 11 }, { "blueStool", 5, 12 },
+    { "salonPole", 7, 13 }, { "salonCounter", 6, 15 }, { "roseStool", 5, 15 }, { "roseStool", 5, 16 },
+    { "salonPole", 7, 17 }, { "herbCabinet", 7, 19 }, { "herbCounter", 6, 21 }, { "greenStool", 5, 21 },
+    { "greenStool", 5, 22 }, { "sprouts", 7, 24 },
+    { "tealSeat", 5, 29 }, { "tealSeat", 5, 30 }, { "tealSeat", 5, 31 }, { "tealSeat", 5, 32 },
+    { "streetUpFloor", 3, 34 },
+    -- Behind the iron door.
+    { "fuseBox", 20, 24 }, { "ventGrille", 22, 24 }, { "redDrum", 24, 25 }, { "ironDown", 22, 27 },
+    { "drainGrate", 19, 27 }, { "smallCrates", 24, 31 }, { "streetMat", 21, 32 },
   },
   doors = {
     { 3, 3, "ladder", to = SWITCHES, at = 7 },
@@ -55,6 +64,8 @@ local tunnel = {
     { 21, 32, "down", to = TUNNEL, at = 3 },
     { 22, 32, "down", to = TUNNEL, at = 3, aside = true },
     { 22, 28, "ladder", to = SWITCHES, at = 1 },
+    { 4, 3, "ladder", to = SWITCHES, at = 7, aside = true },
+    { 4, 35, "ladder", to = SWITCHES, at = 4, aside = true },
   },
   people = {
     foe("OBJ_EVENT_GFX_POKE_MANIAC", "eric", 5, 32, "left", 3,
@@ -81,17 +92,19 @@ local switches = {
   id = SWITCHES,
   mapType = 8,
   song = "MUS_RG_GAME_CORNER",
-  room = { walls = "basement", plan = Plans.switches, tint = "cellar" },
+  room = { walls = "underground", plan = Plans.switches, floor = "works", zones = { { 0, 18, 27, 13, "arcade" } } },
   gates = SwitchDoors.gates(),
   things = {
-    { "cellarUp", 24, 3 }, { "lever", 17, 1 }, { "lever", 11, 1 }, { "lever", 3, 1 }, { "redLever", 21, 11 },
-    { "darkWay", 23, 9 }, { "darkWay", 24, 9 }, { "cellarDown", 6, 25 }, { "cellarDown", 22, 25 },
-    { "plantBox1", 1, 22 }, { "plantBox1", 10, 22 }, { "plantBox1", 1, 29 }, { "plantBox1", 10, 29 },
-    { "flowerBox1", 4, 23 }, { "plantBox1", 5, 23 }, { "plantBox1", 6, 23 }, { "flowerBox1", 7, 23 },
-    { "plantBox1", 4, 24 }, { "flowerBox2", 4, 25 }, { "flowerBox1", 7, 24 }, { "plantBox2", 7, 25 },
-    { "flowerBox1", 19, 23 }, { "plantBox1", 20, 23 }, { "flowerBox1", 21, 23 }, { "plantBox1", 22, 23 },
-    { "flowerBox1", 23, 23 }, { "plantBox1", 24, 23 }, { "plantBox2", 19, 24 }, { "flowerBox2", 19, 26 },
-    { "flowerBox2", 24, 24 }, { "plantBox2", 24, 26 }, { "streetMat", 5, 29 }, { "streetMat", 21, 29 },
+    { "ironUp", 24, 0 }, { "switch1", 17, 0 }, { "switch2", 11, 0 }, { "switch3", 3, 0 }, { "switchSOS", 21, 10 },
+    { "darkWay", 23, 9 }, { "darkWay", 24, 9 }, { "fuseBox", 22, 0 }, { "ventGrille", 15, 0 }, { "fuseBox", 1, 0 },
+    { "ventGrille", 9, 0 }, { "redDrum", 6, 1 }, { "redDrum", 1, 11 }, { "trafficCone", 26, 2 },
+    { "puddle", 13, 4 }, { "puddle", 8, 13 }, { "drainGrate", 4, 9 }, { "drainGrate", 15, 13 },
+    -- The hall of the southern stairs, and that of the northern ones.
+    { "lightTube", 2, 20 }, { "coinsAdvert", 4, 20 }, { "cityMap", 7, 20 }, { "palmWall", 1, 21 },
+    { "palmWall", 10, 21 }, { "bladesWall", 1, 28 }, { "bladesWall", 10, 28 }, { "shopsDown", 4, 23 },
+    { "streetMat", 5, 29 }, { "storeAdvert", 18, 20 }, { "lightTube", 21, 20 }, { "cityMap", 24, 20 },
+    { "treeWall", 17, 21 }, { "treeWall", 26, 21 }, { "shopsDownWide", 19, 23 },
+    { "bladesWall", 19, 26 }, { "bladesWall", 24, 26 }, { "streetMat", 21, 29 },
   },
   doors = {
     { 24, 3, "ladder", to = TUNNEL, at = 6 },
@@ -103,6 +116,8 @@ local switches = {
     { 22, 25, "ladder", to = TUNNEL, at = 1 },
     { 21, 29, "down", to = TOWN, at = 17 },
     { 22, 29, "down", to = TOWN, at = 17, aside = true },
+    { 5, 25, "ladder", to = TUNNEL, at = 2, aside = true },
+    { 21, 25, "ladder", to = TUNNEL, at = 1, aside = true },
   },
   people = {
     foe("OBJ_EVENT_GFX_FISHER", "duncan", 10, 12, "right", 1,
@@ -128,24 +143,17 @@ local switches = {
   scenes = Story.silverScenes(),
 }
 
--- Crates side by side: { x, y, wide, high } each, in piles of two.
-local function crates(piles, things)
-  for _, pile in ipairs(piles) do
-    for y = pile[2], pile[2] + pile[4] - 1, 2 do
-      for x = pile[1], pile[1] + pile[3] - 1 do things[#things + 1] = { "crates", x, y } end
-    end
-  end
-  return things
-end
-
 local warehouse = {
   id = WAREHOUSE,
   mapType = 8,
   song = "MUS_RG_ROCKET_HIDEOUT",
-  room = { walls = "basement", plan = Plans.warehouse },
-  things = crates({ { 2, 3, 2, 4 }, { 10, 3, 4, 2 }, { 10, 7, 4, 2 }, { 10, 9, 2, 2 }, { 6, 15, 2, 2 },
-    { 12, 15, 6, 2 } }, { { "cellarUp", 17, 3 }, { "streetMat", 2, 13 },
-    { "vent", 5, 0 }, { "vent", 13, 0 }, { "wallPhone", 9, 0 } }),
+  room = { walls = "underground", plan = Plans.warehouse, floor = "store" },
+  things = {
+    { "rocketCrate", 2, 3 }, { "cartons", 2, 5 }, { "storeRack", 10, 3 }, { "woodCrate", 10, 7 },
+    { "smallCrates", 12, 7 }, { "drums", 10, 9 }, { "drums", 6, 15 }, { "rocketCrate", 12, 15 },
+    { "woodCrate", 14, 15 }, { "cartons", 16, 15 }, { "ironUp", 17, 0 }, { "streetMat", 2, 13 },
+    { "ventGrille", 5, 0 }, { "ventGrille", 13, 0 }, { "fuseBox", 9, 0 }, { "drainGrate", 8, 13 },
+  },
   doors = {
     { 2, 13, "down", to = SWITCHES, at = 2 },
     { 3, 13, "down", to = SWITCHES, at = 3 },
@@ -168,11 +176,14 @@ local cellar = {
   id = CELLAR,
   mapType = 8,
   song = "MUS_RG_CELADON",
-  room = { walls = "basement", plan = Plans.cellar },
-  gates = { { "CARD_KEY_GIVEN", "crateRow", 16, 5 }, { "CARD_KEY_GIVEN", "crateStack", 10, 9 },
-    { "CARD_KEY_GIVEN", "crateStack", 4, 11 }, { "CARD_KEY_GIVEN", "crateStack", 10, 13 } },
-  things = crates({ { 4, 3, 2, 2 }, { 6, 9, 2, 2 }, { 6, 11, 2, 2 }, { 14, 9, 4, 2 }, { 16, 15, 2, 2 } },
-    { { "cellarDown", 17, 3 }, { "liftDoor", 9, 4 }, { "vent", 3, 0 }, { "vent", 14, 0 } }),
+  room = { walls = "underground", plan = Plans.cellar, floor = "cellar" },
+  gates = { { "CARD_KEY_GIVEN", "lowBoxes", 16, 5 }, { "CARD_KEY_GIVEN", "cartons", 10, 9 },
+    { "CARD_KEY_GIVEN", "woodCrate", 4, 11 }, { "CARD_KEY_GIVEN", "giftBoxes", 10, 13 } },
+  things = {
+    { "cartons", 4, 3 }, { "giftBoxes", 6, 9 }, { "smallCrates", 6, 11 }, { "storeRack", 14, 9 },
+    { "woodCrate", 16, 15 }, { "ironDown", 17, 2 }, { "liftDoor", 9, 4 }, { "ventGrille", 3, 0 },
+    { "fuseBox", 15, 0 }, { "lightTube", 5, 0 }, { "lightTube", 13, 0 },
+  },
   doors = {
     { 17, 3, "ladder", to = WAREHOUSE, at = 3 },
     { 9, 5, "opening", to = LIFT, at = 1, aside = true },

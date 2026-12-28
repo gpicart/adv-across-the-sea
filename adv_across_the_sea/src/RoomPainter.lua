@@ -19,8 +19,6 @@ local WALL = 3 -- rows of cells, the last one walked
 -- much is left of each of their three tones, and what is added, of 31; `keep`: what is black stays so.
 local TINTS = {
   burnt = { 0.16, 0.24, 0.12, add = { 3, 2, 4 }, even = true },
-  tunnel = { 0.92, 0.9, 1.3, add = { 2, 2, 5 }, keep = true },
-  cellar = { 0.74, 0.84, 1.42, add = { 0, 2, 5 }, keep = true },
   tin = { 1, 0.85, 0.74, add = { 2, 1, 0 }, keep = true },
   night = { 0.42, 0.36, 0.62, add = { 1, 1, 4 } },
 }

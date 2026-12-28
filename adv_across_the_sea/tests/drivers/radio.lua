@@ -47,8 +47,8 @@ local function before()
   meets(floor(2), "guard", "guard")
   look(TOWN, { { 22, 7 }, { 19, 38 } }, "entrance")
   through(TOWN, 22, 7, "up", SWITCHES, "down the northern stairs")
-  through(SWITCHES, 22, 24, "down", TUNNEL, "and to the tunnel")
-  through(TUNNEL, 3, 34, "down", SWITCHES, "out by the southern ones")
+  through(SWITCHES, 22, 26, "up", TUNNEL, "and to the tunnel")
+  through(TUNNEL, 3, 36, "up", SWITCHES, "out by the southern ones")
   through(SWITCHES, 5, 28, "down", TOWN, "to the street")
 end
 

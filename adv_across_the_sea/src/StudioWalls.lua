@@ -1,5 +1,5 @@
 -- The walls and the floors of the RADIO TOWER, drawn after a plan
--- (src/PlanWalls.lua).  A room says `floor`, the finish of all of it, and
+-- (src/PlanPicture.lua).  A room says `floor`, the finish of all of it, and
 -- `zones`, { x, y, width, height, finish } in cells, for those that differ:
 --
 --   marble   the halls, with a rose at each corner of the slabs
@@ -7,14 +7,11 @@
 --   studio   boards of maple, and walls that swallow the sound
 --   parlor   the DIRECTOR's: a carpet the colour of wine and panels of walnut
 local folder = (...):gsub("[^.]+$", "")
-local Picture = require(folder .. "Picture")
-local PlanWalls = require(folder .. "PlanWalls")
+local PlanPicture = require(folder .. "PlanPicture")
 local T = require(folder .. "StudioTones")
 
 local StudioWalls = {}
 
-local CELL = 16
-local RIM = 6 -- how thick a wall is, seen from above
 local INK, CREAM, BLUE, GOLD, MAPLE, WALNUT = T.INK, T.CREAM, T.BLUE, T.GOLD, T.MAPLE, T.WALNUT
 local SLAB = { { 247, 241, 233 }, { 243, 234, 226 }, { 226, 214, 208 }, { 231, 180, 184 }, { 212, 146, 158 } }
 local FELT = { { 178, 196, 214 }, { 169, 187, 207 }, { 156, 174, 197 } }
@@ -99,84 +96,12 @@ function WALLS.parlor(x, y)
   return (at == 4 or y == 10 or y == 25) and WALNUT[4] or WALNUT[3]
 end
 
-local function finishAt(room, x, y)
-  for _, zone in ipairs(room.zones or {}) do
-    if x >= zone[1] and y >= zone[2] and x < zone[1] + zone[3] and y < zone[2] + zone[4] then return zone[5] end
-  end
-  return room.floor
-end
-
--- A wall seen from above goes round each room: its light side, from the dark.
-local function rimTone(depth)
-  return depth == 0 and INK or depth <= 2 and CREAM[1] or depth == 3 and CREAM[2] or depth == 4 and CREAM[3] or INK
-end
-
-local function rims(c, walls, x, y)
-  local left, top_ = x * CELL, y * CELL
-  local function isRoom(dx, dy) return walls:kind(x + dx, y + dy) ~= nil end
-  for line = 0, CELL - 1 do
-    for i = 0, RIM - 1 do
-      if isRoom(1, 0) then c:dot(rimTone(RIM - 1 - i), left + CELL - RIM + i, top_ + line) end
-      if isRoom(-1, 0) then c:dot(rimTone(i), left + i, top_ + line) end
-    end
-  end
-end
-
--- Below the last row of a floor: the edge it ends in.
-local function sill(c, walls, x, row)
-  local tones = { [0] = INK, CREAM[1], CREAM[2], CREAM[3], INK }
-  local left = walls:kind(x - 1, row) and 0 or RIM
-  local wide = CELL + left + (walls:kind(x + 1, row) and 0 or RIM)
-  local y = (row + 1) * CELL
-  x = x * CELL - left
-  for line = 0, 4 do c:box(tones[line], x, y + line, wide, 1) end
-end
-
-local function floorCell(c, room, x, y)
-  local left, top_ = x * CELL, y * CELL
-  local function isWall(dx, dy)
-    local letter = (room.plan[y + dy + 1] or ""):sub(x + dx + 1, x + dx + 1)
-    return letter ~= "#" and not PlanWalls.isInside(room.plan, x + dx, y + dy)
-  end
-  local isUnder, isBeside = isWall(0, -1), isWall(-1, 0)
-  for line = 0, CELL - 1 do
-    for column = 0, CELL - 1 do
-      local tone = FLOORS[finishAt(room, x + column / CELL, y)](left + column, top_ + line)
-      local isDark = isUnder and line < 5 or isBeside and column < 4
-      c:dot(isDark and T.shade(tone, 0.82) or tone, left + column, top_ + line)
-    end
-  end
-end
-
-local function wallCell(c, room, x, y, isHigh)
-  local paint = WALLS[finishAt(room, x, y + (isHigh and 2 or 1))]
-  for line = 0, CELL - 1 do
-    local at = line + (isHigh and 0 or CELL)
-    for column = 0, CELL - 1 do
-      c:dot(isHigh and top(at) or paint(x * CELL + column, at), x * CELL + column, y * CELL + line)
-    end
-  end
-end
+-- A wall seen from above, from the dark to the room.
+local RIM = { INK, CREAM[1], CREAM[1], CREAM[2], CREAM[3], INK }
 
 -- A picture of the whole room.
 function StudioWalls.draw(room)
-  local plan = room.plan
-  local walls = PlanWalls.new(plan, {})
-  return Picture.draw(#plan[1] * CELL, (#plan + 1) * CELL, function(c)
-    for y = 0, #plan - 1 do
-      for x = 0, #plan[1] - 1 do
-        local kind = walls:kind(x, y)
-        if kind == "floor" or kind == "last" then floorCell(c, room, x, y)
-        elseif kind then wallCell(c, room, x, y, kind == "high")
-        else rims(c, walls, x, y) end
-      end
-    end
-    for x = 0, #plan[1] - 1 do
-      for y = 0, #plan - 2 do
-        if walls:kind(x, y) == "last" then sill(c, walls, x, y) end
-      end
-    end
-  end)
+  return PlanPicture.draw(room, { floors = FLOORS, walls = WALLS, top = top, rim = RIM })
 end
 
 return StudioWalls
