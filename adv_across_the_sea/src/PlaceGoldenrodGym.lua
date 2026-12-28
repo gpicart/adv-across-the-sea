@@ -4,6 +4,7 @@
 local folder = (...):gsub("[^.]+$", "")
 local GreenhouseFloor = require(folder .. "GreenhouseFloor")
 local HoleFloor = require(folder .. "HoleFloor")
+local WayLists = require(folder .. "WayLists")
 local TOWN = "JO_GOLDENROD_CITY"
 
 local BADGE = {
@@ -32,12 +33,33 @@ local TALK = {
   } },
 }
 
-local CALM = {
-  { "walk", "bridget", "!", "wait" },
-  { "say", "Oh, no. You made WHITNEY cry.\\p"
-    .. "Don't worry, she'll stop soon. It's\nthe same whenever she loses." },
-  { "var", "WHITNEY", 2 },
-}
+local STOPPED_X, HER_X, HER_ROW = 15, 16, 10
+
+-- From her column to the one of whoever goes away from WHITNEY, who is in the
+-- row above, and back.
+local function calms(x)
+  local there, back = "right", "left"
+  if x > STOPPED_X then there, back = back, there end
+  local cells = math.abs(x - STOPPED_X)
+  return {
+    { "walk", "bridget", "!", "wait" },
+    WayLists.step({ "walk", "bridget" }, WayLists.times(cells, there), "look up"),
+    { "walk", "player", "look down" },
+    { "say", "Oh, no. You made WHITNEY cry.\\p"
+      .. "Don't worry, she'll stop soon. It's\nthe same whenever she loses." },
+    WayLists.step({ "walk", "bridget" }, WayLists.times(cells, back), "look left"),
+    { "var", "WHITNEY", 2 },
+  }
+end
+
+-- BRIDGET stands where her own battle left her.
+local function calm()
+  local steps = calms(HER_X)
+  for x = HER_X - 1, HER_X - 3, -1 do
+    steps = { { "ifAt", "bridget", x, HER_ROW, yes = calms(x), no = steps } }
+  end
+  return steps
+end
 
 return {
   id = "JO_GOLDENROD_GYM",
@@ -80,5 +102,5 @@ return {
     { 8, 19, "GOLDENROD CITY POKéMON GYM\nLEADER: WHITNEY" },
     { 11, 19, "GOLDENROD CITY POKéMON GYM\nLEADER: WHITNEY" },
   },
-  scenes = { { cells = { { 15, 9 } }, var = "WHITNEY", is = 1, steps = CALM } },
+  scenes = { { cells = { { STOPPED_X, HER_ROW - 1 } }, var = "WHITNEY", is = 1, steps = calm() } },
 }

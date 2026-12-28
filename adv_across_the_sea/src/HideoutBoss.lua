@@ -153,8 +153,8 @@ local AMBUSH = {
   { "appear", "helper" },
   { "walk", "player", "!", "up", "look down" },
   { "together", "ariana", "helper", "right", "right", "right", "right", "right", "right", "right", "right" },
+  { "walk", "ariana", "up", "up" },
   { "walk", "helper", "right", "right", "up", "up" },
-  { "walk", "ariana", "up", "up", "wait" },
   { "say", "ARIANA: Not another step!\\p"
     .. "A kid like you, making fools of us?\nTEAM ROCKET has its pride, you know.\\p"
     .. "However good you are, you can't fight\ntwo of us at once. What a pity!" },
@@ -172,7 +172,7 @@ local AMBUSH = {
       .. "You'll find out what TEAM ROCKET can\ndo. Enjoy yourself while you can!" },
   } },
   { "walk", "helper", "down", "down", "right", "right", "right", "right", "right" },
-  { "walk", "ariana", "right", "down", "down", "right", "right", "right", "right", "right" },
+  { "walk", "ariana", "right", "down", "down", "right", "right", "right", "right" },
   { "leave", "helper" },
   { "leave", "ariana" },
   { "set", "ARIANA_GONE" },
@@ -207,6 +207,9 @@ local REWARD = {
   { "var", "ROCKETS", 8 },
 }
 
+-- Where he went after the battle, also for whoever left the room since then.
+local LANCES_SIDE = { 20, 12 }
+
 -- The way of LANCE from his side up to the player's, who is `up` rows above
 -- him, and out of the room.
 local function rewarded(up)
@@ -217,7 +220,7 @@ local function rewarded(up)
   for _ = 1, 6 do leave[#leave + 1] = "right" end
   local out = { { "leave", "electrode4" }, { "leave", "electrode5" }, { "leave", "electrode6" },
     { "set", "ELECTRODE_4" }, { "set", "ELECTRODE_5" }, { "set", "ELECTRODE_6" },
-    come, { "walk", "player", "look right" } }
+    { "place", "lance", LANCES_SIDE[1], LANCES_SIDE[2] }, come, { "walk", "player", "look right" } }
   return with(with(out, REWARD), { leave, { "leave", "lance" }, { "set", "LANCE_OFF_B2F" } })
 end
 

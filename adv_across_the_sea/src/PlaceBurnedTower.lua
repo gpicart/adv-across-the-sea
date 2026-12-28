@@ -23,18 +23,39 @@ local MEETING = {
     .. "And there's nothing! All this way to\nan old ruin for nothing!\\p"
     .. "It's your fault. You bring bad luck!" },
   { "fight", "silver3", won = SCORN },
-  { "sound", "SE_WARP_IN" },
-  { "leave", "silver" },
-  { "set", "SILVER_LEFT_BURNED" },
+  { "walk", "silver", "left", "left", "left", "up", "look right" },
   { "var", "BURNED", 1 },
   { "song" },
+  { "sound", "SE_M_EARTHQUAKE" },
+  { "walk", "player", "look left", "!", "wait" },
   { "say", "The floor creaks.\\pAround that hole, the boards look\nvery weak…" },
 }
 
+-- Silver sees the first fall; whoever comes back later falls alone.
 local FALL = {
+  { "ifSet", "SILVER_LEFT_BURNED", no = {
+    { "walk", "player", "!", "look down", "wait" },
+    { "walk", "silver", "look right", "!", "wait" },
+    { "say", "SILVER: Humph! What are you doing,\nfalling into a hole?" },
+    { "set", "SILVER_LEFT_BURNED" },
+  } },
   { "sound", "SE_FALL" },
   { "say", "The boards break!" },
   { "go", CELLAR, 14, 13 },
+}
+
+-- EUSINE introduces himself to whoever comes in, and goes back to his search.
+local HELLO = {
+  { "ifSet", "SEARCHERS_OFF_TOWER", no = {
+    { "walk", "eusine", "!", "wait" },
+    { "walk", "eusine", "down", "down", "left", "left", "down", "look left" },
+    { "walk", "player", "look right" },
+    { "say", "EUSINE: I'm EUSINE. I'm on the trail\nof a POKéMON called SUICUNE.\\p"
+      .. "And you? {PLAYER}? A pleasure!\\p"
+      .. "It's somewhere in this tower, I'm sure\nof it. But where?" },
+    { "walk", "eusine", "up", "right", "right", "up", "up", "look down" },
+  } },
+  { "var", "EUSINE_MET", 1 },
 }
 
 -- What the fire left, from the first row of floor on.
@@ -61,14 +82,18 @@ local AWAKE = {
   { "say", "…!" },
   { "walk", "raikou", "!", "look down", "wait", "wait" },
   { "sound", "SE_THUNDER" },
-  { "walk", "raikou", "left", "left", "left", "left", "left" },
+  { "walk", "raikou", "leap left", "leap left", "leap left" },
   { "leave", "raikou" },
   { "walk", "entei", "!", "look down", "wait", "wait" },
-  { "walk", "entei", "right", "right", "right", "right", "right" },
+  { "walk", "entei", "leap right", "leap right", "leap right" },
   { "leave", "entei" },
   { "walk", "suicune", "down", "wait", "wait", "wait" },
   { "say", "SUICUNE looks at you for a moment,\nas if it knew you." },
-  { "walk", "suicune", "up", "up", "up", "up", "up" },
+  -- Round the player, and past them.
+  { "walk", "suicune", "leap right", "leap down", "leap down", "leap left" },
+  { "walk", "player", "look down" },
+  { "cry", "SUICUNE" },
+  { "walk", "suicune", "leap down", "leap down", "leap down" },
   { "leave", "suicune" },
   { "set", "BEASTS_GONE" },
   { "set", "SEARCHERS_OFF_TOWER" },
@@ -78,6 +103,11 @@ local AWAKE = {
   { "appear", "eusine" },
 }
 
+-- To the ladder, round whoever stands beside him.
+local function goes(...) return { { "walk", "eusine", ... } } end
+local AWAY = { "ifFacing", "right", yes = goes("down", "left", "left", "down", "down", "left"),
+  no = goes("left", "down", "left", "down", "down", "left") }
+
 local THANKS = {
   { "walk", "eusine", "!" },
   { "say", "EUSINE: I came down, too, and…\nDid you see that?\\p"
@@ -86,6 +116,7 @@ local THANKS = {
     .. "And I owe it to you, {PLAYER}.\nThank you!" },
   { "say", "They say that the three only let some\npeople come near, to test them.\\p"
     .. "I'll follow SUICUNE wherever it goes.\nWe'll meet again. Farewell!" },
+  AWAY,
   { "sound", "SE_EXIT" },
   { "leave", "eusine" },
   { "set", "EUSINE_OFF_CELLAR" },
@@ -109,9 +140,7 @@ return {
     people = {
       { "silver", 6, 10, "up", hidden = "SILVER_LEFT_BURNED", talk = { { "say", "SILVER: …" } } },
       { "eusine", 10, 13, "down", hidden = "SEARCHERS_OFF_TOWER", talk = {
-        { "say", "EUSINE: I'm EUSINE. I'm on the trail\nof a POKéMON called SUICUNE.\\p"
-          .. "And you? {PLAYER}? A pleasure!\\p"
-          .. "It's somewhere in this tower, I'm sure\nof it. But where?" },
+        { "say", "EUSINE: SUICUNE is somewhere in here,\n{PLAYER}. I can feel it. But where?" },
       } },
       { "morty", 12, 15, "left", hidden = "SEARCHERS_OFF_TOWER", talk = {
         { "say", "MORTY: I'm the LEADER of ECRUTEAK's\nGYM. We study the three of legend:\\l"
@@ -130,6 +159,7 @@ return {
       { 11, 12, "ITEM_ULTRA_BALL", hidden = "BURNED_HIDDEN_BALL" } },
     signs = {},
     scenes = {
+      { var = "EUSINE_MET", is = 0, steps = HELLO },
       { cells = { { 9, 10 } }, var = "BURNED", is = 0, steps = MEETING },
       { cells = { { 8, 10 } }, var = "BURNED", is = 1, steps = FALL },
     },

@@ -17,23 +17,28 @@ local SHOES = {
   } },
 }
 
+-- From where he waits to his door, (33, 13), round whoever talks to him.
+local GOES_HOME = { "ifFacing", "up",
+  yes = { step({ "walk", "guide" }, times(2, "left"), times(4, "down"), times(4, "left"), "up") },
+  no = { step({ "walk", "guide" }, times(4, "down"), times(6, "left"), "up") } }
+
 -- The old man shows the city to whoever comes for the first time: he waits at
 -- (39, 10), on the road.
 local function tour(y)
   return {
     { "song", "MUS_RG_FOLLOW_ME" },
-    step({ "follow", "guide", "left", "left" }, rows(y, 7), times(2, "left")),
+    step({ "follow", "guide", "left" }, times(2, "left"), rows(y, 7), times(2, "left")),
     { "say", "GUIDE: This is a POKéMON CENTER.\nThey heal your POKéMON in no time.\\p"
       .. "You'll come here a lot, believe me." },
-    step({ "follow", "guide" }, times(5, "left")),
+    step({ "follow", "guide", "left" }, times(5, "left")),
     { "say", "GUIDE: This is a POKéMON MART.\nBALLS, POTIONS and all you need." },
-    step({ "follow", "guide" }, times(7, "left")),
+    step({ "follow", "guide", "left" }, times(7, "left")),
     { "say", "GUIDE: ROUTE 30 goes out this way.\\p"
       .. "People are training their POKéMON up\nthere. If they see you, they fight!" },
-    step({ "follow", "guide" }, times(3, "left"), times(7, "down"), times(3, "left")),
+    step({ "follow", "guide", "left" }, times(3, "left"), times(7, "down"), times(3, "left")),
     { "say", "GUIDE: And this is the sea.\nLook at it!\\p"
       .. "Some POKéMON are only found in the\nwater. One day you'll go and see." },
-    step({ "follow", "guide", "left" }, "down", "right", "right", "up", times(8, "right")),
+    step({ "follow", "guide", "left" }, "down", "right", "right", "up", times(12, "right")),
     { "walk", "guide", "look left" },
     { "song" },
     { "say", "GUIDE: Here…\nIt's my home! Thanks for the walk.\\p"
@@ -162,6 +167,8 @@ return {
         .. "But take this all the same!" },
       SHOES[1],
       { "say", "GUIDE: Now I'm going home.\nGood luck on your journey!" },
+      GOES_HOME,
+      { "sound", "SE_DOOR" },
       { "leave", "guide" },
       { "set", "GUIDE_INSIDE" },
       { "clear", "GUIDE_OUTSIDE" },

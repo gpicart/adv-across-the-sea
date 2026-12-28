@@ -104,6 +104,7 @@ end
 -- KURT comes to whoever beats PROTON, from below him or from his side, and
 -- looks at both SLOWPOKE.
 local function kurtLooks(x, y, way)
+  Kit.setFlag(M.Flags.trainerFlagId(J.trainerId("protonWell")), false)
   Kit.setFlag(J.flagId("ROCKETS_GONE"), false)
   Kit.setFlag(J.flagId("KURT_IN_WELL"), false)
   J.setVar("WELL", 1)
@@ -120,7 +121,6 @@ local function kurtLooks(x, y, way)
   Kit.equal(Kit.where(), WELL .. " 9,7", "beside the SLOWPOKE")
   Kit.finish("a")
   Kit.equal(M.Map.current, KURTS, "and home")
-  Kit.setFlag(M.Flags.trainerFlagId(J.trainerId("protonWell")), false)
 end
 
 local function kurt()

@@ -292,6 +292,9 @@ JohtoStory.vars = {
   QUIZ_DAY = 0x94, QUIZ_RIGHT = 0x95, -- the last one BILL asked, and the right answers (src/RadioQuiz.lua)
   GS_BALL = 0x97, GS_DAY = 0x98, -- where it is, and the day of the last thing done with it (src/GsBall.lua)
   DUCK_AT = 0x96, -- where the FARFETCH'D is, from 0 (src/FarfetchdRun.lua)
+  EUSINE_MET = 0x99, -- 1 he introduced himself in BURNED TOWER
+  MOM_CAME = 0x9A, -- 1 she told the player about PROF. ELM
+  AIDE = 0x9B, -- 1 ELM's aide is about to stop the player at the door, 2 he did
   HAIRCUT_1 = 0x83, HAIRCUT_2 = 0x84, -- the day of the last one of each brother
   -- The day each fruit tree was last picked.
   TREE_ROUTE_29 = 0x40, TREE_ROUTE_30 = 0x41, TREE_MR_POKEMON = 0x42, TREE_ROUTE_31 = 0x43, TREE_VIOLET = 0x44,

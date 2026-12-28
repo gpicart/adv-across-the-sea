@@ -3,10 +3,12 @@
 -- ALPH.  Who sells a SLOWPOKETAIL by the CENTER is in src/RocketTrio.lua.
 local FIRST_ROW = 10 -- where a TRAINER of Violet stops who has not beaten FALKNER
 
+-- He makes the player go back two cells, comes after them, and returns.
 local WAIT = {
   { "walk", "guard", "look left", "!" },
   { "say", "Hey, wait! Why such a hurry?" },
-  { "walk", "player", "look right" },
+  { "walk", "player", "look right", "wait", "up", "up", "look down" },
+  { "walk", "guard", "left", "up" },
 }
 
 local ASKS = {
@@ -14,13 +16,11 @@ local ASKS = {
     { "say", "Have you been to VIOLET's GYM?\\p"
       .. "There you find out what your POKéMON\ncan do, and what you can.\\p"
       .. "Every TRAINER of JOHTO goes through\nit. Come back when you have!" },
-    { "walk", "player", "up", "up" },
   }, yes = {
     { "ifSet", "AIDE_AWAY", no = {
       { "say", "{PLAYER}, aren't you? Somebody with\nglasses was asking about you.\\p"
         .. "He's waiting at the CENTER of VIOLET.\nHe looked worried!" },
-      { "walk", "player", "up", "up" },
-    }, yes = {
+      }, yes = {
       { "say", "What fine POKéMON! I can see that\nVIOLET CITY did them good.\\p"
         .. "Take this, so that you remember us." },
       { "item", "ITEM_MIRACLE_SEED" },
@@ -31,6 +31,8 @@ local ASKS = {
   } },
 }
 
+local RETURNS = { { "walk", "guard", "down", "right", "look left" } }
+
 local function join(...)
   local out = {}
   for _, list in ipairs({ ... }) do
@@ -38,9 +40,6 @@ local function join(...)
   end
   return out
 end
-
-local cells = {}
-for x = 22, 23 do cells[#cells + 1] = { x, FIRST_ROW } end
 
 return {
   id = "JO_ROUTE_32",
@@ -227,5 +226,5 @@ return {
     { 16, 75, "POKéMON CENTER\nRest before UNION CAVE!" },
     { 14, 86, "UNION CAVE\nThrough it, AZALEA TOWN." },
   },
-  scenes = { { cells = cells, var = "ROUTE_32", is = 0, steps = join(WAIT, ASKS) } },
+  scenes = { { cells = { { 22, FIRST_ROW } }, var = "ROUTE_32", is = 0, steps = join(WAIT, ASKS, RETURNS) } },
 }
