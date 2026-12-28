@@ -71,8 +71,7 @@ its own, and `diff -rq` the two folders of the save directory.
 | 1 | This plan, `exe/build.sh` and `exe/check.sh`: the engine without its launcher, the mod inside, packed | The check stops on a launcher file or ROM data; CI runs the build |
 | 2 | Starting with no launcher: stand-ins for what the engine asks of it, this game by default | The mod's drivers run against the built package |
 | 3 | An importer of our own: reads the ROM, checks its hash, calls the GPL extraction. `RomImporter.lua` leaves the package | Both ROMs give the same cache as the engine's own import, file by file |
-| 4 | The first screen: drop a ROM or pick it with a button, plain words when a ROM is not the right one, the credit line. A sketch is shown before it is coded | Pictures of every state; Windows by hand |
-| 5 | The import's progress and its errors, in the same art | Pictures; an import cut half way |
+| 4, 5 | The first screen: drop a ROM or pick it with a button, the import's progress, plain words when a ROM is not the right one, the credit line. One pull request: gpicart chose the sketch with the three states together | Pictures of every state; Windows by hand |
 | 6 | Icons of our own, where the engine takes them from the launcher's folder | Pictures of the menus that use them |
 | 7 | No menu of the game reaches the launcher's online or box screens | A driver through the pause menu and the options |
 | 8 | Saves: the folder of its own and the button to bring one from gen1recomp | A driver with an older Kanto save and a Hoenn one |
@@ -89,9 +88,25 @@ Functions stay short, one task each.
 - `exe/build.sh <out>` writes `<out>/tree` and `<out>/game.love`.
 - `exe/driver.sh <out> <driver.lua>` runs one of the mod's drivers against
   that tree, with `tools/driver.sh`'s environment.
-- `love <out>/game.love` starts the game. With both ROMs imported it opens on
-  the title. With none it waits for a ROM dropped on its window, in plain
-  words: the screens come in pull requests 4 and 5.
+- `love <out>/game.love [<rom>...]` starts the game. With both ROMs imported
+  it opens on the title; if not, on the first screen below. ROM paths given
+  when it starts are taken as if dropped on it, which is also how to try the
+  screen with no hands: `xvfb-run love game.love emerald.gba firered.gba`.
+
+## The first screen
+
+Shown while Emerald, or both FireRed and LeafGreen, are not imported
+(`exe/src/own/Boarding.lua`; `start.diff` puts it where the launcher was). A
+boarding pass for each game over the title's sea, the ship crossing as they
+are read, and the licence's credit under the picture. A ROM comes by dropping
+its file on the window, by A / START / ENTER / a click (the engine's file
+picker), or as an argument. `BoardingView.lua` draws it with the mod's own
+title pictures, `BoardingPass.lua` one pass, `BoardingWords.lua` the letters.
+
+The letters are pictures made by `tools/boarding/draw.py` into `exe/assets/`
+(in the package: `assets/own/`): the title's lettering, and for the small
+ones Pixelify Sans Medium by Stefie Justprince, under the SIL Open Font
+License 1.1.
 
 `exe/src/own/NoLauncher.lua` answers for the launcher's modules, which the
 engine still names (and gives it our importer under the launcher's name), and `exe/patches/start.diff` makes this game the one that

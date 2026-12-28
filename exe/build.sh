@@ -39,6 +39,7 @@ patched() {
     patch -s -p1 -d "$TREE" < "$diff"
   done
   if [ -d "$HERE/src" ]; then cp -R "$HERE/src/." "$TREE/src/"; fi
+  if [ -d "$HERE/assets" ]; then mkdir -p "$TREE/assets/own"; cp -R "$HERE/assets/." "$TREE/assets/own/"; fi
 }
 
 with_mod() {
