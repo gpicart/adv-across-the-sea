@@ -90,6 +90,17 @@ for _, name in ipairs(THREE) do
 end
 t.equal(pictures:walk("sudowoodo"), STANDING:rep(FRAMES), "the odd tree is as in its game")
 t.equal(asked.OBJ_EVENT_GFX_SUDOWOODO, "emerald", "which is Emerald")
+
+-- Who teaches moves is Emerald's BLACK BELT in other clothes.
+local Cast, WHITE, BODY = Johto.drawn.cast, "\255\255\255\255", BODY_LINE:sub(1, 4)
+local dressed = OwnPictures.new(Johto.drawn, 0)
+dressed:borrow(function() return (WHITE .. BODY .. CLEAR_LINE:sub(9)):rep(HEIGHT * FRAMES) end)
+local tutor = dressed:walk("moveTutor")
+t.equal(Cast.moveTutor.lent, "OBJ_EVENT_GFX_BLACK_BELT", "a tutor is a BLACK BELT")
+t.equal(#tutor, #STANDING * FRAMES, "with nine frames")
+t.equal(tutor:sub(1, 4), string.char(206, 156, 255, 255), "his white is violet")
+t.equal(tutor:sub(5, #BODY_LINE), BODY .. CLEAR_LINE:sub(9), "and what is no cloth stays as it was")
+
 local lance, half = pictures:walk("lance"), COMMON * 4 / 2
 t.equal(lance:sub(1, #STANDING * 3), STANDING:rep(3), "LANCE stands as in FireRed")
 for frame = 4, FRAMES do t.equal(lineOf(lance, frame, 11), CLEAR_LINE, "and goes down a line in step " .. frame) end

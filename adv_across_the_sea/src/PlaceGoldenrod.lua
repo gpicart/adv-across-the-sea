@@ -143,7 +143,7 @@ return {
     { "OBJ_EVENT_GFX_LITTLE_BOY", 33, 18, "right", wanders = true, hidden = "CITY_AWAY", talk = {
       { "say", "He he he…\\pThey caught me playing in the cellar\nof the DEPT. STORE!" },
     } },
-    { "OBJ_EVENT_GFX_FAT_MAN", 23, 27, "down", name = "moves", hidden = "CITY_AWAY", talk = MOVES },
+    { "moveTutor", 23, 27, "down", name = "moves", hidden = "CITY_AWAY", talk = MOVES },
     { "OBJ_EVENT_GFX_YOUNGSTER", 25, 38, "right", restless = true, hidden = "CITY_AWAY", talk = {
       { "say", "This city is huge! I've been here for\na week, and I still get lost." },
     } },
