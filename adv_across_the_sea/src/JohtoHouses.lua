@@ -3,8 +3,6 @@
 local folder = (...):gsub("[^.]+$", "")
 local Parts = require(folder .. "HouseParts")
 local Picture = require(folder .. "Picture")
-local RoofSkins = require(folder .. "RoofSkins")
-local SolidParts = require(folder .. "SolidParts")
 
 local JohtoHouses = {}
 
@@ -13,8 +11,7 @@ local JohtoHouses = {}
 local PLASTER = { { 247, 247, 239 }, { 222, 214, 206 }, { 231, 231, 222 }, { 165, 156, 165 } }
 local SEA = { { 173, 214, 255 }, { 115, 173, 239 }, { 82, 132, 214 }, { 57, 99, 173 }, { 41, 66, 132 } }
 local CANES = { { 231, 206, 140 }, { 189, 148, 90 }, { 206, 173, 107 }, { 140, 99, 57 } }
-local STRAW = { { 255, 247, 198 }, { 239, 222, 148 },
-  { 222, 198, 123 }, { 189, 156, 82 }, { 148, 115, 57 }, { 107, 82, 49 } }
+local STRAW = { { 247, 231, 165 }, { 222, 198, 123 }, { 189, 156, 82 }, { 148, 115, 57 }, { 107, 82, 49 } }
 local FARM = { { 255, 173, 140 }, { 239, 123, 90 }, { 206, 82, 66 }, { 165, 57, 57 }, { 115, 41, 49 } }
 
 -- The town of the ninja: dark tiles over boards of mahogany.
@@ -40,49 +37,35 @@ local OCHRE = { { 255, 222, 148 }, { 239, 181, 90 }, { 214, 140, 58 }, { 173, 99
 local BRICK, STONE = { { 189, 123, 99 }, { 165, 90, 74 }, { 140, 66, 58 } }, { 189, 197, 222 }
 local CLAY = { 222, 206, 173 }
 
-local CABIN_WALL = { x = 5, w = 69, top = 44, foot = 70, side = 7, rise = 4, skirt = 4, shadow = 9 }
-local CABIN_ROOF = { x = 0, w = 79, ridge = 4, eave = 50, side = 13, rise = 8, top = 17, bend = 1, thick = 5,
-  layers = 3, base = 2 }
-
--- The board along the ridge, round, over the slope it darkens.
-local function ridge(c, tones, x, y, w)
-  c:box(tones[4], x + 2, y + 6, w - 4, 1)
-  c:box(INK, x, y, w, 6)
-  c:box(tones[1], x + 1, y + 1, w - 2, 2)
-  c:box(tones[2], x + 1, y + 3, w - 2, 1)
-  c:box(tones[4], x + 1, y + 4, w - 2, 1)
-end
-
 -- A home like most of them, its door on the second cell: `tones` are those
--- of its roof, `trim` that of its lower edge, `door` those of its door, `skin`
--- what its roof is covered with, and `walls` those of its walls; `more` draws
--- over it.
-local function cabin(tones, trim, door, skin, walls, more)
+-- of its roof, `trim` that of its lower edge, `door` those of its door, and
+-- `walls` those of its walls; `more` draws over it.
+local function cabin(tones, trim, door, walls, more)
   walls = walls or WOOD
-  local skins, roof = SolidParts.skins(walls, trim), setmetatable({ skin = skin }, { __index = CABIN_ROOF })
+  local roof = { w = 80, flat = 38, high = 11, deep = 36, seam = 4, lines = true }
   return Picture.draw(80, 72, function(c)
-    SolidParts.wall(c, skins, CABIN_WALL)
-    SolidParts.post(c, { walls[1], walls[2], walls[4] }, 11, 46, 4, 25)
-    SolidParts.post(c, { walls[1], walls[2], walls[4] }, 64, 46, 4, 25)
-    Parts.door(c, door, 17, 55, 16)
-    c:box(STONE, 16, 70, 18, 1)
-    Parts.window(c, 39, 55, 2, 9, 9)
-    c:box(INK, 38, 64, 25, 3)
-    c:box(walls[1], 39, 65, 23, 1)
-    SolidParts.hipped(c, tones, roof)
-    ridge(c, tones, 14, 1, 51)
+    Parts.wall(c, walls, 5, 2, { w = 69, inset = 5, foot = 69, roof = roof })
+    c:box(trim, 6, 66, 67, 3)
+    Parts.post(c, walls, 6, 51, 18, trim)
+    Parts.post(c, walls, 67, 51, 18, trim)
+    Parts.door(c, door, 17, 54, 15)
+    Parts.window(c, 40, 54, 2, 9, 9)
+    c:box(INK, 33, 42, 14, 5)
+    c:box(WHITE, 34, 43, 12, 3)
+    c:box(Parts.DUSK, 36, 44, 8, 1)
+    Parts.roof(c, tones, 0, 2, roof)
     if more then more(c) end
   end)
 end
 
-function JohtoHouses.cabin() return cabin(GREEN, BLUE[3], NAVY, RoofSkins.boards) end
-function JohtoHouses.pinkCabin() return cabin(PINK, BRICK[2], RED, RoofSkins.boards) end
-function JohtoHouses.ochreCabin() return cabin(OCHRE, BRICK[2], RED, RoofSkins.boards) end
-function JohtoHouses.portCabin() return cabin(SEA, NAVY[2], RED, RoofSkins.tiles, PLASTER) end
-function JohtoHouses.islandCabin() return cabin(STRAW, CANES[4], NAVY, nil, CANES) end
-function JohtoHouses.farmCabin() return cabin(FARM, BRICK[2], NAVY, RoofSkins.boards, PLASTER) end
+function JohtoHouses.cabin() return cabin(GREEN, BLUE[3], NAVY) end
+function JohtoHouses.pinkCabin() return cabin(PINK, BRICK[2], RED) end
+function JohtoHouses.ochreCabin() return cabin(OCHRE, BRICK[2], RED) end
+function JohtoHouses.portCabin() return cabin(SEA, NAVY[2], RED, PLASTER) end
+function JohtoHouses.islandCabin() return cabin(STRAW, CANES[4], NAVY, CANES) end
+function JohtoHouses.farmCabin() return cabin(FARM, BRICK[2], NAVY, PLASTER) end
 
-function JohtoHouses.ninjaCabin() return cabin(TILES, MAHOGANY[4], NAVY, RoofSkins.tiles, MAHOGANY) end
+function JohtoHouses.ninjaCabin() return cabin(TILES, MAHOGANY[4], NAVY, MAHOGANY) end
 
 -- A cloth over a door, and a paper lantern on each side.
 local function shopFront(c)
@@ -100,17 +83,20 @@ local function shopFront(c)
   end
 end
 
-function JohtoHouses.souvenirs() return cabin(TILES, MAHOGANY[4], NAVY, RoofSkins.tiles, MAHOGANY, shopFront) end
+function JohtoHouses.souvenirs() return cabin(TILES, MAHOGANY[4], NAVY, MAHOGANY, shopFront) end
 
--- The mouth of a dragon in gold over the eaves.
+-- The mouth of a dragon in gold over the door, and courses of stone.
 local MARK = { "#######", "#G###G#", "#GGGGG#", "#gGgGg#", ".#ggg#.", "..###.." }
 local function mountain(c)
-  c:stamp(MARK, { ["#"] = INK, G = { 255, 222, 115 }, g = { 222, 165, 57 } }, 36, 43)
+  for line = 52, 64, 6 do
+    for x = 8 + line % 4 * 3, 70, 12 do c:box(BLOCKS[2], x, line, 5, 1) end
+  end
+  Parts.door(c, NAVY, 17, 54, 15)
+  Parts.window(c, 40, 54, 2, 9, 9)
+  c:stamp(MARK, { ["#"] = INK, G = { 255, 222, 115 }, g = { 222, 165, 57 } }, 21, 45)
 end
 
-function JohtoHouses.mountainCabin()
-  return cabin(SLATE, BLOCKS[4], NAVY, RoofSkins.slates, BLOCKS, mountain)
-end
+function JohtoHouses.mountainCabin() return cabin(SLATE, BLOCKS[4], NAVY, BLOCKS, mountain) end
 
 -- The scholars' at the RUINS OF ALPH: an eye of UNOWN over the door, more
 -- glass than in a home, and a dish on the roof that listens to the walls.
@@ -120,14 +106,14 @@ local DISH = { "..####....", ".#LLMM##..", "#LLMMMMM#.", "#LMMMMMD#.", "#LMMMMDD
   "....#.....", "...###....", "..#####..." }
 
 local function research(c)
-  c:stamp(DISH, { ["#"] = INK, L = WHITE, M = { 214, 222, 239 }, D = { 156, 173, 206 }, r = RED[2] }, 49, 9)
+  c:stamp(DISH, { ["#"] = INK, L = WHITE, M = { 214, 222, 239 }, D = { 156, 173, 206 }, r = RED[2] }, 58, 6)
   c:box(INK, 33, 40, 14, 9)
   c:box(GLASS[1], 34, 41, 12, 7)
   c:stamp(EYE, { ["#"] = INK, W = WHITE }, 37, 41)
   Parts.window(c, 37, 53, 3, 7, 10)
 end
 
-function JohtoHouses.researchCabin() return cabin(GLASS, GLASS[4], NAVY, RoofSkins.sheets, PLASTER, research) end
+function JohtoHouses.researchCabin() return cabin(GLASS, GLASS[4], NAVY, PLASTER, research) end
 
 local HOME = { w = 80, middle = 39.5, high = 26, front = 38, slope = 36, foot = 91 }
 

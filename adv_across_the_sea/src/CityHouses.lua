@@ -100,17 +100,30 @@ local function dish(c, x, y)
   c:box(INK, x + 5, y + 6, 2, 2)
 end
 
--- The floor to look out from, wider than the rest.
+-- The flat top of a part of the tower, seen from above as deep as it is, with
+-- a low wall around it.
+local function deck(c, tones, x, y, w, h)
+  c:box(INK, x, y, w, h)
+  c:box(tones[2], x + 1, y + 1, w - 2, h - 1)
+  c:box(tones[1], x + 1, y + 1, w - 2, 1)
+  c:box(tones[1], x + 1, y + 1, 1, h - 1)
+  c:box(INK, x + 4, y + 4, w - 8, h - 6)
+  c:box(tones[3], x + 5, y + 5, w - 10, h - 8)
+  c:box(tones[4], x + 5, y + 5, w - 10, 2)
+end
+
+-- The floor to look out from, wider than the rest: its top and its front.
 local function lookout(c, x, y, w)
-  block(c, STEEL, x + 6, y, w - 12, 5)
-  block(c, GOLD, x, y + 4, w, 20)
-  band(c, x + 4, y + 9, w - 8, 9, 9)
-  c:box(GOLD[4], x + 1, y + 21, w - 2, 2)
+  deck(c, STEEL, x, y, w, 27)
+  block(c, GOLD, x, y + 26, w, 20)
+  band(c, x + 4, y + 30, w - 8, 9, 9)
+  c:box(GOLD[4], x + 1, y + 43, w - 2, 2)
 end
 
 local function towerBody(c, x, y, w, h)
   block(c, STONE, x, y, w, h)
-  for line = y + 27, y + h - 12, 12 do band(c, x + 5, line, w - 12, 8, 10) end
+  c:box(STONE[4], x + 1, y, w - 2, 4)
+  for line = y + 28, y + h - 12, 11 do band(c, x + 5, line, w - 12, 8, 10) end
   for _, side in ipairs({ x + 1, x + w - 5 }) do
     c:box(GOLD[2], side + 1, y + 2, 2, h - 4)
     c:box(GOLD[4], side + 3, y + 2, 1, h - 4)
@@ -123,6 +136,7 @@ local function hall(c, x, y, w, h)
   c:box(GOLD[1], x + 1, y + 1, w - 2, 1)
   c:box(GOLD[2], x + 1, y + 2, w - 2, 3)
   c:box(GOLD[4], x + 1, y + 5, w - 2, 1)
+  c:box(STONE[3], x + 1, y + 7, w - 2, 3)
   c:box(STEEL[4], x + 1, y + h - 6, w - 2, 5)
   c:box(STEEL[3], x + 1, y + h - 6, w - 2, 1)
 end
@@ -130,21 +144,26 @@ end
 -- The RADIO TOWER, its door on the fourth cell.
 function CityHouses.radioTower()
   return Picture.draw(112, 192, function(c)
-    mast(c, 55, 2, 38)
-    dish(c, 26, 22)
-    towerBody(c, 20, 60, 72, 84)
-    lookout(c, 12, 38, 88)
-    emblem(c, 55, 74)
-    hall(c, 4, 142, 104, 48)
-    band(c, 11, 156, 30, 14, 7)
-    band(c, 71, 156, 30, 14, 7)
+    deck(c, STONE, 4, 106, 104, 38)
+    c:box(STONE[4], 92, 114, 7, 24)
+    c:box(STONE[4], 24, 135, 75, 3)
+    towerBody(c, 20, 66, 72, 69)
+    lookout(c, 12, 22, 88)
+    c:box(STEEL[4], 58, 40, 14, 3)
+    mast(c, 55, 2, 40)
+    c:box(STEEL[4], 33, 39, 10, 2)
+    dish(c, 26, 23)
+    emblem(c, 55, 81)
+    hall(c, 4, 143, 104, 47)
+    band(c, 11, 157, 28, 14, 7)
+    band(c, 72, 157, 28, 14, 7)
     canopy(c, RED, 41, 158, 30)
     entrance(c, 48, 166, 24)
     c:box(GRAY, 5, 190, 104, 1)
   end)
 end
 
-local ROOF = { w = 144, high = 14, deep = 44 }
+local ROOF = { w = 144, high = 14, deep = 58 }
 
 -- How far down the roof's edge is: it is round, seen from the front.
 local function arch(column)
@@ -156,8 +175,8 @@ local function roofTone(column, line)
   if line == 0 or line == ROOF.deep - 1 or column == 0 or column == ROOF.w - 1 then return INK end
   if line < 3 then return STEEL[1] elseif line >= ROOF.deep - 4 then return STEEL[4] end
   if column % 12 == 0 then return STEEL[4] elseif column % 12 == 1 then return STEEL[1] end
-  if line > 12 and line < 30 and column > 36 and column < 107 then
-    return line == 13 and STEEL[5] or GLASS[(column + line) % 24 < 5 and 1 or line < 20 and 3 or 2]
+  if line > 14 and line < 42 and column > 36 and column < 107 then
+    return (line == 15 or line == 28) and STEEL[5] or GLASS[(column + line) % 24 < 5 and 1 or line < 22 and 3 or 2]
   end
   return STEEL[column < 24 and 1 or column < 118 and 2 or 3]
 end
@@ -167,7 +186,7 @@ local function roundRoof(c, y)
     local top = y + arch(column)
     for line = 0, ROOF.deep - 1 do c:dot(roofTone(column, line), column, top + line) end
   end
-  c:light("wall", 37, y + 14, 70, 17)
+  c:light("wall", 37, y + 16, 70, 26)
 end
 
 -- A train from the front, on its sign.
@@ -183,6 +202,7 @@ end
 
 local function frontWall(c, y, h)
   block(c, STONE, 5, y, 134, h)
+  c:box(STONE[4], 6, y + 14, 132, 3)
   c:box(STEEL[4], 6, y + h - 6, 132, 5)
   c:box(RED[2], 6, y + h - 9, 132, 2)
   for _, x in ipairs({ 11, 91 }) do band(c, x, y + 17, 42, 15, 10) end
@@ -194,13 +214,13 @@ end
 
 -- The station, its door on the fifth cell.
 function CityHouses.station()
-  return Picture.draw(144, 96, function(c)
-    frontWall(c, 44, 50)
+  return Picture.draw(144, 110, function(c)
+    frontWall(c, 58, 50)
     roundRoof(c, 1)
-    trainSign(c, 59, 42)
-    canopy(c, STEEL, 56, 61, 32)
-    entrance(c, 64, 69, 25)
-    c:box(GRAY, 6, 94, 134, 1)
+    trainSign(c, 59, 56)
+    canopy(c, STEEL, 56, 75, 32)
+    entrance(c, 64, 83, 25)
+    c:box(GRAY, 6, 108, 134, 1)
   end)
 end
 
