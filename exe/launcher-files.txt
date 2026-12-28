@@ -1,0 +1,20 @@
+# What gen1recomp's licence (LICENSE.MD, term 2) keeps out of any fork: its
+# launcher.  One path a line, from the engine's root; a folder ends in "/".
+# exe/build.sh deletes them and exe/check.sh stops if one is in a package.
+src/import/LauncherView.lua
+src/import/LauncherSettings.lua
+src/import/OnlinePanel.lua
+src/import/CartLabelArt.lua
+src/import/CartShape.lua
+src/mods/LauncherMods.lua
+# The launcher's screens are in this file too, mixed with the ROM import
+# (which is GPL): the package has an importer of its own instead
+# (exe/src/own/Importer.lua).
+src/import/RomImporter.lua
+assets/launcher/
+assets/labels/
+
+# Not the launcher's, but the licence's term 3 gives no right to the
+# project's logos, and nothing this game runs draws them (the one reader left,
+# src/ui/TitleState.lua, goes without when the file is not there).
+assets/logo/

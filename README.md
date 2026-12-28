@@ -77,12 +77,18 @@ You can turn each one on or off in OPTIONS, under COMFORT.
 
 ## What you need
 
-- gen1recomp 0.4.20 or later.
-- **Two ROMs of your own**: Emerald, and FireRed or LeafGreen, both imported in the launcher. It runs on Emerald.
+- **Two ROMs of your own**: Emerald, and FireRed or LeafGreen. It runs on Emerald.
+- gen1recomp 0.4.20 or later, with both ROMs imported in its launcher. The game as its own program does not need it.
 
 ## Installing
 
-From the [latest Release](https://github.com/gpicart/adv-across-the-sea/releases/latest), one of the three:
+From the [latest Release](https://github.com/gpicart/adv-across-the-sea/releases/latest), the game as its own program or, in gen1recomp, one of the three after it.
+
+**Its own program**, for Windows (`tales-across-the-sea-<version>-windows.zip`) and for Linux (`tales-across-the-sea-<version>-linux-x86_64.tar.gz`). Unpack it, open the `.exe` or the `.AppImage` and give it your two ROMs: there is nothing else to install. It has the four packs of the complete cartridge inside; each of their mods can be turned off in OPTION, under MODS. It keeps its saves in a folder of its own, and offers once to copy the Emerald saves you have in gen1recomp. Windows warns that it is not signed.
+
+On a Mac there is no program yet. Install [LOVE 11.5](https://love2d.org) and open `tales-across-the-sea-<version>.love` with it. Nobody has tried it on a Mac.
+
+In gen1recomp:
 
 - **The cartridge** (recommended): `across_the_sea-<version>.g1rcart`. Import it in the launcher, under Emerald's Custom Carts. It installs the mod and keeps its saves apart from your Emerald's.
 - **The complete cartridge**: `across_the_sea_complete-<version>.g1rcart`. The same, with [Advance Dex](https://github.com/gpicart/adv-dex), [Advance Challenge](https://github.com/gpicart/adv-challenge), [Advance Moves](https://github.com/gpicart/adv-moves) and [Advance Day](https://github.com/gpicart/adv-day) installed too. It has saves of its own: a game started on one cartridge does not show up on the other.
