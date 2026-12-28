@@ -9,6 +9,8 @@
 --           walks behind
 --   frames  of one that moves: how many pictures `draw(tiles, frame)` gives,
 --           from 0.  All of those of a map have as many
+--   flat    of one that lies on the ground, as what is painted on it: it is
+--           under the people, and its cells do what they did
 --   steps   its cells that are walked: { column, rows above the lowest, what
 --           the cell does }, as stairs with a rail
 local folder = (...):gsub("[^.]+$", "")
