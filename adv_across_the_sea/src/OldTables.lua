@@ -92,6 +92,21 @@ function ON.oranges(c, x, y)
   c:stamp(CUP, inks, x + 23, y + 11)
 end
 
+-- A length of red cloth with leaves on it, half sewn, and the scissors.
+local LEAF_OF_MAPLE = { ".y.", "yyy", ".o." }
+function ON.cloth(c, x, y)
+  c:box(INK, x, y + 1, 21, 13)
+  c:box(RED[2], x, y + 2, 20, 11)
+  c:box(RED[1], x, y + 2, 20, 1)
+  c:box(RED[3], x, y + 12, 20, 1)
+  for _, at in ipairs({ { 2, 4 }, { 8, 8 }, { 12, 3 }, { 16, 8 } }) do
+    c:stamp(LEAF_OF_MAPLE, { y = Joinery.GOLD[1], o = Joinery.GOLD[3] }, x + at[1], y + at[2])
+  end
+  c:box(PAPER[1], x + 20, y + 5, 3, 1)
+  c:stamp({ "s...s", ".s.s.", "..k..", "kk.kk", "kk.kk" }, { s = IRON[1], k = INK }, x + 24, y + 3)
+  c:stamp({ ".kkk.", "kaabk", "kaabk", ".kkk." }, { k = INK, a = Joinery.GOLD[1], b = Joinery.GOLD[2] }, x + 24, y + 12)
+end
+
 local function legs(c)
   c:box(Joinery.SHADOW, 18, 28, 32, 6)
   for _, x in ipairs({ 18, 43 }) do
@@ -162,6 +177,7 @@ function OldTables.add(pieces)
     mealTable = tableOf(BRICK, BRICK, ON.meal),
     gameTable = tableOf(MOSS, MOSS, ON.game),
     letterTable = tableOf(PLUM, PLUM, ON.letters),
+    sewingTable = tableOf(PLUM, INDIGO, ON.cloth),
     quiltTable = tableOf(INDIGO, INDIGO, ON.oranges, BRICK),
   }
   for name, draw in pairs(tables) do

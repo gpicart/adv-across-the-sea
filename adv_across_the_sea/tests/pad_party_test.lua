@@ -27,11 +27,28 @@ t.equal(PadPartyKeys.step(menu, -1), 5, "a place that is not there has a way out
 t.equal(PadPartyKeys.step({ mode = "list", cursor = 1, _party = {} }, 1), 1, "nobody")
 
 -- The actions.
-t.equal(PadPartyKeys.half(6), 6, "six fit in a column")
-t.equal(PadPartyKeys.across(6, 2), 2, "with nothing beside")
-t.equal(PadPartyKeys.half(9), 5, "nine go in two")
-t.equal(PadPartyKeys.across(9, 2) .. " " .. PadPartyKeys.across(9, 7), "7 2", "from one to the other")
-t.equal(PadPartyKeys.across(9, 5), 9, "beside a gap is the last")
+local function columnsOf(...)
+  local out = {}
+  for side, column in ipairs(PadPartyKeys.columns(...)) do out[side] = table.concat(column, " ") end
+  return table.concat(out, " | ")
+end
+local MOVES = { DIG = true, FLASH = true }
+local acts = { ACTIONS = { "SUMMARY", "SWITCH", "ITEM", "CANCEL" }, actionCursor = 1 }
+t.equal(columnsOf(acts), "1 2 3 4", "without moves there is one column")
+t.equal(PadPartyKeys.actionAt(acts), 1, "with nothing beside")
+t.equal(PadPartyKeys.actionAt(acts, -1), 4, "up from SUMMARY is CANCEL")
+acts = { ACTIONS = { "SUMMARY", { action = "FLASH" }, "DIG", "SWITCH", "ITEM", { label = "RELEARN" }, "CANCEL" },
+  _fieldMoveNames = MOVES, actionCursor = 1 }
+t.equal(columnsOf(acts), "1 4 5 6 7 | 2 3", "the moves go on the right")
+t.equal(PadPartyKeys.actionAt(acts, 1), 4, "down goes past them")
+t.equal(PadPartyKeys.actionAt(acts, -1), 7, "and up is still CANCEL")
+t.equal(PadPartyKeys.actionAt(acts), 2, "the first move is beside SUMMARY")
+acts.actionCursor = 7
+t.equal(PadPartyKeys.actionAt(acts), 3, "beside a gap is the last")
+acts.actionCursor = 3
+t.equal(PadPartyKeys.actionAt(acts) .. " " .. PadPartyKeys.actionAt(acts, 1), "4 2", "and back, or round the moves")
+acts = { ACTIONS = { 1, 2, 3, 4, 5, 6, 7, "DIG" }, _fieldMoveNames = MOVES }
+t.equal(columnsOf(acts), "1 2 3 4 5 7 | 8 6", "what does not fit goes under the moves, not CANCEL")
 
 -- What the buttons do.
 t.check(not PadPartyKeys.knows({ mode = "oak" }), "a lesson has no drawing")
@@ -84,6 +101,10 @@ t.equal(open({ cursor = 2 }).held, nil, "nothing")
 t.equal(open({ cursor = 3 }).held, nil, "an EGG does not say")
 t.equal(open({ mode = "choose", _previousMode = "choose" }).held, nil, "nor is it said where one is chosen")
 t.equal(open({ mode = "action", _previousMode = "battle_switch", ACTIONS = {} }).held, nil, "or in a battle")
+t.equal(open({ mode = "give", _previousMode = "give", _item = 22 }).held.name, "ITEM 200", "it is on giving an item")
+t.equal(open({ mode = "give", _previousMode = "give", _item = 22, cursor = 2 }).held, nil, "to one with nothing")
+t.equal(open({ mode = "choose", _previousMode = "choose", _promptMode = "give" }).held.name, "ITEM 200", "or a letter")
+t.equal(open({ mode = "use", _previousMode = "use", _item = 22 }).held, nil, "but not on using one")
 
 shown = open({ _hpAnim = { slot = 1, current = 33.4 } })
 t.equal(shown.rows[1].hp, 33, "HP that is filling")
@@ -108,6 +129,7 @@ t.check(shown.rows[2].isMoving and not shown.rows[1].isMoving, "the one that cha
 shown = open({ mode = "action", ACTIONS = { "SUMMARY", { label = "CUT", action = "CUT" }, { label = "RELEARN" } },
   actionCursor = 2, _fieldMoveNames = { CUT = true } })
 t.equal(shown.actions[2].words .. shown.actions.chosen, "CUT2", "what can be done")
+t.equal(#shown.actions.columns, 2, "in two columns")
 t.check(shown.actions[2].isMove and not shown.actions[1].isMove and not shown.actions[3].isMove, "a move of the field")
 shown = open({ mode = "forget", _forgetPrompt = "Which\none?", _forgetMoves = { "CUT", "FLY" }, _forgetCursor = 1 })
 t.equal(shown.actions.ask .. shown.actions[2].words, "Which one?FLY", "a move to pick")
@@ -147,9 +169,11 @@ t.equal(press("left") .. party.cursor .. sounds, "21", "left does nothing, witho
 party._hpAnim = {}
 t.equal(press("down") .. party.cursor, "down2", "it waits while HP fills")
 party._hpAnim = nil
-party.mode, party.ACTIONS, party.actionCursor = "action", { 1, 2, 3, 4, 5, 6, 7, 8 }, 3
-t.equal(press("down"), "down", "down a column is the engine's")
-t.equal(press("right") .. party.actionCursor, "7", "across is ours")
+party.mode, party.ACTIONS, party._fieldMoveNames = "action", { "SUMMARY", "DIG", "SWITCH", "CANCEL" }, { DIG = true }
+party.actionCursor = 1
+t.equal(press("down") .. party.actionCursor, "3", "down a column is ours")
+t.equal(press("right") .. party.actionCursor, "2", "and across")
+t.equal(press("a") .. party.actionCursor, "a2", "A is the engine's")
 party.mode, party._yesNoCursor = "yesno", 1
 t.equal(press("right"), "down", "right goes to NO")
 t.equal(press("left"), "", "there is nothing left of YES")

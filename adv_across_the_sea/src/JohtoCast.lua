@@ -95,6 +95,33 @@ JohtoCast.miltank = {
   },
 }
 
+-- Of who walks with them in Ecruteak: one that sits in the sun of the morning,
+-- and one that sleeps until night.
+JohtoCast.espeon = {
+  wide = true,
+  colors = { ["#"] = { 58, 41, 74 }, V = { 214, 165, 222 }, v = { 165, 115, 189 }, L = { 239, 214, 247 },
+    R = { 222, 58, 66 }, r = { 148, 33, 58 }, W = { 255, 255, 255 }, N = { 66, 66, 156 } },
+  still = {
+    "....#..........#....", "...#V#........#V#...", "...#VV#......#VV#...", "...#Vvv#....#vvV#...",
+    "....#VvV####VvV#....", "....#VVLLLLLLVV#....", ".....#VLLRRLLV#.....", ".##..#VLLRrLLV#..##.",
+    "#VV###VVVLLVVV###VV#", ".#vVVVN#VVVV#NVVVv#.", "..##vVNWVVVVWNVv##..", "...#.#vVV##VVv#..#.#",
+    "......#vVVVVv#..#v#v", ".....#VvvvvvvV#..#v#", ".....#VVLLLLVV#..#v#", "....#vVVLLLLVVv#.#v#",
+    "....#vVvVLLVvVv##vv#", "....#vV#VVVV#Vvvvv#.", "....#VV#V##V#VV###..", ".....##.#..#.##.....",
+  },
+}
+
+JohtoCast.umbreon = {
+  wide = true,
+  colors = { ["#"] = { 33, 33, 49 }, k = { 74, 74, 99 }, g = { 115, 115, 140 }, Y = { 255, 222, 82 },
+    y = { 206, 156, 49 }, d = { 57, 57, 78 } },
+  still = {
+    "...##.......##........", "..#kg#.....#gk#.......", "..#YY#.....#YY#.......", "..#yYk#...#kYy#.......",
+    "...#kg#####gk######...", "...#ggkkYkkgg#kkgggk#.", "..#ggkkYkYkkgg#kkkkggk", ".##gkkkkYkkkkg#kkYYkgk",
+    "#d#kk##kkk##kk#kYkkYkk", "#d#kkkk###kkkk#kkYYkk#", "#dd#kkkk#kkkk#kkkkkkk#", ".#dd##kkkkk##kkkkkkdd#",
+    "..#ddd#####dYYdkkddd#.", "...###dddddddYYddd##..", "......############....",
+  },
+}
+
 JohtoCast.hatchLeft = {
   still = {
     "################", "#WWWWWWWWWWWWWW#", "#wwwwwwwwwwwwww#", "#wwwwwwwwwwwwww#",

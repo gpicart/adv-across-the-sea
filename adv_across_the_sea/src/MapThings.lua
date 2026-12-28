@@ -118,6 +118,7 @@ return BurnedCellar.add(DragonHall.add(RoadThings.add(LakeThings.add(
   academy = { cells = { 8, 3 }, high = 7, draw = OldHouses.academy },
   tower = { cells = { 8, 5 }, high = 10, draw = OldHouses.tower },
   redHome = { cells = { 5, 3 }, high = 5, draw = EcruteakHouses.home },
+  sagesHome = { cells = { 5, 3 }, high = 5, draw = EcruteakHouses.sagesHome },
   -- Its door is on the fourth cell.
   sagesHall = { cells = { 8, 3 }, high = 7, draw = EcruteakHouses.sagesHall },
   torii = { cells = { 6, 1 }, high = 4, draw = EcruteakHouses.torii, seen = overTrees,
