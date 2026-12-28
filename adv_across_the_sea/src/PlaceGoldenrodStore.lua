@@ -11,10 +11,10 @@ local CLERK = "OBJ_EVENT_GFX_CLERK"
 local function id(floor) return "JO_GOLDENROD_STORE_" .. floor end
 
 -- The last of its `doors` is the lift's; `board`: what the one between the
--- stairs says, and where.
-local function floor(name, doors, people, board)
+-- stairs says, and where.  `copies`: src/CopiedCells.lua.
+local function floor(name, doors, people, board, copies)
   doors[#doors + 1] = { 6, 1, "door", to = LIFT, at = 1, aside = true }
-  return { id = id(name), mapType = INSIDE, song = "MUS_RG_CELADON", doors = doors, people = people,
+  return { id = id(name), mapType = INSIDE, song = "MUS_RG_CELADON", doors = doors, people = people, copies = copies,
     like = "FR_CELADON_CITY_DEPARTMENT_STORE_" .. name,
     signs = { { board[1], 1, board[2] } } }
 end
@@ -88,7 +88,8 @@ return {
       { "say", "There are POKéMON that evolve only if\nyou trade them.\\p"
         .. "I know four: MACHOKE, KADABRA,\nHAUNTER and… GRAVELER!" },
     } },
-  }, { 4, "4F  STONES AND VITAMINS\nFor POKéMON that grow" }),
+  }, { 4, "4F  STONES AND VITAMINS\nFor POKéMON that grow" },
+    { { 3, 11, 5, 11 }, { 3, 12, 5, 12 } }),
   floor("5F", {
     { 9, 2, "stairsUp", to = id("4F"), at = 2 },
     { 3, 2, "stairsLeft", to = id("ROOF"), at = 1 },
