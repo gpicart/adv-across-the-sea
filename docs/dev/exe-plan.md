@@ -84,7 +84,12 @@ Functions stay short, one task each.
 
 ## Building and trying it
 
-- `exe/build.sh <out>` writes `<out>/tree` and `<out>/game.love`.
+- `exe/build.sh <out> [tale|complete]` writes `<out>/tree` and
+  `<out>/game.love`. `complete` also puts in the mods the Complete cartridge
+  pins (`carts/across_the_sea_complete/cart-template.json`): `exe/packs.py`
+  downloads each Release zip and stops if its sha256 is not the pinned one.
+  Each package keeps its saves apart (`tales-across-the-sea`,
+  `tales-across-the-sea-complete`), as the two cartridges do.
 - `exe/driver.sh <out> <driver.lua>` runs one of the mod's drivers against
   that tree, with `tools/driver.sh`'s environment.
 - `love <out>/game.love [<rom>...]` starts the game. With both ROMs imported
@@ -109,7 +114,8 @@ License 1.1.
 
 `exe/src/own/NoLauncher.lua` answers for the launcher's modules, which the
 engine still names (and gives it our importer under the launcher's name), and `exe/patches/start.diff` makes this game the one that
-starts and gives it a save folder of its own (`tales-across-the-sea`).
+starts and gives it a save folder of its own (the build writes its name in
+`src/own/Variant.lua`).
 
 ## What else the engine took from its launcher
 

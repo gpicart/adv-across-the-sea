@@ -2,13 +2,23 @@
 # Builds the game's own package: gen1recomp at the pinned commit without its
 # launcher, with this mod inside.  See docs/dev/exe-plan.md.
 #
-#   exe/build.sh <out dir>      writes <out dir>/tree and <out dir>/game.love
+#   exe/build.sh <out dir> [tale|complete]
 #
-# Needs git, patch and zip.  No ROM and nothing made from one goes in.
+# Writes <out dir>/tree and <out dir>/game.love.  "tale" (the default) has
+# this mod alone; "complete" also the mods the Complete cartridge pins, at
+# those versions.  Each keeps its saves in a folder of its own.
+#
+# Needs git, patch, zip and python3.  No ROM and nothing made from one goes in.
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 HERE="$ROOT/exe"
-OUT="${1:?usage: exe/build.sh <out dir>}"
+OUT="${1:?usage: exe/build.sh <out dir> [tale|complete]}"
+VARIANT="${2:-tale}"
+case "$VARIANT" in
+  tale)     IDENTITY="tales-across-the-sea";          TITLE="A Tale Across the Sea";          CART="" ;;
+  complete) IDENTITY="tales-across-the-sea-complete"; TITLE="A Tale Across the Sea Complete"; CART="across_the_sea_complete" ;;
+  *) echo "error: no such package: \"$VARIANT\" (tale or complete)" >&2; exit 2 ;;
+esac
 TREE="$OUT/tree"
 
 # What of the engine the game needs at run time; the rest of its repository
@@ -48,6 +58,15 @@ with_mod() {
     tar -x -C "$TREE/mods/adv_across_the_sea"
 }
 
+# The cartridge's other mods, and what conf.lua reads for the save folder and
+# the window's name (exe/patches/start.diff).
+variant() {
+  if [ -n "$CART" ]; then
+    python3 "$HERE/packs.py" "$ROOT/carts/$CART/cart-template.json" "$TREE/mods" >&2
+  fi
+  printf 'return { identity = "%s", title = "%s" }\n' "$IDENTITY" "$TITLE" > "$TREE/src/own/Variant.lua"
+}
+
 packed() {
   rm -f "$OUT/game.love"
   (cd "$TREE" && zip -q -6 -r -X "$OUT/game.love" .)
@@ -58,6 +77,7 @@ engine
 without_launcher
 patched
 with_mod
+variant
 "$HERE/check.sh" "$TREE"
 packed
 "$HERE/check.sh" "$OUT/game.love"
