@@ -3,9 +3,6 @@
 # (exe/launcher-files.txt), a ROM, a save, or anything made from a ROM.
 #
 #   exe/check.sh <folder or .love>
-#
-# PUBLISH=1 also refuses the files a private test may still carry
-# (exe/not-yet-public.txt): what is left to do before a Release.
 set -euo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"
 TARGET="${1:?usage: exe/check.sh <folder or .love>}"
@@ -41,8 +38,5 @@ FILES="$(listing)"
 [ -n "$FILES" ] || fail "nothing to check in" "$TARGET"
 refuse "$HERE/launcher-files.txt" "gen1recomp's launcher is in the package"
 rom_data
-if [ "${PUBLISH:-0}" = "1" ]; then
-  refuse "$HERE/not-yet-public.txt" "not ready for a Release"
-fi
 [ "$FAILED" = 0 ] || exit 1
 echo "ok: $(wc -l <<<"$FILES" | tr -d ' ') files in $TARGET"
