@@ -217,7 +217,19 @@ local round = {}
 for y = 22, 26 do
   for x = 11, 15 do round[#round + 1] = walked(x, y) and "." or "#" end
 end
-t.equal(table.concat(round), "###.." .. "###.." .. ".##.." .. ".##.." .. "...##", "the ways round the shrine")
+t.equal(table.concat(round), "###.." .. "###.." .. ".##.." .. "....." .. "...##", "the ways round the shrine")
+local reached, open = { ["12 26"] = true }, { { 12, 26 } }
+while #open > 0 do
+  local at = table.remove(open)
+  for _, step in ipairs({ { 1, 0 }, { -1, 0 }, { 0, 1 }, { 0, -1 } }) do
+    local x, y = at[1] + step[1], at[2] + step[2]
+    local inside = x >= 11 and x <= 17 and y >= 22 and y <= 26
+    if inside and walked(x, y) and not reached[x .. " " .. y] then
+      reached[x .. " " .. y], open[#open + 1] = true, { x, y }
+    end
+  end
+end
+t.check(reached["14 23"], "one gets from the front to the LASS beside it")
 local shrine = mapThings.shrine.draw()
 t.check(shrine.height > 4 * 16 and shrine.height <= mapThings.shrine.high * 16, "its roof goes back over its cells")
 
