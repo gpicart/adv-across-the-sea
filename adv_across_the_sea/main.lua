@@ -253,7 +253,8 @@
 -- they are in, and `exports.badges.count()` how many of all of them: Johto's
 -- are in both.  `exports.drawnRegions()` has it, with who its bosses are
 -- (src/DrawnRegion.lua), and `exports.nightLights(pair)` what shines on its
--- maps at night (src/NightLights.lua).  `exports.regionMaps()` are the pages
+-- maps at night (src/NightLights.lua).  `exports.wildHours(mapId)` is who comes
+-- out there at each part of the day (OwnWilds:hours).  `exports.regionMaps()` are the pages
 -- of the map as pictures (src/MapPictures.lua).
 -- `exports.today.add(event)` puts something of another
 -- mod on TODAY's list, from "game.ready" on; src/TodayBook.lua says what an
@@ -1390,6 +1391,7 @@ end
 local function addRegionExports(mod, m, list, every, voyage, tests, johto)
   function mod.exports.drawnRegions() return johto and { johto.drawn } or {} end
   function mod.exports.nightLights(pair) return johto and johto.lights(pair) or nil end
+  function mod.exports.wildHours(mapId) return johto and johto.wilds:hours(mapId) end
   function mod.exports.regions() return list:list() end
   mod.exports.badges = badgeExports(every)
   mod.exports.tests = tests

@@ -348,6 +348,29 @@ local byDay = first("JO_ROUTE_29")
 hour = 22
 wilds:refresh()
 t.check(byDay ~= first("JO_ROUTE_29"), "others come out at night")
+-- What other mods are told of the hours.
+hour = 6
+local ilex, oddish = wilds:hours("JO_ILEX_FOREST"), emerald.species.byName.SPECIES_ODDISH
+local function has(part)
+  for _, slot in ipairs(ilex.tables[part].land.slots) do if slot.species == oddish then return true end end
+  return false
+end
+t.equal(table.concat(ilex.parts, " "), "morning day night", "ILEX FOREST has three lists")
+t.check(has("night") and not has("morning") and not has("day"), "with ODDISH only in the night's")
+t.equal(ilex.now, "morning", "and it is the morning")
+t.equal(tables._tables.JO_ILEX_FOREST.land.slots[1].species, ilex.tables.morning.land.slots[1].species,
+  "whose table is the one played with, as asking also puts the hour's")
+t.equal(wilds:hours("JO_SLOWPOKE_WELL_B1F"), nil, "nothing where it is the same all day")
+t.equal(wilds:hours("EM_ROUTE101"), nil, "nor on a map of another region")
+local plain = 0
+for map in pairs(Johto.wilds) do
+  local own = wilds:hours(map)
+  if own and #own.parts == 2 then
+    plain = plain + 1
+    t.equal(own.now, "day", map .. " has no morning of its own")
+  end
+end
+t.check(plain > 0, "a morning like the day is not told apart")
 -- On how many kinds of block of a map they come out on land.
 local function landOf(map)
   local count = 0

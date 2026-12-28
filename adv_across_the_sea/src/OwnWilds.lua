@@ -61,6 +61,37 @@ function OwnWilds:wholeDay()
   return out
 end
 
+-- Whether two tables have the same POKéMON, in the same slots.
+local function same(one, other)
+  if type(one) ~= "table" or type(other) ~= "table" then return one == other end
+  for key, value in pairs(one) do if not same(value, other[key]) then return false end end
+  for key in pairs(other) do if one[key] == nil then return false end end
+  return true
+end
+
+-- A map's tables by the part of the day, { parts, tables }: without "morning"
+-- when it is as "day".  False when the hour changes nothing.
+function OwnWilds:partsOf(mapId)
+  local wild, tables = self.region.wilds[mapId], {}
+  if not wild then return false end
+  for _, part in ipairs({ "morning", "day", "night" }) do tables[part] = self:tableOf(wild, part) end
+  local isPlain = same(tables.morning, tables.day)
+  if isPlain and same(tables.day, tables.night) then return false end
+  return { parts = isPlain and { "day", "night" } or { "morning", "day", "night" }, tables = tables }
+end
+
+-- For other mods: those of a map with the part it is `now`, nil where the
+-- hour changes nothing.
+function OwnWilds:hours(mapId)
+  self.byHour = self.byHour or {}
+  if self.byHour[mapId] == nil then self.byHour[mapId] = self:partsOf(mapId) end
+  local own = self.byHour[mapId]
+  if not own then return nil end
+  self:refresh()
+  local now = self.current
+  return { parts = own.parts, tables = own.tables, now = now == "morning" and #own.parts == 2 and "day" or now }
+end
+
 function OwnWilds:refresh()
   local part = OwnWilds.part(self.hour())
   if part == self.current then return end
