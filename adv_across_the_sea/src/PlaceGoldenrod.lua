@@ -34,64 +34,75 @@ return {
     wwwwwwwwttttssssssssssssssssssssssssssssssssss,,,,,,tttt
     wwwwwwwwttttssssssssssssssssssssssssssssssssss,,,,,,tttt
     wwwwwwwwttttssssssssssssssssssssssssssssssssss,,,,,,tttt
-    wwwwwwwwttttssssssssssssssssssSSSSssssssssssss,,,,,,tttt
-    wwwwwwwwttttssssssssssssssssssSSSSssssssssbssssssssstttt
-    wwrrwwwwttttssssssssssssssssssSSSSssssssssfssssssssstttt
-    wwrrwwwwttttssssssssssssssssssSSSSsssssssssssssssssstttt
-    wwwwwwww~~sssssssSSSSSSSSSSSSSSSSSSSSSSSSSSSSSsssssstttt
-    wwwwwwww~~sssssssSSSSSSSSSSSSSSSSSSSSSSSSSSSSSsssssstttt
-    wwwwwwww~~ssssssssssssssssssssSSSSsssssssssssssssssstttt
-    wwwwwwww~~ssssssssssssssssssshSSSShhhhhhhhhhhhhhhhhhtttt
-    wwwwwwww~~ssssssssssssssssssssSSSSssssssssssssssssssssss
-    wwwwwwww~~ssssssssssssssssssssSSSSssssssssssssssssssssss
-    wwwwrrww~~hsssssssssssssssssshSSSShhhhhhhhhhhhhhhhhhtttt
-    wwwwrrww~~hsssssssssssssssssssSSSSsssssssssssssssssstttt
-    wwwwwwww~~hsssssssssssssssssssSSSSsssssssssssssssssstttt
-    wwwwwwww~~hsssssssssssssssssssSSSSsssssssssssssssssstttt
-    wwwwwwrr~~hsSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSsssstttt
-    wwwwwwrr~~hsSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSsssstttt
-    wwwwwwww~~ssssssssssssssssssssSSSSsssssssssssssssssstttt
-    wwwwwwww~~hhhhhsssssssssssssssSSSSsssssssssssssssssstttt
-    wwrrwwww~~~~~~ssssssssssssssssSSSSsssssssssssssssssstttt
-    wwrrwwww~~~~~~ssssssssssssssssSSSSsssssssssssssssssstttt
-    wwwwwwww~~~~~~ssssssssssssssssSSSSsssssssssssssssssstttt
-    wwwwwwww~~~~~~ssssssssssssssssSSSSsssssssssssssssssstttt
-    wwwwwwww~~hhhhhsssssssssssssssSSSSsssssssssssssssssstttt
-    wwwwwwww~~hsssssssssssssssssssSSSSsssssssssssssssssstttt
-    wwwwrrww~~hsssssssssssssssssssSSSSsssssssssssssssssstttt
-    wwwwrrww~~hsssssssssssssssssssSSSSsssssssssssssssssstttt
-    wwwwwwww~~hsssssssssssssssssssSSSSsssssssssssssssssstttt
-    wwwwwwww~~hsssssssssssssssssssSSSSsssssssssssssssssstttt
-    wwwwwwww~~hsssssssssssssssssssSSSSsssssssssssssssssstttt
-    wwwwwwww~~hsssssssssssssssssssSSSSsssssssssssssssssstttt
-    wwwwwwww~~hsssssssssssssSSSSSSSSSSSSSSSSSSSSSssssssstttt
-    wwwwwwww~~hsssssssssssssSSSSSSSSSSSSSSSSSSSSSssssssstttt
-    wwrrwwww~~hsssssssssssssssssssSSSSsssssssssssssssssstttt
-    wwrrwwww~~hsssssssssssssssssssSSSSsssssssssssssssssstttt
-    wwwwwwww~~hsssssssssssssssssssSSSSsssssssssssssssssstttt
-    wwwwwwww~~hsssssssssssssssssssSSSSsssssssssssssssssstttt
-    wwwwwwww~~hsssssssssssssssssssSSSSsssssssssssssssssstttt
-    wwwwwwww~~hsssssssssssssssssssSSSSsssssssssssssssssstttt
-    wwwwwwww~~hhhhhhhhhhhhhhhhhhhhSSSShhhhhhhhhhhhhhhhhhtttt
+    wwwwwwwwttttssssssssssssssssssssssssssssssssss,,,,,,tttt
+    wwwwwwwwttttssssssssssssssssssssssssssssssbssssssssstttt
+    wwrrwwwwttttssssssssssssssssssssssssssssssfssssssssstttt
+    wwrrwwwwttttsssssssssssssssssssssssssssssssssssssssstttt
+    wwwwwwww~~sssssssssssssssssssssssssssssssssssssssssstttt
+    wwwwwwww~~sssssssssssssssssssssssssssssssssssssssssstttt
+    wwwwwwww~~sssssssssssssssssssssssssssssssssssssssssstttt
+    wwwwwwww~~ssssssssssssssssssshsssshhhhhhhhhhhhhhhhhhtttt
+    wwwwwwww~~ssssssssssssssssssssssssssssssssssssssssssssss
+    wwwwwwww~~ssssssssssssssssssssssssssssssssssssssssssssss
+    wwwwrrww~~hsssssssssssssssssshsssshhhhhhhhhhhhhhhhhhtttt
+    wwwwrrww~~hssssssssssssssssssssssssssssssssssssssssstttt
+    wwwwwwww~~hssssssssssssssssssssssssssssssssssssssssstttt
+    wwwwwwww~~hssssssssssssssssssssssssssssssssssssssssstttt
+    wwwwwwrr~~hssssssssssssssssssssssssssssssssssssssssstttt
+    wwwwwwrr~~hssssssssssssssssssssssssssssssssssssssssstttt
+    wwwwwwww~~sssssssssssssssssssssssssssssssssssssssssstttt
+    wwwwwwww~~hhhhhssssssssssssssssssssssssssssssssssssstttt
+    wwrrwwww~~~~~~sssssssssssssssssssssssssssssssssssssstttt
+    wwrrwwww~~~~~~sssssssssssssssssssssssssssssssssssssstttt
+    wwwwwwww~~~~~~sssssssssssssssssssssssssssssssssssssstttt
+    wwwwwwww~~~~~~sssssssssssssssssssssssssssssssssssssstttt
+    wwwwwwww~~hhhhhssssssssssssssssssssssssssssssssssssstttt
+    wwwwwwww~~hssssssssssssssssssssssssssssssssssssssssstttt
+    wwwwrrww~~hssssssssssssssssssssssssssssssssssssssssstttt
+    wwwwrrww~~hssssssssssssssssssssssssssssssssssssssssstttt
+    wwwwwwww~~hssssssssssssssssssssssssssssssssssssssssstttt
+    wwwwwwww~~hssssssssssssssssssssssssssssssssssssssssstttt
+    wwwwwwww~~hssssssssssssssssssssssssssssssssssssssssstttt
+    wwwwwwww~~hssssssssssssssssssssssssssssssssssssssssstttt
+    wwwwwwww~~hssssssssssssssssssssssssssssssssssssssssstttt
+    wwwwwwww~~hssssssssssssssssssssssssssssssssssssssssstttt
+    wwrrwwww~~hssssssssssssssssssssssssssssssssssssssssstttt
+    wwrrwwww~~hssssssssssssssssssssssssssssssssssssssssstttt
+    wwwwwwww~~hssssssssssssssssssssssssssssssssssssssssstttt
+    wwwwwwww~~hssssssssssssssssssssssssssssssssssssssssstttt
+    wwwwwwww~~hssssssssssssssssssssssssssssssssssssssssstttt
+    wwwwwwww~~hssssssssssssssssssssssssssssssssssssssssstttt
+    wwwwwwww~~hhhhhhhhhhhhhhhhhhhhsssshhhhhhhhhhhhhhhhhhtttt
     wwwwwwww~~sssssssssssssssssssssssssssssssssssssssssstttt
   ]],
+  -- In the order they are drawn: who is further back, first.
   things = {
+    { "mainStreet", 30, 44 }, { "streetNorthWest", 17, 11 }, { "streetNorthEast", 34, 11 }, { "streetWest", 12, 21 },
+    { "streetEast", 34, 21 }, { "streetSouthWest", 24, 37 }, { "streetSouthEast", 34, 37 },
     { "track", 28, 15 }, { "track", 34, 15 }, { "track", 36, 15 }, { "track", 38, 15 }, { "track", 40, 15 },
     { "track", 42, 15 }, { "track", 44, 15 }, { "track", 46, 15 }, { "track", 48, 15 }, { "track", 50, 15 },
     { "track", 52, 15 }, { "track", 54, 15 }, { "crossing", 30, 15 }, { "crossing", 32, 15 },
-    { "cityGate", 29, 5 }, { "cityHouse", 13, 6 }, { "cityHouse", 17, 6 }, { "undergroundHut", 21, 6 },
-    { "nameTent", 25, 8 }, { "cityGym", 35, 8 }, { "flowerShop", 42, 6 }, { "cityHome", 47, 10 },
+    -- North of the railway.
+    { "flatsBack", 35, 3 }, { "cityHouse", 25, 4 }, { "flats", 12, 5 }, { "brickFlats", 17, 6 }, { "flats", 47, 5 },
+    { "cityGate", 29, 5 }, { "undergroundHut", 21, 6 }, { "flowerShop", 42, 6 }, { "cityHouse", 12, 8 },
+    { "terrace", 16, 9 }, { "nameTent", 25, 8 }, { "cityGym", 35, 8 }, { "cityHome", 47, 10 },
+    -- Down to the second street.
     { "station", 20, 16 }, { "radioTower", 11, 19 }, { "cityHouse", 36, 19 }, { "cityHouse", 40, 19 },
-    { "cityHouse", 46, 19 }, { "cityHouse", 15, 26 }, { "gameCorner", 22, 26 }, { "cityHouse", 12, 31 },
-    { "cityHouse", 18, 31 }, { "cityCenter", 24, 35 }, { "cityHouse", 36, 25 }, { "deptStore", 35, 35 },
-    { "cityHome", 46, 26 }, { "flats", 46, 32 }, { "bikeShop", 45, 37 }, { "cityHouse", 12, 37 },
-    { "undergroundHut", 18, 37 }, { "cityHouse", 12, 43 }, { "cityHouse", 16, 43 }, { "cityHouse", 22, 43 },
-    { "cityHouse", 35, 43 }, { "flats", 39, 43 }, { "cityHouse", 46, 43 }, { "citySign", 28, 6 },
+    { "terrace", 44, 19 },
+    -- West.
+    { "cityHouse", 15, 26 }, { "gameCorner", 22, 26 }, { "cityHouse", 15, 29 }, { "houseTop", 24, 31 },
+    { "cityHouse", 19, 31 }, { "terrace", 15, 32 }, { "cityCenter", 24, 35 }, { "undergroundHut", 18, 37 },
+    { "brickFlats", 11, 37 }, { "offices", 11, 43 }, { "cityHouse", 16, 43 }, { "terrace", 22, 43 },
+    -- East.
+    { "flatsBack", 35, 25 }, { "houseBack", 40, 25 }, { "offices", 47, 24 }, { "cityHome", 46, 26 }, { "deptStore", 35, 35 },
+    { "flats", 46, 33 }, { "slimFlats", 49, 38 }, { "bikeShop", 45, 37 }, { "cityHouse", 35, 43 }, { "flats", 39, 43 },
+    { "cityHouse", 44, 43 }, { "cityHouse", 48, 43 },
+    { "citySign", 28, 6 },
     { "citySign", 18, 19 }, { "citySign", 24, 8 }, { "citySign", 29, 17 }, { "citySign", 44, 37 },
     { "citySign", 21, 26 }, { "citySign", 34, 35 }, { "citySign", 20, 7 }, { "citySign", 22, 37 },
     { "citySign", 34, 12 },
     { "citySign", 46, 7 }, { "cityGymSign", 34, 8 }, { "cityArch", 30, 44 },
-    { "lamp", 28, 9 }, { "lamp", 35, 12 }, { "lamp", 28, 20 }, { "lamp", 35, 22 },
+    { "lamp", 28, 9 }, { "lamp", 35, 12 }, { "lamp", 28, 20 }, { "lamp", 34, 23 },
     { "lamp", 28, 30 }, { "lamp", 35, 37 }, { "lamp", 28, 42 }, { "lamp", 35, 17 },
   },
   doors = {

@@ -3,6 +3,8 @@
 local folder = (...):gsub("[^.]+$", "")
 local CityHomes = require(folder .. "CityHomes")
 local CityHouses = require(folder .. "CityHouses")
+local CityStreets = require(folder .. "CityStreets")
+local Flats = require(folder .. "CityBlocksOfFlats")
 local HostTiles = require(folder .. "HostTiles")
 
 local CELADON, PAVED = HostTiles.CELADON, HostTiles.PAVED
@@ -34,6 +36,25 @@ local CityThings = {
   cityHouse = { cells = { 4, 4 }, high = 5, draw = CityHomes.house },
   undergroundHut = { cells = { 4, 4 }, high = 5, draw = CityHomes.underground },
   flats = { cells = { 5, 5 }, high = 6, draw = CityHomes.flats },
+  offices = { cells = { 5, 5 }, high = 9, draw = Flats.offices },
+  brickFlats = { cells = { 4, 4 }, high = 7, draw = Flats.brick },
+  slimFlats = { cells = { 3, 4 }, high = 8, draw = Flats.slim },
+  terrace = { cells = { 4, 4 }, high = 5, draw = Flats.terrace },
+  -- The upper part of those that have another one right before them.
+  flatsBack = { cells = { 5, 3 }, high = 4, draw = Flats.behind(CityHomes.flats, 4) },
+  houseBack = { cells = { 4, 3 }, high = 4, draw = Flats.behind(CityHomes.house, 4) },
+  brickBack = { cells = { 4, 3 }, high = 4, draw = Flats.behind(Flats.brick, 4) },
+  houseTop = { cells = { 4, 3 }, high = 4, draw = Flats.behind(CityHomes.house, 4, 7) },
+  -- Goldenrod's streets: the one from gate to gate, and those that leave it.
+  mainStreet = CityStreets.thing({ across = 4, down = 39, meetings = { 4, 14, 30 }, kerbs = {
+    { "left", 0, 4 }, { "right", 0, 4 }, { "left", 6, 14 }, { "right", 6, 14 }, { "left", 16, 30 },
+    { "right", 16, 30 }, { "left", 32, 39 }, { "right", 32, 39 } } }),
+  streetNorthWest = CityStreets.thing({ across = 13, down = 2, kerbs = { { "top", 0, 13 }, { "bottom", 0, 13 }, { "left", 0, 2 } } }),
+  streetNorthEast = CityStreets.thing({ across = 12, down = 2, kerbs = { { "top", 0, 12 }, { "bottom", 0, 12 }, { "right", 0, 2 } } }),
+  streetWest = CityStreets.thing({ across = 18, down = 2, kerbs = { { "top", 0, 18 }, { "bottom", 0, 18 }, { "left", 0, 2 } } }),
+  streetEast = CityStreets.thing({ across = 14, down = 2, kerbs = { { "top", 0, 14 }, { "bottom", 0, 14 }, { "right", 0, 2 } } }),
+  streetSouthWest = CityStreets.thing({ across = 6, down = 2, kerbs = { { "top", 0, 6 }, { "bottom", 0, 6 }, { "left", 0, 2 } } }),
+  streetSouthEast = CityStreets.thing({ across = 10, down = 2, kerbs = { { "top", 0, 10 }, { "bottom", 0, 10 }, { "right", 0, 2 } } }),
   lamp = { cells = { 1, 1 }, high = 2, draw = CityHomes.lamp },
   -- One walks between its two feet.
   cityArch = { cells = { 4, 1 }, high = 3, draw = CityHomes.arch, steps = { { 1, 0, 0 }, { 2, 0, 0 } } },
