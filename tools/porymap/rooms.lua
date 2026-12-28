@@ -52,19 +52,18 @@ function Rooms:furniture(write)
   return out
 end
 
--- The cells a thing is seen on, and those of the people and signs.  A door is
--- left out: it goes with its mat.
+-- The cells a thing is seen on, and those of the people.  A door is left out:
+-- it goes with its mat.  So is a sign, which is read on a thing: only its mark
+-- is behind it.
 local function boxes(self, place)
   local out = {}
   for i, row in ipairs(place.things) do
     local width, high = sizeOf(self.pieces[row[1]])
     out[i] = { x = row[2], y = row[3], width = width, high = high }
   end
-  for _, list in ipairs({ place.people or {}, place.signs or {} }) do
-    for _, row in ipairs(list) do
-      local at = type(row[1]) == "number" and 1 or 2
-      out[#out + 1] = { x = row[at], y = row[at + 1], width = 1, high = 1 }
-    end
+  for _, row in ipairs(place.people or {}) do
+    local at = type(row[1]) == "number" and 1 or 2
+    out[#out + 1] = { x = row[at], y = row[at + 1], width = 1, high = 1 }
   end
   return out
 end
