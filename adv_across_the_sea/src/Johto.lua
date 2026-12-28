@@ -137,6 +137,7 @@ return {
       "dragonite", "archer", "proton", "iceStone",
       "dratini", "whirlpool", "clair", "dragonMaster",
       "will", "karen", "abra", "koga", "bruno", "lance", "elder", "red", "leaf", "peak", "lanceAsRed",
-      "moveTutor", "espeon", "umbreon" },
+      "moveTutor", "espeon", "umbreon",
+      "naokoKimono", "sayoKimono", "zukiKimono", "kuniKimono", "mikiKimono" },
   },
 }

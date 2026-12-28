@@ -710,4 +710,23 @@ JohtoPeople.redGyarados = {
   },
 }
 
+-- The five sisters, each in the kimono of hers that src/KimonoThings.lua shows:
+-- its cloth and its shade, and the sash and its shade.
+local ROBES = {
+  naoko = { { 239, 115, 74 }, { 181, 66, 49 }, { 247, 206, 82 }, { 206, 140, 41 } },
+  sayo = { { 222, 165, 222 }, { 165, 107, 173 }, { 239, 107, 107 }, { 189, 66, 82 } },
+  zuki = { { 82, 82, 132 }, { 49, 49, 90 }, { 247, 206, 82 }, { 206, 140, 41 } },
+  kuni = { { 99, 165, 222 }, { 57, 107, 173 }, { 247, 247, 255 }, { 156, 189, 222 } },
+  miki = { { 247, 214, 90 }, { 206, 148, 49 }, { 82, 99, 173 }, { 57, 66, 123 } },
+}
+
+local function dressed(robe)
+  local colors = {}
+  for letter, rgb in pairs(JohtoPeople.kimono.colors) do colors[letter] = rgb end
+  colors.h, colors.e, colors.d, colors.g = robe[1], robe[2], robe[3], robe[4]
+  return { wide = true, colors = colors, views = JohtoPeople.kimono.views }
+end
+
+for name, robe in pairs(ROBES) do JohtoPeople[name .. "Kimono"] = dressed(robe) end
+
 return JohtoPeople
