@@ -195,16 +195,24 @@ local function won()
       held("trumpet", 1.3, "x...x.x.x...x.x.", { floor = 60, gate = 0.6, notes = 2 }) } }
 end
 
+-- After the trumpets that open it, the tune skips in thirds.
+local function trainerBeaten()
+  return { mix = "feast", thirds = true, intro = { lead = "trumpet", second = "trumpet" }, lead = "flute",
+    also = { "celesta", 0, 0.8 }, second = "horn", seconds = 0.9, bass = "tuba", drums = "jig", turn = 4,
+    crash = "opening", parts = { running(0.9, "123432123432", { floor = 72 }) } }
+end
+
 -- Brass from the first note: strings and a flute alone sound dull here.
-local function feast(lead, second, drums, kettle)
-  return { mix = "feast", intro = { lead = "trumpet", second = "trumpet" }, lead = lead, also = { "soft", 0, 1 },
-    second = second, bass = "tuba", drums = drums, turn = 4, crash = true, parts = { drummed(kettle) } }
+local function leaderBeaten()
+  return { mix = "feast", intro = { lead = "trumpet", second = "trumpet" }, lead = { "flute", "trumpet" },
+    also = { "soft", 0, 1 }, second = { "trumpet", "horn" }, bass = "tuba", drums = "epic", turn = 4, crash = true,
+    parts = { drummed("r.......r...r...") } }
 end
 
 local MOMENTS = {
   WildPokemonVictory = won(),
-  TrainerVictory = feast({ "trumpet", "flute" }, "horn", "parade", "r.......r......."),
-  GymLeaderVictory = feast({ "flute", "trumpet" }, { "trumpet", "horn" }, "epic", "r.......r...r..."),
+  TrainerVictory = trainerBeaten(),
+  GymLeaderVictory = leaderBeaten(),
   SuccessfulCapture = won(),
   Evolution = { lead = "strings", second = "harp", bass = "tuba", drums = "light",
     parts = { rolled("celesta", 0.5, ROCK, { floor = 72 }) } },
@@ -224,7 +232,8 @@ local MOMENTS = {
     parts = { held("strings", 0.8) } },
   MainMenu = { lead = "flute", second = "piano", bass = "fretless", drums = "light" },
   PokemonLullaby = { lead = "celesta", second = "harp", bass = "fretless", parts = { held("strings", 0.5, LONG) } },
-  PokemonMarch = { lead = { "trumpet", "flute" }, second = "horn", bass = "tuba", drums = "march" },
+  PokemonMarch = { thirds = true, lead = { "trumpet", "flute" }, second = "horn", bass = "tuba",
+    drums = "tread" },
   PokeFluteChannel = { lead = "flute", second = "harp", bass = "fretless" },
   BuenasPassword = { lead = { "accordion", "flute" }, second = "piano", bass = "slap", drums = "pop",
     parts = { struck("guitar", 0.6) } },
@@ -342,7 +351,7 @@ local LEVELS = {
   Sfx_CaughtMon = 1.64, Sfx_GetBadge = 1.59, Sfx_GetTm = 1.47, Sfx_Item = 1.6, Sfx_KeyItem = 1.6,
   Sfx_LevelUp = 1.6, Sfx_RegisterPhoneNumber = 1.58, ShowMeAround = 1.36, SproutTower = 0.98,
   SuccessfulCapture = 1.68, SuicuneBattle = 1.05, Surf = 1.03, TinTower = 0.9, TitleScreen = 0.95,
-  TrainerVictory = 1.29, UnionCave = 0.9, VermilionCity = 1.05, VictoryRoad = 1.01, VioletCity = 0.99,
+  TrainerVictory = 1.45, UnionCave = 0.9, VermilionCity = 1.05, VictoryRoad = 1.01, VioletCity = 0.99,
   ViridianCity = 1.05, WildPokemonVictory = 1.66,
 }
 

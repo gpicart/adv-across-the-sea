@@ -13,6 +13,8 @@
 --            while that one has the tune
 --   second, bass, tenor   who goes along, who has the bass, and who plays the
 --            bass where it was written, over it
+--   thirds   the song counts each beat in three: a pattern is a bar in thirds
+--            then, for sixteenths would trip over the tune
 --   roles    which channel is each, when it is not found right by itself
 --   window   bars after which they may change places (4)
 --   split    where the channel of the bass also strikes the chords: from this
@@ -47,6 +49,7 @@ local GscVoices = require(folder .. "GscVoices")
 local GscArranger = {}
 
 local BEAT, STEP = 48, 12 -- units, of a quarter and of a sixteenth
+local THIRD = 16 -- of a quarter in three, which is how a jig counts
 local FRAMES = 59.7275 -- a second
 local LOUDEST = 127
 local VOLUME = { lead = 92, chorus = 60, also = 48, second = 60, third = 60, bass = 82, tenor = 34, part = 40,
@@ -278,7 +281,8 @@ function Work:roots(who)
       track = track or self:track("bass", "bass" .. who, who, 1, PAN.bass)
       local root = GscHarmony.root(chord, BASS_LOW)
       self:put(track, at, self.half * 0.7, root, 92)
-      if self.row.drums then self:put(track, at + self.half * 0.75, self.half * 0.22, root, 80) end
+      local again = self.row.thirds and 5 / 6 or 3 / 4 -- of the chord: its last step
+      if self.row.drums then self:put(track, at + self.half * again, self.half * (0.97 - again), root, 80) end
     end
   end
 end
@@ -333,12 +337,12 @@ end
 local HOLD = "="
 function Work:figure(index, part)
   local pattern, names = part[2], type(part[1]) == "table" and part[1] or { part[1] }
-  for at = self.enters, self:lastStrike(), STEP do
-    local step = math.floor(at / STEP) % #pattern + 1
+  for at = self.enters, self:lastStrike(), self.step do
+    local step = math.floor(at / self.step) % #pattern + 1
     local mark = pattern:sub(step, step)
     local chord = self.chords[math.floor(at / self.half) + 1]
     if mark ~= "." and mark ~= HOLD and chord and self:sounds(at) and isIn(part, self:turnAt(at)) then
-      local length = (1 + #pattern:match("^=*", step + 1)) * STEP * (part.gate or DRAWN)
+      local length = (1 + #pattern:match("^=*", step + 1)) * self.step * (part.gate or DRAWN)
       for i, key in ipairs(self:struck(mark, at, chord, part)) do
         local who = names[i] or names[#names]
         local track = self:track("part", "part" .. index .. who, who, part.level, self:sideOf(index, who))
@@ -408,7 +412,7 @@ function Work:rhythm(put, isThere)
     local turn = self:turnAt(at)
     local own, fill = ownPart(self:rhythmOf(turn), isThere)
     if self:sounds(at) or self:sounds(at + self.bar / 2) then
-      GscDrums.bar(isLast and fill or own, bar, at, STEP, put)
+      GscDrums.bar(isLast and fill or own, bar, at, self.step, put)
       if turn >= crash and (bar % self.turn == 0 or at == self.enters) then put(at, GscDrums.CRASH, 88) end
     end
   end
@@ -420,7 +424,8 @@ end
 function Work:opening(put)
   put(0, GscDrums.CRASH, 92)
   for at = 0, self.enters - 1, self.bar do put(at, 36, 92) end
-  GscDrums.bar(GscDrums.OPENING, 0, self.enters - self.bar, STEP, put)
+  local opening = self.row.thirds and GscDrums.OPENING_IN_THIRDS or GscDrums.OPENING
+  GscDrums.bar(opening, 0, self.enters - self.bar, self.step, put)
 end
 
 -- What the harmony is found from: all that is sung, and less what runs.
@@ -487,6 +492,7 @@ local function prepare(score, row)
     turn = row.turn or 8, tempo = score.tempo, start = song.loop or by, finish = song.finish, by = by,
     tracks = {}, order = {}, tunes = {} }, Work)
   self.start = math.floor(self.start / bar + 0.5) * bar
+  self.step = row.thirds and THIRD or STEP
   self.enters = row.enters and row.enters * bar or math.min(self.start, 2 * bar)
   self:listen()
   self.voices = GscVoices.roles(song, bar * (row.window or 4), row.roles, self.half)

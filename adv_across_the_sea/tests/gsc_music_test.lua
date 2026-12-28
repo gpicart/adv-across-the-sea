@@ -162,6 +162,28 @@ t.equal(layers.leadhorn[#layers.leadhorn].at < layers.leadflute[1].at, true, "in
 t.equal(layers.part1timpani[1].key % 12, 0, "the kettledrum is on the root")
 t.equal(layers.part2strings, nil, "who has not joined yet is not heard")
 
+-- A song that counts in thirds of a beat has what is added on them, and a bar
+-- is as long as any other.
+local jig = layered({ thirds = true, enters = 0, lead = "flute", drums = "jig",
+  parts = { { "arp", "123432123432", level = 1 } } })
+local THIRD, astray = 8, 0
+for _, notes in ipairs({ jig.drums, jig.part1arp }) do
+  for _, note in ipairs(notes) do astray = astray + (note.at % THIRD == 0 and 0 or 1) end
+end
+t.check(#jig.drums > 0 and #jig.part1arp > 0, "a jig has its drums and what runs")
+t.equal(astray, 0, "all of it in thirds")
+local function stepsOf(rhythm)
+  for key, bars in pairs(rhythm) do
+    if type(key) == "number" then return #(type(bars) == "table" and bars[1] or bars) end
+  end
+end
+for name, row in pairs(Songs.byName) do
+  local steps = row.thirds and 12 or 4 * (row.beats or 4)
+  for _, drums in ipairs(type(row.drums) == "table" and row.drums or { row.drums }) do
+    t.equal(stepsOf(Drums.RHYTHMS[drums]), steps, name .. " has a rhythm that counts as it does")
+  end
+end
+
 -- A place has the tune and the bass alike, and what is added takes turns.
 local violet = Songs.byName.VioletCity
 local town = Arranger.arrange(score, violet)
