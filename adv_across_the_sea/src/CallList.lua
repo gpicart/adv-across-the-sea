@@ -24,7 +24,8 @@
 --   ashore    only until the player's first trip on the boat
 --   needs     something of another mod that has to be on: "newTMs", those that
 --             Advance Movesets puts in the MARTS (its src/TmShops.lua); or
---             "gsBall", that PROF. OAK has it for the player (src/GsBall.lua)
+--             "gsBall", that PROF. OAK has it for the player (src/GsBall.lua);
+--             or "rocket", that JESSIE has lost her number (src/RocketRematch.lua)
 --   radio     the call gives the RADIO, to whoever has none
 --   soon      it rings as soon as the player is outside, without the steps
 --             that the others wait: what a BADGE or a gift just opened
@@ -186,4 +187,9 @@ return {
       .. "You're a CHAMPION! Then you may help\nme. Something odd came to my PC.\\p"
       .. "It's a BALL, and nobody can open it.\\p"
       .. "I thought of you at once. Come to my\nLAB in PALLET TOWN when you can!" },
+  { id = "rocket.wrong", soon = true, name = "JESSIE", region = "kanto", anywhere = true, needs = "rocket",
+    words = "JESSIE: BOSS? It's us! We've got\nsome wonderful news for you!\\p"
+      .. "We took a map with every legend in\nit, and… gave it back. Right away.\\p"
+      .. "MEOWTH: JESSIE, that's not the\nnumber of the BOSS.\\p"
+      .. "JESSIE: …Forget you heard us, kid!\nWe'll be at VIRIDIAN's GYM. Waiting!" },
 }

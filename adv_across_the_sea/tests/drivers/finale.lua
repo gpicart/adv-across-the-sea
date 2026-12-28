@@ -42,6 +42,7 @@ local JOHTO = {
   { map = "JO_ROUTE_39", badges = 4, from = 33, cells = { { 12, 36 }, { 15, 36 } }, var = 0x2FF2A, size = 5 },
   { map = "JO_ROUTE_26", badges = 8, from = 23, cells = { { 14, 20 }, { 15, 20 } }, var = 0x2FF2B, size = 6 },
 }
+local Heist = require("mods.adv_across_the_sea.src.HeistStory")
 local FINISHED = Johto.open and 3 or 2
 local FIRST = ({ 0, 1, 1, 2 })[SHARD] -- as the region counts them
 local LARVITAR = 246 -- the prize of who fights in the sand
@@ -214,6 +215,7 @@ local function win(game, region)
   Play.must(settle(game, function() return isOn(region.pier.map) end, nil, answers("no")), "the prize, and back")
   settle(game, function() return not S.busy() end)
   d.check(var(STATE) == FINISHED and M.Space.store.flags[GAVE], "it is written")
+  d.check(not Johto.open or var(Heist.STATE) == Heist.READY, "and somebody waits for the map")
   d.check(Play.waitFor(Songs.isTheMaps), "the map's song on the pier")
   local party = S.session().party
   d.check(require("src.core.game3.bag").has(S.session().bag, 950, 1), "the map is in the BAG")
@@ -236,8 +238,10 @@ end
 -- Who finished the map of two regions plays on in Johto.
 local function mapGrows(game, region)
   M.Space.store.vars[STATE], M.Space.store.flags[JOHTO.won] = 2, false
+  M.Space.store.vars[Heist.STATE] = 0
   warp(game, region[1].map, region[1].cells[1][1], region[1].from)
   warp(game, region.pier.map, region.pier.x, region.pier.y)
+  d.check(var(Heist.STATE) == 0, "nobody wants it yet")
   d.check(isHere(PARTNER), "still by the boat, though JOHTO's LEAGUE is not won")
   M.Space.store.flags[JOHTO.won] = true
   talk(game)
@@ -245,6 +249,7 @@ local function mapGrows(game, region)
   readSheet(game, "finale" .. SHARD .. "_grown")
   Play.must(settle(game, function() return not S.busy() end), "and says so")
   d.check(var(STATE) == 3 and Play.wasSaid("legends of JOHTO"), "it is written, too")
+  d.check(var(Heist.STATE) == Heist.READY, "and now somebody waits for the map")
 end
 
 local function othersOf(region)

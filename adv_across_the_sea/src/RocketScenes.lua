@@ -62,29 +62,34 @@ function RocketScenes:party(rows)
   return out
 end
 
-function RocketScenes:addTrainers(index, meeting)
-  local trainers = self.engine.Trainers.pack().trainers
+-- Somebody of TEAM ROCKET, with `team` as the rows of RocketTrio.lua.
+function RocketScenes:addTrainer(number, name, picture, isWoman, team)
+  local trainers, party = self.engine.Trainers.pack().trainers, self:party(team)
   local like = trainers[self.region.region.trainers + LIKE]
+  trainers[number] = {
+    name = name, className = like.className, class = like.class, baseMoney = like.baseMoney,
+    encounterMusic = like.encounterMusic, items = {}, gender = isWoman and 1 or 0,
+    pic = picture, aiFlags = CLEVER, party = party, partySize = #party, dialogs = {},
+  }
+end
+
+function RocketScenes:addTrainers(index, meeting)
   for _, who in ipairs(FIGHTERS) do
-    local party = self:party(meeting.teams[who])
-    trainers[self:trainer(index, who)] = {
-      name = RocketTrio.NAMES[who], className = like.className, class = like.class, baseMoney = like.baseMoney,
-      encounterMusic = like.encounterMusic, items = {}, gender = who == "jessie" and 1 or 0,
-      pic = RocketTrio.PICTURES[who].number, aiFlags = CLEVER, party = party, partySize = #party, dialogs = {},
-    }
+    self:addTrainer(self:trainer(index, who), RocketTrio.NAMES[who], RocketTrio.PICTURES[who].number,
+      who == "jessie", meeting.teams[who])
   end
 end
 
 function RocketScenes:text(words) return self.engine.TextIR.fromAscii(words) end
 
--- A script stands still until `over()`.  Who loses is taken to a CENTER, and
--- the engine leaves the script there.
+-- A script stands still until `run(over, ctx)` calls `over()`.  Who loses is
+-- taken to a CENTER, and the engine leaves the script there.
 function RocketScenes:addSpecial(id, run)
   local Natives = self.engine.Natives
   Natives.ALLOW["special:" .. id] = function(ctx)
     local isOver = false
     Natives.awaitState(ctx, function() return isOver end)
-    run(function() isOver = true end)
+    run(function() isOver = true end, ctx)
     return false
   end
 end
@@ -94,15 +99,21 @@ function RocketScenes:foe(index, meeting, who)
     victory = self:text(meeting.texts.victory[who]) }
 end
 
--- They are taken off the map and drawn from where they were: flying or, under
--- the sky, getting into the balloon first.
-function RocketScenes:leave(isOutside, over)
+-- Takes people off the map, by their numbers `ids`, and gives where they were,
+-- to draw them from there.
+function RocketScenes:takeAway(names, ids)
   local people = {}
-  for i, who in ipairs(ORDER) do
-    local person = self.engine.Objects.find(RocketTrio.PERSON[who])
+  for i, who in ipairs(names) do
+    local person = self.engine.Objects.find(ids[who])
     people[i] = { x = person.cellX, y = person.cellY, sprite = person.graphicsId }
   end
-  for _, who in ipairs(ORDER) do self.engine.Objects.removeObject(RocketTrio.PERSON[who]) end
+  for _, who in ipairs(names) do self.engine.Objects.removeObject(ids[who]) end
+  return people
+end
+
+-- Flying or, under the sky, getting into the balloon first.
+function RocketScenes:leave(isOutside, over)
+  local people = self:takeAway(ORDER, RocketTrio.PERSON)
   if not isOutside then return self.blast:start(people, over) end
   self.balloon:start(people, function(flying, far) self.blast:start(flying, over, far) end)
 end
@@ -135,11 +146,15 @@ local function walkOf(meeting)
   return steps.along(way)
 end
 
+function RocketScenes:song()
+  local numbers = self.region.numbers
+  return { op = "playbgm", [1] = numbers:song(numbers.from.songs.byName[SONG]), [2] = 0 }
+end
+
 -- `specials`: the battle and the way out; `ending`: the rows of who was there
 -- in the region's game, after losing.
 function RocketScenes:scripts(key, meeting, specials, ending)
-  local song = self.region.numbers:song(self.region.numbers.from.songs.byName[SONG])
-  local play = { op = "playbgm", [1] = song, [2] = 0 }
+  local play = self:song()
   local starts = join({ op = "lockall" }, { op = "playse", [1] = NOTICE }, play)
   local look = steps.moves(steps.PLAYER, { steps.LOOK[AHEAD[meeting.facing or "down"]] })
   local comes = join(all({ SURPRISE, WAIT, WAIT }), all(walkOf(meeting)))
