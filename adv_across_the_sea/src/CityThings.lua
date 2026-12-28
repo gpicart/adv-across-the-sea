@@ -39,7 +39,7 @@ local CityThings = {
   cityArch = { cells = { 4, 1 }, high = 3, draw = CityHomes.arch, steps = { { 1, 0, 0 }, { 2, 0, 0 } } },
   citySign = { cells = { 1, 1 }, blocks = blocks(PAVED, { { 0x003 } }) },
   radioTower = { cells = { 7, 5 }, high = 12, draw = CityHouses.radioTower }, -- its door on the fourth cell
-  station = { cells = { 9, 5 }, high = 6, draw = CityHouses.station }, -- and on the fifth
+  station = { cells = { 9, 5 }, high = 7, draw = CityHouses.station }, -- and on the fifth
   -- The railway, two cells at a time, and where a street crosses it.
   track = { cells = { 2, 2 }, high = 2, draw = CityHouses.track },
   crossing = { cells = { 2, 2 }, high = 2, draw = CityHouses.crossing,

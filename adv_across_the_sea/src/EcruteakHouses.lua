@@ -2,6 +2,7 @@
 -- red roofs, the DANCE THEATER, and its two towers of nine roofs, the one that
 -- stands and what a fire left of the other.
 local folder = (...):gsub("[^.]+$", "")
+local DeepRoof = require(folder .. "DeepRoof")
 local OldParts = require(folder .. "OldParts")
 local Parts = require(folder .. "HouseParts")
 local Picture = require(folder .. "Picture")
@@ -33,17 +34,29 @@ local function crest(c, x, y, w)
   end
 end
 
--- A home with a red roof that falls to its four sides, its door on the second
--- cell.
+local DARKER = { { 181, 206, 173 }, { 140, 165, 156 } }
+
+-- Ribs that come towards us, and rows of tiles across them.
+local function ribs(across, along)
+  local at = across % 8
+  if at == 0 then return 2 elseif at == 1 then return -1 end
+  return along % 9 == 8 and 1 or 0
+end
+
+local RED_ROOF = { x = 0, y = 6, w = 80, flat = 42, high = 11, deep = 40, thick = 5, base = 3, bend = 1.4, skin = ribs }
+
+-- A home with a red roof whose two sides fall, its door on the second cell.
 function EcruteakHouses.home()
   return Picture.draw(80, 80, function(c)
-    wall(c, 6, 48, 67, 30, { 28 })
-    window(c, 40, 56, 23, 11)
+    wall(c, 6, 44, 67, 34, { 28 })
+    DeepRoof.shade(c, DARKER, RED_ROOF, 7, 71, 6)
+    c:box(TIMBER[2], 35, 46, 2, 14)
+    window(c, 40, 58, 23, 11)
     OldParts.door(c, OldParts.OAK, 16, 60, 18)
     c:box(RED[3], 16, 57, 16, 4)
     c:box(RED[2], 16, 57, 16, 1)
-    roofed(c, BRICK, 0, 8, { w = 79, h = 45, top = 17 })
-    crest(c, 17, 8, 45)
+    DeepRoof.draw(c, DeepRoof.tones(BRICK), RED_ROOF)
+    crest(c, 18, 4, 44)
   end)
 end
 
@@ -78,39 +91,44 @@ local function redPosts(c, y, h, columns)
   end
 end
 
--- White tiles down both corners of a roof at `x`, `y`.
-local function corners(c, x, y, roof)
-  for line = 6, roof.h - 8 do
-    local inset = round(roof.top * math.max(0, 1 - (line - 4) / (roof.h - 6)) ^ 1.7)
-    for _, at in ipairs({ x + inset + 1, x + roof.w - inset - 5 }) do
-      c:box(line % 5 == 0 and STONE[2] or WHITE, at, y + line, 4, 1)
+-- A blue roof whose two edges are white tiles.
+local function blueRoof(c, roof)
+  DeepRoof.draw(c, DeepRoof.tones(BLUE), roof)
+  for _, column in ipairs({ 1, roof.w - 5 }) do
+    for i = 0, 3 do
+      local top = roof.y + DeepRoof.fall(roof, column + i)
+      for line = 1, roof.deep - roof.thick - 1 do
+        c:dot(line % 5 == 0 and STONE[2] or WHITE, roof.x + column + i, top + line)
+      end
     end
   end
 end
 
-local function blueRoof(c, x, y, roof)
-  roofed(c, BLUE, x, y, roof)
-  corners(c, x, y, roof)
-end
+local BLUE_ROOFS = {
+  { x = 0, y = 34, w = 112, flat = 64, high = 11, deep = 46, thick = 5, base = 3, bend = 1.4, skin = ribs },
+  { x = 10, y = 9, w = 92, flat = 48, high = 9, deep = 33, thick = 5, base = 3, bend = 1.4, skin = ribs },
+}
 
 -- The DANCE THEATER: two blue roofs with a gold crest on red posts, and
 -- lanterns.  Its door is on the fourth cell.
 function EcruteakHouses.theatre()
-  return Picture.draw(112, 108, function(c)
-    wall(c, 4, 76, 102, 29, {})
-    window(c, 18, 84, 16, 11)
-    window(c, 78, 84, 16, 11)
-    c:box(INK, 44, 80, 24, 25)
-    door(c, OldParts.OAK, 48, 87, 18)
-    curtain(c, 45, 80, 22, 10)
-    redPosts(c, 76, 29, { 4, 38, 68, 100 })
-    blueRoof(c, 0, 40, { w = 111, h = 40, top = 12 })
-    wall(c, 20, 38, 70, 14, {})
-    for i = 0, 4 do window(c, 26 + i * 12, 41, 10, 7) end
-    redPosts(c, 38, 13, { 20, 84 })
-    blueRoof(c, 10, 8, { w = 91, h = 34, top = 18 })
-    crest(c, 28, 8, 55)
-    for _, x in ipairs({ 11, 32, 74, 94 }) do lantern(c, x, 79) end
+  return Picture.draw(112, 116, function(c)
+    wall(c, 4, 76, 103, 38, {})
+    window(c, 18, 92, 16, 11)
+    window(c, 78, 92, 16, 11)
+    c:box(INK, 44, 85, 24, 28)
+    DeepRoof.shade(c, DARKER, BLUE_ROOFS[1], 5, 105, 4)
+    door(c, OldParts.OAK, 48, 95, 18)
+    curtain(c, 45, 87, 22, 10)
+    redPosts(c, 78, 35, { 4, 38, 68, 101 })
+    blueRoof(c, BLUE_ROOFS[1])
+    wall(c, 20, 40, 71, 18, {})
+    for i = 0, 4 do window(c, 26 + i * 12, 46, 10, 7) end
+    redPosts(c, 42, 15, { 20, 85 })
+    c:box(BLUE[5], 22, 58, 71, 2)
+    blueRoof(c, BLUE_ROOFS[2])
+    crest(c, 32, 6, 48)
+    for _, x in ipairs({ 11, 32, 74, 95 }) do lantern(c, x, 91) end
   end)
 end
 
@@ -119,8 +137,9 @@ local ROOFS, STEP, FOOT = 9, 21, 188 -- of the tower: its roofs, and how far apa
 -- TIN TOWER: nine roofs, each a little narrower, and its door on the third
 -- cell.
 function EcruteakHouses.bellTower()
+  local clay = DeepRoof.tones(TERRACOTTA)
   return Picture.draw(96, 240, function(c)
-    wall(c, 10, FOOT + 22, 75, 27, { 1, 25, 47, 71 })
+    wall(c, 10, FOOT + 17, 75, 32, { 1, 25, 47, 71 })
     window(c, 15, FOOT + 29, 18, 10)
     window(c, 62, FOOT + 29, 18, 10)
     door(c, OldParts.OAK, 40, FOOT + 31, 18)
@@ -128,8 +147,10 @@ function EcruteakHouses.bellTower()
       local w, y = 95 - floor * 4, FOOT - floor * STEP
       local x = math.floor((95 - w) / 2)
       if floor > 0 then OldParts.storey(c, x + 9, y + 17, w - 18) end
-      roofed(c, TERRACOTTA, x, y, { w = w, h = 24, top = floor == ROOFS - 1 and 22 or 8 })
+      DeepRoof.draw(c, clay, { x = x, y = y, w = w, flat = w - 30, high = 5, deep = 20, thick = 3, base = 3, bend = 1.5,
+        skin = ribs })
     end
+    OldParts.ridge(c, { TERRACOTTA[2], TERRACOTTA[4], TERRACOTTA[4] }, 32, 17, 31)
     OldParts.finial(c, 46, 3)
   end)
 end
@@ -169,6 +190,9 @@ local HOLES = { { 70, 52, 13, 10 }, { 31, 60, 6, 5 }, { 92, 66, 9, 9 } }
 local DARK = { 24, 16, 33 }
 local function beams(c)
   c:box(DARK, 16, 50, 84, 24)
+  for y = 40, 50 do
+    for x = 56, 84 do if hole(x, y, HOLES[1]) then c:dot(DARK, x, y) end end
+  end
   for x = 14, 98, 12 do
     local top = 22 + round(Pixels.chance(x, 3, 5) * 24)
     c:box(INK, x, top, 5, 74 - top)
@@ -190,6 +214,11 @@ local function rubble(c)
   end
 end
 
+local BURNT_ROOFS = {
+  { x = 0, y = 34, w = 112, flat = 72, high = 9, deep = 40, thick = 5, base = 3, bend = 1.4, skin = ribs },
+  { x = 14, y = 5, w = 84, flat = 52, high = 7, deep = 26, thick = 4, base = 2, bend = 1.4, skin = ribs },
+}
+
 -- BURNED TOWER: the first two floors of nine, with the sky coming in.  Its
 -- door is on the fourth cell.
 function EcruteakHouses.burnedTower()
@@ -203,10 +232,10 @@ function EcruteakHouses.burnedTower()
     wall(roof, 6, 74, 98, 27, { 1, 24, 42, 63, 80, 94 })
     window(roof, 12, 81, 16, 10)
     window(roof, 78, 81, 16, 10)
-    roofed(roof, OldParts.SLATE, 0, 38, { w = 111, h = 39, top = 10 })
+    DeepRoof.draw(roof, DeepRoof.tones(OldParts.SLATE), BURNT_ROOFS[1])
     local upper = ruined(c, burnt, function(x, y) return x < 58 - (y % 9) and broken(9, 16, 12)(x, y) end)
     OldParts.storey(upper, 22, 30, 66)
-    roofed(upper, TERRACOTTA, 14, 6, { w = 83, h = 27, top = 12 })
+    DeepRoof.draw(upper, TERRACOTTA, BURNT_ROOFS[2])
     c:box(INK, 48, 82, 16, 19)
     c:box(DARK, 49, 83, 14, 17)
     c:box(TIMBER[3], 47, 80, 18, 3)
@@ -218,42 +247,34 @@ function EcruteakHouses.burnedTower()
   end)
 end
 
--- The hall of the sages: a long roof in dark red ribs, a gable over its double
--- door, which is on the fourth cell.
-local RIBS = { w = 127, h = 46, top = 9 }
-
-local function ribbed(c, x, y)
-  for column = 0, RIBS.w - 1 do
-    local edge = math.min(column, RIBS.w - 1 - column)
-    for line = 0, RIBS.h - 1 do
-      if edge >= round(RIBS.top * (1 - line / RIBS.h) ^ 1.6) then
-        local rib = (column - 3) % 8
-        local tone = BRICK[rib == 0 and 1 or rib < 4 and 2 or rib < 7 and 4 or 5]
-        if line > RIBS.h - 6 then tone = BRICK[rib < 4 and 3 or 5] end
-        if line == RIBS.h - 1 or edge == round(RIBS.top * (1 - line / RIBS.h) ^ 1.6) then tone = INK end
-        c:dot(tone, x + column, y + line)
-      end
-    end
-  end
+-- Wide ribs, half in the light and half in the shade.
+local function folds(across)
+  local at = across % 8
+  return at == 0 and -1 or at < 4 and 0 or at < 7 and 2 or 3
 end
 
+local SAGES = { x = 0, y = 9, w = 128, flat = 86, high = 10, deep = 46, thick = 6, base = 3, bend = 1.4, skin = folds }
+
+-- The hall of the sages: a long roof in dark red ribs, a gable over its double
+-- door, which is on the fourth cell.
 function EcruteakHouses.sagesHall()
-  return Picture.draw(128, 92, function(c)
-    wall(c, 4, 56, 118, 34, { 32, 80 })
-    for _, x in ipairs({ 11, 91 }) do window(c, x, 66, 23, 11) end
-    ribbed(c, 0, 14)
-    OldParts.ridge(c, { BRICK[3], BRICK[4], BRICK[4] }, 9, 12, 109)
-    for _, x in ipairs({ 12, 60, 108 }) do
-      c:box(INK, x, 6, 6, 9)
-      c:box(OldParts.TIMBER[2], x + 1, 7, 4, 7)
-      c:box(OldParts.TIMBER[1], x + 1, 7, 1, 7)
+  return Picture.draw(128, 102, function(c)
+    wall(c, 5, 52, 118, 48, { 32, 80 })
+    DeepRoof.shade(c, DARKER, SAGES, 6, 121, 5)
+    for _, x in ipairs({ 13, 91 }) do window(c, x, 76, 23, 11) end
+    DeepRoof.draw(c, DeepRoof.tones(BRICK), SAGES)
+    OldParts.ridge(c, { BRICK[2], BRICK[4], BRICK[4] }, 21, 7, 86)
+    for _, x in ipairs({ 25, 61, 97 }) do
+      c:box(INK, x, 1, 6, 9)
+      c:box(TIMBER[2], x + 1, 2, 4, 7)
+      c:box(TIMBER[1], x + 1, 2, 1, 7)
     end
-    c:box(INK, 40, 60, 32, 30)
-    door(c, OldParts.OAK, 45, 67, 22, 22)
-    OldParts.gable(c, 30, 36, 53, 26, BRICK)
-    c:box(GOLD[2], 53, 49, 7, 7)
-    c:box(GOLD[1], 54, 50, 5, 3)
-    for _, x in ipairs({ 37, 71 }) do lantern(c, x, 68) end
+    c:box(INK, 40, 70, 32, 30)
+    door(c, OldParts.OAK, 45, 77, 22, 22)
+    OldParts.gable(c, 30, 44, 53, 28, BRICK)
+    c:box(GOLD[2], 53, 58, 7, 7)
+    c:box(GOLD[1], 54, 59, 5, 3)
+    for _, x in ipairs({ 37, 71 }) do lantern(c, x, 78) end
   end)
 end
 

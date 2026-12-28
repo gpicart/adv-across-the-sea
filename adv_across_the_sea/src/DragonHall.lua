@@ -2,6 +2,7 @@
 -- from inside, and the buoys that show how far one may swim.  Drawn with the
 -- pieces of src/OldParts.lua.
 local folder = (...):gsub("[^.]+$", "")
+local DeepRoof = require(folder .. "DeepRoof")
 local OldParts = require(folder .. "OldParts")
 local Parts = require(folder .. "HouseParts")
 local Picture = require(folder .. "Picture")
@@ -34,18 +35,26 @@ local function lantern(c, x, y)
   c:light("small", x + 1, y + 1, 4, 8)
 end
 
+local function tiles(across, along)
+  local at = across % 8
+  return at == 0 and 2 or at == 1 and -1 or along % 9 == 8 and 1 or 0
+end
+
+local OUTSIDE = { x = 0, y = 10, w = 64, flat = 34, high = 9, deep = 32, thick = 4, base = 3, bend = 1.4, skin = tiles }
+
 -- Four cells wide, with its door on the second one.
 function DragonHall.outside()
   return Picture.draw(64, 74, function(c)
     c:box(INK, 2, 66, 60, 7)
     c:box(STONE[1], 3, 67, 58, 2)
     c:box(STONE[2], 3, 69, 58, 3)
-    OldParts.wall(c, 5, 42, 53, 26, { 32 })
+    OldParts.wall(c, 5, 40, 53, 28, { 32 })
+    DeepRoof.shade(c, { { 181, 206, 173 }, { 140, 165, 156 } }, OUTSIDE, 6, 56, 4)
     OldParts.doubleDoor(c, OldParts.OAK, 16, 50, 18)
-    OldParts.window(c, 39, 50, 14, 11)
-    lantern(c, 10, 47)
-    lantern(c, 35, 47)
-    OldParts.roofed(c, ROOF, 0, 8, { w = 63, h = 39, top = 14 })
+    OldParts.window(c, 41, 51, 13, 10)
+    lantern(c, 9, 52)
+    lantern(c, 34, 52)
+    DeepRoof.draw(c, DeepRoof.tones(ROOF), OUTSIDE)
     OldParts.ridge(c, { GOLD[1], GOLD[2], GOLD[2] }, 14, 8, 36)
     dragonHead(c, 9, 1, false)
     dragonHead(c, 47, 1, true)
