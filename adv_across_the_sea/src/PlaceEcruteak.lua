@@ -77,7 +77,7 @@ return {
   ]],
   things = {
     { "burnedTower", 10, 13 }, { "bellTower", 43, 15 }, { "redHome", 23, 9 }, { "sagesHall", 23, 19 },
-    { "spring", 34, 21 }, { "cityEntry", 24, 38 },
+    { "spring", 34, 21 }, { "torii", 23, 41 },
     { "redHome", 18, 19 }, { "redHome", 12, 25 }, { "redHome", 20, 25 }, { "theatre", 28, 29 },
     { "mart", 36, 29 }, { "redHome", 12, 29 }, { "gym", 12, 35 }, { "gymSign", 19, 35 }, { "redHome", 20, 35 },
     { "center", 29, 35 }, { "redHome", 36, 35 }, { "sideGate", 1, 27 }, { "sideGate", 43, 35 },
