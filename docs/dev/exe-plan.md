@@ -151,10 +151,24 @@ takes its name and icon from `exe/src/own/Window.lua`.
 The program is not signed, so Windows warns the first time; the README says
 how to go on.
 
+## The Linux folder
+
+`exe/linux.sh <out>` makes `<out>/linux/<the game's name>/`: LOVE 11.5's
+AppImage (downloaded, sha256 checked) unpacked, the package put inside, its
+start script told to run it, our name and icon in place of LOVE's, and packed
+again. It needs `squashfs-tools`. A fused LOVE keeps its saves in
+`~/.local/share/tales-across-the-sea`, beside gen1recomp's, so the question
+about old saves works there too.
+
+To try it where there is no FUSE (a container):
+`./tales-across-the-sea.AppImage --appimage-extract-and-run [<rom>...]`.
+Systems without FUSE 2 need that too, or `libfuse2`: its README says so.
+There is no program for macOS: the `.love` with LOVE 11.5, untried.
+
 ## Releasing
 
 `exe/release.sh [<out>]` builds the package and writes the Windows zip, the
-`.love` file and their sums: `docs/dev/releasing.md`. The `.love`
+Linux tar, the `.love` file and their sums: `docs/dev/releasing.md`. The `.love`
 is what runs on Linux and macOS with LOVE 11.5, and it is the source.
 
 A start by hand always passes through the first screen, for the moment the
@@ -169,8 +183,7 @@ FireRed or LeafGreen), handed to the program as its arguments. The first
 screen reads ROMs named that way only while a game is missing, so a start
 with both on board does not read them again.
 
-It has not been tried in RecompLauncher, nor checked against its schema, and
-a Release with two Windows zips may need telling them which one to take.
+It has not been tried in RecompLauncher, nor checked against its schema.
 Sending the game to their catalogue is the owner's to do.
 
 ## Tests
