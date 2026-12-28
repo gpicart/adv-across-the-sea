@@ -17,10 +17,9 @@
 --           the order is their number among the region's trainers, so new ones
 --           go last.  `party` is a row { species, level } for each POKéMON;
 --           `starter` is the one that beats the player's first, `grown` so
---           many times, or as many as `grown` says of its type.  `few` is
---           what TWINS say to who has not got two POKéMON for them; `beside`
---           the battle of who fights together with this one, and `ally` who
---           helps the player then (src/OwnDuos.lua)
+--           many times.  `few` is what TWINS say to who has not got two
+--           POKéMON for them; `beside` the battle of who fights together with
+--           this one, and `ally` who helps the player then (src/OwnDuos.lua)
 local folder = (...):gsub("[^.]+$", "")
 local BeachFights = require(folder .. "BeachFights")
 local CoupleFights = require(folder .. "CoupleFights")
@@ -314,182 +313,182 @@ JohtoStory.fights = {
     party = { { "starter", 5 } },
   },
   {
-    id = "joey", name = "JOEY", like = "YOUNGSTER", party = { { "RATTATA", 4 } },
+    id = "joey", name = "JOEY", like = "YOUNGSTER", party = { { "RATTATA", 5 } },
     texts = { intro = "I just lost, so I'm looking for\nsomebody weaker.\\pYou! You look weak!",
       defeat = "What? Again?" },
   },
   {
-    id = "mikey", name = "MIKEY", like = "YOUNGSTER", party = { { "PIDGEY", 2 }, { "RATTATA", 4 } },
+    id = "mikey", name = "MIKEY", like = "YOUNGSTER", party = { { "PIDGEY", 4 }, { "RATTATA", 5 } },
     texts = { intro = "You're a TRAINER, aren't you?\nThen we have to fight!", defeat = "How odd.\nI won before." },
   },
   {
-    id = "don", name = "DON", like = "BUG CATCHER", party = { { "CATERPIE", 3 }, { "CATERPIE", 3 } },
+    id = "don", name = "DON", like = "BUG CATCHER", party = { { "CATERPIE", 4 }, { "CATERPIE", 4 } },
     texts = { intro = "I was looking for a BUG POKéMON and\nI found a TRAINER!", defeat = "Too strong for me!" },
   },
   {
     id = "wade", name = "WADE", like = "BUG CATCHER",
-    party = { { "CATERPIE", 2 }, { "CATERPIE", 2 }, { "WEEDLE", 3 }, { "CATERPIE", 2 } },
+    party = { { "CATERPIE", 4 }, { "CATERPIE", 4 }, { "WEEDLE", 4 }, { "CATERPIE", 4 } },
     texts = { intro = "I've caught a lot of POKéMON!\nLet me try them on you.", defeat = "Awww…" },
   },
   {
     id = "chow", name = "CHOW", like = "BLACK BELT", title = "SAGE", front = "sage",
-    party = { { "BELLSPROUT", 3 }, { "BELLSPROUT", 3 }, { "BELLSPROUT", 3 } },
+    party = { { "BELLSPROUT", 6 }, { "BELLSPROUT", 6 }, { "BELLSPROUT", 6 } },
     texts = { intro = "We look after this tower, and thank\nall POKéMON for what they give us.",
       defeat = "Th… Thank you!" },
   },
   {
     id = "nico", name = "NICO", like = "BLACK BELT", title = "SAGE", front = "sage",
-    party = { { "BELLSPROUT", 3 }, { "BELLSPROUT", 3 }, { "BELLSPROUT", 3 } },
+    party = { { "BELLSPROUT", 6 }, { "BELLSPROUT", 6 }, { "BELLSPROUT", 6 } },
     texts = { intro = "However hard we fight, the TOWER will\nstay standing!",
       defeat = "I tried hard,\nbut I'm weak." },
   },
   {
     id = "edmond", name = "EDMOND", like = "BLACK BELT", title = "SAGE", front = "sage",
-    party = { { "BELLSPROUT", 3 }, { "BELLSPROUT", 3 }, { "BELLSPROUT", 3 } },
+    party = { { "BELLSPROUT", 6 }, { "BELLSPROUT", 6 }, { "BELLSPROUT", 6 } },
     texts = { intro = "…Sway like the leaves in the wind…",
       defeat = "Oh, how weak I am!" },
   },
   {
     id = "jin", name = "JIN", like = "BLACK BELT", title = "SAGE", front = "sage",
-    party = { { "BELLSPROUT", 6 } },
+    party = { { "BELLSPROUT", 8 } },
     texts = { intro = "I train to see the truth that there\nis in POKéMON!",
       defeat = "I'm not there yet…" },
   },
   {
     id = "troy", name = "TROY", like = "BLACK BELT", title = "SAGE", front = "sage",
-    party = { { "BELLSPROUT", 7 }, { "HOOTHOOT", 7 } },
+    party = { { "BELLSPROUT", 9 }, { "HOOTHOOT", 9 } },
     texts = { intro = "Let me see how much your POKéMON\ntrust you.",
       defeat = "Yes. They do trust you!" },
   },
   {
     id = "neal", name = "NEAL", like = "BLACK BELT", title = "SAGE", front = "sage",
-    party = { { "BELLSPROUT", 6 } },
+    party = { { "BELLSPROUT", 8 } },
     texts = { intro = "The ELDER's gift lights up any\ndarkness. Do you want it?",
       defeat = "It's my head that shines!" },
   },
   {
     id = "li", name = "LI", like = "BLACK BELT", title = "ELDER", front = "elder", clever = true,
-    party = { { "BELLSPROUT", 7 }, { "BELLSPROUT", 7 }, { "HOOTHOOT", 10 } },
+    party = { { "BELLSPROUT", 10 }, { "BELLSPROUT", 10 }, { "HOOTHOOT", 12 } },
     texts = { intro = "ELDER: Welcome! In this tower people\nand POKéMON test what joins them.\\p"
       .. "I'm the last test. Let me see how\nfar you trust each other!", defeat = "Ah, excellent!" },
   },
   {
-    id = "abe", name = "ABE", like = "BIRD KEEPER", party = { { "SPEAROW", 9 } },
+    id = "abe", name = "ABE", like = "BIRD KEEPER", party = { { "SPEAROW", 11 } },
     texts = { intro = "Let me see if you're good enough for\nFALKNER!", defeat = "It can't be!" },
   },
   {
-    id = "rod", name = "ROD", like = "BIRD KEEPER", party = { { "PIDGEY", 7 }, { "PIDGEY", 7 } },
+    id = "rod", name = "ROD", like = "BIRD KEEPER", party = { { "PIDGEY", 10 }, { "PIDGEY", 10 } },
     texts = { intro = "Courage is all it takes!\nWe train day and night. Come on!", defeat = "Gaaah!" },
   },
   {
     id = "falkner", name = "FALKNER", like = "LEADER", front = "falkner", clever = true,
-    party = { { "PIDGEY", 7 }, { "PIDGEOTTO", 9 } },
+    party = { { "PIDGEY", 12 }, { "PIDGEOTTO", 14 } },
     texts = { intro = "I'm FALKNER, the LEADER of this GYM!\\p"
       .. "People say a bit of electricity is\nenough to clip a bird's wings.\\p"
       .. "I won't have them insulted like that!\nI'll show you how noble they are!",
       defeat = "No! My father's birds…" },
   },
   {
-    id = "albert", name = "ALBERT", like = "YOUNGSTER", party = { { "RATTATA", 6 }, { "ZUBAT", 8 } },
+    id = "albert", name = "ALBERT", like = "YOUNGSTER", party = { { "RATTATA", 10 }, { "ZUBAT", 12 } },
     texts = { intro = "I haven't seen you around here.\nThink you're any good?",
       defeat = "You're strong!" },
   },
   {
-    id = "liz", name = "LIZ", like = "PICNICKER", party = { { "NIDORAN_F", 9 } },
+    id = "liz", name = "LIZ", like = "PICNICKER", party = { { "NIDORAN_F", 13 } },
     texts = { intro = "Uh-huh. Yes, and then he said…\\p"
       .. "Sorry, I'm talking to a friend.\nA battle? Fine, a quick one!",
       defeat = "Oh! I stopped listening\nto one of you." },
   },
   {
-    id = "gordon", name = "GORDON", like = "YOUNGSTER", party = { { "WOOPER", 10 } },
+    id = "gordon", name = "GORDON", like = "YOUNGSTER", party = { { "WOOPER", 14 } },
     texts = { intro = "I found some good ones in the grass.\nThey may be all I need!",
       defeat = "Rats. I was sure\nI had it." },
   },
   {
-    id = "roland", name = "ROLAND", like = "CAMPER", party = { { "NIDORAN_M", 9 } },
+    id = "roland", name = "ROLAND", like = "CAMPER", party = { { "NIDORAN_M", 13 } },
     texts = { intro = "That look you gave me…\nIt means a battle!",
       defeat = "I'd have liked to win." },
   },
   {
     id = "justin", name = "JUSTIN", like = "FISHERMAN",
-    party = { { "MAGIKARP", 5 }, { "MAGIKARP", 5 }, { "MAGIKARP", 15 }, { "MAGIKARP", 5 } },
+    party = { { "MAGIKARP", 9 }, { "MAGIKARP", 9 }, { "MAGIKARP", 15 }, { "MAGIKARP", 9 } },
     texts = { intro = "Whoa! You scared it off!\nIt was a huge one!",
       defeat = "Splash!" },
   },
   {
-    id = "ralph", name = "RALPH", like = "FISHERMAN", party = { { "GOLDEEN", 10 } },
+    id = "ralph", name = "RALPH", like = "FISHERMAN", party = { { "GOLDEEN", 14 } },
     texts = { intro = "I fish well and I fight well.\nNo kid is going to beat me!",
       defeat = "I shouldn't have\nrushed it…" },
   },
   {
-    id = "henry", name = "HENRY", like = "FISHERMAN", party = { { "POLIWAG", 8 }, { "POLIWAG", 8 } },
+    id = "henry", name = "HENRY", like = "FISHERMAN", party = { { "POLIWAG", 12 }, { "POLIWAG", 12 } },
     texts = { intro = "My POKéMON? Fresh from the water!",
       defeat = "Splash?" },
   },
   {
-    id = "todd", name = "TODD", like = "CAMPER", party = { { "PSYDUCK", 14 } },
+    id = "todd", name = "TODD", like = "CAMPER", party = { { "PSYDUCK", 19 } },
     texts = { intro = "I'm going to win so much that they'll\nknow my name!",
       defeat = "I lost to somebody\nnobody knows." },
   },
   {
     id = "peter", name = "PETER", like = "BIRD KEEPER",
-    party = { { "PIDGEY", 6 }, { "PIDGEY", 6 }, { "SPEAROW", 8 } },
+    party = { { "PIDGEY", 10 }, { "PIDGEY", 10 }, { "SPEAROW", 12 } },
     texts = { intro = "I have VIOLET's BADGE.\nWhat do you have?",
       defeat = "I know what I\ndid wrong." },
   },
   {
-    id = "daniel", name = "DANIEL", like = "HIKER", party = { { "ONIX", 11 } },
+    id = "daniel", name = "DANIEL", like = "HIKER", party = { { "ONIX", 15 } },
     texts = { intro = "Oh! You startled me. I thought there\nwas nobody in here!",
       defeat = "A rockslide!" },
   },
   {
-    id = "larry", name = "LARRY", like = "POKéMANIAC", party = { { "SLOWPOKE", 10 } },
+    id = "larry", name = "LARRY", like = "POKéMANIAC", party = { { "SLOWPOKE", 14 } },
     texts = { intro = "I go all over looking for POKéMON.\nAre you after them too? Then fight!",
       defeat = "My poor POKéMON…" },
   },
   {
     id = "russell", name = "RUSSELL", like = "HIKER",
-    party = { { "GEODUDE", 4 }, { "GEODUDE", 6 }, { "GEODUDE", 8 } },
+    party = { { "GEODUDE", 10 }, { "GEODUDE", 11 }, { "GEODUDE", 13 } },
     texts = { intro = "To AZALEA? Not so fast. Let me see\nif you're up to it!",
       defeat = "Oof, oof, oof!" },
   },
   {
-    id = "ray", name = "RAY", like = "BURGLAR", title = "FIREBREATHER", party = { { "VULPIX", 9 } },
+    id = "ray", name = "RAY", like = "BURGLAR", title = "FIREBREATHER", party = { { "VULPIX", 14 } },
     texts = { intro = "No need for a lamp. My POKéMON's\nfire is enough!",
       defeat = "It went out!" },
   },
   {
     id = "bill", name = "BILL", like = "BURGLAR", title = "FIREBREATHER",
-    party = { { "KOFFING", 6 }, { "KOFFING", 6 } },
+    party = { { "KOFFING", 11 }, { "KOFFING", 11 } },
     texts = { intro = "Confused by ZUBAT, five times today!\nNow somebody is going to pay for it.",
       defeat = "Burnt out…" },
   },
   {
-    id = "anthony", name = "ANTHONY", like = "HIKER", party = { { "GEODUDE", 11 }, { "MACHOP", 11 } },
+    id = "anthony", name = "ANTHONY", like = "HIKER", party = { { "GEODUDE", 15 }, { "MACHOP", 15 } },
     texts = { intro = "I came through the whole tunnel, and\nI'm not even tired!",
       defeat = "You've got more\nleft than I have!" },
   },
   {
-    id = "rocket1", name = "GRUNT", like = "TEAM ROCKET", party = { { "RATTATA", 9 }, { "RATTATA", 9 } },
+    id = "rocket1", name = "GRUNT", like = "TEAM ROCKET", party = { { "RATTATA", 14 }, { "RATTATA", 14 } },
     texts = { intro = "I was on guard up there, until some\nold man shouted at me!\\p"
       .. "I fell right down. I'm going to take\nit out on somebody. You!",
       defeat = "This isn't my day…" },
   },
   {
     id = "rocket2", name = "GRUNT", like = "TEAM ROCKET",
-    party = { { "RATTATA", 7 }, { "ZUBAT", 9 }, { "ZUBAT", 9 } },
+    party = { { "RATTATA", 12 }, { "ZUBAT", 14 }, { "ZUBAT", 14 } },
     texts = { intro = "Leave the tails alone? And what would\nthey say of TEAM ROCKET?",
       defeat = "You're too much…" },
   },
   {
-    id = "rocket3", name = "GRUNT", like = "TEAM ROCKET", party = { { "ZUBAT", 9 }, { "EKANS", 11 } },
+    id = "rocket3", name = "GRUNT", like = "TEAM ROCKET", party = { { "ZUBAT", 14 }, { "EKANS", 15 } },
     texts = { intro = "Stop, you say? You'll have to go\nthrough every one of us!",
       defeat = "You little pest!" },
   },
   {
     -- In HeartGold's place, with its POKéMON; Crystal has a GRUNT's KOFFING.
     id = "protonWell", name = "PROTON", like = "TEAM ROCKET", title = "EXECUTIVE", front = "proton", clever = true,
-    party = { { "ZUBAT", 12 }, { "KOFFING", 14 } },
+    party = { { "ZUBAT", 15 }, { "KOFFING", 17 } },
     texts = { intro = "What do you want here? I'm PROTON, an\nEXECUTIVE of TEAM ROCKET.\\p"
       .. "They say I'm the cruelest of us all.\nGet in the way of our business…\\p"
       .. "…and you'll find out why!",
@@ -497,247 +496,247 @@ JohtoStory.fights = {
   },
   {
     id = "silver2", name = "SILVER", class = "TRAINER_CLASS_RIVAL", front = "silver", clever = true,
-    party = { { "GASTLY", 12 }, { "ZUBAT", 14 }, { "starter", 16, grown = 1 } },
+    party = { { "GASTLY", 16 }, { "ZUBAT", 18 }, { "starter", 20, grown = 1 } },
     texts = { defeat = "Tch. They're weak.\nThat's why.", victory = "I knew you were lying." },
   },
   {
     id = "benny", name = "BENNY", like = "BUG CATCHER",
-    party = { { "WEEDLE", 7 }, { "KAKUNA", 9 }, { "BEEDRILL", 12 } },
+    party = { { "WEEDLE", 12 }, { "BEEDRILL", 13 }, { "BEEDRILL", 15 } },
     texts = { intro = "BUG POKéMON evolve while they're\nstill young. See for yourself!",
       defeat = "And even so…" },
   },
   {
-    id = "al", name = "AL", like = "BUG CATCHER", party = { { "CATERPIE", 12 }, { "WEEDLE", 12 } },
+    id = "al", name = "AL", like = "BUG CATCHER", party = { { "CATERPIE", 15 }, { "WEEDLE", 15 } },
     texts = { intro = "BUG POKéMON are tough and beautiful.\nI'll prove it!",
       defeat = "You're the tough one." },
   },
   {
-    id = "amymay", name = "AMY & MAY", like = "TWINS", party = { { "SPINARAK", 10 }, { "LEDYBA", 10 } },
+    id = "amymay", name = "AMY & MAY", like = "TWINS", party = { { "SPINARAK", 14 }, { "LEDYBA", 14 } },
     few = "AMY: You only have one POKéMON?\\pMAY: There are two of us!",
     texts = { intro = "AMY: You want to fight the LEADER?\\p"
       .. "MAY: We're first!",
       defeat = "AMY & MAY: Oh, no!" },
   },
   {
-    id = "josh", name = "JOSH", like = "BUG CATCHER", party = { { "PARAS", 13 } },
+    id = "josh", name = "JOSH", like = "BUG CATCHER", party = { { "PARAS", 16 } },
     texts = { intro = "You saved the SLOWPOKE? Then you must\nbe good. But mine are grown up!",
       defeat = "Aaargh!" },
   },
   {
     id = "bugsy", name = "BUGSY", like = "LEADER", front = "bugsy", clever = true,
-    party = { { "METAPOD", 14 }, { "KAKUNA", 14 }, { "SCYTHER", 16 } },
+    party = { { "METAPOD", 17 }, { "KAKUNA", 17 }, { "SCYTHER", 19 } },
     texts = { intro = "I'm BUGSY, and when it comes to BUG\nPOKéMON I don't lose!\\p"
       .. "One day everybody will come and ask\nme about them. I study a lot.\\p"
       .. "Let me show you what I've learnt!", defeat = "Oh! You know\nyour POKéMON." },
   },
   {
-    id = "wayne", name = "WAYNE", like = "BUG CATCHER", party = { { "LEDYBA", 8 }, { "PARAS", 10 } },
+    id = "wayne", name = "WAYNE", like = "BUG CATCHER", party = { { "LEDYBA", 16 }, { "PARAS", 17 } },
     texts = { intro = "Don't creep up on me like that!\nYou scared a POKéMON away!",
       defeat = "I'd never seen\nthose moves…" },
   },
   {
     id = "samuel", name = "SAMUEL", like = "YOUNGSTER",
-    party = { { "RATTATA", 7 }, { "SANDSHREW", 10 }, { "SPEAROW", 8 }, { "SPEAROW", 8 } },
+    party = { { "RATTATA", 15 }, { "SANDSHREW", 17 }, { "SPEAROW", 16 }, { "SPEAROW", 16 } },
     texts = { intro = "This is my place to train!", defeat = "Beaten by somebody\npassing by!" },
   },
   {
-    id = "ian", name = "IAN", like = "YOUNGSTER", party = { { "MANKEY", 10 }, { "DIGLETT", 12 } },
+    id = "ian", name = "IAN", like = "YOUNGSTER", party = { { "MANKEY", 17 }, { "DIGLETT", 18 } },
     texts = { intro = "Nobody in my class is as good as I am\nwith POKéMON!",
       defeat = "So there are better\nones around…" },
   },
   {
-    id = "gina", name = "GINA", like = "PICNICKER", party = { { "HOPPIP", 9 }, { "HOPPIP", 9 }, { "BULBASAUR", 12 } },
+    id = "gina", name = "GINA", like = "PICNICKER", party = { { "HOPPIP", 16 }, { "HOPPIP", 16 }, { "IVYSAUR", 18 } },
     texts = { intro = "You're a TRAINER, aren't you?\nLet's practise a bit!", defeat = "Oh, no!\nI can't win at all." },
   },
   {
-    id = "brandon", name = "BRANDON", like = "GENTLEMAN", title = "POKéFAN", party = { { "SNUBBULL", 13 } },
+    id = "brandon", name = "BRANDON", like = "GENTLEMAN", title = "POKéFAN", party = { { "SNUBBULL", 18 } },
     texts = { intro = "My POKéMON is just back from the\nDAY-CARE. Let's see how it grew!",
       defeat = "Why did it end\nlike that?" },
   },
   {
-    id = "carrie", name = "CARRIE", like = "LASS", party = { { "SNUBBULL", 18 } },
+    id = "carrie", name = "CARRIE", like = "LASS", party = { { "SNUBBULL", 21 } },
     texts = { intro = "They look cute, don't they?\nWait until they bite!",
       defeat = "Oh… I thought you\nwere a beginner." },
   },
   {
     id = "bridget", name = "BRIDGET", like = "LASS",
-    party = { { "JIGGLYPUFF", 15 }, { "JIGGLYPUFF", 15 }, { "JIGGLYPUFF", 15 } },
+    party = { { "JIGGLYPUFF", 20 }, { "JIGGLYPUFF", 20 }, { "JIGGLYPUFF", 20 } },
     texts = { intro = "Strong ones are fine, but I'd rather\nhave cute ones.\\pMine are both!",
       defeat = "No, no, no!\nNot like this!" },
   },
   {
     id = "victoria", name = "VICTORIA", like = "BEAUTY",
-    party = { { "SENTRET", 9 }, { "SENTRET", 13 }, { "SENTRET", 17 } },
+    party = { { "FURRET", 17 }, { "FURRET", 19 }, { "SENTRET", 21 } },
     texts = { intro = "What a sweet little TRAINER! I like\nyou. That won't save you.",
       defeat = "Let me see…\nIs it over already?" },
   },
   {
-    id = "samantha", name = "SAMANTHA", like = "BEAUTY", party = { { "MEOWTH", 16 }, { "MEOWTH", 16 } },
+    id = "samantha", name = "SAMANTHA", like = "BEAUTY", party = { { "MEOWTH", 20 }, { "MEOWTH", 20 } },
     texts = { intro = "Come at me with all you've got, or\nyou'll be on the floor in no time!",
       defeat = "MEOWTH!\nForgive me!" },
   },
   {
     id = "whitney", name = "WHITNEY", like = "LEADER", front = "whitney", clever = true,
-    party = { { "CLEFAIRY", 18, moves = { "DOUBLE_SLAP", "MIMIC", "ENCORE", "METRONOME" } },
-      { "MILTANK", 20, moves = { "ROLLOUT", "ATTRACT", "STOMP", "MILK_DRINK" } } },
+    party = { { "CLEFAIRY", 21, moves = { "DOUBLE_SLAP", "MIMIC", "ENCORE", "METRONOME" } },
+      { "MILTANK", 23, moves = { "ROLLOUT", "ATTRACT", "STOMP", "MILK_DRINK" } } },
     texts = { intro = "Hi! I'm WHITNEY! Everybody was into\nPOKéMON, so I tried it, too.\\p"
       .. "And they're so cute!\\pYou want to battle? Careful.\nI'm really good, you know!",
       defeat = "Sob… Waaaaah!\nYou're so mean!" },
   },
   {
-    id = "ivan", name = "IVAN", like = "CAMPER", party = { { "DIGLETT", 10 }, { "ZUBAT", 10 }, { "DIGLETT", 14 } },
+    id = "ivan", name = "IVAN", like = "CAMPER", party = { { "DIGLETT", 18 }, { "ZUBAT", 18 }, { "DIGLETT", 21 } },
     texts = { intro = "I learn about POKéMON from the radio.\nI think I'm ready!",
       defeat = "I give up!" },
   },
   {
-    id = "elliot", name = "ELLIOT", like = "CAMPER", party = { { "SANDSHREW", 13 }, { "MARILL", 15 } },
+    id = "elliot", name = "ELLIOT", like = "CAMPER", party = { { "SANDSHREW", 20 }, { "AZUMARILL", 22 } },
     texts = { intro = "Watch, dear! I'm going to win this\none for you!",
       defeat = "You could have\nlet me win…" },
   },
   {
-    id = "brooke", name = "BROOKE", like = "PICNICKER", party = { { "PIKACHU", 16 } },
+    id = "brooke", name = "BROOKE", like = "PICNICKER", party = { { "PIKACHU", 22 } },
     texts = { intro = "My boyfriend isn't much good, so I\nhave to do it all myself.",
       defeat = "Oh! You are strong!" },
   },
   {
-    id = "kim", name = "KIM", like = "PICNICKER", party = { { "VULPIX", 15 } },
+    id = "kim", name = "KIM", like = "PICNICKER", party = { { "VULPIX", 22 } },
     texts = { intro = "Are you going to the GYM?\nSo am I!",
       defeat = "Oh… Not this time." },
   },
   {
-    id = "bryan", name = "BRYAN", like = "BIRD KEEPER", party = { { "PIDGEY", 12 }, { "PIDGEOTTO", 14 } },
+    id = "bryan", name = "BRYAN", like = "BIRD KEEPER", party = { { "PIDGEOTTO", 19 }, { "PIDGEOTTO", 21 } },
     texts = { intro = "What kind of BALLS do you carry?\nTell me!",
       defeat = "Not fast enough!" },
   },
   {
     id = "irwin", name = "IRWIN", like = "JUGGLER",
-    party = { { "VOLTORB", 2 }, { "VOLTORB", 6 }, { "VOLTORB", 10 }, { "VOLTORB", 14 } },
+    party = { { "VOLTORB", 18 }, { "VOLTORB", 18 }, { "VOLTORB", 18 }, { "VOLTORB", 21 } },
     texts = { intro = "Watch how my BALLS dance in the air!",
       defeat = "Ouch! What a shock!" },
   },
   {
-    id = "arnie", name = "ARNIE", like = "BUG CATCHER", party = { { "VENONAT", 15 } },
+    id = "arnie", name = "ARNIE", like = "BUG CATCHER", party = { { "VENONAT", 22 } },
     texts = { intro = "If there are BUG POKéMON, I go there,\nwherever it is.",
       defeat = "Huh? I shouldn't\nhave lost that one." },
   },
   {
     id = "walt", name = "WALT", like = "BURGLAR", title = "FIREBREATHER",
-    party = { { "MAGMAR", 11 }, { "MAGMAR", 13 } },
+    party = { { "MAGMAR", 19 }, { "MAGMAR", 20 } },
     texts = { intro = "I'm practising how to breathe fire.\nStand back!",
       defeat = "Ow! I burnt\nthe tip of my nose!" },
   },
   {
     id = "jack", name = "JACK", like = "YOUNGSTER", title = "SCHOOLBOY",
-    party = { { "ODDISH", 12 }, { "VOLTORB", 15 } },
+    party = { { "ODDISH", 19 }, { "VOLTORB", 22 } },
     texts = { intro = "The world of POKéMON is deep, and we\nstill know very little.\\pBut I know more than you!",
       defeat = "What? How? Why?" },
   },
   {
-    id = "krise", name = "KRISE", like = "LASS", party = { { "ODDISH", 12 }, { "CUBONE", 15 } },
+    id = "krise", name = "KRISE", like = "LASS", party = { { "ODDISH", 19 }, { "CUBONE", 22 } },
     texts = { intro = "Hello? Why are you staring at me?\\pOh! You want to battle.",
       defeat = "Hmmm…" },
   },
   {
-    id = "william", name = "WILLIAM", like = "GENTLEMAN", title = "POKéFAN", party = { { "RAICHU", 14 } },
+    id = "william", name = "WILLIAM", like = "GENTLEMAN", title = "POKéFAN", party = { { "RAICHU", 21 } },
     texts = { intro = "We love our POKéMON even when they\ndon't love us. That's a FAN!",
       defeat = "M-my POKéMON!" },
   },
   {
-    id = "beverly", name = "BEVERLY", like = "BEAUTY", title = "POKéFAN", party = { { "SNUBBULL", 14 } },
+    id = "beverly", name = "BEVERLY", like = "BEAUTY", title = "POKéFAN", party = { { "SNUBBULL", 21 } },
     texts = { intro = "My POKéMON are a delight. Let me tell\nyou how proud I am of them!",
       defeat = "I'm still\nthe proudest one!" },
   },
   {
-    id = "mark", name = "MARK", like = "PSYCHIC", party = { { "ABRA", 13 }, { "ABRA", 13 }, { "KADABRA", 15 } },
+    id = "mark", name = "MARK", like = "PSYCHIC", party = { { "KADABRA", 20 }, { "KADABRA", 20 }, { "KADABRA", 22 } },
     texts = { intro = "I'm going to read your mind!",
       defeat = "I read it wrong!" },
   },
   {
-    id = "alan", name = "ALAN", like = "YOUNGSTER", title = "SCHOOLBOY", party = { { "TANGELA", 16 } },
+    id = "alan", name = "ALAN", like = "YOUNGSTER", title = "SCHOOLBOY", party = { { "TANGELA", 22 } },
     texts = { intro = "I've studied so much that no POKéMON\ncan surprise me!",
       defeat = "Did I get\nthe sum wrong?" },
   },
   {
-    id = "annanne", name = "ANN & ANNE", like = "TWINS", party = { { "CLEFAIRY", 16 }, { "JIGGLYPUFF", 16 } },
+    id = "annanne", name = "ANN & ANNE", like = "TWINS", party = { { "CLEFAIRY", 22 }, { "JIGGLYPUFF", 22 } },
     few = "ANN: We battle together.\\pANNE: So bring two POKéMON!",
     texts = { intro = "ANN: We do everything together!\\pANNE: Everything!",
       defeat = "ANN & ANNE: We lost\ntogether, too…" },
   },
   {
-    id = "greg", name = "GREG", like = "PSYCHIC", party = { { "DROWZEE", 17 } },
+    id = "greg", name = "GREG", like = "PSYCHIC", party = { { "DROWZEE", 23 } },
     texts = { intro = "A POKéMON that sleeps can't do a\nthing. Let me show you!",
       defeat = "I lost. How sad…" },
   },
   {
     id = "naoko", name = "NAOKO", like = "LASS", title = "KIMONO GIRL", front = "kimono",
-    party = { { "FLAREON", 17 } },
+    party = { { "FLAREON", 23 } },
     texts = { intro = "You have lovely eyes. Would you do\nme the honor of this dance?",
       defeat = "Oh, dear. I tripped." },
   },
   {
-    id = "sayo", name = "SAYO", like = "LASS", title = "KIMONO GIRL", front = "kimono", party = { { "ESPEON", 17 } },
+    id = "sayo", name = "SAYO", like = "LASS", title = "KIMONO GIRL", front = "kimono", party = { { "ESPEON", 23 } },
     texts = { intro = "I always dance with my POKéMON.\nOf course, I train it, too.",
       defeat = "What a strong step!" },
   },
   {
-    id = "zuki", name = "ZUKI", like = "LASS", title = "KIMONO GIRL", front = "kimono", party = { { "UMBREON", 17 } },
+    id = "zuki", name = "ZUKI", like = "LASS", title = "KIMONO GIRL", front = "kimono", party = { { "UMBREON", 23 } },
     texts = { intro = "Isn't my kimono lovely? Watch how it\nmoves when I turn.",
       defeat = "The moon went down\ntoo soon." },
   },
   {
     id = "kuni", name = "KUNI", like = "LASS", title = "KIMONO GIRL", front = "kimono",
-    party = { { "VAPOREON", 17 } },
+    party = { { "VAPOREON", 23 } },
     texts = { intro = "Oh, a TRAINER as young as you…\nDo let me see your steps.",
       defeat = "You floated above me." },
   },
   {
-    id = "miki", name = "MIKI", like = "LASS", title = "KIMONO GIRL", front = "kimono", party = { { "JOLTEON", 17 } },
+    id = "miki", name = "MIKI", like = "LASS", title = "KIMONO GIRL", front = "kimono", party = { { "JOLTEON", 23 } },
     texts = { intro = "Let me show you a dance that leaves\neverybody trembling!",
       defeat = "Such a beat!" },
   },
   {
     id = "silver3", name = "SILVER", class = "TRAINER_CLASS_RIVAL", front = "silver", clever = true,
-    party = { { "HAUNTER", 20 }, { "MAGNEMITE", 18 }, { "ZUBAT", 20 }, { "starter", 22, grown = 1 } },
+    party = { { "HAUNTER", 24 }, { "MAGNEMITE", 22 }, { "GOLBAT", 24 }, { "starter", 26, grown = 1 } },
     texts = { defeat = "…Humph. This is why I\nhate battling the weak.", victory = "It was a waste\nof my time." },
   },
   {
     id = "ned", name = "NED", like = "BURGLAR", title = "FIREBREATHER",
-    party = { { "KOFFING", 15 }, { "GROWLITHE", 16 }, { "KOFFING", 15 } },
+    party = { { "KOFFING", 22 }, { "GROWLITHE", 23 }, { "KOFFING", 22 } },
     texts = { intro = "Hey! Light that thing somewhere else!\nOh, you don't have fire? I do!",
       defeat = "It went up in smoke…" },
   },
   {
-    id = "dick", name = "DICK", like = "BURGLAR", title = "FIREBREATHER", party = { { "CHARMELEON", 17 } },
+    id = "dick", name = "DICK", like = "BURGLAR", title = "FIREBREATHER", party = { { "CHARMELEON", 24 } },
     texts = { intro = "I breathe the best fire of all\nJOHTO! Mind your eyebrows!",
       defeat = "I ran out of air…" },
   },
   {
     id = "martha", name = "MARTHA", like = "CHANNELER", title = "MEDIUM",
-    party = { { "GASTLY", 18 }, { "HAUNTER", 20 }, { "GASTLY", 20 } },
+    party = { { "GASTLY", 23 }, { "HAUNTER", 25 }, { "HAUNTER", 25 } },
     texts = { intro = "I shall win! They've told me so!",
       defeat = "I… I… I lost!" },
   },
   {
     id = "ping", name = "PING", like = "BLACK BELT", title = "SAGE", front = "sage",
-    party = { { "GASTLY", 16 }, { "GASTLY", 16 }, { "GASTLY", 16 }, { "GASTLY", 16 }, { "GASTLY", 16 } },
+    party = { { "GASTLY", 22 }, { "GASTLY", 22 }, { "GASTLY", 22 }, { "GASTLY", 22 }, { "GASTLY", 22 } },
     texts = { intro = "Can you hurt what you can't touch?",
       defeat = "Ah! Well done!" },
   },
   {
     id = "grace", name = "GRACE", like = "CHANNELER", title = "MEDIUM",
-    party = { { "HAUNTER", 20 }, { "HAUNTER", 20 } },
+    party = { { "HAUNTER", 25 }, { "HAUNTER", 25 } },
     texts = { intro = "Does our floor confuse you? Beat me,\nand I'll give you a hint!",
       defeat = "W-what?" },
   },
   {
     id = "jeffrey", name = "JEFFREY", like = "BLACK BELT", title = "SAGE", front = "sage",
-    party = { { "HAUNTER", 22 } },
+    party = { { "HAUNTER", 26 } },
     texts = { intro = "I've spent every spring here with my\nPOKéMON. We know each other well.",
       defeat = "And where do POKéMON\ncome from?" },
   },
   {
     id = "morty", name = "MORTY", like = "LEADER", front = "morty", clever = true,
-    party = { { "GASTLY", 21 }, { "HAUNTER", 21 }, { "GENGAR", 25 }, { "HAUNTER", 23 } },
+    party = { { "GASTLY", 24 }, { "HAUNTER", 24 }, { "GENGAR", 28 }, { "HAUNTER", 26 } },
     texts = { intro = "It's good that you came.\\p"
       .. "Here we honor POKéMON. They say that\none "
       .. "with the colors of the rainbow\\lwill appear to a truly strong TRAINER.\\p"

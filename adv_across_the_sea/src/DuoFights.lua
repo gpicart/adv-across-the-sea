@@ -4,10 +4,10 @@
 return {
   -- With ARIANA in the hideout of Mahogany.
   {
-    id = "helper", name = "GRUNT", like = "TEAM ROCKET", party = { { "GOLBAT", 22 }, { "RATICATE", 22 } },
+    id = "helper", name = "GRUNT", like = "TEAM ROCKET", party = { { "GOLBAT", 33 }, { "RATICATE", 33 } },
     texts = { defeat = "Sorry, boss! There\nwere two of them!", victory = "Two against two,\nand we won!" },
   },
   -- LANCE, on the player's side: his level is that of the battle.
   { id = "lanceBeside", name = "LANCE", like = "COOLTRAINER", title = "POKéMON TRAINER", clever = true,
-    party = { { "DRAGONITE", 30 } }, texts = {} },
+    party = { { "DRAGONITE", 38 } }, texts = {} },
 }
