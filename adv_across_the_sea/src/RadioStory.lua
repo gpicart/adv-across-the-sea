@@ -122,6 +122,7 @@ local FALSE_DIRECTOR = {
   { "say", "DIRECTOR: Y-you… Did you come to save\nme?" },
   { "walk", "falseDirector", "left", "left", "left", "up", "up" },
   { "walk", "player", "look down" },
+  { "song", "MUS_RG_ENCOUNTER_ROCKET" },
   { "say", "DIRECTOR: …Is that what you thought?\\pWrong! It's me!" },
   { "sound", "SE_M_SELF_DESTRUCT" },
   { "clear", "PETREL_OFF_TOWER" },
@@ -137,6 +138,7 @@ local FALSE_DIRECTOR = {
       .. "The real DIRECTOR is in the WAREHOUSE,\nat the far end of the UNDERGROUND.\\p"
       .. "Here, the key. You won't get that far\nanyway!" },
   } },
+  { "song", "MUS_RG_ROCKET_HIDEOUT" }, -- the TOWER is still theirs
   { "item", "ITEM_BASEMENT_KEY" },
   { "var", "RADIO", 2 },
 }
