@@ -3,7 +3,7 @@ tools/porymap/build.py wrote it."""
 import json
 
 import moves
-from blocks import constant, corner, unpack
+from blocks import constant, corner, rows_of, unpack
 from maps import tileset_of
 
 
@@ -16,6 +16,9 @@ class Painting:
         self.row, self.block_set, self.sizes = row, block_set, sizes
         self.width, self.height = self.layout["width"], self.layout["height"]
         self.saved = json.loads((project / "data/maps" / row["id"] / "map.json").read_text())
+        upper = {constant(name) for thing in sizes.values() for name in rows_of(thing)[1:]}
+        objects = self.saved.get("object_events") or []  # the lowest row of a street says where it is
+        self.saved["object_events"] = [event for event in objects if event["graphics_id"] not in upper]
         self.words = unpack((project / self.layout["blockdata_filepath"]).read_bytes())
         self.border = [block for block, _, _ in unpack((project / self.layout["border_filepath"]).read_bytes())]
         self.notes = []

@@ -50,14 +50,21 @@ class BlockSet:
 
 def anchor(thing, left, foot):
     """Where Porymap's marker of a thing goes: it draws a picture around its
-    middle cell, up from the lowest one, which may be `below` the thing
-    (raised.lua)."""
-    return left + (thing["width"] - 1 + (thing["width"] + 1) % 2) // 2, foot + thing.get("below", 0)
+    middle cell, up from the lowest one."""
+    return left + (thing["width"] - 1 + (thing["width"] + 1) % 2) // 2, foot
 
 
 def corner(thing, x, y):
     """And back: the lower left cell of the thing."""
-    return x - (thing["width"] - 1 + (thing["width"] + 1) % 2) // 2, y - thing.get("below", 0)
+    return x - (thing["width"] - 1 + (thing["width"] + 1) % 2) // 2, y
+
+
+def rows_of(thing):
+    """The names of its pictures, from the lowest one up.  Porymap draws what
+    stands lower on a map over the rest, so what lies on the ground, as a
+    street, is a picture for each row: it would hide what stands on it."""
+    rows = thing["high"] if thing.get("flat") else 1
+    return [thing["name"]] + [f"{thing['name']}Row{i}" for i in range(2, rows + 1)]
 
 
 def constant(name):
