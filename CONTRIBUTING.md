@@ -76,6 +76,8 @@ A driver plays the real game headless with the mod installed. It needs the playe
     tools/driver.sh adv_across_the_sea/tests/drivers/summary.lua # the POKéPAD's summary of a POKéMON, every page
     tools/driver.sh adv_across_the_sea/tests/drivers/rematches.lua # Kanto's trainers in the PHONE: numbers, calls, rematches
     DRIVER_SHARDS=4 tools/driver.sh adv_across_the_sea/tests/drivers/trainer_pairs.lua # Kanto's and Johto's trainers who fight together, each pair
+    tools/driver.sh adv_across_the_sea/tests/drivers/way_out.lua # whoever has lost does not shut the player in; PART=burned in Johto, PART=maps looks at every map
+    tools/driver.sh adv_across_the_sea/tests/drivers/free_ground.lua # a game saved inside something solid goes on beside it
     tools/driver.sh adv_across_the_sea/tests/drivers/duos.lua # LANCE beside the player, and ARCHER with ARIANA
     DRIVER_SHARDS=4 DRIVER_SPEED=6 tools/driver.sh adv_across_the_sea/tests/drivers/finale.lua # his later meetings, the middle of the sea and the rematch
     tools/driver.sh adv_across_the_sea/tests/drivers/legendmap.lua # the SEA MAP: its marks, the BAG and SELECT

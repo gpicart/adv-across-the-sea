@@ -79,4 +79,3 @@ Johto is in the code but closed (`open` in `adv_across_the_sea/src/Johto.lua`): 
 - The hall of the sages in ECRUTEAK CITY has a new entrance: a tiled gable with its crest over red posts, a double door and windows of paper that are lit at night.
 - The stairs of OLIVINE CITY's lighthouse are walked up to the door, and TIN TOWER's double door is two cells wide. A second sage watches it with the first.
 - The hall of the sages in ECRUTEAK CITY is drawn anew: red posts and windows of paper, mats with a cushion for each sage, a bell and two lamps. The stairs that led nowhere are a gate now, open to the way of maples behind it, and its leaves blow in.
-- Fixed: a trainer who has lost no longer shuts you in. In BURNED TOWER the two FIREBREATHERS could leave you between them with no way out; now whoever closes a way after a battle goes back to their place, in every region, and so in a game that was saved there.

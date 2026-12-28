@@ -6,7 +6,9 @@ local FreeGround, WayOut = Kit.module("FreeGround"), Kit.module("WayOut")
 
 -- `rows`: # is solid, ~ water, D a door and P somebody.  Cells count from 0.
 local function world(rows, x, y, surfing)
-  local function letter(cx, cy) return cy >= 0 and rows[cy + 1] and cx >= 0 and rows[cy + 1]:sub(cx + 1, cx + 1) or "" end
+  local function letter(cx, cy)
+    return cy >= 0 and rows[cy + 1] and cx >= 0 and rows[cy + 1]:sub(cx + 1, cx + 1) or ""
+  end
   local player = { cellX = x, cellY = y, currentElevation = 0, facing = "left", surfing = surfing }
   function player.reset(cx, cy, facing)
     player.cellX, player.cellY, player.facing, player.surfing = cx, cy, facing, false
@@ -45,8 +47,8 @@ local HOUSE = { "########", "#......#", "#.####.#", "#.####.#", "#.####.#", "#..
 local where, player = world(HOUSE, 3, 3)
 t.equal(where, "3,5", "out of the house, before it and not behind")
 t.check(player.facing == "left" and player.synced, "looking as before")
-t.equal(world({ "#########", "#.......#", "#.#####.#", "#.#####.#", "#.#####.#", "#.#####.#", "#.#####.D", "#########" },
-  4, 3), "4,1", "behind it, when that is nearest")
+t.equal(world({ "#########", "#.......#", "#.#####.#", "#.#####.#", "#.#####.#", "#.#####.#", "#.#####.D",
+  "#########" }, 4, 3), "4,1", "behind it, when that is nearest")
 
 -- Who is well where they are is not moved.
 t.equal(world(HOUSE, 1, 3), "1,3", "on the street")
