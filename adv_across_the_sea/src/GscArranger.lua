@@ -28,6 +28,8 @@
 --            where it joins, from 0, and `on` is for every other turn: 0 or 1
 --   drums    a rhythm of src/GscDrums.lua, or a list: one for each turn, and
 --            the last one for the rest
+--   beaten   the drums strike with the tune: for a jingle, that is too short for
+--            a rhythm
 --   crash    a cymbal when the song turns; a number is the turn it begins with,
 --            and "opening" is only for before the song gets going
 --   mix      how loud the recordings are and where: a name of MIXES
@@ -352,6 +354,17 @@ function Work:rhythmOf(turn)
   return names and GscDrums.RHYTHMS[names]
 end
 
+-- A snare under each short note of the tune, a kick under the long ones, and a
+-- cymbal with the last.
+function Work:beaten(put)
+  local tune = self.voices.lead
+  for i, note in ipairs(tune) do
+    local isLong = note.length >= BEAT
+    put(note.at, isLong and GscDrums.KICK or GscDrums.SNARE, isLong and 104 or 92)
+    if i == #tune then put(note.at, GscDrums.CRASH, 92) end
+  end
+end
+
 function Work:drums()
   local drums = self:track("drums", "drums", "drums", self.row.beat or 1, PAN.drums)
   local there, taken = {}, {}
@@ -370,6 +383,7 @@ function Work:drums()
     if note.at >= self.start then there[family] = (there[family] or 0) + 1 end
     put(note.at, note.key, note.level)
   end
+  if self.row.beaten then self:beaten(put) end
   if self.row.drums then self:rhythm(put, function(key) return (there[FAMILY[key] or key] or 0) > 8 end) end
 end
 
@@ -522,7 +536,8 @@ function Work:arrange()
   self:layers(up)
   if row.chorus then self:chorus(row.chorus, up) end
   for index, part in ipairs(row.parts or {}) do self:figure(index, part) end
-  if row.drums or #self.played > 0 then self:drums() end -- the last, so that they never take the voice of another
+  -- The last, so that they never take the voice of another.
+  if row.drums or row.beaten or #self.played > 0 then self:drums() end
 end
 
 local function inOrder(a, b)
