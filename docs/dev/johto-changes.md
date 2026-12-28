@@ -58,3 +58,4 @@ Johto is in the code but closed (`open` in `adv_across_the_sea/src/Johto.lua`): 
 - With Advance Movesets, BUGSY gives the TM of U-TURN, as in HeartGold and SoulSilver. If you already have his SECRET POWER, talk to him again.
 - JESSIE, JAMES and MEOWTH are in Johto, too, three times: the salesman of ROUTE 32 is not who he seems, a balloon comes down by the LAKE OF RAGE once LANCE has gone, and they wait at the door of the RADIO TOWER while TEAM ROCKET has it.
 - The salesman of MAGIKARP is in the POKéMON CENTER of OLIVINE CITY, and swears that he was never in KANTO or HOENN. A wise man of the TIN TOWER knows whose shadow went over you on the road.
+- The GS BALL: once you are the CHAMPION of any region PROF. OAK calls you to his LAB and gives it to you, and KURT looks at it for a day in AZALEA TOWN. Then the shrine of ILEX FOREST waits for it, and CELEBI comes down. If you don't catch it, it comes back another day.

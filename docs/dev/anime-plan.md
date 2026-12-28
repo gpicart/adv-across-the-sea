@@ -88,7 +88,7 @@ those would not appear.
 | 3 | The balloon and the three of Hoenn (done) | `main` |
 | 4 | The small things in Kanto and Hoenn (done) | `main` |
 | 5 | The three of Johto, and its small things (done) | `johto` |
-| 6 | The GS BALL and CELEBI | `johto` |
+| 6 | The GS BALL and CELEBI (done) | `johto` |
 | 7 | The end, the PHONE and the rematch | `johto` |
 | 8 | Their teams on HARD and ULTRA | `main` of adv-challenge |
 
