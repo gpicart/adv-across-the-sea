@@ -32,6 +32,7 @@
 -- tiles of those that are not.
 local folder = (...):gsub("[^.]+$", "")
 local BurnedFloor = require(folder .. "BurnedFloor")
+local BurnedRuins = require(folder .. "BurnedRuins")
 local CasinoPieces = require(folder .. "CasinoPieces")
 local DragonHall = require(folder .. "DragonHall")
 local CraterFloor = require(folder .. "CraterFloor")
@@ -103,6 +104,7 @@ Furniture.walls = {
 
 OldRoomWalls.add(Furniture.walls)
 Furniture.walls.station = { draw = StationHall.draw }
+Furniture.walls.burned = { draw = BurnedFloor.draw }
 
 Furniture.plans = {
   hideout = { pair = "building__silph_co", floor = 0x281, shade = 0x282, last = 0x29A, lastShade = 0x299,
@@ -173,8 +175,6 @@ Furniture.pieces = {
   backdrop = { draw = TheatreStage.backdrop, high = 2, flat = true },
   stage = { draw = TheatreStage.stage, high = 6, flat = true, solid = { "", "", "", "", "", "#####...#####" } },
   seat = { draw = TheatreStage.seat, high = 1, flat = true },
-  smallPit = { draw = BurnedFloor.smallPit, high = 1, flat = true },
-  ladderHole = { draw = BurnedFloor.ladder, high = 1, flat = true },
   dragonShrine = { draw = DragonHall.inside, high = 10, flat = true, solid = DragonHall.SOLID },
   -- On the floor.
   statue = { pair = DOJO, whole = true, solid = { "..", "#.", ".." },
@@ -240,6 +240,6 @@ for _, more in ipairs({ FarmPieces, HideoutPieces, TowerFloor, LighthouseDecor, 
   CraterFloor, FrostPieces, TreeFloor, DojoFloor, FoundryFloor, GreenhouseFloor,
   KurtsWorkshop, OldShelves, OldWallThings, OldHearth, OldTables, OldFloorThings,
   OldHomeThings, OldStairs, StudioStairs, StudioDesks, StudioGear, StudioDecor, PottedPlants, StationHall,
-  StationThings }) do more.add(Furniture.pieces) end
+  StationThings, BurnedFloor, BurnedRuins }) do more.add(Furniture.pieces) end
 
 return Furniture

@@ -22,6 +22,8 @@
 --           when the map is entered
 --   arrives steps that nobody sees, done before the people of the map are put
 --   gates   what closes its ways for a time (src/RoomGates.lua)
+--   later   { flag, { { x, y }, ... } }: cells of a cave whose things and door
+--           are there only once the flag is set; before, they are its floor
 --   scripts { <name> = <steps> }: those that something else starts, by the key
 --           "<region>:<place>:<name>"
 --
@@ -30,6 +32,8 @@ local folder = (...):gsub("[^.]+$", "")
 local Doorways = require(folder .. "Doorways")
 local FruitTrees = require(folder .. "FruitTrees")
 local MapGrid = require(folder .. "MapGrid")
+local MapBlocks = require(folder .. "MapBlocks")
+local MapThings = require(folder .. "MapThings")
 local RoomBlocks = require(folder .. "RoomBlocks")
 local RoomGates = require(folder .. "RoomGates")
 
@@ -100,10 +104,12 @@ local function addScene(out, scene, key, var)
   end
 end
 
--- What closes the ways of a room, put as soon as its map is there.
+-- What closes the ways of a room, or is in a cave only later, put as soon as
+-- its map is there.
 local function gates(place, writer, start)
-  if not place.gates then return end
-  return writer:gates(start .. "load", start .. RoomGates.SCRIPT, RoomGates.steps(RoomBlocks.new(place)))
+  if not (place.gates or place.later) then return end
+  local blocks = place.room and RoomBlocks.new(place) or MapBlocks.new(MapGrid.new(place), MapThings)
+  return writer:gates(start .. "load", start .. RoomGates.SCRIPT, RoomGates.steps(blocks))
 end
 
 local SEEN_FROM = { right = 3, left = 4 } -- BG_EVENT_PLAYER_FACING_
