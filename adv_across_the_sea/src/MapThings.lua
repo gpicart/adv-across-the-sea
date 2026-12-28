@@ -7,6 +7,8 @@
 --   draw    gives its picture, `high` cells high, which stands on the lowest
 --           row of its cells.  What is higher than them is drawn over whoever
 --           walks behind
+--   frames  of one that moves: how many pictures `draw(tiles, frame)` gives,
+--           from 0.  All of those of a map have as many
 --   steps   its cells that are walked: { column, rows above the lowest, what
 --           the cell does }, as stairs with a rail
 local folder = (...):gsub("[^.]+$", "")
