@@ -4,7 +4,6 @@
 local folder = (...):gsub("[^.]+$", "")
 local HeistStory = require(folder .. "HeistStory")
 local MapmakerPeople = require(folder .. "MapmakerPeople")
-local OverMap = require(folder .. "OverMap")
 local RocketEntrances = require(folder .. "RocketEntrances")
 local RocketTrio = require(folder .. "RocketTrio")
 local ScriptRows = require(folder .. "ScriptRows")
@@ -20,7 +19,6 @@ local FIRST_SPECIAL = 30770 -- past those of src/RocketScenes.lua
 local FIRST_TRAINER = 950 -- of the region's own, past the same ones
 local WON, LOST = 1, 0
 local NOTICE, SURPRISE = 21, 0x62 -- SE_PIN, and the mark over a head
-local MARGIN = 18 -- from the corner of the screen where somebody is lost from sight
 local AHEAD = { down = "up", up = "down", left = "right", right = "left" }
 
 -- `trio`: RocketScenes; `tumble`: Tumble; `isReady()`: whether the player has
@@ -104,8 +102,7 @@ end
 
 -- Off into the sky: the two, and then the three.
 function HeistScenes:blast(who, ids, over)
-  local far = OverMap.corner(self.engine, 1, MARGIN)
-  self.trio.blast:start(self.trio:takeAway(who, ids), over, far)
+  self.trio.blast:start(self.trio:takeAway(who, ids), over, {})
 end
 
 function HeistScenes:addSpecials(port)

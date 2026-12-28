@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- When JESSIE, JAMES and MEOWTH are blown away without their balloon, each flies to where their star twinkles. Before, they went straight up and the stars were in the corner of the screen. BUTCH and CASSIDY too.
 - With the next Advance Dex, Johto's eight LEADERS give the NOTEBOOK and the DARK CASE for the new POKéDEX, and PROF. ELM keeps them when the BAG is full. Before, the POKéDEX sent you to PROF. BIRCH in Hoenn.
 - The move of an HM can always be forgotten like any other: when a POKéMON levels up, with a TM, with a tutor and when it remembers a move. Before, FREE HM had to be on and the HM in the BAG.
 - Other mods can ask who comes out in the morning, by day and at night on each map of Johto. With the next Advance Dex, SELECT in the DEXNAV shows it.

@@ -115,7 +115,7 @@ end
 function RocketScenes:leave(isOutside, over)
   local people = self:takeAway(ORDER, RocketTrio.PERSON)
   if not isOutside then return self.blast:start(people, over) end
-  self.balloon:start(people, function(flying, far) self.blast:start(flying, over, far) end)
+  self.balloon:start(people, function(flying, far) self.blast:start(flying, over, { balloon = far }) end)
 end
 
 local function all(bytes)

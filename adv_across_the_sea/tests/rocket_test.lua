@@ -172,10 +172,17 @@ for _ in shop:meetings() do open = open + 1 end
 t.equal(open, 7, "without Johto there are seven")
 
 -- The way out.
-local x, y, size = BlastOff.flight(-1, 1)
+local blast = BlastOff.new({ FieldView = { _viewW = 256, _viewH = 192 }, Player = { cellX = 10, cellY = 10 },
+  Audio = { playSe = function() end } }, {}, function() return 0 end)
+blast:start({ {}, {}, {} }, nil)
+local way = blast:way(1, -1, 100, 200)
+local x, y, size = BlastOff.flight(-1, 1, way)
 t.check(x == 0 and y == 0 and size == 1, "each waits for their turn")
-x, y, size = BlastOff.flight(9, -1)
-t.check(x < 0 and y < -100 and size < 0.5, "and ends far away")
+x, y, size = BlastOff.flight(0.9999, -1, way)
+t.check(math.abs(100 + x - 267) < 1 and math.abs(200 + y - 94) < 1 and size < 0.5, "and ends small, on their star")
+t.equal(BlastOff.flight(1, -1, way), nil, "and is not seen after that")
+blast:start({ {}, {}, {} }, nil, { balloon = { x = 5, y = 5 } })
+t.check(blast:way(1, -1, 100, 200).y < -100 and blast.far.x == 5, "from a balloon, up, and the stars are the balloon's")
 t.check(BlastOff.length(3) > BlastOff.length(1), "a star for each")
 local corner = Kit.module("OverMap").corner
 local screen4x3 = { FieldView = { _viewW = 256, _viewH = 192 }, Player = { cellX = 10, cellY = 10 } }
