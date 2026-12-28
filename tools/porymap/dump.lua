@@ -14,6 +14,7 @@ package.path = "./?.lua;.upstream/?.lua;" .. package.path
 local function mod(name) return require("adv_across_the_sea.src." .. name) end
 local NativePack = require("src.import.gba.native_pack")
 local Json, Rooms = dofile("tools/porymap/json.lua"), dofile("tools/porymap/rooms.lua")
+local raised = dofile("tools/porymap/raised.lua")
 local GroundBlocks, HostTiles, MapGrid = mod("GroundBlocks"), mod("HostTiles"), mod("MapGrid")
 local Johto, MapThings, OwnPictures, Picture = mod("Johto"), mod("MapThings"), mod("OwnPictures"), mod("Picture")
 local Apricorns = mod("Apricorns")
@@ -162,13 +163,14 @@ end
 local rooms = Rooms.new(mod, tiles, rgba)
 
 local function writeThings()
-  local out = {}
+  local out, below = {}, raised(Johto.places, MapThings, tiles)
   for name, thing in pairs(MapThings) do
     if not isGround(thing) then
-      local high, width = thing.blocks and #thing.blocks or thing.high, thing.cells[1]
+      local high, width, lower = thing.blocks and #thing.blocks or thing.high, thing.cells[1], below[name] or 0
+      local at = thing.blocks and ofBlocks(thing) or ofDrawing(thing.draw(tiles), high)
       writeFile("thing-" .. name .. ".rgba",
-        pixels(width, high, thing.blocks and ofBlocks(thing) or ofDrawing(thing.draw(tiles), high)))
-      out[#out + 1] = { name = name, width = width, high = high, deep = thing.cells[2] }
+        pixels(width, high + lower, function(x, y) return y < high * CELL and at(x, y) or nil end))
+      out[#out + 1] = { name = name, width = width, high = high + lower, deep = thing.cells[2], below = lower }
     end
   end
   for _, piece in ipairs(rooms:furniture(function(name, width, high, at)
