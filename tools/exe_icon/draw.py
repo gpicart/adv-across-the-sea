@@ -3,8 +3,8 @@
 
     python3 tools/exe_icon/draw.py [<folder>]    (default: exe/windows/)
 
-Writes icon.ico for the Windows program, and icon.png, 64 pixels, for the
-window. Every pixel comes from tools/label. Needs numpy and Pillow.
+Writes icon.ico for the Windows program, icon.png, 64 pixels, for the
+window, and ../linux/icon.png, 256 pixels, for the Linux one. Every pixel comes from tools/label. Needs numpy and Pillow.
 """
 import os
 import sys
@@ -26,6 +26,7 @@ WHOLE = (70, 1, 198, 129)   # the ship from bow to stern
 CLOSE = (96, 34, 160, 98)   # its funnels before the sun
 SIZES = ((256, WHOLE), (128, WHOLE), (64, WHOLE), (48, CLOSE), (32, CLOSE), (16, CLOSE))
 WINDOW = 64
+LINUX = 256
 
 
 def sunset(canvas):
@@ -64,6 +65,7 @@ def main():
     icons[0].save(os.path.join(folder, "icon.ico"), append_images=icons[1:],
                   sizes=[(size, size) for size, _ in SIZES])
     icon(scene, WINDOW, WHOLE).save(os.path.join(folder, "icon.png"))
+    icon(scene, LINUX, WHOLE).save(os.path.join(folder, "..", "linux", "icon.png"))
 
 
 if __name__ == "__main__":
