@@ -37,7 +37,6 @@ local FIVE_STEPS = { { 1, 0, 0 }, { 2, 0, 0 }, { 3, 0, 0 }, { 4, 0, 0 }, { 5, 0,
 local THINGS = {
   fountain = { cells = { 3, 2 }, high = 4, draw = ParkFountain.draw, frames = ParkFountain.FRAMES },
   pool = { cells = { 15, 11 }, high = 11, flat = true, draw = ParkFloor.pool, frames = ParkFloor.FRAMES },
-  parkEmblem = { cells = { 5, 5 }, high = 5, flat = true, draw = ParkFloor.emblem },
   flowerBed = { cells = { 8, 2 }, high = 3, draw = ParkGarden.bed, frames = ParkGarden.FRAMES },
   urn = { cells = { 1, 1 }, high = 2, draw = ParkGarden.urn, frames = ParkGarden.FRAMES },
   parkLamp = { cells = { 1, 1 }, high = 3, draw = ParkGarden.lamp },
