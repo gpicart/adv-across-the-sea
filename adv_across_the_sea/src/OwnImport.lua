@@ -44,9 +44,11 @@ function OwnImport.new(region, things, tiles, people)
   return self
 end
 
-function OwnImport:picture(name)
-  self.drawn[name] = self.drawn[name] or self.things[name].draw(self.tiles)
-  return self.drawn[name]
+-- One of src/MapThings.lua; `frame`: which of its pictures, for one that moves.
+function OwnImport:picture(name, frame)
+  local key = (frame or 0) > 0 and name .. "." .. frame or name
+  self.drawn[key] = self.drawn[key] or self.things[name].draw(self.tiles, frame)
+  return self.drawn[key]
 end
 
 -- The files of a map's tileset, painted now if they are not kept.
@@ -57,7 +59,7 @@ function OwnImport:files(mapId)
       return row.files
     end
   end
-  local files = BlockFiles.of(self.blocks[mapId], self.tiles, function(name) return self:picture(name) end)
+  local files = BlockFiles.of(self.blocks[mapId], self.tiles, function(...) return self:picture(...) end)
   table.insert(self.painted, 1, { id = mapId, files = files })
   self.painted[KEPT + 1] = nil
   return files

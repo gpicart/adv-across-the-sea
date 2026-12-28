@@ -172,8 +172,9 @@ local function moves(place, layer, what)
 end
 
 local function sways(place)
-  for _, thing in ipairs(place.room and place.things or {}) do
-    if sources("Furniture").pieces[thing[1]].frames then return true end
+  local kinds = place.room and sources("Furniture").pieces or sources("MapThings")
+  for _, thing in ipairs(place.things or {}) do
+    if kinds[thing[1]].frames then return true end
   end
 end
 
@@ -283,8 +284,8 @@ local function visit(place, import)
     memory(place, x, y)
   end
   if sways(place) then
-    moves(place, "overImageData", "pillar")
-    moves(place, "imageData", "pillar's foot")
+    moves(place, "overImageData", "picture")
+    moves(place, "imageData", "foot of it")
   end
   stairs(place, blocks)
   shots(place, blocks, x, y)

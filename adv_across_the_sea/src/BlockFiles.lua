@@ -1,7 +1,8 @@
 -- A painted map of ours as the files the engine reads a tileset from:
 -- palettes.bin, mids.idx (under the people), mids_over.idx (over them),
 -- anim_manifest.lua and an anim_<name>.idx for each kind of block that moves,
--- two of them for what sways in a room (src/RoomPainter.lua).
+-- two of them for what is drawn by us and sways (src/RoomPainter.lua,
+-- src/BlockPainter.lua).
 local BlockFiles = {}
 BlockFiles.__index = BlockFiles
 
@@ -66,7 +67,7 @@ end
 
 -- The same for what sways in a layer, "under" or "over" the people.
 function BlockFiles:swaying(blocks, painter, layer)
-  local ids, out, frames = {}, {}, painter.frames and painter:frames() or 0
+  local ids, out, frames = {}, {}, painter:frames()
   for id, block in ipairs(blocks.list) do
     if frames > 0 and painter:sways(block, layer) then ids[#ids + 1] = id end
   end
@@ -112,7 +113,7 @@ end
 
 -- All of them by name.  `blocks` is the map's src/MapBlocks.lua or
 -- src/RoomBlocks.lua, `tiles`
--- src/HostTiles.lua, and `pictures(name)` draws one of src/MapThings.lua.
+-- src/HostTiles.lua, and `pictures(name, frame)` draws one of src/MapThings.lua.
 function BlockFiles.of(blocks, tiles, pictures)
   local self = BlockFiles.new(blocks.grid.place.id)
   local painter = blocks:painter(tiles, pictures)
