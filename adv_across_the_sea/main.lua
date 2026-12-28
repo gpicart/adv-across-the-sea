@@ -190,7 +190,7 @@
 --     src/RadioNews.lua, src/RadioStory.lua,
 --     src/RadioPrizes.lua, src/RadioGivers.lua, src/RadioDays.lua,
 --     src/LuckyNumber.lua, src/BuenaShow.lua,
---     src/UndergroundStory.lua, src/SwitchDoors.lua, src/Haircuts.lua,
+--     src/UndergroundStory.lua, src/SwitchDoors.lua, src/Haircuts.lua, src/StoreLift.lua,
 --     src/Whirlpool.lua, src/RuinWords.lua, src/LaprasSong.lua,
 --     src/WayLists.lua), with the
 --     puzzles of the RUINS OF ALPH and their UNOWN (src/RuinSecrets.lua,
@@ -295,7 +295,7 @@ local MODULES = {
   "Johto", "JohtoItems", "OwnBadges", "OwnEscapes", "OwnImport", "OwnMaps", "OwnMapRow", "OwnPictures",
   "OwnStory", "OwnTrainers", "OwnWilds",
   "MapThings", "HostTiles", "BugContest", "OddWilds", "OddEgg", "BugsysMachine", "FarfetchdRun",
-  "RuinSecrets", "LaprasSong", "Haircuts", "OwnLeague",
+  "RuinSecrets", "LaprasSong", "Haircuts", "StoreLift", "OwnLeague",
   "SilverPass", "SilverWeek", "DrawnRegion", "NightLights", "SaffronStation", "TrainRide",
   "Apricorns", "KurtBalls", "KurtBallPainter", "KurtsWork", "CornerPrizes", "CornerFlip", "JohtoTrades",
   "FruitTrees", "OwnCalendar", "Boulders", "OwnRematches", "NewBarkFriend", "TitleScreen", "TitlePainter",
@@ -333,6 +333,7 @@ local ENGINE = {
   MapNatives = "core.game3.scripting.natives_region_map_rse", Items = "core.game3.items_data",
   MapPosition = "ui.game3.region_map_position",
   Interactions = "core.game3.scripting.interaction_scripts", Map = "core.game3.map", Marts = "core.game3.marts",
+  Elevator = "core.game3.scripting.natives_elevator",
   Multichoice = "core.game3.scripting.multichoice", Natives = "core.game3.scripting.natives",
   NamingChrome = "ui.game3.naming_chrome", Naming = "ui.game3.naming", NewGameScene = "ui.game3.new_game_scene",
   Ghosts = "core.game3.ghosts",
@@ -1278,7 +1279,8 @@ local function installOwnRegion(m, engine, region, kanto, mod, scenes, looks)
       m.BugsysMachine.new(engine, mod.find), haircuts, trees, m.ElmsTable.new(region, scenes), friend,
       ruins, m.LaprasSong.new(region, engine), m.KurtsWork.new(region, engine),
       m.CornerPrizes.new(region, engine, mod.find),
-      m.CornerFlip.new(region, engine, scenes), trades, newTrain(m, engine, mod), pass, silver, lucky, buena })
+      m.CornerFlip.new(region, engine, scenes), trades, newTrain(m, engine, mod), pass, silver, lucky, buena,
+      m.StoreLift.new(region, engine) })
   local music = newGscMusic(m, engine, region, mod, owns)
   if music then story.songs = music:songs(story.songs) end
   story:install({ friend = function() return friend:name() end, peak = function() return pass:name() end })

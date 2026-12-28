@@ -2,6 +2,8 @@
 -- its tunnel, the switches and the WAREHOUSE where the DIRECTOR is.
 local J = require("tools.journey.johto.steps")
 
+local GROUND = 5 -- its line in the list of the lift
+
 local function top(game)
   J.go(game, "MAHOGANY_TOWN", "ROUTE_42", "ROUTE_42_GATE", "ECRUTEAK_CITY", "ROUTE_37", "ROUTE_36", "ROUTE_36_GATE",
     "NATIONAL_PARK", "NATIONAL_PARK_GATE", "ROUTE_35",
@@ -30,7 +32,9 @@ local function director(game)
 end
 
 local function archer(game)
-  J.go(game, "GOLDENROD_CELLAR", "GOLDENROD_STORE_1F", "GOLDENROD_CITY", "RADIO_TOWER_1F", "RADIO_TOWER_2F#2",
+  J.go(game, "GOLDENROD_CELLAR", "GOLDENROD_STORE_LIFT")
+  J.press(game, 0, 2, { GROUND })
+  J.go(game, "GOLDENROD_STORE_1F", "GOLDENROD_CITY", "RADIO_TOWER_1F", "RADIO_TOWER_2F#2",
     "RADIO_TOWER_3F#1")
   J.look(game, 15, 4, "up")
   J.go(game, "RADIO_TOWER_4F#4", "RADIO_TOWER_5F#2")
