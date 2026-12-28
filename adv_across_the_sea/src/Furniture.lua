@@ -73,6 +73,8 @@ local StationThings = require(folder .. "StationThings")
 local StationHall = require(folder .. "StationHall")
 local RocketMachine = require(folder .. "RocketMachine")
 local RuinPieces = require(folder .. "RuinPieces")
+local SagesHall = require(folder .. "SagesHall")
+local SagesThings = require(folder .. "SagesThings")
 local StoreCrates = require(folder .. "StoreCrates")
 local SkyGym = require(folder .. "SkyGym")
 local SproutPillar = require(folder .. "SproutPillar")
@@ -105,6 +107,7 @@ Furniture.walls = {
 OldRoomWalls.add(Furniture.walls)
 Furniture.walls.station = { draw = StationHall.draw }
 Furniture.walls.burned = { draw = BurnedFloor.draw }
+Furniture.walls.sages = { draw = SagesHall.draw }
 
 Furniture.plans = {
   hideout = { pair = "building__silph_co", floor = 0x281, shade = 0x282, last = 0x29A, lastShade = 0x299,
@@ -240,6 +243,6 @@ for _, more in ipairs({ FarmPieces, HideoutPieces, TowerFloor, LighthouseDecor, 
   CraterFloor, FrostPieces, TreeFloor, DojoFloor, FoundryFloor, GreenhouseFloor,
   KurtsWorkshop, OldShelves, OldWallThings, OldHearth, OldTables, OldFloorThings,
   OldHomeThings, OldStairs, StudioStairs, StudioDesks, StudioGear, StudioDecor, PottedPlants, StationHall,
-  StationThings, BurnedFloor, BurnedRuins }) do more.add(Furniture.pieces) end
+  StationThings, SagesThings, BurnedFloor, BurnedRuins }) do more.add(Furniture.pieces) end
 
 return Furniture
