@@ -1,6 +1,6 @@
--- People blown away through the roof: a flash, the ground shakes, each flies
--- off turning, smaller and smaller, stones fall where they went through, and
--- far away something twinkles.
+-- People blown away: a flash, the ground shakes, each flies off turning,
+-- smaller and smaller, and far away something twinkles.  Under a roof, stones
+-- fall where they went through.
 local OverMap = require((...):gsub("[^.]+$", "") .. "OverMap")
 
 local BlastOff = {}
@@ -20,7 +20,8 @@ function BlastOff.new(engine, songs, now)
 end
 
 -- `people`: { x, y, sprite }, by their cells; `done()` once it is over.
-function BlastOff:start(people, done)
+function BlastOff:start(people, done, isOutside)
+  self.isOutside = isOutside
   self.people, self.done, self.since, self.played = people, done, self.now(), {}
   self:sound("bang")
 end
@@ -98,7 +99,7 @@ function BlastOff:draw(camX, camY)
   if time > FLASH then self:sound("fly") end
   love.graphics.setColor(1, 1, 1, 1)
   for i, person in ipairs(self.people) do self:drawPerson(person, i, time, camX, camY) end
-  self:drawStones(time, camX, camY)
+  if not self.isOutside then self:drawStones(time, camX, camY) end
   self:drawStar(time, camX, camY)
   if time < FLASH then
     love.graphics.setColor(1, 1, 1, 1 - time / FLASH * 0.6)

@@ -2,14 +2,14 @@
 -- that starts the scene, with a team, with a single POKéMON, losing with it,
 -- and in a save that has gone by.
 --
---   EMERALD_ROM=<path> FIRERED_ROM=<path> DRIVER_SHARDS=7 tools/driver.sh adv_across_the_sea/tests/drivers/rocket.lua
+--   EMERALD_ROM=<path> FIRERED_ROM=<path> DRIVER_SHARDS=10 tools/driver.sh adv_across_the_sea/tests/drivers/rocket.lua
 --
--- With seven copies each plays a part.  SHOT_DIR gets a picture of each scene.
+-- With ten copies each plays a part.  SHOT_DIR gets a picture of each scene.
 -- PART=<name> runs one part alone.
 local Kit = dofile(debug.getinfo(1, "S").source:match("^@(.*/)") .. "kit.lua")
 local M, U, check, equal = Kit.M, Kit.U, Kit.check, Kit.equal
 local Trio = require("mods.adv_across_the_sea.src.RocketTrio")
-local MOON, HIDEOUT, TOWER, SILPH = unpack(Trio.meetings)
+local MOON, HIDEOUT, TOWER, SILPH, TUNNEL, CHIMNEY, SAFARI = unpack(Trio.meetings)
 local KANTO = require("mods.adv_across_the_sea.src.Regions")[1]
 local BLASTOISE, MAGIKARP, SURF = 9, 129, 57
 local HEALED_AT = { "FR_PEWTER_CITY_POKEMON_CENTER_1F", 7, 4 }
@@ -82,15 +82,17 @@ local function battle(name)
   check(over(), name .. ": it ends")
 end
 
+local AIR = { 0.6, 1.25, 1.65, 2.3, 3.2, 3.75, 4.2, 4.6, 5.6 } -- with the balloon
+
 local function leaves(meeting, name, met)
   check(Kit.waitFor(M.Message.isOpen, 900), name .. ": beaten, they speak")
   Kit.press("a", function() return not isThere("jessie") end, 100)
   local start = love.timer.getTime()
-  for i, after in ipairs({ 0.05, 0.45, 0.8, 1.75 }) do
+  for i, after in ipairs(meeting.outside and AIR or { 0.05, 0.45, 0.8, 1.75 }) do
     while love.timer.getTime() - start < after do coroutine.yield() end
     Kit.shot(name .. "-4-away" .. i)
   end
-  check(Kit.waitFor(M.Message.isOpen, 400), name .. ": and are heard far away")
+  check(Kit.waitFor(M.Message.isOpen, 600), name .. ": and are heard far away")
   Kit.finish("a")
   check(not isThere("jessie") and not isThere("james") and not isThere("meowth"), name .. ": nobody is left")
   equal(var(meeting.var) .. " " .. var(Trio.MET), "1 " .. (met or 0) + 1, name .. ": it is kept")
@@ -137,7 +139,7 @@ local function whole(meeting, name, met)
   meet(meeting, meeting.spots[1], name, met)
   battle(name)
   leaves(meeting, name, met)
-  for _, one in ipairs(meeting.instead) do
+  for _, one in ipairs(meeting.instead or {}) do
     check(M.Flags.getFlag(M.Space.store, nil, M.Flags.trainerFlagId(KANTO.trainers + one.trainer)),
       name .. ": GRUNT " .. one.trainer .. " counts as beaten")
   end
@@ -163,6 +165,40 @@ local function silph()
   check(not Kit.busy(), "the way to the BOSS is free")
 end
 
+-- Hoenn's own flags, by the name they have in the game.
+local HOENN = require("src.core.game3.constants").of("emerald").flags.byName
+local function story(name, on) Kit.setFlag(assert(HOENN[name], name), on) end
+
+-- One that waits for its moment, which comes while the player is on the map.
+local function later(meeting, name, met)
+  team(BLASTOISE, 70, 2)
+  Kit.finish("b")
+  story(meeting.since, false)
+  M.Flags.setVar(M.Space.store, nil, meeting.var, 2)
+  Kit.setFlag(meeting.hidden, true)
+  Kit.go(meeting.map, meeting.spots[2].x, meeting.spots[2].y - 1, "down")
+  check(not isThere("jessie"), name .. ": nobody before their moment")
+  story(meeting.since, true)
+  U.wait(10)
+  check(isThere("jessie") and var(meeting.var) == 0, name .. ": and then they are there")
+  whole(meeting, name, met)
+end
+
+local function tunnel() later(TUNNEL, "tunnel", 0) end
+
+local function chimney()
+  for _, who in ipairs({ "TEAM_AQUA", "TEAM_MAGMA", "TRAINERS" }) do story("FLAG_HIDE_MT_CHIMNEY_" .. who) end
+  later(CHIMNEY, "chimney", 3)
+end
+
+local function safari()
+  story("FLAG_HIDE_ROUTE_121_TEAM_AQUA_GRUNTS")
+  whole(SAFARI, "safari", 4)
+  Kit.go(SAFARI.map, 37, 8, "up")
+  Kit.step("up")
+  check(not Kit.busy(), "the way to the SAFARI ZONE is free")
+end
+
 local function past()
   Kit.finish("b")
   again(MOON)
@@ -176,8 +212,9 @@ local function past()
 end
 
 local PARTS = { two = two, alone = alone, loses = loses, past = past,
-  hideout = hideout, tower = tower, silph = silph }
-local ALL = { two, alone, loses, past, hideout, tower, silph }
+  hideout = hideout, tower = tower, silph = silph,
+  tunnel = tunnel, chimney = chimney, safari = safari }
+local ALL = { two, alone, loses, past, hideout, tower, silph, tunnel, chimney, safari }
 local shard, shards = (os.getenv("SHARD") or "0/1"):match("(%d+)/(%d+)")
-local only = PARTS[os.getenv("PART") or ""] or shards == "7" and ALL[shard % #ALL + 1]
+local only = PARTS[os.getenv("PART") or ""] or shards == "10" and ALL[shard % #ALL + 1]
 return Kit.run("rocket", only and { begin, only } or { begin, unpack(ALL) })
