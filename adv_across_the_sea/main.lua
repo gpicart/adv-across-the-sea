@@ -297,6 +297,7 @@ local MODULES = {
   "Mapmaker", "MapmakerPictures", "MapmakerWeather", "MapmakerTeam", "MapmakerScenes", "MapmakerVoyage",
   "MapmakerSongs", "SongDeck", "GscMusic",
   "PersonSheets", "RocketTrio", "RocketScenes", "TwoFoes", "BlastOff", "Balloon",
+  "HeistStory", "HeistScenes", "RocketRematch", "Tumble",
   "MapItem", "PerfectGift", "LegendSpots", "LegendSpotsJohto", "LegendHunt", "MapmakerJohto", "OwnMapPicture",
   "Johto", "JohtoItems", "OwnBadges", "OwnEscapes", "OwnImport", "OwnMaps", "OwnMapRow", "OwnPictures",
   "OwnStory", "OwnTrainers", "OwnWilds",
@@ -832,7 +833,7 @@ local function hasNewTMs(mod)
 end
 
 -- The calls that come in.  `region(id)`: its row; `known`: contacts, trainers,
--- voyage and gsBall, or nil without Johto.
+-- voyage, and gsBall and heist, nil without Johto.
 local function installCalls(m, engine, mod, region, known)
   local calls = m.Calls.new(engine, { box = m.CallBox.new(engine), list = m.CallList, save = mod.save, region = region,
     contacts = known.contacts, trainers = known.trainers, random = math.random,
@@ -840,6 +841,7 @@ local function installCalls(m, engine, mod, region, known)
     clock = function() return clockOf(mod) end, has = {
       newTMs = function() return hasNewTMs(mod) end,
       gsBall = function() return known.gsBall ~= nil and known.gsBall:isWaiting() end,
+      rocket = function() return known.heist ~= nil and known.heist:isOver() end,
     } })
   calls:install()
   mod.events:on("save.loading", function() calls:open() end)
@@ -853,7 +855,7 @@ local function newContacts(m, engine, mod, kanto, row, johto, own)
     [row.id] = m.PhoneProgress.ofGame(engine, row, kanto.region, m.Shores[1].begun),
     [m.Starters.HOST.id] = { begun = function() return m.PhoneHoenn.isOn(engine) end } }
   return m.PhoneContacts.new(engine, { save = mod.save, progress = progress, trainers = own.trainers,
-    mapmaker = own.mapmaker, dayCares = own.dayCares, buena = johto and johto.daily.buena })
+    mapmaker = own.mapmaker, dayCares = own.dayCares, rocket = own.rocket, buena = johto and johto.daily.buena })
 end
 
 -- Each region's DAY-CARE.  `region(id)`: its row; `begun(id)`: whether it has
@@ -1098,6 +1100,8 @@ end
 local function installTrio(m, engine, mod, kanto, johto)
   local people, sounds = {}, kanto.numbers.to.songs.byName
   for _, picture in pairs(m.RocketTrio.PICTURES) do people[#people + 1] = picture end
+  for _, person in pairs(m.HeistStory.PICTURES) do people[#people + 1] = person end
+  for _, person in ipairs(m.HeistStory.BACKS) do people[#people + 1] = person end
   m.PersonSheets.install(engine.Dataset.cache(), engine.OwExtract, people)
   local blast = m.BlastOff.new(engine, { bang = sounds.SE_M_EXPLOSION, fly = sounds.SE_FALL, star = sounds.SE_SHINY },
     love.timer.getTime)
@@ -1107,6 +1111,17 @@ local function installTrio(m, engine, mod, kanto, johto)
   trio:install()
   mod.events:on("flag.changed", function(event) trio:changed(event.id) end)
   return trio
+end
+
+-- How their story ends, with the map of the three regions, and what comes
+-- after.  `later`: MapmakerVoyage.
+local function installHeist(m, engine, trio, kanto, later)
+  local tumble = m.Tumble.new(engine, kanto.numbers.to.songs.byName.SE_M_STRENGTH, love.timer.getTime)
+  local heist = m.HeistScenes.new(trio, tumble, function() return later:hasWhole() end)
+  local rematch = m.RocketRematch.new(trio, function() return heist:isOver() end)
+  heist:install(rematch)
+  function later.whenShown() heist:refresh(engine.Space.store) end -- it may be on the pier itself
+  return heist, rematch
 end
 
 -- What is found only in Johto.
@@ -1531,7 +1546,11 @@ return function(mod)
     newHunt(m, engine, regions, mod, { roamers = roamers, screen = dex.screen, johto = johto }),
     { johto = johto, limit = lock.limit })
   local trio = installTrio(m, engine, mod, regions[1], johto)
-  if johto then installJohtoItems(m, engine, mod) end
+  local heist, rematch
+  if johto then
+    heist, rematch = installHeist(m, engine, trio, regions[1], later)
+    installJohtoItems(m, engine, mod)
+  end
   local function region(id) return rowOf(list, johto, id) end
   local kanto = region(regions[1].region.id)
   local trainers = installRematches(m, engine, mod, kanto, johto)
@@ -1541,9 +1560,10 @@ return function(mod)
   local contacts
   local dayCares = installDayCares(m, engine, mod, here, region, function(id) return contacts:isOn(id) end)
   contacts = newContacts(m, engine, mod, regions[1], kanto, johto,
-    { trainers = trainers, mapmaker = function() return later:news() end, dayCares = dayCares })
+    { trainers = trainers, mapmaker = function() return later:news() end, dayCares = dayCares,
+      rocket = rematch and function() return rematch:news() end })
   local calls = installCalls(m, engine, mod, region, { contacts = contacts, trainers = trainers, voyage = voyage,
-    gsBall = johto and johto.daily.gsBall })
+    gsBall = johto and johto.daily.gsBall, heist = heist })
   local pictures = newPictures(m, engine, regions[1])
   local air = kantosAir(m, engine, mod, kanto, regions[1].region.sprites)
   local radio, music = newRadio(m, engine, mod, here, pictures, newStations(m, engine, johto, region, air),
@@ -1578,6 +1598,10 @@ return function(mod)
     mapmaker:addAll(specials, event.game.data.maps)
     later:addAll(specials, event.game.data.maps)
     trio:addAll(event.game.data.maps)
+    if heist then
+      heist:addAll(event.game.data.maps)
+      rematch:addAll(event.game.data.maps)
+    end
     m.FishSeller.install(engine, regions[1], event.game.data.maps)
     m.NavScenes.install(engine, engine.Space.ensureBundle(nil),
       { flags = regions[1].numbers.to.flags.byName, specials = specials },

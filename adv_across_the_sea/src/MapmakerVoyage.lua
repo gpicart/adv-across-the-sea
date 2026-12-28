@@ -85,6 +85,9 @@ function MapmakerVoyage:hasMap()
   return self.engine.Bag.has(session.bag, MapItem.NUMBER, 1)
 end
 
+-- Whether the player carries the map with every region there is on it.
+function MapmakerVoyage:hasWhole() return self:value("state") >= self.finale.done and self:hasMap() end
+
 -- What he has to say on the pier.
 function MapmakerVoyage:now()
   if not self:isFinished() then return MapmakerEnding.FIRST end
@@ -106,6 +109,7 @@ function MapmakerVoyage:news()
   return self:hasWonAll() and self.finale.news or "drawing"
 end
 
+-- `whenShown`, a field: called once he has shown it with something new.
 -- With the marks on it, or while it is being finished.  Its regions are those
 -- that he has drawn.
 function MapmakerVoyage:showSheet(isMarked, done)
@@ -130,6 +134,7 @@ function MapmakerVoyage:shared(heal, pierNow)
         engine.Fade.clear()
         self:showSheet(false, function()
           engine.Fade.begin(engine.Fade.MODE.FROM_BLACK)
+          if self.whenShown then self.whenShown() end
           done()
         end)
       end)

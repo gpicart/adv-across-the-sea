@@ -11,6 +11,7 @@ local ROAD_35, ROAD_36, ROAD_37 = "JO_ROUTE_35", "JO_ROUTE_36", "JO_ROUTE_37"
 local PARK, TOWN, GYM = "JO_NATIONAL_PARK", "JO_ECRUTEAK_CITY", "JO_ECRUTEAK_GYM"
 local THEATER, TOWER, CELLAR = "JO_DANCE_THEATER", "JO_BURNED_TOWER_1F", "JO_BURNED_TOWER_B1F"
 local EEVEE, SPEAROW = 133, 21
+local HM_CUT = 339
 local STILL = 30 -- frames for a picture to settle
 
 local function setUp() J.begin("JO_GOLDENROD_CITY", 31, 7) end
@@ -102,6 +103,28 @@ local function oldAgain()
   Kit.check(carries(M.Session.party[2]), "the SPEAROW of an old save gets the letter")
   meets("JO_ROUTE_31", "sleepy", "old-sleeper-letter")
   Kit.check(flag("KENYA_READ") and not carries(M.Session.party[2]), "and takes it to him")
+end
+
+-- The tree of Route 35 is CUT, and behind it one walks up to the Park's gate.
+local function parkWay()
+  local X, GRASS_Y, TREE_Y, CLEARING = 19, 10, 8, 15
+  Kit.go(ROAD_35, X, GRASS_Y - 1, "up")
+  Kit.shot("park-way-tree")
+  Kit.step("up")
+  Kit.equal(M.Player.cellY, GRASS_Y - 1, "the tree shuts the way")
+  Kit.setFlag(require("src.core.game3.field_moves").badgeFlag("CUT"), true)
+  M.Bag.add(M.Session.bag, HM_CUT, 1)
+  Kit.press("a", function() return not M.Objects.at(X, TREE_Y) end, 100)
+  Kit.finish("a")
+  Kit.check(not M.Objects.at(X, TREE_Y), "the tree is CUT")
+  for _, way in ipairs({ "up", "up", "up", "left", "up", "up", "up", "up", "right" }) do Kit.step(way) end
+  for _ = 1, 20 do
+    if M.Map.current == ROAD_36 and M.Player.cellY <= CLEARING then break end
+    if M.Map.current == ROAD_36 and M.Player.cellY == 21 then Kit.shot("park-way-edge") end
+    Kit.step("up")
+  end
+  Kit.equal(Kit.where(), ROAD_36 .. " 17,15", "and the way ends by the Park's gate")
+  Kit.shot("park-way-clearing")
 end
 
 local function grass()
@@ -232,8 +255,9 @@ local function gym()
   Kit.shot("morty-after")
 end
 
-local PARTS = { roads = roads, letter = letter, old = old, oldAgain = oldAgain, grass = grass, tree = tree,
+local PARTS = { roads = roads, letter = letter, old = old,
+  oldAgain = oldAgain, parkWay = parkWay, grass = grass, tree = tree,
   trainers = trainers, town = town, theater = theater, tower = tower, gym = gym }
 local only = PARTS[os.getenv("PART") or ""]
 return Kit.run("ecruteak", only and { setUp, only }
-  or { setUp, roads, letter, grass, tree, trainers, town, theater, tower, gym })
+  or { setUp, roads, letter, parkWay, grass, tree, trainers, town, theater, tower, gym })

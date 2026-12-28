@@ -1,19 +1,20 @@
--- Route 35, from Goldenrod City to the National Park, around a pond.
+-- Route 35, from Goldenrod City to the National Park, around a pond.  Behind
+-- the tree to CUT, a narrow way goes up to Route 36.
 return {
   id = "JO_ROUTE_35",
   mapType = 3, -- a road
   song = "MUS_RG_ROUTE24",
   border = "t",
   grid = [[
-    tttttttttttttttttttttttt
-    tttttttttttttttttttttttt
+    ttttttttttttttttttb,tttt
+    ttttttttttttttttttb,tttt
+    tt,,,,,,,,ttttttttb,tttt
     tt,,,,,,,,tttttttt,,tttt
-    tt,,,,,,,,tttttttt,,tttt
-    tt,,,,,,,,tttttttt,,tttt
-    tt,,,,,,,,tttttttt,,tttt
-    ttf,,,,,,,tttttttt,,tttt
+    tt,,,,,,,,tttttttt,btttt
+    tt,,,,,,,,tttttttt,btttt
+    ttf,,,,,,,tttttttt,btttt
     ttb,,,,,,btttttttt,,tttt
-    tt,,....fftttttttt,,tttt
+    tt,,....ffttttttttb,tttt
     tt,i....f,tttttttt,,tttt
     tt,,....,,ggggggggggtttt
     tt,,....,,ggggggggggtttt
@@ -50,6 +51,7 @@ return {
     tttttttt,,,,,,,,tttttttt
     tttttttt,,,,,,,,tttttttt
   ]],
+  connections = { { map = "JO_ROUTE_36", dir = "north", offset = 2 } },
   things = {
     { "gate", 3, 7 }, { "gateLight", 4, 8 }, { "gateBehind", 9, 43 }, { "gateLightBehind", 10, 35 },
   },

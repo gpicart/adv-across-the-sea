@@ -84,6 +84,15 @@ PhoneWords.mapmaker = {
     .. "I'm by the boat, if you want a\nbattle. Any day, any weather!" },
 }
 
+-- What JESSIE says, by RocketRematch:news().
+PhoneWords.rocket = {
+  waits = { battle = "VIRIDIAN GYM", says = "JESSIE: TEAM ROCKET, at your…\nOh. It's you, {PLAYER}.\\p"
+    .. "No, we are NOT waiting for the BOSS\nby the door of VIRIDIAN's GYM!\\p"
+    .. "JAMES: We are! We made sandwiches!" },
+  rests = { says = "MEOWTH: Hello? They can't come to\nthe PHONE. They're up in a tree.\\p"
+    .. "Come to VIRIDIAN next week, kid.\nWe'll be down by then." },
+}
+
 PhoneWords.dayCare = {
   gives = "Take our number, too! Call us, and\nwe'll tell you how they are doing.",
   hello = "Hello, {PLAYER}! This is the\nDAY-CARE.",
