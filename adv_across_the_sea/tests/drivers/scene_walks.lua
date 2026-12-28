@@ -47,7 +47,7 @@ local WALKS = {
   { "ruins", "JO_RUINS_RESEARCH_CENTER", 3, 6, "up", who = "counter", steps = 2, vars = { RUINS = 1 } },
   { "keeper", "JO_ECRUTEAK_CITY", 46, 17, "up", who = "keeper", steps = 1, talks = true, gone = true,
     items = { "ITEM_CLEAR_BELL" } },
-  { "sage", "JO_SAGES_HALL", 7, 3, "up", who = "guard", steps = 1, talks = true, gone = true, badges = true },
+  { "sage", "JO_SAGES_HALL", 7, 4, "up", who = "guard", steps = 1, talks = true, gone = true, badges = true },
   { "jasmine", "JO_LIGHTHOUSE_6F", 5, 8, "right", who = "jasmine", steps = 8, talks = true, gone = true,
     items = { "ITEM_SECRETPOTION" } },
   { "jasmine-below", "JO_LIGHTHOUSE_6F", 6, 9, "up", who = "jasmine", steps = 12, talks = true, gone = true,
