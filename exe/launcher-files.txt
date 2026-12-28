@@ -13,3 +13,8 @@ src/mods/LauncherMods.lua
 src/import/RomImporter.lua
 assets/launcher/
 assets/labels/
+
+# Not the launcher's, but the licence's term 3 gives no right to the
+# project's logos, and nothing this game runs draws them (the one reader left,
+# src/ui/TitleState.lua, goes without when the file is not there).
+assets/logo/
