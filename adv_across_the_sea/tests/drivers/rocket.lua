@@ -82,6 +82,7 @@ local function battle(name)
   check(over(), name .. ": it ends")
 end
 
+local LONG = 15 -- seconds: they leave by the clock, not by the frames
 local AIR = { 0.6, 1.25, 1.65, 2.3, 3.2, 3.75, 4.2, 4.6, 5.7 } -- with the balloon
 
 local function leaves(meeting, name, met)
@@ -92,7 +93,8 @@ local function leaves(meeting, name, met)
     while love.timer.getTime() - start < after do coroutine.yield() end
     Kit.shot(name .. "-4-away" .. i)
   end
-  check(Kit.waitFor(M.Message.isOpen, 600), name .. ": and are heard far away")
+  while not M.Message.isOpen() and love.timer.getTime() - start < LONG do coroutine.yield() end
+  check(M.Message.isOpen(), name .. ": and are heard far away")
   Kit.finish("a")
   check(not isThere("jessie") and not isThere("james") and not isThere("meowth"), name .. ": nobody is left")
   equal(var(meeting.var) .. " " .. var(Trio.MET), "1 " .. (met or 0) + 1, name .. ": it is kept")
