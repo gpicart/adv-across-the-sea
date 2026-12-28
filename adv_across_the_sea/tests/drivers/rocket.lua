@@ -257,10 +257,10 @@ end
 
 -- As when LANCE has gone from the LAKE to the shop.
 local function afterLance()
-  local story = require("mods.adv_across_the_sea.src.JohtoStory").vars
+  local vars = require("mods.adv_across_the_sea.src.JohtoStory").vars
   johto("RED_GYARADOS_GONE", true)
   johto("LANCE_OFF_LAKE", true)
-  M.Flags.setVar(M.Space.store, nil, require("mods.adv_across_the_sea.src.Johto").vars + story.ROCKETS, 2)
+  M.Flags.setVar(M.Space.store, nil, require("mods.adv_across_the_sea.src.Johto").vars + vars.ROCKETS, 2)
 end
 
 -- They come once LANCE has gone, and again for who loses.
