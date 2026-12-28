@@ -185,7 +185,7 @@
 --     LANCE beside the player: src/LanceBack.lua), src/OwnBadges.lua, the
 --     places' files (src/Place*.lua) and what some of them share
 --     (src/TollSteps.lua, src/HideoutTraps.lua, src/HideoutBoss.lua,
---     src/OddWilds.lua, src/OddEgg.lua, src/RadioNews.lua, src/RadioStory.lua,
+--     src/OddWilds.lua, src/OddEgg.lua, src/BugsysMachine.lua, src/RadioNews.lua, src/RadioStory.lua,
 --     src/RadioPrizes.lua, src/RadioGivers.lua, src/RadioDays.lua,
 --     src/LuckyNumber.lua, src/BuenaShow.lua,
 --     src/UndergroundStory.lua, src/SwitchDoors.lua, src/Haircuts.lua,
@@ -289,7 +289,8 @@ local MODULES = {
   "MapItem", "PerfectGift", "LegendSpots", "LegendSpotsJohto", "LegendHunt", "MapmakerJohto", "OwnMapPicture",
   "Johto", "JohtoItems", "OwnBadges", "OwnEscapes", "OwnImport", "OwnMaps", "OwnMapRow", "OwnPictures",
   "OwnStory", "OwnTrainers", "OwnWilds",
-  "MapThings", "HostTiles", "BugContest", "OddWilds", "OddEgg", "RuinSecrets", "LaprasSong", "Haircuts", "OwnLeague",
+  "MapThings", "HostTiles", "BugContest", "OddWilds", "OddEgg", "BugsysMachine",
+  "RuinSecrets", "LaprasSong", "Haircuts", "OwnLeague",
   "SilverPass", "SilverWeek", "DrawnRegion", "NightLights", "SaffronStation", "TrainRide",
   "Apricorns", "KurtBalls", "KurtBallPainter", "KurtsWork", "CornerPrizes", "CornerFlip", "JohtoTrades",
   "FruitTrees", "OwnCalendar", "Boulders", "OwnRematches", "NewBarkFriend", "TitleScreen", "TitlePainter",
@@ -1253,7 +1254,8 @@ local function installOwnRegion(m, engine, region, kanto, mod, scenes, looks)
   local oddEgg = m.OddEgg.new(engine)
   oddEgg:install()
   local story = newOwnStory(m, engine, region, pictures, kanto,
-    { contest, league, m.OddWilds.new(engine), oddEgg, haircuts, trees, m.ElmsTable.new(region, scenes), friend,
+    { contest, league, m.OddWilds.new(engine), oddEgg,
+      m.BugsysMachine.new(engine, mod.find), haircuts, trees, m.ElmsTable.new(region, scenes), friend,
       ruins, m.LaprasSong.new(region, engine), m.KurtsWork.new(region, engine),
       m.CornerPrizes.new(region, engine, mod.find),
       m.CornerFlip.new(region, engine, scenes), trades, newTrain(m, engine, mod), pass, silver, lucky, buena })
