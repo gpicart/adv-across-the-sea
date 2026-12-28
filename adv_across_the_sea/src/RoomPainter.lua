@@ -90,6 +90,7 @@ function RoomPainter:walls(style)
 end
 
 function RoomPainter:planned(style)
+  if style.draw then return self:put(self.under, style.draw(self.room).pixels, 0, 0, self.width) end
   local sheet, walls = self.tiles:sheet(style.pair), PlanWalls.new(self.room.plan, style)
   for y = 0, #self.room.plan - 1 do
     for x = 0, #self.room.plan[1] - 1 do
@@ -101,7 +102,7 @@ function RoomPainter:planned(style)
       end
     end
   end
-  for at, color in pairs(ThinWalls.draw(self.room.plan, style.thin).pixels) do self.under[at] = color end
+  for at, color in pairs(ThinWalls.draw(self.room.plan).pixels) do self.under[at] = color end
 end
 
 local function tinted(color, tint)

@@ -118,7 +118,7 @@ return {
   TrainStation.place({
     id = "JO_GOLDENROD_STATION",
     song = "MUS_RG_VERMILLION",
-    door = { 7, 9, "down", to = TOWN, at = 5 },
+    door = { 7, 13, "down", to = TOWN, at = 5 },
     arrives = { { "set", "SAW_GOLDENROD_STATION" } }, -- from then on the train comes here, too
     to = "SAFFRON", way = "kanto", seen = "SAW_GOLDENROD_STATION",
     noPass = "Do you have a PASS for the MAGNET\nTRAIN?\\p…No? Then I can't let you through.\nI'm sorry.\\p"
@@ -127,12 +127,12 @@ return {
     aside = "The MAGNET TRAIN goes to SAFFRON CITY,\non the other side of the sea.",
     hello = "Welcome to GOLDENROD CITY!\nMind the step.",
     people = {
-      { "OBJ_EVENT_GFX_GENTLEMAN", 10, 7, "left", talk = {
+      { "OBJ_EVENT_GFX_GENTLEMAN", 10, 12, "left", talk = {
         { "say", "I'm the PRESIDENT of all this. I\ndreamt of a train faster than any\\lPOKéMON.\\p"
           .. "And there it is! With it KANTO is just\nnext door." },
       } },
-      { "OBJ_EVENT_GFX_HIKER", 4, 4, "right", restless = true, talk = {
-        { "say", "The train isn't here yet. What if I\ncarry everybody on my back?\\p…No. Better not." },
+      { "OBJ_EVENT_GFX_HIKER", 5, 8, "right", restless = true, talk = {
+        { "say", "And if the train broke down? I could\ncarry everybody on my back!\\p…No. Better not." },
       } },
     },
   }),
