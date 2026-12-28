@@ -219,7 +219,8 @@
 --     what the GAME CORNER gives for coins in src/CornerPrizes.lua, its
 --     VOLTORB FLIP in src/CornerFlip.lua, src/VoltorbFlip.lua,
 --     src/VoltorbFlipScreen.lua and src/VoltorbFlipPicture.lua, those
---     who trade a POKéMON in src/JohtoTrades.lua, and
+--     who trade a POKéMON in src/JohtoTrades.lua, the GS BALL in
+--     src/GsBall.lua, src/GsBallStory.lua and src/CelebiVisit.lua, and
 --     the BUG-CATCHING CONTEST in src/BugContest.lua, src/ContestScore.lua
 --     and src/ContestSteps.lua;
 --   * who the player can be (src/Characters.lua): on the map
@@ -296,7 +297,7 @@ local MODULES = {
   "OwnStory", "OwnTrainers", "OwnWilds",
   "MapThings", "HostTiles", "BugContest", "OddWilds", "OddEgg", "BugsysMachine", "FarfetchdRun",
   "RuinSecrets", "LaprasSong", "Haircuts", "StoreLift", "OwnLeague",
-  "SilverPass", "SilverWeek", "DrawnRegion", "NightLights", "SaffronStation", "TrainRide",
+  "SilverPass", "GsBall", "CelebiVisit", "SilverWeek", "DrawnRegion", "NightLights", "SaffronStation", "TrainRide",
   "Apricorns", "KurtBalls", "KurtBallPainter", "KurtsWork", "CornerPrizes", "CornerFlip", "JohtoTrades",
   "FruitTrees", "OwnCalendar", "Boulders", "OwnRematches", "NewBarkFriend", "TitleScreen", "TitlePainter",
   "MapLayouts", "RegionRules", "VoxelDiorama", "SuperVoxel", "DeepMaps", "KurtsGlow", "SkyShaft",
@@ -825,13 +826,16 @@ local function hasNewTMs(mod)
   return isOn ~= nil and isOn() == true
 end
 
--- The calls that come in.  `region(id)`: its row; `known`: contacts, trainers
--- and voyage.
+-- The calls that come in.  `region(id)`: its row; `known`: contacts, trainers,
+-- voyage and gsBall, or nil without Johto.
 local function installCalls(m, engine, mod, region, known)
   local calls = m.Calls.new(engine, { box = m.CallBox.new(engine), list = m.CallList, save = mod.save, region = region,
     contacts = known.contacts, trainers = known.trainers, random = math.random,
     radio = heldRadio(m, engine), hasSailed = function() return known.voyage:hasSailed() end,
-    clock = function() return clockOf(mod) end, has = { newTMs = function() return hasNewTMs(mod) end } })
+    clock = function() return clockOf(mod) end, has = {
+      newTMs = function() return hasNewTMs(mod) end,
+      gsBall = function() return known.gsBall ~= nil and known.gsBall:isWaiting() end,
+    } })
   calls:install()
   mod.events:on("save.loading", function() calls:open() end)
   return calls
@@ -1215,6 +1219,20 @@ local function newSilverPass(m, engine, league, kanto, save)
   return m.SilverPass.new(engine, { rows.host.league, rows.out[1].league, function() return league:isWon() end }, save)
 end
 
+-- The GS BALL, and CELEBI, who comes for it.  `johto`: its { league, badges }.
+local function newGsBall(m, engine, region, kanto, johto)
+  local rows = m.RegionRows.new(engine, { kanto }, { id = m.Starters.HOST.id })
+  local gsBall = m.GsBall.new(region, engine, { rows.host, rows.out[1], johto })
+  local songs = engine.Constants.of(engine.GameVersion.get()).songs.byName
+  local visit = m.CelebiVisit.new(engine, { map = m.GsBall.MAP, now = love.timer.getTime,
+    sprite = kanto.numbers.from.event_objects.byName.OBJ_EVENT_GFX_CELEBI + kanto.region.sprites,
+    sounds = { comes = songs.SE_M_MORNING_SUN, lands = songs.SE_SHINY },
+    isRestless = function() return gsBall:isRestless() end, isInShrine = function() return gsBall:isInShrine() end })
+  gsBall:show(visit)
+  visit:install()
+  return gsBall
+end
+
 -- How the pictures of Johto are found, the same as an import's.  Ethan's and
 -- Lyra's are there, so it is needed also while the region is closed.  Its
 -- ground is read from `kanto`'s import.
@@ -1272,6 +1290,9 @@ local function installOwnRegion(m, engine, region, kanto, mod, scenes, looks)
   local pass = newSilverPass(m, engine, league, kanto, mod.save)
   local silver = m.SilverWeek.new(region, engine)
   local lucky, buena = newShows(m, engine, mod, region)
+  local progress = m.PhoneProgress.ofJohto(engine, region, owns)
+  local gsBall = newGsBall(m, engine, region, kanto,
+    { league = function() return league:isWon() end, badges = progress.badges })
   local oddEgg = m.OddEgg.new(engine)
   oddEgg:install()
   local story = newOwnStory(m, engine, region, pictures, kanto,
@@ -1280,13 +1301,12 @@ local function installOwnRegion(m, engine, region, kanto, mod, scenes, looks)
       ruins, m.LaprasSong.new(region, engine), m.KurtsWork.new(region, engine),
       m.CornerPrizes.new(region, engine, mod.find),
       m.CornerFlip.new(region, engine, scenes), trades, newTrain(m, engine, mod), pass, silver, lucky, buena,
-      m.StoreLift.new(region, engine) })
+      gsBall, m.StoreLift.new(region, engine) })
   local music = newGscMusic(m, engine, region, mod, owns)
   if music then story.songs = music:songs(story.songs) end
   story:install({ friend = function() return friend:name() end, peak = function() return pass:name() end })
   m.Boulders.install(region, engine.Field, story.flags, function() return engine.Map.current end)
   lendToOwnRegion(m, engine, region, kanto, owns, music)
-  local progress = m.PhoneProgress.ofJohto(engine, region, owns)
   local again = m.OwnRematches.new(region, engine, story.trainers, m.PhoneTrainers[region.id], progress.badges)
   again:install()
   local wilds = m.OwnWilds.new(region, engine, function() return hourOf(mod) end)
@@ -1300,7 +1320,7 @@ local function installOwnRegion(m, engine, region, kanto, mod, scenes, looks)
     drawn = drawn,
     trainer = function(name) return numbers[name] end, music = music,
     daily = { contest = contest, haircuts = haircuts, silver = silver, lucky = lucky, buena = buena,
-      ruins = ruins } }
+      ruins = ruins, gsBall = gsBall } }
 end
 
 local function addOwnRegion(m, engine, row, game, kanto)
@@ -1515,7 +1535,8 @@ return function(mod)
   local dayCares = installDayCares(m, engine, mod, here, region, function(id) return contacts:isOn(id) end)
   contacts = newContacts(m, engine, mod, regions[1], kanto, johto,
     { trainers = trainers, mapmaker = function() return later:news() end, dayCares = dayCares })
-  local calls = installCalls(m, engine, mod, region, { contacts = contacts, trainers = trainers, voyage = voyage })
+  local calls = installCalls(m, engine, mod, region, { contacts = contacts, trainers = trainers, voyage = voyage,
+    gsBall = johto and johto.daily.gsBall })
   local pictures = newPictures(m, engine, regions[1])
   local air = kantosAir(m, engine, mod, kanto, regions[1].region.sprites)
   local radio, music = newRadio(m, engine, mod, here, pictures, newStations(m, engine, johto, region, air),

@@ -229,8 +229,9 @@ end
 for _, row in ipairs(Kit.module("CallList")) do
   t.check(not ids[row.id], row.id .. " is there once")
   ids[row.id] = true
-  -- Hoenn's contacts are Emerald's.
-  t.check(row.region == "hoenn" or people[row.contact], row.id .. " is of somebody in the PHONE")
+  -- Hoenn's contacts are Emerald's, and who calls from another region may be a
+  -- stranger.
+  t.check(row.region == "hoenn" or row.anywhere or people[row.contact], row.id .. " is of somebody in the PHONE")
   for _, names in ipairs({ row.flags or {}, row.without or {} }) do
     for _, name in ipairs(names) do t.check(isFlag(row.region, name), row.id .. " asks for " .. name) end
   end

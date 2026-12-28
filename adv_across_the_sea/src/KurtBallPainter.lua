@@ -14,6 +14,8 @@ local FIRST = 12 -- the engine's own pictures end before it
 local BAG, THROWN, FRAMES = 24, 16, 3
 -- The red half of each picture, from its main colour to its darkest.
 local BAG_SHELL = { { 255, 148, 58 }, { 222, 90, 58 }, { 255, 214, 58 }, { 156, 74, 58 } }
+-- And the light one, which only the GS BALL has of another colour.
+local BAG_BASE = { { 222, 206, 247 }, { 165, 165, 197 } }
 local THROWN_SHELL = { { 214, 41, 41 }, { 173, 0, 0 }, { 255, 156, 123 }, { 132, 0, 0 } }
 -- Whose light each opens with, in the order of src/KurtBalls.lua.
 local LIGHT = { 2, 7, 10, 8, 11, 9, 3 }
@@ -42,7 +44,8 @@ end
 -- `mark`: the art's `bag` or `thrown`.
 local function dressed(data, shell, art, mark)
   data:mapPixel(function(_, _, r, g, b, a)
-    local color = a > 0 and recolored(r * 255, g * 255, b * 255, shell, art.shell)
+    local color = a > 0 and (recolored(r * 255, g * 255, b * 255, shell, art.shell)
+      or art.base and recolored(r * 255, g * 255, b * 255, BAG_BASE, art.base))
     if not color then return r, g, b, a end
     return color[1] / 255, color[2] / 255, color[3] / 255, 1
   end)
@@ -54,14 +57,13 @@ local function dressed(data, shell, art, mark)
   return image
 end
 
-local function wrapBag(engine)
+-- In the bag; `ball`: { id, number }.
+function KurtBallPainter.wrapIcon(engine, ball)
   local draw = engine.BagChrome.drawItemIcon
-  for _, ball in ipairs(KurtBalls.LIST) do
-    ItemPicture.wrapImage(engine, ball.number, function()
-      local plain = pictureOf(BAG, BAG, function() draw(POKE_BALL, 0, 0) end)
-      return dressed(plain, BAG_SHELL, Art[ball.id], Art[ball.id].bag)
-    end)
-  end
+  ItemPicture.wrapImage(engine, ball.number, function()
+    local plain = pictureOf(BAG, BAG, function() draw(POKE_BALL, 0, 0) end)
+    return dressed(plain, BAG_SHELL, Art[ball.id], Art[ball.id].bag)
+  end)
 end
 
 -- The three frames of the one that is thrown, one over the other.
@@ -110,7 +112,7 @@ local function wrapOpening(open)
 end
 
 function KurtBallPainter.install(engine)
-  wrapBag(engine)
+  for _, ball in ipairs(KurtBalls.LIST) do KurtBallPainter.wrapIcon(engine, ball) end
   wrapThrown(engine.BattleUi)
   wrapOpening(engine.BallOpen)
 end

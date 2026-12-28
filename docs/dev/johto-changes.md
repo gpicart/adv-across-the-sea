@@ -59,4 +59,5 @@ Johto is in the code but closed (`open` in `adv_across_the_sea/src/Johto.lua`): 
 - JESSIE, JAMES and MEOWTH are in Johto, too, three times: the salesman of ROUTE 32 is not who he seems, a balloon comes down by the LAKE OF RAGE once LANCE has gone, and they wait at the door of the RADIO TOWER while TEAM ROCKET has it.
 - The salesman of MAGIKARP is in the POKéMON CENTER of OLIVINE CITY, and swears that he was never in KANTO or HOENN. A wise man of the TIN TOWER knows whose shadow went over you on the road.
 - The lift of GOLDENROD's DEPT. STORE goes to every floor, from the fifth to B1F, and its list begins at the floor where it is.
+- The GS BALL: once you are the CHAMPION of any region PROF. OAK calls you to his LAB and gives it to you, and KURT looks at it for a day in AZALEA TOWN. Then the shrine of ILEX FOREST waits for it, and CELEBI comes down. If you don't catch it, it comes back another day.
 - The man who sells three moves for coins outside GOLDENROD's GAME CORNER is dressed in violet, as the tutors of Advance Movesets are.

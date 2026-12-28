@@ -1,7 +1,8 @@
 -- What sets KURT's BALLS apart, over a POKé BALL (src/KurtBallPainter.lua):
 -- `shell`, the four colours of its red half, and `bag` and `thrown`, what is
 -- drawn on it with the letters of `colors`, in the bag and in a battle, from
--- the cell x, y.
+-- the cell x, y.  The GS BALL is one more, which nobody throws; `base` is its
+-- lower half.
 return {
   ["FAST BALL"] = {
     shell = { { 255, 148, 49 }, { 222, 99, 49 }, { 255, 222, 156 }, { 148, 66, 41 } },
@@ -81,6 +82,14 @@ return {
     } },
     thrown = { x = 2, y = 3, rows = {
       "....CYYY....", "..C.C.CYy...", "..C.CC.Yy...", ".CCCC.YYy...", ".CCc.yy.....", "..c.........",
+    } },
+  },
+  ["GS BALL"] = {
+    shell = { { 247, 198, 58 }, { 214, 148, 41 }, { 255, 239, 165 }, { 156, 99, 33 } },
+    base = { { 214, 222, 239 }, { 148, 156, 181 } },
+    colors = { G = { 132, 74, 25 }, g = { 255, 239, 165 } },
+    bag = { x = 8, y = 7, rows = {
+      ".GGG..GGG.", "Gg...Gg...", "G.GG..GG..", "Gg.G.g..Gg", ".GGG.GGG..",
     } },
   },
 }

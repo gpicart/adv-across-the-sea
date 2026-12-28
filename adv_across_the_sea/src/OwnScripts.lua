@@ -423,6 +423,11 @@ function STEPS:await(step)
   self:steps(choose(step.cases or {}, step.no, 1))
 end
 
+-- A scene of our own over the map, that a special plays until it is over.
+function STEPS:watch(step)
+  self:add({ op = "closemessage" }, { op = "special", [1] = named(self.names.own, step[2]) }, { op = "waitstate" })
+end
+
 -- The player's POKéMON are shown, for one to be chosen: a special says which.
 function STEPS:party()
   self:add({ op = "closemessage" }, { op = "special", [1] = self.names.specials.ChoosePartyMon }, { op = "waitstate" })
