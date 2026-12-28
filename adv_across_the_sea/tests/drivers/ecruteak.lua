@@ -10,7 +10,7 @@ local U, M = Kit.U, Kit.M
 local ROAD_35, ROAD_36, ROAD_37 = "JO_ROUTE_35", "JO_ROUTE_36", "JO_ROUTE_37"
 local PARK, TOWN, GYM = "JO_NATIONAL_PARK", "JO_ECRUTEAK_CITY", "JO_ECRUTEAK_GYM"
 local THEATER, TOWER, CELLAR = "JO_DANCE_THEATER", "JO_BURNED_TOWER_1F", "JO_BURNED_TOWER_B1F"
-local EEVEE = 133
+local EEVEE, SPEAROW = 133, 21
 local STILL = 30 -- frames for a picture to settle
 
 local function setUp() J.begin("JO_GOLDENROD_CITY", 31, 7) end
@@ -47,11 +47,61 @@ local function roads()
   J.cross(ROAD_36, "JO_VIOLET_CITY")
   J.cross(ROAD_36, ROAD_37)
   J.cross(ROAD_37, TOWN)
-  talkTo("JO_ROUTE_35_GATE", 3, 5, "left", "letter")
-  Kit.check(flag("KENYA_GIVEN"), "the SPEAROW and its letter")
-  Kit.equal(#M.Session.party, 2, "one POKéMON more")
+end
+
+local function mail() return require("src.core.game3.mail") end
+local function carries(mon) return mail().monHasMail(mon) end
+local function officer(name) talkTo("JO_ROUTE_35_GATE", 3, 5, "left", name) end
+
+-- The letter on the screen, as READ shows it from the team.
+local function readLetter(mon)
+  local view = require("src.ui.game3.rse.mail")
+  view.read(mail().get(M.Session, mon.mail), { session = M.Session })
+  U.wait(STILL)
+  Kit.shot("letter-read")
+  Kit.check(view.isOpen(), "the letter is read")
+  Kit.press("b", function() return not view.isOpen() end, 100)
+end
+
+-- KENYA with its letter; without it, the sleeper gives nothing and the
+-- officer writes it again.
+local function letter()
+  officer("letter")
+  local kenya = M.Session.party[2]
+  Kit.check(flag("KENYA_GIVEN") and flag("KENYA_LETTER"), "the SPEAROW and its letter")
+  Kit.equal(kenya and kenya.nickname, "KENYA", "it has its name")
+  Kit.check(kenya and carries(kenya), "and carries the letter")
+  readLetter(kenya)
+  mail().takeMailFromMon(M.Session, kenya)
+  meets("JO_ROUTE_31", "sleepy", "sleeper-no-letter")
+  Kit.check(not flag("KENYA_READ"), "without it he sleeps on")
+  officer("letter-again")
+  Kit.check(carries(kenya), "it is written again")
   meets("JO_ROUTE_31", "sleepy", "sleeper")
   Kit.equal(has("ITEM_TM44"), 1, "REST from who is always asleep")
+  Kit.check(not carries(kenya), "who keeps the letter")
+  Kit.equal(#M.Session.party, 2, "and KENYA stays")
+  officer("letter-thanks")
+  Kit.check(flag("KENYA_THANKED"), "the officer gives thanks")
+end
+
+-- A save from before the letter was MAIL: a SPEAROW without it.
+local function old()
+  M.Party.giveMonToPlayer(M.Session, SPEAROW, 10)
+  Kit.setFlag(J.flagId("KENYA_GIVEN"))
+  meets("JO_ROUTE_31", "sleepy", "old-sleeper")
+  Kit.check(flag("KENYA_READ"), "the letter is taken for given")
+  Kit.equal(has("ITEM_TM44"), 1, "with its REST")
+end
+
+-- The same one, whose player goes to the officer first.
+local function oldAgain()
+  M.Party.giveMonToPlayer(M.Session, SPEAROW, 10)
+  Kit.setFlag(J.flagId("KENYA_GIVEN"))
+  officer("old-officer")
+  Kit.check(carries(M.Session.party[2]), "the SPEAROW of an old save gets the letter")
+  meets("JO_ROUTE_31", "sleepy", "old-sleeper-letter")
+  Kit.check(flag("KENYA_READ") and not carries(M.Session.party[2]), "and takes it to him")
 end
 
 local function grass()
@@ -182,8 +232,8 @@ local function gym()
   Kit.shot("morty-after")
 end
 
-local PARTS = { roads = roads, grass = grass, tree = tree, trainers = trainers, town = town, theater = theater,
-  tower = tower, gym = gym }
+local PARTS = { roads = roads, letter = letter, old = old, oldAgain = oldAgain, grass = grass, tree = tree,
+  trainers = trainers, town = town, theater = theater, tower = tower, gym = gym }
 local only = PARTS[os.getenv("PART") or ""]
 return Kit.run("ecruteak", only and { setUp, only }
-  or { setUp, roads, grass, tree, trainers, town, theater, tower, gym })
+  or { setUp, roads, letter, grass, tree, trainers, town, theater, tower, gym })

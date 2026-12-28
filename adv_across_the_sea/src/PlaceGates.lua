@@ -28,7 +28,8 @@ local function sideGate(id, west, east, people, scenes)
     doors = doors, scenes = scenes }
 end
 
--- The letter of this one, for a friend of his who is always asleep.
+-- The letter of this one, for a friend of his who is always asleep
+-- (src/KenyaLetter.lua).  He writes it again for whoever is without it.
 local LETTER = {
   { "ifSet", "KENYA_THANKED", yes = {
     { "say", "He was asleep, wasn't he? Ha!\nWhat did I tell you?" },
@@ -37,18 +38,30 @@ local LETTER = {
     { "item", "ITEM_HP_UP" },
     { "set", "KENYA_THANKED" },
   }, no = { { "ifSet", "KENYA_GIVEN", yes = {
-    { "say", "My friend is on ROUTE 31. He's round,\nand he sleeps all day." },
+    { "call", "kenyaLetter", cases = { {
+      { "say", "My friend is on ROUTE 31. He's round,\nand he sleeps all day." },
+    }, {
+      { "set", "KENYA_LETTER" },
+      { "say", "Hm? None of your POKéMON has my\nletter! Wait, I'll write it again." },
+      { "got", "{STR_VAR_1} is holding\nthe letter!" },
+      { "say", "My friend is on ROUTE 31. He's round,\nand he sleeps all day." },
+    } }, no = {
+      { "say", "Hm? None of your POKéMON has my\nletter! I can write it again…\\p"
+        .. "But they all have something in their\nhands. Take it off one of them first." },
+    } },
   }, no = {
     { "ask", "Excuse me! Would you do me a favor?\\p"
       .. "I have a letter for a friend on ROUTE\n31, and a SPEAROW that knows the way.\\p"
       .. "Will you take them with you?", yes = {
-      { "mon", "SPEAROW", 10, yes = {
+      { "call", "kenyaRoom", cases = { { { "mon", "SPEAROW", 10, yes = {
+        { "call", "kenyaComes" },
         { "set", "KENYA_GIVEN" },
-        { "got", "{PLAYER} received SPEAROW,\nand the letter!" },
+        { "set", "KENYA_LETTER" },
+        { "got", "{PLAYER} received KENYA,\nthe SPEAROW with the letter!" },
         { "say", "You're a star! He's round, and he\nsleeps all day. You can't miss him.\\p"
-          .. "And the SPEAROW, keep it. It likes\nto travel." },
-      }, no = {
-        { "say", "But you've no room for another\nPOKéMON…" },
+          .. "And KENYA, keep it. It likes to\ntravel." },
+      } } } }, no = {
+        { "say", "But you've no room for another\nPOKéMON on your team…" },
       } },
     }, no = {
       { "say", "Oh… Well, never mind." },
