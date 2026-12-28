@@ -189,7 +189,8 @@ function MapGrid:solids(things)
   local out = {}
   for _, row in ipairs(self.place.things or {}) do
     local thing = assert(things[row[1]], row[1])
-    for up = 0, thing.cells[2] - 1 + (thing.behind or 0) do
+    -- What lies on the ground takes none of it.
+    for up = 0, thing.flat and -1 or thing.cells[2] - 1 + (thing.behind or 0) do
       for column = 1, thing.cells[1] do
         if isShut(thing, column, up) then out[(row[3] - up) * self.width + row[2] + column - 1] = true end
       end

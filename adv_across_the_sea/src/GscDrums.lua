@@ -30,6 +30,7 @@ local LEVELS = { x = 88, X = 112, o = 64, ["-"] = 44 }
 local ROLL = { [SNARE] = "..........o.xxXX", [KICK] = "X.......x......." }
 
 GscDrums.OPENING = { [RIM] = "........o.o.xxxx" }
+GscDrums.OPENING_IN_THIRDS = { [RIM] = "......o.oxxx" }
 
 -- `isWhole`: all of it is played, whatever Crystal's drums do; `isAlone`: and
 -- Crystal's are not.
@@ -49,6 +50,11 @@ GscDrums.RHYTHMS = {
   parade = { [KICK] = "x.......x.......", [RIM] = { "x.o.x.oox.o.x.oo", "x.o.x.oox.oox.oo" },
     [TAMBOURINE] = "..o...o...o...o.",
     fill = {} },
+  -- In thirds, for a row with `thirds`.
+  jig = { [KICK] = "x..o..x..o..", [SNARE] = "...x.....x..", [RIM] = { "x.o..ox.o..o", "x.o..ox.o.oo" },
+    [TAMBOURINE] = "..o..o..o..o", fill = { [KICK] = "x.....x.....", [SNARE] = "...x..x.xXXX" }, isWhole = true },
+  tread = { [KICK] = "X.....x.....", [SNARE] = { "...x.o...x.o", "...x.o...xoo" }, [HAT] = "o..o..o..o..",
+    fill = { [KICK] = "X.....x.....", [SNARE] = "......o.oxxX" } },
   triple = { [KICK] = "X...........", [RIM] = { "x.oox.x.x.x.", "x.oox.x.xxxx" },
     [TAMBOURINE] = "....o...o...", fill = {},
     isWhole = true },

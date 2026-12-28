@@ -79,20 +79,22 @@ local function cockpit(p, glass)
   p:box(WHITE, LONG - 11, HIGH - 11, 3, 1)
 end
 
--- `night`: its lights are on.
+-- The train on the canvas `p`; `night`: its lights are on.
+function TrainPicture.paint(p, night)
+  local glass = night and LAMPS or GLASS
+  body(p)
+  for _, x in ipairs({ 34, 166 }) do joint(p, x) end
+  for _, x in ipairs(PANES) do
+    pane(p, x, 11, 14, 11, glass)
+  end
+  p:box(INK, SEAT.x - 1, SEAT.y - 1, SEAT.w + 2, SEAT.h + 2)
+  p:box(glass[2], SEAT.x, SEAT.y, SEAT.w, SEAT.h)
+  p:box(glass[1], SEAT.x, SEAT.y, SEAT.w, 2)
+  cockpit(p, glass)
+end
+
 local function train(night)
-  return Pixels.image(LONG, HIGH, function(p)
-    local glass = night and LAMPS or GLASS
-    body(p)
-    for _, x in ipairs({ 34, 166 }) do joint(p, x) end
-    for _, x in ipairs(PANES) do
-      pane(p, x, 11, 14, 11, glass)
-    end
-    p:box(INK, SEAT.x - 1, SEAT.y - 1, SEAT.w + 2, SEAT.h + 2)
-    p:box(glass[2], SEAT.x, SEAT.y, SEAT.w, SEAT.h)
-    p:box(glass[1], SEAT.x, SEAT.y, SEAT.w, 2)
-    cockpit(p, glass)
-  end)
+  return Pixels.image(LONG, HIGH, function(p) TrainPicture.paint(p, night) end)
 end
 
 -- The parts of the train that shine at night.

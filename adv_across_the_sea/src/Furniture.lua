@@ -57,7 +57,14 @@ local OldShelves = require(folder .. "OldShelves")
 local OldStairs = require(folder .. "OldStairs")
 local OldTables = require(folder .. "OldTables")
 local OldWallThings = require(folder .. "OldWallThings")
-local RadioPieces = require(folder .. "RadioPieces")
+local StudioDecor = require(folder .. "StudioDecor")
+local StudioDesks = require(folder .. "StudioDesks")
+local StudioGear = require(folder .. "StudioGear")
+local StudioStairs = require(folder .. "StudioStairs")
+local StudioWalls = require(folder .. "StudioWalls")
+local PottedPlants = require(folder .. "PottedPlants")
+local StationThings = require(folder .. "StationThings")
+local StationHall = require(folder .. "StationHall")
 local RocketMachine = require(folder .. "RocketMachine")
 local RuinPieces = require(folder .. "RuinPieces")
 local SkyGym = require(folder .. "SkyGym")
@@ -85,6 +92,7 @@ Furniture.walls = {
 }
 
 OldRoomWalls.add(Furniture.walls)
+Furniture.walls.station = { draw = StationHall.draw }
 
 Furniture.plans = {
   hideout = { pair = "building__silph_co", floor = 0x281, shade = 0x282, last = 0x29A, lastShade = 0x299,
@@ -95,10 +103,7 @@ Furniture.plans = {
     high = 0x289, low = 0x291,
     left = { top = 0x288, side = 0x290, last = 0x290, high = 0x2DE, low = 0x2E6, foot = 0x2B4 },
     right = { top = 0x28C, side = 0x294, last = 0x294, high = 0x2DF, low = 0x2E7, foot = 0x2B3 } },
-  office = { pair = "building__silph_co", floor = 0x334, shade = 0x335, last = 0x334, lastShade = 0x335,
-    high = 0x330, low = 0x338, thin = { face = { 214, 214, 181 }, line = { 181, 107, 165 } },
-    left = { top = 0x288, side = 0x290, last = 0x290, high = 0x33E, low = 0x346, foot = 0x33A },
-    right = { top = 0x28C, side = 0x294, last = 0x294, high = 0x33F, low = 0x347, foot = 0x339 } },
+  studio = { draw = StudioWalls.draw },
 }
 
 -- Mats of straw, as many as are asked for.
@@ -219,10 +224,11 @@ Furniture.pieces = {
     rows = { { 0x015, 0x028, 0x028 }, { 0x005, 0x006, 0x007 }, { 0x00D, 0x00E, 0x00F } } },
 }
 for _, more in ipairs({ FarmPieces, HideoutPieces, TowerFloor, IceFloor, RocketMachine, GymPieces,
-  TowerRails, TowerStairs, RadioPieces, UndergroundPieces, DragonFloor, CasinoPieces,
+  TowerRails, TowerStairs, UndergroundPieces, DragonFloor, CasinoPieces,
   LeagueRooms, TinPieces, TinRoof, RuinPieces, SkyGym, GhostFloor,
   CraterFloor, FrostPieces, TreeFloor, DojoFloor, FoundryFloor, GreenhouseFloor,
   KurtsWorkshop, OldShelves, OldWallThings, OldHearth, OldTables, OldFloorThings,
-  OldHomeThings, OldStairs }) do more.add(Furniture.pieces) end
+  OldHomeThings, OldStairs, StudioStairs, StudioDesks, StudioGear, StudioDecor, PottedPlants, StationHall,
+  StationThings }) do more.add(Furniture.pieces) end
 
 return Furniture

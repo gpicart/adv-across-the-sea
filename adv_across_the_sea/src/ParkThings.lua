@@ -3,7 +3,9 @@
 -- the fountain in src/ParkFountain.lua.
 local folder = (...):gsub("[^.]+$", "")
 local HostTiles = require(folder .. "HostTiles")
+local ParkFloor = require(folder .. "ParkFloor")
 local ParkFountain = require(folder .. "ParkFountain")
+local ParkGarden = require(folder .. "ParkGarden")
 local Parts = require(folder .. "HouseParts")
 local Picture = require(folder .. "Picture")
 
@@ -30,8 +32,18 @@ local function bench()
   end)
 end
 
+local FIVE_STEPS = { { 1, 0, 0 }, { 2, 0, 0 }, { 3, 0, 0 }, { 4, 0, 0 }, { 5, 0, 0 } }
+
 local THINGS = {
   fountain = { cells = { 3, 2 }, high = 4, draw = ParkFountain.draw, frames = ParkFountain.FRAMES },
+  pool = { cells = { 15, 11 }, high = 11, flat = true, draw = ParkFloor.pool, frames = ParkFloor.FRAMES },
+  parkEmblem = { cells = { 5, 5 }, high = 5, flat = true, draw = ParkFloor.emblem },
+  flowerBed = { cells = { 8, 2 }, high = 3, draw = ParkGarden.bed, frames = ParkGarden.FRAMES },
+  urn = { cells = { 1, 1 }, high = 2, draw = ParkGarden.urn, frames = ParkGarden.FRAMES },
+  parkLamp = { cells = { 1, 1 }, high = 3, draw = ParkGarden.lamp },
+  parkBin = { cells = { 1, 1 }, high = 2, draw = ParkGarden.bin },
+  -- Its posts are in the hedges, and one walks between them.
+  roseArch = { cells = { 7, 1 }, high = 4, draw = ParkGarden.arch, steps = FIVE_STEPS },
   bench = { cells = { 2, 1 }, high = 2, draw = bench },
 }
 
