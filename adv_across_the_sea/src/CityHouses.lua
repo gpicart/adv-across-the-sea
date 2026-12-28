@@ -10,7 +10,6 @@ local CityHouses = {}
 local INK, GRAY, WHITE = Parts.INK, Parts.GRAY, Parts.WHITE
 local STONE = { { 247, 247, 255 }, { 222, 222, 239 }, { 189, 189, 214 }, { 148, 148, 181 } }
 local GLASS = { { 206, 239, 255 }, { 140, 206, 247 }, { 90, 165, 230 }, { 58, 115, 189 } }
-local GOLD = { { 255, 239, 148 }, { 247, 206, 74 }, { 214, 156, 41 }, { 156, 107, 41 } }
 local RED = { { 255, 165, 132 }, { 231, 90, 74 }, { 181, 49, 58 } }
 local SLEEPER = { { 156, 107, 82 }, { 107, 74, 66 } }
 local STEEL = { { 206, 222, 239 }, { 156, 181, 214 }, { 115, 140, 181 }, { 82, 99, 148 }, { 58, 74, 115 } }
@@ -55,112 +54,6 @@ local function canopy(c, tones, x, y, w)
   c:box(tones[1], x + 1, y + 1, w - 2, 2)
   c:box(tones[2], x + 1, y + 3, w - 2, 2)
   c:box(tones[3], x + 1, y + 5, w - 2, 2)
-end
-
-local function disc(c, tone, x, y, radius)
-  for line = -radius, radius do
-    local half = math.floor(math.sqrt(radius * radius + radius - line * line))
-    c:box(tone, x - half, y + line, half * 2 + 1, 1)
-  end
-end
-
--- What the tower sends out: waves around a point.
-local function emblem(c, x, y)
-  disc(c, INK, x, y, 11)
-  disc(c, GOLD[3], x, y, 10)
-  disc(c, GOLD[2], x - 1, y - 1, 8)
-  for _, ring in ipairs({ { 7, WHITE }, { 5, RED[2] }, { 3, WHITE }, { 1, RED[3] } }) do
-    disc(c, ring[2], x, y, ring[1])
-  end
-end
-
-local function mast(c, x, y, foot)
-  for line = y, foot do
-    local half = line < y + 8 and 0 or line < y + 22 and 1 or 2
-    local tones = math.floor((line - y) / 6) % 2 == 0 and RED or { STONE[1], STONE[2], STONE[3] }
-    c:box(INK, x - half - 1, line, half * 2 + 3, 1)
-    c:box(tones[2], x - half, line, half * 2 + 1, 1)
-    if half > 0 then c:box(tones[1], x - half, line, 1, 1) end
-    if half > 1 then c:box(tones[3], x + half, line, 1, 1) end
-  end
-  for i, line in ipairs({ y + 9, y + 16, y + 24 }) do
-    local half = 3 + i * 2
-    c:box(INK, x - half - 1, line - 1, half * 2 + 3, 3)
-    c:box(STEEL[1], x - half, line, half * 2 + 1, 1)
-  end
-end
-
-local function dish(c, x, y)
-  c:box(INK, x + 3, y + 9, 4, 8)
-  c:box(STONE[3], x + 4, y + 9, 2, 8)
-  disc(c, INK, x + 4, y + 5, 6)
-  disc(c, STONE[2], x + 4, y + 5, 5)
-  disc(c, STONE[4], x + 5, y + 6, 3)
-  disc(c, STONE[1], x + 3, y + 4, 2)
-  c:box(INK, x + 5, y + 6, 2, 2)
-end
-
--- The flat top of a part of the tower, seen from above as deep as it is, with
--- a low wall around it.
-local function deck(c, tones, x, y, w, h)
-  c:box(INK, x, y, w, h)
-  c:box(tones[2], x + 1, y + 1, w - 2, h - 1)
-  c:box(tones[1], x + 1, y + 1, w - 2, 1)
-  c:box(tones[1], x + 1, y + 1, 1, h - 1)
-  c:box(INK, x + 4, y + 4, w - 8, h - 6)
-  c:box(tones[3], x + 5, y + 5, w - 10, h - 8)
-  c:box(tones[4], x + 5, y + 5, w - 10, 2)
-end
-
--- The floor to look out from, wider than the rest: its top and its front.
-local function lookout(c, x, y, w)
-  deck(c, STEEL, x, y, w, 27)
-  block(c, GOLD, x, y + 26, w, 20)
-  band(c, x + 4, y + 30, w - 8, 9, 9)
-  c:box(GOLD[4], x + 1, y + 43, w - 2, 2)
-end
-
-local function towerBody(c, x, y, w, h)
-  block(c, STONE, x, y, w, h)
-  c:box(STONE[4], x + 1, y, w - 2, 4)
-  for line = y + 28, y + h - 12, 11 do band(c, x + 5, line, w - 12, 8, 10) end
-  for _, side in ipairs({ x + 1, x + w - 5 }) do
-    c:box(GOLD[2], side + 1, y + 2, 2, h - 4)
-    c:box(GOLD[4], side + 3, y + 2, 1, h - 4)
-  end
-end
-
-local function hall(c, x, y, w, h)
-  block(c, STONE, x, y, w, h)
-  c:box(INK, x, y, w, 7)
-  c:box(GOLD[1], x + 1, y + 1, w - 2, 1)
-  c:box(GOLD[2], x + 1, y + 2, w - 2, 3)
-  c:box(GOLD[4], x + 1, y + 5, w - 2, 1)
-  c:box(STONE[3], x + 1, y + 7, w - 2, 3)
-  c:box(STEEL[4], x + 1, y + h - 6, w - 2, 5)
-  c:box(STEEL[3], x + 1, y + h - 6, w - 2, 1)
-end
-
--- The RADIO TOWER, its door on the fourth cell.
-function CityHouses.radioTower()
-  return Picture.draw(112, 192, function(c)
-    deck(c, STONE, 4, 106, 104, 38)
-    c:box(STONE[4], 92, 114, 7, 24)
-    c:box(STONE[4], 24, 135, 75, 3)
-    towerBody(c, 20, 66, 72, 69)
-    lookout(c, 12, 22, 88)
-    c:box(STEEL[4], 58, 40, 14, 3)
-    mast(c, 55, 2, 40)
-    c:box(STEEL[4], 33, 39, 10, 2)
-    dish(c, 26, 23)
-    emblem(c, 55, 81)
-    hall(c, 4, 143, 104, 47)
-    band(c, 11, 157, 28, 14, 7)
-    band(c, 72, 157, 28, 14, 7)
-    canopy(c, RED, 41, 158, 30)
-    entrance(c, 48, 166, 24)
-    c:box(GRAY, 5, 190, 104, 1)
-  end)
 end
 
 local ROOF = { w = 144, high = 14, deep = 58 }

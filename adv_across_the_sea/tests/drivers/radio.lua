@@ -45,8 +45,8 @@ local function before()
   look(floor(1), { { 7, 3 }, { 11, 7 } }, "desk")
   talkTo(floor(1), 6, 5, "down", "reception")
   meets(floor(2), "guard", "guard")
-  look(TOWN, { { 22, 7 }, { 19, 38 } }, "entrance")
-  through(TOWN, 22, 7, "up", SWITCHES, "down the northern stairs")
+  look(TOWN, { { 19, 8 }, { 18, 39 } }, "entrance")
+  through(TOWN, 19, 8, "up", SWITCHES, "down the northern stairs")
   through(SWITCHES, 22, 26, "up", TUNNEL, "and to the tunnel")
   through(TUNNEL, 3, 36, "up", SWITCHES, "out by the southern ones")
   through(SWITCHES, 5, 28, "down", TOWN, "to the street")
@@ -85,7 +85,7 @@ end
 
 local function city()
   taken(1)
-  look(TOWN, { { 17, 22 }, { 24, 19 }, { 31, 11 }, { 31, 31 }, { 33, 25 }, { 21, 41 }, { 42, 12 } }, "city")
+  look(TOWN, { { 17, 22 }, { 21, 20 }, { 31, 11 }, { 31, 31 }, { 33, 25 }, { 21, 40 }, { 42, 12 } }, "city")
   meets(TOWN, "rocket17", "street-guard")
 end
 

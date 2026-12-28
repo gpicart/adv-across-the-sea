@@ -25,15 +25,34 @@ local function cut(light, left, top)
   return ("%d,%d,%d,%d"):format(x - left, y - top, right - x, bottom - y)
 end
 
+-- Whether another building stands before a light: one drawn later has a
+-- colour in the middle of its box.
+local function isHidden(cell, after, box, pictures)
+  local x, y, w, h = box:match("(%d+),(%d+),(%d+),(%d+)")
+  x, y = x + math.floor(w / 2), y + math.floor(h / 2)
+  for at = after + 1, #cell.things do
+    local thing = cell.things[at]
+    local picture = pictures(thing.name)
+    local column = (cell.x - thing.x) * CELL + x
+    local line = picture.height - (thing.y + 1 - cell.y) * CELL + y
+    if column < picture.width and line >= 0 and picture.pixels and picture.pixels[line * picture.width + column] then
+      return true
+    end
+  end
+  return false
+end
+
 -- The boxes on a cell, by kind; nothing when a picture has no light there.
 local function boxesOf(cell, pictures)
   local out = {}
-  for _, thing in ipairs(cell.things) do
+  for at, thing in ipairs(cell.things) do
     local picture = pictures(thing.name)
     local left, top = (cell.x - thing.x) * CELL, picture.height - (thing.y + 1 - cell.y) * CELL
     for _, light in ipairs(picture.lights or {}) do
       local box = cut(light, left, top)
-      if box then out[light.kind] = out[light.kind] and out[light.kind] .. " " .. box or box end
+      if box and not isHidden(cell, at, box, pictures) then
+        out[light.kind] = out[light.kind] and out[light.kind] .. " " .. box or box
+      end
     end
   end
   return next(out) and out

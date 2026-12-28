@@ -218,6 +218,7 @@ JohtoStory.flags = {
   ODD_EGG_GIVEN = 0x1EB, -- by the DAY-CARE MAN
   BUGSY_U_TURN = 0x1EC, -- his TM of it, that needs Advance Movesets
   KENYA_LETTER = 0x1ED, -- it was MAIL when it was given (src/KenyaLetter.lua)
+  BILL_OFF_HOME = 0x1EE,
 }
 JohtoStory.start = { "SILVER_OFF_ROAD", "FRIEND_OUTSIDE", "GUIDE_OUTSIDE", "ROAD_BUSY", "OFFICER_GONE",
   "EARL_OUTSIDE", "AIDE_AWAY", "KURT_IN_WELL", "SLOWPOKE_AWAY", "SILVER_OFF_AZALEA",
@@ -784,6 +785,10 @@ JohtoStory.marts = {
   storeBattle = { "ITEM_X_SPEED", "ITEM_X_SPECIAL", "ITEM_X_DEFEND", "ITEM_X_ATTACK", "ITEM_DIRE_HIT",
     "ITEM_GUARD_SPEC", "ITEM_X_ACCURACY" },
   storeVitamins = { "ITEM_PROTEIN", "ITEM_IRON", "ITEM_CARBOS", "ITEM_ZINC", "ITEM_CALCIUM", "ITEM_HP_UP" },
+  -- Advance Evolutions knows that they are sold here, and does not give them to
+  -- the clerk of the vitamins too.
+  storeStones = { "ITEM_FIRE_STONE", "ITEM_WATER_STONE", "ITEM_THUNDER_STONE", "ITEM_LEAF_STONE", "ITEM_SUN_STONE",
+    "ITEM_MOON_STONE" },
   storeMachines = { "ITEM_TM10", "ITEM_TM16", "ITEM_TM17", "ITEM_TM20", "ITEM_TM27", "ITEM_TM33" },
 }
 

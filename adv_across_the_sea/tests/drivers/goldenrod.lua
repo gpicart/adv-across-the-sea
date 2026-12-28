@@ -32,8 +32,8 @@ end
 local function city()
   J.cross(ROAD, TOWN)
   J.cross(TOWN, ROAD)
-  local spots = { { 31, 6 }, { 14, 20 }, { 24, 17 }, { 38, 9 }, { 44, 14 }, { 37, 21 }, { 24, 27 },
-    { 26, 36 }, { 39, 36 }, { 47, 38 }, { 30, 44 }, { 15, 38 } }
+  local spots = { { 31, 6 }, { 14, 20 }, { 22, 18 }, { 38, 9 }, { 44, 14 }, { 37, 21 }, { 24, 27 },
+    { 26, 36 }, { 39, 36 }, { 45, 38 }, { 30, 44 }, { 18, 39 }, { 12, 33 } }
   for i, at in ipairs(spots) do
     Kit.go(TOWN, at[1], at[2], "down")
     U.wait(STILL)
@@ -47,6 +47,7 @@ local function insides()
   Kit.shot("bike-shop")
   talks("JO_GOLDENROD_NAMES_HOUSE", 5, 3, "up", "name-rater")
   talks("JO_GOLDENROD_FRIENDS_HOUSE", 1, 5, "up", "friend")
+  talks("JO_GOLDENROD_BILLS_HOUSE", 7, 4, "right", "bills-mother")
   talks("JO_GOLDENROD_STATION", 7, 8, "up", "station")
   talks("JO_RADIO_TOWER_1F", 13, 5, "down", "radio-tower")
   talks("JO_GOLDENROD_FLOWER_SHOP", 3, 5, "up", "flower-shop")
@@ -62,6 +63,39 @@ local function buys(floor, x, y, way)
   for _ = 1, 12 do Kit.tap("b", 20) end
 end
 
+-- The items of the clerk of 4F in front of that column, with the list open.
+local function stock(x)
+  local shop = require("src.ui.game3.shop_menu")
+  Kit.go(STORE .. "4F", x, 11, "down")
+  Kit.tap("a", 90)
+  Kit.press("a", function() return shop.state == "list" end, 20)
+  local sold = {}
+  for _, id in ipairs(shop._items) do sold[id] = true end
+  return shop._items, sold
+end
+
+local function leavesShop() for _ = 1, 12 do Kit.tap("b", 20) end end
+
+-- The six stones have a clerk of their own, also beside Advance Evolutions, and
+-- the MOON STONE, which has no price in the games, costs what the others do.
+local STONES, STONE_PRICE, MONEY = { 95, 97, 96, 98, 93, 94 }, 2100, 5000
+
+local function stones()
+  local _, vitamins = stock(3)
+  leavesShop()
+  Kit.session().money = MONEY
+  local items = stock(5)
+  Kit.equal(table.concat(items, " "), table.concat(STONES, " "), "the clerk of the stones")
+  for _, id in ipairs(STONES) do Kit.check(not vitamins[id], "stone " .. id .. " is only there") end
+  for _ = 2, #STONES do Kit.tap("down", 10) end
+  Kit.shot("store-stones")
+  Kit.press("a", function() return has("ITEM_MOON_STONE") == 1 end, 20)
+  Kit.equal(Kit.session().money, MONEY - STONE_PRICE, "what a MOON STONE costs")
+  leavesShop()
+  U.wait(STILL)
+  Kit.shot("store-clerks")
+end
+
 local function store()
   talks(STORE .. "1F", 6, 12, "up", "store-1F")
   talkTo(STORE .. "2F", 6, 7, "up")
@@ -69,6 +103,7 @@ local function store()
   buys("2F", 3, 8, "left")
   buys("3F", 10, 7, "down")
   buys("4F", 3, 11, "down")
+  stones()
   buys("5F", 3, 7, "left")
   talks(STORE .. "ROOF", 11, 4, "up", "store-roof")
 end

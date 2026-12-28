@@ -1,5 +1,6 @@
 -- The maps of a region that is read from no game, added to Emerald's.
 local folder = (...):gsub("[^.]+$", "")
+local CopiedCells = require(folder .. "CopiedCells")
 local Doorways = require(folder .. "Doorways")
 local OwnEscapes = require(folder .. "OwnEscapes")
 local OwnPlaces = require(folder .. "OwnPlaces")
@@ -73,6 +74,10 @@ function OwnMaps.install(region, import, engine, songs, maps, bundle, sectionOf)
     local blocks, section = import.blocks[place.id], sectionOf(place.id)
     if place.like then
       added[place.id] = OwnMaps.like(region, place, assert(maps[place.like], place.like), section)
+      if place.copies then
+        local def = added[place.id]
+        def.midLayout = CopiedCells.layout(def.midLayout, place.copies, place.id, engine.LayoutNative.fromDecoded)
+      end
       if place.west then openWest(added[place.id], place, maps, engine) end
     else
       added[place.id] = OwnMaps.define(region, place, blocks, engine, songs, section)
