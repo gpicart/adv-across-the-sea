@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- The move of an HM can always be forgotten like any other: when a POKéMON levels up, with a TM, with a tutor and when it remembers a move. Before, FREE HM had to be on and the HM in the BAG.
 - Other mods can ask who comes out in the morning, by day and at night on each map of Johto. With the next Advance Dex, SELECT in the DEXNAV shows it.
 - The BADGES of Kanto and Hoenn on the TRAINER PASS are in several colours each, like those of Johto. Each had a single colour before, and Hoenn's first two looked almost the same.
 - The two ADMINS of the ROCKET WAREHOUSE of FIVE ISLAND fight together.
