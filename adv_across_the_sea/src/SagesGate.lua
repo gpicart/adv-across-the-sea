@@ -85,23 +85,6 @@ local function window(c, x)
     { INK, -1, 31, 37, 3 }, { RED[1], 0, 32, 35, 1 } }, x)
 end
 
-local FLAME = { ".....r.....", "....rr.....", "....rrr..r.", ".r.rror.rr.", ".rrroorrrr.", ".rroooorrr.", "rrooyoooor.",
-  "rroyyyooor.", "rroyyyyoor.", ".rroyyoor..", "..rrrrrr..." }
-local BELL = { "....kkk....", "....k.k....", "...ggggg...", "..gyggggd..", "..gyggggd..", "..gyggggd..",
-  "..ddddddd..", "..gyggggd..", ".gyggggggd.", ".ddddddddd.", "....kkk...." }
-local INKS = { r = RED[2], o = AMBER[3], y = AMBER[1], g = GOLD[2], d = GOLD[3], k = INK }
-
--- A scroll that hangs from its rod, with a picture and a line of writing.
-local function scroll(c, x, picture, cloth)
-  c:shade(x + 19, 13, 2, 21, { 0.86, 0.84, 0.8 })
-  c:boxes({ { INK, 0, 11, 19, 23 }, { cloth[2], 1, 12, 17, 21 }, { cloth[1], 1, 12, 17, 1 },
-    { PAPER[1], 3, 14, 13, 17 }, { INK, -1, 10, 21, 2 },
-    { GOLD[2], -1, 10, 2, 2 }, { GOLD[2], 18, 10, 2, 2 }, { INK, -1, 32, 21, 3 },
-    { GOLD[2], 0, 33, 19, 1 } }, x)
-  c:stamp(picture, INKS, x + 4, 15)
-  for i = 0, 4 do c:box(INK, x + 5 + i * 2, 28, i % 2 + 1, 1) end
-end
-
 local STREAMER = { "kwwk.", "kwwk.", ".kwwk", ".kwwk", "kwwk.", "kwwk.", ".kk.." }
 
 -- The rope of straw that marks the way as sacred, thicker in its middle.
@@ -118,16 +101,12 @@ local function rope(c)
   end
 end
 
-local INDIGO = { { 123, 148, 214 }, { 82, 99, 173 } }
-
 function SagesGate.draw(c)
   local wide, left = c.width, SagesGate.LEFT
   plaster(c)
   outside(c)
   window(c, 12)
   window(c, wide - 47)
-  scroll(c, 63, FLAME, INDIGO)
-  scroll(c, wide - 82, BELL, INDIGO)
   beam(c)
   rope(c)
   for _, x in ipairs({ 0, 51 }) do

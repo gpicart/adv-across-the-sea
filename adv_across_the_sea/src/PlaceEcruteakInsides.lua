@@ -40,7 +40,6 @@ local function home(id, at, mats, things, people, signs)
 end
 
 local BELL = "A bell as old as the towers. There's\nnot a speck of dust on it."
-local TOWER = "A small TIN TOWER, with each of its\nnine roofs."
 
 -- One of the sages who keep the way to the tower, by the BADGE that opens it.
 local GUARD = {
@@ -126,8 +125,8 @@ return {
     song = "MUS_RG_POKE_TOWER",
     room = { walls = "sages", width = 15, height = 14 },
     things = {
-      { "sagesBell", 1, 2 }, { "sagesTower", 12, 1 }, { "sagesLamp", 5, 3 }, { "sagesLamp", 9, 3 },
-      { "sagesMaple", 1, 11 }, { "sagesMaple", 13, 11 }, { "entrance", 6, 13 }, { "windLeaves", 5, 1 },
+      { "sagesBell", 1, 2 }, { "sagesLamp", 5, 3 }, { "sagesLamp", 9, 3 },
+      { "entrance", 6, 13 }, { "windLeaves", 5, 1 },
     },
     doors = { { 7, 13, "down", to = TOWN, at = 6 },
       { 7, 2, "opening", to = TOWN, at = 11 } },
@@ -146,7 +145,6 @@ return {
         } },
       } },
     },
-    signs = { { 4, 2, "“What burns, lights the way.”" }, { 10, 2, "“The bell rings for the pure.”" },
-      { 1, 4, BELL }, { 2, 4, BELL }, { 12, 4, TOWER }, { 13, 4, TOWER } },
+    signs = { { 1, 4, BELL }, { 2, 4, BELL } },
   },
 }
