@@ -9,7 +9,7 @@ local Kit = J.Kit
 local M = Kit.M
 local ROCK_SMASH = 249 -- a move's number
 
-local function setUp() J.begin("JO_OLIVINE_CITY", 24, 15) end
+local function setUp() J.begin("JO_OLIVINE_CITY", 23, 15) end
 
 local function land()
   J.wild("JO_ROUTE_36", 42, 4, "wild-36")
@@ -17,8 +17,8 @@ local function land()
 end
 
 local function rods()
-  J.fish("JO_OLIVINE_CITY", 24, 15, "down", "OLD", "rod-shore-old")
-  J.fish("JO_OLIVINE_CITY", 24, 15, "down", "GOOD", "rod-shore")
+  J.fish("JO_OLIVINE_CITY", 23, 15, "right", "OLD", "rod-shore-old")
+  J.fish("JO_OLIVINE_CITY", 23, 15, "right", "GOOD", "rod-shore")
   J.fish("JO_ROUTE_32", 10, 51, "down", "GOOD", "rod-bridge")
   J.fish("JO_ROUTE_44", 32, 3, "down", "GOOD", "rod-reeds")
   J.fish("JO_NEW_BARK_TOWN", 34, 13, "down", "SUPER", "rod-sea")

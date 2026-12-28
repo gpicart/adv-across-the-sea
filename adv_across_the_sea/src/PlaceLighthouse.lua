@@ -2,9 +2,11 @@
 -- JASMINE with AMPHY, the AMPHAROS that lights the sea and is ill.  Some
 -- corners are only reached by falling through a hole.
 local folder = (...):gsub("[^.]+$", "")
+local LighthouseRooms = require(folder .. "LighthouseRooms")
 local TowerFloor = require(folder .. "TowerFloor")
 local WayLists = require(folder .. "WayLists")
 local TOWN = "JO_OLIVINE_CITY"
+local FINISH = { "hall", [6] = "lantern" } -- src/LighthouseWalls.lua; the rest have boards
 
 local function id(number) return "JO_LIGHTHOUSE_" .. number .. "F" end
 
@@ -22,16 +24,18 @@ end
 
 -- `ways`: { "Up" or "Down", column, row, floor, which of its doors }.
 local function floor(number, ways, more)
-  local name = "lighthouse" .. number
-  local things, doors = { { name, 0, 0 } }, more.doors or {}
-  for _, row in ipairs(more.things or {}) do things[#things + 1] = row end
+  local name, things, doors = "lighthouse" .. number, {}, more.doors or {}
+  for _, row in ipairs(LighthouseRooms[number]) do things[#things + 1] = row end
+  for _, hole in ipairs(TowerFloor.holes(name)) do
+    if hole[1] % 2 == 0 then things[#things + 1] = { "brokenBoards", hole[1], hole[2] } end
+  end
   for _, way in ipairs(ways) do
-    things[#things + 1] = { "stone" .. way[1], way[2], way[3] }
+    things[#things + 1] = { "lighthouse" .. way[1], way[2], way[3] - 1 }
     doors[#doors + 1] = { way[2], way[3], "ladder", to = id(way[4]), at = way[5] }
   end
   return { id = id(number), mapType = 8, song = "MUS_RG_POKE_TOWER", things = things, doors = doors,
-    room = { walls = "laboratory", width = 16, height = #TowerFloor.ROWS[name] + 2 }, people = more.people,
-    signs = more.signs or {}, buried = more.buried, scenes = falls(number) }
+    room = { walls = "lighthouse", plan = TowerFloor.plan(name), floor = FINISH[number] or "deck" },
+    people = more.people, signs = more.signs or {}, buried = more.buried, scenes = falls(number), gates = more.gates }
 end
 
 local function ball(x, y, flag, item)
@@ -64,6 +68,10 @@ local JASMINE = {
     { "cry", "AMPHAROS" },
     { "walk", "amphy", "hop left", "hop left" },
     { "say", "AMPHY: Palu! Palulu!" },
+    { "set", "JASMINE_OFF_TOWER" },
+    { "sound", "SE_SWITCH" },
+    { "gates" },
+    { "say", "The great lamp shines again!" },
     THANKS,
     { "say", "JASMINE: …Oh, what a relief…\\p"
       .. "Thank you. Thank you so very much.\\pNow I can go back to the GYM…" },
@@ -72,7 +80,6 @@ local JASMINE = {
     { "walk", "amphy", "look down" },
     { "sound", "SE_EXIT" },
     { "leave", "jasmine" },
-    { "set", "JASMINE_OFF_TOWER" },
     { "clear", "JASMINE_OFF_GYM" },
   }, no = { { "ifIs", "AMPHY", 1, yes = {
     { "say", "JASMINE: The PHARMACY is in CIANWOOD,\nacross the sea from ROUTE 40…\\p"
@@ -102,7 +109,6 @@ local AMPHY = {
 
 return {
   floor(1, { { "Up", 1, 11, 2, 1 } }, {
-    things = { { "gymMat", 8, 17 } },
     doors = { { 8, 17, "down", to = TOWN, at = 8 }, { 9, 17, "down", to = TOWN, at = 8, aside = true } },
     people = {
       { "OBJ_EVENT_GFX_SAILOR", 6, 2, "down", name = "greeter", talk = {
@@ -167,7 +173,8 @@ return {
     buried = { { 1, 13, "ITEM_HYPER_POTION", hidden = "LIGHTHOUSE_HIDDEN_POTION" } },
   }),
   floor(6, { { "Down", 7, 15, 5, 1 } }, {
-    things = { { "lamp", 3, 8 } },
+    -- The lamp is AMPHY's: dark until it is well.
+    gates = { { "JASMINE_OFF_TOWER", "lampsShade", 0, 6 }, { "JASMINE_OFF_TOWER", "darkLamp", 3, 8 } },
     people = {
       { "jasmine", 6, 8, "down", hidden = "JASMINE_OFF_TOWER", talk = JASMINE },
       { "ampharos", 7, 8, "down", name = "amphy", talk = AMPHY },

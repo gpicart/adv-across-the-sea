@@ -62,36 +62,36 @@ return {
     tttttttttttttt,,.]....[.,,tttttttttttttttttt
     tttttttttttttt,,.]....[.,,tttttttttttttttttt
     tttttttttttttt,,.]....[.,,tttttttttttttttttt
-    tttt,,................,...........tttttttttt
-    tttt,,f,,,,,,,FFFF....FFFFFFFFFFFFtttttttttt
-    tttt,]f,,,,,,,,ff,....[,,,,,,,,,,,tttttttttt
-    tttt,],,,,,,,,,f,i....[,,,,,,,,,,,tttttttttt
-    tttt,]................[...........tttttttttt
-    tttt,]................[...........tttttttttt
-    tttt,]ff..f,,,,,,,......,,,,,,,,,,tttttttttt
-    tttt,]f,..f,,,,,,,......,,,,,,,,,,tttttttttt
-    tttt,]FF..FF,,,,,F......~~~~~~~~~~~~ttttttww
-    tttt,],,..,,,,,,,,......~~~~~~~~~~~~ttttttww
-    tttt,]..................~~~~~~~~~~~~ttttttww
-    tttt,]..................~~~~~~~~~~~~ttttttww
-    tttt,],,,,,F,,,,,,......~~~~~~~~~~~~ttttttww
-    tttt,],,,,,,,,,,,,......~~~~~~~~~~~~ttttttww
-    ,,,,,],,,,,,,,,,,,......~~~~~~~~~~~~~~~~~~ww
-    FFFFFF,,,,,,,,,,,,......~~~~~~~~~~~~~~~~~~ww
-    ....................................rrwwwwww
-    ....................................rrwwwwww
-    yyyyyyyyyy^^~~~~^^...i,~~~..,,,,,,,,~~rrrrww
-    yyyyyyyyyy^^~~~~^^....,~~~..,,,,,,,,~~rrrrww
-    ~~~~~~~~~~~~~~~~~,....,~~~..,,,,,,,,~~~~rrww
-    ~~~~~~~~~~~~~~~~~F....F~~~..,,,,,,,,~~~~rrww
-    ~~~~~~~~~~~~~~~~~,,,,,,~~~..........~~~~rrww
-    ~~~~~~~~~~~~~~~~~,,,,,,~~~.......i..~~~~rrww
-    ~~~~~~~~~~~~~~~~~,,,,,,~~~~~~~~~~~~~~~~~rrww
-    ~~~~~~~~~~~~~~~~~,,,,,,~~~~~~~~~~~~~~~~~rrww
-    ~~~~~~~~~~~~~~~~~,,,,,,~~~~~~~~~~~~~~~~~rrww
-    ~~~~~~~~~~~~~~~~~,,,,,,~~~~~~~~~~~~~~~~~rrww
-    rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrww
-    rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrww
+    tttt.............]....[...........tttttttttt
+    tttt..FF,,,,,,FFFF....FFFFFFFFFFFFtttttttttt
+    tttt.],,,,,,,,,,,,....[...........tttttttttt
+    tttt.],,,,,,,,,,,i....[...........tttttttttt
+    tttt.],,..............[...........tttttttttt
+    tttt.],,..............[...........tttttttttt
+    tttt.]................[.~~~~~~~~~~~~tttttttt
+    tttt.]................[.~~~~~~~~~~~~tttttttt
+    tttt.]FF..FF.....F....[.~~~~~~~~~~~~ttttttww
+    tttt.]................[.~~~~~~~~~~~~ttttttww
+    tttt.]................[.~~~~~~~~~~~~ttttttww
+    tttt.]................F.~~~~~~~~~~~~ttttttww
+    tttt.].....F............~~~~~~~~~~~~ttttttww
+    tttt.]..................~~~~~~~~~~~~ttttttww
+    .....]..................~~~~~~~~~~~~^^~~~~ww
+    FFFFFF.....F............~~~~~~~~~~~~^^~~~~ww
+    ............................~~~~~~~~~~wwwwww
+    ............................~~~~~~~~~~wwwwww
+    yyyyyyyyyy^^~~^^~......~~~..~~~~~~~~~~rrrrww
+    yyyyyyyyyy^^~~^^~......~~~.........~~~rrrrww
+    ~~~~~~~~~~~~~~~~~......~~~.........~~~~~rrww
+    ~~~~~~~~~~~~~~~~~......~~~.........~~~~~rrww
+    ~~~~~~~~~~~~~~~~~......~~~.........~~~~~rrww
+    ~~~~~~~~~~~~~~~~~......~~~.........~~~~~rrww
+    ~~~~~~~~~~~~~~~~~......~~~~~~~~~~~~~~~~~rrww
+    ~~~~~~~~~~~~~~~~~......~~~~~~~~~~~~~~~~~rrww
+    ~~~~~~~~~~~~~~~~~......~~~~~~~~~~~~~~~~~rrww
+    ~~~~~~~~~~~~~~~~~......~~~~~~~~~~~~~~~~~rrww
+    rrrrrrrrrrrrrrrr^^~~~~^^rrrrrrrrrrrrrrrrrrww
+    rrrrrrrrrrrrrrrr^^~~~~^^rrrrrrrrrrrrrrrrrrww
     wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww
     wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww
     wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww
@@ -102,9 +102,14 @@ return {
     { map = "JO_ROUTE_40", dir = "west", offset = 20 },
   },
   things = {
-    { "gym", 7, 11 }, { "gymSign", 14, 11 }, { "portHome", 24, 11 }, { "portHome", 29, 11 },
-    { "portHome", 12, 17 }, { "mart", 18, 19 }, { "portHome", 6, 23 }, { "center", 12, 23 },
-    { "lighthouse", 28, 29 }, { "portHall", 17, 34 }, { "gateLightBehind", 18, 29 },
+    { "olivineQuay", 0, 41 }, { "pierMat", 19, 29 },
+    { "gym", 7, 11 }, { "gymSign", 14, 11 }, { "coralHome", 24, 11 }, { "sandHome", 29, 11 },
+    { "fishersHome", 12, 17 }, { "mart", 18, 19 }, { "harbourCafe", 6, 23 }, { "center", 12, 23 },
+    { "lighthouse", 28, 29 }, { "lighthouseLamp", 28, 19 }, { "portHall", 17, 34 },
+    { "harbourSign", 20, 26 }, { "harbourSign", 33, 30 }, { "chain", 17, 29 }, { "chain", 18, 29 }, { "chain", 21, 29 },
+    { "chain", 22, 29 },
+    { "harbourLamp", 22, 26 }, { "harbourLamp", 27, 31 }, { "harbourLamp", 34, 31 },
+    { "cargo", 17, 35 }, { "nets", 20, 35 }, { "redParasol", 3, 27 }, { "blueParasol", 7, 27 },
   },
   doors = {
     { 14, 23, "door", to = "JO_OLIVINE_CENTER", at = 1 },
@@ -145,8 +150,8 @@ return {
   signs = {
     { 14, 11, "OLIVINE CITY POKéMON GYM\nLEADER: JASMINE\\pA girl with a heart of steel" },
     { 17, 11, "OLIVINE CITY\nThe port closest to foreign lands" },
-    { 21, 26, "OLIVINE PORT\nPier of the FAST SHIP" },
-    { 33, 31, "OLIVINE LIGHTHOUSE\nIts friends call it GLITTER." },
+    { 20, 26, "OLIVINE PORT\nPier of the FAST SHIP" },
+    { 33, 30, "OLIVINE LIGHTHOUSE\nIts friends call it GLITTER." },
   },
   scenes = meetings(),
 }

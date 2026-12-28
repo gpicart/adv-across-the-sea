@@ -58,11 +58,13 @@ local function boxesOf(cell, pictures)
   return next(out) and out
 end
 
--- The blocks of the player's game that a block is made of.
+-- The blocks of the player's game that a block is made of; `side`: that of a
+-- building which stands on a ground of ours.
 local function likeOf(block)
   local under, over = TreeTips.split(block.ground)
   local out = {}
-  for _, number in ipairs({ under, over }) do out[#out + 1] = { HostTiles.nameOf(number) } end
+  for _, number in ipairs({ under, block.side or over,
+  block.side and over }) do out[#out + 1] = { HostTiles.nameOf(number) } end
   return out
 end
 

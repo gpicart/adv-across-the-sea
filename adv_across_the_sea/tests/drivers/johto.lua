@@ -158,8 +158,8 @@ local function stairs(place, blocks)
   end
 end
 
--- `layer`: what is under the people, or over them.
-local function moves(place, layer, what)
+-- How often a layer changes: what is under the people, or over them.
+local function changesOf(layer)
   local ts = M.Tiles.get(M.Map._def.pair)
   local changes, before = 0, nil
   for _ = 1, 12 do
@@ -168,7 +168,11 @@ local function moves(place, layer, what)
     before = now
     U.wait(16)
   end
-  Kit.check(changes > 3, ("%s: its %s moves"):format(place.id, what))
+  return changes
+end
+
+local function moves(place, layer, what)
+  Kit.check(changesOf(layer) > 3, ("%s: its %s moves"):format(place.id, what))
 end
 
 local function sways(place)
@@ -284,8 +288,13 @@ local function visit(place, import)
     memory(place, x, y)
   end
   if sways(place) then
-    moves(place, "overImageData", "picture")
-    moves(place, "imageData", "foot of it")
+    if place.room then -- of a window only the sea moves, which is in its lower row
+      local most = math.max(changesOf("overImageData"), changesOf("imageData"))
+      Kit.check(most > 3, place.id .. ": what sways in it moves")
+    else
+      moves(place, "overImageData", "picture")
+      moves(place, "imageData", "foot of it")
+    end
   end
   stairs(place, blocks)
   shots(place, blocks, x, y)

@@ -51,16 +51,21 @@ local function sheet(blocks, count)
   return table.concat(out)
 end
 
--- The blocks that move in one way, by number, and their file: every frame
--- with all of them.
-function BlockFiles:moving(kind, blocks, tiles)
+-- The blocks whose ground moves in one way, by number, and their file: every
+-- frame with all of them, and what stands there on it.
+function BlockFiles:moving(kind, blocks, tiles, painter)
   local ids, out = {}, {}
   for id, block in ipairs(blocks.list) do
-    if not block.cell and tiles:motion(block.ground) == kind then ids[#ids + 1] = id end
+    local isStill = not (block.cell and painter:sways(block, "under"))
+    if isStill and tiles:motion(block.ground) == kind then ids[#ids + 1] = id end
   end
   local frames = #ids > 0 and tiles:frames(kind) or 0
   for frame = 0, frames - 1 do
-    for _, id in ipairs(ids) do out[#out + 1] = self:block(tiles:frame(kind, blocks.list[id].ground, frame)) end
+    for _, id in ipairs(ids) do
+      local block = blocks.list[id]
+      local ground = tiles:frame(kind, block.ground, frame)
+      out[#out + 1] = self:block(block.cell and painter:paint(block, 0, ground) or ground)
+    end
   end
   return { kind = kind, ids = ids, frames = frames, file = table.concat(out) }
 end
@@ -125,7 +130,7 @@ function BlockFiles.of(blocks, tiles, pictures)
   end
   local files, rows = {}, {}
   for i, kind in ipairs(tiles.MOVING) do
-    rows[i] = self:moving(kind, blocks, tiles)
+    rows[i] = self:moving(kind, blocks, tiles, painter)
   end
   rows[#rows + 1] = self:swaying(blocks, painter, "under")
   rows[#rows + 1] = self:swaying(blocks, painter, "over")

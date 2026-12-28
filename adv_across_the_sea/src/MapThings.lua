@@ -11,6 +11,8 @@
 --           from 0.  All of those of a map have as many
 --   flat    of one that lies on the ground, as what is painted on it: it is
 --           under the people, and its cells do what they did
+--   seen    of one with holes as large as a cell: whether something of it is on
+--           a column and a line of its cells, from 0
 --   steps   its cells that are walked: { column, rows above the lowest, what
 --           the cell does }, as stairs with a rail
 local folder = (...):gsub("[^.]+$", "")
@@ -20,6 +22,7 @@ local JohtoHouses = require(folder .. "JohtoHouses")
 local OldHouses = require(folder .. "OldHouses")
 local EcruteakHouses = require(folder .. "EcruteakHouses")
 local ForestShrine = require(folder .. "ForestShrine")
+local HarbourThings = require(folder .. "HarbourThings")
 local HostTiles = require(folder .. "HostTiles")
 local LakeThings = require(folder .. "LakeThings")
 local ThatchHouses = require(folder .. "ThatchHouses")
@@ -44,7 +47,7 @@ local SIDE_GATE = { { false, 0x044, 0x045, 0x045, 0x045, 0x045, 0x046, false },
   { 0x148, 0x064, 0x065, 0x065, 0x065, 0x065, 0x066, 0x14C } }
 local FOUR_STEPS = { { 0, 0, 0 }, { 1, 0, 0 }, { 2, 0, 0 }, { 3, 0, 0 } }
 
-return DragonHall.add(RoadThings.add(LakeThings.add(SeaThings.add(ParkThings.add(CityThings.add({
+return DragonHall.add(RoadThings.add(LakeThings.add(HarbourThings.add(SeaThings.add(ParkThings.add(CityThings.add({
   center = { cells = { 5, 4 }, blocks = {
     { 0x17B, 0x17C, 0x17D, 0x17E, 0x17F }, { 0x048, 0x049, 0x04A, 0x04B, 0x187 },
     { 0x050, 0x051, 0x052, 0x053, 0x18F }, { 0x058, 0x059, 0x05A, 0x05B, 0x197 },
@@ -123,4 +126,4 @@ return DragonHall.add(RoadThings.add(LakeThings.add(SeaThings.add(ParkThings.add
   souvenirs = { cells = { 5, 3 }, high = 5, draw = JohtoHouses.souvenirs },
   farmHome = { cells = { 5, 3 }, high = 5, draw = JohtoHouses.farmCabin },
   mountainHome = { cells = { 5, 3 }, high = 5, draw = JohtoHouses.mountainCabin },
-}))))))
+})))))))
