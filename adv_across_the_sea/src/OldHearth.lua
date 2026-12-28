@@ -96,8 +96,18 @@ local function kettle(c, x, y, frame)
   c:box(STEAM[2], x + 13 - frame % 2, y - 1 - rise, 2, 1)
 end
 
+-- A ring of iron on legs that stand in the ash, at both sides of the fire.
+local function trivet(c, x, y)
+  c:box(INK, x, y, 15, 2)
+  c:box(IRON[1], x + 1, y, 13, 1)
+  for _, leg in ipairs({ x, x + 13 }) do
+    c:box(INK, leg, y + 1, 2, 7)
+    c:box(IRON[2], leg, y + 2, 1, 5)
+  end
+end
+
 -- The hearth: ash in a frame of dark wood in the floor, coals, and the kettle
--- on its ring.  Two cells by two, and one more above for the steam.  `frame`
+-- on its trivet over them.  Two cells by two, and one more above for the steam.  `frame`
 -- is from 0, the one for a still picture.
 function OldHearth.hearth(frame)
   frame = frame or 0
@@ -114,11 +124,10 @@ function OldHearth.hearth(frame)
     for y = 27, 39, 3 do
       for x = 9, 25 do if Pixels.chance(math.floor(x / 4), y, 86) < 0.75 then c:dot({ 231, 222, 206 }, x, y) end end
     end
-    Joinery.disc(c, { FIRE[4], FIRE[3], FIRE[4] }, 16, 36, 7, 2)
-    c:stamp(FLAMES[frame + 1], { a = FIRE[1], b = FIRE[2], c = FIRE[3], d = FIRE[4] }, 12, 32)
-    c:box(IRON[3], 9, 33, 1, 5)
-    c:box(IRON[3], 22, 33, 1, 5)
-    kettle(c, 10, 20, frame)
+    Joinery.disc(c, { FIRE[4], FIRE[3], FIRE[4] }, 16, 37, 7, 2)
+    c:stamp(FLAMES[frame + 1], { a = FIRE[1], b = FIRE[2], c = FIRE[3], d = FIRE[4] }, 12, 33)
+    trivet(c, 9, 31)
+    kettle(c, 10, 22, frame)
   end)
 end
 
