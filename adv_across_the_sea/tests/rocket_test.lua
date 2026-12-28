@@ -63,7 +63,9 @@ end
 bundle.scripts.guard = { { op = "lock" }, { op = "trainerbattle", eventScript = "beaten" } }
 bundle.scripts.beaten = { { op = "door" }, { op = "release" }, { op = "end" } }
 local screen = { install = function() end }
-local scenes = Scenes.new(engine, { region = region, numbers = numbers }, foes, screen, screen)
+local story = Kit.module("JohtoStory")
+local function johto(name) return "johto" .. assert(story.flags[name], name) end
+local scenes = Scenes.new(engine, { region = region, numbers = numbers }, foes, screen, screen, johto)
 scenes:addAll({})
 for name, rows in pairs(bundle.scripts) do
   for _, row in ipairs(rows) do
@@ -135,11 +137,39 @@ local function set(name)
   scenes:changed(names[name])
 end
 engine.Map.current = tunnel.map
-set(tunnel.since)
+set(tunnel.since[1])
 t.check(not store.flags[tunnel.hidden] and store.vars[tunnel.var] == 0, "once they are, there they wait")
 t.equal(#came, 3, "and whoever is on that map sees them come")
 set(tunnel.past)
 t.check(store.flags[tunnel.hidden] and store.vars[tunnel.var] == 1, "until the goods are delivered")
+
+-- Those of Johto, who come in with the scene.
+local tail, lake, radio = Trio.meetings[8], Trio.meetings[9], Trio.meetings[10]
+local Entrances = Kit.module("RocketEntrances")
+engine.Flags.loadInto(store, { flags = { [johto("RADIO_ROCKETS_OFF")] = true, [johto("LANCE_OFF_LAKE")] = true },
+  vars = {} })
+t.check(store.flags[Entrances.flagOf(tail, "jessie")] and not store.flags[Entrances.flagOf(tail, "james")],
+  "of the three only the salesman is seen")
+t.equal(store.vars[lake.var] .. " " .. store.vars[radio.var], "2 2", "nor is it time at the LAKE or by the TOWER")
+came = {}
+engine.Map.current = lake.map
+local function turn(name, on)
+  store.flags[johto(name)] = on or nil
+  scenes:changed(johto(name))
+end
+turn("LANCE_OFF_LAKE", false)
+turn("RED_GYARADOS_GONE", true)
+t.equal(store.vars[lake.var], 2, "not while LANCE is there")
+turn("LANCE_OFF_LAKE", true)
+t.equal(store.vars[lake.var] .. " " .. #came, "0 0", "once he goes it is, and nobody is seen yet")
+turn("RADIO_ROCKETS_OFF", false)
+t.equal(store.vars[radio.var], 0, "by the TOWER while it is taken")
+turn("RADIO_ROCKETS_OFF", true)
+t.equal(store.vars[radio.var], 2, "and not after")
+local shop = Scenes.new(engine, { region = region, numbers = numbers }, foes, screen, screen)
+local open = 0
+for _ in shop:meetings() do open = open + 1 end
+t.equal(open, 7, "without Johto there are seven")
 
 -- The way out.
 local x, y, size = BlastOff.flight(-1, 1)
@@ -167,5 +197,6 @@ t.check(Balloon.lift(bang, 3) > 30, "and takes them up")
 local before = Balloon.restFor({ x = 10, y = 5 }, { cellX = 10, cellY = 4 })
 local behind = Balloon.restFor({ x = 10, y = 5 }, { cellX = 12, cellY = 4 })
 t.check(before > 168 and behind < 168, "beside the player, on the free side")
+t.check(Balloon.lift(bang, 3, 170) == 170, "when it only brings them it goes up out of sight")
 t.check(Balloon.leak(0) ~= nil and Balloon.leak(5) == nil, "and is gone after the bang")
 t.finish()

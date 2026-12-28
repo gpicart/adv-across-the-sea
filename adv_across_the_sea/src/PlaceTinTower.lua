@@ -110,6 +110,16 @@ local NOBODY = { { "ifSet", "HO_OH_MET", yes = {}, no = { { "ifSet", "HO_OH_CAUG
   { "set", "HO_OH_MET" },
 }, no = {} } } } }
 
+-- For who saw it go over the road once (src/BirdShadow.lua).
+local SHADOW = {
+  say("The golden one left when it saw that\npeople and POKéMON were apart.\\p"
+    .. "It looks for somebody who isn't."),
+  { "ifSet", "BIRD_SHADOW_SEEN", yes = {
+    say("…A shadow went over you once, on the\nroad. You looked up, didn't you?\\p"
+      .. "I thought so. It had found you before\nyou ever heard of this tower."),
+  }, no = {} },
+}
+
 local function sage(x, y, facing, name, hidden, talk)
   return { "sage", x, y, facing, name = name, hidden = hidden, talk = type(talk) == "string" and { say(talk) } or talk }
 end
@@ -154,9 +164,7 @@ return {
       sage(2, 4, "right", "wise1", "TIN_WISE_OFF",
         "There were two towers, and a bird on\neach. The silver one went to the sea."),
       sage(7, 3, "down", "elder", "TIN_WISE_OFF", ELDER),
-      sage(12, 4, "left", "wise2", "TIN_WISE_OFF",
-        "The golden one left when it saw that\npeople and POKéMON were apart.\\p"
-        .. "It looks for somebody who isn't."),
+      sage(12, 4, "left", "wise2", "TIN_WISE_OFF", SHADOW),
     },
     arrives = { { "ifSet", "SUICUNE_CAUGHT", yes = { { "set", "SUICUNE_OFF_TIN" } }, no = {} } },
     scenes = { { cells = { { 7, 16 }, { 8, 16 } }, var = "TIN_TOWER", is = 0, steps = BEASTS } },
