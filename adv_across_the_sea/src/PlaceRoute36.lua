@@ -1,6 +1,6 @@
 -- Route 36, from the National Park to Violet City, with the tree that is not
 -- one where it meets the road to Ecruteak City, and the way down to the RUINS
--- OF ALPH.
+-- OF ALPH.  By the Park's gate a narrow way goes down to Route 35.
 local FALLS = {
   { "say", "That odd tree doesn't like water at\nall! It comes at you!" },
   { "wild", "SUDOWOODO", 20 },
@@ -28,18 +28,19 @@ return {
     tttttttttttttttttttt..ttttttttttttb,tttttttt,i....tttttttttt
     tttttttttttttttttttt..,,ggggtttt,,,ftttttttttt....tttttttttt
     tttttttttttttttttttt..,,ggggtttt,,f,ttttttttttF..Ftttttttttt
-    tttttttttttttttt,,f,............f,tttttttttt,,,,,,,,^^tttttt
-    tttttttttttttttt,,,,............,ftttttttttt,,,,,,,,^^tttttt
-    tttttttttttttttttttttttttttttttttttttttttttt,,,,,,,,^^^^^^tt
-    tttttttttttttttttttttttttttttttttttttttttttt,,,,,,,,^^^^^^tt
-    tttttttttttttttttttttttttttttttttttttttttttt,,,,,,,,^^^^^^tt
-    tttttttttttttttttttttttttttttttttttttttttttt,,,,,,,,^^^^^^tt
-    tttttttttttttttttttttttttttttttttttttttttttt,,,,,,,,^^^^^^tt
-    tttttttttttttttttttttttttttttttttttttttttttt,,,,,,,,^^^^^^tt
+    ttttttttttttttttb,f,............f,tttttttttt,,,,,,,,^^tttttt
+    ttttttttttttttttb,,,............,ftttttttttt,,,,,,,,^^tttttt
+    ttttttttttttttttb,tttttttttttttttttttttttttt,,,,,,,,^^^^^^tt
+    ttttttttttttttttb,tttttttttttttttttttttttttt,,,,,,,,^^^^^^tt
+    ttttttttttttttttb,tttttttttttttttttttttttttt,,,,,,,,^^^^^^tt
+    ttttttttttttttttb,tttttttttttttttttttttttttt,,,,,,,,^^^^^^tt
+    ttttttttttttttttb,tttttttttttttttttttttttttt,,,,,,,,^^^^^^tt
+    ttttttttttttttttb,tttttttttttttttttttttttttt,,,,,,,,^^^^^^tt
   ]],
   connections = {
     { map = "JO_VIOLET_CITY", dir = "east", offset = -4 },
     { map = "JO_ROUTE_37", dir = "north", offset = 16 },
+    { map = "JO_ROUTE_35", dir = "south", offset = -2 },
   },
   things = {
     { "sideGate", 11, 9 }, { "gateBehind", 45, 21 }, { "gateLightBehind", 46, 13 },
