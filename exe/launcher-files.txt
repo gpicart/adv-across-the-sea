@@ -7,5 +7,9 @@ src/import/OnlinePanel.lua
 src/import/CartLabelArt.lua
 src/import/CartShape.lua
 src/mods/LauncherMods.lua
+# The launcher's screens are in this file too, mixed with the ROM import
+# (which is GPL): the package has an importer of its own instead
+# (exe/src/own/Importer.lua).
+src/import/RomImporter.lua
 assets/launcher/
 assets/labels/

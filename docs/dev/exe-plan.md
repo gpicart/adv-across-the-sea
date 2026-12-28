@@ -40,9 +40,18 @@ On gen1recomp 0.4.20, with a first rough version of the patches:
 `src/import/RomImporter.lua` (9,985 lines) holds both the ROM import, which
 is GPL, and screens of the launcher, which are not. The extraction itself is
 apart, in `src/import/ExtractThread.lua` and the `RomExtractor` files. So the
-package gets an importer of its own that calls those, and `RomImporter.lua`
-is left out. Until then `exe/not-yet-public.txt` names it and
-`PUBLISH=1 exe/check.sh` refuses the package.
+package has an importer of its own that calls those (`exe/src/own/`:
+`RomFile.lua` tells which game a file is, `Extraction.lua` fills the cache,
+`Importer.lua` is what the engine starts), and `RomImporter.lua` is left out
+with the rest of the launcher.
+
+Its cache was compared with the one unmodified gen1recomp writes, for Emerald
+and FireRed 1.1: the same files, byte for byte, but eight lists of file names
+(`manifest.lua` under `gba/rse/`) that the engine itself writes in a different
+order each time. To repeat it: import with `POKEPORT_IMPORT_ONLY=1
+POKEPORT_IMPORT_ROM=<rom> POKEPORT_VERSION=<game> POKEPORT_IDENTITY=<name>
+love .` once in `.upstream` and once in the built tree, each with a name of
+its own, and `diff -rq` the two folders of the save directory.
 
 ## Decisions (gpicart, 2026-12-28)
 
@@ -81,10 +90,11 @@ Functions stay short, one task each.
 - `exe/driver.sh <out> <driver.lua>` runs one of the mod's drivers against
   that tree, with `tools/driver.sh`'s environment.
 - `love <out>/game.love` starts the game. With both ROMs imported it opens on
-  the title; the screen that asks for them comes in pull request 4.
+  the title. With none it waits for a ROM dropped on its window, in plain
+  words: the screens come in pull requests 4 and 5.
 
 `exe/src/own/NoLauncher.lua` answers for the launcher's modules, which the
-engine still names, and `exe/patches/start.diff` makes this game the one that
+engine still names (and gives it our importer under the launcher's name), and `exe/patches/start.diff` makes this game the one that
 starts and gives it a save folder of its own (`tales-across-the-sea`).
 
 ## Moving to a newer gen1recomp

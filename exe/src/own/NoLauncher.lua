@@ -1,7 +1,8 @@
 -- gen1recomp's launcher is not in this package (its licence keeps it out of
 -- forks: exe/launcher-files.txt), but the engine still asks for its modules
 -- by name.  Each of them is answered here by a table whose every function
--- does nothing and returns nothing.  main.lua requires this file first.
+-- does nothing and returns nothing; and where it asks for the launcher's
+-- importer it gets ours.  main.lua requires this file first.
 local NoLauncher = {}
 
 NoLauncher.MODULES = {
@@ -11,6 +12,11 @@ NoLauncher.MODULES = {
   "src.import.CartLabelArt",
   "src.import.CartShape",
   "src.mods.LauncherMods",
+}
+
+-- The launcher's name for a part, and the file of ours that does its work.
+NoLauncher.OURS = {
+  ["src.import.RomImporter"] = "src.own.Importer",
 }
 
 local function nothing() end
@@ -24,6 +30,9 @@ local absent = setmetatable({}, {
 function NoLauncher.install(preload)
   for _, name in ipairs(NoLauncher.MODULES) do
     preload[name] = function() return absent end
+  end
+  for name, ours in pairs(NoLauncher.OURS) do
+    preload[name] = function() return require(ours) end
   end
 end
 
