@@ -117,6 +117,19 @@ local function wallTone(cx, cy, column, line)
   end
 end
 
+-- The boulders at the foot of the wall, two cells wide: from which pixel to
+-- which one hides it, in each line of their upper half.
+local BOULDER = { [0] = { 16, 15 }, { 14, 17 }, { 13, 19 }, { 12, 20 }, { 10, 21 }, { 9, 22 }, { 9, 23 }, { 8, 24 },
+  { 7, 25 }, { 6, 26 }, { 5, 26 }, { 5, 27 }, { 4, 27 }, { 3, 28 }, { 3, 30 }, { 2, 30 } }
+
+local function isBehindBoulder(x, y) return letter(x, y) == "^" and isQuay(x, y - 1) end
+
+local function boulderTone(cx, cy, column, line)
+  local at, hidden = column + (letter(cx - 1, cy) == "^" and CELL or 0), BOULDER[line]
+  if at >= hidden[1] and at <= hidden[2] then return end
+  return faceTone(cx * CELL + column, line)
+end
+
 -- The upper side of the wall, on land with the sea behind it.
 local function backTone(cx, cy, column, line)
   if isPaved(cx, cy) or not (isQuay(cx, cy) and isSea(cx, cy - 1)) or line > CAP then return end
@@ -126,13 +139,14 @@ end
 
 local function toneAt(cx, cy, column, line)
   if isWall(cx, cy) then return wallTone(cx, cy, column, line) end
+  if isBehindBoulder(cx, cy) then return boulderTone(cx, cy, column, line) end
   if isPaved(cx, cy) then return streetTone(cx, cy, column, line) end
   return backTone(cx, cy, column, line)
 end
 
 -- Whether something of it is seen on a cell.
 function OlivineQuay.seen(x, y)
-  return isWall(x, y) or isPaved(x, y) or isQuay(x, y) and isSea(x, y - 1)
+  return isWall(x, y) or isBehindBoulder(x, y) or isPaved(x, y) or isQuay(x, y) and isSea(x, y - 1)
 end
 
 OlivineQuay.WIDE, OlivineQuay.HIGH = #ROWS[1], #ROWS

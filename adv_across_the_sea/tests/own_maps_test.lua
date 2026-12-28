@@ -175,6 +175,14 @@ t.equal(blockOf(3, 1), 0x119, "and its other half, as in the open sea")
 t.equal(blockOf(0, 3), HostTiles.REEF_RIGHT + 0x1CE, "the front of a pier, beside the rest of it")
 t.equal(blockOf(2, 4) % 0x1000000, 0x12A, "the sea by the pier, behind a tree")
 t.check(blockOf(2, 4) > 0x1000000, "with the tree's point over it")
+
+-- A city by the sea: its paving goes on to the rocks of the shore, which move.
+local coast = MapGrid.new({ id = "C", grid = "~~hs\n~~ss\n~~hs\n~~..", border = "s" })
+t.equal(GroundBlocks.at(coast, 1, 0), HostTiles.PAVED + 0x12C, "the shore of a city")
+t.equal(math.floor(GroundBlocks.at(coast, 2, 0) / 0x10000), HostTiles.STONES / 0x10000, "a railing on it")
+t.equal(GroundBlocks.at(coast, 2, 1), HostTiles.SAFFRON + 0x2E9, "its paving, without an edge of grass")
+t.check(GroundBlocks.at(coast, 1, 3) < 0x10000, "a path by the sea keeps its grass")
+t.equal(tiles:motion(HostTiles.PAVED + 299), "water", "the sea of a city moves")
 t.equal(blockOf(3, 4), 0x10B, "which in the open sea is a block of the game's")
 ok, why = pcall(function() HostTiles.new({ ROOT = "", read = function() end }):block(1, "under") end)
 t.check(not ok and why:find("import it again", 1, true), "an old import is told")
@@ -232,6 +240,22 @@ end
 t.check(reached["14 23"], "one gets from the front to the LASS beside it")
 local shrine = mapThings.shrine.draw()
 t.check(shrine.height > 4 * 16 and shrine.height <= mapThings.shrine.high * 16, "its roof goes back over its cells")
+
+-- The torii of Ecruteak City: one walks between its pillars, the trees beside
+-- it stay whole, and it is clear of the home behind it.
+local ecruteak = Kit.module("PlaceEcruteak")
+local town = MapGrid.new(ecruteak)
+local gate
+for _, row in ipairs(ecruteak.things) do
+  if row[1] == "torii" then gate = row end
+end
+local pillars, passage, torii = town:solids(mapThings), {}, mapThings.torii
+for x = gate[2], gate[2] + torii.cells[1] - 1 do
+  passage[#passage + 1] = (pillars[gate[3] * town.width + x] == true or town:letter(x, gate[3]) == "t") and "#" or "."
+end
+t.equal(table.concat(passage), "##..##", "one goes under the torii")
+t.check(not torii.seen(0, 3) and not torii.seen(5, 3) and torii.seen(1, 3), "only its beams are over the trees")
+t.check(gate[3] - torii.high >= 37, "and nothing of it over the street")
 
 -- What is past the edges: the next map where there is one, and the border.
 local yard = { id = "Y", border = "^", grid = ",,\n,,", connections = { { map = "Z", dir = "south", offset = 1 } } }
