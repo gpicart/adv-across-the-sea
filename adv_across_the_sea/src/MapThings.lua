@@ -67,7 +67,7 @@ return DragonHall.add(RoadThings.add(LakeThings.add(SeaThings.add(ParkThings.add
   -- The house where a road becomes another one, its door from the second cell
   -- to the fifth, and the light on the ground before it.  From behind only its
   -- roof is seen, down to the edge of the map.
-  gate = { cells = { 6, 4 }, blocks = { { 0x044, 0x045, 0x045, 0x045, 0x045, 0x046 }, GATE_ROOF, GATE_ROOF,
+  gate = { cells = { 6, 4 }, behind = 2, blocks = { { 0x044, 0x045, 0x045, 0x045, 0x045, 0x046 }, GATE_ROOF, GATE_ROOF,
     { 0x183, 0x184, 0x184, 0x184, 0x184, 0x185 }, { 0x05C, 0x188, 0x189, 0x189, 0x18A, 0x05E },
     { 0x064, 0x190, 0x191, 0x191, 0x192, 0x066 } } },
   gateLight = { cells = { 4, 1 }, blocks = { { 0x198, 0x199, 0x199, 0x19A } }, steps = FOUR_STEPS },
@@ -76,7 +76,7 @@ return DragonHall.add(RoadThings.add(LakeThings.add(SeaThings.add(ParkThings.add
   gateLightBehind = { cells = { 4, 1 }, blocks = { { 0x178, 0x179, 0x179, 0x17A } }, steps = FOUR_STEPS },
   -- The same house on a road that goes from side to side.  Its doors are the
   -- first and the last cell of its lowest row but one.
-  sideGate = { cells = { 8, 3 }, blocks = SIDE_GATE, onGround = { true, [8] = true } },
+  sideGate = { cells = { 8, 3 }, behind = 2, blocks = SIDE_GATE, onGround = { true, [8] = true } },
   shrine = { cells = { 2, 1 }, high = 3, draw = OldHouses.shrine },
   mailbox = { cells = { 1, 1 }, blocks = { { 0x2A5 }, { 0x2AD } } },
   -- Logs, side by side, and one behind the other on the left.

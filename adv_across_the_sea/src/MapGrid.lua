@@ -174,14 +174,25 @@ function MapGrid:isOpen(x, y)
   return coll == WALK or coll == TALL
 end
 
+-- Whether a cell has the thing on it, or the part of its roof that nobody goes
+-- under: `up` rows from its foot, in one of its columns from 1.
+local function isShut(thing, column, up)
+  if up < thing.cells[2] then return true end
+  local line = thing.blocks[#thing.blocks - up]
+  return line ~= nil and line[column] ~= false
+end
+
 -- The cells a thing stands on: true where nobody walks, or what the cell does
--- where its `steps` or a door are.  `things` is src/MapThings.lua.
+-- where its `steps` or a door are.  Of some, nobody goes `behind` either: so
+-- many rows under what is seen of the roof.  `things` is src/MapThings.lua.
 function MapGrid:solids(things)
   local out = {}
   for _, row in ipairs(self.place.things or {}) do
     local thing = assert(things[row[1]], row[1])
-    for y = row[3] - thing.cells[2] + 1, row[3] do
-      for x = row[2], row[2] + thing.cells[1] - 1 do out[y * self.width + x] = true end
+    for up = 0, thing.cells[2] - 1 + (thing.behind or 0) do
+      for column = 1, thing.cells[1] do
+        if isShut(thing, column, up) then out[(row[3] - up) * self.width + row[2] + column - 1] = true end
+      end
     end
     for _, step in ipairs(thing.steps or {}) do
       out[(row[3] - step[2]) * self.width + row[2] + step[1]] = step[3]

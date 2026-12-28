@@ -43,10 +43,24 @@ JohtoCast.rattata = {
 
 -- Of the charcoal makers of Azalea, with its leek.
 JohtoCast.farfetchd = {
-  still = {
-    "......##.#......", ".....#x##x#.....", "....##HHHx......", "...#hhHHHH#.....", "..#h#hHHHH#.....",
-    "YYy#FFhHHH#.....", ".yy#FFhHH#......", "..##hFHHH###....", ".L.#hHHHHHHH##..", ".MLxHHhhHHHHxx#.",
-    "..M#WhhHHHxxx#..", "..LM#FFhhHH##...", "...M##FFFF##....", "..l...y..y......", ".....yy.yy......",
+  views = {
+    {
+      "......#..#......", "....#x##x##.....", "....#HxxH#......", "...#HhHHhH#.....", "..#H##hh##H#....",
+      "..#hF#hh#Fh#....", "..#F#WYYW#F#..l.", "..#hFFYYFFh#.lL.", "...#hFyyFh#..LM.", "..##HhFFhH##Ll..",
+      ".#HH#FFFF#HHW#..", ".#Hx#FFFF#xHh#..", "..##FFFFFF####..", "....##FF##......", ".....y..y.......",
+      "....yy..yy......",
+    },
+    {
+      "......#..#......", "....#x##x##.....", "....#HxxH#......", "...#HHHHHH#.....", "..#HHHHHHHH#....",
+      "..#hHHHHHHh#....", ".l#hHHHHHHh#....", ".Ll#HHHHHH#.....", ".ML.#HHHH#......", "..lL#HHHH###....",
+      "..#WHHxxHHHH#...", "..#hHHHHHHxH#...", "..##xHxxHx##....", "....##xx##......", ".....y..y.......",
+      "....yy..yy......",
+    },
+    {
+      "......##.#......", ".....#x##x#.....", "....##HHHx......", "...#hhHHHH#.....", "..#h#hHHHH#.....",
+      "YYy#FFhHHH#.....", ".yy#FFhHH#......", "..##hFHHH###....", ".L.#hHHHHHHHH##..", ".MLxHHhhHHHHxx#.",
+      "..M#WhhHHHxxx#..", "..LM#FFhhHH##...", "...M##FFFF##....", "......y..y......", ".....yy.yy......",
+    },
   },
 }
 

@@ -43,6 +43,8 @@ HostTiles.MOVING = { "water", "flower" }
 local SIZE = 256 -- pixels of a block
 local CAVE_FLOOR = 0x281
 local ICE = 0x34B
+-- Moss, that is stepped on: none of it goes over the people.
+local FLAT = { [HostTiles.FOREST + 0x281] = true }
 -- The sea, and as it is seen where it ends at a side.
 local SEA, ENDS = 0x12B, { [HostTiles.REEF] = 0x12A, [HostTiles.REEF_RIGHT] = 0x12C }
 local FRONTS, FRONT = { [0x1CD] = true, [0x1CE] = true, [0x1CF] = true }, 4 * 16 -- of a pier, and its pixels
@@ -198,13 +200,14 @@ function HostTiles:block(number, name)
   if tip and name == "over" then return self:withTip(block, tip) end
   local sheet, own = self:sheetOf(block)
   local from = block - own
-  if name == "over" then return layer(sheet, own, "top", from) end
+  if name == "over" then return FLAT[block] and {} or layer(sheet, own, "top", from) end
   if ENDS[from] and not self.kept[block] then
     self.kept[block] = reef(own, from, function(each) return self:block(each, name) end)
   end
   if not self.kept[block] then
     local out, bottom, middle = {}, layer(sheet, own, "bottom", from), layer(sheet, own, "middle", from)
     for at = 0, SIZE - 1 do out[at] = middle[at] or bottom[at] end
+    if FLAT[block] then for at, color in pairs(layer(sheet, own, "top", from)) do out[at] = color end end
     if from == HostTiles.CAVE then withoutGrass(out, sheet) end
     if from == HostTiles.ICY then frozen(out, sheet) end
     if PAVINGS[from] then self:pave(out, block, PAVINGS[from]) end

@@ -15,8 +15,11 @@ local function covered(map)
   local out = {}
   for _, row in ipairs(map.things or {}) do
     local thing = MapThings[row[1]]
-    for up = 0, thing.cells[2] - 1 do
-      for x = row[2], row[2] + thing.cells[1] - 1 do out[x .. "," .. row[3] - up] = true end
+    for up = 0, thing.cells[2] - 1 + (thing.behind or 0) do
+      local line = up >= thing.cells[2] and thing.blocks[#thing.blocks - up] or {}
+      for column = 1, thing.cells[1] do
+        if line[column] ~= false then out[row[2] + column - 1 .. "," .. row[3] - up] = true end
+      end
     end
     for _, step in ipairs(thing.steps or {}) do out[row[2] + step[1] .. "," .. row[3] - step[2]] = nil end
   end

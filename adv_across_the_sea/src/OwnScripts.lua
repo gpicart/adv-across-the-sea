@@ -15,7 +15,8 @@
 --   set       a flag           clear    a flag           var  one, its value
 --   more      a variable: one more than it was
 --   walk      who ("player", or a person of the map), and then, one by one:
---             a way, "look <way>", "!" or "wait"
+--             a way, "look <way>", "!" or "wait"; faster, "run <way>", over a
+--             cell, "leap <way>", and in the same one, "hop <way>"
 --   follow    who, the way to where they stand, and then their own ways: the
 --             player goes behind them, a step later
 --   together  two people of the map, and the ways that both walk at a time
@@ -95,6 +96,7 @@ local DAYS = { sunday = 1, monday = 2, tuesday = 3, wednesday = 4, thursday = 5,
 local FACING, FACES = 0x800C, { down = 1, up = 2, left = 3, right = 4 } -- VAR_FACING, DIR_
 local LOOK = { down = 0, up = 1, left = 2, right = 3 }
 local STEP, SURPRISE, WAIT = 0x10, 0x62, 0x1C
+local MOVES = { look = 0, run = 0x1D, leap = 0x14, hop = 0x52 }
 local LOST, NO_ROOM = 1, 2
 local NO_WARP = 0xFF
 local ALL_MONEY = 999999
@@ -224,8 +226,8 @@ function OwnScripts:who(name)
 end
 
 local function movement(word)
-  local look = word:match("^look (%a+)$")
-  if look then return LOOK[look] end
+  local move, way = word:match("^(%a+) (%a+)$")
+  if move then return named(MOVES, move) + named(LOOK, way) end
   return word == "!" and SURPRISE or word == "wait" and WAIT or STEP + assert(LOOK[word], word)
 end
 

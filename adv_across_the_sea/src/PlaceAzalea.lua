@@ -55,8 +55,8 @@ return {
     ttttttttttttf,,,,,,,^^tt^^,,,,tttttt^^^^^^^^^^
     tttttttttttt,,,,,,,,,,,,,,,,,,tt^^,,,,,,tttt^^
     tttttttttttt,,,,,,,,,,,,,,,,,,tt^^,,,,,,tttt^^
-    ,,,,,,,,^^tt,,..,,tt,,,,,,....tttt,,,,,,tttttt
-    ,,,,,,,,^^ttvv..vvtt,,,,,,....tttt,i,,,,tttttt
+    tttttttt^^tt,,..,,tt,,,,,,....tttt,,,,,,tttttt
+    tttttttt^^ttvv..vvtt,,,,,,....tttt,i,,,,tttttt
     ,,,,,,,,,f,f,,..,ftt,,,,,,....ff,,,,,,,,tt^^tt
     ,,,,,,,,FFFF,,..iftt,,,,,i....,,,,ff,,,,tt^^tt
     ..............................,,,,f,,,,,tttttt
