@@ -1,0 +1,11 @@
+# What gen1recomp's licence (LICENSE.MD, term 2) keeps out of any fork: its
+# launcher.  One path a line, from the engine's root; a folder ends in "/".
+# exe/build.sh deletes them and exe/check.sh stops if one is in a package.
+src/import/LauncherView.lua
+src/import/LauncherSettings.lua
+src/import/OnlinePanel.lua
+src/import/CartLabelArt.lua
+src/import/CartShape.lua
+src/mods/LauncherMods.lua
+assets/launcher/
+assets/labels/

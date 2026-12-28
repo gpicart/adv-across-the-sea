@@ -1,0 +1,6 @@
+# Files a private test package still carries and a Release must not; each
+# line goes away with the pull request that deals with it (docs/dev/exe-plan.md).
+#
+# The launcher's screens share this file with the ROM import (LICENSE.MD,
+# term 2); it leaves with the importer of our own.
+src/import/RomImporter.lua
