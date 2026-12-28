@@ -52,11 +52,16 @@ local SCROLLS = {
     "ggggggggg" },
   bird = { "......y..", ".....yy..", "rr..rry..", ".rrrrr...", "..rrrrr..", "...oo.rr.", "..oo....r", ".oo......",
     "o........" },
+  town = { "......r..", ".....rrr.", "..r..www.", ".rrr.wkw.", ".www.gggg", "gwkwggggg", "ggggggcgg", "gggggccgg",
+    "gggcccggg" },
+  eyes = { "..ppppp..", ".ppppppp.", "ppppppppp", "pwwpppwwp", "pwkpppkwp", "ppppppppp", ".pppkppp.", "..ppppp..",
+    "...ppp..." },
   wave = { ".........", "..bbb....", ".bw.wb...", "bb...b...", "b...bb...", "b..bb..b.", "bbbb..bbb", "wbbbbbbwb",
     "bbwbbwbbb" },
 }
 local SCROLL_INKS = { m = Joinery.PLUM[2], k = INK, g = LEAF[2], r = Joinery.RED[2], o = GOLD[2], y = GOLD[3],
-  b = Joinery.INDIGO[2], w = PAPER[1] }
+  b = Joinery.INDIGO[2], w = PAPER[1],
+  c = GOLD[1], p = Joinery.PLUM[2] }
 
 -- It hangs from its rod, a little off the wall.
 local function scroll(c, x, y, picture, cloth)
@@ -178,6 +183,8 @@ function OldWallThings.add(pieces)
   pieces.alcove = { draw = OldWallThings.alcove, high = 3, flat = true, solid = { "###", "###", "###" } }
   pieces.towerScroll = { draw = hanging("tower", LEAF), high = 2, flat = true }
   pieces.birdScroll = { draw = hanging("bird", Joinery.PLUM), high = 2, flat = true }
+  pieces.townScroll = { draw = hanging("town", LEAF), high = 2, flat = true }
+  pieces.eyesScroll = { draw = hanging("eyes", Joinery.INDIGO), high = 2, flat = true }
   pieces.waveScroll = { draw = hanging("wave", GOLD), high = 2, flat = true }
   return pieces
 end

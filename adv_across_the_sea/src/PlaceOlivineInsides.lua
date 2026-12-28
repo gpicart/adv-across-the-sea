@@ -4,9 +4,10 @@ local JohtoTrades = require((...):gsub("[^.]+$", "") .. "JohtoTrades")
 local TOWN = "JO_OLIVINE_CITY"
 local INSIDE = 8
 
-local function home(id, at, things, people, signs)
+local function home(id, at, mats, things, people, signs)
   return { id = id, mapType = INSIDE, song = "MUS_RG_VERMILLION", things = things, people = people, signs = signs,
-    room = { walls = "home", width = 10, height = 8 }, doors = { { 4, 7, "down", to = TOWN, at = at } } }
+    room = { walls = "oldSea", width = 10, height = 8, mats = mats },
+    doors = { { 4, 7, "down", to = TOWN, at = at } } }
 end
 
 local ROD = {
@@ -57,9 +58,10 @@ return {
         .. "Do you want to know what it says?\nLet's see…\\pNo! It's a secret!" },
     } },
   }),
-  home("JO_OLIVINE_CAFE", 4, {
-    { "sink", 0, 0 }, { "stove", 2, 0 }, { "fridge", 3, 0 }, { "window", 5, 0 }, { "cupboard", 8, 0 },
-    { "woodenTable", 1, 4 }, { "woodenTable", 6, 4 }, { "mat", 3, 7 },
+  home("JO_OLIVINE_CAFE", 4, nil, {
+    { "oldSink", 0, 0 }, { "clayStove", 2, 0 }, { "oldIcebox", 4, 0 }, { "paperWindow", 5, 0 },
+    { "waveScroll", 7, 0 }, { "chinaCupboard", 8, 0 }, { "mealTable", 1, 4 }, { "lowTable", 6, 4 },
+    { "doorstep", 3, 7 },
   }, {
     { "OBJ_EVENT_GFX_SAILOR", 5, 3, "down", name = "strong", talk = STRENGTH },
     { "OBJ_EVENT_GFX_CHEF", 1, 3, "right", name = "cook", talk = {
@@ -70,9 +72,9 @@ return {
         .. "Everything they make gives me more\nstrength. I can't stop eating!" },
     } },
   }, {}),
-  home("JO_OLIVINE_HEALED_HOUSE", 6, {
-    { "bookcase", 0, 0 }, { "window", 3, 0 }, { "television", 6, 0 }, { "drawers", 9, 0 },
-    { "greenTable", 1, 3 }, { "plant", 0, 6 }, { "mat", 3, 7 },
+  home("JO_OLIVINE_HEALED_HOUSE", 6, { 1, 4, 6, 3 }, {
+    { "oldBooks", 0, 0 }, { "paperWindow", 3, 0 }, { "oldTelevision", 6, 0 }, { "oldDrawers", 9, 0 },
+    { "lowTable", 2, 4 }, { "smallPine", 0, 6 }, { "entrance", 3, 7 },
   }, {
     { "OBJ_EVENT_GFX_BALDING_MAN", 7, 5, "left", name = "man", talk = {
       { "say", "My POKéMON was very ill once. No\nmedicine did anything for it.\\p"
@@ -90,9 +92,9 @@ return {
       after = "TIM: Hi! The KRABBY you gave me is\ndoing great. And VOLTY?",
     }) },
   }, { { 0, 1, "Books about ships and knots." }, { 1, 1, "Books about ships and knots." } }),
-  home("JO_OLIVINE_FAMILY_HOUSE", 5, {
-    { "sink", 0, 0 }, { "fridge", 2, 0 }, { "window", 4, 0 }, { "cupboard", 7, 0 },
-    { "diningTable", 2, 3 }, { "plant", 9, 6 }, { "mat", 3, 7 },
+  home("JO_OLIVINE_FAMILY_HOUSE", 5, { 2, 4, 6, 3 }, {
+    { "oldSink", 0, 0 }, { "oldIcebox", 2, 0 }, { "paperWindow", 4, 0 }, { "chinaCupboard", 7, 0 },
+    { "mealTable", 3, 4 }, { "smallPine", 9, 6 }, { "entrance", 3, 7 },
   }, {
     { "OBJ_EVENT_GFX_MAN", 1, 4, "right", name = "father", talk = {
       { "say", "On the way to CIANWOOD there are four\nislands with nobody on them.\\p"
@@ -102,9 +104,9 @@ return {
       { "say", "Every time I do something wrong, Dad\ntells me about the islands…" },
     } },
   }, {}),
-  home("JO_OLIVINE_FISHERS_HOUSE", 7, {
-    { "drawers", 0, 0 }, { "shelf", 2, 0 }, { "window", 4, 0 }, { "television", 8, 0 },
-    { "woodenTable", 4, 3 }, { "plant", 0, 6 }, { "mat", 3, 7 },
+  home("JO_OLIVINE_FISHERS_HOUSE", 7, { 3, 3, 6, 3 }, {
+    { "oldDrawers", 0, 0 }, { "oldShelf", 2, 0 }, { "roundWindow", 4, 0 }, { "fishPhoto", 6, 0 },
+    { "oldTelevision", 8, 0 }, { "quiltTable", 4, 3 }, { "smallPine", 0, 6 }, { "entrance", 3, 7 },
   }, {
     { "OBJ_EVENT_GFX_FISHER", 3, 4, "down", name = "fisher", talk = ROD },
   }, {}),

@@ -141,6 +141,12 @@ function JohtoKit.meet(id, name)
   Kit.go(id, x, y, way)
 end
 
+-- The number that the engine knows a trainer by.
+function JohtoKit.trainerId(name)
+  local _, number = require(SOURCE .. "OwnTrainers").named({ region = region() }, name)
+  return region().trainers + number
+end
+
 -- Up to somebody who is a trainer, and beaten.  `away`: where that ends.
 -- TWINS want two POKéMON.
 function JohtoKit.beat(id, name, away)
@@ -150,8 +156,7 @@ function JohtoKit.beat(id, name, away)
   Kit.shot(name)
   Kit.tap("a", 20)
   JohtoKit.win(name)
-  local _, number = require(SOURCE .. "OwnTrainers").named({ region = region() }, name)
-  Kit.check(Kit.flag(M.Flags.trainerFlagId(region().trainers + number)), name .. " is beaten")
+  Kit.check(Kit.flag(M.Flags.trainerFlagId(JohtoKit.trainerId(name))), name .. " is beaten")
   Kit.equal(M.Map.current, away or id, "and the player is at")
 end
 

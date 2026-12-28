@@ -129,15 +129,10 @@ return {
     id = "JO_VIOLET_TRADES_HOUSE",
     mapType = 8,
     song = "MUS_RG_CELADON",
-    room = { walls = "wooden", width = 10, height = 8 },
+    room = { walls = "old", width = 10, height = 8, mats = { 3, 4, 6, 3 } },
     things = {
-      { "woodenBookcase", 0, 0 },
-      { "map", 3, 0 },
-      { "woodenWindow", 6, 0 },
-      { "stove", 9, 0 },
-      { "woodenTable", 4, 4 },
-      { "plant", 0, 6 },
-      { "mat", 3, 7 },
+      { "oldBooks", 0, 0 }, { "oldMap", 3, 0 }, { "roundWindow", 6, 0 }, { "waterTub", 9, 0 }, { "gameTable", 4, 4 },
+      { "smallPine", 0, 6 }, { "entrance", 3, 7 },
     },
     doors = { { 4, 7, "down", to = TOWN, at = 7 } },
     people = {

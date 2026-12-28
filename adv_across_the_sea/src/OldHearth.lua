@@ -1,5 +1,5 @@
 -- Where Johto's old houses cook and eat: a stove of clay with its fire, a tub
--- of water, the hearth in the floor and the low table with its cushions.
+-- of water and the hearth in the floor.
 local folder = (...):gsub("[^.]+$", "")
 local Joinery = require(folder .. "Joinery")
 local Picture = require(folder .. "Picture")
@@ -97,8 +97,10 @@ local function kettle(c, x, y, frame)
 end
 
 -- The hearth: ash in a frame of dark wood in the floor, coals, and the kettle
--- on its ring.  Two cells by two, and one more above for the steam.
+-- on its ring.  Two cells by two, and one more above for the steam.  `frame`
+-- is from 0, the one for a still picture.
 function OldHearth.hearth(frame)
+  frame = frame or 0
   local beam = Joinery.BEAM
   return Picture.draw(32, 48, function(c)
     c:box(INK, 0, 16, 32, 31)
@@ -120,62 +122,10 @@ function OldHearth.hearth(frame)
   end)
 end
 
-local CUSHION = {
-  "..kkkkkkkkkk..", ".kaaaaaaaaaak.", "kaaaaaaaaaabbk", "kaabbbbbbbbbbk", "kabbbbbbbbbbck", "kabbbbbccbbbck",
-  "kabbbbbacbbbck", "kabbbbbbbbbbck", "kabbbbbbbbbcck", "kbbbbbbbbbccck", "kcccccccccccck", ".kkkkkkkkkkkk.",
-}
-local function cushion(c, tones, x, y)
-  c:box(Joinery.SHADOW, x + 2, y + 12, 12, 1)
-  c:stamp(CUSHION, { k = INK, a = tones[1], b = tones[2], c = tones[3] }, x, y)
-end
-
-local TEAPOT = { "...kk.....", "..kaak....", ".kaaabkkk.", "kkaabbbk.k", "kkabbbck.k", ".kbbbcckk.", "..kkkkk..." }
-local CUP = { "kkkkk", "kgGgk", "kwwbk", ".kkk." }
-local SWEETS = { "..r.w.g..", ".krkwkgk.", "krrwwwggk", "kwwwwwwbk", ".kkkkkkk." }
-
-local function setTable(c, x, y)
-  local china, leaf = Joinery.CHINA, Joinery.LEAF
-  local inks = { k = INK, a = leaf[1], b = leaf[2], c = leaf[3], g = leaf[1], G = leaf[2], w = china[1] }
-  c:stamp(TEAPOT, inks, x + 10, y)
-  inks.b = china[2]
-  c:stamp(CUP, inks, x + 2, y + 3)
-  c:stamp(CUP, inks, x + 23, y + 8)
-  inks.r = { 247, 148, 173 }
-  c:stamp(SWEETS, inks, x + 5, y + 10)
-end
-
--- Four cells by two and a half: cushions at its sides, where one sits.
-function OldHearth.table()
-  return Picture.draw(64, 40, function(c)
-    for i, tones in ipairs({ Joinery.INDIGO, Joinery.PLUM }) do
-      local x = i == 1 and 0 or 50
-      cushion(c, tones, x, 2)
-      cushion(c, tones, x, 18)
-    end
-    c:box(Joinery.SHADOW, 18, 28, 32, 6)
-    for _, x in ipairs({ 18, 43 }) do
-      c:box(INK, x, 24, 4, 9)
-      c:box(CHEST[4], x + 1, 24, 2, 8)
-    end
-    c:box(INK, 16, 1, 32, 26)
-    c:box(INK, 17, 0, 30, 28)
-    c:box(CHEST[4], 17, 23, 30, 4)
-    c:box(CHEST[3], 18, 23, 28, 2)
-    c:box(CHEST[2], 17, 1, 30, 21)
-    c:box(CHEST[1], 18, 1, 28, 1)
-    c:box(CHEST[1], 17, 2, 1, 19)
-    for _, line in ipairs({ { 20, 5, 12 }, { 34, 4, 9 }, { 19, 12, 8 }, { 36, 14, 9 }, { 24, 19, 14 } }) do
-      c:box(CHEST[1], line[1], line[2], line[3], 1)
-    end
-    setTable(c, 17, 3)
-  end)
-end
-
 -- `pieces`: those of src/Furniture.lua.
 function OldHearth.add(pieces)
   pieces.clayStove = { draw = OldHearth.stove, high = 3, flat = true }
   pieces.waterTub = { draw = OldHearth.tub, high = 3, flat = true }
-  pieces.lowTable = { draw = OldHearth.table, high = 3, flat = true, solid = { ".##.", ".##." } }
   pieces.hearth = { draw = OldHearth.hearth, high = 3, frames = OldHearth.FRAMES, solid = { "..", "##", "##" } }
   return pieces
 end

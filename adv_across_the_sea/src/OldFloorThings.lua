@@ -13,27 +13,36 @@ local INK, BEAM, STONE, PAPER, LEAF = Joinery.INK, Joinery.BEAM, Joinery.STONE, 
 local CLOGS = { "kkk.kkk", "kwk.kwk", "krk.krk", "kwk.kwk", "kwk.kwk", "kkk.kkk" }
 
 -- Three cells wide; its second row is past the floor, where the door is.
+local function lowGround(c)
+  c:box(INK, 0, 0, 48, 24)
+  c:box(Joinery.BOARD[1], 0, 0, 48, 2)
+  c:box(BEAM[1], 1, 2, 46, 1)
+  c:box(BEAM[3], 1, 3, 46, 2)
+  c:box(STONE[2], 1, 6, 46, 14)
+  c:box(STONE[4], 1, 6, 46, 2)
+  c:box(STONE[3], 1, 6, 2, 14)
+  for y = 8, 19 do
+    for x = 3, 46 do
+      local spot = Pixels.chance(x, y, 87)
+      local isSeam = y == 13 or (x + (y > 13 and 8 or 0)) % 16 == 0
+      c:dot(isSeam and STONE[3] or spot < 0.12 and STONE[1] or STONE[2], x, y)
+    end
+  end
+  c:box(BEAM[1], 1, 20, 46, 1)
+  c:box(BEAM[2], 1, 21, 46, 2)
+end
+
 function OldFloorThings.entrance()
   return Picture.draw(48, 32, function(c)
-    c:box(INK, 0, 0, 48, 24)
-    c:box(Joinery.BOARD[1], 0, 0, 48, 2)
-    c:box(BEAM[1], 1, 2, 46, 1)
-    c:box(BEAM[3], 1, 3, 46, 2)
-    c:box(STONE[2], 1, 6, 46, 14)
-    c:box(STONE[4], 1, 6, 46, 2)
-    c:box(STONE[3], 1, 6, 2, 14)
-    for y = 8, 19 do
-      for x = 3, 46 do
-        local spot = Pixels.chance(x, y, 87)
-        local isSeam = y == 13 or (x + (y > 13 and 8 or 0)) % 16 == 0
-        c:dot(isSeam and STONE[3] or spot < 0.12 and STONE[1] or STONE[2], x, y)
-      end
-    end
-    c:box(BEAM[1], 1, 20, 46, 1)
-    c:box(BEAM[2], 1, 21, 46, 2)
+    lowGround(c)
     c:stamp(CLOGS, { k = INK, w = Joinery.CHEST[1], r = Joinery.RED[2] }, 5, 9)
     c:stamp(CLOGS, { k = INK, w = Joinery.CHEST[2], r = Joinery.INDIGO[2] }, 36, 9)
   end)
+end
+
+-- Of a shop or a barn, where nobody takes them off.
+function OldFloorThings.doorstep()
+  return Picture.draw(48, 32, lowGround)
 end
 
 function OldFloorThings.lamp()
@@ -159,6 +168,7 @@ end
 -- `pieces`: those of src/Furniture.lua.
 function OldFloorThings.add(pieces)
   pieces.entrance = { draw = OldFloorThings.entrance, high = 2, flat = true }
+  pieces.doorstep = { draw = OldFloorThings.doorstep, high = 2, flat = true }
   pieces.paperLamp = { draw = OldFloorThings.lamp, high = 2, solid = { ".", "#" } }
   pieces.smallPine = { draw = OldFloorThings.pine, high = 2, solid = { ".", "#" } }
   pieces.bales = { draw = OldFloorThings.bales, high = 3, flat = true, solid = { "..", "##", "##" } }

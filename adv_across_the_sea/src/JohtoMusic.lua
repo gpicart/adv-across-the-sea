@@ -91,7 +91,7 @@ JohtoMusic.INSTEAD = {
   SURF = "Surf", CYCLING = "Bicycle", EVOLUTION = "Evolution", HALL_OF_FAME = "HallOfFame",
   CAUGHT = "SuccessfulCapture", VICTORY_WILD = "WildPokemonVictory", VICTORY_TRAINER = "TrainerVictory",
   VICTORY_GYM_LEADER = "GymLeaderVictory", VICTORY_LEAGUE = "GymLeaderVictory",
-  ENCOUNTER_RIVAL = "LookRival", RIVAL_EXIT = "AfterTheRivalFight", ENCOUNTER_ROCKET = "RocketTheme",
+  ENCOUNTER_RIVAL = "LookRival", RIVAL_EXIT = "AfterTheRivalFight", ENCOUNTER_ROCKET = "LookRocket",
   FOLLOW_ME = "ShowMeAround", HELP = "Mom",
   ROCKET_HIDEOUT = "RocketTheme", VS_LEGEND = "SuicuneBattle", VS_DEOXYS = "SuicuneBattle",
 }

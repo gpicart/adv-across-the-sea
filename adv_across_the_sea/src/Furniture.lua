@@ -44,11 +44,15 @@ local GreenhouseFloor = require(folder .. "GreenhouseFloor")
 local GymPieces = require(folder .. "GymPieces")
 local HideoutPieces = require(folder .. "HideoutPieces")
 local IceFloor = require(folder .. "IceFloor")
+local KurtsWorkshop = require(folder .. "KurtsWorkshop")
 local LeagueRooms = require(folder .. "LeagueRooms")
 local OldFloorThings = require(folder .. "OldFloorThings")
 local OldHearth = require(folder .. "OldHearth")
+local OldHomeThings = require(folder .. "OldHomeThings")
 local OldRoomWalls = require(folder .. "OldRoomWalls")
 local OldShelves = require(folder .. "OldShelves")
+local OldStairs = require(folder .. "OldStairs")
+local OldTables = require(folder .. "OldTables")
 local OldWallThings = require(folder .. "OldWallThings")
 local RadioPieces = require(folder .. "RadioPieces")
 local RocketMachine = require(folder .. "RocketMachine")
@@ -214,6 +218,7 @@ for _, more in ipairs({ FarmPieces, HideoutPieces, TowerFloor, IceFloor, RocketM
   TowerRails, TowerStairs, RadioPieces, UndergroundPieces, DragonFloor, CasinoPieces,
   LeagueRooms, TinPieces, TinRoof, RuinPieces, SkyGym, GhostFloor,
   CraterFloor, FrostPieces, TreeFloor, DojoFloor, FoundryFloor, GreenhouseFloor,
-  OldShelves, OldWallThings, OldHearth, OldFloorThings }) do more.add(Furniture.pieces) end
+  KurtsWorkshop, OldShelves, OldWallThings, OldHearth, OldTables, OldFloorThings,
+  OldHomeThings, OldStairs }) do more.add(Furniture.pieces) end
 
 return Furniture

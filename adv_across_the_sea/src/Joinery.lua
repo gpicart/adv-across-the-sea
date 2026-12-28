@@ -1,6 +1,7 @@
 -- What the insides of Johto's old houses share: their colours, and the things
 -- of a carpenter, each with its top, its front and the shadow it throws.  The
--- light comes from the upper left.
+-- light comes from the upper left.  The tones are few and quiet on purpose, so
+-- that a room of ours sits beside those of FireRed and Emerald.
 local Picture = require((...):gsub("[^.]+$", "") .. "Picture")
 
 local Joinery = {}
@@ -8,10 +9,10 @@ local Joinery = {}
 Joinery.INK = { 66, 58, 82 }
 Joinery.SOFT = { 107, 90, 99 } -- a line inside of a thing
 -- From the light to the shade.
-Joinery.BEAM = { { 181, 132, 90 }, { 148, 99, 74 }, { 115, 74, 66 }, { 82, 49, 57 } }
-Joinery.BOARD = { { 247, 214, 156 }, { 231, 189, 123 }, { 206, 156, 99 }, { 173, 123, 82 } }
-Joinery.CHEST = { { 239, 181, 115 }, { 206, 140, 82 }, { 165, 99, 66 }, { 123, 74, 66 } }
-Joinery.STRAW = { { 206, 222, 140 }, { 189, 206, 123 }, { 156, 173, 99 } }
+Joinery.BEAM = { { 176, 135, 105 }, { 138, 102, 84 }, { 107, 77, 71 }, { 76, 52, 58 } }
+Joinery.BOARD = { { 222, 206, 156 }, { 214, 194, 144 }, { 194, 171, 125 }, { 170, 146, 108 } }
+Joinery.CHEST = { { 217, 183, 132 }, { 181, 136, 97 }, { 134, 95, 79 }, { 98, 70, 70 } }
+Joinery.STRAW = { { 198, 206, 148 }, { 189, 198, 140 }, { 155, 167, 117 } }
 Joinery.PAPER = { { 255, 255, 239 }, { 239, 239, 214 }, { 214, 206, 189 } }
 Joinery.STONE = { { 222, 222, 222 }, { 189, 189, 198 }, { 148, 148, 165 }, { 107, 107, 132 } }
 Joinery.IRON = { { 132, 132, 156 }, { 82, 82, 107 }, { 49, 49, 74 } }
@@ -54,7 +55,7 @@ function Joinery.crate(c, tones, x, y, w, deep, high)
   c:box(tones[3], x + 1, y + deep + 1, w - 2, high)
   c:box(tones[2], x + 1, y + deep + 1, w - 3, high - 1)
 end
-Joinery.GLOSS = { 255, 222, 165 }
+Joinery.GLOSS = { 247, 230, 191 }
 
 -- What a thing darkens at its right and below, whatever is there.
 Joinery.SHADOW = Picture.SHADOW

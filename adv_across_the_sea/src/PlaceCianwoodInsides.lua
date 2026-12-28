@@ -3,9 +3,10 @@ local TownInsides = require((...):gsub("[^.]+$", "") .. "TownInsides")
 local TOWN = "JO_CIANWOOD_CITY"
 local INSIDE = 8
 
-local function home(id, at, things, people, signs, room)
+local function home(id, at, mats, things, people, signs)
   return { id = id, mapType = INSIDE, song = "MUS_RG_CINNABAR", things = things, people = people, signs = signs,
-    room = room or { walls = "wooden", width = 10, height = 8 }, doors = { { 4, 7, "down", to = TOWN, at = at } } }
+    room = { walls = "oldSea", width = 10, height = 8, mats = mats },
+    doors = { { 4, 7, "down", to = TOWN, at = at } } }
 end
 
 -- He only gives his medicine to who has been asked for it.
@@ -95,31 +96,32 @@ return {
       { "say", "I'd love to show my POKéMON to a\nfriend in VIOLET. If it were nearer!" },
     } },
   }),
-  home("JO_CIANWOOD_PHARMACY", 3, {
-    { "shelf", 0, 0 }, { "shelf", 1, 0 }, { "woodenCupboard", 2, 0 }, { "woodenWindow", 5, 0 }, { "shelf", 8, 0 },
-    { "shelf", 9, 0 }, { "plant", 9, 6 }, { "plant", 0, 6 }, { "mat", 3, 7 },
+  home("JO_CIANWOOD_PHARMACY", 3, { 3, 3, 4, 3 }, {
+    { "oldShelf", 0, 0 }, { "oldShelf", 1, 0 }, { "stairChest", 2, 0 }, { "paperWindow", 5, 0 },
+    { "oldDrawers", 7, 0 }, { "oldShelf", 8, 0 }, { "oldShelf", 9, 0 }, { "smallPine", 9, 6 }, { "paperLamp", 0, 6 },
+    { "doorstep", 3, 7 },
   }, {
     { "OBJ_EVENT_GFX_OLD_MAN_2", 4, 3, "down", name = "pharmacist", talk = PHARMACIST },
   }, {
     { 0, 1, "Jars with roots, powders and leaves.\nThe smell is terrible." },
     { 9, 1, "“500 years of recipes. Do not touch.”" },
   }),
-  home("JO_MANIACS_HOUSE", 4, {
-    { "woodenBookcase", 0, 0 }, { "map", 3, 0 }, { "woodenWindow", 6, 0 }, { "redFridge", 9, 0 },
-    { "woodenTable", 5, 3 }, { "plant", 0, 6 }, { "mat", 3, 7 },
+  home("JO_MANIACS_HOUSE", 4, { 4, 3, 6, 3 }, {
+    { "oldBooks", 0, 0 }, { "oldMap", 3, 0 }, { "paperWindow", 6, 0 }, { "oldIcebox", 9, 0 }, { "gameTable", 5, 3 },
+    { "smallPine", 0, 6 }, { "entrance", 3, 7 },
   }, {
     { "OBJ_EVENT_GFX_POKE_MANIAC", 3, 4, "down", name = "maniac", talk = MANIAC },
   }, { { 3, 1, "A map with every place where he has\ncaught something rare." } }),
-  home("JO_PHOTO_STUDIO", 5, {
-    { "painting", 1, 0 }, { "painting", 3, 0 }, { "painting", 5, 0 }, { "woodenCupboard", 8, 0 },
-    { "woodenTable", 5, 4 }, { "plant", 0, 2 }, { "mat", 3, 7 },
+  home("JO_PHOTO_STUDIO", 5, { 4, 4, 6, 3 }, {
+    { "fishPhoto", 1, 0 }, { "ridePhoto", 3, 0 }, { "fallPhoto", 5, 0 }, { "chinaCupboard", 8, 0 },
+    { "letterTable", 5, 4 }, { "paperLamp", 0, 2 }, { "entrance", 3, 7 },
   }, {
     { "OBJ_EVENT_GFX_BALDING_MAN", 3, 3, "down", name = "photographer", talk = STUDIO },
   }, { { 1, 1, "A TRAINER with six MAGIKARP." }, { 3, 1, "A girl on a TAUROS." },
     { 5, 1, "CHUCK under the waterfall." } }),
-  home("JO_CIANWOOD_TALES_HOUSE", 6, {
+  home("JO_CIANWOOD_TALES_HOUSE", 6, { 2, 3, 6, 3 }, {
     { "waterTub", 0, 0 }, { "clayStove", 1, 0 }, { "paperWindow", 4, 0 }, { "waveScroll", 7, 0 },
-    { "oldBooks", 8, 0 }, { "lowTable", 3, 3 }, { "smallPine", 9, 6 }, { "entrance", 3, 7 },
+    { "oldBooks", 8, 0 }, { "mealTable", 3, 3 }, { "smallPine", 9, 6 }, { "entrance", 3, 7 },
   }, {
     { "OBJ_EVENT_GFX_WOMAN_2", 3, 4, "right", name = "mother", talk = {
       { "say", "Did you come from OLIVINE? Then you\npassed four islands.\\p"
@@ -131,11 +133,10 @@ return {
     { "OBJ_EVENT_GFX_LITTLE_BOY", 1, 6, "up", name = "boy", talk = {
       { "say", "And it makes the whirlpools! You need\na special move to get past them." },
     } },
-  }, { { 8, 1, "Tales of sailors, and a few of them\nare true." } },
-    { walls = "oldSea", width = 10, height = 8, mats = { 2, 3, 6, 3 } }),
-  home("JO_SEERS_HOUSE", 7, {
-    { "woodenBookcase", 0, 0 }, { "painting", 4, 0 }, { "woodenWindow", 6, 0 }, { "shelf", 9, 0 },
-    { "plant", 0, 6 }, { "plant", 9, 6 }, { "mat", 3, 7 },
+  }, { { 8, 1, "Tales of sailors, and a few of them\nare true." } }),
+  home("JO_SEERS_HOUSE", 7, { 2, 2, 6, 4 }, {
+    { "oldBooks", 0, 0 }, { "eyesScroll", 4, 0 }, { "roundWindow", 6, 0 }, { "oldShelf", 9, 0 },
+    { "paperLamp", 0, 6 }, { "paperLamp", 9, 6 }, { "entrance", 3, 7 },
   }, {
     { "OBJ_EVENT_GFX_OLD_WOMAN", 4, 3, "down", name = "seer", talk = SEER },
   }, { { 4, 1, "The picture seems to follow you with\nits eyes." } }),

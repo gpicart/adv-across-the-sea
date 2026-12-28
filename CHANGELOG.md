@@ -17,6 +17,9 @@
 - A mod that adds a page of its own to the game's OPTIONS, as Vivid Worlds does, has it on the POKéPAD too, in OPTIONS, on MODS.
 - START in the POKéPAD's BAG puts the pocket in order by TYPE, NAME or AMOUNT. TYPE goes by what the items are for: what heals, REPELS, items for a battle, stones, what a POKéMON holds, what is sold. The list shows each order before you keep it, and nothing moves unless you ask. It works in battle and in shops too, and in the HELD ITEMS pocket of Advance Items.
 - Fixed: ITEM and GIVE from the team opened the BAG as on the map, with USE and TOSS, and asked again whom to give the item to. Now A gives it to the POKéMON you had chosen and goes back to the team.
+- The regions know of each other. The first time a nurse heals you after you were healed across the sea, she speaks of her cousin, who is a nurse there. The man who sells a MAGIKARP on ROUTE 4 has another one for ¥500 in the POKéMON CENTER of SLATEPORT CITY, and swears that he has never been to Kanto.
+- On the road out of your first town with a POKéMON, the shadow of a big bird passes over you, once. In a save that is past it, on reaching another region.
+- JESSIE, JAMES and MEOWTH wait on the last floor of MT. MOON, on the way to the fossils and in place of a GRUNT. The two fight at once, also when you have a single POKéMON left, and leave through the roof. A save that already has a fossil does not find them.
 
 ## 0.10.1 (2026-12-27)
 

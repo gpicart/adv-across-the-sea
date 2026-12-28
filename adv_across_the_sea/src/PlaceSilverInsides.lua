@@ -19,10 +19,11 @@ local SHELF = "A shelf of films, and she is on the\ncover of all of them!"
 
 return {
   { id = "JO_ROUTE_28_HOUSE", mapType = INSIDE, song = "MUS_RG_FUCHSIA",
-    room = { walls = "home", width = 10, height = 8 }, doors = { { 4, 7, "down", to = "JO_ROUTE_28", at = 1 } },
+    room = { walls = "oldBlack", width = 10, height = 8, mats = { 2, 4, 6, 3 } },
+    doors = { { 4, 7, "down", to = "JO_ROUTE_28", at = 1 } },
     things = {
-      { "bookcase", 0, 0 }, { "bookcase", 2, 0 }, { "window", 5, 0 }, { "television", 7, 0 },
-      { "greenTable", 2, 3 }, { "plant", 0, 6 }, { "plant", 9, 6 }, { "mat", 3, 7 },
+      { "oldBooks", 0, 0 }, { "oldBooks", 2, 0 }, { "roundWindow", 5, 0 }, { "oldTelevision", 7, 0 },
+      { "quiltTable", 3, 4 }, { "smallPine", 0, 6 }, { "paperLamp", 9, 6 }, { "entrance", 3, 7 },
     },
     people = {
       { "OBJ_EVENT_GFX_BEAUTY", 2, 3, "right", name = "star", talk = HERS },

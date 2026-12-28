@@ -39,6 +39,9 @@ local function begin()
   local session = Kit.session()
   for slot = #session.party, 1, -1 do session.party[slot] = nil end
   M.Party.giveMon(session, RATTATA, 30, nil)
+  for _, region in pairs(require("mods.adv_across_the_sea.src.NurseCousins").REGIONS) do
+    Kit.setFlag(region.healed) -- with nothing to say of each other
+  end
   findOptions()
   equal(options:get("repelAgain") .. " " .. options:get("quickHeal") .. " " .. options:get("lowHpBeep"),
     "on off short", "a new game starts with")

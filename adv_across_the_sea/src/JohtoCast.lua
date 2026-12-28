@@ -16,6 +16,7 @@
 -- The people are in src/JohtoPeople.lua, KOGA, BRUNO and LANCE in
 -- src/LeagueCast.lua, and Ethan and Lyra in src/JohtoHeroes.lua.
 local folder = (...):gsub("[^.]+$", "")
+local Joinery = require(folder .. "Joinery")
 
 local JohtoCast = {}
 
@@ -89,7 +90,12 @@ JohtoCast.hatchRight = {
   },
 }
 
+-- The wood of Johto's old houses (src/Joinery.lua), over COLORS.
+local CABINET = setmetatable({ ["#"] = Joinery.INK, h = Joinery.CHEST[1], H = Joinery.CHEST[2], x = Joinery.CHEST[3],
+  a = Joinery.CHEST[4], Y = Joinery.GOLD[2] }, { __index = JohtoCast.COLORS })
+
 JohtoCast.cabinetLeft = {
+  colors = CABINET,
   still = {
     "################", "#hhhhhhhhhhhhhhh", "#hhhhhhhhhhhhhhh", "#HHHHHHHHHHHHHHH",
     "#hhhhhhhhhhhhhhh", "#hxxxxxxxxxxxxxx", "#haaaaaaaaaaaaaa", "#haaaaaWYYYaaaaa",
@@ -103,6 +109,7 @@ JohtoCast.cabinetLeft = {
 }
 
 JohtoCast.cabinetRight = {
+  colors = CABINET,
   still = {
     "################", "hhhhhhhhhhhhhHH#", "hhhhhhhhhhhhhHH#", "HHHHHHHHHHHHHHH#",
     "hhhhhhhhhhhhhHH#", "xxxxxxxxxxxxxHH#", "aaaaaaaaaaaaaHH#", "WVVVVaaaaaW4aHH#",

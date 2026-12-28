@@ -7,39 +7,43 @@
 local folder = (...):gsub("[^.]+$", "")
 local Joinery = require(folder .. "Joinery")
 local Picture = require(folder .. "Picture")
-local Pixels = require(folder .. "Pixels")
 
 local OldRoomWalls = {}
 
 local CELL, WALL = 16, 32
 local INK, BEAM, BOARD, STRAW = Joinery.INK, Joinery.BEAM, Joinery.BOARD, Joinery.STRAW
-local GRAY_BEAM = { { 181, 165, 156 }, { 140, 123, 123 }, { 107, 90, 99 }, { 74, 66, 82 } }
-local BLACK_BEAM = { { 140, 123, 132 }, { 99, 82, 99 }, { 74, 57, 74 }, { 49, 41, 57 } }
-local RED_BEAM = { { 222, 115, 82 }, { 181, 74, 66 }, { 132, 49, 57 }, { 90, 33, 49 } }
+local GRAY_BEAM = { { 176, 160, 148 }, { 138, 122, 118 }, { 107, 91, 95 }, { 74, 64, 76 } }
+local BLACK_BEAM = { { 136, 120, 124 }, { 99, 84, 95 }, { 74, 60, 74 }, { 52, 43, 57 } }
+local RED_BEAM = { { 201, 115, 90 }, { 163, 80, 72 }, { 122, 58, 62 }, { 84, 42, 54 } }
+local PALE_BEAM = { { 217, 183, 132 }, { 186, 148, 108 }, { 150, 113, 87 }, { 107, 80, 71 } }
 
 -- `plaster` from the light to the shade, `cloth` the edge of the mats.
 local STYLES = {
-  old = { beam = BEAM, plaster = { { 255, 247, 222 }, { 239, 222, 189 }, { 214, 189, 156 } },
-    cloth = { { 107, 132, 189 }, { 66, 90, 140 } } },
-  oldRed = { beam = RED_BEAM, plaster = { { 255, 239, 206 }, { 247, 214, 165 }, { 214, 173, 132 } },
-    cloth = { { 214, 107, 99 }, { 156, 57, 74 } } },
-  oldClay = { beam = BEAM, plaster = { { 239, 214, 165 }, { 222, 189, 132 }, { 189, 148, 99 } },
-    cloth = { { 115, 165, 99 }, { 74, 115, 82 } } },
-  oldSea = { beam = GRAY_BEAM, plaster = { { 239, 247, 247 }, { 214, 231, 231 }, { 173, 198, 206 } },
-    cloth = { { 99, 165, 189 }, { 57, 107, 148 } } },
-  oldBlack = { beam = BLACK_BEAM, plaster = { { 255, 255, 247 }, { 231, 231, 231 }, { 198, 198, 214 } },
-    cloth = { { 148, 115, 173 }, { 99, 74, 132 } } },
+  old = { beam = BEAM, plaster = { { 252, 246, 229 }, { 234, 222, 199 }, { 207, 190, 167 } },
+    cloth = { { 104, 124, 165 }, { 70, 88, 128 } } },
+  oldRed = { beam = RED_BEAM, plaster = { { 250, 236, 209 }, { 234, 213, 178 }, { 207, 180, 148 } },
+    cloth = { { 186, 105, 98 }, { 138, 66, 76 } } },
+  oldClay = { beam = BEAM, plaster = { { 230, 212, 173 }, { 212, 190, 148 }, { 181, 155, 120 } },
+    cloth = { { 90, 133, 115 }, { 72, 102, 90 } } },
+  oldSea = { beam = GRAY_BEAM, plaster = { { 236, 243, 241 }, { 213, 226, 226 }, { 178, 196, 201 } },
+    cloth = { { 98, 146, 165 }, { 66, 104, 132 } } },
+  oldFresh = { beam = PALE_BEAM, plaster = { { 243, 248, 228 }, { 220, 231, 204 }, { 184, 202, 176 } },
+    cloth = { { 104, 160, 126 }, { 66, 118, 98 } } },
+  oldBlossom = { beam = PALE_BEAM, plaster = { { 250, 235, 228 }, { 236, 212, 205 }, { 211, 178, 176 } },
+    cloth = { { 204, 140, 153 }, { 160, 92, 116 } } },
+  oldCity = { beam = BLACK_BEAM, plaster = { { 248, 234, 186 }, { 234, 214, 157 }, { 204, 178, 127 } },
+    cloth = { { 181, 144, 90 }, { 132, 100, 74 } } },
+  oldDark = { beam = { { 156, 122, 102 }, { 118, 86, 80 }, { 89, 63, 69 }, { 66, 46, 57 } },
+    plaster = { { 228, 226, 206 }, { 206, 203, 183 }, { 171, 168, 152 } },
+    cloth = { { 146, 121, 102 }, { 99, 79, 77 } } },
+  oldBlack = { beam = BLACK_BEAM, plaster = { { 248, 248, 242 }, { 228, 228, 228 }, { 197, 197, 209 } },
+    cloth = { { 136, 113, 155 }, { 96, 76, 123 } } },
 }
 
 local function plaster(c, tones, wide)
-  for y = 9, 22 do
-    for x = 0, wide - 1 do
-      local spot = Pixels.chance(math.floor(x / 3), y, 81)
-      local tone = y < 12 and 3 or spot < 0.07 and 2 or 1
-      c:dot(tones[tone], x, y)
-    end
-  end
-  for x = 0, wide - 1, 1 do if x % 2 == 0 then c:dot(tones[2], x, 12) end end
+  c:box(tones[1], 0, 9, wide, 13)
+  c:box(tones[3], 0, 9, wide, 2)
+  c:box(tones[2], 0, 11, wide, 1)
 end
 
 -- The beam under the ceiling, whose top is seen, and what is nailed below:
@@ -70,18 +74,12 @@ local function post(c, style, x)
   c:box(Joinery.STONE[2], x + 1, 32, 5, 1)
 end
 
-local PALE, WORN = { 239, 206, 140 }, { 222, 173, 115 }
 local SEAMS = { 41, 97, 13, 71 }
 local function board(x, y)
   local row = math.floor(y / 8)
-  local line, joint = y % 8, (x + SEAMS[row % 4 + 1]) % 112
-  if line == 7 then return BOARD[4] end
-  if joint == 0 then return BOARD[3] end
-  local isPale = (row + math.floor((x + SEAMS[row % 4 + 1]) / 112)) % 3 == 0
-  if line == 0 then return isPale and BOARD[1] or PALE end
-  local grain = Pixels.chance(math.floor((x + row * 29) / 13), line, 82 + row % 5)
-  if isPale then return grain < 0.12 and BOARD[2] or PALE end
-  return grain < 0.12 and WORN or BOARD[2]
+  local at = x + SEAMS[row % 4 + 1]
+  if y % 8 == 7 or at % 112 == 0 then return BOARD[4] end
+  return (row + math.floor(at / 112)) % 3 == 0 and BOARD[1] or BOARD[2]
 end
 
 local function floor(c, wide, high)
@@ -108,8 +106,7 @@ local function straw(style, along, across)
     return style.cloth[(across == 15) == (along % 4 < 2) and 2 or 1]
   end
   if along == 0 then return STRAW[3] end
-  local thread = Pixels.chance(math.floor(along / 3), across, 83)
-  return thread < 0.1 and STRAW[2] or across % 4 == 2 and STRAW[2] or STRAW[1]
+  return across % 4 == 2 and STRAW[2] or STRAW[1]
 end
 
 -- Mats two cells long, two by two, that go one way and the other by turns.
