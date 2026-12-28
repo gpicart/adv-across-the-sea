@@ -46,7 +46,9 @@
 --     places (src/PadPlaces.lua, src/PadListScreen.lua, src/PadPostcard.lua,
 --     src/PadPictures.lua) and saving (src/PadSave.lua,
 --     src/PadSaveScreen.lua), the bag (src/PadBag.lua, src/PadBagView.lua,
---     src/PadBagTalk.lua, src/PadBagKeys.lua, src/PadBagScreen.lua), the
+--     src/PadBagTalk.lua, src/PadBagKeys.lua, src/PadBagScreen.lua,
+--     src/PadBagSort.lua, src/PadBagKinds.lua), the
+--     item given from the team (src/TeamGive.lua), the
 --     team (src/PadParty.lua, src/PadPartyView.lua, src/PadPartyKeys.lua,
 --     src/PadPartyScreen.lua, src/PadSmallIcon.lua), the
 --     summary of a POKéMON (src/PadSummary.lua, src/SummaryFacts.lua,
@@ -91,7 +93,10 @@
 --   * the trainers of a region who fight two against two
 --     (src/TrainerPairs.lua, src/KantoPairs.lua, src/PairWalk.lua,
 --     src/PairEndings.lua;
---     docs/dev/double-battles-plan.md);
+--     docs/dev/double-battles-plan.md), and nobody who has lost closes the
+--     way (src/WayOut.lua);
+--   * a game saved where something solid stands now goes on beside it
+--     (src/FreeGround.lua);
 --   * its TODAY, what there is on each day of the week (src/Today.lua,
 --     src/TodayBook.lua, src/TodayWeek.lua, src/TodayJohto.lua,
 --     src/TodayHoenn.lua, src/TodayRematches.lua, src/TodayBeasts.lua,
@@ -227,7 +232,9 @@
 -- them (RegionDex:exported).  `exports.regions()` says of each region what
 -- its game is, its numbers in the save, and the badges won there
 -- (src/RegionRows.lua).  `exports.regionMaps()` are the pages of the map as
--- pictures (src/MapPictures.lua).  `exports.today.add(event)` puts something of another
+-- pictures (src/MapPictures.lua).  `exports.hasStoneClerk(id)` is whether a
+-- clerk of the region's sells the six stones (src/StoneClerk.lua).
+-- `exports.today.add(event)` puts something of another
 -- mod on TODAY's list, from "game.ready" on; src/TodayBook.lua says what an
 -- event is.
 
@@ -239,19 +246,19 @@ local MODULES = {
   "RegionMusic", "RegionFloor", "RegionWhiteout", "RegionSaves", "RegionRoamers", "RoamingPack", "JohtoRoamers",
   "OneOfEach", "SecondRegion",
   "RegionOptions", "RegionLevels", "LevelLimit", "RegionLock", "LockedFoes", "LimitNotice",
-  "FreeHm", "RepelAgain", "QuickHeal", "LowHpBeep", "NurseCousins", "FishSeller", "BirdShadow",
+  "FreeHm", "RepelAgain", "QuickHeal", "LowHpBeep", "NurseCousins", "FishSeller", "StoneClerk", "BirdShadow",
   "BigBall",
   "DoubleMoney", "HalfPrices", "PremierGift", "GameCopy", "AutoSave", "AutoSaveRow",
   "RetryBosses",
   "RegionSafari", "RegionVsSeeker", "RegionFinds", "RegionLeague", "RegionTower", "RegionPlaces",
   "RegionTravel", "PadMap", "MapPictures", "RegionMapScreen", "RegionMapNav", "RegionTownMap",
   "RegionBadges", "RegionRows", "RegionItems", "RegionLessons", "RegionTutors", "RegionDex", "RegionDexArea",
-  "PassLog", "PassPages", "Passport", "Pokepad", "NavScenes", "TextBoxes", "CallBox", "CallList", "Calls",
-  "Radio", "RadioKanto", "RadioQuiz", "RadioHoenn", "HoennNews", "ContestHour", "RadioMusic", "RadioWaves",
+  "PassLog", "PassPages", "Passport", "Pokepad", "TeamGive", "NavScenes", "TextBoxes", "CallBox", "CallList",
+  "Calls", "Radio", "RadioKanto", "RadioQuiz", "RadioHoenn", "HoennNews", "ContestHour", "RadioMusic", "RadioWaves",
   "RadioBackgrounds", "RadioGivers", "RadioDays", "WildNews",
   "Today", "TodayBook", "TodayHoenn", "TodayJohto", "TodayPlaces", "TodayRematches", "TodayBeasts",
   "DayCares", "Phone", "PhoneContacts", "PhoneHoenn", "PhonePictures", "PhoneProgress", "PhoneTrainers", "Rematches",
-  "TrainerPairs", "KantoPairs", "HoennNumbers", "HoennRematches",
+  "TrainerPairs", "KantoPairs", "WayOut", "FreeGround", "HoennNumbers", "HoennRematches",
   "RegionRival", "RegionOpening", "RegionChoice", "ElmOpening", "NewGame",
   "Characters", "CharacterWalk", "CharacterPictures", "CharacterOpening", "CharacterChoice",
   "Starters", "StarterScenes", "ElmsTable",
@@ -281,6 +288,7 @@ local ENGINE = {
   AudioPolicy = "core.game3.audio_policy_rse",
   Experience = "core.game3.battle.experience",
   BattleBridge = "core.game3.battle_bridge", BattleProfile = "core.game3.battle.profile",
+  Connections = "core.game3.connections",
   Constants = "core.game3.constants", Ctx = "core.game3.scripting.ctx", Dataset = "core.game3.dataset",
   Doors = "core.game3.doors", Encounters = "core.game3.encounters", Field = "core.game3.field",
   Flags = "core.game3.scripting.flags",
@@ -738,6 +746,7 @@ local function installPokepad(m, engine, mod, options, own)
     return other and other.exports and other.exports.category and other.exports
   end
   local function isOn() return options:get("menu") == "pokepad" end
+  m.TeamGive.new(engine):install()
   m.Pokepad.new(engine, { facts = facts, split = split, phone = own.phone, today = own.today, radio = own.radio,
     limit = own.limit, hooks = mod.hooks,
     isOn = isOn, hasScreens = function() return isOn() and options:get("screens") == "pokepad" end }):install()
@@ -775,6 +784,15 @@ local function installPairs(m, engine, mod, kanto)
   pairsOf:add(m.KantoPairs, kanto.trainer)
   pairsOf:install(mod.hooks)
   return pairsOf
+end
+
+-- Whoever has lost does not shut the player in, nor does a map that has
+-- changed since the game was saved.
+local function installWayOut(m, engine, mod)
+  local wayOut = m.WayOut.new(engine)
+  wayOut:install(mod.events)
+  m.FreeGround.new(engine, wayOut):install(mod.events)
+  return wayOut
 end
 
 -- Whether Advance Movesets is there with its NEW MOVES on: their TMs are in
@@ -982,6 +1000,7 @@ local function installMapmaker(m, engine, voyage, starters, mod, hunt, limit)
     m.PerfectGift.new(engine), hunt)
   local refused = m.MapItem.register(mod.content)
   if refused then error("the map is not an item: " .. refused, 0) end
+  m.StoneClerk.register(mod.content)
   later:install()
   return scenes, later
 end
@@ -1232,9 +1251,12 @@ end
 
 -- What other mods can ask of a region (src/RegionRows.lua), and what a test
 -- can: `land` takes the player to a region as the boat does, `calls` is what
--- makes the POKéPAD ring, `pairs` who fights together.
+-- makes the POKéPAD ring, `pairs` who fights together, `wayOut` who steps
+-- aside.
 local function addRegionExports(mod, m, list, voyage, tests)
   function mod.exports.regions() return list:list() end
+  -- Whether somebody in the region's DEPT. STORE sells only the six stones.
+  function mod.exports.hasStoneClerk(id) return id == m.Starters.HOST.id end
   mod.exports.tests = tests
   tests.hasJohto = m.Johto.open
   function mod.exports.tests.land(regionId)
@@ -1346,6 +1368,7 @@ return function(mod)
   local trainers = installRematches(m, engine, mod, kanto, johto)
   installHoennRematches(m, engine, region(m.Starters.HOST.id), lock.limit)
   local together = installPairs(m, engine, mod, kanto)
+  local wayOut = installWayOut(m, engine, mod)
   local function here() return regionOf(engine.Map.current) or m.Starters.HOST.id end
   local contacts
   local dayCares = installDayCares(m, engine, mod, here, region, function(id) return contacts:isOn(id) end)
@@ -1386,6 +1409,7 @@ return function(mod)
     later:addAll(specials, event.game.data.maps)
     trio:addAll(event.game.data.maps)
     m.FishSeller.install(engine, regions[1], event.game.data.maps)
+    m.StoneClerk.install(engine, event.game.data.maps)
     m.NavScenes.install(engine, engine.Space.ensureBundle(nil),
       { flags = regions[1].numbers.to.flags.byName, specials = specials },
       function() return options:get("menu") == "pokepad" end)
@@ -1396,5 +1420,5 @@ return function(mod)
     fitMapViewers(m, engine, mod, event.game.data.maps, regions[1])
   end, LAST)
   addExports(mod, regionOf, dex, cast.characters, scenes.starters)
-  addRegionExports(mod, m, list, voyage, { calls = calls, pairs = together })
+  addRegionExports(mod, m, list, voyage, { calls = calls, pairs = together, wayOut = wayOut })
 end
