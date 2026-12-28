@@ -3,7 +3,7 @@
 ## Unreleased
 
 - The BADGES of Kanto and Hoenn on the TRAINER PASS are in several colours each. Each had a single colour before, and Hoenn's first two looked almost the same.
-- Three more pairs fight together in Kanto: the two guards of GIOVANNI's door in the ROCKET HIDEOUT, two GRUNTS of POKéMON TOWER, and the two ADMINS of the ROCKET WAREHOUSE of FIVE ISLAND.
+- The two ADMINS of the ROCKET WAREHOUSE of FIVE ISLAND fight together.
 - 23 more pairs of trainers fight together in Kanto, from ROUTE 3 and MT. MOON to the TANOBY RUINS: on the S.S. ANNE, in ROCK TUNNEL, in POKéMON TOWER, and in the GYMS of VERMILION, CELADON and FUCHSIA too.
 - Fixed: the big POKé BALL that comes before some trainers' battles in caves was cut into strips, one under the other. It is one, whole, in the middle of the screen.
 - The POKéPAD has a RADIO, with stations of its own in Kanto and in Hoenn. PROF. OAK gives it with the POKéDEX and MR. STONE with the POKéNAV, and one is enough for both regions. In a save that is past them, they call you and send it.
@@ -15,7 +15,7 @@
 - Hoenn's trainers ask for rematches from the second BADGE on, on their roads and in calls; they waited for the fifth. Each one does once their next team is no stronger than the next LEADER's best POKéMON: 3 of the 64 with two BADGES, 34 with three, 46 with four. From the fifth on it is as in Emerald.
 - The regions know of each other. The first time a nurse heals you after you were healed across the sea, she speaks of her cousin, who is a nurse there. The man who sells a MAGIKARP on ROUTE 4 has another one for ¥500 in the POKéMON CENTER of SLATEPORT CITY, and swears that he has never been to Kanto.
 - On the road out of your first town with a POKéMON, the shadow of a big bird passes over you, once. In a save that is past it, on reaching another region.
-- JESSIE, JAMES and MEOWTH wait on the last floor of MT. MOON, on the way to the fossils and in place of a GRUNT. The two fight at once, also when you have a single POKéMON left, and leave through the roof. A save that already has a fossil does not find them.
+- JESSIE, JAMES and MEOWTH turn up four times in Kanto, in place of GRUNTS: before the fossils of MT. MOON, at GIOVANNI's door in the ROCKET HIDEOUT, at the top of POKéMON TOWER and in the hall of SILPH CO.'s last floor. The two fight at once, also when you have a single POKéMON left, and leave through the roof. They remember how many times you have beaten them. A save that is past one of those places does not find them there.
 
 ## 0.10.1 (2026-12-27)
 
