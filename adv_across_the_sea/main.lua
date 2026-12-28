@@ -95,6 +95,8 @@
 --     src/PairWalk.lua, src/PairEndings.lua;
 --     docs/dev/double-battles-plan.md), and nobody who has lost closes the
 --     way (src/WayOut.lua);
+--   * a game saved where a building stands now goes on beside it
+--     (src/FreeGround.lua);
 --   * its TODAY, what there is on each day of the week (src/Today.lua,
 --     src/TodayBook.lua, src/TodayWeek.lua, src/TodayJohto.lua,
 --     src/TodayHoenn.lua, src/TodayRematches.lua, src/TodayBeasts.lua,
@@ -295,7 +297,7 @@ local MODULES = {
   "RadioGivers", "WildNews", "RadioDays", "LuckyNumber", "BuenaShow",
   "Today", "TodayBook", "TodayHoenn", "TodayJohto", "TodayPlaces", "TodayRematches", "TodayBeasts",
   "DayCares", "Phone", "PhoneContacts", "PhoneHoenn", "PhonePictures", "PhoneProgress", "PhoneTrainers", "Rematches",
-  "TrainerPairs", "KantoPairs", "JohtoPairs", "WayOut", "HoennNumbers", "HoennRematches",
+  "TrainerPairs", "KantoPairs", "JohtoPairs", "WayOut", "FreeGround", "HoennNumbers", "HoennRematches",
   "RegionRival", "RegionOpening", "RegionChoice", "ElmOpening", "NewGame",
   "Characters", "CharacterWalk", "CharacterPictures", "CharacterOpening", "CharacterChoice",
   "Starters", "StarterScenes", "ElmsTable",
@@ -328,6 +330,7 @@ local ENGINE = {
   AudioPolicy = "core.game3.audio_policy_rse",
   Experience = "core.game3.battle.experience",
   BattleBridge = "core.game3.battle_bridge", BattleProfile = "core.game3.battle.profile",
+  Connections = "core.game3.connections",
   Constants = "core.game3.constants", Ctx = "core.game3.scripting.ctx", Dataset = "core.game3.dataset",
   Doors = "core.game3.doors", Encounters = "core.game3.encounters", Field = "core.game3.field",
   Flags = "core.game3.scripting.flags",
@@ -829,10 +832,12 @@ local function installPairs(m, engine, mod, kanto, johto)
   return pairsOf
 end
 
--- Whoever has lost does not shut the player in.
+-- Whoever has lost does not shut the player in, nor does a map that has
+-- changed since the game was saved.
 local function installWayOut(m, engine, mod)
   local wayOut = m.WayOut.new(engine)
   wayOut:install(mod.events)
+  m.FreeGround.new(engine, wayOut):install(mod.events)
   return wayOut
 end
 
