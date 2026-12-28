@@ -102,7 +102,7 @@ return {
     { map = "JO_ROUTE_40", dir = "west", offset = 20 },
   },
   things = {
-    { "olivineQuay", 0, 41 }, { "pierMat", 19, 29 },
+    { "olivineQuay", 0, 41 }, { "pierMat", 19, 30 },
     { "gym", 7, 11 }, { "gymSign", 14, 11 }, { "coralHome", 24, 11 }, { "sandHome", 29, 11 },
     { "fishersHome", 12, 17 }, { "mart", 18, 19 }, { "harbourCafe", 6, 23 }, { "center", 12, 23 },
     { "lighthouse", 28, 29 }, { "lighthouseLamp", 28, 19 }, { "portHall", 17, 34 },
