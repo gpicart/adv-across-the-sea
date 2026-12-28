@@ -62,7 +62,7 @@ end
 
 -- The picture as large as whole pixels allow, with room under it.
 local function placed(width, height)
-  local room = math.max(40, math.floor(height * 0.09))
+  local room = math.max(52, math.floor(height * 0.12))
   local scale = math.max(1, math.floor(math.min(width / WIDTH, (height - room) / HEIGHT)))
   local x = math.floor((width - WIDTH * scale) / 2)
   local y = math.max(0, math.floor((height - room - HEIGHT * scale) / 2))
@@ -71,13 +71,13 @@ end
 
 function BoardingView:credit(width, top, scale)
   self.fine = self.fine or {}
-  local size = math.max(11, math.floor(3.6 * scale))
+  local size = math.max(13, math.floor(4.6 * scale))
   self.fine[size] = self.fine[size] or love.graphics.newFont(size)
   love.graphics.setFont(self.fine[size])
   for i, line in ipairs(CREDIT) do
-    local shade = i == 1 and 0.78 or 0.58
-    love.graphics.setColor(shade, shade * 0.95, shade * 1.08)
-    love.graphics.printf(line, 0, top + (i - 1) * (size + 4), width, "center")
+    local shade = i == 1 and 0.96 or 0.84
+    love.graphics.setColor(shade, shade * 0.95, math.min(1, shade * 1.06))
+    love.graphics.printf(line, 0, top + (i - 1) * (size + 5), width, "center")
   end
 end
 

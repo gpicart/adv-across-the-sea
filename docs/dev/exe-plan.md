@@ -179,6 +179,14 @@ Sending the game to their catalogue is the owner's to do.
 copies saves on a pretend disk. `exe/tests/leave.lua` is a driver
 (`exe/driver.sh`). The first screen has no test of its own: it is looked at.
 
+## The credit and the marks
+
+The licence's term 1 wants the credit clear and visible: the first screen
+writes it under the picture, in light letters sized with the window. Its term
+3 gives no right to the project's logos, so `assets/logo/` is left out with
+the launcher's files (`exe/launcher-files.txt`) and `exe/check.sh` stops a
+package that has it.
+
 ## What else the engine took from its launcher
 
 - **Icons.** `src/ui/kit/Icons.lua` reads two sheets from the launcher's
