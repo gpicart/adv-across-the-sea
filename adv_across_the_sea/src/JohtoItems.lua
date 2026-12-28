@@ -5,6 +5,7 @@
 local folder = (...):gsub("[^.]+$", "")
 local Apricorns = require(folder .. "Apricorns")
 local ItemPicture = require(folder .. "ItemPicture")
+local KurtBallPainter = require(folder .. "KurtBallPainter")
 local KurtBalls = require(folder .. "KurtBalls")
 
 local JohtoItems = {}
@@ -186,6 +187,11 @@ JohtoItems.LIST = {
       "........................", "........................", "........................", "........................",
     },
   },
+  {
+    id = "GS BALL", number = 977,
+    description = "A mysterious BALL that\nnobody can open.",
+    isBall = true, -- drawn in src/KurtBallArt.lua
+  },
 }
 
 -- Their numbers by the name a step gives them.
@@ -207,7 +213,13 @@ function JohtoItems.register(content)
 end
 
 function JohtoItems.install(engine)
-  for _, item in ipairs(JohtoItems.LIST) do ItemPicture.wrap(engine, item.number, item.picture, item.colors) end
+  for _, item in ipairs(JohtoItems.LIST) do
+    if item.isBall then
+      KurtBallPainter.wrapIcon(engine, item)
+    else
+      ItemPicture.wrap(engine, item.number, item.picture, item.colors)
+    end
+  end
 end
 
 return JohtoItems
