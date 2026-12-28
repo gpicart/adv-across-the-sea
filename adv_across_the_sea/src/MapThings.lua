@@ -15,6 +15,7 @@ local CityThings = require(folder .. "CityThings")
 local JohtoHouses = require(folder .. "JohtoHouses")
 local OldHouses = require(folder .. "OldHouses")
 local EcruteakHouses = require(folder .. "EcruteakHouses")
+local ForestShrine = require(folder .. "ForestShrine")
 local HostTiles = require(folder .. "HostTiles")
 local LakeThings = require(folder .. "LakeThings")
 local ThatchHouses = require(folder .. "ThatchHouses")
@@ -26,6 +27,10 @@ local CAVE, FROST = HostTiles.CAVE, HostTiles.FROST
 
 -- metatile_behaviors.h: a cell that is not left, or entered, by a side.
 local NOT_EAST, NOT_WEST, NOT_SOUTH, NOT_NORTH_EAST = 0x30, 0x31, 0x33, 0x34
+
+-- One walks beside the shrine, under the ends of its eaves, but not behind it,
+-- where nobody would be seen.  There are trees at the back of its left side.
+local SHRINE_SIDES = { { 0, 0, 0 }, { 0, 1, 0 }, { 3, 0, 0 }, { 3, 1, 0 }, { 3, 2, 0 }, { 3, 3, 0 } }
 
 local GATE_ROOF = { 0x04C, 0x04D, 0x04D, 0x04D, 0x04D, 0x04E }
 local SIDE_GATE = { { false, 0x044, 0x045, 0x045, 0x045, 0x045, 0x046, false },
@@ -77,7 +82,7 @@ return DragonHall.add(RoadThings.add(LakeThings.add(SeaThings.add(ParkThings.add
   -- The same house on a road that goes from side to side.  Its doors are the
   -- first and the last cell of its lowest row but one.
   sideGate = { cells = { 8, 3 }, behind = 2, blocks = SIDE_GATE, onGround = { true, [8] = true } },
-  shrine = { cells = { 2, 1 }, high = 3, draw = OldHouses.shrine },
+  shrine = { cells = { 4, 4 }, high = 5, draw = ForestShrine.draw, steps = SHRINE_SIDES },
   mailbox = { cells = { 1, 1 }, blocks = { { 0x2A5 }, { 0x2AD } } },
   -- Logs, side by side, and one behind the other on the left.
   fence = { cells = { 1, 1 }, blocks = { { 0x0E6 } } },

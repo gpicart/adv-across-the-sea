@@ -110,7 +110,7 @@ return {
     DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD
   ]],
   things = {
-    { "gate", 4, 7 }, { "gateLight", 5, 8 }, { "sideGate", 7, 45 }, { "shrine", 12, 25 },
+    { "gate", 4, 7 }, { "gateLight", 5, 8 }, { "sideGate", 7, 45 }, { "shrine", 11, 25 },
   },
   doors = {
     { 7, 44, "right", to = "JO_AZALEA_GATE", at = 1 },

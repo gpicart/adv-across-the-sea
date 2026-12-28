@@ -207,6 +207,20 @@ t.check(above > 0 and bridge.pixels[10] ~= nil, "its posts are higher than its b
 t.equal(inTheWay, 0, "nobody loses the head on coming onto the bridge")
 t.equal(boards, 32 * 64, "and there are boards under every step")
 
+-- The shrine of ILEX FOREST: read from the front, walked round by its sides
+-- and never from behind, where its roof would hide the player.
+local mapThings, wood = Kit.module("MapThings"), Kit.module("PlaceIlexForest")
+local forest = MapGrid.new(wood)
+local shut = forest:solids(mapThings)
+local function walked(x, y) return shut[y * forest.width + x] ~= true and forest:letter(x, y) ~= "D" end
+local round = {}
+for y = 22, 26 do
+  for x = 11, 15 do round[#round + 1] = walked(x, y) and "." or "#" end
+end
+t.equal(table.concat(round), "###.." .. "###.." .. ".##.." .. ".##.." .. "...##", "the ways round the shrine")
+local shrine = mapThings.shrine.draw()
+t.check(shrine.height > 4 * 16 and shrine.height <= mapThings.shrine.high * 16, "its roof goes back over its cells")
+
 -- What is past the edges: the next map where there is one, and the border.
 local yard = { id = "Y", border = "^", grid = ",,\n,,", connections = { { map = "Z", dir = "south", offset = 1 } } }
 local edged = MapGrid.new(yard, { Z = { grid = "tf\ntt" } })
