@@ -57,11 +57,20 @@ function Boarding.new(onDone, files)
   for i, row in ipairs(PASSES) do self.passes[i] = newPass(row) end
   self.ship = self:crossing()  -- what was read another day is already sailed
   self:say(ASK[1], ASK[2])
-  for _, path in ipairs(files or {}) do
+  if self:allAboard() then
+    self:embark()
+  else
+    self:readAll(files or {})
+  end
+  return self
+end
+
+-- The ROMs named when the program was started: dropped on it, or handed
+-- over by a launcher that keeps them (exe/windows/recomplauncher.json).
+function Boarding:readAll(paths)
+  for _, path in ipairs(paths) do
     if require("src.core.FilePicker").matches(path, ROM_FILES) then self:read(path) end
   end
-  if self:allAboard() then self:embark() end
-  return self
 end
 
 function Boarding:read(path)
