@@ -11,6 +11,7 @@ local current = "JO_VIOLET_CITY"
 local region = DrawnRegion.new(Johto, {
   id = "johto", name = "JOHTO", owns = function(id) return id:find("^JO_") ~= nil end,
   badges = function() return 3 end, league = function() return false end,
+  badgeFlags = { 101, 102 },
   ownTrainer = function(id) return id > FIRST and id < FIRST + 4000 and id - FIRST or nil end,
 }, function() return current end)
 
@@ -30,6 +31,9 @@ t.check(not region.trainer(FIRST + 1000).boss, "nor a stronger team of somebody 
 t.equal(region.trainer(265), nil, "ROXANNE is not from here")
 t.equal(table.concat(region.aces, " "), "14 19 23 28 33 37 40 45 58", "the levels of the leaders, never down")
 t.check(region.here() and region.badges() == 3, "the player is there")
+t.equal(region.badgeFlag(2), 102, "the flag of a badge")
+local professor = region.professor
+t.equal(professor.name .. " " .. professor.map .. " " .. professor.localId, "ELM JO_ELMS_LAB 1", "and its professor")
 current = "EM_ROUTE104"
 t.check(not region.here(), "or not")
 
