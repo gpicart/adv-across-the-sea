@@ -145,9 +145,19 @@ function PadPartyView:said(menu)
   return { text = PadBagTalk.flat(menu._messageText or "") }
 end
 
--- The item the one under the cursor holds: only where the team is looked at.
+local function isLookedAt(menu)
+  return OWN[menu.mode] and (PadPartyKeys.purpose(menu) == "list" or menu.mode == "switch")
+end
+
+-- An item from the BAG, or a letter from the PC's mailbox.
+local function isGiving(menu)
+  return menu.mode == "give" or menu.mode == "choose" and menu._promptMode == "give"
+end
+
+-- The item the one under the cursor holds: where the team is looked at, and
+-- where an item is given, which would take its place.
 function PadPartyView:heldBy(menu, mon)
-  if not OWN[menu.mode] or PadPartyKeys.purpose(menu) ~= "list" and menu.mode ~= "switch" then return end
+  if not (isLookedAt(menu) or isGiving(menu)) then return end
   return not self.engine.Pokemon.isEgg(mon) and self.facts:itemOf(mon) or nil
 end
 
