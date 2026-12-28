@@ -68,8 +68,8 @@ local function body(c, tones, y, w, h)
 end
 
 -- Offices: floor over floor of glass, posts between them.
-function Flats.offices()
-  local W, TOP, H = 79, 45, 144
+local function offices(H)
+  local W, TOP = 79, 45
   return Picture.draw(80, H, function(c)
     body(c, STEEL, TOP, W, H - TOP - 2)
     for line = TOP + 6, H - 28, 11 do
@@ -90,6 +90,8 @@ function Flats.offices()
     machine(c, 46, 14, 17, STEEL[2])
   end)
 end
+
+function Flats.offices() return offices(112) end
 
 local function bricks(c, x, y, w, h)
   for line = 0, h - 1, 3 do
@@ -127,8 +129,8 @@ function Flats.brick()
 end
 
 -- A narrow block of pale flats.
-function Flats.slim()
-  local W, TOP, H = 47, 37, 128
+local function slim(H)
+  local W, TOP = 47, 37
   return Picture.draw(48, H, function(c)
     body(c, CREAM, TOP, W, H - TOP - 2)
     for line = TOP + 6, H - 24, 12 do
@@ -144,6 +146,9 @@ function Flats.slim()
     machine(c, 21, 8, 15, CREAM[4])
   end)
 end
+
+function Flats.slim() return slim(128) end
+function Flats.slimLow() return slim(80) end
 
 -- A timber house with a terrace for a roof.
 function Flats.terrace()

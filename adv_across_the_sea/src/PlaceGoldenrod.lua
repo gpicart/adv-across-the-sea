@@ -30,21 +30,21 @@ return {
   grid = [[
     wwwwwwwwtttttttttttttttttttttttttttttttttttttttttttttttt
     wwwwwwwwtttttttttttttttttttttttttttttttttttttttttttttttt
-    wwwwwwwwttttssssssssssssssssssssssssssssssssss,,f,f,tttt
-    wwwwwwwwttttssssssssssssssssssssssssssssssssss,,,,,,tttt
-    wwwwwwwwttttssssssssssssssssssssssssssssssssss,,,,,,tttt
-    wwwwwwwwttttssssssssssssssssssssssssssssssssss,,,,,,tttt
-    wwwwwwwwttttssssssssssssssssssssssssssssssssss,,,,,,tttt
-    wwwwwwwwttttssssssssssssssssssssssssssssssbssssssssstttt
-    wwrrwwwwttttssssssssssssssssssssssssssssssfssssssssstttt
-    wwrrwwwwttttsssssssssssssssssssssssssssssssssssssssstttt
-    wwwwwwww~~sssssssssssssssssssssssssssssssssssssssssstttt
-    wwwwwwww~~sssssssssssssssssssssssssssssssssssssssssstttt
-    wwwwwwww~~sssssssssssssssssssssssssssssssssssssssssstttt
-    wwwwwwww~~ssssssssssssssssssshsssshhhhhhhhhhhhhhhhhhtttt
-    wwwwwwww~~ssssssssssssssssssssssssssssssssssssssssssssss
-    wwwwwwww~~ssssssssssssssssssssssssssssssssssssssssssssss
-    wwwwrrww~~hsssssssssssssssssshsssshhhhhhhhhhhhhhhhhhtttt
+    wwwwwwwwttttttssssssssssssssssssssssssssssssss,,,,,,tttt
+    wwwwwwwwttttttssssssssssssssssssssssssssssssss,ff,,,tttt
+    wwwwwwwwttttttssssssssssssssssssssssssssssssss,,,,,,tttt
+    wwwwwwwwttttttssssssssssssssssssssssssssssssss,ff,,,tttt
+    wwwwwwwwttttttssssssssssssssssssssssssssssssss,,,,,htttt
+    wwwwwwwwttttttssssssssssssssssssssssssssssbsssssssshtttt
+    wwrrwwwwttttssssssssssssssssssssssssssssssssssssssshtttt
+    wwrrwwwwttttssssssssssssssssssssssssssssssssssssssshtttt
+    wwwwwwww~~hsssssssssssssssssssssssssssssssssssssssshtttt
+    wwwwwwww~~hssssssssssssssssssssssssssssssssssssssssstttt
+    wwwwwwww~~hssssssssssssssssssssssssssssssssssssssssstttt
+    wwwwwwww~~hsssssssssssssssshhhsssshhhhhhhhhhhhhhhhhhtttt
+    wwwwwwww~~hsssssssssssssssssssssssssssssssssssssssssssss
+    wwwwwwww~~hsssssssssssssssssssssssssssssssssssssssssssss
+    wwwwrrww~~hsssssssssssssssshhhsssshhhhhhhhhhhhhhhhhhtttt
     wwwwrrww~~hssssssssssssssssssssssssssssssssssssssssstttt
     wwwwwwww~~hssssssssssssssssssssssssssssssssssssssssstttt
     wwwwwwww~~hssssssssssssssssssssssssssssssssssssssssstttt
@@ -77,41 +77,40 @@ return {
   ]],
   -- In the order they are drawn: who is further back, first.
   things = {
-    { "mainStreet", 30, 44 }, { "streetNorthWest", 17, 11 }, { "streetNorthEast", 34, 11 }, { "streetWest", 12, 21 },
+    { "mainStreet", 30, 44 }, { "streetNorthWest", 18, 11 }, { "streetNorthEast", 34, 11 }, { "streetWest", 12, 21 },
     { "streetEast", 34, 21 }, { "streetSouthWest", 24, 37 }, { "streetSouthEast", 34, 37 },
-    { "track", 28, 15 }, { "track", 34, 15 }, { "track", 36, 15 }, { "track", 38, 15 }, { "track", 40, 15 },
+    { "track", 26, 15 }, { "track", 28, 15 }, { "track", 34, 15 }, { "track", 36, 15 }, { "track", 38, 15 }, { "track", 40, 15 },
     { "track", 42, 15 }, { "track", 44, 15 }, { "track", 46, 15 }, { "track", 48, 15 }, { "track", 50, 15 },
     { "track", 52, 15 }, { "track", 54, 15 }, { "crossing", 30, 15 }, { "crossing", 32, 15 },
     -- North of the railway.
-    { "flatsBack", 35, 3 }, { "cityHouse", 25, 4 }, { "flats", 12, 5 }, { "brickFlats", 17, 6 }, { "flats", 47, 5 },
-    { "cityGate", 29, 5 }, { "undergroundHut", 21, 6 }, { "flowerShop", 42, 6 }, { "cityHouse", 12, 8 },
-    { "terrace", 16, 9 }, { "nameTent", 25, 8 }, { "cityGym", 35, 8 }, { "cityHome", 47, 10 },
+    { "flatsBack", 35, 3 }, { "flats", 14, 5 }, { "brickFlats", 19, 6 }, { "cityHouse", 25, 4 }, { "flats", 47, 5 },
+    { "cityGate", 29, 5 }, { "flowerShop", 42, 6 }, { "cityHouse", 14, 7 }, { "undergroundHut", 18, 7 },
+    { "slimHouse", 22, 7 }, { "nameTent", 24, 8 }, { "cityGym", 35, 8 }, { "cityHome", 47, 10 },
     -- Down to the second street.
-    { "station", 20, 16 }, { "radioTower", 11, 19 }, { "cityHouse", 36, 19 }, { "cityHouse", 40, 19 },
-    { "terrace", 44, 19 },
-    -- West.
-    { "cityHouse", 15, 26 }, { "gameCorner", 22, 26 }, { "cityHouse", 15, 29 }, { "houseTop", 24, 31 },
-    { "cityHouse", 19, 31 }, { "terrace", 15, 32 }, { "cityCenter", 24, 35 }, { "undergroundHut", 18, 37 },
-    { "brickFlats", 11, 37 }, { "offices", 11, 43 }, { "cityHouse", 16, 43 }, { "terrace", 22, 43 },
-    -- East.
-    { "flatsBack", 35, 25 }, { "houseBack", 40, 25 }, { "offices", 47, 24 }, { "cityHome", 46, 26 }, { "deptStore", 35, 35 },
-    { "flats", 46, 33 }, { "slimFlats", 49, 38 }, { "bikeShop", 45, 37 }, { "cityHouse", 35, 43 }, { "flats", 39, 43 },
-    { "cityHouse", 44, 43 }, { "cityHouse", 48, 43 },
-    { "citySign", 28, 6 },
-    { "citySign", 18, 19 }, { "citySign", 24, 8 }, { "citySign", 29, 17 }, { "citySign", 44, 37 },
-    { "citySign", 21, 26 }, { "citySign", 34, 35 }, { "citySign", 20, 7 }, { "citySign", 22, 37 },
-    { "citySign", 34, 12 },
-    { "citySign", 46, 7 }, { "cityGymSign", 34, 8 }, { "cityArch", 30, 44 },
-    { "lamp", 28, 9 }, { "lamp", 35, 12 }, { "lamp", 28, 20 }, { "lamp", 34, 23 },
-    { "lamp", 28, 30 }, { "lamp", 35, 37 }, { "lamp", 28, 42 }, { "lamp", 35, 17 },
+    { "station", 18, 17 }, { "radioTower", 11, 19 }, { "cityHouse", 36, 19 }, { "terrace", 40, 19 },
+    { "offices", 47, 21 },
+    -- West: a row of houses hides the lanes behind it.
+    { "cityHouse", 14, 26 }, { "terrace", 18, 26 }, { "gameCorner", 22, 26 }, { "houseTop", 24, 31 },
+    { "billsHome", 11, 32 }, { "cityHouse", 17, 32 }, { "slimHouse", 21, 32 }, { "cityCenter", 24, 35 },
+    { "cityHouse", 11, 38 }, { "undergroundHut", 17, 38 }, { "slimHouse", 21, 38 }, { "flatsWall", 23, 43 },
+    { "brickTower", 11, 44 }, { "cityHouse", 15, 44 }, { "terrace", 19, 44 },
+    -- East: the BIKE SHOP is at the end of an alley.
+    { "flatsBack", 35, 25 }, { "houseBack", 40, 25 }, { "cityHome", 46, 26 }, { "deptStore", 35, 35 },
+    { "slimHouse", 44, 32 }, { "slimHouse", 49, 32 }, { "slimFlats", 49, 38 }, { "bikeShop", 44, 37 },
+    { "cityHouse", 35, 44 }, { "flatsWall", 39, 43 }, { "cityHouse", 44, 44 }, { "terrace", 48, 44 },
+    { "citySign", 28, 6 }, { "citySign", 18, 19 }, { "citySign", 23, 9 }, { "citySign", 25, 18 },
+    { "citySign", 47, 38 }, { "citySign", 27, 27 }, { "citySign", 34, 35 }, { "citySign", 21, 8 },
+    { "citySign", 20, 39 }, { "citySign", 34, 12 }, { "citySign", 46, 7 }, { "cityGymSign", 34, 8 },
+    { "cityArch", 30, 44 }, { "lamp", 29, 9 }, { "lamp", 35, 12 }, { "lamp", 29, 19 }, { "lamp", 34, 23 },
+    { "lamp", 29, 30 }, { "lamp", 34, 39 }, { "lamp", 29, 41 }, { "lamp", 34, 18 },
   },
   doors = {
     { 26, 35, "door", to = "JO_GOLDENROD_CENTER", at = 1 },
     { 38, 8, "door", to = "JO_GOLDENROD_GYM", at = 1 },
     { 26, 8, "door", to = "JO_GOLDENROD_NAMES_HOUSE", at = 1 },
     { 43, 6, "door", to = "JO_GOLDENROD_FLOWER_SHOP", at = 1 },
-    { 24, 16, "door", to = "JO_GOLDENROD_STATION", at = 1 },
-    { 46, 37, "door", to = "JO_GOLDENROD_BIKE_SHOP", at = 1 },
+    { 22, 17, "door", to = "JO_GOLDENROD_STATION", at = 1 },
+    { 45, 37, "door", to = "JO_GOLDENROD_BIKE_SHOP", at = 1 },
     { 47, 26, "door", to = "JO_GOLDENROD_FRIENDS_HOUSE", at = 1 },
     { 37, 35, "door", to = "JO_GOLDENROD_STORE_1F", at = 1 },
     { 41, 35, "door", to = "JO_GOLDENROD_STORE_1F", at = 2 },
@@ -122,8 +121,9 @@ return {
     { 30, 5, "opening", to = "JO_ROUTE_35_GATE", at = 1, aside = true },
     { 32, 5, "opening", to = "JO_ROUTE_35_GATE", at = 1, aside = true },
     { 33, 5, "opening", to = "JO_ROUTE_35_GATE", at = 1, aside = true },
-    { 22, 6, "opening", to = "JO_GOLDENROD_SWITCH_ROOM", at = 8 },
-    { 19, 37, "opening", to = "JO_GOLDENROD_SWITCH_ROOM", at = 5 },
+    { 19, 7, "opening", to = "JO_GOLDENROD_SWITCH_ROOM", at = 8 },
+    { 18, 38, "opening", to = "JO_GOLDENROD_SWITCH_ROOM", at = 5 },
+    { 12, 32, "door", to = "JO_GOLDENROD_BILLS_HOUSE", at = 1 },
   },
   connections = {
     { map = "JO_ROUTE_34", dir = "south", offset = 14 },
@@ -137,7 +137,7 @@ return {
       { "say", "There's a new BIKE SHOP, they told me.\\p"
         .. "I've been all over the city. Where did\nthey put it?" },
     } },
-    { "OBJ_EVENT_GFX_BALDING_MAN", 20, 26, "left", hidden = "CITY_AWAY", talk = {
+    { "OBJ_EVENT_GFX_BALDING_MAN", 21, 27, "left", hidden = "CITY_AWAY", talk = {
       { "ifSet", "PLAIN_BADGE", yes = {
         { "say", "That man in black was a real one? One\nof TEAM ROCKET?\\pAnd I laughed at him…" },
       }, no = {
@@ -147,7 +147,7 @@ return {
     { "OBJ_EVENT_GFX_WORKER_M", 20, 18, "right", name = "black", hidden = "SCOUT_GONE", talk = {
       { "say", "…So this is the RADIO TOWER.\\p…What do you want? Out of the way!" },
     } },
-    { "OBJ_EVENT_GFX_LASS", 18, 11, "down", restless = true, hidden = "CITY_AWAY", talk = {
+    { "OBJ_EVENT_GFX_LASS", 21, 9, "down", restless = true, hidden = "CITY_AWAY", talk = {
       { "say", "The man in that house looks at the\nnames of your POKéMON.\\p"
         .. "He can even give them another one!" },
     } },
@@ -155,30 +155,30 @@ return {
       { "say", "He he he…\\pThey caught me playing in the cellar\nof the DEPT. STORE!" },
     } },
     { "moveTutor", 23, 27, "down", name = "moves", hidden = "CITY_AWAY", talk = MOVES },
-    { "OBJ_EVENT_GFX_YOUNGSTER", 25, 38, "right", restless = true, hidden = "CITY_AWAY", talk = {
+    { "OBJ_EVENT_GFX_YOUNGSTER", 28, 38, "right", restless = true, hidden = "CITY_AWAY", talk = {
       { "say", "This city is huge! I've been here for\na week, and I still get lost." },
     } },
-    { "OBJ_EVENT_GFX_OLD_WOMAN", 15, 33, "left", hidden = "CITY_AWAY", talk = {
+    { "OBJ_EVENT_GFX_OLD_WOMAN", 22, 33, "left", hidden = "CITY_AWAY", talk = {
       { "say", "I come from the south, on foot. In my\nday there was nothing here but sea." },
     } },
     guard(ROCKET, 17, 21, "down", "The RADIO TOWER is closed! Orders of\nTEAM ROCKET. Go home!"),
-    guard(HERS, 24, 18, "down", "The trains don't run today. Nobody\ncomes in, and nobody goes out."),
+    guard(HERS, 23, 19, "down", "The trains don't run today. Nobody\ncomes in, and nobody goes out."),
     guard(ROCKET, 31, 10, "down", "Take over the TOWER and… What was\nnext? It's a secret, anyway!"),
     guard(ROCKET, 31, 30, "right", "Out of the way! TEAM ROCKET is\nworking here!"),
     guard(HERS, 33, 24, "left", "Did you hear us on the radio? Weren't\nwe wonderful?"),
-    guard(ROCKET, 21, 40, "up", "The UNDERGROUND? There's nothing down\nthere. Nothing at all! Go away!"),
+    guard(ROCKET, 21, 39, "up", "The UNDERGROUND? There's nothing down\nthere. Nothing at all! Go away!"),
     guard(ROCKET, 43, 12, "left", "GIOVANNI must have heard us by now. He\nhas to come back!"),
   },
   signs = {
     { 28, 6, "ROUTE 35 through the gate" },
     { 18, 19, "GOLDENROD CITY RADIO TOWER" },
-    { 24, 8, "NAME RATER\\pLet him hear what you call your\nPOKéMON!" },
-    { 29, 17, "GOLDENROD CITY STATION\\pTHE MAGNET TRAIN" },
-    { 44, 37, "The world is one long cycle path!\nBIKE SHOP" },
-    { 21, 26, "Here everybody plays!\nGOLDENROD CITY GAME CORNER" },
+    { 23, 9, "NAME RATER\\pLet him hear what you call your\nPOKéMON!" },
+    { 25, 18, "GOLDENROD CITY STATION\\pTHE MAGNET TRAIN" },
+    { 47, 38, "The world is one long cycle path!\nBIKE SHOP" },
+    { 27, 27, "Here everybody plays!\nGOLDENROD CITY GAME CORNER" },
     { 34, 35, "Everything for you and your POKéMON!\nGOLDENROD CITY DEPT. STORE" },
-    { 20, 7, "UNDERGROUND ENTRANCE" },
-    { 22, 37, "UNDERGROUND ENTRANCE" },
+    { 21, 8, "UNDERGROUND ENTRANCE" },
+    { 20, 39, "UNDERGROUND ENTRANCE" },
     { 34, 12, "GOLDENROD CITY\\pBig, bright and never quiet." },
     { 46, 7, "Everything's in bloom!\nFLOWER SHOP" },
     { 34, 8, "GOLDENROD CITY POKéMON GYM\nLEADER: WHITNEY\\pThe prettiest girl there is!" },

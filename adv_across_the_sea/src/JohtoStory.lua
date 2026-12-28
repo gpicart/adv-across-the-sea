@@ -219,6 +219,7 @@ JohtoStory.flags = {
   ODD_EGG_GIVEN = 0x1EB, -- by the DAY-CARE MAN
   BUGSY_U_TURN = 0x1EC, -- his TM of it, that needs Advance Movesets
   KENYA_LETTER = 0x1ED, -- it was MAIL when it was given (src/KenyaLetter.lua)
+  BILL_OFF_HOME = 0x1EE,
 }
 JohtoStory.start = { "SILVER_OFF_ROAD", "FRIEND_OUTSIDE", "GUIDE_OUTSIDE", "ROAD_BUSY", "OFFICER_GONE",
   "EARL_OUTSIDE", "AIDE_AWAY", "KURT_IN_WELL", "SLOWPOKE_AWAY", "SILVER_OFF_AZALEA",
