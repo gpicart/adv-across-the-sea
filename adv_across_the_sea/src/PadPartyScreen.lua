@@ -5,7 +5,6 @@ local folder = (...):gsub("[^.]+$", "")
 local PadFrame = require(folder .. "PadFrame")
 local Padlock = require(folder .. "Padlock")
 local PadPainter = require(folder .. "PadPainter")
-local PadPartyKeys = require(folder .. "PadPartyKeys")
 local PadPieces = require(folder .. "PadPieces")
 local PadSmallIcon = require(folder .. "PadSmallIcon")
 local PassPainter = require(folder .. "PassPainter")
@@ -143,20 +142,32 @@ function PadPartyScreen:drawRows(rows)
   end
 end
 
+function PadPartyScreen:drawAction(action, x, y, width, isChosen)
+  if isChosen then
+    self.pieces:drawHeld(x, y, width, ROW.pitch)
+    PadFrame.arrow(x + 3, y + 4)
+  end
+  self.font.draw(action.words, x + 10, y + 1, isChosen and INK.chosen or action.isMove and INK.move or INK.word)
+end
+
+local function oneColumn(actions)
+  local column = {}
+  for index in ipairs(actions) do column[index] = index end
+  return { column }
+end
+
 function PadPartyScreen:drawActions(actions)
-  local half, top = PadPartyKeys.half(#actions), ROW.y
+  local columns, top = actions.columns or oneColumn(actions), ROW.y
   if actions.ask then
     self.font.draw(actions.ask, LIST.x + 3, top + 1, INK.level)
     top = top + ROW.pitch
   end
-  for index, action in ipairs(actions) do
-    local x = LIST.x + math.floor((index - 1) / half) * LIST.column
-    local y, isChosen = top + (index - 1) % half * ROW.pitch, index == actions.chosen
-    if isChosen then
-      self.pieces:drawHeld(x, y, half < #actions and LIST.half or LIST.wide, ROW.pitch)
-      PadFrame.arrow(x + 3, y + 4)
+  local width = #columns > 1 and LIST.half or LIST.wide
+  for side, column in ipairs(columns) do
+    for line, index in ipairs(column) do
+      self:drawAction(actions[index], LIST.x + (side - 1) * LIST.column, top + (line - 1) * ROW.pitch, width,
+        index == actions.chosen)
     end
-    self.font.draw(action.words, x + 10, y + 1, isChosen and INK.chosen or action.isMove and INK.move or INK.word)
   end
 end
 

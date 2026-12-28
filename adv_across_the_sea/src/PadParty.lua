@@ -70,8 +70,8 @@ local function with(input, button)
   return { wasPressed = function(_, key) return key == button or not ARROWS[key] and input:wasPressed(key) end }
 end
 
--- What the engine is told.  YES and NO are side by side here, and a long list
--- of actions has two columns; for the engine they are one over the other.
+-- What the engine is told.  YES and NO are side by side here, and the moves
+-- beside the other actions; for the engine they are one over the other.
 function PadParty:translated(menu, input)
   local arrow = pressed(input)
   if not arrow or menu._hpAnim or (menu._fadeDir or 0) ~= 0 then return input end
@@ -79,10 +79,12 @@ function PadParty:translated(menu, input)
     if STEPS[arrow] then self:go(menu, "cursor", PadPartyKeys.step(menu, STEPS[arrow])) end
     return with(input)
   end
-  if STEPS[arrow] and menu.mode ~= "yesno" then return input end
   if menu.mode == "action" then
-    self:go(menu, "actionCursor", PadPartyKeys.across(#menu.ACTIONS, menu.actionCursor))
-  elseif menu.mode == "yesno" and arrow == (menu._yesNoCursor == 1 and "right" or "left") then
+    self:go(menu, "actionCursor", PadPartyKeys.actionAt(menu, STEPS[arrow]))
+    return with(input)
+  end
+  if STEPS[arrow] and menu.mode ~= "yesno" then return input end
+  if menu.mode == "yesno" and arrow == (menu._yesNoCursor == 1 and "right" or "left") then
     return with(input, "down")
   end
   return with(input)
