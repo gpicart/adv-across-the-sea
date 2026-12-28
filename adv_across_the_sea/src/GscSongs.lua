@@ -267,7 +267,8 @@ local JINGLES = {
   Sfx_GetTm = jingle("flute", nil, { chorus = false }), -- two are enough, as in the game's
   Sfx_GetBadge = jingle("trumpet", "square", { floor = 60, parts = { drummed("r...r...r...r...", 0.8) } }),
   Sfx_CaughtMon = jingle("trumpet", "square", { beaten = true }), -- a feast, as the game's: brass and drums
-  Sfx_RegisterPhoneNumber = jingle("marimba", "square", { bass = "low" }), -- it rings: the game's is a xylophone
+  -- As Crystal has it: a chord under each note of the tune covers it.
+  Sfx_RegisterPhoneNumber = jingle("trumpet", "horn", { chorus = false, beaten = true }),
 }
 
 -- Kanto's, as Crystal has them.
@@ -349,7 +350,7 @@ local LEVELS = {
   Route1 = 1.1, Route12 = 1.04, Route2 = 1.05, Route26 = 0.94, Route29 = 1.02, Route3 = 1.01, Route30 = 0.91,
   Route36 = 0.93, Route37 = 1.04, RuinsOfAlphInterior = 1.02, RuinsOfAlphRadio = 2.06, SSAqua = 1.3,
   Sfx_CaughtMon = 1.64, Sfx_GetBadge = 1.59, Sfx_GetTm = 1.47, Sfx_Item = 1.6, Sfx_KeyItem = 1.6,
-  Sfx_LevelUp = 1.6, Sfx_RegisterPhoneNumber = 1.58, ShowMeAround = 1.36, SproutTower = 0.98,
+  Sfx_LevelUp = 1.6, Sfx_RegisterPhoneNumber = 1.63, ShowMeAround = 1.36, SproutTower = 0.98,
   SuccessfulCapture = 1.68, SuicuneBattle = 1.05, Surf = 1.03, TinTower = 0.9, TitleScreen = 0.95,
   TrainerVictory = 1.45, UnionCave = 0.9, VermilionCity = 1.05, VictoryRoad = 1.01, VioletCity = 0.99,
   ViridianCity = 1.05, WildPokemonVictory = 1.66,
