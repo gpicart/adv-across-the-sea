@@ -66,7 +66,7 @@ return {
   ]],
   things = {
     { "gateBehind", 9, 57 }, { "parkGateLight", 10, 49 }, { "parkGate", 39, 20 },
-    { "pool", 13, 24 }, { "fountain", 19, 20 }, { "parkEmblem", 18, 46 }, { "roseArch", 17, 40 },
+    { "pool", 13, 24 }, { "fountain", 19, 20 }, { "roseArch", 17, 40 },
     { "parkLamp", 13, 16 }, { "parkLamp", 27, 16 }, { "parkLamp", 13, 22 }, { "parkLamp", 27, 22 },
     { "parkLamp", 18, 34 }, { "parkLamp", 22, 34 }, { "parkLamp", 8, 47 }, { "parkLamp", 32, 47 },
     { "urn", 14, 3 }, { "bench", 16, 3 }, { "urn", 20, 3 }, { "bench", 23, 3 }, { "urn", 26, 3 },
