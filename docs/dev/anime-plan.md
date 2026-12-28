@@ -10,8 +10,8 @@ gpicart, 2026-12-28.
 Each scene has a scheme of its own. How they greet the player depends on how
 many times they have met, so any region can come first: they introduce
 themselves, from the second time they know the player, and from the fifth they
-treat them as family. The battle is against both at once; with one POKéMON left,
-JESSIE goes first and JAMES after. Who loses finds them waiting there.
+treat them as family. The battle is against both at once, also with a single
+POKéMON left. Who loses finds them waiting there.
 
 | Region | Place | What they want | In place of |
 | --- | --- | --- | --- |
@@ -27,7 +27,7 @@ JESSIE goes first and JAMES after. Who loses finds them waiting there.
 | Johto | GOLDENROD CITY, while the RADIO TOWER is taken | To get into it: the others won't let them | A guard on the street |
 
 The four of Kanto are those of Pokémon Yellow. The level is each place's, and
-EKANS, KOFFING and WEEPINBELL evolve when it is time.
+EKANS and KOFFING have evolved by POKéMON TOWER, as there.
 
 | Region | JESSIE | JAMES |
 | --- | --- | --- |
@@ -82,7 +82,7 @@ those would not appear.
 | PR | What | Branch |
 | --- | --- | --- |
 | 1 | JESSIE, JAMES, MEOWTH and MT. MOON; story battles against two in Kanto and Hoenn (done) | `main` |
-| 2 | The other three of Kanto | `main` |
+| 2 | The other three of Kanto (done) | `main` |
 | 3 | The balloon and the three of Hoenn | `main` |
 | 4 | The small things in Kanto and Hoenn (done) | `main` |
 | 5 | The three of Johto, and its small things | `johto` |
