@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- The move of an HM can always be forgotten like any other: when a POKéMON levels up, with a TM, with a tutor and when it remembers a move. Before, FREE HM had to be on and the HM in the BAG.
 - The BADGES of Kanto and Hoenn on the TRAINER PASS are in several colours each. Each had a single colour before, and Hoenn's first two looked almost the same.
 - The two ADMINS of the ROCKET WAREHOUSE of FIVE ISLAND fight together.
 - 23 more pairs of trainers fight together in Kanto, from ROUTE 3 and MT. MOON to the TANOBY RUINS: on the S.S. ANNE, in ROCK TUNNEL, in POKéMON TOWER, and in the GYMS of VERMILION, CELADON and FUCHSIA too.

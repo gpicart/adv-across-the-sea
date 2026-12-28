@@ -60,9 +60,9 @@ session.party = { egg, fish, crab }
 -- Forgetting.
 t.equal(engine.Pokemon.isHmMove(CUT), false, "it can be forgotten")
 bag[HM_CUT] = nil
-t.equal(engine.Pokemon.isHmMove(CUT), true, "but not without its HM")
+t.equal(engine.Pokemon.isHmMove(CUT), false, "also without its HM")
 isOn = false
-t.equal(engine.Pokemon.isHmMove(FLY), true, "nor with OFF")
+t.equal(engine.Pokemon.isHmMove(FLY), false, "and with OFF")
 isOn = true
 
 -- The party menu.

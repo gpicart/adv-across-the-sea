@@ -180,8 +180,10 @@ local function learning()
   for index, move in ipairs(Kit.session().party[1].moves) do if move.id == CUT then place = index end end
   while menu()._moveCursor < place do Kit.tap("down", 10) end
   Kit.tap("a", 10)
-  check(menu()._hmNotice and menu().isOpen(), "an HM's is not forgotten")
-  Kit.shot("moves-8-hm")
+  check(not menu().isOpen(), "an HM's is forgotten like any other")
+  equal(chosen, place - 1, "and it is the one that goes")
+  chosen = nil
+  open(1, options)
   while menu()._moveCursor < 5 do Kit.tap("down", 10) end
   Kit.shot("moves-9-new")
   Kit.tap("right", 20)

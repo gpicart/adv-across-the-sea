@@ -9,11 +9,11 @@
 -- SHOT_DIR gets a picture of each scene.  PART=<name> runs one part alone.
 local Kit = dofile(debug.getinfo(1, "S").source:match("^@(.*/)") .. "kit.lua")
 local M, U, check, equal = Kit.M, Kit.U, Kit.check, Kit.equal
-local MAGIKARP, FIRST_HM, LAST_HM, POUND, CUT = 129, 339, 346, 1, 15
+local MAGIKARP, FIRST_HM, LAST_HM, POUND = 129, 339, 346, 1
 local MOVES = { "CUT", "FLY", "SURF", "STRENGTH", "FLASH", "ROCK_SMASH", "WATERFALL", "DIVE" }
 local SIDES = { { 0, 1, "up" }, { 0, -1, "down" }, { 1, 0, "left" }, { -1, 0, "right" } }
 local HOME = { "EM_PETALBURG_CITY", 15, 16 }
-local FieldMoves, Pokemon, options
+local FieldMoves, options
 
 local function setOption(on)
   for _, row in ipairs(options.ROWS) do
@@ -44,7 +44,7 @@ local function findOptions()
 end
 
 local function begin()
-  FieldMoves, Pokemon = require("src.core.game3.field_moves"), require("src.core.game3.pokemon")
+  FieldMoves = require("src.core.game3.field_moves")
   Kit.go(unpack(HOME))
   Kit.finish()
   local session = Kit.session()
@@ -345,13 +345,30 @@ local function flights()
   closeMap("in a cave")
 end
 
+-- What levelling up, a TM and a tutor run, with nobody at the buttons: YES to
+-- everything, and the first move goes.
+local function learnOver(mon, move)
+  local learned
+  require("src.core.game3.battle.learn_move").begin({ mon = mon, moveId = move,
+    pushMsg = function(_, after) if after then after() end end,
+    askYesNo = function(_, after) after(true) end,
+    askForget = function(_, after) after(0) end,
+    onDone = function(isLearned) learned = isLearned end })
+  return learned
+end
+
+-- With the option on OFF and no HM in the bag.
 local function forgetting()
-  local mon = { species = MAGIKARP, moves = { CUT }, pp = {}, maxPp = {} }
   setOption(false)
-  equal(select(2, Pokemon.replaceMove(mon, 1, POUND)), "hm", "with OFF an HM's move stays")
+  local bag = Kit.session().bag
+  for item = FIRST_HM, LAST_HM do M.Bag.remove(bag, item, 1) end
+  for _, move in ipairs(MOVES) do
+    local old = FieldMoves.normalizeMoveId(move)
+    local mon = { species = MAGIKARP, level = 12, moves = { old, 33, 39, 45 }, pp = {}, maxPp = {} }
+    check(learnOver(mon, POUND) and mon.moves[1] == POUND, move .. " is forgotten for another")
+  end
+  for item = FIRST_HM, LAST_HM do M.Bag.add(bag, item, 1) end
   setOption(true)
-  equal(Pokemon.replaceMove(mon, 1, POUND), CUT, "and with ON goes")
-  equal(mon.moves[1], POUND, "for the new one")
 end
 
 local PARTS = { trees = trees, rocks = rocks, boulders = boulders, water = water, falls = falls, dive = dive,

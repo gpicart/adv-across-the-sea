@@ -17,7 +17,6 @@ PadSummary.__index = PadSummary
 
 local LAYER = "summary"
 local INFO, STATS, MOVES, CONTEST = { name = "INFO" }, { name = "STATS" }, { name = "MOVES" }, { name = "CONTEST" }
-local NO_HM = "gText_HMMovesCantBeForgotten2"
 local CANCEL = 4 -- the engine's row under the moves, counted from 0
 
 -- `categories`: src/MoveCategory.lua; `contests`:
@@ -101,8 +100,7 @@ function PadSummary:drawMoves(menu, page)
   local moves = self.moves:list(monOf(menu), isLearning and menu._moveToLearn or nil, self:isContest(menu))
   if page == "moves" then return self.movesPage:drawAll(moves) end
   self.movesPage:drawOne({ moves = moves, chosen = menu._moveCursor, moving = menu._swapSlot,
-    rows = isLearning and SummaryMoves.NEW or SummaryMoves.NEW - 1,
-    notice = menu._hmNotice and self.engine.RomText.plain(NO_HM):gsub("\n", " ") or nil })
+    rows = isLearning and SummaryMoves.NEW or SummaryMoves.NEW - 1 })
 end
 
 function PadSummary:paint(menu, page)
