@@ -1,0 +1,97 @@
+# The game as its own program
+
+A folder with one program: it asks for the player's Emerald and FireRed ROMs
+once, and opens on this game's title. No gen1recomp launcher, no cartridge.
+gpicart chose this over a rewrite in C, 2026-12-28. The cartridges for the
+launcher go on being published; this is one more way to hand out the same mod.
+
+## What is inside
+
+- gen1recomp at the commit `tools/upstream.sh` pins, GPLv3, **without its
+  launcher**. Its licence (`LICENSE.MD`, term 2) keeps the launcher out of any
+  fork and names its files; `exe/launcher-files.txt` is that list.
+- This mod, as it is in `adv_across_the_sea/`, without its tests.
+- A few small patches to the engine (`exe/patches/`) and files of our own
+  (`exe/src/`). Nothing of the engine is committed here: `exe/build.sh` takes
+  it from `.upstream` each time.
+- No ROM and nothing made from one. `exe/check.sh` stops the build otherwise.
+
+The licence also asks for this line in the README, in the game's credits and
+on any screen that starts the game:
+
+> Based on the Pokemon Gen 1 Recompilation Project by BOIS CLUB GAMES, LLC
+> (https://github.com/bryanthaboi/gen1recomp)
+
+Every Release carries the whole modified source next to the program.
+
+## What was tried first
+
+On gen1recomp 0.4.20, with a first rough version of the patches:
+
+- The engine starts with none of the launcher's files: about 15 changed lines
+  and 2 new files.
+- With no ROM imported, a screen of our own asks for both, imports them and
+  the title comes up. Tried on Linux and, by gpicart, on Windows up to NEW
+  GAME and into the game.
+- The mod's drivers `bag`, `boat`, `autosave`, `calls`, `fly` and `dex` pass
+  against that engine.
+- The package is 20 MB; the Windows folder, 30 MB.
+
+`src/import/RomImporter.lua` (9,985 lines) holds both the ROM import, which
+is GPL, and screens of the launcher, which are not. The extraction itself is
+apart, in `src/import/ExtractThread.lua` and the `RomExtractor` files. So the
+package gets an importer of its own that calls those, and `RomImporter.lua`
+is left out. Until then `exe/not-yet-public.txt` names it and
+`PUBLISH=1 exe/check.sh` refuses the package.
+
+## Decisions (gpicart, 2026-12-28)
+
+| What | Decision |
+| --- | --- |
+| Where the code lives | `exe/` in this repository, as patches over the pinned engine. No fork repository |
+| Which mods go in | Two packages, like the cartridges: this mod alone, and the Complete one with the packs |
+| Saves | A folder of its own, and a button to bring a save from gen1recomp |
+| Platforms | Windows first. Linux if it comes cheap. No Android |
+| Updates | Download the new folder. Saves are kept apart from it |
+| RecompLauncher | At the end, if at all; the repository's owner sends it |
+
+## Pull requests
+
+| PR | What it does | How it is checked |
+| --- | --- | --- |
+| 1 | This plan, `exe/build.sh` and `exe/check.sh`: the engine without its launcher, the mod inside, packed | The check stops on a launcher file or ROM data; CI runs the build |
+| 2 | Starting with no launcher: stand-ins for what the engine asks of it, this game by default | The mod's drivers run against the built package |
+| 3 | An importer of our own: reads the ROM, checks its hash, calls the GPL extraction. `RomImporter.lua` leaves the package | Both ROMs give the same cache as the engine's own import, file by file |
+| 4 | The first screen: drop a ROM or pick it with a button, plain words when a ROM is not the right one, the credit line. A sketch is shown before it is coded | Pictures of every state; Windows by hand |
+| 5 | The import's progress and its errors, in the same art | Pictures; an import cut half way |
+| 6 | Icons of our own, where the engine takes them from the launcher's folder | Pictures of the menus that use them |
+| 7 | No menu of the game reaches the launcher's online or box screens | A driver through the pause menu and the options |
+| 8 | Saves: the folder of its own and the button to bring one from gen1recomp | A driver with an older Kanto save and a Hoenn one |
+| 9 | The Windows folder: name, icon, version data, a README | By hand, in an empty folder |
+| 10 | The Complete package, with the packs pinned by version | The packs' drivers against it |
+| 11 | Releasing: `tools/release.sh` makes the zips, the sums and the source; README and credits | Download the Release and repeat the empty-folder test |
+| Later | A Linux package | Runs in CI |
+| Later | `recomplauncher.json` and how to send it | The owner sends it |
+
+Functions stay short, one task each.
+
+## Moving to a newer gen1recomp
+
+Change the pin in `tools/upstream.sh`, read its `LICENSE.MD` again (the list
+of the launcher's files may have grown: update `exe/launcher-files.txt`), run
+`exe/build.sh` and the drivers. The patches stay small on purpose: none edits
+one of the engine's big files more than a few lines.
+
+## Risks
+
+- **The importer of our own may grow.** It was sized by reading what the
+  engine's one calls, not by writing it. If steps hide in `RomImporter.lua`,
+  that pull request is split in two.
+- **A new engine version may break a patch.** See above.
+- **The licence.** Our reading: no launcher file, the credit shown, the source
+  public. It is not legal advice, and later versions may change the terms; a
+  pinned version keeps the terms it came with.
+- **Windows warns about an unknown program.** Signing it costs money every
+  year. It is left out, and the README says what the warning is.
+
+Left out: Android, updating by itself, finding mods from inside the game.
