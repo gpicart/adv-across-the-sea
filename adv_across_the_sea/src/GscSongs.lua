@@ -187,21 +187,24 @@ local MEETINGS = {
     { split = 58 }),
 }
 
--- The trumpets only mark the beat, as in the game's own: a tune of short notes
--- is for the flute.
+-- The trumpets only mark the beat, and loud, as in the game's own: a tune of
+-- short notes is for the flute.
 local function won()
-  return { intro = { lead = "horn" }, lead = "flute", also = { "soft", 0, 0.8 }, second = "square", bass = "tuba",
-    drums = "parade", turn = 4, chorus = "flute", parts = {
-      held("trumpet", 0.6, "x...x.x.x...x.x.", { floor = 60, gate = 0.6 }) } }
+  return { mix = "feast", intro = { second = "celesta" }, lead = "flute", also = { "soft", 0, 0.4 }, second = "square",
+    seconds = 0.8, third = "celesta", bass = "tuba", drums = "parade", turn = 4, crash = "opening", parts = {
+      held("trumpet", 1.3, "x...x.x.x...x.x.", { floor = 60, gate = 0.6, notes = 2 }) } }
+end
+
+-- Brass from the first note: strings and a flute alone sound dull here.
+local function feast(lead, second, drums, kettle)
+  return { mix = "feast", intro = { lead = "trumpet", second = "trumpet" }, lead = lead, also = { "soft", 0, 1 },
+    second = second, bass = "tuba", drums = drums, turn = 4, crash = true, parts = { drummed(kettle) } }
 end
 
 local MOMENTS = {
   WildPokemonVictory = won(),
-  TrainerVictory = { intro = { lead = "strings" }, lead = "flute", also = { "soft", 0, 0.8 }, second = "strings",
-    bass = "fretless", drums = "parade", turn = 4, parts = { held("horn", 0.6, HALVES), running(0.6) } },
-  GymLeaderVictory = { intro = { lead = "strings" }, lead = { "flute", "horn" }, also = { "soft", 0, 0.8 },
-    second = "horn", bass = "low", drums = "epic", turn = 4, crash = true,
-    parts = { held("strings", 0.9), drummed("r.......r...r...") } },
+  TrainerVictory = feast({ "trumpet", "flute" }, "horn", "parade", "r.......r......."),
+  GymLeaderVictory = feast({ "flute", "trumpet" }, { "trumpet", "horn" }, "epic", "r.......r...r..."),
   SuccessfulCapture = won(),
   Evolution = { lead = "strings", second = "harp", bass = "tuba", drums = "light",
     parts = { rolled("celesta", 0.5, ROCK, { floor = 72 }) } },
@@ -255,7 +258,7 @@ local JINGLES = {
   Sfx_GetTm = jingle("flute", nil, { chorus = false }), -- two are enough, as in the game's
   Sfx_GetBadge = jingle("trumpet", "square", { floor = 60, parts = { drummed("r...r...r...r...", 0.8) } }),
   Sfx_CaughtMon = jingle("trumpet", "square", { beaten = true }), -- a feast, as the game's: brass and drums
-  Sfx_RegisterPhoneNumber = jingle("flute", "piano", { chorus = false }), -- its three voices never strike together
+  Sfx_RegisterPhoneNumber = jingle("marimba", "square", { bass = "low" }), -- it rings: the game's is a xylophone
 }
 
 -- Kanto's, as Crystal has them.
@@ -324,7 +327,7 @@ local LEVELS = {
   CherrygroveCity = 0.93, Clair = 1.04, ContestResults = 1.42, Credits = 1.04, CrystalOpening = 0.91,
   DancingHall = 1.23, DarkCave = 0.91, DragonsDen = 1.01, EcruteakCity = 1.3, ElmsLab = 1.01, Evolution = 1.07,
   GameCorner = 1.16, GoldSilverOpening = 1.53, GoldSilverOpening2 = 0.95, GoldenrodCity = 1.2, Gym = 0.95,
-  GymLeaderVictory = 1.02, HallOfFame = 1.25, HealPokemon = 1.84, IndigoPlateau = 1.11, JohtoGymBattle = 1.07,
+  GymLeaderVictory = 1.19, HallOfFame = 1.25, HealPokemon = 1.84, IndigoPlateau = 1.11, JohtoGymBattle = 1.07,
   JohtoTrainerBattle = 1.08, JohtoWildBattle = 1.07, JohtoWildBattleNight = 1.06, KantoGymBattle = 1.09,
   KantoTrainerBattle = 1.16, KantoWildBattle = 1.19, LakeOfRage = 0.89, LakeOfRageRocketRadio = 1.38,
   LavenderTown = 0.88, Lighthouse = 0.93, LookBeauty = 1.26, LookHiker = 1.05, LookKimonoGirl = 1.46,
@@ -337,10 +340,10 @@ local LEVELS = {
   Route1 = 1.1, Route12 = 1.04, Route2 = 1.05, Route26 = 0.94, Route29 = 1.02, Route3 = 1.01, Route30 = 0.91,
   Route36 = 0.93, Route37 = 1.04, RuinsOfAlphInterior = 1.02, RuinsOfAlphRadio = 2.06, SSAqua = 1.3,
   Sfx_CaughtMon = 1.64, Sfx_GetBadge = 1.59, Sfx_GetTm = 1.47, Sfx_Item = 1.6, Sfx_KeyItem = 1.6,
-  Sfx_LevelUp = 1.6, Sfx_RegisterPhoneNumber = 1, ShowMeAround = 1.36, SproutTower = 0.98,
-  SuccessfulCapture = 1.33, SuicuneBattle = 1.05, Surf = 1.03, TinTower = 0.9, TitleScreen = 0.95,
-  TrainerVictory = 1.14, UnionCave = 0.9, VermilionCity = 1.05, VictoryRoad = 1.01, VioletCity = 0.99,
-  ViridianCity = 1.05, WildPokemonVictory = 1.33,
+  Sfx_LevelUp = 1.6, Sfx_RegisterPhoneNumber = 1.58, ShowMeAround = 1.36, SproutTower = 0.98,
+  SuccessfulCapture = 1.68, SuicuneBattle = 1.05, Surf = 1.03, TinTower = 0.9, TitleScreen = 0.95,
+  TrainerVictory = 1.29, UnionCave = 0.9, VermilionCity = 1.05, VictoryRoad = 1.01, VioletCity = 0.99,
+  ViridianCity = 1.05, WildPokemonVictory = 1.66,
 }
 
 GscSongs.byName = {}
