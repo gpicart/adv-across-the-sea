@@ -2,8 +2,9 @@
 -- water is the way down to src/PlaceWellDeep.lua.
 local TOWN = "JO_AZALEA_TOWN"
 
--- PROTON, who gives the orders here, has lost: KURT comes to, and takes the
--- player home.
+-- PROTON, who gives the orders here, has lost: KURT comes from the ladder,
+-- looks at the two SLOWPOKE, and takes the player home.  Who talked to PROTON
+-- from his side leaves KURT his way.
 local OVER = {
   { "say", "PROTON: TEAM ROCKET broke up in KANTO,\nyes. But some of us never went home.\\p"
     .. "We'll be back, and not to sell tails!\nI won't forget your face." },
@@ -12,8 +13,21 @@ local OVER = {
   { "set", "ROCKETS_GONE" },
   { "clear", "SLOWPOKE_AWAY" },
   { "var", "AZALEA", 1 },
-  { "say", "KURT: Well done, {PLAYER}!\nThey ran like RATTATA.\\p"
-    .. "My back is better, too.\nLet's get out of this hole." },
+  { "place", "kurt", 17, 10 },
+  { "ifFacing", "right", yes = { { "walk", "player", "down", "right" } } },
+  { "walk", "player", "look right" },
+  { "walk", "kurt", "left", "left", "left", "left", "left", "left", "up", "left", "up", "up", "look left" },
+  { "say", "KURT: Well done, {PLAYER}! They ran\npast me like RATTATA.\\p"
+    .. "But first, let me see the SLOWPOKE." },
+  { "walk", "kurt", "look up", "wait" },
+  { "cry", "SLOWPOKE" },
+  { "say", "KURT: This one is yawning!\nIt hasn't noticed a thing." },
+  { "walk", "kurt", "down", "look right", "wait" },
+  { "cry", "SLOWPOKE" },
+  { "say", "KURT: And you, my friend? Your tail…\\p"
+    .. "It's a clean cut. It will grow back.\nThey'll both be fine!" },
+  { "walk", "kurt", "up", "look left" },
+  { "say", "KURT: It's all thanks to you, {PLAYER}.\\pMy back is better, too.\nLet's get out of this hole." },
   { "var", "WELL", 2 },
   { "set", "KURT_IN_WELL" },
   { "clear", "KURT_OUT" },

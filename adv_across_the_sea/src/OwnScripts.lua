@@ -19,6 +19,7 @@
 --   follow    who, the way to where they stand, and then their own ways: the
 --             player goes behind them, a step later
 --   together  two people of the map, and the ways that both walk at a time
+--   place     a person of the map, and the cell where they are from now on
 --   appear    a person who was hidden by a flag of theirs, and back: leave
 --   go        to a map of the region: its name and the cell; the last step,
 --             since what happens there is a scene of its own
@@ -97,7 +98,9 @@ local STEP, SURPRISE, WAIT = 0x10, 0x62, 0x1C
 local LOST, NO_ROOM = 1, 2
 local NO_WARP = 0xFF
 local ALL_MONEY = 999999
-local GOES_ON = 1 -- the kind of battle that a script follows
+-- The kinds of battle that a script follows: with the song of who meets the
+-- player, and in silence, as the GYMs' LEADERs in the games.
+local GOES_ON, GOES_ON_SILENT = 2, 1
 local DOUBLE = 4 -- and the one for two POKéMON at a time
 local PURSE_X, PURSE_Y = 20, 1 -- where the coins are seen, in tiles
 local AGAIN = 5 -- and that of somebody who was beaten and wants another
@@ -259,6 +262,10 @@ function STEPS:together(step)
   self:move(first, movements(step, 4))
   self:move(second, movements(step, 4))
   self:add({ op = "waitmovement", [1] = first }, { op = "waitmovement", [1] = second })
+end
+
+function STEPS:place(step)
+  self:add({ op = "setobjectxy", [1] = self:who(step[2]), [2] = step[3], [3] = step[4] })
 end
 
 function STEPS:appear(step) self:add({ op = "addobject", [1] = self:who(step[2]) }) end
@@ -510,6 +517,12 @@ function OwnScripts:beaten(key, steps)
   return key
 end
 
+local function kindOf(fight, after)
+  if fight.few then return DOUBLE end
+  if not after then return 0 end
+  return fight.like == "LEADER" and GOES_ON_SILENT or GOES_ON
+end
+
 -- A trainer who is met by their eyes, and what they say from then on; `won`:
 -- the steps right after losing to the player.  The second battle is the one of
 -- those who come back; the engine passes over it until they want it.  Two
@@ -522,7 +535,7 @@ function OwnScripts:trainer(key, people, fight, steps, won)
   local number, intro, defeat = named(self.names.trainers, fight.id), self:text(fight.texts.intro),
     self:text(fight.texts.defeat)
   local few = fight.few and self:text(fight.few)
-  self:add({ op = "trainerbattle", type = few and DOUBLE or after and GOES_ON or 0, trainer = number, localId = 0,
+  self:add({ op = "trainerbattle", type = kindOf(fight, after), trainer = number, localId = 0,
     introText = intro, defeatText = defeat, notEnoughText = few, eventScript = after, [1] = number, [2] = 0 })
   if self.names.comesBack(fight.id) then
     self:add({ op = "trainerbattle", type = AGAIN, trainer = number, localId = 0, introText = intro,
