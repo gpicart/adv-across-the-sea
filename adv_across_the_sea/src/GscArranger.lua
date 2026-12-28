@@ -61,6 +61,9 @@ local MIXES = {
     pans = { lead = 70, second = 56, part = 50 } },
   place = { lead = 80, chorus = 56, second = 62, third = 62, bass = 86, tenor = 40, part = 46, drums = 70,
     lowest = 92, chip = 1.3, pans = { lead = 64, chorus = 84, second = 44, third = 82, part = 84 } },
+  -- After a victory the tune is over all the rest, and it is bright.
+  feast = { lead = 92, chorus = 60, second = 60, third = 60, bass = 82, part = 40, drums = 74,
+    pans = { part = 50 } },
   jingle = { lead = 90, chorus = 76, second = 70, third = 70, bass = 80, part = 80, drums = 70, isDry = true,
     pans = { lead = 64, chorus = 34, second = 94, third = 94, also = 24 } },
 }

@@ -53,6 +53,8 @@ Everything else is a `place`: the tune and the bass are as loud as each other, w
 
 A `jingle` has its own mix. The game's are a chord of one instrument that strikes together (three harps for an item, two flutes for a TM, two trumpets for a badge), a square and a bass, with nothing held under them. A trumpet alone over a horn and held strings sounds poor in so short a time. `chorus` adds the voice that Crystal had no channel for, out of the notes that are already there: one that nobody else strikes, or the one that their triad lacks. Nothing strikes after the last chord: the key that Crystal's wave says again at the end is held, and what is added stops there. A new level (which is also heard when a POKéMON learns a move) and a key item have no bass, as in Crystal. The one of a catch has the trumpets of a badge and drums that strike with the tune (`beaten`), since the game's has brass and drums: with a harp and a piano it was half as loud and dull. The jingle of a catch is a sound effect for the engine, so `SongJingles` answers for it apart.
 
+The victories open with trumpets and have a tuba, and those of a trainer and a leader give the tune to a trumpet every other turn: with strings, a flute and a horn they were dull next to the game's. Their mix is `feast`, with the tune over the rest. The jingle of a phone number is a marimba with a square, since the game's is a xylophone.
+
 ## Checks
 
 `tests/gsc_music_test.lua` has a song of its own in Crystal's language and passes it through every row. The driver `tests/drivers/johto_music.lua` plays the game, with an import of Crystal (`CRYSTAL_ROM`, `REGION_GAMES="firered crystal"`) and without one (`NONE=1`), and `tests/drivers/johtoair.lua` the RADIO, in the same two ways.
