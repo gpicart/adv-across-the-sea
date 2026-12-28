@@ -87,6 +87,33 @@ for id, place in pairs(places) do
   if place.room then t.check(#Kit.module("RoomBlocks").new(place).list < 1024, id .. " has few enough blocks") end
 end
 
+-- Who stands before a counter has the head on the cell of it: nothing we draw
+-- is over the people where nobody walks.
+local RoomPainter, Furniture = Kit.module("RoomPainter"), Kit.module("Furniture")
+local WIDE, HIGH = 16, 16
+for name, piece in pairs(Furniture.pieces) do
+  if piece.draw and piece.solid and not piece.frames then
+    local painter = RoomPainter.new({ grid = { width = WIDE, height = HIGH },
+      place = { room = { open = {} }, things = { { name, 0, 0 } } } })
+    local isClear = true
+    for at in pairs(painter.over) do
+      local x, y = math.floor(at % painter.width / 16), math.floor(at / painter.width / 16)
+      if (piece.solid[y + 1] or ""):sub(x + 1, x + 1):find("[#cp]") then isClear = false end
+    end
+    t.check(isClear, name .. " leaves the heads of who is before it")
+  end
+end
+
+-- The PC of the entrance is touched by who stands under it.
+local entrance = Kit.module("RoomBlocks").new(places.JO_RADIO_TOWER_1F)
+t.equal(entrance:cell(1, 1).behavior, 0x83, "the PC")
+t.equal(entrance:cell(1, 2).coll, 0, "and the floor under it")
+local set, screen
+Kit.module("RoomPcs").install({ PcAnim = { setter = function(change) set = change end },
+  Map = { current = "JO_RADIO_TOWER_1F" }, Field = { setMetatile = function(...) screen = { ... } end } }, Johto.places)
+set(1, 1, 98, true)
+t.check(not screen, "its picture stays as we draw it")
+
 -- The salon.
 local vars, mon = { [0x8004] = 2 }, { friendship = 250 }
 local clock = os.time({ year = 2026, month = 5, day = 6, hour = 12 })
