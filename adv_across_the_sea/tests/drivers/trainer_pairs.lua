@@ -15,7 +15,7 @@ local ONLY = os.getenv("PAIRS")
 local SHARD, SHARDS = (os.getenv("SHARD") or "0/1"):match("^(%d+)/(%d+)$")
 
 -- What the ROCKETS leave written when they go away.
-local HIDDEN = { 8286, 8323, 8328, 8365 }
+local HIDDEN = { 8328, 8365 }
 
 local STEP = { up = { 0, -1 }, down = { 0, 1 }, left = { -1, 0 }, right = { 1, 0 } }
 local WAYS = { "up", "down", "left", "right" }

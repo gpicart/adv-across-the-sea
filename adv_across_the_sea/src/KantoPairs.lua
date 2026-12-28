@@ -25,11 +25,8 @@ return {
   { map = "FR_ROUTE_8", 128, 173 }, -- LASS PAIGE, SUPER NERD LESLIE
   { map = "FR_CELADON_CITY_GYM", 267, 133 }, -- BEAUTY LORI, LASS LISA
   { map = "FR_CELADON_CITY_GYM", 132, 266 }, -- LASS KAY, BEAUTY TAMIA
-  { map = "FR_ROCKET_HIDEOUT_B4F", 366, 367 }, -- the guards of GIOVANNI's door
   { map = "FR_POKEMON_TOWER_3F", 441, 442 }, -- CHANNELERS PATRICIA and CARLY
   { map = "FR_POKEMON_TOWER_4F", 445, 446 }, -- CHANNELERS LAUREL and JODY
-  { map = "FR_POKEMON_TOWER_7F", 369, 370, -- the first two GRUNTS, who run away
-    ending = { { 369, 1, 3 }, { 370, 1, 6 }, "leave" } },
   { map = "FR_ROUTE_13", 466, 300 }, -- PICNICKER ALMA, BIRD KEEPER SEBASTIAN
   { map = "FR_ROUTE_13", 269, 268 }, -- BEAUTIES SHEILA and LOLA
   { map = "FR_ROUTE_14", 209, 196 }, -- BIKERS GERALD and MALIK

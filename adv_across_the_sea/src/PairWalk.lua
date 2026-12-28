@@ -1,9 +1,8 @@
--- The way of a trainer to the player's side, or out of the map: the shortest
--- one that a person on foot, or in the water, can walk.
+-- The way of a trainer to the player's side: the shortest one that a person on
+-- foot, or in the water, can walk.
 local PairWalk = {}
 
 PairWalk.STEPS = 16 -- at most, to the player
-local WAY_OUT = 40
 
 local WAYS = { { "down", 0, 1 }, { "up", 0, -1 }, { "left", -1, 0 }, { "right", 1, 0 } }
 
@@ -47,11 +46,6 @@ end
 -- To a cell beside `player` that is not `taken`.  All are cells, { x, y }.
 function PairWalk.find(start, player, taken, canStep)
   return search(start, function(cell) return isBeside(cell, player) end, { player, taken }, canStep, PairWalk.STEPS)
-end
-
--- To the cell `goal`, not through the player.
-function PairWalk.to(start, goal, player, canStep)
-  return search(start, function(cell) return cell.x == goal.x and cell.y == goal.y end, { player }, canStep, WAY_OUT)
 end
 
 return PairWalk

@@ -2,10 +2,15 @@
 -- own (docs/dev/anime-plan.md): who they are, where they wait and what they
 -- say.  src/RocketScenes.lua plays it.  A row of `meetings`:
 --
---   at        where each of the three stands; they look down
---   spots     the cells that start the scene, two below them
---   instead   the cell of who was there in the region's game, who is not
---   past      the region's flag of a save that has gone by already
+--   at        where each of the three stands
+--   facing    where they look and come from there; down if it is not said
+--   walk      how many steps they come; one if it is not said
+--   spots     the cells that start the scene, where they do not reach
+--   instead   { x, y, trainer }: who was there in the region's game, who are
+--             not; they count as beaten once these three are
+--   ending    whose scene comes after, by their place in `instead`: a door
+--   past      the region's flag of a save that has gone by already; one that
+--             has beaten all of `instead` has too
 --   var, hidden   numbers of our own: 0 while they wait, and the flag of
 --             whoever is not on the map
 --   teams     what each brings, { species, level }; three at most
@@ -26,12 +31,35 @@ RocketTrio.PICTURES = { jessie = drawn(19910, RocketArt.jessie), james = drawn(1
 
 RocketTrio.NAMES = { jessie = "JESSIE", james = "JAMES" }
 
+-- What they say first, by how many times the player has beaten them; the last
+-- one from then on.  Any region can come first.
+RocketTrio.greetings = {
+  "JESSIE: Lock up your POKéMON and\nbolt every door!\\p"
+    .. "JAMES: Count them tonight, for\ntomorrow there's more…\\p"
+    .. "JESSIE: More for us, JAMES!\nLess for them!\\p"
+    .. "JAMES: Oh. It rhymed, though.\\p"
+    .. "JESSIE: I'm JESSIE!\nJAMES: And I'm JAMES!\\p"
+    .. "MEOWTH: And I'm MEOWTH, who carries\nthe bags. Yes, I talk. Get over it!",
+  "JESSIE: Lock up your POKéMON and…\nWait. I know that face.\\p"
+    .. "JAMES: It's the kid who sent us\nflying! We landed on a tree.\\p"
+    .. "MEOWTH: You two landed on a tree.\nI landed on a BEEDRILL.",
+  "JESSIE: You again?!\nAre you following us?\\p"
+    .. "JAMES: I think we're the ones who\nkeep standing in the way.\\p"
+    .. "JESSIE: Whose side are you on?!",
+  "JAMES: Oh, hello! We were just\ntalking about you.\\p"
+    .. "JESSIE: We were NOT! We were\nplanning. In secret!\\p"
+    .. "MEOWTH: The plan had your name on\nit, to be fair.",
+  "MEOWTH: Hey, it's {PLAYER}!\nYou got taller.\\p"
+    .. "JAMES: Are you eating well?\nYou look tired.\\p"
+    .. "JESSIE: Stop asking! They're the\nenemy! …But are you?",
+}
+
 RocketTrio.meetings = {
   {
     id = "moon", region = "kanto", map = "FR_MT_MOON_B2F",
     at = { james = { x = 12, y = 18 }, meowth = { x = 13, y = 18 }, jessie = { x = 14, y = 18 } },
     spots = { { x = 12, y = 20 }, { x = 13, y = 20 }, { x = 14, y = 20 } },
-    instead = { x = 12, y = 20 },
+    instead = { { x = 12, y = 20, trainer = 351 } },
     past = "FLAG_GOT_FOSSIL_FROM_MT_MOON",
     var = 0x2FF41, hidden = 0x2F44,
     teams = {
@@ -39,13 +67,7 @@ RocketTrio.meetings = {
       james = { { "KOFFING", 13 } },
     },
     texts = {
-      hello = "JESSIE: Lock up your POKéMON and\nbolt every door!\\p"
-        .. "JAMES: Count them tonight, for\ntomorrow there's more…\\p"
-        .. "JESSIE: More for us, JAMES!\nLess for them!\\p"
-        .. "JAMES: Oh. It rhymed, though.\\p"
-        .. "JESSIE: I'm JESSIE!\nJAMES: And I'm JAMES!\\p"
-        .. "MEOWTH: And I'm MEOWTH, who carries\nthe bags. Yes, I talk. Get over it!\\p"
-        .. "JESSIE: The fossils of this cave\nbelong to TEAM ROCKET!\\p"
+      hello = "JESSIE: The fossils of this cave\nbelong to TEAM ROCKET!\\p"
         .. "JAMES: As soon as we find them.\nWe've been going in circles…\\p"
         .. "JESSIE: You didn't have to say that!\nGet that kid!",
       defeat = { jessie = "Not the hair!\nAnything but the hair!",
@@ -56,6 +78,87 @@ RocketTrio.meetings = {
         .. "JAMES: KOFFING, SMOKESCREEN!\\p"
         .. "MEOWTH: Not in here, you two!\nThis cave is full of gas…",
       away = "You can hear them far away:\n“We'll be back for those fossiiils!”",
+    },
+  },
+  {
+    id = "hideout", region = "kanto", map = "FR_ROCKET_HIDEOUT_B4F",
+    at = { james = { x = 16, y = 14 }, meowth = { x = 17, y = 14 }, jessie = { x = 18, y = 14 } },
+    walk = 3, spots = { { x = 16, y = 19 }, { x = 17, y = 19 } },
+    instead = { { x = 16, y = 14, trainer = 366 }, { x = 19, y = 14, trainer = 367 } }, ending = 1,
+    past = "FLAG_HIDE_HIDEOUT_GIOVANNI",
+    var = 0x2FF42, hidden = 0x2F45,
+    teams = {
+      jessie = { { "EKANS", 23 }, { "MEOWTH", 23 } },
+      james = { { "KOFFING", 23 }, { "WEEPINBELL", 23 } },
+    },
+    texts = {
+      hello = "JESSIE: Behind this door is the\nBOSS himself!\\p"
+        .. "JAMES: We asked to guard it. The\nother two were happy to leave.\\p"
+        .. "JESSIE: One good job, and he'll\nlearn our names at last!\\p"
+        .. "MEOWTH: He used to call me his\nfavorite. Now he has a PERSIAN…\\p"
+        .. "JESSIE: Nobody goes through! And\nyou're exactly nobody!",
+      defeat = { jessie = "And the BOSS is\nlistening! Oh, no!",
+        james = "Could you lose the next\none? As a favor?" },
+      victory = { jessie = "BOSS! BOSS, did you\nhear that?",
+        james = "He'll give us a raise!\nOr a salary!" },
+      won = "JAMES: Maybe he didn't hear.\\p"
+        .. "MEOWTH: The door is opening…\\p"
+        .. "JESSIE: He heard! He heard!\nJAMES, get us out of here!",
+      away = "You can hear them far away:\n“We quit before you fire uuus!”",
+    },
+  },
+  {
+    id = "tower", region = "kanto", map = "FR_POKEMON_TOWER_7F",
+    at = { james = { x = 10, y = 10 }, meowth = { x = 11, y = 10 }, jessie = { x = 12, y = 10 } },
+    spots = { { x = 10, y = 12 }, { x = 11, y = 12 }, { x = 12, y = 12 } },
+    instead = { { x = 9, y = 10, trainer = 369 }, { x = 13, y = 8, trainer = 370 } },
+    past = "FLAG_HIDE_TOWER_FUJI",
+    var = 0x2FF43, hidden = 0x2F46,
+    teams = {
+      jessie = { { "ARBOK", 26 }, { "MEOWTH", 26 } },
+      james = { { "WEEZING", 26 }, { "WEEPINBELL", 26 } },
+    },
+    texts = {
+      hello = "JAMES: Shh! Not so loud. This is\na place to be quiet.\\p"
+        .. "JESSIE: Our orders are that nobody\ntalks to the old man up there!\\p"
+        .. "MEOWTH: He brought us tea. Twice.\nHe takes care of lost POKéMON.\\p"
+        .. "JAMES: I was a lost child, too…\nIn a very big mansion.\\p"
+        .. "JESSIE: No crying on duty!\nWe'll fight you. Quietly!",
+      defeat = { jessie = "I want to scream, and I\ncan't! It's so unfair!",
+        james = "Sorry, everybody.\nPlease go on resting." },
+      victory = { jessie = "We won. Hooray.\n…Is that quiet enough?",
+        james = "Shh! Celebrate\noutside, please." },
+      won = "MEOWTH: Between us, kid: go and\ntake the old man home.\\p"
+        .. "JESSIE: MEOWTH! Whose side…\nWhat's that cold thing on my neck?\\p"
+        .. "JAMES: That's not me.\nI'm over here.",
+      away = "You can hear them far away:\n“It was a GHOOOST!”",
+    },
+  },
+  {
+    id = "silph", region = "kanto", map = "FR_SILPH_CO_11F",
+    at = { james = { x = 0, y = 12 }, meowth = { x = 1, y = 12 }, jessie = { x = 2, y = 12 } }, facing = "up",
+    spots = { { x = 0, y = 10 }, { x = 1, y = 10 }, { x = 2, y = 10 } },
+    instead = { { x = 2, y = 19, trainer = 391 } },
+    past = "FLAG_HIDE_SILPH_ROCKETS",
+    var = 0x2FF44, hidden = 0x2F47,
+    teams = {
+      jessie = { { "ARBOK", 32 }, { "LICKITUNG", 32 }, { "MEOWTH", 32 } },
+      james = { { "WEEZING", 32 }, { "WEEPINBELL", 32 } },
+    },
+    texts = {
+      hello = "JESSIE: The BOSS is in a meeting,\nand we're in charge of the hall!\\p"
+        .. "JAMES: We're in charge of the\ncoffee. The hall was my idea.\\p"
+        .. "JESSIE: He's about to get the ball\nthat never fails!\\p"
+        .. "MEOWTH: And with one of those,\neven these two could catch one!\\p"
+        .. "JESSIE: So you don't get in without\nan appointment!",
+      defeat = { jessie = "Your appointment is…\nConfirmed!",
+        james = "Careful! The coffee!\nIt's still hot!" },
+      victory = { jessie = "The BOSS will see you\nnever!",
+        james = "We take messages, if\nyou'd like to leave one." },
+      won = "MEOWTH: Eleven floors up.\nWe're leaving by the lift, right?\\p"
+        .. "JAMES: The coffee is on WEEZING.\nIs WEEZING meant to glow?\\p"
+        .. "JESSIE: It's never the lift…",
+      away = "You can hear them far away:\n“Cancel our three o'clooock!”",
     },
   },
 }
