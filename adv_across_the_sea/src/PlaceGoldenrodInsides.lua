@@ -94,7 +94,7 @@ return {
     song = "MUS_RG_CELADON",
     room = { walls = "oldCity", width = 11, height = 8 },
     things = {
-      { "flowerStand", 0, 0 }, { "paperWindow", 4, 0 }, { "flowerStand", 8, 0 }, { "redBucket", 3, 1 },
+      { "flowerStand", 0, 0 }, { "paperWindow", 4, 0 }, { "flowerStandRight", 8, 0 }, { "redBucket", 3, 1 },
       { "blueBucket", 7, 1 }, { "yellowBucket", 0, 3 }, { "redBucket", 0, 4 }, { "blueBucket", 0, 5 },
       { "blueBucket", 10, 3 }, { "yellowBucket", 10, 4 }, { "redBucket", 10, 5 }, { "counter", 4, 3 },
       { "doorstep", 4, 7 },

@@ -149,7 +149,8 @@ Furniture.pieces = {
     { 0x2C5, 0x2C1 }, { 0x2CD, 0x2C9 }, { 0x2CD, 0x2DB }, { 0x2CD, 0x2D0 }, { 0x2D5, 0x2D0 }, { 0x2DD, 0x2D0 } } },
   -- A shop's: glass cases, and Whitney's cushions.
   glassCase = { pair = STORE, solid = { "...", "###" }, rows = { { 0x2F8, 0x2F9, 0x2FA }, { 0x300, 0x301, 0x302 } } },
-  flowerStand = { draw = FlowerStand.stand, high = 3, solid = { "...", "###", "###" } },
+  flowerStand = { draw = FlowerStand.left, high = 3, solid = { "...", "###", "###" } },
+  flowerStandRight = { draw = FlowerStand.right, high = 3, solid = { "...", "###", "###" } },
   redBucket = { draw = FlowerStand.red, high = 2, solid = { ".", "#" } },
   yellowBucket = { draw = FlowerStand.yellow, high = 2, solid = { ".", "#" } },
   blueBucket = { draw = FlowerStand.blue, high = 2, solid = { ".", "#" } },

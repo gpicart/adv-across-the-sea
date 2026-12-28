@@ -55,12 +55,16 @@ JohtoCast.farfetchd = {
 JohtoCast.sudowoodo = { lent = "OBJ_EVENT_GFX_SUDOWOODO" }
 
 JohtoCast.miltank = {
+  wide = true,
+  colors = { ["#"] = { 0, 0, 0 }, W = { 247, 247, 255 }, w = { 198, 189, 206 }, B = { 82, 123, 165 },
+    b = { 57, 82, 115 }, k = { 41, 41, 57 }, P = { 255, 206, 222 }, p = { 239, 156, 189 }, m = { 206, 115, 148 },
+    r = { 148, 66, 99 }, Y = { 231, 222, 123 }, y = { 173, 156, 82 }, v = { 82, 82, 107 } },
   still = {
-    "..#..........#..", ".#Y#.######.#y#.", ".#Y##kkkkkk##y#.", "..##kkkkkkkk##..",
-    "#ii#kiFkkFik#ii#", ".##iiiiiiiiI##..", "...#i#iiii#I#...", "...#iFFFFFFI#...",
-    "..#iFduFFudFI#..", "..##iFFuuFFI##..", ".#kkIIIIIIIIkk#.", ".#kiFFFFFFFFik#.",
-    "#iiFFiFFFFiFFIi#", "#kkFFFFFFFFFFkk#", "#kkFFiFFFFiFFkk#", ".##IFFFFFFFFI##.",
-    "..#iiIFFFFIII#..", "..#iiI####iII#..", "..#kkk#..#kkk#..", "..####....####..",
+    "......##....##......", ".....#WW####WW#.....", "...###Ww#BB#wW###...", "..#BBb##bBBb##bBB#..",
+    ".#BBBbbkBBBBkbbBBB#.", ".#BbbbkbBBBBbkbbbB#.", "..###b#bbWWbb#b###..", "....kmPpbwwbpPmk....",
+    "....kpPPppppPPpk....", "...#vpP#pppp#Ppv#...", "..#pmrP#pppp#Prmp#..", ".#pPmrppprrppprmPp#.",
+    "#vpmmrrmmrrmmrrmmpv#", "#vv#mPmkyyyykmPm#vv#", ".###pPmyYYYYymPp###.", "...#prmyYYYYymrp#...",
+    "...#mrmyyYYyymrm#...", "....#vr#yyyy#rv#....", "....#vv######vv#....", ".....##......##.....",
   },
 }
 
