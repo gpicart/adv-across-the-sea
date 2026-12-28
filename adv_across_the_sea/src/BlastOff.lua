@@ -13,8 +13,8 @@ local UP, SMALL, TURNS = 150, 0.35, 1.5 -- how far, how small at the end, and ho
 local STONES, FALL = 14, 170 -- how many, and pixels each second
 local STONE = { { 0.42, 0.26, 0.29 }, { 0.58, 0.44, 0.42 }, { 0.80, 0.69, 0.58 } }
 local STAR = { 1, 0.97, 0.75 }
-local STARS = { { -17, 3 }, { 0, -8 }, { 15, 6 } } -- around the place where they are lost from sight
-local FAR_X, FAR_Y = 58, -58 -- that place, from the player, for whoever leaves through the roof
+local STARS = { { -11, 4 }, { 1, -9 }, { 10, 7 } } -- around the place where they are lost from sight
+BlastOff.MARGIN = 18 -- how far that place is from a corner of the screen
 
 -- `engine`: FieldSheets, FieldView, OwSprites, Audio, Player; `now()` the time
 -- in seconds; `songs`: the sounds, { bang, fly, star }.
@@ -25,12 +25,10 @@ end
 -- `people`: { x, y, sprite }, by their cells; `done()` once it is over; `far`:
 -- under the sky, the { x, y } of the map where they are lost from sight.
 function BlastOff:start(people, done, far)
-  self.isOutside, self.far = far ~= nil, far or BlastOff.farFrom(self.engine.Player, FAR_X, FAR_Y)
+  self.isOutside, self.far = far ~= nil, far or OverMap.corner(self.engine, 1, BlastOff.MARGIN)
   self.people, self.done, self.since, self.played = people, done, self.now(), {}
   self:sound("bang")
 end
-
-function BlastOff.farFrom(player, x, y) return { x = player.cellX * CELL + x, y = player.cellY * CELL + y } end
 
 -- When all of it is over.
 function BlastOff.length(count) return TWINKLE + SHINES + APART * (count - 1) end
@@ -80,7 +78,7 @@ function BlastOff:drawStar(index, time, camX, camY)
   local part = (time - TWINKLE - APART * (index - 1)) / SHINES
   if part < 0 or part >= 1 then return end
   self:sound("star", index)
-  local arm = math.floor(math.sin(part * math.pi) * 7)
+  local arm = math.floor(math.sin(part * math.pi) * 6)
   local x = math.floor(self.far.x + STARS[index][1] - camX)
   local y = math.floor(self.far.y + STARS[index][2] - camY)
   love.graphics.setColor(STAR)

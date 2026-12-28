@@ -4,6 +4,7 @@
 -- the stars shine.
 local folder = (...):gsub("[^.]+$", "")
 local Art = require(folder .. "BalloonArt")
+local BlastOff = require(folder .. "BlastOff")
 local OverMap = require(folder .. "OverMap")
 local Pixels = require(folder .. "Pixels")
 
@@ -18,9 +19,8 @@ local ABOVE, HIGH, JUMP = 170, 46, 20 -- from where it comes, up to where it goe
 local PLACES, FEET = { -9, 0, 9 }, { 2, 6, 2 } -- where each stands in the basket: MEOWTH on tiptoe
 local FRONT = { 1, 3, 2 } -- the one in the middle is short, and goes in front
 local DARK = 0.3
-local FAR_X, FAR_Y = 92, -56 -- where it is lost from sight, in pixels from the player
 
--- `engine`: FieldSheets, OwSprites, Audio, Player; `now()` the time in
+-- `engine`: FieldSheets, FieldView, OwSprites, Audio, Player; `now()` the time in
 -- seconds; `songs`: the sounds, { comes, hop }.
 function Balloon.new(engine, songs, now)
   return setmetatable({ engine = engine, songs = songs, now = now }, Balloon)
@@ -51,8 +51,7 @@ function Balloon:start(people, done)
   self.burst = nil
   local middle, player = people[2] or people[1], self.engine.Player
   self.restX, self.restY = Balloon.restFor(middle, player)
-  self.far = { x = player.cellX * CELL + CELL / 2 + Balloon.sideFor(middle, player) * FAR_X,
-    y = player.cellY * CELL + FAR_Y }
+  self.far = OverMap.corner(self.engine, Balloon.sideFor(middle, player), BlastOff.MARGIN)
   self:sound("comes", "comes")
 end
 
