@@ -2,7 +2,7 @@
 # Builds the folder a Windows player unzips and plays from: LOVE's own
 # program with the package fused to it, under the game's name and icon.
 #
-#   exe/windows.sh <out dir> [tale|complete]
+#   exe/windows.sh <out dir>
 #
 # Writes <out dir>/windows/<the game's name>/.  Needs what exe/build.sh
 # needs, plus curl, unzip and peresed (pip install pe_tools; PERESED may name
@@ -10,8 +10,7 @@
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 HERE="$ROOT/exe"
-OUT="${1:?usage: exe/windows.sh <out dir> [tale|complete]}"
-VARIANT="${2:-tale}"
+OUT="${1:?usage: exe/windows.sh <out dir>}"
 LOVE_URL="https://github.com/love2d/love/releases/download/11.5/love-11.5-win64.zip"
 LOVE_SHA256="ba6e56be2685e53c817749c4a5007f51137136fe5a3ab64920508babc2e74369"
 LOVE_FILES=(love.dll lua51.dll SDL2.dll OpenAL32.dll mpg123.dll msvcp120.dll msvcr120.dll)
@@ -44,7 +43,7 @@ PY
 # package is fused to it: peresed writes the file anew and would drop it.
 named() {
   local exe="$1" args=() piece commas="${VERSION//./, }, 0"
-  mkdir -p "$WORK/icon"; icon_pieces "$HERE/windows/$VARIANT.ico"
+  mkdir -p "$WORK/icon"; icon_pieces "$HERE/windows/icon.ico"
   for piece in "$WORK"/icon/[0-9]*.bin; do
     args+=(-R RT_ICON "#$(basename "$piece" .bin)" 1033 "$piece")
   done
@@ -64,7 +63,7 @@ readme() {
 
 command -v "$PERESED" > /dev/null || { echo "error: peresed not found (pip install pe_tools)" >&2; exit 2; }
 mkdir -p "$OUT"; OUT="$(cd "$OUT" && pwd)"
-"$HERE/build.sh" "$OUT" "$VARIANT" > /dev/null
+"$HERE/build.sh" "$OUT" > /dev/null
 TITLE="$(sed -n 's/.*title = "\([^"]*\)".*/\1/p' "$OUT/tree/src/own/Variant.lua")"
 IDENTITY="$(sed -n 's/.*identity = "\([^"]*\)".*/\1/p' "$OUT/tree/src/own/Variant.lua")"
 VERSION="$(sed -n 's/.*"version": *"\([0-9.]*\)".*/\1/p' "$ROOT/adv_across_the_sea/manifest.json" | head -1)"

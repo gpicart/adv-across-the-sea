@@ -64,13 +64,14 @@ fresh()
 their("saves/emerald/slot1.lua", "plain")
 their("saves/cart_across_the_sea/slot2.lua", "cartridge")
 their("saves/cart_across_the_sea_complete/slot3.lua", "complete")
-t.equal(OldSaves.offer().key, "cart_across_the_sea", "this package's cartridge comes first")
+t.equal(OldSaves.offer().key, "cart_across_the_sea_complete", "the cartridge with the same mods comes first")
 OldSaves.bring(OldSaves.offer())
-t.equal(ours["saves/emerald/slot2.lua"], "cartridge", "and is played as plain Emerald here")
+t.equal(ours["saves/emerald/slot3.lua"], "complete", "and is played as plain Emerald here")
 t.equal(ours["saves/emerald/slot1.lua"], nil, "one place, not a mix")
-identity = "tales-across-the-sea-complete"
+theirs[HOME .. "/pokemon-love2d/saves/cart_across_the_sea_complete/slot3.lua"] = nil
+theirs[HOME .. "/pokemon-love2d/saves/emerald/slot1.lua"] = nil
 ours = {}
-t.equal(OldSaves.offer().key, "cart_across_the_sea_complete", "Complete looks at its own first")
+t.equal(OldSaves.offer().key, "cart_across_the_sea", "the other cartridge comes last")
 
 fresh()
 their("save_emerald.lua", "the one file of old")

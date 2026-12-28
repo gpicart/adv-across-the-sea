@@ -84,7 +84,7 @@ You can turn each one on or off in OPTIONS, under COMFORT.
 
 From the [latest Release](https://github.com/gpicart/adv-across-the-sea/releases/latest), the game as its own program or, in gen1recomp, one of the three after it.
 
-**Its own program**, for Windows: `tales-across-the-sea-<version>-windows.zip`, or `tales-across-the-sea-complete-<version>-windows.zip` with the four packs of the complete cartridge inside. Unzip it, open the `.exe` and give it your two ROMs: there is nothing else to install. It keeps its saves in a folder of its own, and offers once to copy the Emerald saves you have in gen1recomp. Windows warns that it is not signed. On other systems the `.love` file beside it runs with [LOVE 11.5](https://love2d.org).
+**Its own program**, for Windows: `tales-across-the-sea-<version>-windows.zip`. Unzip it, open the `.exe` and give it your two ROMs: there is nothing else to install. It has the four packs of the complete cartridge inside; each of their mods can be turned off in OPTION, under MODS. It keeps its saves in a folder of its own, and offers once to copy the Emerald saves you have in gen1recomp. Windows warns that it is not signed. On other systems the `.love` file beside it runs with [LOVE 11.5](https://love2d.org).
 
 In gen1recomp:
 
