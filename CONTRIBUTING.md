@@ -69,10 +69,13 @@ A driver plays the real game headless with the mod installed. It needs the playe
     tools/driver.sh adv_across_the_sea/tests/drivers/phone.lua  # the POKéPAD's PHONE: contacts of the three regions, calling them
     tools/driver.sh adv_across_the_sea/tests/drivers/devon.lua  # where the POKéNAV went: MR. STONE and the scientist outside, also with MENU on CLASSIC
     tools/driver.sh adv_across_the_sea/tests/drivers/seapeople.lua # the nurses who are cousins, the MAGIKARP salesman of SLATEPORT CITY and the bird's shadow
+    tools/driver.sh adv_across_the_sea/tests/drivers/stones.lua # LILYCOVE's clerk of the stones; also beside ../adv-dex/adv_evos
     DRIVER_SHARDS=10 tools/driver.sh adv_across_the_sea/tests/drivers/rocket.lua # JESSIE, JAMES and MEOWTH: each meeting, with a team, with one POKéMON, losing, and past them
     tools/driver.sh adv_across_the_sea/tests/drivers/summary.lua # the POKéPAD's summary of a POKéMON, every page
     tools/driver.sh adv_across_the_sea/tests/drivers/rematches.lua # Kanto's trainers in the PHONE: numbers, calls, rematches
     DRIVER_SHARDS=4 tools/driver.sh adv_across_the_sea/tests/drivers/trainer_pairs.lua # Kanto's trainers who fight together, each pair
+    tools/driver.sh adv_across_the_sea/tests/drivers/way_out.lua # whoever has lost does not shut the player in; PART=maps looks at every map
+    tools/driver.sh adv_across_the_sea/tests/drivers/free_ground.lua # a game saved inside something solid goes on beside it
     DRIVER_SHARDS=4 DRIVER_SPEED=6 tools/driver.sh adv_across_the_sea/tests/drivers/finale.lua # his later meetings, the middle of the sea and the rematch
     tools/driver.sh adv_across_the_sea/tests/drivers/legendmap.lua # the SEA MAP: its marks, the BAG and SELECT
     DRIVER_SPEED=6 DRIVER_SHARDS=2 tools/driver.sh adv_across_the_sea/tests/drivers/weather.lua # the mapmaker keeps his weather up

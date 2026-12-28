@@ -116,7 +116,9 @@ cards.
 - **Left**, the summary's own card (`src/SummaryCard.lua`), in its place, so
   only the right side changes on going in. The cover does not come up again.
 - **Right**, a row for each: name, level or the badge of its state, HP and its
-  bar. The actions take the place of the rows, in two columns past six.
+  bar. The actions take the place of the rows: what every POKéMON has on the
+  left, always in the same order, and its moves of the field on the right
+  (picked by gpicart on 2026-12-28).
 - **The held item**, icon and name, at the bottom right for the one under the
   cursor. Only where the team is looked at and where an item is given, which
   would take its place: not in battle, not while an item is used, not where
