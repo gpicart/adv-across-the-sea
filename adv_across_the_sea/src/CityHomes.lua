@@ -38,12 +38,13 @@ end
 
 -- Sheets of metal side by side, over a roof whose two sides fall.
 local SHEETS = { WHITE, SHEET[1], SHEET[2], SHEET[3], SHEET[4], { 107, 107, 140 } }
+local BLUES = { { 206, 239, 255 }, { 156, 181, 214 }, { 140, 206, 247 }, { 90, 165, 230 }, { 58, 115, 189 }, INK }
 local METAL = { x = 0, y = 1, w = 64, flat = 36, high = 8, deep = 37, thick = 5, base = 3, skin = RoofSkins.sheets }
 
 -- `shade`: what it darkens of the wall, two tones.
-local function sheets(c, shade)
+local function sheets(c, shade, tones)
   DeepRoof.shade(c, shade, METAL, 4, 58, 3)
-  DeepRoof.draw(c, SHEETS, METAL)
+  DeepRoof.draw(c, tones or SHEETS, METAL)
 end
 
 -- Boards between beams, one storey over another.
@@ -65,11 +66,11 @@ local function timber(c, x, y, w, h)
   shadow(c, x, y, w, h)
 end
 
-local function house(doorAt)
+local function house(doorAt, tones)
   return function()
     return Picture.draw(64, 80, function(c)
       timber(c, 3, 37, 57, 41)
-      sheets(c, { WOOD[3], WOOD[4] })
+      sheets(c, { WOOD[3], WOOD[4] }, tones)
       for _, x in ipairs({ 11, 36 }) do pane(c, x, 44, 16, 10) end
       if not doorAt then pane(c, 11, 64, 16, 10) end
       pane(c, 36, 64, 16, 10)
@@ -80,6 +81,7 @@ end
 
 CityHomes.house = house()
 CityHomes.home = house(16) -- its door is on the second cell
+CityHomes.billsHome = house(16, BLUES)
 
 -- The rooftop, seen from above: a wall around it, tiles, and the water tank,
 -- which throws its shadow on them.
@@ -250,49 +252,6 @@ function CityHomes.underground()
     c:box(GOLD[1], 41, 45, 3, 5)
     pane(c, 40, 60, 14, 10)
     shadow(c, 3, 32, 57, 46)
-  end)
-end
-
--- How wide half of the tent is, by the line under its top.
-local function spread(line) return 4 + math.floor(27 * (line / 40) ^ 1.7 + 0.5) end
-
-local function cloth(c, top)
-  for line = 0, 40 do
-    local half = spread(line)
-    for column = -half, half do
-      local along = math.floor((column / half + 1) * 4.5)
-      local tone = along % 2 == 0 and PURPLE[column < half * 0.5 and 2 or 3] or GOLD[column < half * 0.5 and 1 or 2]
-      if math.abs(column) == half then tone = INK end
-      c:dot(tone, 31 + column, top + line)
-    end
-  end
-end
-
--- The tent of the man of the names, its way in on the second cell.
-function CityHomes.tent()
-  return Picture.draw(64, 80, function(c)
-    c:box(INK, 4, 52, 55, 26)
-    for column = 0, 52 do
-      local fold = column % 8
-      c:box(PURPLE[fold == 0 and 4 or fold < 3 and 1 or 2], 5 + column, 52, 1, 25)
-    end
-    c:box(PURPLE[4], 5, 73, 53, 4)
-    cloth(c, 12)
-    for column = 0, 62 do
-      local long = 4 + (column % 8 < 4 and column % 8 or 7 - column % 8)
-      c:box(INK, column, 51, 1, long + 2)
-      c:box(GOLD[column % 8 < 4 and 1 or 2], column, 52, 1, long)
-    end
-    c:box(INK, 27, 4, 9, 10)
-    c:box(GOLD[2], 28, 5, 7, 8)
-    c:box(GOLD[1], 29, 6, 3, 4)
-    c:box(INK, 14, 58, 20, 20)
-    c:box({ 66, 41, 99 }, 15, 58, 18, 19)
-    c:box(PURPLE[3], 15, 58, 4, 14)
-    c:box(PURPLE[3], 29, 58, 4, 14)
-    c:box(GOLD[2], 15, 70, 4, 2)
-    c:box(GOLD[2], 29, 70, 4, 2)
-    shadow(c, 4, 52, 55, 26)
   end)
 end
 

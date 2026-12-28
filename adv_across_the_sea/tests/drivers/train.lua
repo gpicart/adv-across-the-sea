@@ -11,7 +11,7 @@ local SAFFRON, GOLDENROD = "FR_SAFFRON_STATION", "JO_GOLDENROD_STATION"
 local COPYCATS, STILL = "FR_SAFFRON_CITY_COPYCATS_HOUSE_2F", 30
 local PASS = 975
 
-local function setUp() J.begin("JO_GOLDENROD_CITY", 24, 19) end
+local function setUp() J.begin("JO_GOLDENROD_CITY", 22, 19) end
 
 local function talk(name)
   U.wait(STILL)
@@ -61,7 +61,7 @@ local function enter(from, x, y, to, name)
 end
 
 local function building()
-  enter("JO_GOLDENROD_CITY", 24, 17, GOLDENROD, "goldenrod")
+  enter("JO_GOLDENROD_CITY", 22, 18, GOLDENROD, "goldenrod")
   Kit.go("FR_SAFFRON_CITY", 24, 33, "up")
   U.wait(STILL)
   Kit.shot("saffron")

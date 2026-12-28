@@ -3,6 +3,10 @@
 local folder = (...):gsub("[^.]+$", "")
 local CityHomes = require(folder .. "CityHomes")
 local CityHouses = require(folder .. "CityHouses")
+local CityStreets = require(folder .. "CityStreets")
+local Flats = require(folder .. "CityBlocksOfFlats")
+local NameTent = require(folder .. "NameTent")
+local RadioTowerFront = require(folder .. "RadioTowerFront")
 local HostTiles = require(folder .. "HostTiles")
 
 local CELADON, PAVED = HostTiles.CELADON, HostTiles.PAVED
@@ -25,21 +29,51 @@ local function things(names, all)
   return out
 end
 
+-- A street that comes to the main one, closed at its other end.
+local function crossStreet(across, closed)
+  return CityStreets.thing({ across = across, down = 2,
+    kerbs = { { "top", 0, across }, { "bottom", 0, across }, { closed, 0, 2 } } })
+end
+
 local CityThings = {
   -- The doors of these four are on the second cell.
   cityHome = { cells = { 4, 4 }, high = 5, draw = CityHomes.home },
-  nameTent = { cells = { 4, 4 }, high = 5, draw = CityHomes.tent },
+  billsHome = { cells = { 4, 4 }, high = 5, draw = CityHomes.billsHome },
+  nameTent = { cells = { 5, 4 }, high = 6, draw = NameTent.draw }, -- and its, on the third,
   flowerShop = { cells = { 4, 4 }, high = 5, draw = CityHomes.flowerShop },
   bikeShop = { cells = { 4, 4 }, high = 5, draw = CityHomes.bikeShop },
   cityHouse = { cells = { 4, 4 }, high = 5, draw = CityHomes.house },
   undergroundHut = { cells = { 4, 4 }, high = 5, draw = CityHomes.underground },
   flats = { cells = { 5, 5 }, high = 6, draw = CityHomes.flats },
+  offices = { cells = { 5, 5 }, high = 7, draw = Flats.offices },
+  brickFlats = { cells = { 4, 4 }, high = 7, draw = Flats.brick },
+  slimFlats = { cells = { 3, 4 }, high = 8, draw = Flats.slim },
+  slimHouse = { cells = { 3, 4 }, high = 5, draw = Flats.slimLow },
+  -- Nobody goes behind these two, where a lane would be hidden.
+  brickTower = { cells = { 4, 6 }, high = 7, draw = Flats.brick },
+  flatsWall = { cells = { 5, 6 }, high = 6, draw = CityHomes.flats },
+  terrace = { cells = { 4, 4 }, high = 5, draw = Flats.terrace },
+  -- The upper part of those that have another one right before them.
+  flatsBack = { cells = { 5, 3 }, high = 4, draw = Flats.behind(CityHomes.flats, 4) },
+  houseBack = { cells = { 4, 3 }, high = 4, draw = Flats.behind(CityHomes.house, 4) },
+  brickBack = { cells = { 4, 3 }, high = 4, draw = Flats.behind(Flats.brick, 4) },
+  houseTop = { cells = { 4, 3 }, high = 4, draw = Flats.behind(CityHomes.house, 4, 7) },
+  -- Goldenrod's streets: the one from gate to gate, and those that leave it.
+  mainStreet = CityStreets.thing({ across = 4, down = 39, meetings = { 4, 14, 30 }, kerbs = {
+    { "left", 0, 4 }, { "right", 0, 4 }, { "left", 6, 14 }, { "right", 6, 14 }, { "left", 16, 30 },
+    { "right", 16, 30 }, { "left", 32, 39 }, { "right", 32, 39 } } }),
+  streetNorthWest = crossStreet(12, "left"),
+  streetNorthEast = crossStreet(12, "right"),
+  streetWest = crossStreet(18, "left"),
+  streetEast = crossStreet(14, "right"),
+  streetSouthWest = crossStreet(6, "left"),
+  streetSouthEast = crossStreet(10, "right"),
   lamp = { cells = { 1, 1 }, high = 2, draw = CityHomes.lamp },
   -- One walks between its two feet.
   cityArch = { cells = { 4, 1 }, high = 3, draw = CityHomes.arch, steps = { { 1, 0, 0 }, { 2, 0, 0 } } },
   citySign = { cells = { 1, 1 }, blocks = blocks(PAVED, { { 0x003 } }) },
-  radioTower = { cells = { 7, 5 }, high = 12, draw = CityHouses.radioTower }, -- its door on the fourth cell
-  station = { cells = { 9, 5 }, high = 7, draw = CityHouses.station }, -- and on the fifth
+  radioTower = { cells = { 7, 12 }, high = 14, draw = RadioTowerFront.draw }, -- its door on the fourth cell
+  station = { cells = { 9, 6 }, high = 7, draw = CityHouses.station }, -- and on the fifth
   -- The railway, two cells at a time, and where a street crosses it.
   track = { cells = { 2, 2 }, high = 2, draw = CityHouses.track },
   crossing = { cells = { 2, 2 }, high = 2, draw = CityHouses.crossing,

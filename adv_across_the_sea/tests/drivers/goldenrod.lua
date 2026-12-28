@@ -32,8 +32,8 @@ end
 local function city()
   J.cross(ROAD, TOWN)
   J.cross(TOWN, ROAD)
-  local spots = { { 31, 6 }, { 14, 20 }, { 24, 17 }, { 38, 9 }, { 44, 14 }, { 37, 21 }, { 24, 27 },
-    { 26, 36 }, { 39, 36 }, { 47, 38 }, { 30, 44 }, { 15, 38 } }
+  local spots = { { 31, 6 }, { 14, 20 }, { 22, 18 }, { 38, 9 }, { 44, 14 }, { 37, 21 }, { 24, 27 },
+    { 26, 36 }, { 39, 36 }, { 45, 38 }, { 30, 44 }, { 18, 39 }, { 12, 33 } }
   for i, at in ipairs(spots) do
     Kit.go(TOWN, at[1], at[2], "down")
     U.wait(STILL)
@@ -47,6 +47,7 @@ local function insides()
   Kit.shot("bike-shop")
   talks("JO_GOLDENROD_NAMES_HOUSE", 5, 3, "up", "name-rater")
   talks("JO_GOLDENROD_FRIENDS_HOUSE", 1, 5, "up", "friend")
+  talks("JO_GOLDENROD_BILLS_HOUSE", 7, 4, "right", "bills-mother")
   talks("JO_GOLDENROD_STATION", 7, 8, "up", "station")
   talks("JO_RADIO_TOWER_1F", 13, 5, "down", "radio-tower")
   talks("JO_GOLDENROD_FLOWER_SHOP", 3, 5, "up", "flower-shop")
