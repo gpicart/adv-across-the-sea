@@ -73,7 +73,7 @@ its own, and `diff -rq` the two folders of the save directory.
 | 3 | An importer of our own: reads the ROM, checks its hash, calls the GPL extraction. `RomImporter.lua` leaves the package | Both ROMs give the same cache as the engine's own import, file by file |
 | 4, 5 | The first screen: drop a ROM or pick it with a button, the import's progress, plain words when a ROM is not the right one, the credit line. One pull request: gpicart chose the sketch with the three states together | Pictures of every state; Windows by hand |
 | 6, 7 | Icons of our own, where the engine takes them from the launcher's folder; no way from the game to the launcher's screens | A driver draws an icon from each sheet and asks for the launcher: the program ends |
-| 8 | Saves: the folder of its own and the button to bring one from gen1recomp | A driver with an older Kanto save and a Hoenn one |
+| 8 | Saves: the folder of its own, and asking once to bring those of gen1recomp | By hand, with a folder of saves beside ours: yes, no, and the save in the game's menu |
 | 9 | The Windows folder: name, icon, version data, a README | By hand, in an empty folder |
 | 10 | The Complete package, with the packs pinned by version | The packs' drivers against it |
 | 11 | Releasing: `tools/release.sh` makes the zips, the sums and the source; README and credits | Download the Release and repeat the empty-folder test |
@@ -116,6 +116,19 @@ License 1.1.
 engine still names (and gives it our importer under the launcher's name), and `exe/patches/start.diff` makes this game the one that
 starts and gives it a save folder of its own (the build writes its name in
 `src/own/Variant.lua`).
+
+## Saves from gen1recomp
+
+The package's saves are in a folder of its own, beside gen1recomp's
+(`pokemon-love2d`). The first time both games are on board and ours has no
+save, `exe/src/own/OldSaves.lua` looks there for Emerald saves: this
+package's own cartridge first, then the normal Emerald, then the other
+cartridge. If it finds some the first screen asks once, and on a yes copies
+the slots and what the mods keep beside them (`mod_storage/emerald`). Their
+folder is only read. Either answer is remembered (`old-saves-asked`).
+
+To try it: make `pokemon-love2d/saves/emerald/slot1.lua` beside the identity
+the package runs with, start it, press ENTER.
 
 ## What else the engine took from its launcher
 
