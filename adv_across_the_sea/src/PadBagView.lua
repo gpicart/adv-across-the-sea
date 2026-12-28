@@ -41,6 +41,7 @@ function PadBagView:tabs(menu)
     out[index] = { name = items.POCKET_LABEL[pocket] or "", color = COLORS[pocket] or PLAIN }
   end
   if PadBagKeys.isLocked(menu) then return { out[menu.pocketIdx] }, 1 end
+  out[1].before, out[#out].after = "<", ">"
   return out, menu.pocketIdx
 end
 
@@ -134,9 +135,22 @@ function PadBagView:of(menu)
     tabs = tabs, open = open, above = above, count = #items + 1, cursor = menu.cursor - above,
     rows = self:rows(menu, pocket, items, above), card = self:card(menu, pocket, held),
     moving = menu.moveFrom and menu.moveFrom - above,
-    keys = PadBagKeys.of(menu, held ~= nil, self.engine.ItemsData.BAG_MODEL),
+    keys = PadBagKeys.of(menu, held ~= nil, #items, self.engine.ItemsData.BAG_MODEL),
     choices = menu.mode == "action" and self:choices(menu, held) or nil,
     question = held and self.talk:question(menu, held), message = PadBagTalk.message(menu),
+    money = menu._location == "shop" and self.talk:money(menu._session.money) or nil,
+  }
+end
+
+-- While the order of the pocket is being chosen: how it would be, from the top.
+-- `sort`: src/PadBagSort.lua.
+function PadBagView:ofSort(menu, sort)
+  local pocket, items = menu.currentPocket(), sort:preview(menu.list())
+  local tabs, open = self:tabs(menu)
+  return {
+    tabs = tabs, open = open, above = 0, count = #items + 1, rows = self:rows(menu, pocket, items, 0),
+    card = { isSort = true, name = "SORT BY" }, choices = { columns = 1, chosen = sort.chosen, words = sort.ways },
+    keys = PadBagKeys.SORTING,
     money = menu._location == "shop" and self.talk:money(menu._session.money) or nil,
   }
 end

@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- When JESSIE, JAMES and MEOWTH are blown away without their balloon, each flies to where their star twinkles. Before, they went straight up and the stars were in the corner of the screen.
 - The move of an HM can always be forgotten like any other: when a POKéMON levels up, with a TM, with a tutor and when it remembers a move. Before, FREE HM had to be on and the HM in the BAG.
 - The BADGES of Kanto and Hoenn on the TRAINER PASS are in several colours each. Each had a single colour before, and Hoenn's first two looked almost the same.
 - The two ADMINS of the ROCKET WAREHOUSE of FIVE ISLAND fight together.
@@ -19,6 +20,12 @@
 - JESSIE, JAMES and MEOWTH turn up four times in Kanto, in place of GRUNTS: before the fossils of MT. MOON, at GIOVANNI's door in the ROCKET HIDEOUT, at the top of POKéMON TOWER and in the hall of SILPH CO.'s last floor. The two fight at once, also when you have a single POKéMON left, and leave through the roof. They turn up three times in Hoenn too, and leave in the balloon with MEOWTH's face: by RUSTURF TUNNEL once the DEVON GOODS are back, on MT. CHIMNEY after MAXIE, and at the SAFARI ZONE's door. They remember how many times you have beaten them. A save that is past one of those places does not find them there.
 - The clerks of every shop, in every region, give a PREMIER BALL for each ten Balls you buy at once: three with thirty, nine with ninety-nine. Any kind of Ball counts except PREMIER BALLS. Before, it was one with any number of POKé BALLS from ten on, and none with GREAT or ULTRA BALLS.
 - Fixed: with GIVE, the POKéPAD's team did not say what each POKéMON already holds. It is at the bottom right, as when you look at the team, also for a letter from the PC's MAILBOX.
+- What you can do with each POKéMON of the POKéPAD's team has a place of its own: SUMMARY, SWITCH, ITEM, RELEARN and CANCEL are always on the left, in that order, and moves such as FLASH, FLY or DIG are on the right. Before, the moves came in between and pushed the others about.
+- START in the POKéPAD's BAG puts the pocket in order by TYPE, NAME or AMOUNT. TYPE goes by what the items are for: what heals, REPELS, items for a battle, stones, what a POKéMON holds, what is sold. The list shows each order before you keep it, and nothing moves unless you ask. It works in battle and in shops too, and in the HELD ITEMS pocket of Advance Items.
+- Fixed: ITEM and GIVE from the team opened the BAG as on the map, with USE and TOSS, and asked again whom to give the item to. Now A gives it to the POKéMON you had chosen and goes back to the team.
+- A third clerk on 3F of LILYCOVE CITY's DEPT. STORE sells the six stones that make POKéMON evolve, at ¥2100 each. The MOON STONE, which had no price, costs that too, so shops now pay for the ones you find.
+- Fixed: a trainer who has lost no longer shuts you in. On 4F of POKéMON TOWER, two who battle together could leave you between them with no way out. Now whoever closes a way after a battle goes back to their place, in every region, and so in a game that was saved there.
+- A game saved where something solid stands, as when a map has changed since, goes on in the nearest free place. The player was inside a wall, with no way out.
 
 ## 0.10.1 (2026-12-27)
 
