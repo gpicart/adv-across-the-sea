@@ -6,7 +6,7 @@ local Plans = require(folder .. "UndergroundPlans")
 local Story = require(folder .. "UndergroundStory")
 local SwitchDoors = require(folder .. "SwitchDoors")
 
-local TOWN, STORE = "JO_GOLDENROD_CITY", "JO_GOLDENROD_STORE_1F"
+local TOWN, LIFT = "JO_GOLDENROD_CITY", "JO_GOLDENROD_STORE_LIFT"
 local TUNNEL, SWITCHES = "JO_GOLDENROD_UNDERGROUND", "JO_GOLDENROD_SWITCH_ROOM"
 local WAREHOUSE, CELLAR = "JO_GOLDENROD_WAREHOUSE", "JO_GOLDENROD_CELLAR"
 local MAN, WOMAN, BALL = "OBJ_EVENT_GFX_ROCKET_M", "OBJ_EVENT_GFX_ROCKET_F", "OBJ_EVENT_GFX_ITEM_BALL"
@@ -175,8 +175,8 @@ local cellar = {
     { { "cellarDown", 17, 3 }, { "liftDoor", 9, 4 }, { "vent", 3, 0 }, { "vent", 14, 0 } }),
   doors = {
     { 17, 3, "ladder", to = WAREHOUSE, at = 3 },
-    { 9, 5, "opening", to = STORE, at = 4 },
-    { 10, 5, "opening", to = STORE, at = 4, aside = true },
+    { 9, 5, "opening", to = LIFT, at = 1, aside = true },
+    { 10, 5, "opening", to = LIFT, at = 1, aside = true },
   },
   people = {
     ball("ball1", 10, 16, "CELLAR_ETHER", "ITEM_ETHER"),

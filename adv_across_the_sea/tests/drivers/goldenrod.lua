@@ -9,6 +9,7 @@ local Kit, beat, flag, var, has = J.Kit, J.beat, J.flag, J.var, J.has
 local U, M = Kit.U, Kit.M
 local TOWN, ROAD, GYM = "JO_GOLDENROD_CITY", "JO_ROUTE_34", "JO_GOLDENROD_GYM"
 local STORE = "JO_GOLDENROD_STORE_"
+local LIFT, CELLAR = "JO_GOLDENROD_STORE_LIFT", "JO_GOLDENROD_CELLAR"
 local STILL = 30 -- frames for a picture to settle
 
 local function setUp() J.begin(TOWN, 26, 36) end
@@ -72,6 +73,51 @@ local function store()
   talks(STORE .. "ROOF", 11, 4, "up", "store-roof")
 end
 
+-- Out by the mat, onto the floor where it is.
+local function leaves(to)
+  J.through(LIFT, 2, 4, "down", to, "out on " .. to)
+  U.wait(STILL)
+  Kit.shot("lift-out-" .. to:match("_(%w+)$"))
+end
+
+-- The panel of the lift: it begins at the line of the floor where it is.
+local function panel(line, name)
+  local Choice = require("src.ui.game3.choice")
+  Kit.tap("a", 20)
+  Kit.press("a", Choice.isOpen, 20)
+  Kit.equal(Choice.cursor, line, "it is at " .. name)
+  Kit.shot("lift-at-" .. name)
+end
+
+-- Into the lift from a floor, `moves` lines up or down, and out of it.
+local function rides(from, way, moves, line, to)
+  J.climb(from, 6, 2, "up", LIFT, "into the lift")
+  Kit.go(LIFT, 0, 3, "up")
+  panel(line, from:match("_(%w+)$"))
+  for _ = 1, moves do Kit.tap(way, 10) end
+  Kit.tap("a", 30)
+  Kit.shot("lift-moves")
+  Kit.finish("a")
+  leaves(to)
+end
+
+local function lift()
+  rides(STORE .. "1F", "up", 4, 5, STORE .. "5F")
+  rides(STORE .. "5F", "down", 2, 1, STORE .. "3F")
+  rides(STORE .. "3F", "up", 1, 3, STORE .. "4F")
+  rides(STORE .. "4F", "down", 2, 2, STORE .. "2F")
+  rides(STORE .. "2F", "down", 2, 4, CELLAR)
+  J.through(CELLAR, 9, 6, "up", LIFT, "from the cellar")
+  leaves(CELLAR)
+  J.climb(STORE .. "3F", 6, 2, "up", LIFT, "in, and nothing is chosen")
+  Kit.go(LIFT, 0, 3, "up")
+  panel(3, "3F")
+  Kit.tap("b", 30)
+  Kit.check(not require("src.ui.game3.elevator_window").isVisible(), "no window is left")
+  Kit.saveAndContinue()
+  leaves(STORE .. "3F")
+end
+
 local function gym()
   Kit.go(GYM, 10, 20, "up")
   Kit.shot("gym")
@@ -101,6 +147,6 @@ local function gym()
   Kit.equal(has("ITEM_TM45"), 1, "only once")
 end
 
-local PARTS = { city = city, insides = insides, store = store, gym = gym }
+local PARTS = { city = city, insides = insides, store = store, lift = lift, gym = gym }
 local only = PARTS[os.getenv("PART") or ""]
-return Kit.run("goldenrod", only and { setUp, only } or { setUp, city, insides, store, gym })
+return Kit.run("goldenrod", only and { setUp, only } or { setUp, city, insides, store, lift, gym })
