@@ -190,9 +190,9 @@ local MEETINGS = {
 -- The trumpets only mark the beat, and loud, as in the game's own: a tune of
 -- short notes is for the flute.
 local function won()
-  return { mix = "feast", intro = { second = "trumpet" }, lead = "flute", also = { "soft", 0, 1 }, second = "square",
-    bass = "tuba", drums = "parade", turn = 4, crash = "opening", parts = {
-      held("trumpet", 1.4, "x...x.x.x...x.x.", { floor = 60, gate = 0.6, notes = 2 }) } }
+  return { mix = "feast", intro = { second = "celesta" }, lead = "flute", also = { "soft", 0, 0.4 }, second = "square",
+    seconds = 0.8, third = "celesta", bass = "tuba", drums = "parade", turn = 4, crash = "opening", parts = {
+      held("trumpet", 1.3, "x...x.x.x...x.x.", { floor = 60, gate = 0.6, notes = 2 }) } }
 end
 
 -- Brass from the first note: strings and a flute alone sound dull here.
@@ -341,9 +341,9 @@ local LEVELS = {
   Route36 = 0.93, Route37 = 1.04, RuinsOfAlphInterior = 1.02, RuinsOfAlphRadio = 2.06, SSAqua = 1.3,
   Sfx_CaughtMon = 1.64, Sfx_GetBadge = 1.59, Sfx_GetTm = 1.47, Sfx_Item = 1.6, Sfx_KeyItem = 1.6,
   Sfx_LevelUp = 1.6, Sfx_RegisterPhoneNumber = 1.58, ShowMeAround = 1.36, SproutTower = 0.98,
-  SuccessfulCapture = 1.54, SuicuneBattle = 1.05, Surf = 1.03, TinTower = 0.9, TitleScreen = 0.95,
+  SuccessfulCapture = 1.68, SuicuneBattle = 1.05, Surf = 1.03, TinTower = 0.9, TitleScreen = 0.95,
   TrainerVictory = 1.29, UnionCave = 0.9, VermilionCity = 1.05, VictoryRoad = 1.01, VioletCity = 0.99,
-  ViridianCity = 1.05, WildPokemonVictory = 1.55,
+  ViridianCity = 1.05, WildPokemonVictory = 1.66,
 }
 
 GscSongs.byName = {}
