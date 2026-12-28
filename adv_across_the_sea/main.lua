@@ -167,7 +167,8 @@
 --     src/RoomPainter.lua, src/Furniture.lua, src/TheatreStage.lua,
 --     src/BurnedFloor.lua, src/GhostFloor.lua, src/HoleFloor.lua, src/TowerFloor.lua,
 --     src/TowerRails.lua, src/FoundryFloor.lua, src/IceFloor.lua,
---     src/GymPieces.lua, src/GreenhouseFloor.lua, src/RoomLetters.lua,
+--     src/GymPieces.lua, src/GreenhouseFloor.lua, src/GymRoom.lua,
+--     src/RoomLetters.lua,
 --     src/FarmPieces.lua, src/HideoutPieces.lua, src/RocketMachine.lua,
 --     src/PlanWalls.lua, src/HideoutPlans.lua, src/ThinWalls.lua,
 --     src/RadioPlans.lua, src/UndergroundPlans.lua,
@@ -310,9 +311,7 @@ local MODULES = {
   "SilverPass", "GsBall", "CelebiVisit", "SilverWeek", "DrawnRegion", "NightLights", "SaffronStation", "TrainRide",
   "Apricorns", "KurtBalls", "KurtBallPainter", "KurtsWork", "CornerPrizes", "CornerFlip", "JohtoTrades",
   "FruitTrees", "OwnCalendar", "Boulders", "OwnRematches", "NewBarkFriend", "TitleScreen", "TitlePainter",
-  "MapLayouts", "RegionRules", "VoxelDiorama", "SuperVoxel", "DeepMaps", "RoomPcs", "KurtsGlow", "SkyShaft",
-  "GhostDeep", "CraterDeep",
-  "LakeDeep", "TreeDeep", "FallDeep", "FoundryDeep", "GreenhouseDeep",
+  "MapLayouts", "RegionRules", "VoxelDiorama", "SuperVoxel", "DeepMaps", "RoomPcs", "KurtsGlow", "FlatFall",
 }
 
 -- The engine's modules the steps below use, by the name they are given.
@@ -1406,9 +1405,7 @@ local function fitMapViewers(m, engine, mod, maps, kanto)
     local isRegions = pair:find(kanto.region.tag, 1, true) == 1 or pair:find(m.Johto.tag, 1, true) == 1
     return isRegions and kanto.import.game or nil
   end
-  m.DeepMaps.install(engine, m.Johto.tag, { m.SkyShaft, m.GhostDeep, m.CraterDeep.BELOW, m.CraterDeep.ABOVE,
-    m.LakeDeep, m.TreeDeep, m.FallDeep, m.FoundryDeep,
-    m.GreenhouseDeep, m.KurtsGlow })
+  m.DeepMaps.install(engine, m.Johto.tag, { m.FlatFall.VIOLET, m.FlatFall.ECRUTEAK, m.KurtsGlow })
   m.RoomPcs.install(engine, m.Johto.places)
   if mod.find(m.VoxelDiorama.ID) then
     m.VoxelDiorama.install(engine, m.RegionRules.new(gameOf):answerFamily(engine.Family))

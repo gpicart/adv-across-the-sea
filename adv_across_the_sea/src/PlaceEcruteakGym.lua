@@ -6,13 +6,8 @@ local GhostFloor = require(folder .. "GhostFloor")
 local HoleFloor = require(folder .. "HoleFloor")
 local ID = "JO_ECRUTEAK_GYM"
 
--- What stands on the two floors.
-local function things()
-  local out = { { "ghostFloor", 0, 0 }, { "gymMat", 12, 19 }, { "ghostLantern", 11, 2 }, { "ghostLantern", 14, 2 },
-    { "ghostLantern", 11, 16 }, { "ghostLantern", 14, 16 } }
-  for _, cell in ipairs(GhostFloor.CANDLES) do out[#out + 1] = { "candle", cell[1], cell[2] } end
-  return out
-end
+local THINGS = { { "ghostFloor", 0, 0 }, { "gymMat", 12, 19 }, { "ghostLantern", 11, 2 }, { "ghostLantern", 14, 2 },
+  { "ghostLantern", 11, 16 }, { "ghostLantern", 14, 16 } }
 
 local GIVES = {
   { "say", "MORTY: Take this one, too. It has the\ndark inside." },
@@ -34,7 +29,7 @@ return {
   mapType = 8, -- an inside
   song = "MUS_RG_GYM",
   room = { open = HoleFloor.COLOR, width = 26, height = 21 },
-  things = things(),
+  things = THINGS,
   doors = {
     { 12, 19, "down", to = "JO_ECRUTEAK_CITY", at = 3 },
     { 13, 19, "down", to = "JO_ECRUTEAK_CITY", at = 3, aside = true },

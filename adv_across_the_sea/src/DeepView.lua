@@ -3,16 +3,9 @@
 local DeepView = {}
 DeepView.__index = DeepView
 
-local EYE = 190 -- from the eye to what is walked, in pixels of the map
 local TILT = 30 -- how much lower the deepest is seen than it would be
 
 local function round(value) return math.floor(value + 0.5) end
-DeepView.round = round
-
--- How large a thing is seen so many pixels down, and how deep one is that is
--- seen so large.
-function DeepView.sizeAt(depth) return EYE / (EYE + depth) end
-function DeepView.depthOf(size) return EYE * (1 / size - 1) end
 
 -- `at`: w and h of the screen, x and y the point of the map in its middle;
 -- game, floor, player, and fall (src/DeepFall.lua).

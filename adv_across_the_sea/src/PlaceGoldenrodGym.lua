@@ -2,7 +2,6 @@
 -- maze of flowers, for NORMAL POKéMON.  WHITNEY cries when she loses, and
 -- gives her BADGE once she has been calmed down.
 local folder = (...):gsub("[^.]+$", "")
-local GreenhouseFloor = require(folder .. "GreenhouseFloor")
 local HoleFloor = require(folder .. "HoleFloor")
 local WayLists = require(folder .. "WayLists")
 local TOWN = "JO_GOLDENROD_CITY"
@@ -66,9 +65,7 @@ return {
   mapType = 8, -- an inside
   song = "MUS_RG_GYM",
   room = { open = HoleFloor.COLOR, width = 34, height = 22 },
-  things = GreenhouseFloor.BEDS:things(GreenhouseFloor.LEFT, GreenhouseFloor.TOP, {
-    { "greenhouse", 0, 0 }, { "gymMat", 9, 21 }, { "lowStatue", 8, 18 }, { "lowStatue", 11, 18 },
-  }),
+  things = { { "greenhouse", 0, 0 }, { "gymMat", 9, 21 }, { "lowStatue", 8, 18 }, { "lowStatue", 11, 18 } },
   doors = { { 9, 21, "down", to = TOWN, at = 2 }, { 10, 21, "down", to = TOWN, at = 2, aside = true } },
   people = {
     { "whitney", 15, 7, "down", trainer = "whitney", won = {
