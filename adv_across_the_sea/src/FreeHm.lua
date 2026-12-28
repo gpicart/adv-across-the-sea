@@ -2,14 +2,16 @@
 -- in the party knows it.  The badge is still the game's to ask for, that of
 -- the region the player is in.
 --
--- Three places of the engine answer "who knows this move":
+-- Two places of the engine answer "who knows this move":
 --   * the public hook `fieldmove.eligibility`: A on the water, the party menu
 --     and MAP;
 --   * the script command `checkpartymove`, which the games' own scripts run
 --     (trees, rocks, boulders, waterfalls, DIVE, Emerald's SURF).  It reads
---     the party by itself, so its answer is changed after it;
---   * `Pokemon.isHmMove`, which keeps an HM's move from being replaced: with
---     the option on nobody needs to know it, so it can go.
+--     the party by itself, so its answer is changed after it.
+--
+-- And an HM's move can be forgotten like any other, whatever the option says
+-- and with or without its HM: `Pokemon.isHmMove` is what keeps it from being
+-- replaced, in every screen that does so and in battle.
 local folder = (...):gsub("[^.]+$", "")
 local FreeHmRows = require(folder .. "FreeHmRows")
 
@@ -93,13 +95,10 @@ function FreeHm:answerScripts()
   end
 end
 
--- Only while its HM is in the bag: it can always be taught again.
+-- Nobody gets stuck: an HM never leaves the bag, so it can teach its move
+-- again.
 function FreeHm:letForget()
-  local Pokemon = self.engine.Pokemon
-  local isHmMove = Pokemon.isHmMove
-  function Pokemon.isHmMove(move, ...)
-    return isHmMove(move, ...) and not self:hasHm(tonumber(move))
-  end
+  function self.engine.Pokemon.isHmMove() return false end
 end
 
 function FreeHm:install(hooks)

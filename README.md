@@ -69,6 +69,7 @@ START opens a new menu, the same in every region, with new screens for the bag, 
 ## Comfort
 
 - Use HMs without teaching them: having the HM and its badge is enough. To fly, press A on a city of the map.
+- Forget the move of an HM like any other, without going to the Move Deleter.
 - An autosave that does not touch your own save.
 - Retry a boss you lost to, with the HP, the bag and the money you had before the battle.
 - Use another Repel when one ends, heal faster, get double money or pay half prices.

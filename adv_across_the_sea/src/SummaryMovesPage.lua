@@ -92,8 +92,7 @@ function SummaryMovesPage:drawAll(moves)
 end
 
 -- `view`: moves, chosen, moving (the place of the one that is moved), rows
--- (how many), notice (in place of the words), isShort (nothing is said where
--- there is no move).
+-- (how many), isShort (nothing is said where there is no move).
 function SummaryMovesPage:drawRow(view, place)
   local rows = ROWS[view.rows]
   local y = rows.y + (place - 1) * rows.pitch
@@ -152,7 +151,6 @@ function SummaryMovesPage:drawOne(view)
   if move or not view.isShort then self:drawRow(view, view.chosen) end
   local top = rows.y + (view.rows - 1) * rows.pitch + rows.height
   self.pieces:drawCard(BOX.x, top, BOX.width, WORDS.bottom - top)
-  if view.notice then return self:drawWords(view.notice, top - 3) end
   if not move then return end
   self:drawNumbers(move, top - 1)
   self:drawWords(move.words, top - 1)
