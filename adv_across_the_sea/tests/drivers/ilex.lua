@@ -94,7 +94,16 @@ local function cut()
   Kit.step("up")
   Kit.check(M.Player.cellY < 28, "with it, it is cut")
   Kit.go(WOOD, 12, 26, "up")
+  Kit.step("up")
   Kit.shot("shrine")
+  Kit.tap("a", 20)
+  Kit.shot("shrine-read")
+  Kit.finish("a")
+  -- A held direction walks two cells.
+  Kit.step("right")
+  Kit.step("up")
+  Kit.equal(Kit.where(), WOOD .. " 14,23", "one walks round the shrine to the LASS")
+  Kit.shot("shrine-side")
   beat(WOOD, "wayne")
 end
 
