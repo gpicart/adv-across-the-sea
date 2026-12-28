@@ -69,6 +69,7 @@ A driver plays the real game headless with the mod installed. It needs the playe
     tools/driver.sh adv_across_the_sea/tests/drivers/phone.lua  # the POKéPAD's PHONE: contacts of the three regions, calling them
     tools/driver.sh adv_across_the_sea/tests/drivers/devon.lua  # where the POKéNAV went: MR. STONE and the scientist outside, also with MENU on CLASSIC
     tools/driver.sh adv_across_the_sea/tests/drivers/seapeople.lua # the nurses who are cousins, the MAGIKARP salesman of SLATEPORT CITY and the bird's shadow
+    tools/driver.sh adv_across_the_sea/tests/drivers/stones.lua # LILYCOVE's clerk of the stones; also beside ../adv-dex/adv_evos
     DRIVER_SHARDS=14 tools/driver.sh adv_across_the_sea/tests/drivers/rocket.lua # JESSIE, JAMES and MEOWTH: each meeting, with a team, with one POKéMON, losing, and past them
     tools/driver.sh adv_across_the_sea/tests/drivers/gsball.lua # the GS BALL: OAK's call, KURT's day, and CELEBI at the shrine: beaten, caught, and losing
     DRIVER_SHARDS=5 tools/driver.sh adv_across_the_sea/tests/drivers/heist.lua # the end of JESSIE, JAMES and MEOWTH: the SEA MAP in each port, won and lost, her call, and the battle of each week
