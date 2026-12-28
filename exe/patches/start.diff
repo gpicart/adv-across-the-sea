@@ -1,14 +1,15 @@
 --- a/main.lua
 +++ b/main.lua
-@@ -213,6 +213,7 @@
+@@ -213,6 +213,8 @@
  local editorMode = os.getenv("POKEPORT_EDITOR") == "1" or POKEPORT_EDITOR_MODE == true
  
  local PadHints = require("src.core.PadHints")
 +require("src.own.NoLauncher")
++require("src.own.Window").dress()
  local LaunchOptions = require("src.core.LaunchOptions")
  local NxDisplay = require("src.core.NxDisplay")
  local PlatformHooks = require("src.core.PlatformHooks")
-@@ -656,6 +657,8 @@
+@@ -656,6 +658,8 @@
  
  local function returnToLauncher(opts)
    if not Game or quitToLauncher then return end
@@ -17,7 +18,20 @@
    opts = opts or {}
    if not require("src.core.HostShell").canRestart() then
      return rebuildLauncherInProcess(opts)
-@@ -990,6 +993,7 @@
+@@ -744,11 +748,7 @@
+   pcall(function()
+     require("src.debug.SwitchDiagnostics").probeAssets(GameVersion.get())
+   end)
+-  if love.window and love.window.setTitle then
+-    local Version = require("src.core.Version")
+-    love.window.setTitle(Version.title(
+-      GameVersion.info().displayName .. " (Gen 1 Recompilation Project)"))
+-  end
++  require("src.own.Window").dress()
+   -- Gen 2: Gen 1 Game:load cannot consume a Gen 2 cache -- different generated
+   -- tables, save shape and screen registry -- so Gold and Silver boot their
+   -- own service owner, which mounts src/world/gen2 (walk / warps /
+@@ -990,6 +990,7 @@
  
    local RomImporter = require("src.import.RomImporter")
    local resolvedLaunch = LaunchOptions.resolveRequest(arg, args)
@@ -25,7 +39,7 @@
    local forceImport = os.getenv("POKEPORT_FORCE_IMPORT") == "1"
    local importPath = os.getenv("POKEPORT_IMPORT_ROM")
    -- Scripted / headless runs pick their game from POKEPORT_VERSION, then
-@@ -1068,6 +1072,14 @@
+@@ -1068,6 +1069,14 @@
    -- forever (#887).  Consumed on read, so the very next launch is normal.
    if relaunched then launchOptionsSuppressed = true end
  
@@ -42,7 +56,7 @@
      return
 --- a/conf.lua
 +++ b/conf.lua
-@@ -35,17 +35,17 @@
+@@ -35,17 +35,15 @@
      -- folder.  A private editor identity would point love.filesystem at an
      -- empty directory in a packaged build, so `--editor` could not find
      -- data/generated at all (SaveIO.defaultPath already assumed this name).
@@ -56,10 +70,10 @@
 +    t.identity = os.getenv("POKEPORT_IDENTITY") or require("src.own.Variant").identity
      -- Version.lua has zero requires, so it is loadable this early; fall
      -- back to the plain title if the source is not mounted yet
-     local ok, Version = pcall(require, "src.core.Version")
-     t.window.title = ok and Version.title()
+-    local ok, Version = pcall(require, "src.core.Version")
+-    t.window.title = ok and Version.title()
 -      or "gen1recomp"
-+      or require("src.own.Variant").title
++    t.window.title = require("src.own.Variant").title
      -- Open at the launcher's design size (the split-screen ROM selector is
      -- laid out for 1024x768). The window is resizable and the 160x144 game
      -- canvas letterboxes into whatever size it ends up, so this only sets the

@@ -58,13 +58,14 @@ with_mod() {
     tar -x -C "$TREE/mods/adv_across_the_sea"
 }
 
-# The cartridge's other mods, and what conf.lua reads for the save folder and
-# the window's name (exe/patches/start.diff).
+# The cartridge's other mods, what conf.lua reads for the save folder and the
+# window's name (exe/patches/start.diff), and the window's icon.
 variant() {
   if [ -n "$CART" ]; then
     python3 "$HERE/packs.py" "$ROOT/carts/$CART/cart-template.json" "$TREE/mods" >&2
   fi
   printf 'return { identity = "%s", title = "%s" }\n' "$IDENTITY" "$TITLE" > "$TREE/src/own/Variant.lua"
+  cp "$HERE/windows/$VARIANT.png" "$TREE/assets/own/icon.png"
 }
 
 packed() {
