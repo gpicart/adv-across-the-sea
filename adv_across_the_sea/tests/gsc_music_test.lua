@@ -344,6 +344,16 @@ local crossed = Voices.roles({ finish = 768, channels = { ends.notes, begins.not
 t.check(crossed.lead[1].key == 79 and crossed.lead[2].key == 79 + 192 / 48 % 4, "the tune goes from one to the other")
 for _, note in ipairs(crossed.bass) do t.check(note.key < 50, "and none of it is for the bass") end
 
+-- The drums of a jingle strike with its tune.
+local short = { { at = 0, length = 48, key = 74 }, { at = 48, length = 16, key = 76 },
+  { at = 96, length = 96, key = 79 } }
+for _, note in ipairs(short) do note.volume, note.number = 9, 1 end
+local _, feast = Arranger.arrange({ tempo = 256, tempos = {}, channels = { { notes = short, finish = 192 } } },
+  { mix = "jingle", lead = "trumpet", bass = false, beaten = true, turn = 4, enters = 0 })
+local struck = {}
+for _, note in ipairs(feast.drums) do struck[#struck + 1] = note.at .. ":" .. note.key end
+t.equal(table.concat(struck, " "), "0:36 24:38 48:36 48:57", "a snare for the short one, a cymbal at the end")
+
 -- Where each one is heard.
 local Johto = Kit.module("Johto")
 for _, place in ipairs(Johto.places) do

@@ -9,7 +9,7 @@ local GscDrums = {}
 
 local KICK, SNARE, RIM, CLAP, HAT, OPEN, CRASH, TAMBOURINE, RIDE = 36, 38, 40, 39, 42, 46, 57, 54, 53
 local LOW_TOM = 43
-GscDrums.HAT, GscDrums.OPEN, GscDrums.CRASH = HAT, OPEN, CRASH
+GscDrums.HAT, GscDrums.OPEN, GscDrums.CRASH, GscDrums.KICK, GscDrums.SNARE = HAT, OPEN, CRASH, KICK, SNARE
 
 -- { key, how hard } by set and drum.
 local PLAYED = {

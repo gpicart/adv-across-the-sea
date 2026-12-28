@@ -110,7 +110,7 @@ return {
     DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD
   ]],
   things = {
-    { "gate", 4, 7 }, { "gateLight", 5, 8 }, { "sideGate", 7, 45 }, { "shrine", 12, 25 },
+    { "gate", 4, 7 }, { "gateLight", 5, 8 }, { "sideGate", 7, 45 }, { "shrine", 11, 24 },
   },
   doors = {
     { 7, 44, "right", to = "JO_AZALEA_GATE", at = 1 },
@@ -150,6 +150,6 @@ return {
   },
   signs = {
     { 7, 19, "ILEX FOREST\\pThe trees are so thick that the sky is\nhidden. Mind what lies on the ground." },
-    { 12, 25, SHRINE }, { 13, 25, SHRINE },
+    { 12, 24, SHRINE }, { 13, 24, SHRINE },
   },
 }

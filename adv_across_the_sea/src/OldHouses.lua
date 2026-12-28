@@ -8,8 +8,8 @@ local RoofSkins = require(folder .. "RoofSkins")
 
 local OldHouses = {}
 
-local INK, GRAY, WHITE = Parts.INK, Parts.GRAY, Parts.WHITE
-local PLUM, LILAC, BARK, TIMBER = OldParts.PLUM, OldParts.LILAC, OldParts.BARK, OldParts.TIMBER
+local INK, GRAY = Parts.INK, Parts.GRAY
+local PLUM, LILAC, TIMBER = OldParts.PLUM, OldParts.LILAC, OldParts.TIMBER
 local STONE, GOLD = OldParts.STONE, OldParts.GOLD
 local SHADE = { { 57, 57, 82 }, { 33, 33, 57 } }
 local wall, window = OldParts.wall, OldParts.window
@@ -63,38 +63,6 @@ function OldHouses.well()
       c:box(STONE[step < 2 and 2 or 1], 15, 23 + step * 4, 18, 2)
       c:box(GRAY, 15, 25 + step * 4, 18, 1)
     end
-  end)
-end
-
--- A shrine as tall as a person: a small roof on two posts, its doors shut and
--- a paper on each side of them, on a step of stone with moss.
-local MOSS = { 115, 156, 82 }
-local SHRINE_ROOF = { w = 30, h = 17, top = 6 }
-
-function OldHouses.shrine()
-  return Picture.draw(32, 44, function(c)
-    c:box(INK, 3, 36, 26, 7)
-    c:box(STONE[1], 4, 37, 24, 2)
-    c:box(STONE[2], 4, 39, 24, 3)
-    for _, x in ipairs({ 5, 11, 20, 25 }) do c:box(MOSS, x, 40, 2, 2) end
-    c:box(INK, 6, 15, 20, 21)
-    c:box(TIMBER[2], 7, 16, 18, 19)
-    c:box(TIMBER[1], 10, 19, 5, 15)
-    c:box(TIMBER[1], 17, 19, 5, 15)
-    for line = 21, 31, 3 do
-      c:box(TIMBER[3], 11, line, 3, 1)
-      c:box(TIMBER[3], 18, line, 3, 1)
-    end
-    c:box(INK, 15, 18, 2, 17)
-    c:box(GOLD[1], 15, 26, 2, 2)
-    OldParts.slopes(c, BARK, 1, 0, SHRINE_ROOF)
-    for _, x in ipairs({ 8, 21 }) do
-      c:box(WHITE, x, 17, 2, 3)
-      c:box(WHITE, x + 1, 20, 2, 3)
-    end
-    c:box(INK, 5, 0, 22, 1)
-    c:box(BARK[1], 6, 1, 20, 1)
-    c:box(BARK[4], 6, 2, 20, 2)
   end)
 end
 
