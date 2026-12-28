@@ -80,6 +80,7 @@ local SagesThings = require(folder .. "SagesThings")
 local StoreCrates = require(folder .. "StoreCrates")
 local SkyGym = require(folder .. "SkyGym")
 local SproutPillar = require(folder .. "SproutPillar")
+local TheatreHall = require(folder .. "TheatreHall")
 local TheatreStage = require(folder .. "TheatreStage")
 local TinPieces = require(folder .. "TinPieces")
 local TinRoof = require(folder .. "TinRoof")
@@ -110,6 +111,7 @@ OldRoomWalls.add(Furniture.walls)
 Furniture.walls.station = { draw = StationHall.draw }
 Furniture.walls.burned = { draw = BurnedFloor.draw }
 Furniture.walls.sages = { draw = SagesHall.draw }
+Furniture.walls.theatre = { draw = TheatreHall.draw }
 
 Furniture.plans = {
   hideout = { pair = "building__silph_co", floor = 0x281, shade = 0x282, last = 0x29A, lastShade = 0x299,
@@ -177,9 +179,6 @@ Furniture.pieces = {
   redBucket = { draw = FlowerStand.red, high = 2, solid = { ".", "#" } },
   yellowBucket = { draw = FlowerStand.yellow, high = 2, solid = { ".", "#" } },
   blueBucket = { draw = FlowerStand.blue, high = 2, solid = { ".", "#" } },
-  backdrop = { draw = TheatreStage.backdrop, high = 2, flat = true },
-  stage = { draw = TheatreStage.stage, high = 6, flat = true, solid = { "", "", "", "", "", "#####...#####" } },
-  seat = { draw = TheatreStage.seat, high = 1, flat = true },
   dragonShrine = { draw = DragonHall.inside, high = 10, flat = true, solid = DragonHall.SOLID },
   -- On the floor.
   statue = { pair = DOJO, whole = true, solid = { "..", "#.", ".." },
@@ -245,7 +244,7 @@ for _, more in ipairs({ FarmPieces, HideoutPieces, TowerFloor, LighthouseDecor, 
   CraterFloor, FrostPieces, TreeFloor, DojoFloor, FoundryFloor, GreenhouseFloor,
   KurtsWorkshop, OldShelves, OldWallThings, OldHearth, OldTables, OldFloorThings,
   OldHomeThings, OldStairs, KimonoThings, GuestThings, StudioStairs, StudioDesks, StudioGear, StudioDecor,
-  PottedPlants, StationHall, StationThings, SagesThings,
+  PottedPlants, StationHall, StationThings, SagesThings, TheatreStage,
   BurnedFloor, BurnedRuins }) do more.add(Furniture.pieces) end
 
 return Furniture

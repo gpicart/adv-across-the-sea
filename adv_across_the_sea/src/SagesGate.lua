@@ -3,13 +3,13 @@
 -- the maples of the way to the TIN TOWER behind it.
 local folder = (...):gsub("[^.]+$", "")
 local GymRoom = require(folder .. "GymRoom")
+local HallWall = require(folder .. "HallWall")
 
 local SagesGate = {}
 
 local WALL = 48
-local INK, GOLD = { 66, 41, 57 }, GymRoom.GOLD
-local RED = { { 239, 123, 90 }, { 206, 74, 66 }, { 156, 49, 57 }, { 115, 33, 49 } }
-local PLASTER = { { 255, 239, 206 }, { 239, 214, 173 }, { 214, 181, 140 } }
+local INK, RED, PLASTER, GOLD = HallWall.INK, HallWall.RED, HallWall.PLASTER, GymRoom.GOLD
+local post = HallWall.post
 local PAPER = { { 255, 255, 239 }, { 247, 239, 206 } }
 local MAPLE = { { 255, 181, 107 }, { 247, 132, 74 }, { 222, 90, 57 }, { 173, 49, 49 } }
 local AMBER = { { 255, 239, 132 }, { 255, 206, 82 }, { 231, 156, 57 }, { 189, 107, 41 } }
@@ -53,30 +53,6 @@ local function outside(c)
   maple(c, 138, 26, MAPLE)
 end
 
-local function post(c, x, wide)
-  c:boxes({ { INK, 0, 6, wide, WALL - 6 }, { RED[2], 1, 6, wide - 2, WALL - 7 }, { RED[1], 1, 6, 2, WALL - 7 },
-    { RED[3], wide - 3, 6, 2, WALL - 7 } }, x)
-  for _, y in ipairs({ 10, WALL - 7 }) do
-    c:boxes({ { INK, -1, 0, wide + 2, 7 }, { GOLD[2], 0, 1, wide, 5 }, { GOLD[1], 1, 1, 2, 4 },
-      { GOLD[3], 0, 5, wide, 1 } }, x, y)
-  end
-end
-
--- Plaster, and boards below it down to the floor.
-local function plaster(c)
-  c:boxes({ { PLASTER[1], 0, 8, c.width, 26 }, { PLASTER[3], 0, 8, c.width, 2 }, { PLASTER[2], 0, 10, c.width, 1 },
-    { INK, 0, 34, c.width, 14 }, { RED[1], 0, 35, c.width, 1 }, { RED[2], 0, 36, c.width, 2 } })
-  for x = 0, c.width - 1 do
-    local at = x % 8
-    c:box(RED[at == 7 and 4 or at == 0 and 2 or 3], x, 39, 1, 8)
-  end
-end
-
-local function beam(c)
-  c:boxes({ { INK, 0, 0, c.width, 9 }, { RED[1], 0, 1, c.width, 2 }, { RED[2], 0, 3, c.width, 3 },
-    { RED[3], 0, 6, c.width, 2 } })
-end
-
 local function window(c, x)
   c:boxes({ { INK, 0, 12, 35, 20 }, { RED[3], 1, 13, 33, 18 }, { PAPER[1], 2, 14, 31, 16 },
     { PAPER[2], 2, 14, 31, 2 } }, x)
@@ -103,11 +79,11 @@ end
 
 function SagesGate.draw(c)
   local wide, left = c.width, SagesGate.LEFT
-  plaster(c)
+  HallWall.plaster(c)
   outside(c)
   window(c, 12)
   window(c, wide - 47)
-  beam(c)
+  HallWall.beam(c)
   rope(c)
   for _, x in ipairs({ 0, 51 }) do
     post(c, x, 8)
