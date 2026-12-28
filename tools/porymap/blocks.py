@@ -50,13 +50,14 @@ class BlockSet:
 
 def anchor(thing, left, foot):
     """Where Porymap's marker of a thing goes: it draws a picture around its
-    middle cell, up from the lowest one."""
-    return left + (thing["width"] - 1 + (thing["width"] + 1) % 2) // 2, foot
+    middle cell, up from the lowest one, which may be `below` the thing
+    (raised.lua)."""
+    return left + (thing["width"] - 1 + (thing["width"] + 1) % 2) // 2, foot + thing.get("below", 0)
 
 
 def corner(thing, x, y):
     """And back: the lower left cell of the thing."""
-    return x - (thing["width"] - 1 + (thing["width"] + 1) % 2) // 2, y
+    return x - (thing["width"] - 1 + (thing["width"] + 1) % 2) // 2, y - thing.get("below", 0)
 
 
 def constant(name):
