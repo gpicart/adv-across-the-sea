@@ -4,6 +4,8 @@
 --
 --   id, name, owns(mapId), badges(), hasBadge(n), league()   as those of
 --                src/RegionRows.lua
+--   badgeFlag(n) the save's flag of badge `n`
+--   professor    { name, map, localId }: who has what a mod keeps for the player
 --   here()       whether the player is in it
 --   aces         the level of the strongest one of each of its eight leaders,
 --                in the order of the story, and of its champion.  Some leaders
@@ -18,6 +20,7 @@ local BOSSES = { LEADER = true, ["ELITE FOUR"] = true, CHAMPION = true }
 local EXECUTIVE, RIVAL = "EXECUTIVE", "TRAINER_CLASS_RIVAL"
 -- The first battle, with nothing but the first POKéMON on each side.
 local FIRST = "silver1"
+local PROFESSOR = { name = "ELM", map = "JO_ELMS_LAB", person = "elm" }
 
 local function isBoss(fight)
   return BOSSES[fight.like] == true or fight.title == EXECUTIVE or fight.class == RIVAL
@@ -39,14 +42,25 @@ function DrawnRegion.aces(fights)
   return out
 end
 
+local function professorOf(places)
+  for _, place in ipairs(places) do
+    for i, person in ipairs(place.id == PROFESSOR.map and place.people or {}) do
+      if (person.name or person[1]) == PROFESSOR.person then
+        return { name = PROFESSOR.name, map = place.id, localId = i }
+      end
+    end
+  end
+end
+
 -- `progress`: its row of src/PhoneProgress.lua; `current()`: the map.
 function DrawnRegion.new(region, progress, current)
   local fights, helpers = region.story.fights, {}
   for _, fight in ipairs(fights) do
     if fight.beside then helpers[fight.beside] = true end
   end
-  local out = { aces = DrawnRegion.aces(fights) }
+  local out = { aces = DrawnRegion.aces(fights), professor = professorOf(region.places) }
   for _, name in ipairs({ "id", "name", "owns", "badges", "hasBadge", "league" }) do out[name] = progress[name] end
+  function out.badgeFlag(number) return progress.badgeFlags[number] end
   function out.here() return progress.owns(current()) == true end
   function out.trainer(id)
     local own = progress.ownTrainer(id)
