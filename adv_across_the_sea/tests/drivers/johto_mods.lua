@@ -10,7 +10,7 @@ local Kit, M, U = J.Kit, J.Kit.M, J.Kit.U
 local check, equal = Kit.check, Kit.equal
 
 local BADGES = { "ZEPHYR", "HIVE", "PLAIN", "FOG", "STORM", "MINERAL", "GLACIER", "RISING" }
-local ACES = { [0] = 9, 16, 20, 25, 30, 35, 35, 40, 50 }
+local ACES = { [0] = 14, 19, 23, 28, 33, 37, 40, 45, 58 }
 local TOWNS = { { "JO_NEW_BARK_TOWN", 20, 14 }, { "JO_VIOLET_CITY", 31, 43 }, { "JO_AZALEA_TOWN", 20, 14 },
   { "JO_GOLDENROD_CITY", 28, 34 }, { "JO_ECRUTEAK_CITY", 28, 34 }, { "JO_OLIVINE_CITY", 24, 22 },
   { "JO_CIANWOOD_CITY", 20, 40 }, { "JO_MAHOGANY_TOWN", 12, 14 }, { "JO_BLACKTHORN_CITY", 20, 30 } }

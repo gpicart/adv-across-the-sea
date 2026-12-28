@@ -2,9 +2,18 @@
 -- has to give the badge after all.
 local DragonStory = {}
 
+-- Whoever talks to the MASTER from one of his sides goes in front of his table.
+local IN_FRONT = { "ifFacing", "right", yes = {
+  { "walk", "player", "left", "left", "down", "down", "right", "right", "right", "look up" },
+}, no = { { "ifFacing", "left", yes = {
+  { "walk", "player", "right", "down", "down", "left", "left", "look up" },
+} } } }
+
 local PASSED = {
   { "say", "Hm… I see…\\pYou care about POKéMON with all your\nheart. That's worth a lot!\\p"
     .. "{PLAYER}, don't ever lose that. It will\ntake you through the LEAGUE." },
+  IN_FRONT,
+  { "walk", "player", "!", "look down" },
   { "sound", "SE_EXIT" },
   { "clear", "CLAIR_OFF_SHRINE" },
   { "appear", "clair" },
@@ -13,18 +22,23 @@ local PASSED = {
   { "say", "CLAIR: So how did it go? There's no\npoint in asking, is there?\\pYou failed." },
   { "walk", "clair", "wait", "wait" },
   { "say", "CLAIR: …What? You passed?" },
-  { "walk", "clair", "!", "wait" },
+  { "walk", "clair", "!", "left", "look right" },
   { "say", "CLAIR: That's not true!\\pNot even I have been approved yet!" },
+  { "walk", "master", "left", "left", "look down" },
+  { "walk", "clair", "look up" },
   { "say", "MASTER: CLAIR!\\p"
     .. "This child has skill, and heart, too.\nThere's nothing to object to!\\p"
     .. "Admit that you lost, and hand over the\nRISINGBADGE!\\p"
     .. "…Or shall I tell LANCE about this?" },
-  { "walk", "clair", "look up", "wait", "look right" },
+  { "walk", "clair", "!", "wait", "right" },
   { "say", "CLAIR: I… I understand…\\pHere. This is the RISINGBADGE…\\pCome on! Take it!" },
   { "got", "{PLAYER} received the\nRISINGBADGE!", "MUS_OBTAIN_BADGE" },
   { "set", "RISING_BADGE" },
   { "say", "CLAIR: With it your POKéMON can climb\na WATERFALL.\\p"
     .. "And all of them will know what kind of\nTRAINER you are, and obey you." },
+  { "walk", "master", "right", "right", "look down" },
+  { "walk", "player", "look up" },
+  { "walk", "clair", "look up" },
   { "say", "MASTER: CLAIR… Think about what this\nchild has, and you don't." },
   { "walk", "clair", "wait", "down", "down", "down", "down" },
   { "sound", "SE_EXIT" },

@@ -55,6 +55,7 @@ local SILVER_PASS = {
     { "say", "Hold on… {PLAYER}? The CHAMPION of\nHOENN, KANTO and JOHTO?\\p"
       .. "PROF. OAK called about you! He says\nyou can take care of yourself.\\p"
       .. "Then the way to MT. SILVER is open.\nVery strong POKéMON live there!" },
+    { "ifFacing", "down", yes = { { "walk", "player", "right", "look left" } } },
     { "walk", "west", "up", "look right" },
     { "set", "SILVER_ROAD_OPEN" },
     { "clear", "SILVER_GUARD_ASIDE_OFF" },
@@ -97,6 +98,7 @@ return {
         { "say", "Let me count your BADGES…\nEight BADGES of JOHTO!\\p"
           .. "You've earned the right to go through\nVICTORY ROAD, up to the LEAGUE.\\p"
           .. "Go on! And come back CHAMPION!" },
+        { "ifFacing", "left", yes = { { "walk", "player", "down", "look up" } } },
         { "walk", "guard", "right", "look down" },
         { "set", "LEAGUE_GATE_OPEN" },
         { "clear", "LEAGUE_GUARD_ASIDE_OFF" },

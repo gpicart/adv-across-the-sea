@@ -44,6 +44,8 @@ local GUARD = {
   { "ifSet", "FOG_BADGE", yes = {
     { "say", "You carry the BADGE of this city, so\nthe way is yours.\\p"
       .. "Beyond this hall the leaves are always\nred. Go and see the TIN TOWER." },
+    { "walk", "guard", "up" },
+    { "sound", "SE_EXIT" },
     { "leave", "guard" },
     { "set", "SAGE_ASIDE" },
   }, no = {
@@ -62,6 +64,8 @@ local BILL = {
       { "got", "{PLAYER} received EEVEE!" },
       { "say", "It can evolve in more ways than any\nother. I can't wait to see yours!\\p"
         .. "Now I'm going home to GOLDENROD. My\nfamily is waiting. See you!" },
+      { "ifFacing", "up", yes = { { "walk", "bill", "left", "down", "down", "left", "left", "down" } },
+        no = { { "walk", "bill", "down", "down", "left", "left", "left", "down" } } },
       { "sound", "SE_EXIT" },
       { "leave", "bill" },
       { "set", "BILL_AWAY" },

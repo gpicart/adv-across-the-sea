@@ -112,7 +112,9 @@ return {
       { "song", "MUS_RG_FOLLOW_ME" },
       spin(),
       { "ifFacing", "left", yes = { toAcademy("left") }, no = {
-        { "ifFacing", "up", yes = { toAcademy("up") }, no = { toAcademy("right") } },
+        { "ifFacing", "up", yes = { toAcademy("up") }, no = {
+          { "ifFacing", "down", yes = { toAcademy("down") }, no = { toAcademy("right") } },
+        } },
       } },
       spin(),
       { "walk", "earl", "look left" },

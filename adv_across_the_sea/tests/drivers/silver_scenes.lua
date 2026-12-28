@@ -30,7 +30,7 @@ local SCENES = {
   { "tower-right", TOWER, 9, 9, "up", says = "calls himself" },
   { "tower-left", TOWER, 6, 7, "down", says = "calls himself" },
   { "azalea", "JO_AZALEA_TOWN", 12, 12, "left", says = "Tell me something", vars = { AZALEA = 1 } },
-  { "burned", "JO_BURNED_TOWER_1F", 10, 10, "left", says = "It's you" },
+  { "burned", "JO_BURNED_TOWER_1F", 10, 10, "left", says = "It's you", vars = { EUSINE_MET = 1 } },
   { "olivine-left", OLIVINE, 6, 14, "up", says = "You again" },
   { "olivine-right", OLIVINE, 14, 14, "up", says = "You again" },
   { "olivine-near", OLIVINE, 10, 14, "up", says = "You again" },

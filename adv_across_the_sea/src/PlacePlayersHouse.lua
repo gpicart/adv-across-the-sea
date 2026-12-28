@@ -13,6 +13,23 @@ local waking = {
   { "walk", "mom", "look left" },
 }
 
+local NEWS = { "say", "MOM: PROF. ELM was asking for you,\n{PLAYER}. He sounded excited.\\p"
+  .. "His laboratory is the big house to\nthe west. And comb your hair!" }
+
+-- She comes to the stairs, the first time that the player goes down.
+local GOOD_MORNING = {
+  { "ifIs", "ELM", 0, yes = {
+    { "song", "MUS_HELP" },
+    { "walk", "mom", "look right", "!", "wait" },
+    { "walk", "mom", "up", "right", "look right" },
+    { "walk", "player", "down", "look left" },
+    NEWS,
+    { "walk", "mom", "left", "down", "look left" },
+    { "song" },
+  } },
+  { "var", "MOM_CAME", 1 },
+}
+
 return {
   {
     id = "JO_PLAYERS_HOUSE_1F",
@@ -31,8 +48,7 @@ return {
     people = {
       { "OBJ_EVENT_GFX_WOMAN_2", 7, 4, "left", name = "mom", talk = {
         { "ifIs", "ELM", 0, yes = {
-          { "say", "MOM: PROF. ELM was asking for you,\n{PLAYER}. He sounded excited.\\p"
-            .. "His laboratory is the big house to\nthe west. And comb your hair!" },
+          NEWS,
         }, no = {
           { "ifIs", "ELM", 1, yes = {
             { "say", "MOM: An errand for PROF. ELM?\nWith a POKéMON of your own?\\p"
@@ -43,6 +59,7 @@ return {
     },
     bed = { heal = 90, x = 7, y = 5, healer = 1, script = "waking" },
     scripts = { waking = waking },
+    scenes = { { var = "MOM_CAME", is = 0, steps = GOOD_MORNING } },
     signs = {
       { 0, 1, "The sink shines. It must be MOM's\nturn this week." },
       { 1, 1, "The sink shines. It must be MOM's\nturn this week." },

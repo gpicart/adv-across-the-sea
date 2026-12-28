@@ -1,7 +1,7 @@
 -- The two houses of Route 30.
 -- The errand: the EGG, PROF. OAK with a POKéDEX, and a call from Elm.
 local errand = {
-  { "walk", "player", "up", "up", "look left" },
+  { "walk", "player", "up", "up", "up", "look left" },
   { "walk", "host", "look right" },
   { "say", "Hello, hello! You must be {PLAYER}.\nPROF. ELM said you'd be here.\\p"
     .. "This is what I want him to see!" },

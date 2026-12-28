@@ -380,7 +380,7 @@ local function johto()
   told = {}
   Kit.go("JO_NEW_BARK_TOWN", 30, 17)
   U.wait(60)
-  check(wasTold("The maximum level in JOHTO is 14"), "Johto's limit, FALKNER's 9 and five more")
+  check(wasTold("The maximum level in JOHTO is 19"), "Johto's limit, FALKNER's 14 and five more")
   Kit.finish()
   openTeam()
   Kit.shot("regionlock-18-johto-team")
@@ -388,7 +388,7 @@ local function johto()
   told = {}
   Kit.setFlag(badge)
   U.wait(60)
-  check(wasTold("in JOHTO is 21 now"), "it rises with the ZEPHYRBADGE")
+  check(wasTold("in JOHTO is 24 now"), "it rises with the ZEPHYRBADGE")
   Kit.finish()
   Kit.setFlag(badge, false)
 end

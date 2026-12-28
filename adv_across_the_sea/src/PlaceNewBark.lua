@@ -21,6 +21,15 @@ local function stopped(y, stage)
   } }
 end
 
+-- Silver throws whoever talks to him one cell back; `way`: where they stand.
+local function pushes(way, back)
+  return {
+    { "together", "player", "silver", "run " .. way },
+    { "walk", "player", "look " .. back },
+    { "walk", "silver", "wait", back },
+  }
+end
+
 -- Between the rocks of the sea, until the way to the LEAGUE opens.
 local function whirlpool(number)
   return { "whirlpool", 36, 15 + number, "down", name = "whirlpool" .. number, floats = true, hidden = "RISING_BADGE",
@@ -102,6 +111,9 @@ return {
       { "say", "…So this is where he keeps them." },
       { "walk", "silver", "wait", "!" },
       { "say", "…What are you staring at?\nMind your own business!" },
+      { "ifFacing", "right", yes = pushes("left", "right"), no = {
+        { "ifFacing", "up", yes = pushes("down", "up"), no = pushes("up", "down") },
+      } },
       { "walk", "silver", "look right" },
     } },
     { "OBJ_EVENT_GFX_FAT_MAN", 21, 16, "down", restless = true, talk = {

@@ -6,6 +6,8 @@
 --   ifSet     a flag; then `yes` or `no`
 --   ifIs      a variable and a value; then `yes` or `no`
 --   ifFacing  a way, that of the player when the talk began; then `yes` or `no`
+--   ifAt      a person of the map and a cell; whether they stand there, then `yes`
+--             or `no`
 --   ifLyra    whether the player is Lyra; then `yes` or `no`
 --   ifDay     a day of the week, as "tuesday"; then `yes` or `no`
 --   ifFond    how fond the first POKéMON is at least; then `yes` or `no`
@@ -177,6 +179,14 @@ end
 
 function STEPS:ifFacing(step)
   self:compare(FACING, named(FACES, step[2]))
+  self:branch(step)
+end
+
+function STEPS:ifAt(step)
+  self:add({ op = "setvar", [1] = ARGUMENT, [2] = self:who(step[2]) },
+    { op = "setvar", [1] = OwnScripts.GIFT, [2] = step[3] }, { op = "setvar", [1] = OwnScripts.GIFTS, [2] = step[4] },
+    { op = "special", [1] = self.names.own.standsAt })
+  self:compare(ScriptRows.RESULT, YES)
   self:branch(step)
 end
 

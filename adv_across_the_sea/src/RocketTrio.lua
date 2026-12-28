@@ -253,8 +253,8 @@ RocketTrio.meetings = {
     past = "ROCKETS_GONE",
     var = 0x2FF48, hidden = 0x2F4B,
     teams = {
-      jessie = { { "EKANS", 9 }, { "MEOWTH", 9 } },
-      james = { { "KOFFING", 9 } },
+      jessie = { { "EKANS", 14 }, { "MEOWTH", 14 } },
+      james = { { "KOFFING", 14 } },
     },
     texts = {
       offer = "MAN: Psst! A SLOWPOKETAIL! Tasty,\nand good for you!\\p"
@@ -285,8 +285,8 @@ RocketTrio.meetings = {
     since = { "RED_GYARADOS_GONE", "LANCE_OFF_LAKE" }, past = "HIDEOUT_GONE",
     var = 0x2FF49, hidden = 0x2F4C,
     teams = {
-      jessie = { { "ARBOK", 27 }, { "MEOWTH", 27 }, { "WOBBUFFET", 27 } },
-      james = { { "WEEZING", 27 }, { "WEEPINBELL", 27 } },
+      jessie = { { "ARBOK", 34 }, { "MEOWTH", 34 }, { "WOBBUFFET", 34 } },
+      james = { { "WEEZING", 34 }, { "WEEPINBELL", 34 } },
     },
     texts = {
       hello = "JESSIE: Is the one with the cape\ngone? And his DRAGONITE?\\p"
@@ -311,8 +311,8 @@ RocketTrio.meetings = {
     unless = "RADIO_ROCKETS_OFF", past = "BASEMENT_OPEN",
     var = 0x2FF4A, hidden = 0x2F4D,
     teams = {
-      jessie = { { "ARBOK", 32 }, { "MEOWTH", 32 }, { "WOBBUFFET", 32 } },
-      james = { { "WEEZING", 32 }, { "VICTREEBEL", 32 } },
+      jessie = { { "ARBOK", 38 }, { "MEOWTH", 38 }, { "WOBBUFFET", 38 } },
+      james = { { "WEEZING", 38 }, { "VICTREEBEL", 38 } },
     },
     texts = {
       hello = "JESSIE: Tonight, on every radio of\nJOHTO: me!\\p"

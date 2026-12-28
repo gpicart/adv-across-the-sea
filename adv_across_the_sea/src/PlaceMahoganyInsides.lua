@@ -11,25 +11,34 @@ local function home(id, town, at, mats, things, people, signs)
     doors = { { 4, 7, "down", to = town, at = at } } }
 end
 
--- LANCE was first, and he asks his way.
+-- LANCE was first, and he asks his way: DRAGONITE throws the clerk back, and
+-- he takes the player to the cabinet.
 local STAIRS = {
   { "walk", "player", "up", "up" },
   { "say", "LANCE: DRAGONITE, HYPER BEAM!" },
   { "cry", "DRAGONITE" },
+  { "walk", "dragonite", "up", "look left", "wait", "run left" },
   { "sound", "SE_M_HYPER_BEAM" },
-  { "walk", "clerk", "!", "wait", "wait" },
+  { "walk", "clerk", "run left", "look right", "!", "look down", "look left", "look up", "look right" },
   { "say", "Aaargh! …His DRAGON POKéMON are too\nmuch…" },
-  { "walk", "lance", "look down" },
+  { "walk", "dragonite", "right", "right", "look left" },
+  { "walk", "lance", "down", "down", "look left" },
+  { "walk", "player", "look right" },
   { "say", "LANCE: You took your time, {PLAYER}!\\p"
-    .. "It's as I thought. The signal comes\nfrom here.\\pThe stairs are behind this." },
+    .. "It's as I thought. The signal comes\nfrom here.\\pThe stairs are behind a cabinet." },
+  { "follow", "lance", "right", "right", "up", "up", "up" },
+  { "say", "LANCE: Here they are!" },
   { "sound", "SE_BREAKABLE_DOOR" },
   { "leave", "cabinetLeft" },
   { "leave", "cabinetRight" },
   { "set", "CABINET_GONE" },
+  { "walk", "lance", "look down" },
   { "say", "LANCE: We'd better split up.\nI'll go first!" },
-  { "leave", "dragonite" },
-  { "walk", "lance", "right", "up", "up" },
+  { "walk", "lance", "up" },
+  { "sound", "SE_EXIT" },
   { "leave", "lance" },
+  { "walk", "dragonite", "up" },
+  { "leave", "dragonite" },
   { "set", "LANCE_OFF_SHOP" },
   { "var", "ROCKETS", 3 },
 }

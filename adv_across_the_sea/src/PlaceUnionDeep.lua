@@ -18,7 +18,7 @@ end
 
 local LAPRAS = {
   { "cry", "LAPRAS" },
-  { "wild", "LAPRAS", 20 },
+  { "wild", "LAPRAS", 25 },
   { "leave", "lapras" },
   { "set", "LAPRAS_AWAY" },
   { "call", "laprasMet", 1 },
