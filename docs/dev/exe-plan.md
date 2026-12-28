@@ -75,6 +75,18 @@ is left out. Until then `exe/not-yet-public.txt` names it and
 
 Functions stay short, one task each.
 
+## Building and trying it
+
+- `exe/build.sh <out>` writes `<out>/tree` and `<out>/game.love`.
+- `exe/driver.sh <out> <driver.lua>` runs one of the mod's drivers against
+  that tree, with `tools/driver.sh`'s environment.
+- `love <out>/game.love` starts the game. With both ROMs imported it opens on
+  the title; the screen that asks for them comes in pull request 4.
+
+`exe/src/own/NoLauncher.lua` answers for the launcher's modules, which the
+engine still names, and `exe/patches/start.diff` makes this game the one that
+starts and gives it a save folder of its own (`tales-across-the-sea`).
+
 ## Moving to a newer gen1recomp
 
 Change the pin in `tools/upstream.sh`, read its `LICENSE.MD` again (the list
