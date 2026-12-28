@@ -55,8 +55,7 @@ end
 moves(Kit.module("PlaceNationalPark"))
 moves(Kit.module("PlaceParkContest"))
 
--- The pool is drawn where there is water, and what lies on the ground is
--- walked, or swum, as before.
+-- The pool is drawn where there is water, and one swims in it as before.
 local park = Kit.module("PlaceNationalPark")
 local grid = MapGrid.new(park, {})
 local solids, shore = grid:solids(things), Kit.module("ParkFloor").SHORE
@@ -72,8 +71,6 @@ for _, row in ipairs(park.things) do
       end
     end
     t.check(not solids[(row[3] - 1) * grid.width + row[2] + 7], "one swims in the pool")
-  elseif row[1] == "parkEmblem" then
-    t.check(not solids[row[3] * grid.width + row[2] + 2], "one walks on the ball of the square")
   end
 end
 t.check(next(frames) and not next(frames, next(frames)), "all that moves has as many pictures")

@@ -1,6 +1,5 @@
 -- What lies on the ground of the National Park: the pool around its fountain,
--- with a rim of stone and water that shines, and the ball of coloured slabs in
--- its square.
+-- with a rim of stone and water that shines.
 local folder = (...):gsub("[^.]+$", "")
 local Picture = require(folder .. "Picture")
 local Pixels = require(folder .. "Pixels")
@@ -125,35 +124,6 @@ function ParkFloor.pool(_, frame)
       c:dot(tone == "water" and waveTone(x, y, turn) or tone, x, y)
     end
     for _, row in ipairs(PADS) do pad(c, unpack(row)) end
-  end)
-end
-
-local BALL = { size = 80, half = 37, ring = 4, button = 11 }
-local ROSE = { { 222, 165, 173 }, { 206, 148, 160 } }
-local PALE = { { 231, 239, 239 }, { 214, 222, 231 } }
-local BAND = { { 156, 165, 189 }, { 140, 148, 173 } }
-
--- A slab of the ball: two tones in a pattern of bricks, and a joint.
-local function slab(tones, x, y)
-  local row = math.floor(y / 8)
-  local column = math.floor((x + row % 2 * 8) / CELL)
-  if y % 8 == 7 or (x + row % 2 * 8) % CELL == 15 then return tones[2] end
-  return Pixels.chance(column, row, 9) > 0.7 and tones[2] or tones[1]
-end
-
--- The ball in the middle of the square, in slabs of three colours.
-function ParkFloor.emblem()
-  local middle = (BALL.size - 1) / 2
-  return Picture.draw(BALL.size, BALL.size, function(c)
-    for y = 0, BALL.size - 1 do
-      for x = 0, BALL.size - 1 do
-        local far, up = math.sqrt((x - middle) ^ 2 + (y - middle) ^ 2), y - middle
-        local isBand = far > BALL.half - BALL.ring or math.abs(up) < 2.6 and far > BALL.button or
-          far > BALL.button - 4 and far <= BALL.button
-        local tones = isBand and BAND or far > BALL.button and up < 0 and ROSE or PALE
-        if far <= BALL.half then c:dot(slab(tones, x, y), x, y) end
-      end
-    end
   end)
 end
 
