@@ -6,7 +6,7 @@ local SHAKES = { "walk", "tree", "hop down", "hop down" }
 local FALLS = {
   SHAKES,
   { "say", "That odd tree doesn't like water at\nall! It comes at you!" },
-  { "wild", "SUDOWOODO", 20 },
+  { "wild", "SUDOWOODO", 23 },
   { "set", "TREE_FELL" },
   { "leave", "tree" },
 }

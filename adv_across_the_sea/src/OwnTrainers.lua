@@ -44,8 +44,7 @@ end
 
 function OwnTrainers:speciesOf(row)
   if row[1] ~= "starter" then return self.species["SPECIES_" .. row[1]] end
-  local kind, grown = BEATS[self:kind()], row.grown or 0
-  return self.firsts[kind] + (type(grown) == "table" and grown[kind] or grown)
+  return self.firsts[BEATS[self:kind()]] + (row.grown or 0)
 end
 
 function OwnTrainers:party(fight)

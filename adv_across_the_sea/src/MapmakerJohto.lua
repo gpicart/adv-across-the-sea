@@ -78,7 +78,7 @@ local SECOND = {
     { x = 17, y = 10, walk = { "right", "down", "down" }, turn = "up" },
   },
   leaves = { "right", "right", "up", "up", "up", "up", "up", "up" },
-  level = 15,
+  level = 19,
   texts = {
     hello = "{NAME}: Look at you, {PLAYER}! Full\nof leaves from ILEX FOREST!\\p"
       .. "I got lost in there for two days.\nMy map of it is just one big tree.\\p"
@@ -134,7 +134,7 @@ local READY_JOHTO = {
 
 local ROAD = {
   {
-    id = "route39", region = "johto", map = "JO_ROUTE_39", badges = 4, part = 1, level = 28,
+    id = "route39", region = "johto", map = "JO_ROUTE_39", badges = 4, part = 1, level = 30,
     own = { var = 0x2FF2A, hidden = 0x2F2A },
     at = { x = 11, y = 34, facing = "right" },
     spots = {
@@ -150,7 +150,7 @@ local ROAD = {
       .. "The other half has the LEAGUE in it.\nLet's see who finds it first!",
   },
   {
-    id = "route26", region = "johto", map = "JO_ROUTE_26", badges = 8, part = 2, level = 44,
+    id = "route26", region = "johto", map = "JO_ROUTE_26", badges = 8, part = 2, level = 48,
     own = { var = 0x2FF2B, hidden = 0x2F2B },
     at = { x = 12, y = 16, facing = "right" },
     spots = {

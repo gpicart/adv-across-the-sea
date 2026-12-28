@@ -79,9 +79,9 @@ HideoutTraps.SWITCH = {
 -- goes off once, and there is always a way between them.
 local FIRST_ROW = 8
 local TRAPS = {
-  { { 2, 3, 4 }, "VOLTORB", 21 }, { { 1, 3, 5 }, "KOFFING", 21 }, { { 3, 4 }, "GEODUDE", 21 },
-  { { 1, 2, 3, 5 }, "VOLTORB", 21 }, { { 2, 4 }, "GEODUDE", 21 }, { { 1, 2, 4, 5 }, "KOFFING", 21 },
-  { { 1, 3, 4, 5 }, "VOLTORB", 23 },
+  { { 2, 3, 4 }, "VOLTORB", 30 }, { { 1, 3, 5 }, "KOFFING", 30 }, { { 3, 4 }, "GEODUDE", 30 },
+  { { 1, 2, 3, 5 }, "VOLTORB", 30 }, { { 2, 4 }, "GEODUDE", 30 }, { { 1, 2, 4, 5 }, "KOFFING", 30 },
+  { { 1, 3, 4, 5 }, "VOLTORB", 32 },
 }
 
 local function trap(index, row)

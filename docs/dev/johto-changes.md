@@ -32,7 +32,8 @@ Johto is in the code but closed (`open` in `adv_across_the_sea/src/Johto.lua`): 
 - The passport has Johto between Kanto and Hoenn, with its eight BADGES in colour, its two stars and the stamp of its LEAGUE.
 - The POKéDEX has a book of Johto, with its own order and a golden cover.
 - At night, with Advance Day & Night, the windows and lamps of Johto light up: its homes, POKéMON CENTERS and MARTS, Goldenrod's street lamps, the RADIO TOWER, TIN TOWER and Olivine's lighthouse.
-- FRESH START has its limits in Johto, by the BADGES won there: 14, 21, 25, 30, 35, 40, 40, 45, and 55 with the eight.
+- FRESH START has its limits in Johto, by the BADGES won there: 19, 24, 28, 33, 38, 42, 45, 50, and 63 with the eight.
+- The levels of Johto are close to those of the other two regions: the best POKéMON of its LEADERS go from 14, FALKNER's, to 45, CLAIR's, and LANCE's is at 58. The trainers, TEAM ROCKET, SILVER, ATLAS and the wild POKéMON of each road go with them.
 - With Advance Exp's LEVEL CAP on, the leaders of Johto set the cap there, and with Advance Difficulty and Advance Scaling they, the LEAGUE and TEAM ROCKET's EXECUTIVES are bosses, as those of the other regions.
 - Johto has the music of Crystal, arranged for this console with instruments, bass, chords and drums, in its towns, roads, caves, battles and jingles. It needs Crystal, Gold or Silver imported; without them the music is what it was.
 - Johto has stations of its own on the RADIO, and there it is the prize of the three questions of Goldenrod's RADIO TOWER, or the DIRECTOR gives it once the TOWER is free. PROF. OAK and MARY tell where wild POKéMON are at that hour, and from 4 to 10 the POKéDEX SHOW talks about one you have caught. While TEAM ROCKET has the TOWER, only they are heard.

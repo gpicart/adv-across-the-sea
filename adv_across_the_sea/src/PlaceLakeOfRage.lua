@@ -7,7 +7,7 @@ end
 local RED_ONE = {
   { "cry", "GYARADOS" },
   { "say", "GYARADOS: Gyaaaaaah!" },
-  { "wild", "GYARADOS", 30, shiny = true },
+  { "wild", "GYARADOS", 35, shiny = true },
   { "set", "RED_GYARADOS_GONE" },
   { "leave", "red" },
   { "say", "It left something behind…" },
