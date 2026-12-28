@@ -57,8 +57,16 @@ local function whole(who, colors)
   end), width)
 end
 
+-- A sheet with each colour of `dyes` changed for its other one.
+local function dyed(sheet, dyes)
+  local to = {}
+  for _, pair in ipairs(dyes) do to[string.char(unpack(pair[1]))] = string.char(unpack(pair[2])) end
+  return (sheet:gsub("(...)(.)", function(rgb, alpha) return to[rgb] and to[rgb] .. alpha end))
+end
+
 -- Who is seen as in one of the player's games, from the sheet there.
 local function lent(who, sheet)
+  if who.dyes then sheet = dyed(sheet, who.dyes) end
   if who.strides then return Strides.of(sheet, WIDTH) end
   return sheet:sub(1, WIDTH * HEIGHT * FRAMES * #EMPTY)
 end
