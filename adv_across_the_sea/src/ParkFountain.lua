@@ -82,7 +82,7 @@ local function ringAt(x, y, turn)
 end
 
 local function basinWater(turn)
-  return function(far, _, y)
+  return function(far, x, y)
     if far > 0.93 or y < BASIN.y - 5 and far > 0.8 then return WATER[4] end
     return ringAt(x, y, turn) or WATER[3]
   end
