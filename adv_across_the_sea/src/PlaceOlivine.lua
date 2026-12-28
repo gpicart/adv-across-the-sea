@@ -68,30 +68,30 @@ return {
     tttt,],,,,,,,,,f,i....[,,,,,,,,,,,tttttttttt
     tttt,]................[...........tttttttttt
     tttt,]................[...........tttttttttt
-    tttt,]ff..f,,,,,,,......,,,,,,,,,,tttttttttt
-    tttt,]f,..f,,,,,,,......,,,,,,,,,,tttttttttt
+    tttt,]ff..f,,,,,,,......,,,,,,f,,,tttttttttt
+    tttt,]f,..f,,,,,,,......,,,,f,,f,,tttttttttt
     tttt,]FF..FF,,,,,F......~~~~~~~~~~~~ttttttww
-    tttt,],,..,,,,,,,,......~~~~~~~~~~~~ttttttww
+    tttt,],,..,,,,,,,,......~ww~~~~~~~~~ttttttww
     tttt,]..................~~~~~~~~~~~~ttttttww
     tttt,]..................~~~~~~~~~~~~ttttttww
-    tttt,],,,,,F,,,,,,......~~~~~~~~~~~~ttttttww
+    tttt,],,,,,F,,,,,,......~~~~~~~~~~w~ttttttww
     tttt,],,,,,,,,,,,,......~~~~~~~~~~~~ttttttww
     ,,,,,],,,,,,,,,,,,......~~~~~~~~~~~~~~~~~~ww
     FFFFFF,,,,,,,,,,,,......~~~~~~~~~~~~~~~~~~ww
-    ....................................rrwwwwww
-    ....................................rrwwwwww
-    yyyyyyyyyy^^~~~~^^...i,~~~..,,,,,,,,~~rrrrww
-    yyyyyyyyyy^^~~~~^^....,~~~..,,,,,,,,~~rrrrww
-    ~~~~~~~~~~~~~~~~~,....,~~~..,,,,,,,,~~~~rrww
-    ~~~~~~~~~~~~~~~~~F....F~~~..,,,,,,,,~~~~rrww
-    ~~~~~~~~~~~~~~~~~,,,,,,~~~..........~~~~rrww
-    ~~~~~~~~~~~~~~~~~,,,,,,~~~.......i..~~~~rrww
-    ~~~~~~~~~~~~~~~~~,,,,,,~~~~~~~~~~~~~~~~~rrww
-    ~~~~~~~~~~~~~~~~~,,,,,,~~~~~~~~~~~~~~~~~rrww
-    ~~~~~~~~~~~~~~~~~,,,,,,~~~~~~~~~~~~~~~~~rrww
-    ~~~~~~~~~~~~~~~~~,,,,,,~~~~~~~~~~~~~~~~~rrww
-    rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrww
-    rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrww
+    ....................................wwwwwwww
+    ....................................wwwwwwww
+    yyyyyyyyyy~~~~~~~......~~~..,,,,,,,f~~rrrrww
+    yyyyyyyyyy~~~~~~~......~~~..,,,,,,,,~~rrrrww
+    ~~~~~~~~~~~~~~~~~......~~~..,,,,,,,f~w~~rrww
+    ~~~~~~~ww~~~~~~~~......~~~..........~~~~rrww
+    ~~~~~~~~~~~wwwww~,,,,,,~~~..........~~~~rrww
+    ~~~~~~~~~~~wwwww~,,,,,,~~~..........~w~~rrww
+    ~~~~~~~~~~~~~~~~~,,,,,,~w~~~~~~~~~~~~~~~rrww
+    ~~~~w~~~~~~~~~~w~,,,,,,~~~~~~~~~~~~~~~~~rrww
+    ~~~~~~~~~~~~~~~~~,,,,,,~~~~~~~www~~~~~~~rrww
+    ~~~~~~~~~~~~~~~~~......~~~~~~~www~~~~~~~rrww
+    rrrrrrrrrrrrrrrrwwwwwwwwrrrrrrrrrrrrrrrrrrww
+    rrrrrrrrrrrrrrrrwwwwwwwwrrrrrrrrrrrrrrrrrrww
     wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww
     wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww
     wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww
@@ -102,9 +102,18 @@ return {
     { map = "JO_ROUTE_40", dir = "west", offset = 20 },
   },
   things = {
-    { "gym", 7, 11 }, { "gymSign", 14, 11 }, { "portHome", 24, 11 }, { "portHome", 29, 11 },
-    { "portHome", 12, 17 }, { "mart", 18, 19 }, { "portHome", 6, 23 }, { "center", 12, 23 },
-    { "lighthouse", 28, 29 }, { "portHall", 17, 34 }, { "gateLightBehind", 18, 29 },
+    { "olivineQuay", 0, 41 }, { "pierMat", 19, 29 }, { "towel", 5, 27 }, { "towel", 1, 26 },
+    { "gym", 7, 11 }, { "gymSign", 14, 11 }, { "coralHome", 24, 11 }, { "sandHome", 29, 11 },
+    { "fishersHome", 12, 17 }, { "mart", 18, 19 }, { "harbourCafe", 6, 23 }, { "center", 12, 23 },
+    { "lighthouse", 28, 29 }, { "lighthouseLamp", 28, 19 }, { "portHall", 17, 34 },
+    { "harbourSign", 21, 26 }, { "harbourSign", 33, 31 }, { "chain", 17, 29 }, { "chain", 22, 29 },
+    { "harbourLamp", 24, 14 }, { "harbourLamp", 17, 14 }, { "harbourLamp", 11, 23 }, { "harbourLamp", 22, 26 },
+    { "harbourLamp", 27, 31 }, { "harbourLamp", 35, 31 }, { "harbourLamp", 35, 24 },
+    { "anchor", 25, 15 }, { "bench", 28, 14 }, { "flowerTub", 33, 14 }, { "flowerTub", 17, 26 }, { "cargo", 17, 28 },
+    { "nets", 10, 17 }, { "cargo", 17, 35 }, { "nets", 20, 35 }, { "redParasol", 3, 27 }, { "blueParasol", 8, 27 },
+    { "fishingBoat", 11, 31 }, { "sailingBoat", 30, 35 }, { "rowingBoat", 25, 17 }, { "rowingBoat", 7, 29 },
+    { "buoy", 37, 28 }, { "buoy", 17, 37 }, { "buoy", 20, 37 }, { "buoy", 23, 37 }, { "buoy", 4, 33 },
+    { "gullPost", 24, 32 }, { "gullPost", 15, 33 }, { "gullPost", 37, 31 }, { "gullPost", 34, 20 },
   },
   doors = {
     { 14, 23, "door", to = "JO_OLIVINE_CENTER", at = 1 },

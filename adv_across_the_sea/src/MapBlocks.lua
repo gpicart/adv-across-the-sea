@@ -36,23 +36,31 @@ end
 
 function MapBlocks:key(x, y) return y * self.grid.width + x end
 
+-- Notes what of a thing is on a cell: that in one of its columns and lines,
+-- from 1, of `high`.
+function MapBlocks:put(key, thing, column, line, high)
+  local kind = thing.kind
+  self.feet[key] = self.feet[key] or line == high and kind.cells[2] > 0
+  self.tops[key] = line <= high - kind.cells[2]
+  if kind.blocks and kind.onGround and kind.onGround[column] then
+    self.sides[key] = kind.blocks[line][column] or nil
+  elseif kind.blocks then
+    self.tiles[key] = kind.blocks[line][column]
+  else
+    self.pictured[key] = self.pictured[key] or {}
+    table.insert(self.pictured[key], thing)
+  end
+end
+
 -- Notes on which cells a thing is seen.
 function MapBlocks:place(row, kind)
-  local name, left, foot = row[1], row[2], row[3]
+  local left, foot = row[2], row[3]
   local high = kind.blocks and #kind.blocks or kind.high
-  local thing = { name = name, x = left, y = foot, kind = kind }
+  local thing = { name = row[1], x = left, y = foot, kind = kind }
   for line = 1, high do
     for column = 1, kind.cells[1] do
-      local key = self:key(left + column - 1, foot - high + line)
-      self.feet[key] = self.feet[key] or line == high and kind.cells[2] > 0
-      self.tops[key] = line <= high - kind.cells[2]
-      if kind.blocks and kind.onGround and kind.onGround[column] then
-        self.sides[key] = kind.blocks[line][column] or nil
-      elseif kind.blocks then
-        self.tiles[key] = kind.blocks[line][column]
-      else
-        self.pictured[key] = self.pictured[key] or {}
-        table.insert(self.pictured[key], thing)
+      if not kind.seen or kind.seen(column - 1, line - 1) then
+        self:put(self:key(left + column - 1, foot - high + line), thing, column, line, high)
       end
     end
   end
@@ -74,12 +82,26 @@ function MapBlocks:plainNumber(ground, behavior, side)
   return self.plain[key]
 end
 
+-- Whether some of these pictures lies on the ground: a building of Kanto's
+-- blocks goes over it then, without its own ground.
+local function lies(things)
+  for _, thing in ipairs(things) do
+    if thing.kind.flat then return true end
+  end
+  return false
+end
+
 function MapBlocks:number(x, y)
   local key = self:key(x, y)
   local ground = self:groundAt(x, y, key)
   local behavior, things = self:cell(x, y).behavior, self.pictured[key]
   if not things then return self:plainNumber(ground, behavior, self.sides[key]) end
   local _, tip = TreeTips.split(GroundBlocks.withTip(self.grid, x, y, 0))
+  local side = self.tiles[key]
+  if side and lies(things) then
+    return self:add({ ground = GroundBlocks.at(self.grid, x, y), behavior = behavior, side = side,
+      cell = { x = x, y = y, things = things, tip = self.feet[key] and tip or nil } })
+  end
   return self:add({ ground = ground, behavior = behavior,
     cell = { x = x, y = y, things = things, tip = self.feet[key] and tip or nil } })
 end

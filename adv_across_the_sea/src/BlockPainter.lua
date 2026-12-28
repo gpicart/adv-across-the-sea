@@ -64,18 +64,26 @@ function BlockPainter.sways(_, block, layer)
   return false
 end
 
+-- The pictures on a cell: those that lie on the ground, or the rest.
+function BlockPainter:pictured(block, frame, isFlat, under, over)
+  for _, thing in ipairs(block.cell and block.cell.things or {}) do
+    if (thing.kind.flat or false) == isFlat then
+      stand(self.pictures(thing.name, thing.kind.frames and frame), thing, block.cell, under, over)
+    end
+  end
+end
+
 -- The two layers of a block: colours by pixel, nil where it is see-through.
--- `frame`: in which picture of what moves, from 0.
-function BlockPainter:paint(block, frame)
-  local under, over = self.tiles:block(block.ground, "under"), self.tiles:block(block.ground, "over")
+-- `frame`: in which picture of what moves, from 0.  `moved`: the ground, where
+-- it moves by itself, as the sea is then.
+function BlockPainter:paint(block, frame, moved)
+  local under, over = moved or self.tiles:block(block.ground, "under"), self.tiles:block(block.ground, "over")
   if not (block.cell or block.side) then return under, over end
   under, over = copy(under), copy(over)
+  self:pictured(block, frame, true, under, over)
   if block.side then lean(self.tiles, block.side, under, over) end
-  if not block.cell then return under, over end
-  for _, thing in ipairs(block.cell.things) do
-    stand(self.pictures(thing.name, thing.kind.frames and frame), thing, block.cell, under, over)
-  end
-  if block.cell.tip then
+  self:pictured(block, frame, false, under, over)
+  if block.cell and block.cell.tip then
     for at, color in pairs(self.tiles:block(block.cell.tip, "over")) do over[at] = color end
   end
   return under, over

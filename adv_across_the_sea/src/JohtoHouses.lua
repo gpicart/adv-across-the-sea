@@ -58,6 +58,7 @@ local function cabin(tones, trim, door, walls, more)
   end)
 end
 
+JohtoHouses.cabinOf = cabin -- for those of src/HarbourHomes.lua
 function JohtoHouses.cabin() return cabin(GREEN, BLUE[3], NAVY) end
 function JohtoHouses.pinkCabin() return cabin(PINK, BRICK[2], RED) end
 function JohtoHouses.ochreCabin() return cabin(OCHRE, BRICK[2], RED) end

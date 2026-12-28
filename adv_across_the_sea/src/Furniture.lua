@@ -48,6 +48,11 @@ local GymPieces = require(folder .. "GymPieces")
 local HideoutPieces = require(folder .. "HideoutPieces")
 local IceFloor = require(folder .. "IceFloor")
 local KurtsWorkshop = require(folder .. "KurtsWorkshop")
+local GreatLamp = require(folder .. "GreatLamp")
+local LighthouseDecor = require(folder .. "LighthouseDecor")
+local LighthouseStairs = require(folder .. "LighthouseStairs")
+local LighthouseWalls = require(folder .. "LighthouseWalls")
+local LighthouseWindows = require(folder .. "LighthouseWindows")
 local LeagueRooms = require(folder .. "LeagueRooms")
 local OldFloorThings = require(folder .. "OldFloorThings")
 local OldHearth = require(folder .. "OldHearth")
@@ -106,6 +111,7 @@ Furniture.plans = {
     right = { top = 0x28C, side = 0x294, last = 0x29C, high = 0x2DF, low = 0x2E7, foot = 0x2B3 } },
   studio = { draw = StudioWalls.draw },
   underground = { draw = UndergroundWalls.draw },
+  lighthouse = { draw = LighthouseWalls.draw },
 }
 
 -- Mats of straw, as many as are asked for.
@@ -225,7 +231,9 @@ Furniture.pieces = {
   stairsDown = { whole = true, solid = { "###", "##.", "##." },
     rows = { { 0x015, 0x028, 0x028 }, { 0x005, 0x006, 0x007 }, { 0x00D, 0x00E, 0x00F } } },
 }
-for _, more in ipairs({ FarmPieces, HideoutPieces, TowerFloor, IceFloor, RocketMachine, GymPieces,
+for _, more in ipairs({ FarmPieces, HideoutPieces, TowerFloor, LighthouseDecor, LighthouseStairs, LighthouseWindows,
+  GreatLamp,
+  IceFloor, RocketMachine, GymPieces,
   TowerRails, TowerStairs, DragonFloor, CasinoPieces,
   UndergroundPieces, UndergroundShops, UndergroundStairs, UndergroundThings, StoreCrates,
   LeagueRooms, TinPieces, TinRoof, RuinPieces, SkyGym, GhostFloor,

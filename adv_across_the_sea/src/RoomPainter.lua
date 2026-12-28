@@ -217,7 +217,7 @@ end
 function RoomPainter:frames() return self.poses and #self.poses + 1 or 0 end
 
 function RoomPainter:sways(block, layer)
-  local cell = block.cell
+  local cell = not block.shut and block.cell -- what shuts a way stands still, and hides what sways
   return cell and self.swept and self.swept[layer][cell.y * self.width / CELL + cell.x] or false
 end
 
@@ -277,7 +277,7 @@ end
 -- which picture of what sways, from 0.
 function RoomPainter:paint(block, frame)
   local under, over = {}, {}
-  local pose = self.poses and self.poses[frame or 0] or STILL
+  local pose = not block.shut and self.poses and self.poses[frame or 0] or STILL
   local below, above = block.shut and self.shutUnder or self.under, block.shut and self.shutOver or self.over
   if not block.cell then
     for at = 0, SIZE - 1 do under[at] = self.around or BLACK end
