@@ -1,6 +1,6 @@
 -- People blown away: a flash, the ground shakes, each flies off turning,
--- smaller and smaller, and far away something twinkles for each.  Under a roof, stones
--- fall where they went through.
+-- smaller and smaller, to a corner of the screen, and something twinkles where
+-- each is lost from sight.  Under a roof, stones fall where they went through.
 local OverMap = require((...):gsub("[^.]+$", "") .. "OverMap")
 
 local BlastOff = {}
@@ -9,7 +9,8 @@ BlastOff.__index = BlastOff
 local CELL = 16
 local FLASH, FLIGHT, LATER, SHAKE = 0.18, 1.0, 0.12, 0.7 -- seconds
 local TWINKLE, SHINES, APART = 1.4, 0.9, 0.16 -- when the first one shines, how long, and until the next
-local UP, SMALL, TURNS = 150, 0.35, 1.5 -- how far, how small at the end, and how many times round
+local SMALL, TURNS = 0.2, 1.5 -- how small at the end, and how many times round
+local UP, ASIDE = 150, 34 -- how far they go when the stars are their balloon's
 local STONES, FALL = 14, 170 -- how many, and pixels each second
 local STONE = { { 0.42, 0.26, 0.29 }, { 0.58, 0.44, 0.42 }, { 0.80, 0.69, 0.58 } }
 local STAR = { 1, 0.97, 0.75 }
@@ -22,10 +23,12 @@ function BlastOff.new(engine, songs, now)
   return setmetatable({ engine = engine, songs = songs, now = now }, BlastOff)
 end
 
--- `people`: { x, y, sprite }, by their cells; `done()` once it is over; `far`:
--- under the sky, the { x, y } of the map where they are lost from sight.
-function BlastOff:start(people, done, far)
-  self.isOutside, self.far = far ~= nil, far or OverMap.corner(self.engine, 1, BlastOff.MARGIN)
+-- `people`: { x, y, sprite }, by their cells; `done()` once it is over; `sky`:
+-- nil under a roof, else { balloon }: the { x, y } of the map where their
+-- balloon is lost from sight, if they were in one; the stars are there then.
+function BlastOff:start(people, done, sky)
+  self.isOutside, self.balloon = sky ~= nil, sky and sky.balloon
+  self.far = self.balloon or OverMap.corner(self.engine, 1, BlastOff.MARGIN)
   self.people, self.done, self.since, self.played = people, done, self.now(), {}
   self:sound("bang")
 end
@@ -40,23 +43,32 @@ function BlastOff:sound(name, moment)
   self.engine.Audio.playSe(self.songs[name])
 end
 
--- Where somebody is `time` seconds after the bang, and how big and how turned;
--- `side` is -1, 0 or 1.
-function BlastOff.flight(time, side)
-  local part = math.max(0, math.min(1, time / FLIGHT))
-  local turned = part * TURNS * 2 * math.pi * (side < 0 and -1 or 1)
-  return side * 34 * part, -UP * part * part, 1 - (1 - SMALL) * part, turned
+-- The way somebody at { x, y } of the map has ahead: to their own star or,
+-- out of a balloon, up; `side` is -1, 0 or 1.
+function BlastOff:way(index, side, x, y)
+  if self.balloon then return { x = side * ASIDE, y = -UP } end
+  return { x = self.far.x + STARS[index][1] - x, y = self.far.y + STARS[index][2] - y }
+end
+
+-- How far along `way` somebody is `time` seconds after the bang, how big and
+-- how turned; nil once they are lost from sight.
+function BlastOff.flight(time, side, way)
+  local part = math.max(0, time / FLIGHT)
+  if part >= 1 then return nil end
+  local gone = part * part
+  return way.x * gone, way.y * gone, 1 - (1 - SMALL) * part, part * TURNS * 2 * math.pi * (side < 0 and -1 or 1)
 end
 
 function BlastOff:drawPerson(person, index, time, camX, camY)
   local sprite = self.engine.OwSprites.getDraw(person.sprite)
   if not sprite then return end
   local side = index - (#self.people + 1) / 2
-  local x, y, size, turned = BlastOff.flight(time - FLASH - LATER * (index - 1), side)
-  love.graphics.draw(sprite.image, sprite.quads[0],
-    math.floor(person.x * CELL + CELL / 2 + x - camX),
-    math.floor(person.y * CELL + CELL - sprite.height / 2 + y - camY),
-    turned, size, size, sprite.width / 2, sprite.height / 2)
+  local fromX, fromY = person.x * CELL + CELL / 2, person.y * CELL + CELL - sprite.height / 2
+  local x, y, size, turned = BlastOff.flight(time - FLASH - LATER * (index - 1), side,
+    self:way(index, side, fromX, fromY))
+  if not x then return end
+  love.graphics.draw(sprite.image, sprite.quads[0], math.floor(fromX + x - camX), math.floor(fromY + y - camY), turned,
+    size, size, sprite.width / 2, sprite.height / 2)
 end
 
 -- Each stone has a place and a moment of its own, always the same.
