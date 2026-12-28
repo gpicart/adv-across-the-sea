@@ -45,12 +45,12 @@ end
 local function widthOf(who) return who.wide and WIDE or WIDTH end
 
 -- Who is drawn from head to feet, in three views.
-local function whole(who)
+local function whole(who, colors)
   local width = widthOf(who)
   return Strides.of(paint(width, HEIGHT * SIDE_VIEW, function(pixels)
     for i = 1, SIDE_VIEW do
       local rows = who.views[i] or who.views[FRONT_VIEW]
-      pixels:stamp(rows, who.colors, math.floor((width - #rows[1]) / 2), i * HEIGHT - 1 - #rows)
+      pixels:stamp(rows, who.colors or colors, math.floor((width - #rows[1]) / 2), i * HEIGHT - 1 - #rows)
     end
   end), width)
 end
@@ -68,7 +68,7 @@ function OwnPictures:walk(name)
   if who.dressed then return self.dressed(name) end
   if who.lent then return lent(who, self.sheetOf(who)) end
   if who.still then return still(who.still, who.colors or self.cast.COLORS) end
-  return whole(who)
+  return whole(who, self.cast.COLORS)
 end
 
 -- `dressed(name)` gives the steps of those who are drawn over the player's

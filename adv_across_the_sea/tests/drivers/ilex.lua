@@ -5,7 +5,7 @@
 --
 -- SHOT_DIR gets a picture of each scene.  PART=<name> runs one part alone.
 local J = dofile(debug.getinfo(1, "S").source:match("^@(.*/)") .. "johto_kit.lua")
-local Kit, beat, flag, var, has = J.Kit, J.beat, J.flag, J.var, J.has
+local Kit, beat, var, has = J.Kit, J.beat, J.var, J.has
 local M = Kit.M
 local TOWN, WOOD, ROAD = "JO_AZALEA_TOWN", "JO_ILEX_FOREST", "JO_ROUTE_34"
 local CUT = 15 -- the move
@@ -38,24 +38,39 @@ local function gates()
   Kit.shot("road-in")
 end
 
+-- Where the player stands, how they look, and the place it runs to: through all
+-- of them, by its wrong ways too.
+local CHASE = { { 19, 33, "left", 2 }, { 18, 27, "right", 3 }, { 25, 26, "left", 2 }, { 19, 28, "up", 3 },
+  { 24, 25, "down", 4 }, { 33, 25, "up", 3 }, { 24, 25, "down", 4 }, { 32, 24, "right", 5 }, { 31, 33, "right", 4 },
+  { 32, 24, "right", 5 }, { 32, 32, "down", 6 }, { 29, 37, "left", 7 }, { 26, 34, "up", 8 }, { 19, 30, "down", 9 },
+  { 13, 37, "right", 8 }, { 19, 30, "down", 9 }, { 15, 37, "left", 10 } }
+local SAVED = 12 -- the run after which the game is saved
+local HIDING = { { 18, 33 }, { 19, 27 }, { 24, 26 }, { 33, 24 }, { 32, 33 }, { 28, 37 }, { 26, 33 }, { 19, 31 },
+  { 14, 37 }, { 10, 30 } }
+
+local function chase(i, x, y, way, place)
+  Kit.go(WOOD, x, y, way)
+  Kit.shot("duck-" .. i .. "-a")
+  Kit.tap("a", 20)
+  Kit.tap("a", 20)
+  Kit.shot("duck-" .. i .. "-b")
+  Kit.finish("a")
+  Kit.shot("duck-" .. i .. "-c")
+  Kit.check(M.Objects.at(unpack(HIDING[place])), "run " .. i .. " ends in place " .. place)
+  Kit.equal(var("DUCK_AT"), place - 1, "and is known to be there")
+end
+
 local function duck()
   meets(WOOD, "apprentice")
   Kit.equal(var("DUCK"), 1, "the FARFETCH'D is lost")
-  J.meet(WOOD, "duck1")
-  Kit.shot("duck-1")
-  Kit.tap("a", 20)
-  Kit.finish("a")
-  Kit.check(flag("DUCK_1_GONE") and not flag("DUCK_2_GONE"), "it runs away")
-  meets(WOOD, "duck2")
-  Kit.check(not flag("DUCK_3_GONE"), "and again")
-  talkTo(WOOD, 24, 36, "down")
-  Kit.check(flag("DUCK_3_GONE") and not flag("DUCK_2_GONE"), "it sees who comes by its face")
-  meets(WOOD, "duck2")
-  Kit.go(WOOD, 25, 37, "left")
-  Kit.shot("duck-3")
-  Kit.tap("a", 20)
-  Kit.finish("a")
-  Kit.equal(var("DUCK"), 2, "from behind it is caught")
+  for i, row in ipairs(CHASE) do
+    chase(i, unpack(row))
+    if i == SAVED then
+      Kit.saveAndContinue()
+      Kit.check(M.Objects.at(unpack(HIDING[row[4]])), "it is there in a saved game, too")
+    end
+  end
+  Kit.equal(var("DUCK"), 2, "it is caught beside the young man")
   J.meet(WOOD, "collier")
   Kit.shot("collier")
   Kit.tap("a", 20)

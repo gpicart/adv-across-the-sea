@@ -8,8 +8,8 @@ return {
   grid = [[
     tttttttttttttttttttttttttttttttttttt^^^^^^^^^^
     tttttttttttttttttttttttttttttttttttt^^^^^^^^^^
-    ,,,,,,,,,,ttttttttttooooootttttttttt^^^^^^^^^^
-    ,,,,,,,,,,ttttttttttooooootttttttttt^^^^^^^^^^
+    ttttttttttttttttttttooooootttttttttt^^^^^^^^^^
+    ttttttttttttttttttttooooootttttttttt^^^^^^^^^^
     ,,,,,,,,,,,,,,,,,bttoooooottttttff,,^^^^^^^^^^
     ,,,,,,,,,,,i,,,,,,ttooooootttttt,f,i^^^^^^^^^^
     ,,,,,,,,.........>..,,ffootttttt,,,,,,,,fftttt
