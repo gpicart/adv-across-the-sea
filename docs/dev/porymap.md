@@ -18,6 +18,8 @@ The folder holds the games' pictures and is never committed. What comes back is 
 | Objects with a sprite `OBJ_EVENT_GFX_JOHTO_TREE_...` | the fruit trees (`fruitTree` in `people`), each as Emerald's grown tree of its berry, or ours of its APRICORN |
 | Other objects, warps, signs, triggers | `people`, `doors`, `signs`, the cells of `scenes` |
 
+What lies on the ground, as a street of Goldenrod or the National Park's pool, is an object for each of its rows (`..._ROW2` is the second from below): Porymap would draw it over the people if it were one. To move it take them all; `read.py` looks at the lowest one.
+
 ## Insides
 
 A room is its size and its furniture. Furniture is moved, copied, taken away and added in the Events tab, and Change Dimensions gives the room another size. The walls and the floor are only there to be seen: what is painted on them is not brought back.
