@@ -255,7 +255,7 @@ local function gym()
   Kit.shot("morty-after")
 end
 
-local PARTS = { roads = roads, letter = letter, old = old, 
+local PARTS = { roads = roads, letter = letter, old = old,
   oldAgain = oldAgain, parkWay = parkWay, grass = grass, tree = tree,
   trainers = trainers, town = town, theater = theater, tower = tower, gym = gym }
 local only = PARTS[os.getenv("PART") or ""]
