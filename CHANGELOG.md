@@ -1,7 +1,10 @@
 # Changelog
 
-## Unreleased
+## 0.11.0 (2026-12-28)
 
+- The game comes as a program of its own too, for Windows and for Linux: open it, give it your two ROMs and play, without installing gen1recomp. It has the mods of A Tale Across the Sea Complete inside, keeps its saves apart, and offers once to copy the Emerald saves you have in gen1recomp. The cartridges and the mod's zip go on as before.
+- The POKéPAD's OPTIONS say what EFFECTIVENESS, of Advance Battle, and HELD POCKET, of Advance Items, are for.
+- A Tale Across the Sea Complete has Advance Dex 1.2.0, Advance Challenge 1.2.0, Advance Moves 1.2.0 and Advance Day 1.1.0.
 - When JESSIE, JAMES and MEOWTH are blown away without their balloon, each flies to where their star twinkles. Before, they went straight up and the stars were in the corner of the screen.
 - The move of an HM can always be forgotten like any other: when a POKéMON levels up, with a TM, with a tutor and when it remembers a move. Before, FREE HM had to be on and the HM in the BAG.
 - The BADGES of Kanto and Hoenn on the TRAINER PASS are in several colours each. Each had a single colour before, and Hoenn's first two looked almost the same.
