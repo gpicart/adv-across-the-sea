@@ -72,8 +72,7 @@ its own, and `diff -rq` the two folders of the save directory.
 | 2 | Starting with no launcher: stand-ins for what the engine asks of it, this game by default | The mod's drivers run against the built package |
 | 3 | An importer of our own: reads the ROM, checks its hash, calls the GPL extraction. `RomImporter.lua` leaves the package | Both ROMs give the same cache as the engine's own import, file by file |
 | 4, 5 | The first screen: drop a ROM or pick it with a button, the import's progress, plain words when a ROM is not the right one, the credit line. One pull request: gpicart chose the sketch with the three states together | Pictures of every state; Windows by hand |
-| 6 | Icons of our own, where the engine takes them from the launcher's folder | Pictures of the menus that use them |
-| 7 | No menu of the game reaches the launcher's online or box screens | A driver through the pause menu and the options |
+| 6, 7 | Icons of our own, where the engine takes them from the launcher's folder; no way from the game to the launcher's screens | A driver draws an icon from each sheet and asks for the launcher: the program ends |
 | 8 | Saves: the folder of its own and the button to bring one from gen1recomp | A driver with an older Kanto save and a Hoenn one |
 | 9 | The Windows folder: name, icon, version data, a README | By hand, in an empty folder |
 | 10 | The Complete package, with the packs pinned by version | The packs' drivers against it |
@@ -111,6 +110,20 @@ License 1.1.
 `exe/src/own/NoLauncher.lua` answers for the launcher's modules, which the
 engine still names (and gives it our importer under the launcher's name), and `exe/patches/start.diff` makes this game the one that
 starts and gives it a save folder of its own (`tales-across-the-sea`).
+
+## What else the engine took from its launcher
+
+- **Icons.** `src/ui/kit/Icons.lua` reads two sheets from the launcher's
+  folder. They are Lucide's icons (lucide.dev, ISC License), so
+  `tools/exe_icons/draw.py` draws the same ones again from Lucide's own files
+  into `exe/assets/lucide/`, and `NoLauncher.lua` points the engine at them.
+  When a new engine version names more icons, run the tool again.
+- **Going back to the launcher** (EXIT on the title's menu, leaving an online
+  room): the program ends (`NoLauncher.leave`, one line of `start.diff`).
+  Closing the window already ended it.
+- **Any other way to the launcher** starts the game: what the engine gets
+  under the launcher's name is `Importer.lua`, and asked to be the launcher
+  it boots Emerald.
 
 ## Moving to a newer gen1recomp
 

@@ -20,9 +20,13 @@ for _, name in ipairs(UNUSED) do Importer[name] = function() end end
 
 Importer.isReady = Extraction.isReady
 
--- onComplete(version) is called once a game is imported.
-function Importer.new(onComplete)
-  return setmetatable({ onComplete = onComplete, status = "Drop a ROM on this window." }, Importer)
+local PLAYED = "emerald"
+
+-- onComplete(version) is called once a game is imported.  With
+-- opts.launcher the engine wanted its launcher: the game starts instead.
+function Importer.new(onComplete, opts)
+  return setmetatable({ onComplete = onComplete, launcher = opts and opts.launcher,
+    status = "Drop a ROM on this window." }, Importer)
 end
 
 -- A build step (POKEPORT_IMPORT_ONLY) must end, and say that it failed.
@@ -58,6 +62,7 @@ end
 
 function Importer:update()
   local job = self.job
+  if not job and self.launcher and Extraction.isReady(PLAYED) then return self.onComplete(PLAYED) end
   if not job then return end
   local state, why = Extraction.poll(job)
   if state == "working" then return end
