@@ -103,7 +103,8 @@ return {
     "Route45", "Route46", "DarkCave",
     "Route27", "Route26", "TohjoFalls", "LeagueRoad", "VictoryRoad",
     "League", "LeagueRooms", "SaffronStation",
-    "Route28", "MtSilver", "SilverCave", "SilverInsides", "BillsFamily"),
+    "Route28", "MtSilver", "SilverCave", "SilverInsides", "BillsFamily",
+    "EcruteakHomes"),
   visits = require(folder .. "TrainVisits"),
   story = require(folder .. "JohtoStory"),
   wilds = require(folder .. "JohtoWilds"),
@@ -136,6 +137,6 @@ return {
       "dragonite", "archer", "proton", "iceStone",
       "dratini", "whirlpool", "clair", "dragonMaster",
       "will", "karen", "abra", "koga", "bruno", "lance", "elder", "red", "leaf", "peak", "lanceAsRed",
-      "moveTutor" },
+      "moveTutor", "espeon", "umbreon" },
   },
 }
