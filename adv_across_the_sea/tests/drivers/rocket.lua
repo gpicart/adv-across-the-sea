@@ -82,7 +82,7 @@ local function battle(name)
   check(over(), name .. ": it ends")
 end
 
-local AIR = { 0.6, 1.25, 1.65, 2.3, 3.2, 3.75, 4.2, 4.6, 5.6 } -- with the balloon
+local AIR = { 0.6, 1.25, 1.65, 2.3, 3.2, 3.75, 4.2, 4.6, 5.7 } -- with the balloon
 
 local function leaves(meeting, name, met)
   check(Kit.waitFor(M.Message.isOpen, 900), name .. ": beaten, they speak")

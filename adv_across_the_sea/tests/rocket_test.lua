@@ -146,9 +146,10 @@ local x, y, size = BlastOff.flight(-1, 1)
 t.check(x == 0 and y == 0 and size == 1, "each waits for their turn")
 x, y, size = BlastOff.flight(9, -1)
 t.check(x < 0 and y < -100 and size < 0.5, "and ends far away")
+t.check(BlastOff.length(3) > BlastOff.length(1), "a star for each")
 
 -- The balloon.
-for name, rows in pairs({ envelope = BalloonArt.envelope, ropes = BalloonArt.ropes, basket = BalloonArt.basket }) do
+for name, rows in pairs({ back = BalloonArt.back, basket = BalloonArt.basket }) do
   local isWhole = true
   for _, row in ipairs(rows) do
     isWhole = isWhole and #row == #BalloonArt.basket[1]
