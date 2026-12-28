@@ -74,8 +74,10 @@ return {
     id = "JO_MOOMOO_BARN",
     mapType = INSIDE,
     song = "MUS_RG_ROUTE24",
-    room = { walls = "wooden", width = 12, height = 9 },
-    things = { { "straw", 0, 1 }, { "straw", 8, 1 }, { "trough", 5, 2 }, { "mat", 5, 8 } },
+    room = { walls = "oldClay", width = 12, height = 9 },
+    things = {
+      { "straw", 0, 1 }, { "straw", 8, 1 }, { "trough", 5, 2 }, { "doorstep", 5, 8 },
+    },
     doors = { { 6, 8, "down", to = ROAD, at = 1 } },
     people = {
       { "miltank", 6, 4, "down", name = "miltank", talk = SICK },
@@ -94,9 +96,11 @@ return {
     id = "JO_MOOMOO_FARMHOUSE",
     mapType = INSIDE,
     song = "MUS_RG_ROUTE24",
-    room = { walls = "wooden", width = 11, height = 8 },
-    things = { { "woodenSink", 0, 0 }, { "redFridge", 2, 0 }, { "woodenWindow", 4, 0 }, { "stove", 7, 0 },
-      { "woodenBookcase", 9, 0 }, { "woodenTable", 6, 3 }, { "plant", 0, 6 }, { "mat", 4, 7 } },
+    room = { walls = "oldClay", width = 11, height = 8, mats = { 5, 3, 6, 3 } },
+    things = {
+      { "oldSink", 0, 0 }, { "oldIcebox", 2, 0 }, { "paperWindow", 4, 0 }, { "clayStove", 7, 0 },
+      { "oldBooks", 9, 0 }, { "mealTable", 6, 3 }, { "smallPine", 0, 6 }, { "entrance", 4, 7 },
+    },
     doors = { { 5, 7, "down", to = ROAD, at = 2 } },
     people = {
       { "OBJ_EVENT_GFX_OLD_MAN_1", 4, 3, "down", name = "farmer", talk = FARMER },

@@ -5,9 +5,10 @@ local TownInsides = require((...):gsub("[^.]+$", "") .. "TownInsides")
 local TOWN, LAKE = "JO_MAHOGANY_TOWN", "JO_LAKE_OF_RAGE"
 local INSIDE = 8
 
-local function home(id, town, at, things, people, signs)
+local function home(id, town, at, mats, things, people, signs)
   return { id = id, mapType = INSIDE, song = "MUS_RG_LAVENDER", things = things, people = people, signs = signs,
-    room = { walls = "wooden", width = 10, height = 8 }, doors = { { 4, 7, "down", to = town, at = at } } }
+    room = { walls = "oldDark", width = 10, height = 8, mats = mats },
+    doors = { { 4, 7, "down", to = town, at = at } } }
 end
 
 -- LANCE was first, and he asks his way.
@@ -85,10 +86,10 @@ return {
     id = "JO_MAHOGANY_SHOP",
     mapType = INSIDE,
     song = "MUS_RG_LAVENDER",
-    room = { walls = "wooden", width = 10, height = 8 },
+    room = { walls = "oldDark", width = 10, height = 8 },
     things = {
-      { "bookcase", 0, 0 }, { "window", 2, 0 }, { "towerDown", 6, 0 }, { "drawers", 9, 0 }, { "greenTable", 0, 3 },
-      { "plant", 9, 6 }, { "mat", 3, 7 },
+      { "oldBooks", 0, 0 }, { "paperWindow", 2, 0 }, { "towerDown", 6, 0 }, { "oldDrawers", 9, 0 },
+      { "lowTable", 0, 4 }, { "smallPine", 9, 6 }, { "doorstep", 3, 7 },
     },
     doors = {
       { 4, 7, "down", to = TOWN, at = 1 },
@@ -116,9 +117,9 @@ return {
     signs = { { 0, 1, "“101 ways to eat RAGECANDYBAR.”" } },
     scenes = { { var = "ROCKETS", is = 2, steps = STAIRS } },
   },
-  home("JO_MAHOGANY_NINJA_HOUSE", TOWN, 2, {
-    { "bookcase", 0, 0 }, { "window", 3, 0 }, { "television", 6, 0 }, { "drawers", 9, 0 },
-    { "woodenTable", 1, 4 }, { "plant", 9, 6 }, { "mat", 3, 7 },
+  home("JO_MAHOGANY_NINJA_HOUSE", TOWN, 2, { 0, 4, 6, 3 }, {
+    { "oldBooks", 0, 0 }, { "roundWindow", 3, 0 }, { "birdScroll", 5, 0 }, { "oldTelevision", 6, 0 },
+    { "oldDrawers", 9, 0 }, { "quiltTable", 1, 4 }, { "smallPine", 9, 6 }, { "entrance", 3, 7 },
   }, {
     { "OBJ_EVENT_GFX_BLACK_BELT", 1, 3, "right", name = "ninja", talk = {
       { "say", "A red GYARADOS at the LAKE…\\p"
@@ -132,14 +133,14 @@ return {
       } },
     } },
   }, { { 0, 1, "“How not to be seen”, volume 3.\nVolumes 1 and 2 can't be found." } }),
-  home("JO_LAKE_GURUS_HOUSE", LAKE, 1, {
-    { "bookcase", 0, 0 }, { "window", 3, 0 }, { "drawers", 7, 0 },
-    { "woodenTable", 4, 3 }, { "plant", 0, 6 }, { "mat", 3, 7 },
+  home("JO_LAKE_GURUS_HOUSE", LAKE, 1, { 3, 3, 6, 3 }, {
+    { "oldBooks", 0, 0 }, { "paperWindow", 3, 0 }, { "fishPhoto", 5, 0 }, { "oldDrawers", 7, 0 },
+    { "waterTub", 9, 0 }, { "mealTable", 4, 3 }, { "smallPine", 0, 6 }, { "entrance", 3, 7 },
   }, {
     { "OBJ_EVENT_GFX_FISHER", 3, 4, "down", name = "guru", talk = MAGIKARP },
   }, { { 0, 1, "“The great book of MAGIKARP.”" }, { 1, 1, "“The great book of MAGIKARP.”" } }),
-  home("JO_LAKE_HIDDEN_HOUSE", LAKE, 2, {
-    { "bookcase", 0, 0 }, { "window", 5, 0 }, { "plant", 9, 6 }, { "mat", 3, 7 },
+  home("JO_LAKE_HIDDEN_HOUSE", LAKE, 2, { 2, 2, 5, 4 }, {
+    { "oldBooks", 0, 0 }, { "alcove", 2, 0 }, { "roundWindow", 6, 0 }, { "paperLamp", 9, 6 }, { "entrance", 3, 7 },
   }, {
     { "OBJ_EVENT_GFX_OLD_MAN_2", 4, 3, "down", name = "hermit", talk = HIDDEN_POWER },
   }, { { 0, 1, "Very old books." }, { 1, 1, "Very old books." } }),

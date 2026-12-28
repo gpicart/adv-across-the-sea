@@ -8,8 +8,8 @@ local Pixels = require(folder .. "Pixels")
 local FarmPieces = {}
 
 local INK = Parts.INK
-local STRAW = { { 255, 239, 156 }, { 247, 214, 107 }, { 222, 173, 66 }, { 173, 123, 49 } }
-local WOOD = { { 231, 181, 115 }, { 198, 140, 82 }, { 148, 99, 66 }, { 107, 66, 58 } }
+local STRAW = { { 246, 230, 165 }, { 229, 200, 122 }, { 200, 160, 90 }, { 150, 112, 70 } }
+local WOOD = { { 217, 183, 132 }, { 181, 136, 97 }, { 134, 95, 79 }, { 98, 70, 70 } }
 
 local function straw(c, x, y, w, h)
   c:box(INK, x, y, w, h)

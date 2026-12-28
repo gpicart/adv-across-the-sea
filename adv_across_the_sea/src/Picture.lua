@@ -5,6 +5,10 @@ local Pixels = require((...):gsub("[^.]+$", "") .. "Pixels")
 
 local Picture = {}
 
+-- In a piece of a room: not a colour, but what is below, a tone darker
+-- (src/RoomPainter.lua).
+Picture.SHADOW = { 8, 0, 16 }
+
 local packed = setmetatable({}, { __mode = "k" })
 
 -- { r, g, b }, each up to 255, as one number.

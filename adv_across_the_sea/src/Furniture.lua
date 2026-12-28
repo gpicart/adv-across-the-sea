@@ -3,7 +3,8 @@
 -- import (src/HostSheet.lua).
 --
 --   walls   by style: the three rows of the wall, the floor, and the floor in
---           the shade of the left side
+--           the shade of the left side; or `draw`, which gives the picture of
+--           a whole room (src/OldRoomWalls.lua)
 --   plans   those of an inside of several rooms, by style (src/PlanWalls.lua)
 --   pieces  by name: `rows` of blocks, of which only what stands on the floor
 --           is taken; `solid`, a row of letters for each, "#" where nobody
@@ -45,6 +46,14 @@ local HideoutPieces = require(folder .. "HideoutPieces")
 local IceFloor = require(folder .. "IceFloor")
 local KurtsWorkshop = require(folder .. "KurtsWorkshop")
 local LeagueRooms = require(folder .. "LeagueRooms")
+local OldFloorThings = require(folder .. "OldFloorThings")
+local OldHearth = require(folder .. "OldHearth")
+local OldHomeThings = require(folder .. "OldHomeThings")
+local OldRoomWalls = require(folder .. "OldRoomWalls")
+local OldShelves = require(folder .. "OldShelves")
+local OldStairs = require(folder .. "OldStairs")
+local OldTables = require(folder .. "OldTables")
+local OldWallThings = require(folder .. "OldWallThings")
 local RadioPieces = require(folder .. "RadioPieces")
 local RocketMachine = require(folder .. "RocketMachine")
 local RuinPieces = require(folder .. "RuinPieces")
@@ -71,6 +80,8 @@ Furniture.walls = {
   casino = CasinoPieces.wall,
   ruins = { pair = RuinPieces.PAIR, rows = { 0x284, 0x287, 0x2DC }, floor = 0x288, shade = 0x290 },
 }
+
+OldRoomWalls.add(Furniture.walls)
 
 Furniture.plans = {
   hideout = { pair = "building__silph_co", floor = 0x281, shade = 0x282, last = 0x29A, lastShade = 0x299,
@@ -138,7 +149,8 @@ Furniture.pieces = {
     { 0x2C5, 0x2C1 }, { 0x2CD, 0x2C9 }, { 0x2CD, 0x2DB }, { 0x2CD, 0x2D0 }, { 0x2D5, 0x2D0 }, { 0x2DD, 0x2D0 } } },
   -- A shop's: glass cases, and Whitney's cushions.
   glassCase = { pair = STORE, solid = { "...", "###" }, rows = { { 0x2F8, 0x2F9, 0x2FA }, { 0x300, 0x301, 0x302 } } },
-  flowerStand = { draw = FlowerStand.stand, high = 3, solid = { "...", "###", "###" } },
+  flowerStand = { draw = FlowerStand.left, high = 3, solid = { "...", "###", "###" } },
+  flowerStandRight = { draw = FlowerStand.right, high = 3, solid = { "...", "###", "###" } },
   redBucket = { draw = FlowerStand.red, high = 2, solid = { ".", "#" } },
   yellowBucket = { draw = FlowerStand.yellow, high = 2, solid = { ".", "#" } },
   blueBucket = { draw = FlowerStand.blue, high = 2, solid = { ".", "#" } },
@@ -207,6 +219,7 @@ for _, more in ipairs({ FarmPieces, HideoutPieces, TowerFloor, IceFloor, RocketM
   TowerRails, TowerStairs, RadioPieces, UndergroundPieces, DragonFloor, CasinoPieces,
   LeagueRooms, TinPieces, TinRoof, RuinPieces, SkyGym, GhostFloor,
   CraterFloor, FrostPieces, TreeFloor, DojoFloor, FoundryFloor, GreenhouseFloor,
-  KurtsWorkshop }) do more.add(Furniture.pieces) end
+  KurtsWorkshop, OldShelves, OldWallThings, OldHearth, OldTables, OldFloorThings,
+  OldHomeThings, OldStairs }) do more.add(Furniture.pieces) end
 
 return Furniture

@@ -2,9 +2,10 @@
 -- which leads to Route 28 too.
 local INSIDE = 8
 
-local function home(id, town, at, things, people, signs)
+local function home(id, town, at, mats, things, people, signs)
   return { id = id, mapType = INSIDE, song = "MUS_RG_FUCHSIA", things = things, people = people, signs = signs,
-    room = { walls = "home", width = 10, height = 8 }, doors = { { 4, 7, "down", to = town, at = at } } }
+    room = { walls = "old", width = 10, height = 8, mats = mats },
+    doors = { { 4, 7, "down", to = town, at = at } } }
 end
 
 local SANDSTORM = {
@@ -64,15 +65,15 @@ local SILVER_PASS = {
 }
 
 return {
-  home("JO_ROUTE_27_HOUSE", "JO_ROUTE_27", 1, {
-    { "bookcase", 0, 0 }, { "window", 3, 0 }, { "cupboard", 6, 0 }, { "plant", 9, 6 },
-    { "woodenTable", 1, 4 }, { "mat", 3, 7 },
+  home("JO_ROUTE_27_HOUSE", "JO_ROUTE_27", 1, { 0, 4, 6, 3 }, {
+    { "oldBooks", 0, 0 }, { "roundWindow", 3, 0 }, { "chinaCupboard", 6, 0 }, { "smallPine", 9, 6 },
+    { "quiltTable", 1, 4 }, { "entrance", 3, 7 },
   }, {
     { "OBJ_EVENT_GFX_OLD_WOMAN", 6, 4, "down", name = "granny", talk = SANDSTORM },
   }, { { 0, 1, "A shelf of books about friendship." }, { 1, 1, "A shelf of books about friendship." } }),
-  home("JO_ROUTE_26_HEAL_HOUSE", "JO_ROUTE_26", 2, {
-    { "bookcase", 0, 0 }, { "window", 3, 0 }, { "television", 6, 0 }, { "drawers", 9, 0 },
-    { "greenTable", 1, 3 }, { "plant", 0, 6 }, { "mat", 3, 7 },
+  home("JO_ROUTE_26_HEAL_HOUSE", "JO_ROUTE_26", 2, { 0, 4, 6, 3 }, {
+    { "oldBooks", 0, 0 }, { "paperWindow", 3, 0 }, { "oldTelevision", 6, 0 }, { "clayStove", 7, 0 },
+    { "oldDrawers", 9, 0 }, { "lowTable", 1, 4 }, { "entrance", 3, 7 },
   }, {
     { "OBJ_EVENT_GFX_WOMAN_2", 7, 4, "down", name = "host", talk = {
       { "say", "Your POKéMON look a bit tired. Let\nthem rest here for a while." },
@@ -80,9 +81,9 @@ return {
       { "say", "There, good as new! Up you go!" },
     } },
   }, { { 0, 1, "Books about POKéMON, read many times." }, { 1, 1, "Books about POKéMON, read many times." } }),
-  home("JO_ROUTE_26_WEEK_HOUSE", "JO_ROUTE_26", 3, {
-    { "bookcase", 0, 0 }, { "bookcase", 2, 0 }, { "window", 5, 0 }, { "drawers", 9, 0 },
-    { "woodenTable", 3, 3 }, { "plant", 9, 6 }, { "mat", 3, 7 },
+  home("JO_ROUTE_26_WEEK_HOUSE", "JO_ROUTE_26", 3, { 2, 3, 6, 3 }, {
+    { "oldBooks", 0, 0 }, { "oldBooks", 2, 0 }, { "paperWindow", 5, 0 }, { "oldDrawers", 9, 0 },
+    { "lowTable", 3, 3 }, { "smallPine", 9, 6 }, { "entrance", 3, 7 },
   }, {}, { { 4, 4, WEEK }, { 5, 4, WEEK } }),
   {
     id = "JO_LEAGUE_GATE",

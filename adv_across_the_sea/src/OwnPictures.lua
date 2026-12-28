@@ -34,15 +34,17 @@ function OwnPictures.new(drawn, first, owExtract, like)
   return self
 end
 
--- The same picture in all of them.
-local function still(rows, colors)
-  return paint(#rows[1], HEIGHT * FRAMES, function(pixels)
-    for frame = 1, FRAMES do pixels:stamp(rows, colors, 0, frame * HEIGHT - #rows) end
-  end)
-end
-
 -- How wide the sheet of a drawing is.
 local function widthOf(who) return who.wide and WIDE or WIDTH end
+
+-- The same picture in all of them.
+local function still(who, colors)
+  local width, rows = widthOf(who), who.still
+  return paint(width, HEIGHT * FRAMES, function(pixels)
+    local left = math.floor((width - #rows[1]) / 2)
+    for frame = 1, FRAMES do pixels:stamp(rows, colors, left, frame * HEIGHT - #rows) end
+  end)
+end
 
 -- Who is drawn from head to feet, in three views.
 local function whole(who, colors)
@@ -67,7 +69,7 @@ function OwnPictures:walk(name)
   local who = self.cast[name]
   if who.dressed then return self.dressed(name) end
   if who.lent then return lent(who, self.sheetOf(who)) end
-  if who.still then return still(who.still, who.colors or self.cast.COLORS) end
+  if who.still then return still(who, who.colors or self.cast.COLORS) end
   return whole(who, self.cast.COLORS)
 end
 
