@@ -102,8 +102,8 @@ function PadPartyView:rows(menu)
   return out
 end
 
--- What can be done: { words, isMove } each, the chosen one and, to pick a
--- move, a question over them.
+-- What can be done: { words, isMove } each, the chosen one, the columns they go
+-- in when there is more than a list and, to pick a move, a question over them.
 local function actionsOf(menu)
   if menu.mode == "forget" then
     local out = { chosen = menu._forgetCursor, ask = PadBagTalk.flat(menu._forgetPrompt) }
@@ -112,12 +112,11 @@ local function actionsOf(menu)
   end
   local isItem = menu.mode == "item_action"
   if not isItem and menu.mode ~= "action" then return end
-  local list, moves = isItem and menu.ITEM_ACTIONS or menu.ACTIONS, not isItem and menu._fieldMoveNames or {}
-  local out = { chosen = isItem and menu.itemActionCursor or menu.actionCursor }
+  local list = isItem and menu.ITEM_ACTIONS or menu.ACTIONS
+  local out = { chosen = isItem and menu.itemActionCursor or menu.actionCursor,
+    columns = not isItem and PadPartyKeys.columns(menu) or nil }
   for index, words in ipairs(menu._actionTextsFor(list)) do
-    local action = list[index]
-    if type(action) == "table" then action = action.action end
-    out[index] = { words = words, isMove = action ~= nil and moves[action] ~= nil }
+    out[index] = { words = words, isMove = not isItem and PadPartyKeys.isMove(menu, list[index]) }
   end
   return out
 end
