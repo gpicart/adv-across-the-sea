@@ -22,3 +22,9 @@ A cartridge for a Release that is already out (a new one, or newer pins) is buil
     tools/release.sh --published <the Release's adv_across_the_sea-<version>.zip> dist/
 
 Upload the new cartridge and its `cart-<id>.zip`, and add their two lines to the Release's own `sha256sums.txt`. The other files are already there, and a `cart-<id>.zip` built again has other dates inside.
+
+## The game's own program
+
+After step 3, from the same clone: `exe/release.sh dist-exe/` (it needs `peresed`: `docs/dev/exe-plan.md`). It writes, for the mod alone and for Complete, `<identity>-<version>-windows.zip` and `<identity>-<version>.love`, and `sha256sums-exe.txt`. The five go in the same draft Release. The `.love` is the program's whole source, as the GPL asks beside a program: the engine without its launcher, the changes of `exe/`, and the mods.
+
+Before uploading, unzip the Windows folder on a PC with no `%APPDATA%\tales-across-the-sea` and play from its two ROMs to the title. Complete pins the packs as its cartridge does, so `python3 tools/pins.py` comes first here too.
