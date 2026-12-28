@@ -130,6 +130,24 @@ folder is only read. Either answer is remembered (`old-saves-asked`).
 To try it: make `pokemon-love2d/saves/emerald/slot1.lua` beside the identity
 the package runs with, start it, press ENTER.
 
+## The Windows folder
+
+`exe/windows.sh <out> [tale|complete]` builds the package and makes
+`<out>/windows/<the game's name>/`: LOVE 11.5's Windows program (its zip is
+downloaded and checked by its sha256) with the package fused to it, LOVE's
+libraries, the three licences and `README.txt` (`exe/windows/README.txt`).
+`peresed` (`pip install pe_tools`, in a virtual environment where the
+system's Python refuses to build it) writes the icon, the name and the mod's
+version into the program before the package is fused.
+
+The icons are the labels' ship without the lettering, at sunset for this mod
+alone and at night for Complete: `python3 tools/exe_icon/draw.py` writes
+`exe/windows/<name>.ico` and the window's `<name>.png`. The running window
+takes its name and icon from `exe/src/own/Window.lua`.
+
+The program is not signed, so Windows warns the first time; the README says
+how to go on.
+
 ## What else the engine took from its launcher
 
 - **Icons.** `src/ui/kit/Icons.lua` reads two sheets from the launcher's
