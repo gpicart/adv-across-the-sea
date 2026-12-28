@@ -241,6 +241,22 @@ t.check(reached["14 23"], "one gets from the front to the LASS beside it")
 local shrine = mapThings.shrine.draw()
 t.check(shrine.height > 4 * 16 and shrine.height <= mapThings.shrine.high * 16, "its roof goes back over its cells")
 
+-- The torii of Ecruteak City: one walks between its pillars, the trees beside
+-- it stay whole, and it is clear of the home behind it.
+local ecruteak = Kit.module("PlaceEcruteak")
+local town = MapGrid.new(ecruteak)
+local gate
+for _, row in ipairs(ecruteak.things) do
+  if row[1] == "torii" then gate = row end
+end
+local pillars, passage, torii = town:solids(mapThings), {}, mapThings.torii
+for x = gate[2], gate[2] + torii.cells[1] - 1 do
+  passage[#passage + 1] = (pillars[gate[3] * town.width + x] == true or town:letter(x, gate[3]) == "t") and "#" or "."
+end
+t.equal(table.concat(passage), "##..##", "one goes under the torii")
+t.check(not torii.seen(0, 3) and not torii.seen(5, 3) and torii.seen(1, 3), "only its beams are over the trees")
+t.check(gate[3] - torii.high >= 37, "and nothing of it over the street")
+
 -- What is past the edges: the next map where there is one, and the border.
 local yard = { id = "Y", border = "^", grid = ",,\n,,", connections = { { map = "Z", dir = "south", offset = 1 } } }
 local edged = MapGrid.new(yard, { Z = { grid = "tf\ntt" } })

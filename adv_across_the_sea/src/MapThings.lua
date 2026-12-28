@@ -39,6 +39,10 @@ local NOT_EAST, NOT_WEST, NOT_SOUTH, NOT_NORTH_EAST = 0x30, 0x31, 0x33, 0x34
 -- where nobody would be seen.  There are trees at the back of its left side.
 local SHRINE_SIDES = { { 0, 0, 0 }, { 3, 0, 0 }, { 3, 1, 0 }, { 3, 2, 0 } }
 
+-- The ends of the torii's beams go over the trees at its sides, whose lowest
+-- row has nothing of it.
+local function overTrees(column, line) return line < 3 or column > 0 and column < 5 end
+
 local GATE_ROOF = { 0x04C, 0x04D, 0x04D, 0x04D, 0x04D, 0x04E }
 local SIDE_GATE = { { false, 0x044, 0x045, 0x045, 0x045, 0x045, 0x046, false },
   { 0x18D, 0x04C, 0x04D, 0x04D, 0x04D, 0x04D, 0x04E, 0x18E },
@@ -114,7 +118,8 @@ return DragonHall.add(RoadThings.add(LakeThings.add(HarbourThings.add(SeaThings.
   redHome = { cells = { 5, 3 }, high = 5, draw = EcruteakHouses.home },
   -- Its door is on the fourth cell.
   sagesHall = { cells = { 8, 3 }, high = 7, draw = EcruteakHouses.sagesHall },
-  cityEntry = { cells = { 4, 1 }, high = 4, draw = EcruteakHouses.arch, steps = { { 1, 0, 0 }, { 2, 0, 0 } } },
+  torii = { cells = { 6, 1 }, high = 4, draw = EcruteakHouses.torii, seen = overTrees,
+    steps = { { 2, 0, 0 }, { 3, 0, 0 } } },
   spring = { cells = { 2, 1 }, high = 2, draw = EcruteakHouses.spring },
   theatre = { cells = { 7, 4 }, high = 8, draw = EcruteakHouses.theatre },
   bellTower = { cells = { 6, 4 }, high = 15, draw = EcruteakHouses.bellTower },
