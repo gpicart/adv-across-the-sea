@@ -68,7 +68,7 @@ JohtoStory.flags = {
   KURT_OUT = 47, KURT_IN_WELL = 48, -- where he is not seen
   WELL_OPEN = 49, ROCKETS_GONE = 50, SLOWPOKE_AWAY = 51, -- from the town
   WELL_POTION = 52, SILVER_OFF_AZALEA = 53, AZALEA_HIDDEN_HEAL = 54, BUGSY_TM = 55,
-  DUCK_1_GONE = 56, DUCK_2_GONE = 57, DUCK_3_GONE = 58, DUCK_HOME_GONE = 59, -- FARFETCH'D
+  DUCK_AWAY = 56, -- the FARFETCH'D; 57 to 59 are free
   COLLIER_AWAY = 60, CUT_GIVEN = 61, CHARCOAL_GIVEN = 62, GREAT_BALLS_GIVEN = 63,
   ILEX_REVIVE = 64, ILEX_X_ATTACK = 65, ILEX_ANTIDOTE = 66, ILEX_ETHER = 67,
   ILEX_HIDDEN_ETHER = 68, ILEX_HIDDEN_POTION = 69, ILEX_HIDDEN_HEAL = 70,
@@ -221,7 +221,7 @@ JohtoStory.flags = {
 }
 JohtoStory.start = { "SILVER_OFF_ROAD", "FRIEND_OUTSIDE", "GUIDE_OUTSIDE", "ROAD_BUSY", "OFFICER_GONE",
   "EARL_OUTSIDE", "AIDE_AWAY", "KURT_IN_WELL", "SLOWPOKE_AWAY", "SILVER_OFF_AZALEA",
-  "DUCK_1_GONE", "DUCK_2_GONE", "DUCK_3_GONE", "DUCK_HOME_GONE", "COLLIER_AWAY", "FLORIA_OFF_SHOP",
+  "DUCK_AWAY", "COLLIER_AWAY", "FLORIA_OFF_SHOP",
   "EUSINE_OFF_CELLAR", "MORTY_OFF_GYM", "JASMINE_OFF_GYM", "EUSINE_OFF_CIANWOOD", "SUICUNE_OFF_CIANWOOD",
   "SUICUNE_OFF_ROUTE_42", "TOLL_OFFICER_AWAY", "LANCE_OFF_LAKE", "LANCE_OFF_SHOP", "GRANNY_AWAY",
   "GUARD_1_AWAY", "GUARD_2_AWAY", "GUARD_3_AWAY", "GUARD_4_AWAY", "GUARD_5_AWAY", "SILVER_OFF_B3F",
@@ -289,6 +289,7 @@ JohtoStory.vars = {
   LUCKY_WEEK = 0x91, -- the last one the LUCKY NUMBER was looked for (src/LuckyNumber.lua)
   BUENA_POINTS = 0x92, BUENA_DAY = 0x93, -- and the show of her last PASSWORD (src/BuenaShow.lua)
   QUIZ_DAY = 0x94, QUIZ_RIGHT = 0x95, -- the last one BILL asked, and the right answers (src/RadioQuiz.lua)
+  DUCK_AT = 0x96, -- where the FARFETCH'D is, from 0 (src/FarfetchdRun.lua)
   HAIRCUT_1 = 0x83, HAIRCUT_2 = 0x84, -- the day of the last one of each brother
   -- The day each fruit tree was last picked.
   TREE_ROUTE_29 = 0x40, TREE_ROUTE_30 = 0x41, TREE_MR_POKEMON = 0x42, TREE_ROUTE_31 = 0x43, TREE_VIOLET = 0x44,

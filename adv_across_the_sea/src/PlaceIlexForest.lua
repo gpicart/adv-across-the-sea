@@ -1,31 +1,20 @@
 -- Ilex Forest, where the trees are so close together that the sky isn't seen.
--- The charcoal maker's FARFETCH'D has run away in it: it is only caught by who
--- comes from behind, and the tree in the middle has to be CUT to go on.
-local SHADE = 11 -- constants/weather.h
+-- The charcoal maker's FARFETCH'D has run away in it: it runs from one
+-- place to another (src/FarfetchdRun.lua), and the tree in the middle has to be
+-- CUT to go on.
+local folder = (...):gsub("[^.]+$", "")
+local FarfetchdRun = require(folder .. "FarfetchdRun")
 
--- It runs to where the flag `there` hides it.
-local function runs(duck, here, there)
-  return {
-    { "say", "FARFETCH'D: Kwaa!" },
-    { "sound", "SE_FLEE" },
-    { "leave", duck },
-    { "set", here },
-    { "clear", there },
-  }
-end
+local SHADE = 11 -- constants/weather.h
 
 local SHRINE = {
   { "say", "ILEX FOREST SHRINE\\pFor the one who protects the forest." },
 }
 
 local CAUGHT = {
-  { "say", "You came up without a sound.\nFARFETCH'D was caught!\\p"
-    .. "FARFETCH'D: …Kwaa.\\p"
-    .. "It walks back to the young man by the\ngate, dragging its feet." },
-  { "leave", "duck3" },
-  { "set", "DUCK_3_GONE" },
-  { "clear", "DUCK_HOME_GONE" },
+  { "say", "The FARFETCH'D ran straight back to\nthe young man. It was caught!" },
   { "clear", "COLLIER_AWAY" },
+  { "appear", "collier" },
   { "var", "DUCK", 2 },
 }
 
@@ -42,8 +31,8 @@ local APPRENTICE = {
         .. "The FARFETCH'D that cuts our trees\nran off, and I'm to blame.\\p"
         .. "It doesn't obey me, I have no BADGE.\nCould you look for it? Please?" },
       { "var", "DUCK", 1 },
-      { "clear", "DUCK_1_GONE" },
-      { "appear", "duck1" },
+      { "clear", "DUCK_AWAY" },
+      { "appear", "duck" },
     } },
   } },
 }
@@ -67,6 +56,7 @@ return {
   song = "MUS_RG_VIRIDIAN_FOREST",
   border = "D",
   weather = SHADE,
+  arrives = FarfetchdRun.arrives(),
   grid = [[
     DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD
     DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD
@@ -108,8 +98,8 @@ return {
     DDDD,,DDDDDD,,,,,,,bDDDD,m,,,,,,,bDDDD
     DDDD,,DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD
     DDDDm,DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD
-    DDDD,,,,,,,,,,,,DDDDDDDDDDDDDDDDDDDDDD
-    DDDD,,,,,,,,,,,,DDDDDDDDDDDDDDDDDDDDDD
+    DDDD,,DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD
+    DDDD,,DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD
     DDDD,,f,,,,,,,,,DDDDDDDDDDDDDDDDDDDDDD
     DDDD,,f,,,,,,,,,DDDDDDDDDDDDDDDDDDDDDD
     DDDD,m,,,,,,,,,,DDDDDDDDDDDDDDDDDDDDDD
@@ -131,16 +121,7 @@ return {
     { "OBJ_EVENT_GFX_CUT_TREE", 12, 27, "down", name = "cut1" },
     { "OBJ_EVENT_GFX_YOUNGSTER", 11, 30, "left", name = "apprentice", talk = APPRENTICE },
     { "OBJ_EVENT_GFX_BLACK_BELT", 9, 30, "right", name = "collier", hidden = "COLLIER_AWAY", talk = COLLIER },
-    { "farfetchd", 8, 30, "right", name = "home", hidden = "DUCK_HOME_GONE", talk = {
-      { "say", "FARFETCH'D: Kwaa?" },
-    } },
-    { "farfetchd", 18, 33, "left", name = "duck1", hidden = "DUCK_1_GONE",
-      talk = runs("duck1", "DUCK_1_GONE", "DUCK_2_GONE") },
-    { "farfetchd", 28, 33, "left", name = "duck2", hidden = "DUCK_2_GONE",
-      talk = runs("duck2", "DUCK_2_GONE", "DUCK_3_GONE") },
-    { "farfetchd", 24, 37, "left", name = "duck3", hidden = "DUCK_3_GONE", talk = {
-      { "ifFacing", "left", yes = CAUGHT, no = runs("duck3", "DUCK_3_GONE", "DUCK_2_GONE") },
-    } },
+    FarfetchdRun.person(CAUGHT),
     { "OBJ_EVENT_GFX_BUG_CATCHER", 16, 3, "up", name = "wayne", trainer = "wayne", talk = {
       { "say", "It fell out of a tree, and I had never\nseen one like it. It's gone now." },
     } },

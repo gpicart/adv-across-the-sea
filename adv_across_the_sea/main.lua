@@ -185,7 +185,8 @@
 --     LANCE beside the player: src/LanceBack.lua), src/OwnBadges.lua, the
 --     places' files (src/Place*.lua) and what some of them share
 --     (src/TollSteps.lua, src/HideoutTraps.lua, src/HideoutBoss.lua,
---     src/OddWilds.lua, src/OddEgg.lua, src/BugsysMachine.lua, src/RadioNews.lua, src/RadioStory.lua,
+--     src/OddWilds.lua, src/OddEgg.lua, src/BugsysMachine.lua, src/FarfetchdRun.lua,
+--     src/RadioNews.lua, src/RadioStory.lua,
 --     src/RadioPrizes.lua, src/RadioGivers.lua, src/RadioDays.lua,
 --     src/LuckyNumber.lua, src/BuenaShow.lua,
 --     src/UndergroundStory.lua, src/SwitchDoors.lua, src/Haircuts.lua,
@@ -291,7 +292,7 @@ local MODULES = {
   "MapItem", "PerfectGift", "LegendSpots", "LegendSpotsJohto", "LegendHunt", "MapmakerJohto", "OwnMapPicture",
   "Johto", "JohtoItems", "OwnBadges", "OwnEscapes", "OwnImport", "OwnMaps", "OwnMapRow", "OwnPictures",
   "OwnStory", "OwnTrainers", "OwnWilds",
-  "MapThings", "HostTiles", "BugContest", "OddWilds", "OddEgg", "BugsysMachine",
+  "MapThings", "HostTiles", "BugContest", "OddWilds", "OddEgg", "BugsysMachine", "FarfetchdRun",
   "RuinSecrets", "LaprasSong", "Haircuts", "OwnLeague",
   "SilverPass", "SilverWeek", "DrawnRegion", "NightLights", "SaffronStation", "TrainRide",
   "Apricorns", "KurtBalls", "KurtBallPainter", "KurtsWork", "CornerPrizes", "CornerFlip", "JohtoTrades",
