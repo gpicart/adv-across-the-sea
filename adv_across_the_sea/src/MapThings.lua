@@ -16,6 +16,7 @@
 --   steps   its cells that are walked: { column, rows above the lowest, what
 --           the cell does }, as stairs with a rail
 local folder = (...):gsub("[^.]+$", "")
+local BurnedCellar = require(folder .. "BurnedCellar")
 local CaveMouth = require(folder .. "CaveMouth")
 local CityThings = require(folder .. "CityThings")
 local JohtoHouses = require(folder .. "JohtoHouses")
@@ -51,7 +52,8 @@ local SIDE_GATE = { { false, 0x044, 0x045, 0x045, 0x045, 0x045, 0x046, false },
   { 0x148, 0x064, 0x065, 0x065, 0x065, 0x065, 0x066, 0x14C } }
 local FOUR_STEPS = { { 0, 0, 0 }, { 1, 0, 0 }, { 2, 0, 0 }, { 3, 0, 0 } }
 
-return DragonHall.add(RoadThings.add(LakeThings.add(HarbourThings.add(SeaThings.add(ParkThings.add(CityThings.add({
+return BurnedCellar.add(DragonHall.add(RoadThings.add(LakeThings.add(
+  HarbourThings.add(SeaThings.add(ParkThings.add(CityThings.add({
   center = { cells = { 5, 4 }, blocks = {
     { 0x17B, 0x17C, 0x17D, 0x17E, 0x17F }, { 0x048, 0x049, 0x04A, 0x04B, 0x187 },
     { 0x050, 0x051, 0x052, 0x053, 0x18F }, { 0x058, 0x059, 0x05A, 0x05B, 0x197 },
@@ -132,4 +134,4 @@ return DragonHall.add(RoadThings.add(LakeThings.add(HarbourThings.add(SeaThings.
   souvenirs = { cells = { 5, 3 }, high = 5, draw = JohtoHouses.souvenirs },
   farmHome = { cells = { 5, 3 }, high = 5, draw = JohtoHouses.farmCabin },
   mountainHome = { cells = { 5, 3 }, high = 5, draw = JohtoHouses.mountainCabin },
-})))))))
+}))))))))

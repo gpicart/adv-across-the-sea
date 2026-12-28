@@ -1,8 +1,7 @@
 -- BURNED TOWER: Silver is looking for what sleeps under it, and it is the
--- player who falls and wakes it up.
-local folder = (...):gsub("[^.]+$", "")
-local RoomLetters = require(folder .. "RoomLetters")
-
+-- player who falls and wakes it up.  The ladder between the two floors is only
+-- there once the three have gone, as in Crystal: before, the way down is the
+-- hole, and the way out is past them.
 local TOWN, CELLAR = "JO_ECRUTEAK_CITY", "JO_BURNED_TOWER_B1F"
 
 local SCORN = {
@@ -58,25 +57,6 @@ local HELLO = {
   { "var", "EUSINE_MET", 1 },
 }
 
--- What the fire left, from the first row of floor on.
-local FLOOR = {
-  ".........%%.....",
-  "%%..%%...%%%..%%",
-  ".%..%....%%...%.",
-  "....==%.%%==%...",
-  "....|.%....|%...",
-  "%.%%|.%%%%.|%%..",
-  "%..%|..%%..|.%..",
-  "...%|.%%%%.|....",
-  "...%|......|....",
-  "%.%%|.....%%%..%",
-  "%..%======%.%..%",
-  "%%..%%%%....%%..",
-  ".....%.......%..",
-  "%%.............%",
-  "%..............%",
-}
-
 local AWAKE = {
   { "walk", "player", "look up" },
   { "say", "…!" },
@@ -96,6 +76,7 @@ local AWAKE = {
   { "walk", "suicune", "leap down", "leap down", "leap down" },
   { "leave", "suicune" },
   { "set", "BEASTS_GONE" },
+  { "gates" },
   { "set", "SEARCHERS_OFF_TOWER" },
   { "clear", "MORTY_OFF_GYM" },
   { "var", "BEASTS", 1 },
@@ -128,11 +109,9 @@ return {
     id = "JO_BURNED_TOWER_1F",
     mapType = 8, -- an inside
     song = "MUS_RG_POKE_TOWER",
-    room = { walls = "dojo", width = 16, height = 17, tint = "burnt" },
-    things = RoomLetters.of(FLOOR, 2, "coal", {
-      { "lowStatue", 0, 1 }, { "lowStatue", 15, 1 }, { "smallPit", 8, 10 },
-      { "ladderHole", 5, 16 }, { "dojoMat", 6, 16 },
-    }),
+    room = { walls = "burned", width = 16, height = 17 },
+    things = { { "burnedRuins", 0, 0 } },
+    gates = { { "BEASTS_GONE", "wholeBoards", 5, 16 } },
     doors = {
       { 7, 16, "down", to = TOWN, at = 5 },
       { 5, 16, "ladder", to = CELLAR, at = 1 },
@@ -197,7 +176,9 @@ return {
       ############################
       ############################
     ]],
-    things = { { "ladderUp", 11, 18 } },
+    things = { { "burnedNests", 11, 8 }, { "burnedBoards", 12, 14 }, { "burnedBeams", 8, 14 },
+      { "burnedLadder", 11, 18 } },
+    later = { { "BEASTS_GONE", { { 11, 17 }, { 11, 18 }, { 11, 19 } } } },
     doors = { { 11, 19, "ladder", to = "JO_BURNED_TOWER_1F", at = 2 } },
     people = {
       { "OBJ_EVENT_GFX_RAIKOU", 11, 7, "down", name = "raikou", hidden = "BEASTS_GONE" },

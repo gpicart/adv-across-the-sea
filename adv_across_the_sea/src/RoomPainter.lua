@@ -18,7 +18,6 @@ local WALL = 3 -- rows of cells, the last one walked
 -- What becomes of the walls and the floor of a room that has a `tint`: how
 -- much is left of each of their three tones, and what is added, of 31; `keep`: what is black stays so.
 local TINTS = {
-  burnt = { 0.16, 0.24, 0.12, add = { 3, 2, 4 }, even = true },
   tin = { 1, 0.85, 0.74, add = { 2, 1, 0 }, keep = true },
   night = { 0.42, 0.36, 0.62, add = { 1, 1, 4 } },
 }
@@ -106,9 +105,9 @@ end
 local function tinted(color, tint)
   if tint.keep and color == BLACK then return color end
   local tones = { color % 32, math.floor(color / 32) % 32, math.floor(color / 1024) % 32 }
-  local gray, out, step = tones[1] * tint[1] + tones[2] * tint[2] + tones[3] * tint[3], 0, 1
+  local out, step = 0, 1
   for i, tone in ipairs(tones) do
-    out = out + math.min(31, math.floor((tint.even and gray or tone * tint[i]) + tint.add[i])) * step
+    out = out + math.min(31, math.floor(tone * tint[i] + tint.add[i])) * step
     step = step * 32
   end
   return out
