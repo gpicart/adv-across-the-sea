@@ -32,10 +32,11 @@ HostTiles.RAPID = 0x110000 -- the sea with its currents
 -- A rock of the sea, or the front of a pier, beside what ends the sea on its
 -- left or on its right.
 HostTiles.REEF, HostTiles.REEF_RIGHT = 0x120000, 0x130000
+HostTiles.STONES = 0x140000 -- Saffron's, with its stones where there is grass
 local STEP = 0x10000
 local PAIRS = { [0] = HostTiles.PAIR, "general__cave", "general__viridian_forest", "general__saffron_city",
   "general__celadon_city", [HostTiles.FROST / STEP] = "general__seafoam_islands",
-  [HostTiles.ICY / STEP] = "general__seafoam_islands" }
+  [HostTiles.ICY / STEP] = "general__seafoam_islands", [HostTiles.STONES / STEP] = "general__saffron_city" }
 -- What moves, as FireRed counts it (tileset_anim.lua): each of its files has
 -- all its blocks in a frame, and then again in the next.
 HostTiles.MOVING = { "water", "flower" }
@@ -53,8 +54,8 @@ local GRASS = { 0x008, 0x009, 0x010, 0x011 }
 local GROUND = { 0x008, 0x009, 0x010, 0x011, 0x0DB, 0x0DC, 0x0DD } -- and that of a path
 local NATURE = { 0x008, 0x009, 0x010, 0x011, 0x0D3, 0x0D4, 0x0D5, 0x0DB, 0x0DC, 0x0DD, 0x0E3, 0x0E4, 0x0E5 }
 local PAVING = HostTiles.SAFFRON + 0x2E9
-local PAVINGS = { [HostTiles.CELADON] = PAVING, [HostTiles.PAVED] = PAVING, [HostTiles.SLABS] = 0x1C1,
-  [HostTiles.SANDY] = 0x0DC, [HostTiles.WET] = 0x12B, [HostTiles.HIGH] = 0x071 }
+local PAVINGS = { [HostTiles.CELADON] = PAVING, [HostTiles.PAVED] = PAVING, [HostTiles.STONES] = PAVING,
+  [HostTiles.SLABS] = 0x1C1, [HostTiles.SANDY] = 0x0DC, [HostTiles.WET] = 0x12B, [HostTiles.HIGH] = 0x071 }
 
 -- The leaves' tones, from the shade to the light.
 local YELLOW = { { 140, 74, 24 }, { 206, 115, 33 }, { 247, 173, 57 }, { 255, 222, 115 } }
@@ -217,12 +218,13 @@ function HostTiles:block(number, name)
 end
 
 -- The number a block moves by, and the set it is of: one with currents moves
--- as the sea it is, and a rock by a shore as the rock.
+-- as the sea it is, a rock by a shore as the rock, and the shore of a city as
+-- any other.
 local function movingAs(number)
   local block = TreeTips.split(number)
   local own = block % STEP
   local from = block - own
-  if from == HostTiles.RAPID or ENDS[from] then return own, from end
+  if from == HostTiles.RAPID or from == HostTiles.PAVED or ENDS[from] then return own, from end
   return block, 0
 end
 
@@ -251,6 +253,7 @@ function HostTiles:frame(kind, number, frame)
   for at = 0, SIZE - 1 do
     out[at] = Picture.color({ row.file:byte(start + at * 4 + 1, start + at * 4 + 3) })
   end
+  if from == HostTiles.PAVED then self:pave(out, from + block, PAVING) end
   return from == HostTiles.RAPID and Currents.over(out, frame) or out
 end
 
