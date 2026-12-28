@@ -15,7 +15,7 @@ local ScriptRows = require(folder .. "ScriptRows")
 local StarterGift = require(folder .. "StarterGift")
 
 local OwnStory = {}
-local COMMON = { BIRD_SHADOW_SEEN = BirdShadow.SEEN } -- flags of the three regions
+OwnStory.COMMON = { BIRD_SHADOW_SEEN = BirdShadow.SEEN } -- flags of the three regions
 OwnStory.__index = OwnStory
 
 -- `trainers`: src/OwnTrainers.lua; `pictures`: src/OwnPictures.lua; `host`:
@@ -123,7 +123,7 @@ function OwnStory:words(key, bundle, out)
   local obstacles = OwnObstacles.new(self.region, bundle, function(who) return self:sprite(who) end, out)
   return {
     flags = setmetatable({}, { __index = function(_, name)
-      return self.flags[name] or COMMON[name] or names.flags.byName[name]
+      return self.flags[name] or OwnStory.COMMON[name] or names.flags.byName[name]
     end }),
     vars = self.vars, firstVar = self.region.vars, firstList = self.region.lists, fights = self.trainers:specials(),
     trainers = self.trainers:numbers(), fightOf = function(id) return self.trainers:named(id) end,
