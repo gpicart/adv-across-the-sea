@@ -30,6 +30,7 @@
 - Three houses of ECRUTEAK CITY that were always shut can be visited: that of two friends who walk with ESPEON and UMBREON, where you hear how fond your first POKéMON is of you; the workshop where the KIMONO GIRLS' kimonos are made; and a house where there is always tea, which heals your team. The house beside the hall of the sages has no door anymore, and no roof covers another house's door.
 - Fixed: with GIVE, the POKéPAD's team did not say what each POKéMON already holds. It is at the bottom right, as when you look at the team, also for a letter from the PC's MAILBOX.
 - What you can do with each POKéMON of the POKéPAD's team has a place of its own: SUMMARY, SWITCH, ITEM, RELEARN and CANCEL are always on the left, in that order, and moves such as FLASH, FLY or DIG are on the right. Before, the moves came in between and pushed the others about.
+- A game saved where a building stands now, as in the streets of ECRUTEAK CITY, goes on in the nearest free place, on any map. The player was inside the building, with no way out.
 - The DANCE THEATER of ECRUTEAK CITY is drawn anew: a stage with a screen of gold, curtains, lanterns and a big drum, and mats for those who watch. Each KIMONO GIRL wears her own kimono on the map, the one you see in the workshop; before, the five were in red.
 
 ## 0.10.1 (2026-12-27)
