@@ -16,6 +16,41 @@ local GUIDE = {
   } },
 }
 
+-- U-TURN when there is a TM of it (src/BugsysMachine.lua), or SECRET POWER.
+-- Whoever got this one before the other was there is given the other too.
+local function giveUTurn(words)
+  return {
+    { "say", words },
+    { "gift", yes = {
+      { "set", "BUGSY_TM" },
+      { "set", "BUGSY_U_TURN" },
+      { "say", "BUGSY: It's U-TURN! The POKéMON hits,\nand comes back at once.\\p"
+        .. "Another one goes in its place. That is\nhow BUGS win: nobody can catch them!" },
+    } },
+  }
+end
+
+local function giveSecretPower(words)
+  return {
+    { "say", words },
+    { "item", "ITEM_TM43", yes = {
+      { "set", "BUGSY_TM" },
+      { "say", "BUGSY: It's SECRET POWER. It does\nsomething else in each place!\\p"
+        .. "Grass, sand, water… I'm still taking\nnotes." },
+    } },
+  }
+end
+
+local PRIZE = "BUGSY: I'd like you to have this one\nas well. I've studied it a lot!"
+local AGAIN = "BUGSY: Do you have room for it now?"
+local BETTER = "BUGSY: {PLAYER}! My research goes on,\nand I have something new for you."
+
+local LATER = { "call", "bugsysMachine", cases = { {
+  { "ifSet", "BUGSY_U_TURN", no = {
+    { "ifSet", "BUGSY_TM", yes = giveUTurn(BETTER), no = giveUTurn(AGAIN) },
+  } },
+} }, no = { { "ifSet", "BUGSY_TM", no = giveSecretPower(AGAIN) } } }
+
 return {
   id = "JO_AZALEA_GYM",
   mapType = 8, -- an inside
@@ -29,17 +64,9 @@ return {
         .. "My research isn't finished, then.\nAll right, this BADGE is yours." },
       { "got", "{PLAYER} received the\nHIVEBADGE!", "MUS_OBTAIN_BADGE" },
       { "set", "HIVE_BADGE" },
-      { "say", "BUGSY: I'd like you to have this one\nas well. I've studied it a lot!" },
-      { "item", "ITEM_TM43" },
-      { "set", "BUGSY_TM" },
-      { "say", "BUGSY: It's SECRET POWER. It does\nsomething else in each place!\\p"
-        .. "Grass, sand, water… I'm still taking\nnotes." },
+      { "call", "bugsysMachine", cases = { giveUTurn(PRIZE) }, no = giveSecretPower(PRIZE) },
     }, talk = {
-      { "ifSet", "BUGSY_TM", no = {
-        { "say", "BUGSY: Do you have room for it now?" },
-        { "item", "ITEM_TM43" },
-        { "set", "BUGSY_TM" },
-      } },
+      LATER,
       { "say", "BUGSY: There is so much about BUG\nPOKéMON that nobody knows yet.\\p"
         .. "Choose the ones you like, and look at\nthem closely. That's all I do!" },
     } },
