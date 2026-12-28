@@ -174,8 +174,8 @@
 --     src/UndergroundPieces.lua, src/DragonFloor.lua, src/DragonHall.lua,
 --     src/RoomGates.lua, src/LeagueRooms.lua, src/TinPlans.lua,
 --     src/TinPieces.lua, src/TinRoof.lua, src/RuinPieces.lua,
---     src/RuinLetters.lua), with
---     their doors (src/Doorways.lua, src/OwnDoors.lua); its people, words
+--     src/RuinLetters.lua), with their PCs (src/RoomPcs.lua),
+--     and their doors (src/Doorways.lua, src/OwnDoors.lua); its people, words
 --     and battles are in src/OwnStory.lua, src/JohtoStory.lua,
 --     src/SeaFights.lua, src/RocketFights.lua, src/RadioFights.lua,
 --     src/DragonFights.lua, src/HillFights.lua,
@@ -301,7 +301,7 @@ local MODULES = {
   "SilverPass", "GsBall", "CelebiVisit", "SilverWeek", "DrawnRegion", "NightLights", "SaffronStation", "TrainRide",
   "Apricorns", "KurtBalls", "KurtBallPainter", "KurtsWork", "CornerPrizes", "CornerFlip", "JohtoTrades",
   "FruitTrees", "OwnCalendar", "Boulders", "OwnRematches", "NewBarkFriend", "TitleScreen", "TitlePainter",
-  "MapLayouts", "RegionRules", "VoxelDiorama", "SuperVoxel", "DeepMaps", "KurtsGlow", "SkyShaft",
+  "MapLayouts", "RegionRules", "VoxelDiorama", "SuperVoxel", "DeepMaps", "RoomPcs", "KurtsGlow", "SkyShaft",
   "GhostDeep", "CraterDeep",
   "LakeDeep", "TreeDeep", "FallDeep", "FoundryDeep", "GreenhouseDeep",
 }
@@ -334,8 +334,8 @@ local ENGINE = {
   NavMap = "ui.game3.rse.pokenav.region_map", NavGfx = "ui.game3.rse.pokenav.gfx",
   MapNatives = "core.game3.scripting.natives_region_map_rse", Items = "core.game3.items_data",
   MapPosition = "ui.game3.region_map_position",
-  Interactions = "core.game3.scripting.interaction_scripts", Map = "core.game3.map", Marts = "core.game3.marts",
-  Elevator = "core.game3.scripting.natives_elevator",
+  Interactions = "core.game3.scripting.interaction_scripts", Map = "core.game3.map", PcAnim = "core.game3.pc_anim",
+  Marts = "core.game3.marts", Elevator = "core.game3.scripting.natives_elevator",
   Multichoice = "core.game3.scripting.multichoice", Natives = "core.game3.scripting.natives",
   NamingChrome = "ui.game3.naming_chrome", Naming = "ui.game3.naming", NewGameScene = "ui.game3.new_game_scene",
   Ghosts = "core.game3.ghosts",
@@ -1385,6 +1385,7 @@ local function fitMapViewers(m, engine, mod, maps, kanto)
   m.DeepMaps.install(engine, m.Johto.tag, { m.SkyShaft, m.GhostDeep, m.CraterDeep.BELOW, m.CraterDeep.ABOVE,
     m.LakeDeep, m.TreeDeep, m.FallDeep, m.FoundryDeep,
     m.GreenhouseDeep, m.KurtsGlow })
+  m.RoomPcs.install(engine, m.Johto.places)
   if mod.find(m.VoxelDiorama.ID) then
     m.VoxelDiorama.install(engine, m.RegionRules.new(gameOf):answerFamily(engine.Family))
   end

@@ -4,7 +4,7 @@
 -- Two rows of wall are added above, and one of the dark below.
 local RadioPlans = {
   {
-    " x....xxx.xxx.....x ",
+    " .....xxx.xxx.....x ",
     " .................. ",
     " .................. ",
     " .................. ",

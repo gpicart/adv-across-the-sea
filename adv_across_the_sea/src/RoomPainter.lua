@@ -222,6 +222,13 @@ function RoomPainter:sways(block, layer)
   return cell and self.swept and self.swept[layer][cell.y * self.width / CELL + cell.x] or false
 end
 
+-- Whether nobody walks where a pixel of a piece is.
+local function isSolid(piece, x, y)
+  local letters = piece.solid and piece.solid[math.floor(y / CELL) + 1] or ""
+  local letter = letters:sub(math.floor(x / CELL) + 1, math.floor(x / CELL) + 1)
+  return letter == "#" or letter == "c" or letter == "p"
+end
+
 -- A piece of ours.
 function RoomPainter:drawn(piece, left, top)
   if piece.frames then return self:sway(piece, left, top) end
@@ -229,7 +236,8 @@ function RoomPainter:drawn(piece, left, top)
   local foot, shadow = (piece.high - 1) * CELL, Picture.color(Picture.SHADOW)
   for at, color in pairs(picture.pixels) do
     local x, y = at % picture.width, math.floor(at / picture.width)
-    local into, to = (y >= foot or piece.flat) and self.under or self.over, (top + y) * self.width + left + x
+    local isUnder = y >= foot or piece.flat or isSolid(piece, x, y)
+    local into, to = isUnder and self.under or self.over, (top + y) * self.width + left + x
     if color ~= shadow then
       into[to] = color
     elseif self.under[to] and left + x < self.width then

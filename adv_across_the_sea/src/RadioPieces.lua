@@ -325,7 +325,7 @@ local OFFICE = {
   officePhone = { rows = { { 0x37F }, { 0x387 } } },
   landscape = { rows = { { 0x35D }, { 0x365 } } },
   wideLandscape = { rows = { { 0x35E, 0x35F }, { 0x366, 0x367 } } },
-  officeMachine = { rows = { { 0x3EF }, { 0x062 }, { 0x3F7 } }, solid = { ".", "#", "#" } },
+  officeMachine = { rows = { { 0x3EF }, { 0x062 }, { 0x3F7 } }, solid = { ".", "p", "." } },
   redMat = { rows = { { 0x3AA, 0x3AB, 0x3AB, 0x3AC }, { 0x01A, 0x01B, 0x01B, 0x01C } } },
   orangeSofa = { rows = { { 0x39D, 0x39E, 0x39F }, { 0x328, 0x329, 0x32A } }, solid = { "...", "###" } },
 }

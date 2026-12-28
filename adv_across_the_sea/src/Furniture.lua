@@ -8,7 +8,8 @@
 --   plans   those of an inside of several rooms, by style (src/PlanWalls.lua)
 --   pieces  by name: `rows` of blocks, of which only what stands on the floor
 --           is taken; `solid`, a row of letters for each, "#" where nobody
---           walks and "c" where one talks to who is behind it.  Besides:
+--           walks, "c" where one talks to who is behind it and "p" a PC, which
+--           opens from below.  Besides:
 --             whole  the floor is taken too
 --             cut    { left, top, width, height } in pixels: only that part,
 --                    with everything that is on it, as a rug; `lift` is how
@@ -18,9 +19,11 @@
 --                    and `rim` one more colour that goes with it
 --             dyes   some of its colours, each with the one it has instead
 --             worn   it takes the tint of its room
---             draw   gives its picture, in place of `rows`: its last cell is
---                    under the people and the rest over them, unless it is
---                    `flat`; `high` is how many cells it has downwards
+--             draw   gives its picture, in place of `rows`: its last cell and
+--                    those where nobody walks are under the people, so that
+--                    the head of who stands before it is seen, and the rest
+--                    over them, unless it is `flat`; `high` is how many cells
+--                    it has downwards
 --             frames it sways: how many pictures `draw(frame)` gives, from 0.
 --                    Only what is over the people moves, and nothing else is
 --                    drawn on top of it
