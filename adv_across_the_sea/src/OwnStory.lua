@@ -1,6 +1,7 @@
 -- The people, words and battles of a region written here, put among
 -- Emerald's.  Its story (src/JohtoStory.lua) says what is kept in the save.
 local folder = (...):gsub("[^.]+$", "")
+local BirdShadow = require(folder .. "BirdShadow")
 local FruitTrees = require(folder .. "FruitTrees")
 local JohtoItems = require(folder .. "JohtoItems")
 local OwnCalendar = require(folder .. "OwnCalendar")
@@ -14,6 +15,7 @@ local ScriptRows = require(folder .. "ScriptRows")
 local StarterGift = require(folder .. "StarterGift")
 
 local OwnStory = {}
+OwnStory.COMMON = { BIRD_SHADOW_SEEN = BirdShadow.SEEN } -- flags of the three regions
 OwnStory.__index = OwnStory
 
 -- `trainers`: src/OwnTrainers.lua; `pictures`: src/OwnPictures.lua; `host`:
@@ -120,7 +122,9 @@ function OwnStory:words(key, bundle, out)
   local names, own = self.names, OwnCalendar.install(self.region, self.engine, self.others)
   local obstacles = OwnObstacles.new(self.region, bundle, function(who) return self:sprite(who) end, out)
   return {
-    flags = setmetatable({}, { __index = function(_, name) return self.flags[name] or names.flags.byName[name] end }),
+    flags = setmetatable({}, { __index = function(_, name)
+      return self.flags[name] or OwnStory.COMMON[name] or names.flags.byName[name]
+    end }),
     vars = self.vars, firstVar = self.region.vars, firstList = self.region.lists, fights = self.trainers:specials(),
     trainers = self.trainers:numbers(), fightOf = function(id) return self.trainers:named(id) end,
     items = setmetatable(JohtoItems.numbers(), { __index = names.items.byName }),

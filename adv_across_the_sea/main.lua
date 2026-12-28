@@ -1083,15 +1083,16 @@ local function installMapmaker(m, engine, voyage, starters, mod, hunt, own)
   return scenes, later
 end
 
--- JESSIE, JAMES and MEOWTH.
-local function installTrio(m, engine, mod, kanto)
+-- JESSIE, JAMES and MEOWTH.  `johto`: its row, or nil.
+local function installTrio(m, engine, mod, kanto, johto)
   local people, sounds = {}, kanto.numbers.to.songs.byName
   for _, picture in pairs(m.RocketTrio.PICTURES) do people[#people + 1] = picture end
   m.PersonSheets.install(engine.Dataset.cache(), engine.OwExtract, people)
   local blast = m.BlastOff.new(engine, { bang = sounds.SE_M_EXPLOSION, fly = sounds.SE_FALL, star = sounds.SE_SHINY },
     love.timer.getTime)
   local balloon = m.Balloon.new(engine, { comes = sounds.SE_M_GUST, hop = sounds.SE_LEDGE }, love.timer.getTime)
-  local trio = m.RocketScenes.new(engine, kanto, m.TwoFoes.new(engine), blast, balloon)
+  local trio = m.RocketScenes.new(engine, kanto, m.TwoFoes.new(engine), blast, balloon,
+    johto and johto.progress.flag)
   trio:install()
   mod.events:on("flag.changed", function(event) trio:changed(event.id) end)
   return trio
@@ -1498,7 +1499,7 @@ return function(mod)
   local mapmaker, later = installMapmaker(m, engine, voyage, scenes.starters, mod,
     newHunt(m, engine, regions, mod, { roamers = roamers, screen = dex.screen, johto = johto }),
     { johto = johto, limit = lock.limit })
-  local trio = installTrio(m, engine, mod, regions[1])
+  local trio = installTrio(m, engine, mod, regions[1], johto)
   if johto then installJohtoItems(m, engine, mod) end
   local function region(id) return rowOf(list, johto, id) end
   local kanto = region(regions[1].region.id)

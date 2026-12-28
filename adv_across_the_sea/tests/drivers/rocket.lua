@@ -2,14 +2,15 @@
 -- that starts the scene, with a team, with a single POKéMON, losing with it,
 -- and in a save that has gone by.
 --
---   EMERALD_ROM=<path> FIRERED_ROM=<path> DRIVER_SHARDS=10 tools/driver.sh adv_across_the_sea/tests/drivers/rocket.lua
+--   EMERALD_ROM=<path> FIRERED_ROM=<path> DRIVER_SHARDS=14 tools/driver.sh adv_across_the_sea/tests/drivers/rocket.lua
 --
--- With ten copies each plays a part.  SHOT_DIR gets a picture of each scene.
+-- With fourteen copies each plays a part.  SHOT_DIR gets a picture of each scene.
 -- PART=<name> runs one part alone.
 local Kit = dofile(debug.getinfo(1, "S").source:match("^@(.*/)") .. "kit.lua")
 local M, U, check, equal = Kit.M, Kit.U, Kit.check, Kit.equal
 local Trio = require("mods.adv_across_the_sea.src.RocketTrio")
-local MOON, HIDEOUT, TOWER, SILPH, TUNNEL, CHIMNEY, SAFARI = unpack(Trio.meetings)
+local MOON, HIDEOUT, TOWER, SILPH, TUNNEL, CHIMNEY, SAFARI, TAIL, LAKE, RADIO = unpack(Trio.meetings)
+local Rush = require("src.ui.game3.whiteout_rush")
 local KANTO = require("mods.adv_across_the_sea.src.Regions")[1]
 local BLASTOISE, MAGIKARP, SURF = 9, 129, 57
 local HEALED_AT = { "FR_PEWTER_CITY_POKEMON_CENTER_1F", 7, 4 }
@@ -46,7 +47,34 @@ local function isThere(who)
   return person ~= nil and person.visible and not person.hidden
 end
 
+local LONG = 15 -- seconds: they come and leave by the clock, not by the frames
+
+-- Pictures at some seconds from now.
+local function pictures(name, seconds)
+  local start = love.timer.getTime()
+  for i, after in ipairs(seconds) do
+    while love.timer.getTime() - start < after do coroutine.yield() end
+    Kit.shot(name .. i)
+  end
+  return start
+end
+
+local function arrive(name)
+  local start = pictures(name .. "-1-come", { 0.8, 1.6, 2, 2.4, 3 })
+  while not isThere("jessie") and love.timer.getTime() - start < LONG do coroutine.yield() end
+end
+
 local OPPOSITE = { up = "down", down = "up" }
+
+-- Who can be seen before the scene.
+local function waits(meeting, name)
+  if meeting.entrance then
+    check(not isThere("jessie") and not isThere("meowth"), name .. ": they are not seen yet")
+    equal(isThere("james"), meeting.entrance == "disguise", name .. ": JAMES")
+  else
+    check(isThere("jessie") and isThere("james") and isThere("meowth"), name .. ": the three wait")
+  end
+end
 
 -- Walks onto one of the cells, towards them.  `met`: how many times they have.
 local function meet(meeting, spot, name, met)
@@ -55,11 +83,14 @@ local function meet(meeting, spot, name, met)
   local way = OPPOSITE[meeting.facing or "down"]
   Kit.go(meeting.map, spot.x, spot.y + (way == "up" and 1 or -1), way)
   Kit.finish()
-  check(isThere("jessie") and isThere("james") and isThere("meowth"), name .. ": the three wait")
+  waits(meeting, name)
   U.wait(120)
   Kit.shot(name .. "-1-wait")
   Kit.step(way)
-  check(Kit.waitFor(M.Message.isOpen, 400), name .. ": they come and speak")
+  if meeting.entrance == "balloon" then
+    arrive(name)
+  end
+  check(Kit.waitFor(M.Message.isOpen, 900), name .. ": they come and speak")
   U.wait(100)
   Kit.shot(name .. "-2-hello")
 end
@@ -83,16 +114,11 @@ local function battle(name)
 end
 
 local AIR = { 0.6, 1.25, 1.65, 2.3, 3.2, 3.75, 4.2, 4.6, 5.7 } -- with the balloon
-local LONG = 15 -- seconds: they leave by the clock, not by the frames
 
 local function leaves(meeting, name, met)
   check(Kit.waitFor(M.Message.isOpen, 900), name .. ": beaten, they speak")
   Kit.press("a", function() return not isThere("jessie") end, 100)
-  local start = love.timer.getTime()
-  for i, after in ipairs(meeting.outside and AIR or { 0.05, 0.45, 0.8, 1.75 }) do
-    while love.timer.getTime() - start < after do coroutine.yield() end
-    Kit.shot(name .. "-4-away" .. i)
-  end
+  local start = pictures(name .. "-4-away", meeting.outside and AIR or { 0.05, 0.45, 0.8, 1.75 })
   while not M.Message.isOpen() and love.timer.getTime() - start < LONG do coroutine.yield() end
   check(M.Message.isOpen(), name .. ": and are heard far away")
   Kit.finish("a")
@@ -175,12 +201,12 @@ local function story(name, on) Kit.setFlag(assert(HOENN[name], name), on) end
 local function later(meeting, name, met)
   team(BLASTOISE, 70, 2)
   Kit.finish("b")
-  story(meeting.since, false)
+  story(meeting.since[1], false)
   M.Flags.setVar(M.Space.store, nil, meeting.var, 2)
   Kit.setFlag(meeting.hidden, true)
   Kit.go(meeting.map, meeting.spots[2].x, meeting.spots[2].y - 1, "down")
   check(not isThere("jessie"), name .. ": nobody before their moment")
-  story(meeting.since, true)
+  story(meeting.since[1], true)
   U.wait(10)
   check(isThere("jessie") and var(meeting.var) == 0, name .. ": and then they are there")
   whole(meeting, name, met)
@@ -201,6 +227,98 @@ local function safari()
   check(not Kit.busy(), "the way to the SAFARI ZONE is free")
 end
 
+local function johto(name, on)
+  Kit.setFlag(require("mods.adv_across_the_sea.src.Johto").flags
+    + require("mods.adv_across_the_sea.src.JohtoStory").flags[name], on)
+end
+
+-- The salesman: from behind, and then his offer with each answer.
+local function tail()
+  Kit.finish("b")
+  again(TAIL)
+  Kit.go(TAIL.map, 7, 74, "up")
+  Kit.press("a", M.Message.isOpen, 5)
+  Kit.finish("a")
+  check(Kit.wasSaid("Not from behind") and not isThere("jessie"), "tail: he sells on the other side")
+  team(BLASTOISE, 70, 2)
+  meet(TAIL, TAIL.spots[2], "tail", 0)
+  check(Kit.press("a", M.Boxes.isOpen, 100), "tail: he asks")
+  U.wait(30)
+  Kit.shot("tail-2-offer")
+  Kit.tap("b", 100)
+  check(Kit.wasSaid("all day"), "tail: NO is not what he expected")
+  check(Kit.press("a", function() return isThere("jessie") end, 100), "tail: and the disguise is off")
+  U.wait(90)
+  Kit.shot("tail-2-seen")
+  check(isThere("meowth") and isThere("james"), "tail: the three of them")
+  battle("tail")
+  leaves(TAIL, "tail", 0)
+end
+
+-- As when LANCE has gone from the LAKE to the shop.
+local function afterLance()
+  local vars = require("mods.adv_across_the_sea.src.JohtoStory").vars
+  johto("RED_GYARADOS_GONE", true)
+  johto("LANCE_OFF_LAKE", true)
+  M.Flags.setVar(M.Space.store, nil, require("mods.adv_across_the_sea.src.Johto").vars + vars.ROCKETS, 2)
+end
+
+-- They come once LANCE has gone, and again for who loses.
+local function lake()
+  Kit.finish("b")
+  johto("RED_GYARADOS_GONE", true)
+  johto("LANCE_OFF_LAKE", false)
+  Kit.go(LAKE.map, 19, 33, "down")
+  equal(var(LAKE.var), 2, "lake: not while LANCE is there")
+  johto("LANCE_OFF_LAKE", true)
+  equal(var(LAKE.var), 0, "lake: and once he goes, it is time")
+  whole(LAKE, "lake", 1)
+end
+
+local function losesInJohto()
+  local session = Kit.session()
+  Kit.finish("b")
+  session.healMap, session.healX, session.healY = unpack(HEALED_AT)
+  afterLance()
+  for _, meeting in ipairs({ TAIL, LAKE }) do
+    team(MAGIKARP, 2, 1)
+    meet(meeting, meeting.spots[3], meeting.id .. "-lost")
+    battle(meeting.id .. "-lost")
+    check(Kit.waitFor(function() return M.Map.current ~= meeting.map end, 3000), "who loses goes back: " .. Kit.where())
+    Kit.press("a", function() return not Rush.isActive() and not Kit.busy() end, 300)
+    Kit.go(meeting.map, meeting.spots[1].x, meeting.spots[1].y - 1, "down")
+    waits(meeting, meeting.id .. " after losing")
+    equal(var(meeting.var), 0, meeting.id .. ": and it can be played again")
+  end
+end
+
+local function radio()
+  Kit.finish("b")
+  johto("RADIO_ROCKETS_OFF", true)
+  Kit.go(RADIO.map, 14, 23, "up")
+  check(not isThere("jessie") and var(RADIO.var) == 2, "radio: nobody before the TOWER is taken")
+  johto("RADIO_ROCKETS_OFF", false)
+  U.wait(10)
+  check(isThere("jessie") and isThere("james") and isThere("meowth"), "radio: and then there they are")
+  team(BLASTOISE, 70, 2)
+  Kit.setFlag(RADIO.hidden, false)
+  Kit.go(RADIO.map, 14, 22, "up")
+  Kit.shot("radio-1-wait")
+  Kit.step("up")
+  check(Kit.waitFor(M.Message.isOpen, 900), "radio: they speak")
+  U.wait(100)
+  Kit.shot("radio-2-hello")
+  fights = {}
+  M.Flags.setVar(M.Space.store, nil, Trio.MET, 0)
+  battle("radio")
+  leaves(RADIO, "radio", 0)
+  Kit.go(RADIO.map, 14, 21, "up")
+  Kit.step("up")
+  Kit.step("up")
+  check(M.Map.current ~= RADIO.map or Kit.waitFor(function() return M.Map.current ~= RADIO.map end, 300),
+    "radio: the way into the TOWER is free")
+end
+
 local function past()
   Kit.finish("b")
   again(MOON)
@@ -215,8 +333,10 @@ end
 
 local PARTS = { two = two, alone = alone, loses = loses, past = past,
   hideout = hideout, tower = tower, silph = silph,
-  tunnel = tunnel, chimney = chimney, safari = safari }
-local ALL = { two, alone, loses, past, hideout, tower, silph, tunnel, chimney, safari }
+  tunnel = tunnel, chimney = chimney, safari = safari,
+  tail = Kit.inJohto(tail), lake = Kit.inJohto(lake), radio = Kit.inJohto(radio), again = Kit.inJohto(losesInJohto) }
+local ALL = { two, alone, loses, past, hideout, tower, silph, tunnel, chimney, safari,
+  PARTS.tail, PARTS.lake, PARTS.radio, PARTS.again }
 local shard, shards = (os.getenv("SHARD") or "0/1"):match("(%d+)/(%d+)")
-local only = PARTS[os.getenv("PART") or ""] or shards == "10" and ALL[shard % #ALL + 1]
+local only = PARTS[os.getenv("PART") or ""] or shards == "14" and ALL[shard % #ALL + 1]
 return Kit.run("rocket", only and { begin, only } or { begin, unpack(ALL) })

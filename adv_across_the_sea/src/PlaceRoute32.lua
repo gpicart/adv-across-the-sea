@@ -1,6 +1,6 @@
 -- Route 32, from Violet City to Union Cave: hills, the lake with its long
 -- pier, a POKéMON CENTER where the anglers rest, and the way to the RUINS OF
--- ALPH.
+-- ALPH.  Who sells a SLOWPOKETAIL by the CENTER is in src/RocketTrio.lua.
 local FIRST_ROW = 10 -- where a TRAINER of Violet stops who has not beaten FALKNER
 
 local WAIT = {
@@ -41,14 +41,6 @@ end
 
 local cells = {}
 for x = 22, 23 do cells[#cells + 1] = { x, FIRST_ROW } end
-
-local TAIL = {
-  { "ask", "Psst! A SLOWPOKETAIL. Tasty, and good\nfor you! For you, ¥1,000,000. Yes?", yes = {
-    { "say", "…You don't have it, do you?\nAnd I thought you were rich." },
-  }, no = {
-    { "say", "No? Then get out of the way!\nYou're scaring my customers." },
-  } },
-}
 
 return {
   id = "JO_ROUTE_32",
@@ -221,7 +213,6 @@ return {
         { "say", "FRIEDA: So it isn't Friday today?\nThen there's nothing to do…" },
       } },
     } },
-    { "OBJ_EVENT_GFX_BALDING_MAN", 11, 72, "left", name = "seller", talk = TAIL },
     { "OBJ_EVENT_GFX_ITEM_BALL", 10, 55, "down", name = "ball1", hidden = "ROUTE_32_BALL",
       found = "ITEM_GREAT_BALL" },
     { "OBJ_EVENT_GFX_ITEM_BALL", 7, 32, "down", name = "ball2", hidden = "ROUTE_32_REPEL", found = "ITEM_REPEL" },

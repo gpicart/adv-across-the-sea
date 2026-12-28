@@ -40,21 +40,24 @@ t.equal(call(KANTO.script), KANTO.script, "a region without words is left as it 
 
 -- The salesman: every script he goes to is there, with its words.
 local KNOWN = 77
-local scripts, texts = FishSeller.scripts(KNOWN, { name = 1, nameInPc = 2 }), FishSeller.texts()
-local paid, asked = 0, false
-for name, rows in pairs(scripts) do
-  for _, row in ipairs(rows) do
-    if row.target then t.check(scripts[row.target], name .. " goes to " .. row.target) end
-    if row.op == "loadword" then t.check(texts[row.value], name .. " says " .. row.value) end
-    if row.op == "removemoney" then
-      paid = paid + 1
-      t.equal(row[1], FishSeller.PRICE, name .. " takes the price")
+for id, place in pairs(FishSeller.PLACES) do
+  local scripts, texts = FishSeller.scripts(id, KNOWN, { name = 1, nameInPc = 2 }), FishSeller.texts(id)
+  local paid, asked = 0, 0
+  for name, rows in pairs(scripts) do
+    for _, row in ipairs(rows) do
+      if row.target then t.check(scripts[row.target], name .. " goes to " .. row.target) end
+      if row.op == "loadword" then t.check(texts[row.value], name .. " says " .. row.value) end
+      if row.op == "removemoney" then
+        paid = paid + 1
+        t.equal(row[1], FishSeller.PRICE, name .. " takes the price")
+      end
+      if row.op == "checkflag" and row.flag ~= place.sold then asked = asked + 1 end
     end
-    asked = asked or row.op == "checkflag" and row.flag == KNOWN
   end
+  t.equal(paid, 2, "paid once it is in the party or in the PC, and not when there is no room")
+  t.equal(asked, 2, "he knows who bought one in the other two regions")
+  for i = 1, 2 do Kit.fits(t, texts[place.key .. "stranger" .. i], id .. " " .. i) end
 end
-t.equal(paid, 2, "paid once it is in the party or in the PC, and not when there is no room")
-t.check(asked, "he knows who bought Kanto's")
 
 -- The bird's shadow.
 local BirdShadow, Art = Kit.module("BirdShadow"), Kit.module("BirdShadowArt")

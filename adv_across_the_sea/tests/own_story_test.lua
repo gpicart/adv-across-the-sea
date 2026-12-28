@@ -105,7 +105,9 @@ end
 local takesBack
 local backs = {}
 for _, person in ipairs(Kit.module("PhoneTrainers").johto) do backs[person.trainer] = true end
-local names = { flags = setmetatable(numbered(Johto.story.flags, Johto.flags), { __index = emerald.flags.byName }),
+local function shared(name) return Kit.module("OwnStory").COMMON[name] or emerald.flags.byName[name] end
+local names = { flags = setmetatable(numbered(Johto.story.flags, Johto.flags),
+    { __index = function(_, name) return shared(name) end }),
   vars = numbered(Johto.story.vars, Johto.vars), firstVar = Johto.vars, firstList = Johto.lists,
   fights = numbered(numbers(Johto.story.fights), Johto.specials),
   trainers = numbered(numbers(Johto.story.fights), Johto.trainers),

@@ -1,7 +1,7 @@
 -- The way out under the sky: a balloon comes down beside the player, the three
 -- jump into its basket and up they go, until BlastOff.lua's bang.  They fall
 -- out of it, and the balloon goes off on its own, losing its air, to where
--- the stars shine.
+-- the stars shine.  It also brings them: down, out they jump, and it leaves.
 local folder = (...):gsub("[^.]+$", "")
 local Art = require(folder .. "BalloonArt")
 local BlastOff = require(folder .. "BlastOff")
@@ -43,14 +43,26 @@ function Balloon.restFor(middle, player)
   return player.cellX * CELL + CELL / 2 + side, (math.max(middle.y, player.cellY) + 1) * CELL - HOVER
 end
 
+function Balloon:comeFor(people, done)
+  self.people, self.done, self.since, self.played = people, done, self.now(), {}
+  self.burst, self.brings = nil, nil
+  self.restX, self.restY = Balloon.restFor(people[2] or people[1], self.engine.Player)
+end
+
+-- With them in it, to where each has to stand; `done()` once they do, while
+-- the balloon goes up and away.  `frame` of each is the picture they jump with.
+function Balloon:bring(people, done)
+  self:comeFor(people, done)
+  self.brings = true
+  self:sound("comes", "comes")
+end
+
 -- `people`: { x, y, sprite }, by their cells, from left to right;
 -- `done(people, far)` at the bang, with where each is in the air and the
 -- { x, y } of the map where the balloon goes.
 function Balloon:start(people, done)
-  self.people, self.done, self.since, self.played = people, done, self.now(), {}
-  self.burst = nil
+  self:comeFor(people, done)
   local middle, player = people[2] or people[1], self.engine.Player
-  self.restX, self.restY = Balloon.restFor(middle, player)
   self.far = OverMap.corner(self.engine, Balloon.sideFor(middle, player), BlastOff.MARGIN)
   self:sound("comes", "comes")
 end
@@ -63,22 +75,26 @@ end
 
 local function part(time, from, length) return math.max(0, math.min(1, (time - from) / length)) end
 
--- How far above its rest it is, `time` seconds after the start.
-function Balloon.lift(time, count)
+-- How far above its rest it is, `time` seconds after the start.  `high`: up
+-- to where it goes.
+function Balloon.lift(time, count, high)
   local left = 1 - part(time, 0, COMES)
   local up = part(time, Balloon.times(count) + STAYS, RISES)
-  return ABOVE * left * left + HIGH * up * up
+  return ABOVE * left * left + (high or HIGH) * up * up
 end
+
+function Balloon:liftAt(time) return Balloon.lift(time, #self.people, self.brings and ABOVE) end
 
 function Balloon:place(time)
   local sway = math.floor(math.sin(time * 2.6) * 2 + 0.5)
-  return self.restX + sway, math.floor(self.restY - Balloon.lift(time, #self.people))
+  return self.restX + sway, math.floor(self.restY - self:liftAt(time))
 end
 
 -- Where the feet of one are: on the ground, in the air or in the basket.
 function Balloon:feet(index, time)
   local person, x, y = self.people[index], self:place(time)
   local hop = part(time, COMES + NEXT * (index - 1), HOP)
+  if self.brings then hop = 1 - hop end
   local fromX, fromY = person.x * CELL + CELL / 2, (person.y + 1) * CELL
   local toX, toY = x + PLACES[index], y - FEET[index]
   return fromX + (toX - fromX) * hop, fromY + (toY - fromY) * hop - math.sin(hop * math.pi) * JUMP, hop
@@ -97,12 +113,12 @@ function Balloon:drawPerson(index, time, camX, camY)
   local sprite = self.engine.OwSprites.getDraw(self.people[index].sprite)
   if not sprite then return end
   local x, y = self:feet(index, time)
-  love.graphics.draw(sprite.image, sprite.quads[0], math.floor(x - sprite.width / 2 - camX),
+  love.graphics.draw(sprite.image, sprite.quads[self.people[index].frame or 0], math.floor(x - sprite.width / 2 - camX),
     math.floor(y - sprite.height - camY))
 end
 
 function Balloon:drawShadow(time, camX, camY)
-  local near = 1 - math.min(1, Balloon.lift(time, #self.people) / ABOVE)
+  local near = 1 - math.min(1, self:liftAt(time) / ABOVE)
   love.graphics.setColor(0, 0, 0, DARK * near)
   love.graphics.ellipse("fill", self.restX - camX, self.restY + HOVER - 1 - camY, 6 + 9 * near, 2 + 2 * near)
   love.graphics.setColor(1, 1, 1, 1)
@@ -121,7 +137,7 @@ function Balloon:drawWhole(time, camX, camY)
   local x, y = self:place(time)
   local left, top = math.floor(x - camX), math.floor(y - camY)
   local function draw(isInside)
-    for _, index in ipairs(FRONT) do
+    for _, index in ipairs(self.brings and not self.done and {} or FRONT) do
       local _, _, hop = self:feet(index, time)
       if self.people[index] and (hop == 1) == isInside then self:drawPerson(index, time, camX, camY) end
     end
@@ -162,6 +178,13 @@ function Balloon:drawLeak(camX, camY)
   love.graphics.pop()
 end
 
+-- They are where they had to be: from now on the map draws them.
+function Balloon:putDown()
+  local done = self.done
+  self.done = nil
+  if done then done() end
+end
+
 function Balloon:blowUp(time)
   local people, done = {}, self.done
   for i, person in ipairs(self.people) do
@@ -179,13 +202,18 @@ function Balloon:draw(camX, camY)
   love.graphics.setColor(1, 1, 1, 1)
   if self.burst then return self:drawLeak(camX, camY) end
   local time = self.now() - self.since
-  local _, bang = Balloon.times(#self.people)
+  local aboard, bang = Balloon.times(#self.people)
+  for i = 1, #self.people do
+    if time >= COMES + NEXT * (i - 1) then self:sound(i, "hop") end
+  end
+  if self.brings and time >= aboard then self:putDown() end
+  if self.brings and time >= bang then
+    self.people = nil
+    return
+  end
   if time >= bang then
     self:blowUp(bang)
     return self:drawLeak(camX, camY)
-  end
-  for i = 1, #self.people do
-    if time >= COMES + NEXT * (i - 1) then self:sound(i, "hop") end
   end
   self:drawShadow(time, camX, camY)
   self:drawWhole(time, camX, camY)
