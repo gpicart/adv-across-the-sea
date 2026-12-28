@@ -67,6 +67,7 @@ local StationThings = require(folder .. "StationThings")
 local StationHall = require(folder .. "StationHall")
 local RocketMachine = require(folder .. "RocketMachine")
 local RuinPieces = require(folder .. "RuinPieces")
+local StoreCrates = require(folder .. "StoreCrates")
 local SkyGym = require(folder .. "SkyGym")
 local SproutPillar = require(folder .. "SproutPillar")
 local TheatreStage = require(folder .. "TheatreStage")
@@ -76,6 +77,10 @@ local TowerFloor = require(folder .. "TowerFloor")
 local TowerRails = require(folder .. "TowerRails")
 local TowerStairs = require(folder .. "TowerStairs")
 local UndergroundPieces = require(folder .. "UndergroundPieces")
+local UndergroundShops = require(folder .. "UndergroundShops")
+local UndergroundStairs = require(folder .. "UndergroundStairs")
+local UndergroundThings = require(folder .. "UndergroundThings")
+local UndergroundWalls = require(folder .. "UndergroundWalls")
 
 local Furniture = { PAIR = "player_house" }
 local DOJO, STORE = "pewter_gym", "building__department_store"
@@ -99,11 +104,8 @@ Furniture.plans = {
     high = 0x289, low = 0x291,
     left = { top = 0x288, side = 0x290, last = 0x298, high = 0x2DE, low = 0x2E6, foot = 0x2B4 },
     right = { top = 0x28C, side = 0x294, last = 0x29C, high = 0x2DF, low = 0x2E7, foot = 0x2B3 } },
-  basement = { pair = "building__silph_co", floor = 0x281, shade = 0x282, last = 0x281, lastShade = 0x282,
-    high = 0x289, low = 0x291,
-    left = { top = 0x288, side = 0x290, last = 0x290, high = 0x2DE, low = 0x2E6, foot = 0x2B4 },
-    right = { top = 0x28C, side = 0x294, last = 0x294, high = 0x2DF, low = 0x2E7, foot = 0x2B3 } },
   studio = { draw = StudioWalls.draw },
+  underground = { draw = UndergroundWalls.draw },
 }
 
 -- Mats of straw, as many as are asked for.
@@ -224,7 +226,8 @@ Furniture.pieces = {
     rows = { { 0x015, 0x028, 0x028 }, { 0x005, 0x006, 0x007 }, { 0x00D, 0x00E, 0x00F } } },
 }
 for _, more in ipairs({ FarmPieces, HideoutPieces, TowerFloor, IceFloor, RocketMachine, GymPieces,
-  TowerRails, TowerStairs, UndergroundPieces, DragonFloor, CasinoPieces,
+  TowerRails, TowerStairs, DragonFloor, CasinoPieces,
+  UndergroundPieces, UndergroundShops, UndergroundStairs, UndergroundThings, StoreCrates,
   LeagueRooms, TinPieces, TinRoof, RuinPieces, SkyGym, GhostFloor,
   CraterFloor, FrostPieces, TreeFloor, DojoFloor, FoundryFloor, GreenhouseFloor,
   KurtsWorkshop, OldShelves, OldWallThings, OldHearth, OldTables, OldFloorThings,
