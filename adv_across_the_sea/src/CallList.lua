@@ -23,7 +23,8 @@
 --   met       whether the player has to know ATLAS, or not to know him yet
 --   ashore    only until the player's first trip on the boat
 --   needs     something of another mod that has to be on: "newTMs", those that
---             Advance Movesets puts in the MARTS (its src/TmShops.lua)
+--             Advance Movesets puts in the MARTS (its src/TmShops.lua); or
+--             "gsBall", that PROF. OAK has it for the player (src/GsBall.lua)
 --   radio     the call gives the RADIO, to whoever has none
 --   soon      it rings as soon as the player is outside, without the steps
 --             that the others wait: what a BADGE or a gift just opened
@@ -180,4 +181,9 @@ return {
     words = "Eight BADGES, {PLAYER}! I sewed a\npocket for each one.\\p"
       .. "Then I saw that they were all on\nthe same side.\\p"
       .. "You'll walk in circles, but you'll\nlook wonderful!" },
+  { id = "oak.gsBall", soon = true, name = "PROF. OAK", region = "kanto", anywhere = true, needs = "gsBall",
+    words = "{PLAYER}? It's PROF. OAK! Another\nprofessor gave me your number.\\p"
+      .. "You're a CHAMPION! Then you may help\nme. Something odd came to my PC.\\p"
+      .. "It's a BALL, and nobody can open it.\\p"
+      .. "I thought of you at once. Come to my\nLAB in PALLET TOWN when you can!" },
 }

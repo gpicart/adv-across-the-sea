@@ -12,6 +12,7 @@ local U, M = Kit.U, Kit.M
 local TOWN, GYM, STORE = "JO_GOLDENROD_CITY", "JO_MAHOGANY_GYM", "JO_GOLDENROD_STORE_1F"
 local TUNNEL, SWITCHES = "JO_GOLDENROD_UNDERGROUND", "JO_GOLDENROD_SWITCH_ROOM"
 local WAREHOUSE, CELLAR = "JO_GOLDENROD_WAREHOUSE", "JO_GOLDENROD_CELLAR"
+local LIFT = "JO_GOLDENROD_STORE_LIFT"
 local BADGES = { "ZEPHYR_BADGE", "HIVE_BADGE", "PLAIN_BADGE", "FOG_BADGE", "STORM_BADGE", "MINERAL_BADGE" }
 
 local function floor(number) return "JO_RADIO_TOWER_" .. number .. "F" end
@@ -153,6 +154,16 @@ local function switches()
   through(SWITCHES, 23, 11, "up", WAREHOUSE, "into the WAREHOUSE")
 end
 
+-- One floor up or down in the lift, and out of it.
+local function rides(way, to)
+  Kit.go(LIFT, 0, 3, "up")
+  Kit.press("a", require("src.ui.game3.choice").isOpen, 20)
+  Kit.tap(way)
+  Kit.tap("a", 30)
+  Kit.finish("a")
+  through(LIFT, 2, 4, "down", to, "out on " .. to)
+end
+
 local function warehouse()
   taken(3)
   look(WAREHOUSE, { { 3, 9 }, { 12, 13 }, { 15, 3 } }, "warehouse")
@@ -161,8 +172,10 @@ local function warehouse()
   Kit.check(var("RADIO") == 4 and has("ITEM_CARD_KEY") == 1, "the CARD KEY")
   climb(WAREHOUSE, 17, 4, "up", CELLAR, "to the cellar")
   look(CELLAR, { { 16, 7 }, { 8, 8 }, { 9, 6 }, { 5, 11 } }, "cellar")
-  through(CELLAR, 9, 6, "up", STORE, "and up in the lift")
-  through(STORE, 6, 2, "up", CELLAR, "and back")
+  through(CELLAR, 9, 6, "up", LIFT, "to the lift")
+  rides("up", STORE)
+  climb(STORE, 6, 2, "up", LIFT, "and into it again")
+  rides("down", CELLAR)
 end
 
 local function shutter()

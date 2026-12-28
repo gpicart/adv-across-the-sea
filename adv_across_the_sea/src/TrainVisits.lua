@@ -1,8 +1,9 @@
 -- Where the PASS of the MAGNET TRAIN comes from: the doll that the COPYCAT of
--- Saffron City lost in Vermilion City.  They are people of maps of the region
+-- Saffron City lost in Vermilion City, and PROF. OAK with the GS BALL.  They are people of maps of the region
 -- across the sea (src/OwnVisits.lua).
 local COPYCATS, FAN_CLUB = "FR_SAFFRON_CITY_COPYCATS_HOUSE_2F", "FR_VERMILION_CITY_POKEMON_FAN_CLUB"
 local SaffronStation = require((...):gsub("[^.]+$", "") .. "SaffronStation")
+local GsBallStory = require((...):gsub("[^.]+$", "") .. "GsBallStory")
 local COPYCAT = 4 -- her number in her house
 
 local THANKS = {
@@ -58,4 +59,5 @@ return {
       { SaffronStation.SIGN.x, SaffronStation.SIGN.y, "SAFFRON CITY STATION\\pTHE MAGNET TRAIN" },
     },
   },
+  GsBallStory.VISIT,
 }

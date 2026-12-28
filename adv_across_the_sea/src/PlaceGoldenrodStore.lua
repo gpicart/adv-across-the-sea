@@ -1,18 +1,22 @@
 -- The DEPT. STORE of Goldenrod City: inside it is the one of the region across
 -- the sea, with other people and other things for sale.
-local JohtoTrades = require((...):gsub("[^.]+$", "") .. "JohtoTrades")
+local folder = (...):gsub("[^.]+$", "")
+local JohtoTrades = require(folder .. "JohtoTrades")
+local StoreLift = require(folder .. "StoreLift")
 local TOWN, INSIDE = "JO_GOLDENROD_CITY", 8
-local LIFT = "The lift is being mended.\nPlease take the stairs."
+local LIFT = "JO_GOLDENROD_STORE_LIFT"
 local ROOF = "FR_CELADON_CITY_DEPARTMENT_STORE_ROOF"
 local CLERK = "OBJ_EVENT_GFX_CLERK"
 
 local function id(floor) return "JO_GOLDENROD_STORE_" .. floor end
 
--- `board`: what the one between the stairs says, and where.
+-- The last of its `doors` is the lift's; `board`: what the one between the
+-- stairs says, and where.
 local function floor(name, doors, people, board)
+  doors[#doors + 1] = { 6, 1, "door", to = LIFT, at = 1, aside = true }
   return { id = id(name), mapType = INSIDE, song = "MUS_RG_CELADON", doors = doors, people = people,
     like = "FR_CELADON_CITY_DEPARTMENT_STORE_" .. name,
-    signs = { { board[1], 1, board[2] }, { 6, 1, LIFT } } }
+    signs = { { board[1], 1, board[2] } } }
 end
 
 local GIFT = {
@@ -30,7 +34,6 @@ return {
     { 2, 14, "down", to = TOWN, at = 8 },
     { 10, 14, "down", to = TOWN, at = 9 },
     { 4, 2, "stairsLeft", to = id("2F"), at = 1 },
-    { 6, 1, "door", to = "JO_GOLDENROD_CELLAR", at = 2 },
   }, {
     { "OBJ_EVENT_GFX_CABLE_CLUB_RECEPTIONIST", 6, 10, "down", talk = {
       { "say", "Welcome to the DEPT. STORE of\nGOLDENROD CITY!" },
@@ -128,5 +131,13 @@ return {
       { 14, 3, "ROOF  TO REST\nPlease don't feed the PIDGEY." },
       { 10, 3, same = { ROOF, 2 } }, { 11, 3, same = { ROOF, 3 } }, { 12, 3, same = { ROOF, 4 } },
     },
+  },
+  {
+    id = LIFT,
+    mapType = INSIDE,
+    like = "FR_CELADON_CITY_DEPARTMENT_STORE_ELEVATOR",
+    doors = { { 2, 5, "down", to = id("1F"), at = 4, lift = true },
+      { 2, 6, "down", to = id("1F"), at = 4, lift = true } },
+    signs = { { 0, 2, StoreLift.steps() } },
   },
 }

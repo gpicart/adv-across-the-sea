@@ -218,6 +218,7 @@ JohtoStory.flags = {
   FRIEDA_GAVE = 0x1E7, ROAR_GIVEN = 0x1E8, PORT_HIDDEN_PROTEIN = 0x1E9, SOFT_SAND_GIVEN = 0x1EA,
   ODD_EGG_GIVEN = 0x1EB, -- by the DAY-CARE MAN
   BUGSY_U_TURN = 0x1EC, -- his TM of it, that needs Advance Movesets
+  KENYA_LETTER = 0x1ED, -- it was MAIL when it was given (src/KenyaLetter.lua)
 }
 JohtoStory.start = { "SILVER_OFF_ROAD", "FRIEND_OUTSIDE", "GUIDE_OUTSIDE", "ROAD_BUSY", "OFFICER_GONE",
   "EARL_OUTSIDE", "AIDE_AWAY", "KURT_IN_WELL", "SLOWPOKE_AWAY", "SILVER_OFF_AZALEA",
@@ -289,6 +290,7 @@ JohtoStory.vars = {
   LUCKY_WEEK = 0x91, -- the last one the LUCKY NUMBER was looked for (src/LuckyNumber.lua)
   BUENA_POINTS = 0x92, BUENA_DAY = 0x93, -- and the show of her last PASSWORD (src/BuenaShow.lua)
   QUIZ_DAY = 0x94, QUIZ_RIGHT = 0x95, -- the last one BILL asked, and the right answers (src/RadioQuiz.lua)
+  GS_BALL = 0x97, GS_DAY = 0x98, -- where it is, and the day of the last thing done with it (src/GsBall.lua)
   DUCK_AT = 0x96, -- where the FARFETCH'D is, from 0 (src/FarfetchdRun.lua)
   HAIRCUT_1 = 0x83, HAIRCUT_2 = 0x84, -- the day of the last one of each brother
   -- The day each fruit tree was last picked.

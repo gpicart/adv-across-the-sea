@@ -1,5 +1,6 @@
 -- The insides of Azalea Town and the CENTER of Route 32.
 local folder = (...):gsub("[^.]+$", "")
+local GsBallStory = require(folder .. "GsBallStory")
 local HoleFloor = require(folder .. "HoleFloor")
 local TownInsides = require(folder .. "TownInsides")
 local WayLists = require(folder .. "WayLists")
@@ -35,6 +36,11 @@ local ALWAYS = {
     .. "Each colour makes a different BALL.\nBring me some!" },
 }
 
+-- What he does once the SLOWPOKE are safe.
+local WORK = { { "call", "kurtWork", cases = { ASKS, {
+  { "say", "KURT: I'm at it, I'm at it! Come back\ntomorrow for your {STR_VAR_1}." },
+}, GIVES }, no = ALWAYS } }
+
 -- Out by the door, round whoever stands before him, who sees him go.
 local function toDoor(...)
   return {
@@ -59,11 +65,7 @@ local kurt = {
     { "set", "WELL_OPEN" },
     { "clear", "KURT_IN_WELL" },
     { "var", "WELL", 1 },
-  }, no = {
-    { "call", "kurtWork", cases = { ASKS, {
-      { "say", "KURT: I'm at it, I'm at it! Come back\ntomorrow for your {STR_VAR_1}." },
-    }, GIVES }, no = ALWAYS },
-  } },
+  }, no = GsBallStory.kurt(WORK) },
 }
 
 local HERO = {

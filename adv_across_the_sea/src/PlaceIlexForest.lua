@@ -4,12 +4,9 @@
 -- CUT to go on.
 local folder = (...):gsub("[^.]+$", "")
 local FarfetchdRun = require(folder .. "FarfetchdRun")
+local GsBallStory = require(folder .. "GsBallStory")
 
 local SHADE = 11 -- constants/weather.h
-
-local SHRINE = {
-  { "say", "ILEX FOREST SHRINE\\pFor the one who protects the forest." },
-}
 
 local CAUGHT = {
   { "say", "The FARFETCH'D ran straight back to\nthe young man. It was caught!" },
@@ -150,6 +147,6 @@ return {
   },
   signs = {
     { 7, 19, "ILEX FOREST\\pThe trees are so thick that the sky is\nhidden. Mind what lies on the ground." },
-    { 12, 24, SHRINE }, { 13, 24, SHRINE },
+    { 12, 24, GsBallStory.SHRINE }, { 13, 24, GsBallStory.SHRINE },
   },
 }

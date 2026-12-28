@@ -43,7 +43,7 @@ local function checkDoors(place, blocks)
     if door.across then goto next end -- to a map of the player's own game
     local back = byId[door.to] and byId[door.to].doors[door.at]
     local here = back and (back.to == place.id or back.to == place.sameAs)
-    t.check(here and (door.aside or back.at == i), what .. " leads back")
+    t.check((here or back and back.lift) and (door.aside or door.lift or back.at == i), what .. " leads back")
     local cell = blocks and blocks:cell(door[1], door[2])
     local does = cell and cell.coll .. " " .. cell.behavior
     if cell then t.equal(does, "0 " .. Doorways.WAYS[door[3]], what .. " is walked into") end
@@ -115,12 +115,13 @@ local names = { flags = setmetatable(numbered(Johto.story.flags, Johto.flags),
   species = emerald.species.byName,
   songs = emerald.songs.byName, specials = emerald.specials.byName,
   own = numbersOf(OwnCalendar.NAMES, Kit.module("BugContest").NAMES, Kit.module("OddWilds").NAMES,
-    Kit.module("OddEgg").NAMES, Kit.module("BugsysMachine").NAMES,
+    Kit.module("OddEgg").NAMES, Kit.module("BugsysMachine").NAMES, Kit.module("KenyaLetter").NAMES,
     Kit.module("OwnLeague").NAMES, Kit.module("Haircuts").NAMES, FruitTrees.NAMES, Kit.module("ElmsTable").NAMES,
     Kit.module("RuinSecrets").NAMES, Kit.module("LaprasSong").NAMES,
     Kit.module("KurtsWork").NAMES, Kit.module("CornerPrizes").NAMES, Kit.module("CornerFlip").NAMES,
     Kit.module("JohtoTrades").NAMES, Kit.module("TrainRide").NAMES, Kit.module("SilverPass").NAMES,
-    Kit.module("SilverWeek").NAMES, Kit.module("LuckyNumber").NAMES, Kit.module("BuenaShow").NAMES),
+    Kit.module("SilverWeek").NAMES, Kit.module("LuckyNumber").NAMES, Kit.module("BuenaShow").NAMES,
+    Kit.module("GsBall").NAMES, Kit.module("StoreLift").NAMES),
   scriptOf = function(map, number) return map .. ":" .. number end,
   signOf = function(map, number) return map .. ":sign" .. number end,
   obstacle = function(who) return Kit.module("OwnObstacles").KINDS[who] and "FR_" .. who end,

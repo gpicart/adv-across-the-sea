@@ -12,6 +12,7 @@
 --   call      one of the region's own specials by its name, and a number for
 --             it; then `cases`, the steps of each answer from 1 on, or `no`
 --   screen    as `call`, for one that opens a screen of its own
+--   await     as `call`, for one that takes its time
 --   set       a flag           clear    a flag           var  one, its value
 --   more      a variable: one more than it was
 --   walk      who ("player", or a person of the map), and then, one by one:
@@ -35,7 +36,7 @@
 --   gift      what a special said, as many as it said; then `yes`, or `no`
 --             without room
 --   menu      the special that writes the list to choose from: the answer is
---             the line, from 0
+--             the line, from 0.  It begins at the first one, or at another
 --   ifItem    one, by the engine's name, in the bag; then `yes` or `no`
 --   take      one of them leaves the bag
 --   mon       a species and a level: a POKéMON; then `yes`, or `no` without room
@@ -308,7 +309,8 @@ end
 
 function STEPS:menu(step)
   self:add({ op = "special", [1] = named(self.names.own, step[2]) },
-    { op = "multichoice", [1] = 0, [2] = 0, [3] = self.names.firstList + OwnScripts.MENU, [4] = 0 })
+    { op = step[3] and "multichoicedefault" or "multichoice", [1] = 0, [2] = 0,
+      [3] = self.names.firstList + OwnScripts.MENU, [4] = step[3] or 0, [5] = 0 })
 end
 
 local function message(key) return { op = "message", ptr = key, [1] = key }, { op = "waitmessage" } end
@@ -413,6 +415,17 @@ function STEPS:screen(step)
     { op = "setvar", [1] = ARGUMENT, [2] = step[3] }, { op = "special", [1] = named(self.names.own, step[2]) },
     { op = "waitstate" })
   self:steps(choose(step.cases or {}, step.no, 1))
+end
+
+function STEPS:await(step)
+  self:add({ op = "closemessage" }, { op = "setvar", [1] = ARGUMENT, [2] = step[3] },
+    { op = "special", [1] = named(self.names.own, step[2]) }, { op = "waitstate" })
+  self:steps(choose(step.cases or {}, step.no, 1))
+end
+
+-- A scene of our own over the map, that a special plays until it is over.
+function STEPS:watch(step)
+  self:add({ op = "closemessage" }, { op = "special", [1] = named(self.names.own, step[2]) }, { op = "waitstate" })
 end
 
 -- The player's POKéMON are shown, for one to be chosen: a special says which.

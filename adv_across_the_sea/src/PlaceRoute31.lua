@@ -1,5 +1,16 @@
 -- Route 31, from the north of Route 30 to Violet City: a pond, tall grass
 -- under a ledge, and the hill of DARK CAVE.
+
+-- What the friend of Route 35's officer does with his letter.
+local LETTER = {
+  { "say", "… Hnuh? A letter? For me?\\p"
+    .. "Oh, my friend from GOLDENROD! He says\nI should get up and visit him…\\p"
+    .. "Tomorrow, maybe. Take this, you came\na long way." },
+  { "item", "ITEM_TM44" },
+  { "set", "KENYA_READ" },
+  { "say", "It's REST. Nobody knows it better\nthan I do… Zzzz…" },
+}
+
 return {
   id = "JO_ROUTE_31",
   mapType = 3, -- a route
@@ -50,12 +61,14 @@ return {
         { "stop" },
       } },
       { "ifSet", "KENYA_GIVEN", yes = {
-        { "say", "… Hnuh? A letter? For me?\\p"
-          .. "Oh, my friend from GOLDENROD! He says\nI should get up and visit him…\\p"
-          .. "Tomorrow, maybe. Take this, you came\na long way." },
-        { "item", "ITEM_TM44" },
-        { "set", "KENYA_READ" },
-        { "say", "It's REST. Nobody knows it better\nthan I do… Zzzz…" },
+        -- In a save from before the letter was MAIL, he is told of it.
+        { "ifSet", "KENYA_LETTER", yes = {
+          { "call", "kenyaRead", cases = { LETTER }, no = {
+            { "say", "… Hnuh? A letter? For me?\nI don't see any…\\p"
+              .. "If it got lost, my friend will write\nit again. He's at GOLDENROD's gate,\\p"
+              .. "on the way to ROUTE 35… Zzzz…" },
+          } },
+        }, no = LETTER },
         { "stop" },
       } },
       { "say", "… Hnuh? Huh?\\pI walked too far looking for POKéMON.\nMy feet hurt, and I'm so sleepy…\\p"

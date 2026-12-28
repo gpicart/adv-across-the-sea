@@ -11,6 +11,7 @@
 --   dressed  walks as the player does when it is them (src/CharacterWalk.lua)
 --   lent   who is seen as in a game of the player's own, Kanto's when `from` says
 --          so and Emerald if not; `strides`, they walk here and only stand there
+--   dyes   the clothes of who is `lent`, in other colours: { from, to } each
 --   colors the letters of this drawing alone, instead of COLORS
 --
 -- The people are in src/JohtoPeople.lua, KOGA, BRUNO and LANCE in
@@ -67,6 +68,18 @@ JohtoCast.farfetchd = {
 
 -- The tree of Route 36 that is not one.
 JohtoCast.sudowoodo = { lent = "OBJ_EVENT_GFX_SUDOWOODO" }
+
+-- Who teaches moves: the BLACK BELT in violet, with a golden belt, as the tutors
+-- of Advance Movesets are dressed (gpicart/adv-moves, src/Tutors.lua).  Here he
+-- is a drawing of this mod, so he looks the same without that one.
+JohtoCast.moveTutor = {
+  lent = "OBJ_EVENT_GFX_BLACK_BELT",
+  dyes = {
+    { { 255, 255, 255 }, { 206, 156, 255 } }, { { 206, 206, 222 }, { 156, 90, 222 } },
+    { { 156, 156, 189 }, { 115, 57, 173 } }, { { 74, 74, 123 }, { 66, 24, 107 } },
+    { { 16, 58, 0 }, { 123, 82, 0 } }, { { 66, 123, 0 }, { 222, 173, 33 } }, { { 115, 189, 0 }, { 255, 231, 99 } },
+  },
+}
 
 JohtoCast.miltank = {
   wide = true,
