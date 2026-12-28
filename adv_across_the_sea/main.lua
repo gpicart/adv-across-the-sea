@@ -185,7 +185,7 @@
 --     LANCE beside the player: src/LanceBack.lua), src/OwnBadges.lua, the
 --     places' files (src/Place*.lua) and what some of them share
 --     (src/TollSteps.lua, src/HideoutTraps.lua, src/HideoutBoss.lua,
---     src/OddWilds.lua, src/OddEgg.lua, src/RadioNews.lua, src/RadioStory.lua,
+--     src/OddWilds.lua, src/OddEgg.lua, src/BugsysMachine.lua, src/RadioNews.lua, src/RadioStory.lua,
 --     src/RadioPrizes.lua, src/RadioGivers.lua, src/RadioDays.lua,
 --     src/LuckyNumber.lua, src/BuenaShow.lua,
 --     src/UndergroundStory.lua, src/SwitchDoors.lua, src/Haircuts.lua,
@@ -266,7 +266,8 @@ local MODULES = {
   "RegionMusic", "RegionFloor", "RegionWhiteout", "RegionSaves", "RegionRoamers", "RoamingPack", "JohtoRoamers",
   "OneOfEach", "SecondRegion",
   "RegionOptions", "RegionLevels", "LevelLimit", "RegionLock", "LockedFoes", "LimitNotice",
-  "FreeHm", "RepelAgain", "QuickHeal", "LowHpBeep", "BigBall",
+  "FreeHm", "RepelAgain", "QuickHeal", "LowHpBeep", "NurseCousins", "FishSeller", "BirdShadow",
+  "BigBall",
   "DoubleMoney", "HalfPrices", "GameCopy", "AutoSave", "AutoSaveRow",
   "RetryBosses",
   "RegionSafari", "RegionVsSeeker", "RegionFinds", "RegionLeague", "RegionTower", "RegionPlaces",
@@ -286,14 +287,17 @@ local MODULES = {
   "Shores", "Voyage", "VoyageScenes", "FerryPicture", "FerryHull",
   "Mapmaker", "MapmakerPictures", "MapmakerWeather", "MapmakerTeam", "MapmakerScenes", "MapmakerVoyage",
   "MapmakerSongs", "SongDeck", "GscMusic",
+  "PersonSheets", "RocketTrio", "RocketScenes", "TwoFoes", "BlastOff",
   "MapItem", "PerfectGift", "LegendSpots", "LegendSpotsJohto", "LegendHunt", "MapmakerJohto", "OwnMapPicture",
   "Johto", "JohtoItems", "OwnBadges", "OwnEscapes", "OwnImport", "OwnMaps", "OwnMapRow", "OwnPictures",
   "OwnStory", "OwnTrainers", "OwnWilds",
-  "MapThings", "HostTiles", "BugContest", "OddWilds", "OddEgg", "RuinSecrets", "LaprasSong", "Haircuts", "OwnLeague",
+  "MapThings", "HostTiles", "BugContest", "OddWilds", "OddEgg", "BugsysMachine",
+  "RuinSecrets", "LaprasSong", "Haircuts", "OwnLeague",
   "SilverPass", "SilverWeek", "DrawnRegion", "NightLights", "SaffronStation", "TrainRide",
   "Apricorns", "KurtBalls", "KurtBallPainter", "KurtsWork", "CornerPrizes", "CornerFlip", "JohtoTrades",
   "FruitTrees", "OwnCalendar", "Boulders", "OwnRematches", "NewBarkFriend", "TitleScreen", "TitlePainter",
-  "MapLayouts", "RegionRules", "VoxelDiorama", "SuperVoxel", "DeepMaps", "SkyShaft", "GhostDeep", "CraterDeep",
+  "MapLayouts", "RegionRules", "VoxelDiorama", "SuperVoxel", "DeepMaps", "KurtsGlow", "SkyShaft",
+  "GhostDeep", "CraterDeep",
   "LakeDeep", "TreeDeep", "FallDeep", "FoundryDeep", "GreenhouseDeep",
 }
 
@@ -1077,6 +1081,18 @@ local function installMapmaker(m, engine, voyage, starters, mod, hunt, own)
   return scenes, later
 end
 
+-- JESSIE, JAMES and MEOWTH.
+local function installTrio(m, engine, kanto)
+  local people, sounds = {}, kanto.numbers.to.songs.byName
+  for _, picture in pairs(m.RocketTrio.PICTURES) do people[#people + 1] = picture end
+  m.PersonSheets.install(engine.Dataset.cache(), engine.OwExtract, people)
+  local blast = m.BlastOff.new(engine, { bang = sounds.SE_M_EXPLOSION, fly = sounds.SE_FALL, star = sounds.SE_SHINY },
+    love.timer.getTime)
+  local trio = m.RocketScenes.new(engine, kanto, m.TwoFoes.new(engine), blast)
+  trio:install()
+  return trio
+end
+
 -- What is found only in Johto.
 local function installJohtoItems(m, engine, mod)
   local refused = m.JohtoItems.register(mod.content) or m.KurtBalls.register(mod.content)
@@ -1252,7 +1268,8 @@ local function installOwnRegion(m, engine, region, kanto, mod, scenes, looks)
   local oddEgg = m.OddEgg.new(engine)
   oddEgg:install()
   local story = newOwnStory(m, engine, region, pictures, kanto,
-    { contest, league, m.OddWilds.new(engine), oddEgg, haircuts, trees, m.ElmsTable.new(region, scenes), friend,
+    { contest, league, m.OddWilds.new(engine), oddEgg,
+      m.BugsysMachine.new(engine, mod.find), haircuts, trees, m.ElmsTable.new(region, scenes), friend,
       ruins, m.LaprasSong.new(region, engine), m.KurtsWork.new(region, engine),
       m.CornerPrizes.new(region, engine, mod.find),
       m.CornerFlip.new(region, engine, scenes), trades, newTrain(m, engine, mod), pass, silver, lucky, buena })
@@ -1337,7 +1354,7 @@ local function fitMapViewers(m, engine, mod, maps, kanto)
   end
   m.DeepMaps.install(engine, m.Johto.tag, { m.SkyShaft, m.GhostDeep, m.CraterDeep.BELOW, m.CraterDeep.ABOVE,
     m.LakeDeep, m.TreeDeep, m.FallDeep, m.FoundryDeep,
-    m.GreenhouseDeep })
+    m.GreenhouseDeep, m.KurtsGlow })
   if mod.find(m.VoxelDiorama.ID) then
     m.VoxelDiorama.install(engine, m.RegionRules.new(gameOf):answerFamily(engine.Family))
   end
@@ -1404,6 +1421,14 @@ local function installComforts(m, engine, mod, options)
   mod.events:on("game.ready", function() quickHeal:add(engine.Space.ensureBundle(nil)) end)
 end
 
+-- What the regions have in common: the nurses, and who flies over them.
+local function installCommon(m, engine, mod, here)
+  local cousins = m.NurseCousins.new(engine, here)
+  cousins:install()
+  m.BirdShadow.new(engine, here, love.timer.getTime):install(mod.events)
+  mod.events:on("game.ready", function() cousins:add(engine.Space.ensureBundle(nil)) end)
+end
+
 -- What other mods can ask.
 local function addExports(mod, regionOf, dex, characters, starters)
   mod.exports.regionOf = regionOf
@@ -1468,6 +1493,7 @@ return function(mod)
   local mapmaker, later = installMapmaker(m, engine, voyage, scenes.starters, mod,
     newHunt(m, engine, regions, mod, { roamers = roamers, screen = dex.screen, johto = johto }),
     { johto = johto, limit = lock.limit })
+  local trio = installTrio(m, engine, regions[1])
   if johto then installJohtoItems(m, engine, mod) end
   local function region(id) return rowOf(list, johto, id) end
   local kanto = region(regions[1].region.id)
@@ -1500,6 +1526,7 @@ return function(mod)
   m.TextBoxes.new(engine, function() return options:get("boxes") == "paper" end):install()
   m.BigBall.install(engine.TransitionChrome, love.graphics)
   installComforts(m, engine, mod, options)
+  installCommon(m, engine, mod, here)
   installPassport(m, engine, regions, { here = here, save = mod.save, voyage = voyage, dex = dex, johto = johto })
   m.RegionSaves.install(mod.id, engine.SaveData, regionOf, engine.HealLocations)
   mod.events:on("game.ready", function(event)
@@ -1512,6 +1539,8 @@ return function(mod)
     local specials = regions[1].numbers.to.specials.byName
     mapmaker:addAll(specials, event.game.data.maps)
     later:addAll(specials, event.game.data.maps)
+    trio:addAll(event.game.data.maps)
+    m.FishSeller.install(engine, regions[1], event.game.data.maps)
     m.NavScenes.install(engine, engine.Space.ensureBundle(nil),
       { flags = regions[1].numbers.to.flags.byName, specials = specials },
       function() return options:get("menu") == "pokepad" end)

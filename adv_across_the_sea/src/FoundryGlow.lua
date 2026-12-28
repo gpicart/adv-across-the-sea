@@ -57,6 +57,8 @@ local function glow(half, x, y, tone, much)
   g.setBlendMode("alpha")
 end
 
+FoundryGlow.glow = glow
+
 function FoundryGlow.spouts(view, time)
   local g = love.graphics
   for i, spout in ipairs(FoundryWall.SPOUTS) do
