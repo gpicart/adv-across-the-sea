@@ -148,6 +148,16 @@ takes its name and icon from `exe/src/own/Window.lua`.
 The program is not signed, so Windows warns the first time; the README says
 how to go on.
 
+## Releasing
+
+`exe/release.sh [<out>]` builds both packages and writes the two Windows zips,
+the two `.love` files and their sums: `docs/dev/releasing.md`. The `.love`
+is what runs on Linux and macOS with LOVE 11.5, and it is the source.
+
+A start by hand always passes through the first screen, for the moment the
+ship takes to leave: the licence wants the engine's credit shown by whatever
+starts the game, and that screen has it. Drivers skip it.
+
 ## What else the engine took from its launcher
 
 - **Icons.** `src/ui/kit/Icons.lua` reads two sheets from the launcher's

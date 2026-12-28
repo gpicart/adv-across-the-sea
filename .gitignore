@@ -12,6 +12,7 @@ mod_cache/
 # The Release files.
 dist/
 dist-dev/
+dist-exe/
 
 # Python.
 __pycache__/

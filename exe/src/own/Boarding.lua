@@ -32,8 +32,12 @@ local function aboard(pass)
   end
 end
 
--- A ROM is missing, or the player has saves in gen1recomp and was not asked.
+-- Every start a person makes goes through this screen, if only for the
+-- moment the ship takes to leave: it is where the engine's credit is shown.
+-- A scripted run (a driver, the autopilot) only stops here for a missing
+-- ROM or for the question about the saves.
 function Boarding.needed()
+  if not (os.getenv("POKEPORT_DRIVER") or os.getenv("POKEPORT_AUTOPILOT")) then return true end
   for _, pass in ipairs(PASSES) do
     if not aboard(pass) then return true end
   end
@@ -51,6 +55,7 @@ end
 function Boarding.new(onDone, files)
   local self = setmetatable({ onDone = onDone, passes = {}, waiting = {}, frame = 0, ship = 0 }, Boarding)
   for i, row in ipairs(PASSES) do self.passes[i] = newPass(row) end
+  self.ship = self:crossing()  -- what was read another day is already sailed
   self:say(ASK[1], ASK[2])
   for _, path in ipairs(files or {}) do
     if require("src.core.FilePicker").matches(path, ROM_FILES) then self:read(path) end
