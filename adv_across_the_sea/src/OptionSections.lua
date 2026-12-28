@@ -29,7 +29,7 @@ OptionSections.LIST = {
     rows = { "adv_challenge.trainerAi", "adv_challenge.difficulty", "adv_challenge.trainerDex",
       "adv_across_the_sea.regionLock", "adv_across_the_sea.levels", "adv_challenge.levelScaling",
       "adv_challenge.wildScaling", "adv_challenge.scaleFrom", "adv_challenge.levelCap", "adv_challenge.expShare",
-      "adv_challenge.expRate", "adv_challenge.rematch" } },
+      "adv_challenge.expRate", "adv_challenge.catchExp", "adv_challenge.rematch" } },
   { id = "dex", name = "DEX", color = "f0968c", hint = "Wild POKéMON, shinies and DEXNAV.",
     pages = { "group.adv_dex" },
     rows = { "adv_dex.wild", "adv_dex.timeOfDay", "adv_dex.tradeEvos", "adv_dex.shinyOdds", "adv_dex.dexnav",
