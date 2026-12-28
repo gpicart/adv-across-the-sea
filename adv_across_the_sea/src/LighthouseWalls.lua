@@ -29,8 +29,7 @@ local LAMP = { x = 72, y = 168, half = 78 } -- where it stands
 
 local FLOORS, WALLS = {}, {}
 
-function FLOORS.hall(x, y, far)
-  if far == 4 or far == 5 then return BLUE[far == 4 and 1 or 2] end
+function FLOORS.hall(x, y)
   local dx, dy = x % CELL, y % CELL
   local isCool = (math.floor(x / CELL) + math.floor(y / CELL)) % 2 == 0
   if dx == 15 or dy == 15 then return TILE[3] end

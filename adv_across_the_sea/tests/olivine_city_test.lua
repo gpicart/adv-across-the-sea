@@ -13,7 +13,9 @@ local city, tower = Kit.module("PlaceOlivine"), Kit.module("PlaceLighthouse")
 local grid = MapGrid.new(city, {})
 local blocks = MapBlocks.new(grid, things)
 t.equal(quay.WIDE .. "x" .. quay.HIGH, grid.width .. "x" .. grid.height, "the ground is as large as the city")
-t.check(quay.seen(20, 13), "the wide street is of stone")
+t.check(quay.seen(20, 13), "the town is of stone")
+t.check(grid:letter(10, 14) == "." and grid:letter(23, 16) == "." and grid:letter(24, 16) == "~",
+  "from house to house and as far as the sea, as in Crystal")
 t.check(not quay.seen(8, 26), "the beach is not")
 
 local solids, swum = grid:solids(things), 0

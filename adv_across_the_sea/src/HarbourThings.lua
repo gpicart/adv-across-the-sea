@@ -1,9 +1,7 @@
 -- What stands in Olivine City's harbour, as src/MapThings.lua has it: its
--- lighthouse, its boats, its ground of stone, and the lamps, the crates and
--- the parasols drawn here.
+-- lighthouse, its ground of stone, and the lamps, the crates and the parasols
+-- drawn here.
 local folder = (...):gsub("[^.]+$", "")
-local HarbourBoats = require(folder .. "HarbourBoats")
-local HarbourGull = require(folder .. "HarbourGull")
 local HarbourHomes = require(folder .. "HarbourHomes")
 local Lighthouse = require(folder .. "Lighthouse")
 local OlivineQuay = require(folder .. "OlivineQuay")
@@ -19,7 +17,6 @@ local WOOD = { { 239, 198, 140 }, { 206, 156, 99 }, { 165, 115, 74 }, { 115, 74,
 local RED = { { 255, 148, 123 }, { 222, 82, 66 }, { 173, 49, 57 } }
 local BLUE = { { 140, 198, 255 }, { 82, 140, 222 }, { 49, 82, 156 } }
 local STONE = { { 239, 231, 214 }, { 206, 198, 189 }, { 165, 156, 165 } }
-local LEAF = { { 156, 222, 115 }, { 90, 173, 90 }, { 49, 123, 82 } }
 local GOLD = { { 255, 239, 148 }, { 247, 206, 74 }, { 189, 132, 49 } }
 
 -- A lamp of iron: a globe on a post with a foot.
@@ -100,7 +97,7 @@ local function nets()
   end)
 end
 
--- Cloth in stripes over a table or a towel: the panels turn away on the right.
+-- Cloth in stripes: the panels turn away on the right.
 local function parasol(tones)
   return function()
     return Picture.draw(32, 32, function(c)
@@ -121,59 +118,6 @@ local function parasol(tones)
       c:box(tones[1], 16, 1, 1, 1)
     end)
   end
-end
-
-local function towel()
-  return Picture.draw(16, 16, function(c)
-    c:box({ 206, 189, 115 }, 3, 3, 12, 13)
-    c:box(INK, 2, 1, 11, 14)
-    for line = 0, 11 do c:box(line % 4 < 2 and WHITE or BLUE[2], 3, 2 + line, 9, 1) end
-    c:box(RED[1], 4, 3, 7, 3)
-  end)
-end
-
--- Flowers in a barrel cut in half.
-local BLOOM = { ".r.y.r.", "rRryYrR", ".rgygr.", "gGgGgGg", "GgGgGgG" }
-local function tub()
-  return Picture.draw(16, 20, function(c)
-    c:box(GRAY, 3, 18, 13, 1)
-    c:box(INK, 1, 9, 14, 10)
-    c:box(WOOD[2], 2, 10, 12, 8)
-    c:box(WOOD[1], 2, 10, 3, 8)
-    c:box(WOOD[3], 11, 10, 3, 8)
-    c:box(IRON[2], 2, 13, 12, 2)
-    local tones = { r = RED[1], R = RED[2], y = GOLD[1], Y = GOLD[2], g = LEAF[1], G = LEAF[2] }
-    c:box(LEAF[3], 1, 5, 14, 5)
-    for _, x in ipairs({ 1, 8 }) do
-      c:stamp(BLOOM, tones, x, x == 1 and 3 or 4)
-      c:stamp(BLOOM, tones, x == 1 and 4 or 7, 1)
-    end
-  end)
-end
-
--- The anchor of an old ship, on a stone.
-local ANCHOR = {
-  "......####......", ".....#LMMD#.....", ".....#M##M#.....", ".....#M##D#.....", "......#MD#......",
-  "..#####MD#####..",
-  ".#LLLMMMDDDDDD#.", "..#####MD#####..", "......#LD#......", "......#LD#......", "......#LD#......",
-  "......#LD#......",
-  ".##...#LD#...##.", "#LM#..#LD#..#MD#", "#LLM#.#LD#.#MDD#", "#LMMM#MMD##MDDD#", ".#LMMMMMDDDDDD#.",
-  "..#LMMMMDDDDD#..",
-  "...##MMMDDD##...", ".....######.....",
-}
-local function anchor()
-  return Picture.draw(32, 44, function(c)
-    c:box(GRAY, 4, 41, 28, 3)
-    c:box(INK, 1, 25, 30, 18)
-    c:box(STONE[1], 2, 26, 28, 7)
-    c:box(STONE[3], 2, 33, 28, 1)
-    c:box(STONE[2], 2, 34, 28, 8)
-    c:box(STONE[1], 2, 34, 4, 8)
-    c:box(INK, 8, 35, 16, 6)
-    c:box(GOLD[2], 9, 36, 14, 4)
-    c:box(GOLD[3], 11, 37, 10, 1)
-    c:stamp(ANCHOR, { ["#"] = INK, L = IRON[1], M = IRON[2], D = IRON[3] }, 8, 8)
-  end)
 end
 
 -- A board in the colours of the sea, on two posts.
@@ -223,18 +167,11 @@ end
 
 local WIDE = Lighthouse.CELLS
 
--- The boats have no cells of their own: the sea there is one that nobody
--- swims in (`w` in src/MapGrid.lua), and goes on moving under them.
 local THINGS = {
   lighthouse = { cells = { WIDE, 3 }, high = Lighthouse.HIGH, draw = Lighthouse.draw },
   lighthouseLamp = { cells = { WIDE, 0 }, high = Lighthouse.TOP, draw = Lighthouse.top, frames = Lighthouse.FRAMES },
   olivineQuay = { cells = { OlivineQuay.WIDE, OlivineQuay.HIGH }, high = OlivineQuay.HIGH, flat = true,
     draw = OlivineQuay.draw, seen = OlivineQuay.seen },
-  fishingBoat = { cells = { 5, 0 }, high = 4, draw = HarbourBoats.fishing, frames = HarbourBoats.FRAMES },
-  sailingBoat = { cells = { 3, 0 }, high = 6, draw = HarbourBoats.sailing, frames = HarbourBoats.FRAMES },
-  rowingBoat = { cells = { 2, 0 }, high = 2, draw = HarbourBoats.rowing, frames = HarbourBoats.FRAMES },
-  gullPost = { cells = { 1, 0 }, high = 2, draw = HarbourGull.draw, frames = HarbourBoats.FRAMES },
-  buoy = { cells = { 1, 0 }, high = 2, draw = HarbourBoats.buoy, frames = HarbourBoats.FRAMES },
   harbourLamp = { cells = { 1, 1 }, high = 3, draw = lamp },
   cargo = { cells = { 2, 1 }, high = 2, draw = cargo },
   nets = { cells = { 2, 1 }, high = 2, draw = nets },
@@ -243,9 +180,6 @@ local THINGS = {
   harbourSign = { cells = { 1, 1 }, high = 2, draw = board },
   chain = { cells = { 1, 1 }, high = 1, draw = chain },
   pierMat = { cells = { 2, 1 }, high = 1, flat = true, draw = mat },
-  towel = { cells = { 1, 1 }, high = 1, flat = true, draw = towel },
-  flowerTub = { cells = { 1, 1 }, high = 2, draw = tub },
-  anchor = { cells = { 2, 1 }, high = 3, draw = anchor },
   -- The doors of these are on the second cell.
   harbourCafe = { cells = { 5, 3 }, high = 6, draw = HarbourHomes.cafe },
   fishersHome = { cells = { 5, 3 }, high = 5, draw = HarbourHomes.fishers },
