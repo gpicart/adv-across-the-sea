@@ -27,4 +27,6 @@ Upload the new cartridge and its `cart-<id>.zip`, and add their two lines to the
 
 After step 3, from the same clone: `exe/release.sh dist-exe/` (it needs `peresed`: `docs/dev/exe-plan.md`). It writes `tales-across-the-sea-<version>-windows.zip`, `tales-across-the-sea-<version>-linux-x86_64.tar.gz`, `tales-across-the-sea-<version>.love` and `sha256sums-exe.txt`. The four go in the same draft Release. The `.love` is the program's whole source, as the GPL asks beside a program: the engine without its launcher, the changes of `exe/`, and the mods.
 
+When the packs' new versions are still drafts, their files are read from a folder with `<repository>/sha256sums.txt` and the zips: `python3 tools/pins.py --from <folder>` for the pins, and `PACKS_DIR=<folder>` before `exe/build.sh`, `exe/windows.sh`, `exe/linux.sh` or `exe/release.sh`. The packs are published before this mod, or the Complete cartridge finds nothing to download.
+
 Before uploading, unzip the Windows folder on a PC with no `%APPDATA%\tales-across-the-sea` and play from its two ROMs to the title. The program has the packs the Complete cartridge pins, so `python3 tools/pins.py` comes first here too.

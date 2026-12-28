@@ -7,6 +7,9 @@ Each pin names a repository, a version and the sha256 of that Release's zip
 (tools/pins.py keeps them at the latest Releases). The zip is downloaded,
 checked against the pin and unpacked; a zip that is not the pinned one stops
 the build. This repository's own mod has no pin: exe/build.sh copies it.
+
+Before those Releases are out, PACKS_DIR names a folder that has the zips,
+as <folder>/<repository's name>/<id>-<version>.zip; they are checked alike.
 """
 import hashlib
 import io
@@ -19,9 +22,18 @@ import zipfile
 ZIP = "https://github.com/{repo}/releases/download/v{version}/{id}-{version}.zip"
 
 
-def pinned_zip(pin):
+def zip_bytes(pin):
+    folder = os.environ.get("PACKS_DIR")
+    if folder:
+        name = "{id}-{version}.zip".format(**pin)
+        with open(os.path.join(folder, pin["repo"].split("/")[-1], name), "rb") as file:
+            return file.read()
     with urllib.request.urlopen(ZIP.format(**pin)) as answer:
-        data = answer.read()
+        return answer.read()
+
+
+def pinned_zip(pin):
+    data = zip_bytes(pin)
     found = hashlib.sha256(data).hexdigest()
     if found != pin["sha256"]:
         sys.exit(f"error: {pin['id']} {pin['version']}: sha256 {found}, pinned {pin['sha256']}")
