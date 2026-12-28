@@ -9,15 +9,14 @@ local THEIRS = "pokemon-love2d"       -- gen1recomp's save folder
 local ASKED = "old-saves-asked"       -- written once the player has answered
 local OURS = "emerald"                -- every save is played as plain Emerald here
 
--- Where saves may be, the likeliest first: this package's own cartridge, the
--- normal Emerald, the other cartridge.  `key` is the engine's name for them.
-local function places(identity)
-  local complete = identity:find("complete", 1, true) ~= nil
-  local mine = { key = "cart_across_the_sea", label = "A TALE ACROSS THE SEA" }
-  local other = { key = "cart_across_the_sea_complete", label = "THE COMPLETE CARTRIDGE" }
-  if complete then mine, other = other, mine end
-  return { mine, { key = "emerald", label = "EMERALD" }, other }
-end
+-- Where saves may be, the likeliest first: the cartridge with the mods this
+-- package has, the normal Emerald, the cartridge with this mod alone.  `key`
+-- is the engine's name for them.
+local PLACES = {
+  { key = "cart_across_the_sea_complete", label = "THE COMPLETE CARTRIDGE" },
+  { key = "emerald", label = "EMERALD" },
+  { key = "cart_across_the_sea", label = "A TALE ACROSS THE SEA" },
+}
 
 local function flatName(key)
   return key == OURS and "save_emerald.lua" or ("save_" .. key .. ".lua")
@@ -76,7 +75,7 @@ end
 function OldSaves.offer()
   local root = theirFolder()
   if not root or love.filesystem.getInfo(ASKED) or haveSaves() then return nil end
-  for _, place in ipairs(places(love.filesystem.getIdentity())) do
+  for _, place in ipairs(PLACES) do
     if #files(root, place.key) > 0 then return place end
   end
 end

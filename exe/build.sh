@@ -2,22 +2,23 @@
 # Builds the game's own package: gen1recomp at the pinned commit without its
 # launcher, with this mod inside.  See docs/dev/exe-plan.md.
 #
-#   exe/build.sh <out dir> [tale|complete]
+#   exe/build.sh <out dir> [plain]
 #
-# Writes <out dir>/tree and <out dir>/game.love.  "tale" (the default) has
-# this mod alone; "complete" also the mods the Complete cartridge pins, at
-# those versions.  Each keeps its saves in a folder of its own.
+# Writes <out dir>/tree and <out dir>/game.love, with this mod and the mods
+# the Complete cartridge pins, at those versions.  "plain" leaves those out:
+# a quicker build for trying this mod alone, never the one released.
 #
 # Needs git, patch, zip and python3.  No ROM and nothing made from one goes in.
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 HERE="$ROOT/exe"
-OUT="${1:?usage: exe/build.sh <out dir> [tale|complete]}"
-VARIANT="${2:-tale}"
-case "$VARIANT" in
-  tale)     IDENTITY="tales-across-the-sea";          TITLE="A Tale Across the Sea";          CART="" ;;
-  complete) IDENTITY="tales-across-the-sea-complete"; TITLE="A Tale Across the Sea Complete"; CART="across_the_sea_complete" ;;
-  *) echo "error: no such package: \"$VARIANT\" (tale or complete)" >&2; exit 2 ;;
+OUT="${1:?usage: exe/build.sh <out dir> [plain]}"
+IDENTITY="tales-across-the-sea"
+TITLE="A Tale Across the Sea"
+case "${2:-}" in
+  "")    CART="across_the_sea_complete" ;;
+  plain) CART="" ;;
+  *) echo "error: \"$2\" is not a way to build it (nothing, or plain)" >&2; exit 2 ;;
 esac
 TREE="$OUT/tree"
 
@@ -65,7 +66,7 @@ variant() {
     python3 "$HERE/packs.py" "$ROOT/carts/$CART/cart-template.json" "$TREE/mods" >&2
   fi
   printf 'return { identity = "%s", title = "%s" }\n' "$IDENTITY" "$TITLE" > "$TREE/src/own/Variant.lua"
-  cp "$HERE/windows/$VARIANT.png" "$TREE/assets/own/icon.png"
+  cp "$HERE/windows/icon.png" "$TREE/assets/own/icon.png"
 }
 
 packed() {

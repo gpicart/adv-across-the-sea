@@ -58,7 +58,7 @@ its own, and `diff -rq` the two folders of the save directory.
 | What | Decision |
 | --- | --- |
 | Where the code lives | `exe/` in this repository, as patches over the pinned engine. No fork repository |
-| Which mods go in | Two packages, like the cartridges: this mod alone, and the Complete one with the packs |
+| Which mods go in | First two packages, like the cartridges. Then one, with the packs of the Complete cartridge: whoever downloads a program wants it whole, and each mod can be turned off in OPTION |
 | Saves | A folder of its own, and a button to bring a save from gen1recomp |
 | Platforms | Windows first. Linux if it comes cheap. No Android |
 | Updates | Download the new folder. Saves are kept apart from it |
@@ -84,12 +84,15 @@ Functions stay short, one task each.
 
 ## Building and trying it
 
-- `exe/build.sh <out> [tale|complete]` writes `<out>/tree` and
-  `<out>/game.love`. `complete` also puts in the mods the Complete cartridge
-  pins (`carts/across_the_sea_complete/cart-template.json`): `exe/packs.py`
+- `exe/build.sh <out>` writes `<out>/tree` and `<out>/game.love`, with this
+  mod and the mods the Complete cartridge pins
+  (`carts/across_the_sea_complete/cart-template.json`): `exe/packs.py`
   downloads each Release zip and stops if its sha256 is not the pinned one.
-  Each package keeps its saves apart (`tales-across-the-sea`,
-  `tales-across-the-sea-complete`), as the two cartridges do.
+  `exe/build.sh <out> plain` leaves them out: quicker, for trying this mod
+  alone, and never what is released. Saves are in `tales-across-the-sea`.
+- The game also loads any mod folder put in `mods/` inside that save folder,
+  and OPTION's MODS turns each on or off. Nothing installs them: the folder
+  is copied by hand.
 - `exe/driver.sh <out> <driver.lua>` runs one of the mod's drivers against
   that tree, with `tools/driver.sh`'s environment.
 - `love <out>/game.love [<rom>...]` starts the game. With both ROMs imported
@@ -122,8 +125,8 @@ starts and gives it a save folder of its own (the build writes its name in
 The package's saves are in a folder of its own, beside gen1recomp's
 (`pokemon-love2d`). The first time both games are on board and ours has no
 save, `exe/src/own/OldSaves.lua` looks there for Emerald saves: this
-package's own cartridge first, then the normal Emerald, then the other
-cartridge. If it finds some the first screen asks once, and on a yes copies
+Complete cartridge first (it has the same mods), then the normal Emerald,
+then the cartridge with this mod alone. If it finds some the first screen asks once, and on a yes copies
 the slots and what the mods keep beside them (`mod_storage/emerald`). Their
 folder is only read. Either answer is remembered (`old-saves-asked`).
 
@@ -132,7 +135,7 @@ the package runs with, start it, press ENTER.
 
 ## The Windows folder
 
-`exe/windows.sh <out> [tale|complete]` builds the package and makes
+`exe/windows.sh <out>` builds the package and makes
 `<out>/windows/<the game's name>/`: LOVE 11.5's Windows program (its zip is
 downloaded and checked by its sha256) with the package fused to it, LOVE's
 libraries, the three licences and `README.txt` (`exe/windows/README.txt`).
@@ -140,9 +143,9 @@ libraries, the three licences and `README.txt` (`exe/windows/README.txt`).
 system's Python refuses to build it) writes the icon, the name and the mod's
 version into the program before the package is fused.
 
-The icons are the labels' ship without the lettering, at sunset for this mod
-alone and at night for Complete: `python3 tools/exe_icon/draw.py` writes
-`exe/windows/<name>.ico` and the window's `<name>.png`. The running window
+The icon is the label's ship at sunset, without the lettering:
+`python3 tools/exe_icon/draw.py` writes `exe/windows/icon.ico` and the
+window's `icon.png`. The running window
 takes its name and icon from `exe/src/own/Window.lua`.
 
 The program is not signed, so Windows warns the first time; the README says
@@ -150,8 +153,8 @@ how to go on.
 
 ## Releasing
 
-`exe/release.sh [<out>]` builds both packages and writes the two Windows zips,
-the two `.love` files and their sums: `docs/dev/releasing.md`. The `.love`
+`exe/release.sh [<out>]` builds the package and writes the Windows zip, the
+`.love` file and their sums: `docs/dev/releasing.md`. The `.love`
 is what runs on Linux and macOS with LOVE 11.5, and it is the source.
 
 A start by hand always passes through the first screen, for the moment the
