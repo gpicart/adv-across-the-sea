@@ -52,9 +52,8 @@ local function cell(c, x, y, isWall, seen, paint)
   if ends.right then c:box(INK, left + CELL - 1, top, 1, CELL - 1) end
 end
 
--- All of those of a plan, as one picture of its size.  `paint`: the colours of
--- their face and of its lines, those of the hideouts when it is not given.
-function ThinWalls.draw(plan, paint)
+-- All of those of a plan, as one picture of its size.
+function ThinWalls.draw(plan)
   local function at(x, y)
     local row = plan[y + 1]
     return x >= 0 and row and row:sub(x + 1, x + 1) or ""
@@ -64,7 +63,7 @@ function ThinWalls.draw(plan, paint)
   return Picture.draw(#plan[1] * CELL, #plan * CELL, function(c)
     for y = 0, #plan - 1 do
       for x = 0, #plan[1] - 1 do
-        if isWall(x, y) then cell(c, x, y, isWall, seen, paint or PAINT) end
+        if isWall(x, y) then cell(c, x, y, isWall, seen, PAINT) end
       end
     end
   end)
