@@ -1,7 +1,7 @@
 -- Olivine City, the port of Johto: its lighthouse, a GYM without its LEADER,
 -- and the road to the beach on the west.
 local SILVER_X, SILVER_Y = 10, 12 -- in front of the GYM
-local AWAY = 8 -- steps until he is not seen
+local AWAY = 7 -- steps until he is not seen
 
 local function add(walk, count, way)
   for _ = 1, count do walk[#walk + 1] = way end

@@ -1,5 +1,7 @@
 -- Route 27, east of New Bark Town by the sea: the first of KANTO's ground, and
 -- the TOHJO FALLS, under whose mountain the road goes on.
+local WayLists = require((...):gsub("[^.]+$", "") .. "WayLists")
+
 local function rival(who, name, x, y, facing, sight, says)
   return { "OBJ_EVENT_GFX_" .. who, x, y, facing, name = name, trainer = name, sight = sight,
     talk = { { "say", says } } }
@@ -9,19 +11,31 @@ local function ball(x, y, name, hidden, item)
   return { "OBJ_EVENT_GFX_ITEM_BALL", x, y, "down", name = name, hidden = hidden, found = item }
 end
 
--- What the fisher says to whoever comes ashore, once.
-local ASHORE = {
-  { "walk", "welcome", "!" },
-  { "say", "Hey! Do you know what you've just\ndone?\\pYou put a foot in KANTO!\\p"
-    .. "Look at the map in your POKéPAD if\nyou don't believe me." },
-  { "var", "LEAGUE_ROAD", 1 },
-}
+local HIS_X, HIS_ROW = 21, 13 -- where the fisher stands
+
+-- The fisher runs to the cell under the one of whoever comes ashore, once.
+local function ashore(x, y)
+  local way, back = "run right", "run left"
+  if x < HIS_X then way, back = back, way end
+  local along, up = WayLists.times(math.abs(x - HIS_X), way), HIS_ROW - y - 1
+  return { cells = { { x, y } }, var = "LEAGUE_ROAD", is = 0, steps = {
+    { "walk", "welcome", "look up", "!", "wait" },
+    { "say", "Hey!" },
+    WayLists.step({ "walk", "welcome" }, along, WayLists.times(up, "run up"), "look up"),
+    { "walk", "player", "look down" },
+    { "say", "Hey! Do you know what you've just\ndone?\\pYou put a foot in KANTO!\\p"
+      .. "Look at the map in your POKéPAD if\nyou don't believe me." },
+    WayLists.step({ "walk", "welcome" }, WayLists.times(up, "down"),
+      WayLists.times(#along, (back:gsub("run ", ""))), "look up"),
+    { "var", "LEAGUE_ROAD", 1 },
+  } }
+end
 
 local function shore()
-  local cells = {}
-  for x = 18, 23 do cells[#cells + 1] = { x, 12 } end
-  for y = 6, 11 do cells[#cells + 1] = { 24, y } end
-  return cells
+  local scenes = {}
+  for x = 18, 23 do scenes[#scenes + 1] = ashore(x, HIS_ROW - 1) end
+  for y = 6, 11 do scenes[#scenes + 1] = ashore(24, y) end
+  return scenes
 end
 
 return {
@@ -88,5 +102,5 @@ return {
     ball(60, 14, "ball2", "ROUTE_27_TM", "ITEM_TM22"),
   },
   signs = { { 25, 9, "TOHJO FALLS\nWhere KANTO and JOHTO meet" } },
-  scenes = { { cells = shore(), var = "LEAGUE_ROAD", is = 0, steps = ASHORE } },
+  scenes = shore(),
 }

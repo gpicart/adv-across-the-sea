@@ -24,7 +24,8 @@ local GOES = {
   { "say", "LANCE: Good! Somebody is making the\nMAGIKARP of this LAKE evolve.\\p"
     .. "I think it's a strange signal on the\nradio, and it comes from MAHOGANY.\\p"
     .. "I'll be waiting for you there,\n{PLAYER}. Look for the odd shop!" },
-  { "walk", "lance", "down", "down", "down", "down", "down", "down" },
+  { "ifFacing", "up", yes = { { "walk", "lance", "left", "down", "down", "down", "down", "down", "down" } },
+    no = { { "walk", "lance", "down", "down", "down", "down", "down", "down" } } },
   { "leave", "lance" },
   { "set", "LANCE_OFF_LAKE" },
   { "clear", "LANCE_OFF_SHOP" },

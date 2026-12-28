@@ -13,7 +13,7 @@ local SUICUNE = {
   { "walk", "player", "look right", "!", "wait" },
   { "cry", "SUICUNE" },
   { "walk", "suicune", "look left", "wait", "wait", "wait" },
-  { "walk", "suicune", "up", "up", "up", "up", "up", "right", "right", "right", "right", "right" },
+  { "walk", "suicune", "leap up", "leap up", "up", "right", "right", "right", "right", "right" },
   { "leave", "suicune" },
   { "set", "SUICUNE_OFF_ROUTE_42" },
   { "var", "BEASTS", 4 },

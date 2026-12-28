@@ -8,6 +8,9 @@ local KEEPER = {
   { "ifItem", "ITEM_CLEAR_BELL", yes = {
     { "say", "That bell! It's the one that rang from\nour top floor, long ago…\\p"
       .. "Do you hear it? Something is answering\nfrom inside. Please, go in!" },
+    { "walk", "keeper", "look up" },
+    { "sound", "SE_DOOR" },
+    { "walk", "keeper", "up" },
     { "leave", "keeper" },
     { "set", "TIN_KEEPER_ASIDE" },
   }, no = {

@@ -1,7 +1,9 @@
 -- Olivine City's lighthouse: six floors (src/TowerFloor.lua), and at the top
 -- JASMINE with AMPHY, the AMPHAROS that lights the sea and is ill.  Some
 -- corners are only reached by falling through a hole.
-local TowerFloor = require((...):gsub("[^.]+$", "") .. "TowerFloor")
+local folder = (...):gsub("[^.]+$", "")
+local TowerFloor = require(folder .. "TowerFloor")
+local WayLists = require(folder .. "WayLists")
 local TOWN = "JO_OLIVINE_CITY"
 
 local function id(number) return "JO_LIGHTHOUSE_" .. number .. "F" end
@@ -36,22 +38,38 @@ local function ball(x, y, flag, item)
   return { "OBJ_EVENT_GFX_ITEM_BALL", x, y, "down", hidden = flag, found = item }
 end
 
+local DOWN = WayLists.times(6, "down")
+
+-- She turns to the player, on whichever side they are.
+local THANKS = { "ifFacing", "up", yes = { { "walk", "jasmine", "look down", "wait" } }, no = {
+  { "ifFacing", "down", yes = { { "walk", "jasmine", "look up", "wait" } },
+    no = { { "walk", "jasmine", "look left", "wait" } } },
+} }
+
+-- And to the ladder: round AMPHY if the player is in the way.
+local LEAVES = { "ifFacing", "up", yes = {
+  { "walk", "jasmine", "up", "right", "right", "down", "down", "down", "down", "left", "down", "down", "down", "down" },
+}, no = { WayLists.step({ "walk", "jasmine" }, DOWN, "right", "down") } }
+
 local JASMINE = {
   { "ifItem", "ITEM_SECRETPOTION", yes = {
     { "say", "JASMINE: …Is that… the medicine?\nWill it make AMPHY well?" },
     { "take", "ITEM_SECRETPOTION" },
     { "got", "{PLAYER} handed JASMINE\nthe SECRETPOTION." },
     { "say", "JASMINE: …Um, please don't take it\nbadly…\\pAMPHY only eats what I give it…" },
-    { "walk", "jasmine", "look right", "wait", "wait" },
+    { "walk", "jasmine", "look right", "wait" },
+    { "walk", "amphy", "look left", "wait" },
     { "heal" },
     { "say", "JASMINE: AMPHY… How do you feel?" },
     { "cry", "AMPHAROS" },
+    { "walk", "amphy", "hop left", "hop left" },
     { "say", "AMPHY: Palu! Palulu!" },
-    { "walk", "jasmine", "look down", "wait" },
+    THANKS,
     { "say", "JASMINE: …Oh, what a relief…\\p"
       .. "Thank you. Thank you so very much.\\pNow I can go back to the GYM…" },
     { "var", "AMPHY", 2 },
-    { "walk", "jasmine", "left", "left", "left" },
+    LEAVES,
+    { "walk", "amphy", "look down" },
     { "sound", "SE_EXIT" },
     { "leave", "jasmine" },
     { "set", "JASMINE_OFF_TOWER" },

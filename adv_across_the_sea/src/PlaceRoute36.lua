@@ -1,7 +1,10 @@
 -- Route 36, from the National Park to Violet City, with the tree that is not
 -- one where it meets the road to Ecruteak City, and the way down to the RUINS
 -- OF ALPH.  By the Park's gate a narrow way goes down to Route 35.
+local SHAKES = { "walk", "tree", "hop down", "hop down" }
+
 local FALLS = {
+  SHAKES,
   { "say", "That odd tree doesn't like water at\nall! It comes at you!" },
   { "wild", "SUDOWOODO", 20 },
   { "set", "TREE_FELL" },
@@ -55,6 +58,7 @@ return {
       { "ifItem", "ITEM_SQUIRTBOTTLE", yes = {
         { "ask", "It's a tree, but it looks at you.\nUse the SQUIRTBOTTLE?", yes = FALLS },
       }, no = {
+        SHAKES,
         { "say", "It's a very strange tree.\\pDid it just move?" },
       } },
     } },
@@ -63,7 +67,9 @@ return {
         .. "I sprinkled some water on that tree,\nand it jumped!\\p"
         .. "It must be a POKéMON. If somebody\nsoaked it, it would show itself!\\p"
         .. "I know! I'll ask my sister to lend us\nher bottle. See you at the shop!" },
-      { "walk", "floria", "down", "down", "left", "left", "left", "left" },
+      { "ifFacing", "up", yes = {
+        { "walk", "floria", "left", "down", "down", "left", "left", "left", "left", "left" } },
+        no = { { "walk", "floria", "down", "down", "left", "left", "left", "left", "left", "left" } } },
       { "leave", "floria" },
       { "set", "FLORIA_OFF_ROAD" },
       { "clear", "FLORIA_OFF_SHOP" },

@@ -8,15 +8,16 @@ local TOWN = "JO_AZALEA_TOWN"
 local OVER = {
   { "say", "PROTON: TEAM ROCKET broke up in KANTO,\nyes. But some of us never went home.\\p"
     .. "We'll be back, and not to sell tails!\nI won't forget your face." },
-  { "sound", "SE_EXIT" },
-  { "leave", "rocket1" }, { "leave", "rocket2" }, { "leave", "rocket3" }, { "leave", "protonWell" },
+  { "dark", { "sound", "SE_EXIT" },
+    { "leave", "rocket1" }, { "leave", "rocket2" }, { "leave", "rocket3" }, { "leave", "protonWell" } },
   { "set", "ROCKETS_GONE" },
   { "clear", "SLOWPOKE_AWAY" },
   { "var", "AZALEA", 1 },
-  { "place", "kurt", 17, 10 },
-  { "ifFacing", "right", yes = { { "walk", "player", "down", "right" } } },
+  { "place", "kurt", 18, 8 },
+  { "ifFacing", "right", yes = { { "walk", "player", "right", "down" } } },
   { "walk", "player", "look right" },
-  { "walk", "kurt", "left", "left", "left", "left", "left", "left", "up", "left", "up", "up", "look left" },
+  { "walk", "kurt", "left", "left", "left", "down", "down", "left", "left", "left", "left", "up", "left", "up", "up",
+    "look left" },
   { "say", "KURT: Well done, {PLAYER}! They ran\npast me like RATTATA.\\p"
     .. "But first, let me see the SLOWPOKE." },
   { "walk", "kurt", "look up", "wait" },

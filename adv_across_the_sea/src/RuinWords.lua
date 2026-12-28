@@ -129,10 +129,16 @@ end
 -- And in the center, where he took the player.
 RuinWords.CENTER = {
   { "walk", "player", "look right" },
+  { "walk", "counter", "left" },
   say("Everybody, look! This is an UNOWN!\\p"
     .. "There's one for each letter, and it\nseems there are twenty-eight."),
+  { "walk", "reader", "!", "left", "left", "left", "down", "down" },
+  { "walk", "digger", "look right", "!", "down", "look right" },
   say("If the pictures of the chambers wake\nthem up, each one must wake others.\\p"
     .. "Come and see me when you've more of\nthem. I'll keep the count!"),
+  { "walk", "digger", "up", "look down" },
+  { "walk", "reader", "up", "up", "right", "right", "right", "look up" },
+  { "walk", "counter", "right", "look left" },
   { "clear", "RUINS_VISITORS_OFF" },
   { "var", "RUINS", 2 },
 }
