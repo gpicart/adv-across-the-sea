@@ -5,6 +5,7 @@
 local folder = (...):gsub("[^.]+$", "")
 local Apricorns = require(folder .. "Apricorns")
 local ItemPicture = require(folder .. "ItemPicture")
+local KurtBallPainter = require(folder .. "KurtBallPainter")
 local KurtBalls = require(folder .. "KurtBalls")
 
 local JohtoItems = {}
@@ -188,18 +189,8 @@ JohtoItems.LIST = {
   },
   {
     id = "GS BALL", number = 977,
-    description = "A mysterious BALL that\nnobody can open. Who\nis it for?",
-    colors = { o = { 41, 33, 57 }, k = { 90, 82, 107 }, w = { 255, 255, 255 }, h = { 255, 247, 189 },
-      g = { 247, 206, 74 }, G = { 206, 148, 41 }, e = { 123, 74, 24 }, l = { 247, 250, 255 }, s = { 198, 206, 222 },
-      S = { 148, 156, 189 } },
-    picture = {
-      "........................", "........................", ".........oooooo.........", ".......oooggggooo.......",
-      "......ogggggggggGo......", ".....ogheeeggeeeGGo.....", "....oghhehhggeggGGGo....", "...ogghheheggeeeGGGGo...",
-      "...ogghheheggggeGGGGo...", "..oogggheeeggeeeGGGGoo..", "..ogggggggooooggGGGGGo..", "..ooooooooowwooooooooo..",
-      "..okkkkkkowwwwokkkkkko..", "..ooooooooowwooooooooo..", "..oosslllloooosSSSSSoo..", "...osslllllssssSSSSSo...",
-      "...osslllllssssSSSSSo...", "....osslllsssssSSSSo....", ".....osssssssssSSSo.....", "......osssssssSSSo......",
-      ".......ooosssSooo.......", ".........oooooo.........", "........................", "........................",
-    },
+    description = "A mysterious BALL that\nnobody can open.",
+    isBall = true, -- drawn in src/KurtBallArt.lua
   },
 }
 
@@ -222,7 +213,13 @@ function JohtoItems.register(content)
 end
 
 function JohtoItems.install(engine)
-  for _, item in ipairs(JohtoItems.LIST) do ItemPicture.wrap(engine, item.number, item.picture, item.colors) end
+  for _, item in ipairs(JohtoItems.LIST) do
+    if item.isBall then
+      KurtBallPainter.wrapIcon(engine, item)
+    else
+      ItemPicture.wrap(engine, item.number, item.picture, item.colors)
+    end
+  end
 end
 
 return JohtoItems
