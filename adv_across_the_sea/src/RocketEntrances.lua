@@ -13,6 +13,7 @@ local say, when, jump, join = ScriptRows.say, ScriptRows.when, ScriptRows.jump, 
 local MESSAGE, YES_NO = ScriptRows.MESSAGE, ScriptRows.YES_NO
 local steps, PERSON = MapmakerPeople.steps, RocketTrio.PERSON
 local OFFSTAGE = 0x2F4E -- a flag that no game uses: whoever has it comes in with a scene
+RocketEntrances.OFFSTAGE = OFFSTAGE
 local NO, NOTICE, POOF = 0, 21, 0x62 -- an answer, SE_PIN, and the mark over a head
 local TO_WHITE, FROM_WHITE, BLINK = 3, 2, 24
 local BACK = 1 -- the picture of somebody from behind

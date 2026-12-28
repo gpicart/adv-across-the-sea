@@ -71,6 +71,7 @@ A driver plays the real game headless with the mod installed. It needs the playe
     tools/driver.sh adv_across_the_sea/tests/drivers/seapeople.lua # the nurses who are cousins, the MAGIKARP salesman of SLATEPORT CITY and the bird's shadow
     DRIVER_SHARDS=14 tools/driver.sh adv_across_the_sea/tests/drivers/rocket.lua # JESSIE, JAMES and MEOWTH: each meeting, with a team, with one POKéMON, losing, and past them
     tools/driver.sh adv_across_the_sea/tests/drivers/gsball.lua # the GS BALL: OAK's call, KURT's day, and CELEBI at the shrine: beaten, caught, and losing
+    DRIVER_SHARDS=5 tools/driver.sh adv_across_the_sea/tests/drivers/heist.lua # the end of JESSIE, JAMES and MEOWTH: the SEA MAP in each port, won and lost, her call, and the battle of each week
     tools/driver.sh adv_across_the_sea/tests/drivers/summary.lua # the POKéPAD's summary of a POKéMON, every page
     tools/driver.sh adv_across_the_sea/tests/drivers/rematches.lua # Kanto's trainers in the PHONE: numbers, calls, rematches
     DRIVER_SHARDS=4 tools/driver.sh adv_across_the_sea/tests/drivers/trainer_pairs.lua # Kanto's and Johto's trainers who fight together, each pair

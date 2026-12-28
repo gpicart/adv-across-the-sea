@@ -28,11 +28,13 @@ RocketTrio.MET = 0x2FF40 -- how many times the player has beaten them
 RocketTrio.PERSON = { james = 142, meowth = 143, jessie = 144 } -- among the people of a map
 RocketTrio.MEOWTH = "OBJ_EVENT_GFX_MEOWTH"
 
-local function drawn(number, art)
+-- Somebody drawn here, as src/PersonSheets.lua takes them.
+function RocketTrio.drawn(number, art)
   return { number = number, width = 32, front = art.front, views = art.walk.views, colors = art.walk.colors }
 end
 
-RocketTrio.PICTURES = { jessie = drawn(19910, RocketArt.jessie), james = drawn(19911, RocketArt.james) }
+RocketTrio.PICTURES = { jessie = RocketTrio.drawn(19910, RocketArt.jessie),
+  james = RocketTrio.drawn(19911, RocketArt.james) }
 
 RocketTrio.NAMES = { jessie = "JESSIE", james = "JAMES" }
 
