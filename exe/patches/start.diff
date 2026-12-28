@@ -16,6 +16,21 @@
    local forceImport = os.getenv("POKEPORT_FORCE_IMPORT") == "1"
    local importPath = os.getenv("POKEPORT_IMPORT_ROM")
    -- Scripted / headless runs pick their game from POKEPORT_VERSION, then
+@@ -1068,6 +1070,14 @@
+   -- forever (#887).  Consumed on read, so the very next launch is normal.
+   if relaunched then launchOptionsSuppressed = true end
+ 
++  local Boarding = require("src.own.Boarding")
++  if Boarding.needed() then
++    Importer = Boarding.new(function()
++      Importer = nil
++      startLaunchRequest(resolvedLaunch)
++    end, args)
++    return
++  end
+   if not relaunched and resolvedLaunch.game and not resolvedLaunch.launcher
+       and startLaunchRequest(resolvedLaunch) then
+     return
 --- a/conf.lua
 +++ b/conf.lua
 @@ -35,17 +35,17 @@

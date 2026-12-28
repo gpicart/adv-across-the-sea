@@ -3,3 +3,5 @@
 # whole file.  Paths are relative to the tree's root.
 tools/english_scan.py
 tools/english_allow.txt
+exe/src/own/BoardingWords.lua	local GLYPHS = 
+tools/boarding/draw.py	GLYPHS = 
