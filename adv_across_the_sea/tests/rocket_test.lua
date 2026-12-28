@@ -4,6 +4,7 @@ local Kit = dofile("adv_across_the_sea/tests/kit.lua")
 local t = Kit.new()
 local Trio, Scenes, TwoFoes = Kit.module("RocketTrio"), Kit.module("RocketScenes"), Kit.module("TwoFoes")
 local Sheets, BlastOff = Kit.module("PersonSheets"), Kit.module("BlastOff")
+local Balloon, BalloonArt = Kit.module("Balloon"), Kit.module("BalloonArt")
 local _, emerald = Kit.constants()
 local numbers, region = Kit.numbers(), Kit.kanto()
 
@@ -54,14 +55,15 @@ engine.Flags = { trainerFlagId = function(id) return "trainer" .. id end,
 engine.Space = { ensureBundle = function() return bundle end, attachEventsToMaps = function() end }
 for _, meeting in ipairs(Trio.meetings) do
   local there = { { x = 1, y = 1 } }
-  for i, one in ipairs(meeting.instead) do
+  for i, one in ipairs(meeting.instead or {}) do
     there[i + 1] = { x = one.x, y = one.y, scriptKey = "guard" }
   end
   bundle.events[meeting.map] = { objects = there }
 end
 bundle.scripts.guard = { { op = "lock" }, { op = "trainerbattle", eventScript = "beaten" } }
 bundle.scripts.beaten = { { op = "door" }, { op = "release" }, { op = "end" } }
-local scenes = Scenes.new(engine, { region = region, numbers = numbers }, foes, { install = function() end })
+local screen = { install = function() end }
+local scenes = Scenes.new(engine, { region = region, numbers = numbers }, foes, screen, screen)
 scenes:addAll({})
 for name, rows in pairs(bundle.scripts) do
   for _, row in ipairs(rows) do
@@ -83,7 +85,7 @@ for i, meeting in ipairs(Trio.meetings) do
   local events = bundle.events[meeting.map]
   t.equal(#events.objects, 4, meeting.id .. ": the three, and nobody they stand in for")
   t.equal(#events.coordEvents, #meeting.spots, meeting.id .. ": a trigger a cell")
-  t.equal(has(meeting, "settrainerflag"), #meeting.instead, meeting.id .. ": who was there counts as beaten")
+  t.equal(has(meeting, "settrainerflag"), #(meeting.instead or {}), meeting.id .. ": who was there counts as beaten")
   t.equal(has(meeting, "door"), meeting.ending and 1 or 0, meeting.id .. ": the door opens where there is one")
   t.check(not seen[meeting.var] and not seen[meeting.hidden], meeting.id .. ": numbers of its own")
   seen[meeting.var], seen[meeting.hidden] = true, true
@@ -118,9 +120,52 @@ end
 t.check(not guards(366), "with one of the two guards beaten they are there")
 t.check(guards(366, 367), "with both they are not")
 
+-- Those of Hoenn wait for their moment.
+local tunnel, safari = Trio.meetings[5], Trio.meetings[7]
+local names, came = emerald.flags.byName, {}
+engine.Space.store, engine.Map = store, { current = "elsewhere" }
+engine.Objects = { addObject = function(id) came[#came + 1] = id end }
+function engine.Flags.setFlag(into, _, id, on) into.flags[id] = on or nil end
+function engine.Flags.setVar(into, _, id, value) into.vars[id] = value end
+engine.Flags.loadInto(store, { flags = {}, vars = {} })
+t.check(store.flags[tunnel.hidden] and store.vars[tunnel.var] == 2, "not there before the goods are back")
+t.check(not store.flags[safari.hidden], "at the SAFARI ZONE from the start")
+local function set(name)
+  store.flags[names[name]] = true
+  scenes:changed(names[name])
+end
+engine.Map.current = tunnel.map
+set(tunnel.since)
+t.check(not store.flags[tunnel.hidden] and store.vars[tunnel.var] == 0, "once they are, there they wait")
+t.equal(#came, 3, "and whoever is on that map sees them come")
+set(tunnel.past)
+t.check(store.flags[tunnel.hidden] and store.vars[tunnel.var] == 1, "until the goods are delivered")
+
 -- The way out.
 local x, y, size = BlastOff.flight(-1, 1)
 t.check(x == 0 and y == 0 and size == 1, "each waits for their turn")
 x, y, size = BlastOff.flight(9, -1)
 t.check(x < 0 and y < -100 and size < 0.5, "and ends far away")
+t.check(BlastOff.length(3) > BlastOff.length(1), "a star for each")
+local corner = Kit.module("OverMap").corner
+local screen4x3 = { FieldView = { _viewW = 256, _viewH = 192 }, Player = { cellX = 10, cellY = 10 } }
+local right, left = corner(screen4x3, 1, 18), corner(screen4x3, -1, 18)
+t.equal(right.x .. " " .. left.x .. " " .. right.y, "278 58 90", "by the corners of the screen, whatever its size")
+
+-- The balloon.
+for name, rows in pairs({ back = BalloonArt.back, basket = BalloonArt.basket }) do
+  local isWhole = true
+  for _, row in ipairs(rows) do
+    isWhole = isWhole and #row == #BalloonArt.basket[1]
+    for letter in row:gmatch("%a") do isWhole = isWhole and BalloonArt.colors[letter] ~= nil end
+  end
+  t.check(isWhole, "the balloon's " .. name .. " is of one width, with colours that exist")
+end
+local aboard, bang = Balloon.times(3)
+t.check(Balloon.lift(0, 3) > 160 and Balloon.lift(aboard, 3) == 0, "it comes from above and waits for the three")
+t.check(Balloon.lift(bang, 3) > 30, "and takes them up")
+local before = Balloon.restFor({ x = 10, y = 5 }, { cellX = 10, cellY = 4 })
+local behind = Balloon.restFor({ x = 10, y = 5 }, { cellX = 12, cellY = 4 })
+t.check(before > 168 and behind < 168, "beside the player, on the free side")
+t.check(Balloon.leak(0) ~= nil and Balloon.leak(5) == nil, "and is gone after the bang")
 t.finish()

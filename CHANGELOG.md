@@ -19,7 +19,7 @@
 - Fixed: ITEM and GIVE from the team opened the BAG as on the map, with USE and TOSS, and asked again whom to give the item to. Now A gives it to the POKéMON you had chosen and goes back to the team.
 - The regions know of each other. The first time a nurse heals you after you were healed across the sea, she speaks of her cousin, who is a nurse there. The man who sells a MAGIKARP on ROUTE 4 has another one for ¥500 in the POKéMON CENTER of SLATEPORT CITY, and swears that he has never been to Kanto.
 - On the road out of your first town with a POKéMON, the shadow of a big bird passes over you, once. In a save that is past it, on reaching another region.
-- JESSIE, JAMES and MEOWTH turn up four times in Kanto, in place of GRUNTS: before the fossils of MT. MOON, at GIOVANNI's door in the ROCKET HIDEOUT, at the top of POKéMON TOWER and in the hall of SILPH CO.'s last floor. The two fight at once, also when you have a single POKéMON left, and leave through the roof. They remember how many times you have beaten them. A save that is past one of those places does not find them there.
+- JESSIE, JAMES and MEOWTH turn up four times in Kanto, in place of GRUNTS: before the fossils of MT. MOON, at GIOVANNI's door in the ROCKET HIDEOUT, at the top of POKéMON TOWER and in the hall of SILPH CO.'s last floor. The two fight at once, also when you have a single POKéMON left, and leave through the roof. They turn up three times in Hoenn too, and leave in the balloon with MEOWTH's face: by RUSTURF TUNNEL once the DEVON GOODS are back, on MT. CHIMNEY after MAXIE, and at the SAFARI ZONE's door. They remember how many times you have beaten them. A save that is past one of those places does not find them there.
 
 ## 0.10.1 (2026-12-27)
 

@@ -288,7 +288,7 @@ local MODULES = {
   "Shores", "Voyage", "VoyageScenes", "FerryPicture", "FerryHull",
   "Mapmaker", "MapmakerPictures", "MapmakerWeather", "MapmakerTeam", "MapmakerScenes", "MapmakerVoyage",
   "MapmakerSongs", "SongDeck", "GscMusic",
-  "PersonSheets", "RocketTrio", "RocketScenes", "TwoFoes", "BlastOff",
+  "PersonSheets", "RocketTrio", "RocketScenes", "TwoFoes", "BlastOff", "Balloon",
   "MapItem", "PerfectGift", "LegendSpots", "LegendSpotsJohto", "LegendHunt", "MapmakerJohto", "OwnMapPicture",
   "Johto", "JohtoItems", "OwnBadges", "OwnEscapes", "OwnImport", "OwnMaps", "OwnMapRow", "OwnPictures",
   "OwnStory", "OwnTrainers", "OwnWilds",
@@ -1083,14 +1083,16 @@ local function installMapmaker(m, engine, voyage, starters, mod, hunt, own)
 end
 
 -- JESSIE, JAMES and MEOWTH.
-local function installTrio(m, engine, kanto)
+local function installTrio(m, engine, mod, kanto)
   local people, sounds = {}, kanto.numbers.to.songs.byName
   for _, picture in pairs(m.RocketTrio.PICTURES) do people[#people + 1] = picture end
   m.PersonSheets.install(engine.Dataset.cache(), engine.OwExtract, people)
   local blast = m.BlastOff.new(engine, { bang = sounds.SE_M_EXPLOSION, fly = sounds.SE_FALL, star = sounds.SE_SHINY },
     love.timer.getTime)
-  local trio = m.RocketScenes.new(engine, kanto, m.TwoFoes.new(engine), blast)
+  local balloon = m.Balloon.new(engine, { comes = sounds.SE_M_GUST, hop = sounds.SE_LEDGE }, love.timer.getTime)
+  local trio = m.RocketScenes.new(engine, kanto, m.TwoFoes.new(engine), blast, balloon)
   trio:install()
+  mod.events:on("flag.changed", function(event) trio:changed(event.id) end)
   return trio
 end
 
@@ -1494,7 +1496,7 @@ return function(mod)
   local mapmaker, later = installMapmaker(m, engine, voyage, scenes.starters, mod,
     newHunt(m, engine, regions, mod, { roamers = roamers, screen = dex.screen, johto = johto }),
     { johto = johto, limit = lock.limit })
-  local trio = installTrio(m, engine, regions[1])
+  local trio = installTrio(m, engine, mod, regions[1])
   if johto then installJohtoItems(m, engine, mod) end
   local function region(id) return rowOf(list, johto, id) end
   local kanto = region(regions[1].region.id)

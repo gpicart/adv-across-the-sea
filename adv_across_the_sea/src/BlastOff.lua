@@ -1,17 +1,20 @@
--- People blown away through the roof: a flash, the ground shakes, each flies
--- off turning, smaller and smaller, stones fall where they went through, and
--- far away something twinkles.
+-- People blown away: a flash, the ground shakes, each flies off turning,
+-- smaller and smaller, and far away something twinkles for each.  Under a roof, stones
+-- fall where they went through.
 local OverMap = require((...):gsub("[^.]+$", "") .. "OverMap")
 
 local BlastOff = {}
 BlastOff.__index = BlastOff
 
 local CELL = 16
-local FLASH, FLIGHT, LATER, SHAKE, TWINKLE, OVER = 0.18, 1.0, 0.12, 0.7, 1.45, 2.1 -- seconds
+local FLASH, FLIGHT, LATER, SHAKE = 0.18, 1.0, 0.12, 0.7 -- seconds
+local TWINKLE, SHINES, APART = 1.4, 0.9, 0.16 -- when the first one shines, how long, and until the next
 local UP, SMALL, TURNS = 150, 0.35, 1.5 -- how far, how small at the end, and how many times round
 local STONES, FALL = 14, 170 -- how many, and pixels each second
 local STONE = { { 0.42, 0.26, 0.29 }, { 0.58, 0.44, 0.42 }, { 0.80, 0.69, 0.58 } }
 local STAR = { 1, 0.97, 0.75 }
+local STARS = { { -11, 4 }, { 1, -9 }, { 10, 7 } } -- around the place where they are lost from sight
+BlastOff.MARGIN = 18 -- how far that place is from a corner of the screen
 
 -- `engine`: FieldSheets, FieldView, OwSprites, Audio, Player; `now()` the time
 -- in seconds; `songs`: the sounds, { bang, fly, star }.
@@ -19,15 +22,21 @@ function BlastOff.new(engine, songs, now)
   return setmetatable({ engine = engine, songs = songs, now = now }, BlastOff)
 end
 
--- `people`: { x, y, sprite }, by their cells; `done()` once it is over.
-function BlastOff:start(people, done)
+-- `people`: { x, y, sprite }, by their cells; `done()` once it is over; `far`:
+-- under the sky, the { x, y } of the map where they are lost from sight.
+function BlastOff:start(people, done, far)
+  self.isOutside, self.far = far ~= nil, far or OverMap.corner(self.engine, 1, BlastOff.MARGIN)
   self.people, self.done, self.since, self.played = people, done, self.now(), {}
   self:sound("bang")
 end
 
-function BlastOff:sound(name)
-  if self.played[name] then return end
-  self.played[name] = true
+-- When all of it is over.
+function BlastOff.length(count) return TWINKLE + SHINES + APART * (count - 1) end
+
+function BlastOff:sound(name, moment)
+  moment = moment or name
+  if self.played[moment] then return end
+  self.played[moment] = true
   self.engine.Audio.playSe(self.songs[name])
 end
 
@@ -65,13 +74,13 @@ function BlastOff:drawStones(time, camX, camY)
   end
 end
 
-function BlastOff:drawStar(time, camX, camY)
-  local part = (time - TWINKLE) / (OVER - TWINKLE)
-  if part < 0 then return end
-  self:sound("star")
-  local arm = math.floor(math.sin(part * math.pi) * 7)
-  local x = self.engine.Player.cellX * CELL + 58 - camX
-  local y = self.engine.Player.cellY * CELL - 58 - camY
+function BlastOff:drawStar(index, time, camX, camY)
+  local part = (time - TWINKLE - APART * (index - 1)) / SHINES
+  if part < 0 or part >= 1 then return end
+  self:sound("star", index)
+  local arm = math.floor(math.sin(part * math.pi) * 6)
+  local x = math.floor(self.far.x + STARS[index][1] - camX)
+  local y = math.floor(self.far.y + STARS[index][2] - camY)
   love.graphics.setColor(STAR)
   love.graphics.rectangle("fill", x - arm, y, arm * 2 + 1, 1)
   love.graphics.rectangle("fill", x, y - arm, 1, arm * 2 + 1)
@@ -93,13 +102,13 @@ end
 function BlastOff:draw(camX, camY)
   if not self.people then return end
   local time = self.now() - self.since
-  if time >= OVER then return self:finish() end
+  if time >= BlastOff.length(#self.people) then return self:finish() end
   self:shake(time)
   if time > FLASH then self:sound("fly") end
   love.graphics.setColor(1, 1, 1, 1)
   for i, person in ipairs(self.people) do self:drawPerson(person, i, time, camX, camY) end
-  self:drawStones(time, camX, camY)
-  self:drawStar(time, camX, camY)
+  if not self.isOutside then self:drawStones(time, camX, camY) end
+  for i = 1, #self.people do self:drawStar(i, time, camX, camY) end
   if time < FLASH then
     love.graphics.setColor(1, 1, 1, 1 - time / FLASH * 0.6)
     love.graphics.rectangle("fill", -CELL * 20, -CELL * 20, CELL * 60, CELL * 60)
