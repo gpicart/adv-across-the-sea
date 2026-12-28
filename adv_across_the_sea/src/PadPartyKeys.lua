@@ -51,16 +51,54 @@ function PadPartyKeys.step(menu, by)
   return places[(at - 1 + by) % #places + 1]
 end
 
--- How many actions there are in each column.
-function PadPartyKeys.half(count)
-  return count > PadPartyKeys.MOST and math.ceil(count / 2) or count
+function PadPartyKeys.isMove(menu, action)
+  if type(action) == "table" then action = action.action end
+  return action ~= nil and (menu._fieldMoveNames or {})[action] ~= nil
+end
+
+-- Where each action goes, by its place in the engine's list: on the left what
+-- every POKéMON has, always in the same order, and on the right its moves of
+-- the field.  Without moves there is one column.  What does not fit on the
+-- left goes under the moves, but never the last one, CANCEL.
+function PadPartyKeys.columns(menu)
+  local fixed, moves = {}, {}
+  for index, action in ipairs(menu.ACTIONS) do
+    local column = PadPartyKeys.isMove(menu, action) and moves or fixed
+    column[#column + 1] = index
+  end
+  while #fixed > PadPartyKeys.MOST do moves[#moves + 1] = table.remove(fixed, PadPartyKeys.MOST) end
+  return #moves > 0 and { fixed, moves } or { fixed }
+end
+
+-- The column and the line of an action.
+local function find(columns, chosen)
+  for side, column in ipairs(columns) do
+    for line, index in ipairs(column) do
+      if index == chosen then return side, line end
+    end
+  end
+  return 1, 1
+end
+
+-- The next action up (-1) or down (1) its column, round the ends.
+function PadPartyKeys.along(columns, chosen, by)
+  local side, line = find(columns, chosen)
+  local column = columns[side]
+  return column[(line - 1 + by) % #column + 1]
 end
 
 -- The action beside this one, in the other column.
-function PadPartyKeys.across(count, chosen)
-  local half = PadPartyKeys.half(count)
-  if half == count then return chosen end
-  return chosen > half and chosen - half or math.min(count, chosen + half)
+function PadPartyKeys.across(columns, chosen)
+  local side, line = find(columns, chosen)
+  local other = columns[3 - side]
+  return other and other[math.min(line, #other)] or chosen
+end
+
+-- Where an arrow takes the cursor: `by` as in `along`, or nil to the side.
+function PadPartyKeys.actionAt(menu, by)
+  local columns = PadPartyKeys.columns(menu)
+  if by then return PadPartyKeys.along(columns, menu.actionCursor, by) end
+  return PadPartyKeys.across(columns, menu.actionCursor)
 end
 
 return PadPartyKeys

@@ -237,8 +237,8 @@ local function choose(name)
   for at, action in ipairs(party.ACTIONS or {}) do
     local label = type(action) == "table" and action.label or action
     if label == name then
-      for _ = 2, at do Kit.tap("down", 6) end
-      return true
+      Kit.tap("right", 6)
+      return Kit.press("down", function() return party.actionCursor == at end, 9)
     end
   end
   Kit.press("b", function() return not M.Stack.top() end, 20)
