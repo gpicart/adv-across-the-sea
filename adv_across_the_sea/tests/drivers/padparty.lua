@@ -77,7 +77,8 @@ local function act(wanted)
     local action = list[isItem and p.itemActionCursor or p.actionCursor]
     return (type(action) == "table" and action.action or action) == wanted
   end
-  check(Kit.press("down", chosen, 10), wanted .. " is there")
+  if not Kit.press("down", chosen, 7) then Kit.tap("right", 6) end
+  check(Kit.press("down", chosen, 7), wanted .. " is there")
   Kit.tap("a", 10)
 end
 
@@ -136,20 +137,27 @@ local function fromStart()
   U.wait(10)
 end
 
--- Four moves of the field: two columns.
+-- Four moves of the field, on the right of what is always there.
 local function columns()
   open()
   Kit.tap("up", 6)
   Kit.tap("a", 10)
-  local half = math.ceil(#menu().ACTIONS / 2)
+  local function chosen()
+    local action = menu().ACTIONS[menu().actionCursor]
+    return type(action) == "table" and action.action or action
+  end
   check(#menu().ACTIONS >= 8, "a long list of actions")
   shot("menu-1-columns")
   Kit.tap("down", 6)
+  equal(chosen(), "SWITCH", "down goes past the moves")
   Kit.tap("right", 6)
-  equal(menu().actionCursor, half + 2, "right goes to the other column")
+  check(menu()._fieldMoveNames[chosen()], "right goes to the moves")
   shot("menu-2-right")
   Kit.tap("left", 6)
-  equal(menu().actionCursor, 2, "and left back")
+  equal(chosen(), "SWITCH", "and left back")
+  Kit.tap("up", 6)
+  Kit.tap("up", 6)
+  equal(chosen(), "CANCEL", "up from SUMMARY is CANCEL")
   Kit.tap("b", 6)
   shut()
 end
@@ -284,6 +292,11 @@ local function giving()
   open({ mode = "give", item = ORAN })
   shot("give-1")
   to(BLISSEY)
+  shot("give-1-other")
+  to(XATU)
+  shot("give-1-nothing")
+  Kit.tap("up", 6)
+  Kit.press("up", function() return menu().cursor == BLISSEY end, 9)
   Kit.tap("a", 10)
   check(Kit.press("a", function() return menu().mode == "yesno" end, 5), "it asks to change items")
   shot("give-2-ask")

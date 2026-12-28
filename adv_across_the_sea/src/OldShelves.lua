@@ -29,7 +29,7 @@ local JAR = { "..kkk..", ".kaabk.", "..kkk..", ".kabbk.", "kaabbck", "kabbbck", 
 local LUCKY = { -- a MEOWTH of china that calls for luck
   ".k....k.....", "kwk..kwk.kk.", "kwwggwwkkwwk", "kwwggwwwkwwk", "kwkwwkwwkwwk", "kwwppwwbkwbk", ".kwwwwbkwwk.",
   "krrggrrkwbk.", "kwwggwwwbk..", "kwwwwwwbbk..", "kwkwwkwbk...", ".kkkkkkk...." }
-OldShelves.JAR, OldShelves.LUCKY = JAR, LUCKY
+OldShelves.JAR, OldShelves.LUCKY, OldShelves.HOLLOW = JAR, LUCKY, HOLLOW
 local LUCKY_INKS = { k = INK, w = { 255, 247, 222 }, g = Joinery.GOLD[2], p = Joinery.RED[1], r = Joinery.RED[2],
   b = { 222, 189, 156 } }
 

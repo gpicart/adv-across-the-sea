@@ -66,6 +66,7 @@ OptionWords.HELP = {
   ["adv_challenge.levelCap"] = "No level over the next LEADER's.",
   ["adv_challenge.expShare"] = "Who gets EXP. after a battle.",
   ["adv_challenge.expRate"] = "How much EXP. a battle gives.",
+  ["adv_challenge.catchExp"] = "Catching gives EXP. too.",
   ["adv_challenge.rematch"] = "Who fights you a second time.",
 
   ["adv_dex.wild"] = "Which wild POKéMON there are.",

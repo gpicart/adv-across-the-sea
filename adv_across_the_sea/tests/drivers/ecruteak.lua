@@ -160,15 +160,31 @@ local function trainers()
   beat(ROAD_37, "annanne")
 end
 
+-- The three that are closed in Crystal.
+local function homes()
+  local lead = M.Session.party[1]
+  for name, fond in pairs({ shy = 0, happy = 150, fond = 255 }) do
+    lead.friendship = fond
+    talkTo("JO_ECRUTEAK_WALKERS_HOUSE", 8, 5, "up", "walker-" .. name)
+  end
+  talkTo("JO_ECRUTEAK_WALKERS_HOUSE", 3, 5, "up", "walkers-espeon")
+  talkTo("JO_ECRUTEAK_KIMONO_HOUSE", 4, 3, "right", "dressmaker")
+  talkTo("JO_ECRUTEAK_KIMONO_HOUSE", 6, 2, "up", "a-kimono")
+  lead.hp = 1
+  talkTo("JO_ECRUTEAK_TEA_HOUSE", 4, 5, "up", "tea")
+  Kit.check(lead.hp > 1, "the tea does the POKéMON good")
+end
+
 local function town()
-  look(TOWN, { { 13, 14 }, { 44, 17 }, { 26, 20 }, { 31, 30 }, { 15, 36 }, { 31, 36 },
-    { 10, 27 }, { 42, 34 } }, "ecruteak")
+  look(TOWN, { { 13, 14 }, { 44, 17 }, { 26, 20 }, { 13, 26 }, { 21, 26 }, { 13, 32 },
+    { 31, 32 }, { 15, 38 }, { 31, 38 }, { 37, 38 }, { 10, 27 }, { 42, 36 } }, "ecruteak")
   talkTo("JO_ECRUTEAK_CENTER", 9, 5, "right", "bill")
   Kit.check(flag("BILL_AWAY"), "BILL goes home")
   Kit.equal(M.Session.party[#M.Session.party].species, EEVEE, "and leaves an EEVEE")
   talkTo("JO_ECRUTEAK_SEEKERS_HOUSE", 3, 4, "up", "seeker")
   Kit.equal(has("ITEM_ITEMFINDER"), 1, "an ITEMFINDER")
   talkTo("JO_ECRUTEAK_OLD_HOUSE", 2, 5, "up", "old-house")
+  homes()
   talkTo("JO_SAGES_HALL", 7, 4, "up", "sages")
   Kit.setFlag(J.flagId("FOG_BADGE"))
   Kit.go("JO_SAGES_HALL", 7, 4, "up")

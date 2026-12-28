@@ -46,18 +46,32 @@ end
 
 local RED_ROOF = { x = 0, y = 6, w = 80, flat = 42, high = 11, deep = 40, thick = 5, base = 3, bend = 1.4, skin = ribs }
 
--- A home with a red roof whose two sides fall, its door on the second cell.
-function EcruteakHouses.home()
+-- A home with a red roof whose two sides fall.
+local function redHome(front)
   return Picture.draw(80, 80, function(c)
     wall(c, 6, 44, 67, 34, { 28 })
     DeepRoof.shade(c, DARKER, RED_ROOF, 7, 71, 6)
+    front(c)
+    DeepRoof.draw(c, DeepRoof.tones(BRICK), RED_ROOF)
+    crest(c, 18, 4, 44)
+  end)
+end
+
+-- Its door is on the second cell.
+function EcruteakHouses.home()
+  return redHome(function(c)
     c:box(TIMBER[2], 35, 46, 2, 14)
     window(c, 40, 58, 23, 11)
     OldParts.door(c, OldParts.OAK, 16, 60, 18)
     c:box(RED[3], 16, 57, 16, 4)
     c:box(RED[2], 16, 57, 16, 1)
-    DeepRoof.draw(c, DeepRoof.tones(BRICK), RED_ROOF)
-    crest(c, 18, 4, 44)
+  end)
+end
+
+-- Where the sages live, seen from behind: one goes in from their hall.
+function EcruteakHouses.sagesHome()
+  return redHome(function(c)
+    for _, x in ipairs({ 12, 43 }) do window(c, x, 58, 23, 11) end
   end)
 end
 

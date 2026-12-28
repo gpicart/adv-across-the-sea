@@ -93,7 +93,8 @@
 --   * the trainers of a region who fight two against two
 --     (src/TrainerPairs.lua, src/KantoPairs.lua, src/JohtoPairs.lua,
 --     src/PairWalk.lua, src/PairEndings.lua;
---     docs/dev/double-battles-plan.md);
+--     docs/dev/double-battles-plan.md), and nobody who has lost closes the
+--     way (src/WayOut.lua);
 --   * its TODAY, what there is on each day of the week (src/Today.lua,
 --     src/TodayBook.lua, src/TodayWeek.lua, src/TodayJohto.lua,
 --     src/TodayHoenn.lua, src/TodayRematches.lua, src/TodayBeasts.lua,
@@ -294,7 +295,7 @@ local MODULES = {
   "RadioGivers", "WildNews", "RadioDays", "LuckyNumber", "BuenaShow",
   "Today", "TodayBook", "TodayHoenn", "TodayJohto", "TodayPlaces", "TodayRematches", "TodayBeasts",
   "DayCares", "Phone", "PhoneContacts", "PhoneHoenn", "PhonePictures", "PhoneProgress", "PhoneTrainers", "Rematches",
-  "TrainerPairs", "KantoPairs", "JohtoPairs", "HoennNumbers", "HoennRematches",
+  "TrainerPairs", "KantoPairs", "JohtoPairs", "WayOut", "HoennNumbers", "HoennRematches",
   "RegionRival", "RegionOpening", "RegionChoice", "ElmOpening", "NewGame",
   "Characters", "CharacterWalk", "CharacterPictures", "CharacterOpening", "CharacterChoice",
   "Starters", "StarterScenes", "ElmsTable",
@@ -825,6 +826,13 @@ local function installPairs(m, engine, mod, kanto, johto)
   if johto then pairsOf:add(m.JohtoPairs, johto.trainer) end
   pairsOf:install(mod.hooks)
   return pairsOf
+end
+
+-- Whoever has lost does not shut the player in.
+local function installWayOut(m, engine, mod)
+  local wayOut = m.WayOut.new(engine)
+  wayOut:install(mod.events)
+  return wayOut
 end
 
 -- Whether Advance Movesets is there with its NEW MOVES on: their TMs are in
@@ -1435,8 +1443,8 @@ end
 
 -- What other mods can ask of a region (src/RegionRows.lua), and what a test
 -- can: `land` takes the player to a region as the boat does, `calls` is what
--- makes the POKéPAD ring, `pairs` who fights together.  `johto`: its row, or
--- nil while it is closed.
+-- makes the POKéPAD ring, `pairs` who fights together, `wayOut` who steps
+-- aside.  `johto`: its row, or nil while it is closed.
 local function addRegionExports(mod, m, list, every, voyage, tests, johto)
   function mod.exports.drawnRegions() return johto and { johto.drawn } or {} end
   function mod.exports.nightLights(pair) return johto and johto.lights(pair) or nil end
@@ -1561,6 +1569,7 @@ return function(mod)
   local trainers = installRematches(m, engine, mod, kanto, johto)
   installHoennRematches(m, engine, region(m.Starters.HOST.id), lock.limit)
   local together = installPairs(m, engine, mod, kanto, johto)
+  local wayOut = installWayOut(m, engine, mod)
   local function here() return regionOf(engine.Map.current) or m.Starters.HOST.id end
   local contacts
   local dayCares = installDayCares(m, engine, mod, here, region, function(id) return contacts:isOn(id) end)
@@ -1619,5 +1628,5 @@ return function(mod)
     fitMapViewers(m, engine, mod, event.game.data.maps, regions[1])
   end, LAST)
   addExports(mod, regionOf, dex, cast.characters, scenes.starters)
-  addRegionExports(mod, m, list, everywhere, voyage, { calls = calls, pairs = together }, johto)
+  addRegionExports(mod, m, list, everywhere, voyage, { calls = calls, pairs = together, wayOut = wayOut }, johto)
 end
