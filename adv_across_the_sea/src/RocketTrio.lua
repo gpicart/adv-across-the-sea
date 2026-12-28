@@ -5,6 +5,8 @@
 --   at        where each of the three stands
 --   facing    where they look and come from there; down if it is not said
 --   walk      how many steps they come; one if it is not said
+--   outside   under the sky, where they leave in their balloon
+--   since     the region's flag from which they are there; else, always
 --   spots     the cells that start the scene, where they do not reach
 --   instead   { x, y, trainer }: who was there in the region's game, who are
 --             not; they count as beaten once these three are
@@ -159,6 +161,83 @@ RocketTrio.meetings = {
         .. "JAMES: The coffee is on WEEZING.\nIs WEEZING meant to glow?\\p"
         .. "JESSIE: It's never the lift…",
       away = "You can hear them far away:\n“Cancel our three o'clooock!”",
+    },
+  },
+  {
+    id = "tunnel", region = "hoenn", map = "EM_ROUTE116", outside = true,
+    at = { james = { x = 46, y = 12 }, meowth = { x = 47, y = 12 }, jessie = { x = 48, y = 12 } }, facing = "up",
+    spots = { { x = 45, y = 10 }, { x = 46, y = 10 }, { x = 47, y = 10 }, { x = 48, y = 10 }, { x = 49, y = 10 } },
+    since = "FLAG_RECOVERED_DEVON_GOODS", past = "FLAG_DELIVERED_DEVON_GOODS",
+    var = 0x2FF45, hidden = 0x2F48,
+    teams = {
+      jessie = { { "SEVIPER", 14 }, { "MEOWTH", 14 } },
+      james = { { "CACNEA", 14 } },
+    },
+    texts = {
+      hello = "JESSIE: Out of the way! We're here\nfor the famous talking WINGULL!\\p"
+        .. "JAMES: PEEKO! We've walked since\nthis morning to steal her.\\p"
+        .. "MEOWTH: The sailor just went by\nwith her. Somebody was faster!\\p"
+        .. "JESSIE: In blue? With a bandanna?\nThey stole our robbery!\\p"
+        .. "JAMES: And then you took her back,\nso that's you we should be mad at.",
+      defeat = { jessie = "Robbed of a robbery and\nbeaten by a kid!",
+        james = "CACNEA, no hugs now!\nOuch! Ouch!" },
+      victory = { jessie = "At last, something went\nas planned!",
+        james = "Good CACNEA!\n…Ouch! No hugs!" },
+      won = "JESSIE: This sea air is bad for\nmy hair and for my luck.\\p"
+        .. "MEOWTH: That WINGULL is looking at\nus. She's laughing.\\p"
+        .. "JAMES: Is it me, or is the ground\ngetting smaller?",
+      away = "You can hear them far away:\n“We'll take the next booooat!”",
+    },
+  },
+  {
+    id = "chimney", region = "hoenn", map = "EM_MT_CHIMNEY", outside = true,
+    at = { james = { x = 9, y = 14 }, meowth = { x = 10, y = 14 }, jessie = { x = 11, y = 14 } }, facing = "up",
+    spots = { { x = 10, y = 12 }, { x = 11, y = 12 }, { x = 12, y = 12 } },
+    since = "FLAG_DEFEATED_EVIL_TEAM_MT_CHIMNEY", past = "FLAG_BADGE04_GET",
+    var = 0x2FF46, hidden = 0x2F49,
+    teams = {
+      jessie = { { "SEVIPER", 23 }, { "DUSTOX", 23 }, { "MEOWTH", 23 } },
+      james = { { "CACNEA", 23 } },
+    },
+    texts = {
+      hello = "JESSIE: Are they gone? The red\nones? The blue ones? All of them?\\p"
+        .. "JAMES: We hid behind a rock until\nit was over. It was a warm rock.\\p"
+        .. "MEOWTH: They left a METEORITE in\nthat machine. A star for free!\\p"
+        .. "JESSIE: A rock from space! The\nBOSS will put it on his desk!\\p"
+        .. "JAMES: And there you are, in the\nmiddle. As always.",
+      defeat = { jessie = "I've got ash in my\nhair! ASH! In my HAIR!",
+        james = "I'm melting, and it's\nnot only the volcano." },
+      victory = { jessie = "Tremble, volcano!\nOh. It does. Stop!",
+        james = "We won on top of a\nvolcano! Take a photo!" },
+      won = "MEOWTH: The ground is shaking.\\p"
+        .. "JAMES: Volcanoes do that before\nthey…\\p"
+        .. "JESSIE: Don't you dare say it!",
+      away = "You can hear them far away:\n“We only wanted a staaar!”",
+    },
+  },
+  {
+    id = "safari", region = "hoenn", map = "EM_ROUTE121", outside = true,
+    at = { james = { x = 36, y = 7 }, meowth = { x = 37, y = 7 }, jessie = { x = 38, y = 7 } }, walk = 0,
+    spots = { { x = 37, y = 8 }, { x = 38, y = 8 } },
+    var = 0x2FF47, hidden = 0x2F4A,
+    teams = {
+      jessie = { { "SEVIPER", 32 }, { "DUSTOX", 32 }, { "MEOWTH", 32 } },
+      james = { { "CACNEA", 32 }, { "CHIMECHO", 32 } },
+    },
+    texts = {
+      hello = "JAMES: ¥500 each! Who pays that\nto walk on grass?\\p"
+        .. "JESSIE: Nobody pays! We'll say\nthat we're the gardeners.\\p"
+        .. "MEOWTH: And me? I'm the one who\nneeds a ticket and a leash…\\p"
+        .. "JESSIE: You're the lawn mower.\\p"
+        .. "JAMES: Lend us ¥1,500, kid.\n…No? Then we'll have to insist!",
+      defeat = { jessie = "Fine! We'll look at the\ngrass from out here!",
+        james = "CHIMECHO, ring for\nsomebody. Anybody." },
+      victory = { jessie = "Three for the SAFARI,\nplease!",
+        james = "Keep the change!\nOh. There's no change." },
+      won = "MEOWTH: The man at the door is\nlooking at us.\\p"
+        .. "JAMES: He says he'll let us see\nthe park from above. For free!\\p"
+        .. "JESSIE: From above?\nWhat do you mean, from abo…",
+      away = "You can hear them far away:\n“What a lovely vieeew!”",
     },
   },
 }

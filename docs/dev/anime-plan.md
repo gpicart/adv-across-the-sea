@@ -35,8 +35,8 @@ EKANS and KOFFING have evolved by POKéMON TOWER, as there.
 | Hoenn | SEVIPER, MEOWTH; DUSTOX from MT. CHIMNEY on | CACNEA; CHIMECHO on ROUTE 121 |
 | Johto | EKANS, MEOWTH, WOBBUFFET | KOFFING, WEEPINBELL |
 
-They come in a balloon and leave through the air, or through the roof where a
-balloon does not fit (`src/BlastOff.lua`). Where they are and what they say is in
+They leave through the roof (`src/BlastOff.lua`) or, outside, in a balloon that
+does not get far (`src/Balloon.lua`). Where they are and what they say is in
 `src/RocketTrio.lua`, and `src/RocketScenes.lua` plays it. Their motto is our own, with none of the anime's words.
 
 ## The end
@@ -83,7 +83,7 @@ those would not appear.
 | --- | --- | --- |
 | 1 | JESSIE, JAMES, MEOWTH and MT. MOON; story battles against two in Kanto and Hoenn (done) | `main` |
 | 2 | The other three of Kanto (done) | `main` |
-| 3 | The balloon and the three of Hoenn | `main` |
+| 3 | The balloon and the three of Hoenn (done) | `main` |
 | 4 | The small things in Kanto and Hoenn (done) | `main` |
 | 5 | The three of Johto, and its small things | `johto` |
 | 6 | The GS BALL and CELEBI | `johto` |
