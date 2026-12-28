@@ -39,6 +39,8 @@ local function home(id, at, mats, things, people, signs)
     doors = { { 4, 7, "down", to = TOWN, at = at } } }
 end
 
+local BELL = "A bell as old as the towers. There's\nnot a speck of dust on it."
+
 -- One of the sages who keep the way to the tower, by the BADGE that opens it.
 local GUARD = {
   { "ifSet", "FOG_BADGE", yes = {
@@ -121,21 +123,20 @@ return {
     id = "JO_SAGES_HALL",
     mapType = INSIDE,
     song = "MUS_RG_POKE_TOWER",
-    room = { walls = "dojo", width = 15, height = 13 },
+    room = { walls = "sages", width = 15, height = 14 },
     things = {
-      { "fan", 1, 0 }, { "banner", 3, 0 }, { "scroll", 5, 0 }, { "towerUp", 7, 0 }, { "scroll", 9, 0 },
-      { "banner", 10, 0 }, { "fan", 12, 0 }, { "statue", 1, 7 }, { "statue", 12, 7 }, { "mats", 5, 5 },
-      { "dojoMat", 6, 12 },
+      { "sagesBell", 1, 2 }, { "sagesLamp", 5, 3 }, { "sagesLamp", 9, 3 },
+      { "entrance", 6, 13 }, { "windLeaves", 5, 1 },
     },
-    doors = { { 7, 12, "down", to = TOWN, at = 6 },
-      { 7, 1, "opening", to = TOWN, at = 11 } },
+    doors = { { 7, 13, "down", to = TOWN, at = 6 },
+      { 7, 2, "opening", to = TOWN, at = 11 } },
     people = {
-      { "sage", 7, 2, "down", name = "guard", hidden = "SAGE_ASIDE", talk = GUARD },
-      { "sage", 11, 5, "left", name = "wise", talk = {
+      { "sage", 7, 3, "down", name = "guard", hidden = "SAGE_ASIDE", talk = GUARD },
+      { "sage", 11, 7, "left", name = "wise", talk = {
         { "say", "The tower behind this hall has nine\nroofs, and soothes whoever sees it.\\p"
           .. "When the other one burned, both birds\nleft. One day they'll come back." },
       } },
-      { "sage", 3, 6, "right", name = "young", talk = {
+      { "sage", 3, 9, "right", name = "young", talk = {
         { "ifSet", "BEASTS_GONE", yes = {
           { "say", "RAIKOU, ENTEI and SUICUNE are awake!\nIs the legend coming true?" },
         }, no = {
@@ -144,6 +145,6 @@ return {
         } },
       } },
     },
-    signs = { { 5, 1, "“What burns, lights the way.”" }, { 9, 1, "“The bell rings for the pure.”" } },
+    signs = { { 1, 4, BELL }, { 2, 4, BELL } },
   },
 }
