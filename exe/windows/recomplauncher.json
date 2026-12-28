@@ -1,0 +1,16 @@
+{
+  "$schema": "https://recomplauncher.com/schema/recomplauncher.json",
+  "format": 1,
+  "name": "@TITLE@",
+  "repo": "gpicart/adv-across-the-sea",
+  "inputs": [
+    { "id": "rom-emerald", "label": "Your Pokemon Emerald ROM (.gba, or a .zip / .7z that holds it). The US English release.", "formats": [{ "type": "file", "extensions": ["gba", "zip", "7z"] }] },
+    { "id": "rom-kanto", "label": "Your Pokemon FireRed or LeafGreen ROM (.gba, or a .zip / .7z that holds it). The US English release, version 1.0 or 1.1.", "formats": [{ "type": "file", "extensions": ["gba", "zip", "7z"] }] }
+  ],
+  "games": [
+    { "id": "@IDENTITY@", "name": "@TITLE@", "args": ["{input:rom-emerald}", "{input:rom-kanto}"], "inputs": ["rom-emerald", "rom-kanto"] }
+  ],
+  "start": {
+    "program": ["@TITLE@.exe"]
+  }
+}

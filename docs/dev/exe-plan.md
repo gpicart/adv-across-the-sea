@@ -158,6 +158,24 @@ A start by hand always passes through the first screen, for the moment the
 ship takes to leave: the licence wants the engine's credit shown by whatever
 starts the game, and that screen has it. Drivers skip it.
 
+## RecompLauncher
+
+The Windows folder carries a `recomplauncher.json` (`exe/windows/recomplauncher.json`),
+written after gen1recomp's own: one game, two files asked for (Emerald, and
+FireRed or LeafGreen), handed to the program as its arguments. The first
+screen reads ROMs named that way only while a game is missing, so a start
+with both on board does not read them again.
+
+It has not been tried in RecompLauncher, nor checked against its schema, and
+a Release with two Windows zips may need telling them which one to take.
+Sending the game to their catalogue is the owner's to do.
+
+## Tests
+
+`scripts/test.sh` also runs `exe/tests/*_test.lua`: `old_saves_test.lua`
+copies saves on a pretend disk. `exe/tests/leave.lua` is a driver
+(`exe/driver.sh`). The first screen has no test of its own: it is looked at.
+
 ## What else the engine took from its launcher
 
 - **Icons.** `src/ui/kit/Icons.lua` reads two sheets from the launcher's
