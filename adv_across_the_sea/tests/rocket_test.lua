@@ -146,9 +146,14 @@ local x, y, size = BlastOff.flight(-1, 1)
 t.check(x == 0 and y == 0 and size == 1, "each waits for their turn")
 x, y, size = BlastOff.flight(9, -1)
 t.check(x < 0 and y < -100 and size < 0.5, "and ends far away")
+t.check(BlastOff.length(3) > BlastOff.length(1), "a star for each")
+local corner = Kit.module("OverMap").corner
+local screen4x3 = { FieldView = { _viewW = 256, _viewH = 192 }, Player = { cellX = 10, cellY = 10 } }
+local right, left = corner(screen4x3, 1, 18), corner(screen4x3, -1, 18)
+t.equal(right.x .. " " .. left.x .. " " .. right.y, "278 58 90", "by the corners of the screen, whatever its size")
 
 -- The balloon.
-for name, rows in pairs({ envelope = BalloonArt.envelope, ropes = BalloonArt.ropes, basket = BalloonArt.basket }) do
+for name, rows in pairs({ back = BalloonArt.back, basket = BalloonArt.basket }) do
   local isWhole = true
   for _, row in ipairs(rows) do
     isWhole = isWhole and #row == #BalloonArt.basket[1]

@@ -5,6 +5,17 @@
 local OverMap = {}
 
 local PLAYER_X, PLAYER_Y = 112, 72 -- where the player stands on the small screen
+local CELL, WIDTH, HEIGHT = 16, 240, 160
+
+-- The { x, y } of the map by a corner of the screen, up on the left (`side` -1)
+-- or on the right (1), `margin` pixels from both edges.  `engine`: FieldView
+-- and Player.
+function OverMap.corner(engine, side, margin)
+  local view, player = engine.FieldView, engine.Player
+  local width, height = view._viewW or WIDTH, view._viewH or HEIGHT
+  return { x = player.cellX * CELL + CELL / 2 + side * (width / 2 - margin),
+    y = player.cellY * CELL + CELL / 2 - height / 2 + margin }
+end
 
 -- `engine`: FieldSheets and Player; `draw(camX, camY)`.
 function OverMap.install(engine, draw)
