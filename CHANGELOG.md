@@ -4,6 +4,7 @@
 
 - A house for sale in CELADON CITY, to the right of the POKéMON CENTER, for ¥10,000. Its owner is at the door. Inside there are a bed, where your POKéMON rest, and a PC. A game saved where the house stands now goes on beside it.
 - That house is decorated from its PC as a SECRET BASE is in Hoenn: DECORATE has your tables, plants, posters, mats, toys and dolls, up to 16 in the house. A piece stands in one place at a time, be it the SECRET BASE, your bedroom or the house. Whoever sold it leaves a table, a cushion and a doll in the PC for your first visit.
+- CELADON CITY's DEPT. STORE sells decorations on 4F, behind the case with the dolls: the 90 that Hoenn's shops have, at the same prices, in four lists. What is only won or given in Hoenn is not for sale. They go to your PC, for the house, your bedroom or a SECRET BASE.
 - When a trainer calls you, two times in three it is to ask for a battle, in both regions, if any of those in your PHONE has a stronger team. Before, nearly all of them only chatted: in Kanto one in five wanted a battle on a given day, and in Hoenn it was Emerald's rule, which is rarer still. In Hoenn those who ask are the ones whose next team is no stronger than the next LEADER's best POKéMON.
 - Every POKéMON on the maps cries when you talk to it. A few of Kanto's and Hoenn's did not: CERULEAN CITY's SLOWBRO, PEWTER CITY's JIGGLYPUFF, MT. CHIMNEY's POOCHYENA and those in the gardens of the DAY CARES.
 - The title screen has a new picture, with a pagoda before the sun, a new ship and new letters.

@@ -7,6 +7,8 @@
 --           `floats` is for who is in the water without being a swimmer,
 --           `name` tells two of the same apart, `hidden` is the flag they are
 --           not seen with, `restless` looks around and `wanders` walks about.
+--           `raised` is how many pixels over the floor, on some furniture
+--           (src/DecorCounter.lua).
 --           `trainer` is their battle in the region's story, which begins when
 --           they see the player `sight` cells away, and `talk` what they say
 --           afterwards, after the steps of `won`; `found` is the item in a ball;
@@ -33,7 +35,7 @@ local RoomGates = require(folder .. "RoomGates")
 
 local OwnEvents = {}
 
-local WATER = 1
+local WATER, OVER_ALL = 1, 13
 local STAND = { up = 7, down = 8, left = 9, right = 10 } -- MOVEMENT_TYPE_FACE_
 local LOOK_AROUND, WANDER = 1, 2
 local TRAINER, HIDDEN_ITEM = 1, 7
@@ -42,8 +44,10 @@ local function movement(row)
   return row.restless and LOOK_AROUND or row.wanders and WANDER or STAND[row[4]]
 end
 
--- Who is in the water is as low as who comes to them on a POKéMON.
+-- Who is in the water is as low as who comes to them on a POKéMON; what stands
+-- on furniture is not cut by the top of it.
 local function level(place, row)
+  if row.raised then return OVER_ALL end
   return (row.floats or row[1]:find("_WATER$")) and WATER or MapGrid.heightAt(place, row[2], row[3])
 end
 
@@ -56,7 +60,7 @@ local function person(place, index, row, sprite, flags, key)
     scriptKey = key, movementType = movement(row), movement = "STAY",
     range = row[4]:upper(), rangeX = row.wanders and 1 or 0, rangeY = row.wanders and 1 or 0, kind = 0,
     trainerType = row.trainer and TRAINER or 0, trainerRange = row.sight or 0,
-    sight = row.sight or 0,
+    sight = row.sight or 0, raised = row.raised,
   }
 end
 

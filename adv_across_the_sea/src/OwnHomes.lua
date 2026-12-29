@@ -2,6 +2,7 @@
 -- rooms, what is said in them, and the buildings in their cities.
 local folder = (...):gsub("[^.]+$", "")
 local CeladonHouse = require(folder .. "CeladonHouse")
+local DecorCounter = require(folder .. "DecorCounter")
 local DecoratedRoom = require(folder .. "DecoratedRoom")
 local HomeDecor = require(folder .. "HomeDecor")
 local HomePc = require(folder .. "HomePc")
@@ -65,20 +66,25 @@ function OwnHomes:install(things, tiles)
   RegionCache.install(engine.Dataset.cache(), region, self.import)
   RegionWarps.install(region, RegionWarps.written(region), engine.MapCatalog)
   RoomPcs.install(engine, region.places)
+  DecorCounter.install(engine.ShopSkin)
+  DecorCounter.raise(engine.Objects)
   self:decorate(PieceSheet.new(engine, engine.Dataset.cache()))
   CeladonHouse.lock(engine.Collision, function() return self:isSet(CeladonHouse.SOLD) end)
 end
 
 -- What a step can name (src/OwnScripts.lua).
 function OwnHomes:words()
-  local names = self.names
-  return { flags = self.flags, vars = self.vars, items = names.items.byName, songs = names.songs.byName,
-    specials = names.specials.byName, decorations = names.decorations.byName }
+  local names, counter = self.names, DecorCounter.add(self.engine, self.region.lists)
+  return { flags = self.flags, vars = self.vars, marts = counter.marts, lists = counter.lists,
+    items = names.items.byName, songs = names.songs.byName, specials = names.specials.byName,
+    decorations = names.decorations.byName }
 end
 
+-- Of Kanto's; what it does not have, as a doll, is Emerald's.
 function OwnHomes:sprite(who)
   local region, numbers = self.kanto.region, self.kanto.numbers.from.event_objects.byName
-  return assert(numbers[who], who) + region.sprites, region.id
+  if numbers[who] then return numbers[who] + region.sprites, region.id end
+  return assert(self.names.event_objects.byName[who], who)
 end
 
 function OwnHomes:writeEvents(bundle)
@@ -100,7 +106,9 @@ function OwnHomes:addAll(maps)
   self:writeEvents(bundle)
   OwnMaps.install(self.region, self.import, engine, self.names.songs.byName, maps, bundle, function() end)
   CeladonHouse.build(maps)
-  engine.Space.attachEventsToMaps({ [CeladonHouse.MAP] = maps[CeladonHouse.MAP] }, bundle)
+  local visited = {}
+  for _, visit in ipairs(self.region.visits) do visited[visit.id] = maps[visit.id] end
+  engine.Space.attachEventsToMaps(visited, bundle)
 end
 
 return OwnHomes
