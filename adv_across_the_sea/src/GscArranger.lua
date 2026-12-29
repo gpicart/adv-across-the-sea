@@ -77,6 +77,8 @@ local RISE = 0.008 -- louder for each key over the middle of what is sung
 local FALL, SOFTEST = 0.04, 0.55 -- softer for each key over what is `sweet`, and how much at the most
 local DRAWN, CLIPPED = 0.97, 0.9 -- how much of its length a note lasts
 local SHORTEST = 9 -- units
+local QUICK = 24 -- units, an eighth: up to here the notes of who plays them `apart` do not touch
+local QUICKEST = 0.85 -- of a sixteenth or less, that has no time for more
 local STRUCK = 96 -- how hard what is added is played
 
 local Work = {}
@@ -229,6 +231,14 @@ local function sweetened(instrument, key)
   return math.max(SOFTEST, 1 - FALL * math.max(0, key - (instrument.sweet or key)))
 end
 
+-- How long `note` lasts, by who plays it.  A jingle is one chord after another,
+-- and those stay whole.
+function Work:tongued(instrument, note)
+  local heard = self:heard(note)
+  if not instrument.apart or self.row.mix == "jingle" or note.length > QUICK then return heard end
+  return math.min(heard, note.length * (note.length <= STEP and QUICKEST or instrument.apart))
+end
+
 -- `stays`: it is not moved to where the instrument is at home.
 function Work:sing(role, who, share, shift, only, stays)
   local names = type(who) == "table" and who or { who }
@@ -243,7 +253,7 @@ function Work:sing(role, who, share, shift, only, stays)
     for _, part in ipairs(moved) do
       GscBand.sing(singer, part[1], shift + part[2], function(note, key)
         if role == "lead" and not self.layer and key < (self.row.floor or 0) then return end
-        self:put(track, note.at, self:heard(note), key,
+        self:put(track, note.at, self:tongued(singer, note), key,
           force(note, note.number) * lift * (1 + RISE * (note.key - center)) * sweetened(singer, key))
       end)
     end
