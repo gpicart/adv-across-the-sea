@@ -73,7 +73,7 @@ function RoundTower:disc(line, radius, paint)
   local function isOn(x, y) return ((x - self.pole) / radius) ^ 2 + ((y - line) / high) ^ 2 <= 1 end
   for y = math.floor(line - high), math.ceil(line + high) do
     for x = math.floor(self.pole - radius), math.ceil(self.pole + radius) do
-      local isRim = y < line and not isOn(x, y - 1)
+      local isRim = y < line and not isOn(x, y - 1) or math.abs(x - self.pole) > radius - 1
       if isOn(x, y) then self.canvas:dot(isRim and self.ink or paint(x, y), x, y) end
     end
   end
