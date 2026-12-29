@@ -50,7 +50,7 @@ local function board()
   end)
 end
 -- At the back door, which the roof hides: as wide as the path.
-local function mat()
+function Yard.mat()
   return Picture.draw(32, 16, function(c)
     c:box(INK, 1, 3, 30, 11) c:box({ 90, 148, 206 }, 2, 4, 28, 9) c:box({ 148, 198, 239 }, 3, 5, 26, 7)
     c:box({ 90, 148, 206 }, 4, 6, 24, 5)
@@ -58,7 +58,7 @@ local function mat()
   end)
 end
 function Yard.add(all)
-  all.backMat = { cells = { 2, 1 }, high = 1, flat = true, draw = mat }
+  all.backMat = { cells = { 2, 1 }, high = 1, flat = true, draw = Yard.mat }
   all.bed = { cells = { 1, 1 }, high = 1, flat = true, draw = bed }
   all.rail = { cells = { 1, 1 }, high = 1, draw = across(true, true) }
   all.railLeft = { cells = { 1, 1 }, high = 1, draw = across(false, true) }

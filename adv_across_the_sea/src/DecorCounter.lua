@@ -6,6 +6,7 @@ local DecorCounter = { MAP = "FR_CELADON_CITY_DEPARTMENT_STORE_4F" }
 
 local MENU, SOLD_IN, KEY = "decorKinds", "decorations", "homes:mart:"
 local ON_GLASS = 7
+local UNDER_ALL = 255
 local HOME = "DECOR2" -- of the engine's two ways to say it, "I'll send it home"
 
 -- The lists, each of some of Emerald's kinds of decoration, in its order.
@@ -78,7 +79,8 @@ function DecorCounter.install(skin)
   end
 end
 
--- What a map has on some furniture is drawn over the floor of its cell.
+-- What a map has on some furniture is drawn over the floor of its cell, and
+-- what `isFlat` is under everybody and walked on.
 function DecorCounter.raise(objects)
   local forDraw = objects.forDraw
   function objects.forDraw(...)
@@ -86,6 +88,9 @@ function DecorCounter.raise(objects)
     for _, one in ipairs(all) do
       local raised = one.def and one.def.raised
       if raised then one.raiseY = -raised end
+      if one.def and one.def.isFlat then
+        one.passable, one.fixedPriority, one.subpriority = true, true, UNDER_ALL
+      end
     end
     return all
   end

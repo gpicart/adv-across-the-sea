@@ -220,6 +220,10 @@
 --     (src/HomeGarden.lua), its pen (src/HomePen.lua, src/PenVisitors.lua,
 --     src/PenArt.lua, src/PenPage.lua, src/PenScreen.lua), and what is
 --     improved in it (src/HomeWorks.lua);
+--   * Hoenn's SECRET BASES as one more house (src/HoennBases.lua): HIRE in
+--     their PC (src/BasePc.lua), and a door for their wall (src/BaseDoor.lua,
+--     src/BaseArt.lua) to the yard they share (src/PlaceBaseYard.lua,
+--     src/PaintedBaseYard.lua, src/HostLayout.lua);
 --   * who the player can be (src/Characters.lua): on the map
 --     (src/CharacterWalk.lua, src/CharacterSheets.lua) and in pictures
 --     (src/CharacterPictures.lua); Ethan and Lyra are drawn by us
@@ -1392,7 +1396,7 @@ return function(mod)
   end
   local homes = m.OwnHomes.new(m.Homes, engine, regions[1], mod.save, mod.find, function() return clockOf(mod) end)
   homes:install(m.MapThings, m.HostTiles.new(regions[1].import, engine.NativePack.decodePalettes))
-  mod.events:on("map.entered", function() homes.pen:pass() end)
+  mod.events:on("map.entered", function() homes:entered() end)
   local cast = installCharacters(m, engine, regions, mod)
   dressHeroes(engine, looks.pictures, cast.walk)
   installNewGame(m, engine, regions, cast)

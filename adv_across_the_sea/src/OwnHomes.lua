@@ -1,11 +1,15 @@
 -- Puts the houses that the player can buy (src/Homes.lua) in the game: their
 -- rooms, what is said in them, and the buildings in their cities.
 local folder = (...):gsub("[^.]+$", "")
+local BaseArt = require(folder .. "BaseArt")
+local BaseDoor = require(folder .. "BaseDoor")
+local BasePc = require(folder .. "BasePc")
 local CeladonHouse = require(folder .. "CeladonHouse")
 local ClerkPlacing = require(folder .. "ClerkPlacing")
 local ClerkShop = require(folder .. "ClerkShop")
 local DecorCounter = require(folder .. "DecorCounter")
 local DecoratedRoom = require(folder .. "DecoratedRoom")
+local HoennBases = require(folder .. "HoennBases")
 local HirePage = require(folder .. "HirePage")
 local HomeClerks = require(folder .. "HomeClerks")
 local HomeDecor = require(folder .. "HomeDecor")
@@ -31,9 +35,14 @@ local RegionCache = require(folder .. "RegionCache")
 local RegionWarps = require(folder .. "RegionWarps")
 local RoomPcs = require(folder .. "RoomPcs")
 
+local HOENNS = "^EM_"
+
 local OwnHomes = {}
 OwnHomes.__index = OwnHomes
 
+-- The first list of a base's PC, far from those of the boats
+-- (src/VoyageScenes.lua).
+local BASE_PC = 900
 -- Nobody is drawn for them.
 local NOBODY = { exists = function() return false end, read = function() end }
 
@@ -58,8 +67,18 @@ function OwnHomes:setFlag(name, isOn, adapters)
   if adapters.onFlagChanged then adapters.onFlagChanged(flag, isOn) end
 end
 
--- What the player has done in Kanto.
-function OwnHomes:progress()
+function OwnHomes:hoenn()
+  local flags, store, badges = self.names.flags.byName, self.engine.Space.getStore(), 0
+  local function has(name) return self.engine.Flags.getFlag(store, nil, assert(flags[name], name)) == true end
+  for number = 1, RegionBadges.EACH do
+    if has(("FLAG_BADGE%02d_GET"):format(number)) then badges = badges + 1 end
+  end
+  return { badges = badges, league = has("FLAG_SYS_GAME_CLEAR") }
+end
+
+-- What the player has done in the region of a map.
+function OwnHomes:progress(mapId)
+  if mapId:find(HOENNS) then return self:hoenn() end
   local numbers, store = self.kanto.numbers, self.engine.Space.getStore()
   local won = numbers:flag(numbers.from.flags.byName.FLAG_SYS_GAME_CLEAR)
   return { badges = self.badges:countOf(self.kanto, store),
@@ -71,9 +90,15 @@ function OwnHomes:openPens()
   local engine = self.engine
   self.pen = HomePen.new(engine, { places = self.region.places, save = self.save, now = self.now,
     species = self.names.species.byName, page = PenPage.new(engine),
-    progress = function() return self:progress() end, isSet = function(name) return self:isSet(name) end,
+    progress = function(mapId) return self:progress(mapId) end, isSet = function(name) return self:isSet(name) end,
     setFlag = function(...) self:setFlag(...) end })
   PenArt.install(engine, PenVisitors.MOST, function(spot) return self.pen:speciesAt(spot) end, love.timer.getTime)
+end
+
+-- When a map is entered.
+function OwnHomes:entered()
+  self.works:share()
+  self.pen:pass()
 end
 
 -- The rooms that can be decorated, by map.
@@ -105,20 +130,39 @@ end
 
 -- The clerks: how they are put in a room, and the page that hires them.
 function OwnHomes:staff()
-  local engine, list = self.engine, HomeClerks.LIST
-  self.clerks = HomeClerks.new(engine, self.region.places, self.flags, self.save, LentClerks.new(engine, self.find))
+  local engine, list = self.engine, HomeClerks.listOf(HoennBases.HOME)
+  self.bases = HoennBases.new(engine)
+  self.clerks = HomeClerks.new(engine, self.region.places, self.flags, self.save, LentClerks.new(engine, self.find),
+    self.bases)
   HomeLook.install(engine, function(who) return self:sprite(who) end)
   local placing = ClerkPlacing.new(engine, self.clerks, list, function(who) return (self:sprite(who)) end)
   placing:install()
-  self.hiring = HirePage.new(engine, self.clerks, placing,
-    HomeWorks.new(engine, self.region.places, self.flags, self.names.items.byName))
+  self.works = HomeWorks.new(engine, self.region.places, self.flags, self.names.items.byName,
+    function() return self.bases:home() end)
+  self.hiring = HirePage.new(engine, self.clerks, placing, self.works)
   self.badges = RegionBadges.new(engine, { self.kanto })
   self.decor.words = placing.words
-  self.decor.shown = function()
-    ClerkShop.fill(engine.Marts, self.badges:countOf(self.kanto, engine.Space.getStore()), self.names.items.byName)
-    HomeLook.dress(engine)
-    self.clerks:showAll()
+  self.decor.shown = function() self:showStaff() end
+  self:openBases(placing)
+end
+
+function OwnHomes:showStaff()
+  local engine = self.engine
+  ClerkShop.fill(engine.Marts, self:progress(engine.Map.current).badges, self.names.items.byName)
+  HomeLook.dress(engine)
+  self.clerks:showAll()
+end
+
+-- The SECRET BASES of Hoenn: the same clerks, and the door to their yard.
+function OwnHomes:openBases(placing)
+  local engine, yard = self.engine, nil
+  for _, place in ipairs(self.region.places) do
+    if place.id == HoennBases.YARD then yard = place end
   end
+  BaseArt.install(engine)
+  self.bases:install(function() self:showStaff() end, function() self.clerks:leaveBase() end)
+  self.basePc = BasePc.new(engine, function(...) self.hiring:open(...) end)
+  BaseDoor.new(engine, self.bases, self.clerks, yard):install(function(id) return id == placing:number("door") end)
 end
 
 -- `things` and `tiles` are as in src/OwnImport.lua.
@@ -144,12 +188,12 @@ function OwnHomes:words()
   return { flags = self.flags, vars = self.vars, marts = counter.marts, lists = counter.lists,
     items = names.items.byName, songs = names.songs.byName, specials = names.specials.byName,
     decorations = names.decorations.byName,
-    own = OwnCalendar.install(self.region, self.engine, { self.garden, self.pen }) }
+    own = OwnCalendar.install(self.region, self.engine, { self.garden, self.pen, self.basePc }) }
 end
 
 -- Of Kanto's; what it does not have, as a doll, is Emerald's.
 function OwnHomes:sprite(who)
-  local own = HomeLook.numberOf(who) or PenArt.numberOf(who)
+  local own = HomeLook.numberOf(who) or PenArt.numberOf(who) or BaseArt.numberOf(who)
   if own then return own end
   local region, numbers = self.kanto.region, self.kanto.numbers.from.event_objects.byName
   if numbers[who] then return numbers[who] + region.sprites, region.id end
@@ -158,7 +202,8 @@ end
 
 function OwnHomes:writeEvents(bundle)
   local out = { scripts = {}, texts = {} }
-  local writer, sprite = OwnScripts.new(self:words(), out), function(who) return self:sprite(who) end
+  local words = self:words()
+  local writer, sprite = OwnScripts.new(words, out), function(who) return self:sprite(who) end
   for _, place in ipairs(self.region.places) do
     bundle.events[place.id] = OwnEvents.of(self.region, place, writer, sprite)
     if place.decor then HomeDecor.addDolls(bundle.events[place.id], self.names) end
@@ -166,7 +211,9 @@ function OwnHomes:writeEvents(bundle)
   end
   OwnVisits.add(self.region, bundle.events, writer, sprite)
   for name, rows in pairs(out.scripts) do rawset(bundle.scripts, name, rows) end
-  for name, words in pairs(out.texts) do bundle.text[name] = self.engine.TextIR.fromAscii(words) end
+  for name, said in pairs(out.texts) do bundle.text[name] = self.engine.TextIR.fromAscii(said) end
+  for _, visit in ipairs(HoennBases.visits()) do self.clerks:settle(visit.id, bundle.events[visit.id].objects) end
+  BasePc.add(bundle.scripts, self.engine.Multichoice.LISTS, self.region.lists + BASE_PC, words.own.baseHire)
 end
 
 -- When the game is ready; `maps`: the game's.

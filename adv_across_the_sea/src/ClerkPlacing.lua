@@ -16,6 +16,14 @@ local WORDS = {
   gText_ReturnDecorationToPC = "Send the %s away?",
   gText_DecorationReturnedToPC = "The %s is off.\nHIRE calls them back.",
 }
+-- And of the door of a SECRET BASE.
+local OF_DOOR = {
+  gText_PlaceItHere = "Put the %s here?",
+  gText_CantBePlacedHere = "It goes on a free wall, with\nroom before it.",
+  gText_CancelDecorating = "Leave the %s as before?",
+  gText_ReturnDecorationToPC = "Take the %s down?",
+  gText_DecorationReturnedToPC = "The %s is down.\nHIRE puts it up again.",
+}
 
 -- `engine`: Decorations, DecorBox, DecorScreen, Fade, Player, RomText and
 -- SecretBase; `clerks`: src/HomeClerks.lua; `list`: its LIST; `sprite(who)`:
@@ -24,7 +32,7 @@ function ClerkPlacing.new(engine, clerks, list, sprite)
   local self = setmetatable({ engine = engine, clerks = clerks, pieces = {} }, ClerkPlacing)
   for i, clerk in ipairs(list) do
     self.pieces[FIRST + i] = { id = clerk.id, sprite = sprite(clerk.who), name = clerk.name,
-      title = clerk.title }
+      title = clerk.title, words = clerk.isDoor and OF_DOOR or WORDS }
   end
   function self.words(...) return self:text(...) end
   return self
@@ -43,7 +51,8 @@ function ClerkPlacing:text(key, vars)
   local piece = screen.mode and self.pieces[screen.mode.decor]
   if screen._marked then self.marked = screen._marked.clerk end
   local id = piece and piece.id or screen.mode and screen.mode.kind == "putaway" and self.marked
-  if id and WORDS[key] then return WORDS[key]:format(self.pieces[self:number(id)].title) end
+  local own = id and self.pieces[self:number(id)]
+  if own and own.words[key] then return own.words[key]:format(own.title) end
   return self.engine.RomText.plain(key, vars and { stringVars = vars } or nil)
 end
 
