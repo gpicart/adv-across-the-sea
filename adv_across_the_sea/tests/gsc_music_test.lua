@@ -210,7 +210,22 @@ local function top(list)
 end
 local sung, square = top(high.leadflute), top(high.leadalsosoft)
 t.check(sung.key > 82 and sung.level < top(plain.leadstrings).level, "the highest one is not shrill")
-t.check(square.level <= sung.level + 1, "nor its square")
+local crest = top(layered({ turn = 1, enters = 0, up = 12, lead = "strings", also = { "soft", 0, 1, "strings" } })
+  .leadalsosoft)
+t.check(square.level < crest.level, "nor its square")
+
+-- Each note as the game plays it: as hard as the others and until the next one,
+-- with a breath only before the same key again.
+local legato = layered({ turn = 1, enters = 0, lead = "strings" }).leadstrings
+local hardest, softest = 0, 127
+for i, note in ipairs(legato) do
+  local after = legato[i + 1]
+  if after and after.key == note.key then
+    t.check(note.at + note.length < after.at, "it takes a breath before the same key")
+  end
+  hardest, softest = math.max(hardest, note.level), math.min(softest, note.level)
+end
+t.check(hardest - softest <= 1, "no accents")
 
 -- Who goes under a tune in a jingle takes its key from what the others play.
 local Chorus = Kit.module("GscChorus")
@@ -271,7 +286,7 @@ t.check(next(seen) and not twice, "the first one again, only once")
 local combat = Arranger.arrange(score, Songs.byName.JohtoWildBattle)
 local loud
 for _, track in ipairs(combat.tracks) do
-  if not track.instrument.isChip then
+  if not track.instrument.isChip and not track.name:find("^body") then
     t.check(not loud or loud == track.volume, track.name .. " as loud as the others")
     loud = track.volume
   end
@@ -315,12 +330,38 @@ local left = Room.fit(strokes(SHAKEN, RIM, KICK), four)
 t.check(#left == 1 and left[1].key == KICK, "with one voice, the kick")
 t.equal(#Room.fit(strokes(SNARE, RIM), {}), 1, "a snare covers the rim")
 
+-- A horn goes an octave under a trumpet, where it is not mud and has a voice.
+local Body = Kit.module("GscBody")
+local function line(length, ...)
+  local out = {}
+  for i, key in ipairs({ ... }) do out[i] = { at = (i - 1) * length, length = length, key = key, level = 90 } end
+  return out
+end
+local treble, deep = line(24, 72, 74), line(24, 55, 74)
+t.equal(Body.under(treble, { treble }, {})[2].key, 62, "an octave under")
+t.equal(#Body.under(deep, { deep }, {}), 1, "not under the bass")
+local pad = line(48, 60)
+local under = Body.under(treble, { treble, line(48, 1), line(48, 2), pad }, { pad })
+t.check(#under == 2 and #pad == 0, "what only holds a chord makes room")
+t.equal(#Body.under(treble, { treble, line(48, 1), line(48, 2), line(48, 3), line(48, 4) }, {}), 0, "with five, nobody")
+
+-- It never takes the last voice from a stroke.
+local three = { line(24, 1), line(24, 2), line(24, 3) }
+local later, sooner = { { at = 20, key = SNARE } }, { { at = 6, key = SNARE } }
+t.equal(#Room.yield(line(24, 60), later, three), 1, "a voice is left for both")
+three[4] = line(24, 4)
+t.equal(Room.yield(line(24, 60), later, three)[1].length, 20, "it ends when the stroke comes")
+t.equal(#Room.yield(line(24, 60), sooner, three), 0, "or is not there")
+t.equal(#Room.covered(strokes(SNARE, 57), { { at = 6 } }, three), 1, "a kettledrum covers the snare")
+t.equal(#Room.covered(strokes(SNARE), { { at = 7 } }, three), 1, "that falls with it")
+
 -- How a held note lives.
 local Breath = Kit.module("SongBreath")
 t.equal(#Breath.of({ at = 0, length = 12 }), 0, "a short note is left alone")
 local alone, joined = Breath.of({ at = 10, length = 48 }), Breath.of({ at = 10, length = 48 }, 58)
 t.check(alone[1].at > 28 and alone[1].tremble, "it trembles after a while")
-t.check(alone[#alone].volume < joined[#joined].volume, "and dies more when nothing follows")
+t.check(alone[#alone].volume < 1, "and dies when nothing follows")
+t.equal(joined[#joined].volume, nil, "but stays full until the next one")
 local long = Breath.of({ at = 0, length = 96 }, 96)
 local lowest = 1
 for _, change in ipairs(long) do lowest = math.min(lowest, change.volume or 1) end

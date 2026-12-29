@@ -36,9 +36,12 @@
 --            and "opening" is only for before the song gets going
 --   mix      how loud the recordings are and where: a name of MIXES
 --   enters   the bar where what is added begins, if not with the round
+--   covers   a kettledrum stands for the stroke that falls with it, where that
+--            leaves a voice for the horn under the trumpet
 --   level    of all of it; `up`, in keys
 local folder = (...):gsub("[^.]+$", "")
 local GscBand = require(folder .. "GscBand")
+local GscBody = require(folder .. "GscBody")
 local GscChorus = require(folder .. "GscChorus")
 local GscDrums = require(folder .. "GscDrums")
 local GscHarmony = require(folder .. "GscHarmony")
@@ -77,6 +80,8 @@ local RISE = 0.008 -- louder for each key over the middle of what is sung
 local FALL, SOFTEST = 0.04, 0.55 -- softer for each key over what is `sweet`, and how much at the most
 local DRAWN, CLIPPED = 0.97, 0.9 -- how much of its length a note lasts
 local SHORTEST = 9 -- units
+local OVER = 1.15 -- how much harder than Crystal says the tune is played, as the game does
+local AGAIN = 0.6 -- of its length, before the same key again
 local STRUCK = 96 -- how hard what is added is played
 
 local Work = {}
@@ -99,6 +104,7 @@ function Work:track(role, name, who, share, pan)
   local track = { name = name, instrument = instrument, notes = {}, group = instrument.group, voice = instrument.voice,
     chip = instrument.chip, tune = instrument.tune, pan = pan or 64,
     breathes = not instrument.short and not name:find("^bass"),
+    isSteady = not (instrument.isChip or instrument.short) and (role == "lead" or role == "second" or role == "third"),
     volume = math.min(LOUDEST, math.floor(loud + 0.5)), force = math.max(1, loud / LOUDEST) }
   self.tracks[name], self.order[#self.order + 1] = track, track
   return track
@@ -108,6 +114,7 @@ function Work:put(track, at, length, key, level)
   if at >= self.finish then return end
   length = math.min(length, self.finish - at)
   local on = at % self.bar == 0 and FIRST or at % BEAT == 0 and ACCENT or BETWEEN
+  if track.isSteady then on = ACCENT end
   track.notes[#track.notes + 1] = { at = at, length = length, key = GscBand.key(track.instrument, key),
     level = math.max(1, math.min(LOUDEST, math.floor(level * on * track.force + 0.5))) }
 end
@@ -229,6 +236,24 @@ local function sweetened(instrument, key)
   return math.max(SOFTEST, 1 - FALL * math.max(0, key - (instrument.sweet or key)))
 end
 
+-- How long each of `notes` lasts, by who plays them.  As in the game, a voice
+-- that is held goes on until the next note, and only takes a breath before the
+-- same key again.  A jingle is one chord after another, and those stay whole.
+function Work:lengths(instrument, notes)
+  local out, isHeld = {}, not (instrument.isChip or instrument.short or self.row.mix == "jingle")
+  for i, note in ipairs(notes) do
+    local next = notes[i + 1]
+    local touches = next and next.at <= note.at + note.length
+    out[note] = self:heard(note)
+    if isHeld and touches and next.key == note.key then
+      out[note] = math.min(out[note], note.length * AGAIN)
+    elseif isHeld and touches and out[note] >= note.length * DRAWN then
+      out[note] = note.length
+    end
+  end
+  return out
+end
+
 -- `stays`: it is not moved to where the instrument is at home.
 function Work:sing(role, who, share, shift, only, stays)
   local names = type(who) == "table" and who or { who }
@@ -240,11 +265,14 @@ function Work:sing(role, who, share, shift, only, stays)
     local singer = GscBand.INSTRUMENTS[only] or track.instrument
     local center, lift = middle(notes), self:lift(role, notes)
     local moved = stays and { { notes, 0 } } or self:octaves(role, name, track.instrument, notes, shift, only)
+    local rise = track.isSteady and 0 or RISE
+    if track.isSteady and role == "lead" and not self.layer then lift = lift * OVER end
     for _, part in ipairs(moved) do
+      local lengths = self:lengths(track.instrument, part[1])
       GscBand.sing(singer, part[1], shift + part[2], function(note, key)
         if role == "lead" and not self.layer and key < (self.row.floor or 0) then return end
-        self:put(track, note.at, self:heard(note), key,
-          force(note, note.number) * lift * (1 + RISE * (note.key - center)) * sweetened(singer, key))
+        self:put(track, note.at, lengths[note], key,
+          force(note, note.number) * lift * (1 + rise * (note.key - center)) * sweetened(singer, key))
       end)
     end
   end
@@ -529,6 +557,23 @@ function Work:chorus(who, up)
   end
 end
 
+-- Who gives body to a tune that is thin alone.  It goes before the drums: where
+-- both want the last voice, the end of a stroke is missed less than the horn.
+function Work:body()
+  local lists, tunes, pads = {}, {}, {}
+  for _, track in ipairs(self.order) do
+    if track.name:find("^part") and track.breathes then pads[#pads + 1] = track.notes end
+    if not track.instrument.isChip and track.name ~= "drums" then lists[#lists + 1] = track.notes end
+    if track.name:find("^lead") and not track.name:find("^leadalso") and track.instrument.under then
+      tunes[#tunes + 1] = track
+    end
+  end
+  for _, tune in ipairs(tunes) do
+    local who, share = tune.instrument.under[1], tune.instrument.under[2]
+    self:track("lead", "body" .. who, who, share, self:side("lead")).notes = GscBody.under(tune.notes, lists, pads)
+  end
+end
+
 function Work:arrange()
   local row = self.row
   local up = row.up or 0
@@ -545,6 +590,7 @@ function Work:arrange()
   self:layers(up)
   if row.chorus then self:chorus(row.chorus, up) end
   for index, part in ipairs(row.parts or {}) do self:figure(index, part) end
+  if row.mix ~= "jingle" then self:body() end
   -- The last, so that they never take the voice of another.
   if row.drums or row.beaten or #self.played > 0 then self:drums() end
 end
@@ -579,12 +625,25 @@ local function tidy(tracks, notes)
   end
 end
 
--- The drums, only where there is a voice left for them.
-local function makeRoom(tracks, notes)
+-- The drums, only where there is a voice left for them, and who gives body only
+-- where one stroke still fits beside it.  With `covers` a kettledrum stands for
+-- the stroke that falls with it.
+local function makeRoom(tracks, notes, covers)
   if not notes.drums then return end
-  local others = {}
+  local others, bodies, kettledrums = {}, {}, {}
   for _, track in ipairs(tracks) do
-    if track.name ~= "drums" and not track.instrument.isChip then others[#others + 1] = notes[track.name] end
+    local list = notes[track.name]
+    if track.name:find("^body") then
+      bodies[#bodies + 1] = track.name
+    elseif track.name ~= "drums" and not track.instrument.isChip then
+      others[#others + 1] = list
+      if track.instrument == GscBand.INSTRUMENTS.timpani then kettledrums = list end
+    end
+  end
+  if covers then notes.drums = GscRoom.covered(notes.drums, kettledrums, others) end
+  for _, name in ipairs(bodies) do
+    notes[name] = GscRoom.yield(notes[name], notes.drums, others)
+    others[#others + 1] = notes[name]
   end
   notes.drums = GscRoom.fit(notes.drums, others)
   table.sort(notes.drums, inOrder)
@@ -604,7 +663,7 @@ local function finished(self, score)
     if #list > 0 then tracks[#tracks + 1], notes[track.name] = track, list end
   end
   tidy(tracks, notes)
-  makeRoom(tracks, notes)
+  makeRoom(tracks, notes, self.row.covers)
   local tempos = {}
   for i = 2, #score.tempos do
     tempos[#tempos + 1] = { at = ticks(score.tempos[i].at), tempo = math.floor(9600 / score.tempos[i].tempo + 0.5) }
