@@ -11,6 +11,7 @@ OptionSections.LIST = {
     rows = { "adv_across_the_sea.freeHm", "adv_across_the_sea.repelAgain", "adv_across_the_sea.quickHeal",
       "adv_across_the_sea.autosave", "adv_across_the_sea.retryBosses", "adv_across_the_sea.lowHpBeep",
       "adv_across_the_sea.doubleMoney", "adv_across_the_sea.halfPrices",
+      "adv_across_the_sea.cheapImprovements",
       "textSpeed", "speedOverworld", "speedBattle", "speedMenu" } },
   { id = "sound", name = "SOUND", color = "b8e4b0", hint = "Music, effects and how they mix.",
     pages = { "group.audio" }, rows = { "musicVol", "sfxVol", "sound", "musicFilter", "audioMode" } },

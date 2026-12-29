@@ -212,7 +212,9 @@
 --     its PC (src/RoomPcs.lua) and decorated as a SECRET BASE is
 --     (src/HomeDecor.lua, src/HomePc.lua, src/DecoratedRoom.lua,
 --     src/PieceSheet.lua, src/PiecePreview.lua), with what the DEPT. STORE
---     of that city sells for it (src/DecorCounter.lua);
+--     of that city sells for it (src/DecorCounter.lua), and the clerks who
+--     are hired for it (src/HomeClerks.lua, src/HirePage.lua,
+--     src/ClerkPlacing.lua, src/ClerkShop.lua);
 --   * who the player can be (src/Characters.lua): on the map
 --     (src/CharacterWalk.lua, src/CharacterSheets.lua) and in pictures
 --     (src/CharacterPictures.lua); Ethan and Lyra are drawn by us
@@ -1284,7 +1286,8 @@ local function addRegionExports(mod, m, list, voyage, tests)
 end
 
 -- The small helps of COMFORT, in OPTIONS (docs/dev/comfort-plan.md).
-local function installComforts(m, engine, mod, options)
+-- `homes`: src/OwnHomes.lua.
+local function installComforts(m, engine, mod, options, homes)
   local function isOn(key)
     return function() return options:get(key) == "on" end
   end
@@ -1294,6 +1297,7 @@ local function installComforts(m, engine, mod, options)
   m.DoubleMoney.install(engine.Prize, isOn("doubleMoney"))
   local half = m.HalfPrices.new(engine, isOn("halfPrices"))
   half:install()
+  homes.clerks.isCheap = isOn("cheapImprovements")
   m.PremierGift.new(engine):install()
   -- For what another mod charges: `price(n)` is what the player pays.
   function mod.exports.price(amount) return half:price(amount) end
@@ -1413,7 +1417,7 @@ return function(mod)
   m.TextBoxes.new(engine, function() return options:get("boxes") == "paper" end):install()
   m.BigBall.install(engine.TransitionChrome, love.graphics)
   m.RunAnywhere.install(engine.Player)
-  installComforts(m, engine, mod, options)
+  installComforts(m, engine, mod, options, homes)
   installCommon(m, engine, mod, here)
   installPassport(m, engine, regions, { here = here, save = mod.save, voyage = voyage, dex = dex })
   m.RegionSaves.install(mod.id, engine.SaveData, regionOf, engine.HealLocations)

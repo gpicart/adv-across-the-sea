@@ -26,6 +26,7 @@ PcPainter.SCENES = {
   items = { { "crate_back", 12, 16 }, { "potion", 19, 3 }, { "ball", 32, 5 }, FRONT },
   mailbox = { { "mailbox", 15, 2 } },
   decoration = { { "plant", 17, 2 } },
+  hire = { { "clerk", 0, 0 } },
   off = { { "power", 15, 4 } },
   take_item = { BACK, { "potion", 20, 1 }, { "up", 44, 2 }, FRONT },
   store_item = { BACK, { "potion", 20, 1 }, { "down", 44, 2 }, FRONT },

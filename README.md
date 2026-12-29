@@ -23,7 +23,8 @@ This is a beta. Both regions can be played from start to end, but there may be b
 - **Fight more double battles.** In Kanto, many trainers fight in pairs: when one sees you, the other comes along.
 - **Buy a house** in Celadon City, with a bed that heals your team and a PC, and
   decorate it with everything a Hoenn SECRET BASE can have. The city's DEPT.
-  STORE sells decorations too.
+  STORE sells decorations too. From its PC you can hire a clerk with a shop, and
+  choose where they stand.
 - **Fill a passport.** The trainer card has room for the 16 badges and both Leagues, and counts how many times you crossed the sea.
 - **Look for the legendaries of both.** Latias or Latios roams Hoenn while Raikou, Entei or Suicune roams Kanto.
 

@@ -132,7 +132,7 @@ function HomeDecor:wrapInUse(context)
   end
 end
 
--- Everything where it was left.
+-- Everything where it was left; then `shown`, if there is one.
 function HomeDecor:show(session)
   local decor, base, room = self.engine.Decorations, self.engine.SecretBase, self:here()
   room:empty()
@@ -149,6 +149,7 @@ function HomeDecor:show(session)
   base.hideDecorationSprites(session)
   base.initDecorationSprites(0, session)
   self.engine.Ctx.setStepCallback(self.engine.Ctx.STEP_CB[ON_STEP], room.place.id)
+  if self.shown then self.shown() end
 end
 
 function HomeDecor:wrapEntrance()
@@ -173,10 +174,11 @@ function HomeDecor.addDolls(events, names)
   end
 end
 
--- Emerald's screen; `done()` when it is left.
+-- Emerald's screen, with its `words` if there are others; `done()` when it is
+-- left.
 function HomeDecor:open(session, done)
   self.done = done
-  self.engine.DecorScreen.open({ session = session, recordSecretBaseVisit = false })
+  self.engine.DecorScreen.open({ session = session, recordSecretBaseVisit = false, text = self.words })
 end
 
 -- Where a base would turn off its PC, a house goes back to its own.

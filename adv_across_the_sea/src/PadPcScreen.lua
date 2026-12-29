@@ -12,6 +12,7 @@ PadPcScreen.__index = PadPcScreen
 
 local S, INK = PadPainter.SCREEN, PadFrame.INK
 local ROW = { x = 16, y = 31, width = 118, height = 17, pitch = 16, name = 17, most = 5 }
+local BAR = 5 -- what it takes from the rows
 local MONITOR = { x = 138, y = 33 }
 local WORDS = { lines = 2, width = S.width - 12 }
 
@@ -19,19 +20,24 @@ function PadPcScreen.new(frame)
   return setmetatable({ frame = frame, pieces = PadPieces.new(frame.font), chips = {}, monitors = {} }, PadPcScreen)
 end
 
-function PadPcScreen:drawRow(row, y, isChosen)
+function PadPcScreen:drawRow(row, y, width, isChosen)
   self.chips[row.color] = self.chips[row.color] or PadPainter.chip(row.color)
-  if isChosen then self.pieces:drawHeld(ROW.x, y, ROW.width, ROW.height) end
+  if isChosen then self.pieces:drawHeld(ROW.x, y, width, ROW.height) end
   love.graphics.draw(self.chips[row.color], ROW.x + 4, y + 4)
-  local name = self.frame:fitted(row.name, ROW.width - ROW.name - 3)
+  local name = self.frame:fitted(row.name, width - ROW.name - 3)
   self.frame.font.draw(name, ROW.x + ROW.name, y + 2, isChosen and INK.held or INK.word)
 end
 
--- All of them fit but when another mod adds its own.
+-- All of them fit but in a house of the player's, once in the HALL OF FAME,
+-- or when another mod adds its own.
 function PadPcScreen:drawRows(rows, chosen)
-  local above = math.max(0, chosen - ROW.most)
+  local above, width = math.max(0, chosen - ROW.most), ROW.width
+  if #rows > ROW.most then
+    width = width - BAR
+    PadPieces.drawBar(ROW.x + width + 2, ROW.y + 1, ROW.most * ROW.pitch - 1, #rows, ROW.most, above)
+  end
   for line = 1, math.min(ROW.most, #rows) do
-    self:drawRow(rows[above + line], ROW.y + (line - 1) * ROW.pitch, above + line == chosen)
+    self:drawRow(rows[above + line], ROW.y + (line - 1) * ROW.pitch, width, above + line == chosen)
   end
 end
 
