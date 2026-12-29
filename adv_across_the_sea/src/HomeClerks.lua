@@ -4,9 +4,10 @@
 -- They are kept by name in this mod's part of the save, and take no place of
 -- the decorations'.
 local folder = (...):gsub("[^.]+$", "")
+local BaseArt = require(folder .. "BaseArt")
 local ClerkShop = require(folder .. "ClerkShop")
 
-local HomeClerks = {}
+local HomeClerks = { BASES = "EM_SECRET_BASE" } -- src/HoennBases.lua
 HomeClerks.__index = HomeClerks
 
 local KEY, CHEAP = "homeClerks", 100
@@ -34,33 +35,49 @@ HomeClerks.LIST = {
     lent = { mod = "adv_learn", as = "coach",
       waits = "Show me what you can do! Win\n%s more in this region." } },
 }
-local BY_ID = {}
+-- What only the SECRET BASES have, put in its place as a clerk is: the way to
+-- their yard (src/BaseDoor.lua).  `ask` has room for the price.
+HomeClerks.DOOR = { id = "door", name = "YARD DOOR", title = "YARD DOOR", price = 10000, who = BaseArt.DOOR,
+  isDoor = true, lowered = BaseArt.LIGHT,
+  words = "On a wall of any base. Leads to a yard with a garden and a pen.",
+  ask = "Have a door to a yard of your own made for %s?",
+  thanks = "Done! Now choose the wall it goes on." }
+local BY_ID = { door = HomeClerks.DOOR }
 for _, clerk in ipairs(HomeClerks.LIST) do BY_ID[clerk.id] = clerk end
 -- For whom another mod has not told what to do yet.
 local QUIET = { { "say", "I'm ready to work!" } }
 
 function HomeClerks.flag(mapId, id) return mapId .. "_" .. id:upper() end
 
+-- Who can be in a home; the door goes last, for the same reason.
+function HomeClerks.listOf(home)
+  local out = { unpack(HomeClerks.LIST) }
+  if home == HomeClerks.BASES then out[#out + 1] = HomeClerks.DOOR end
+  return out
+end
+
 -- What they are hidden with, for a region's story; `first`: the first number.
 function HomeClerks.addFlags(flags, mapId, first)
-  for i, clerk in ipairs(HomeClerks.LIST) do flags[HomeClerks.flag(mapId, clerk.id)] = first + i - 1 end
+  for i, clerk in ipairs(HomeClerks.listOf(mapId)) do flags[HomeClerks.flag(mapId, clerk.id)] = first + i - 1 end
   return flags
 end
 
 -- The people of a place (src/OwnEvents.lua); `x` and `y`: any cell of its floor.
 function HomeClerks.people(mapId, x, y)
   local out = {}
-  for i, clerk in ipairs(HomeClerks.LIST) do
+  for i, clerk in ipairs(HomeClerks.listOf(mapId)) do
     out[i] = { clerk.who, x, y, "down", name = clerk.id, clerk = clerk.id, hidden = HomeClerks.flag(mapId, clerk.id),
-      talk = clerk.talk or QUIET }
+      lowered = clerk.lowered, talk = clerk.talk or not clerk.isDoor and QUIET or nil }
   end
   return out
 end
 
 -- `engine`: Flags, Map, Objects and Space; `places`: the houses; `flags`: their
--- numbers by name; `save`: the mod's own values; `lent`: src/LentClerks.lua.
-function HomeClerks.new(engine, places, flags, save, lent)
-  local self = setmetatable({ engine = engine, flags = flags, save = save, lent = lent, people = {} }, HomeClerks)
+-- numbers by name; `save`: the mod's own values; `lent`: src/LentClerks.lua;
+-- `bases`: src/HoennBases.lua.
+function HomeClerks.new(engine, places, flags, save, lent, bases)
+  local self = setmetatable({ engine = engine, flags = flags, save = save, lent = lent, bases = bases, people = {} },
+    HomeClerks)
   for _, place in ipairs(places) do
     for number, who in ipairs(place.people or {}) do
       if who.clerk then
@@ -72,39 +89,82 @@ function HomeClerks.new(engine, places, flags, save, lent)
   return self
 end
 
+-- Those of a SECRET BASE, after the people it has: by the flag they are hidden
+-- with, among its `objects`.
+function HomeClerks:settle(mapId, objects)
+  local own = {}
+  for _, clerk in ipairs(HomeClerks.listOf(HomeClerks.BASES)) do
+    local flag = self.flags[HomeClerks.flag(HomeClerks.BASES, clerk.id)]
+    for number, who in ipairs(objects) do
+      if who.flag == flag then own[clerk.id] = number end
+    end
+  end
+  self.people[mapId] = own
+end
+
+-- The home the player is in: a map, or the one that all the bases are.
+function HomeClerks:home() return self.bases and self.bases:home() or self.engine.Map.current end
+
 -- The numbers of the clerks among the people of the player's map, by name.
 function HomeClerks:here() return self.people[self.engine.Map.current] end
 
--- What is known of those of the player's map: { x, y } of who works there,
--- nothing in it for who was hired and is away.
-function HomeClerks:hired()
+-- What the save has of all the homes, by home.
+function HomeClerks:kept()
   local all = self.save:get(KEY)
   if not all then
     all = {}
     self.save:set(KEY, all)
   end
-  local map = self.engine.Map.current
-  all[map] = all[map] or {}
-  return all[map]
+  return all
 end
 
-function HomeClerks:isHired(id) return self:hired()[id] ~= nil end
+-- What is known of those of a home, the player's if it is not said: { x, y } of
+-- who works there, nothing in it for who is away.  In a base also
+-- `map`, the one it was: a place in it means nothing in another.
+function HomeClerks:hired(home)
+  local all = self:kept()
+  home = home or self:home()
+  all[home] = all[home] or {}
+  return all[home]
+end
+
+-- Paid in one home, they can work in all of them.
+function HomeClerks:isHired(id)
+  for _, home in pairs(self:kept()) do
+    if home[id] then return true end
+  end
+  return false
+end
 
 function HomeClerks:hire(id) self:hired()[id] = {} end
 
 -- Who can be hired today.
 function HomeClerks:offered()
   local out = {}
+  if self:home() == HomeClerks.BASES then out[1] = HomeClerks.DOOR end
   for _, clerk in ipairs(HomeClerks.LIST) do
     if self.lent:canCome(clerk) then out[#out + 1] = clerk end
   end
   return out
 end
 
+-- What a yard waits for to be improved, by its name.
+function HomeClerks:missing()
+  if self:home() == HomeClerks.BASES and not self:isHired("door") then return HomeClerks.DOOR.name end
+end
+
+-- The place of one in a map of a home.
+function HomeClerks:placeIn(home, id, mapId)
+  local at = self:hired(home)[id]
+  return at and at.x and (not at.map or at.map == mapId) and at or nil
+end
+
 -- Where one works; whose mod is not in keeps the place for when it is back.
+-- Nobody does in somebody else's base.
 function HomeClerks:spot(id)
-  local at = self:hired()[id]
-  if at and at.x and self.lent:canCome(BY_ID[id]) then return at.x, at.y end
+  if self:home() == HomeClerks.BASES and not self.bases:isHere() then return end
+  local at = self:placeIn(self:home(), id, self.engine.Map.current)
+  if at and self.lent:canCome(BY_ID[id]) then return at.x, at.y end
 end
 
 -- `isCheap()`: CHEAP IMPROVEMENTS, of COMFORT.
@@ -112,7 +172,7 @@ function HomeClerks:price(clerk)
   return self.isCheap and self.isCheap() and CHEAP or clerk.price
 end
 
-function HomeClerks:flagOf(id) return self.flags[HomeClerks.flag(self.engine.Map.current, id)] end
+function HomeClerks:flagOf(id) return self.flags[HomeClerks.flag(self:home(), id)] end
 
 function HomeClerks:hide(id)
   local engine, flag = self.engine, self:flagOf(id)
@@ -146,8 +206,10 @@ function HomeClerks:showAll()
 end
 
 function HomeClerks:put(id, x, y)
-  local at = self:hired()[id]
-  at.x, at.y = x, y
+  local here = self:hired()
+  local at = here[id] or {}
+  here[id], at.x, at.y = at, x, y
+  at.map = self:home() == HomeClerks.BASES and self.engine.Map.current or nil
   self:show(id)
 end
 
@@ -155,6 +217,11 @@ function HomeClerks:sendAway(id)
   local at = self:hired()[id]
   at.x, at.y = nil, nil
   self:hide(id)
+end
+
+-- The player packs up their base: who was there waits for the next one.
+function HomeClerks:leaveBase()
+  for _, at in pairs(self:hired(HomeClerks.BASES)) do at.x, at.y, at.map = nil, nil, nil end
 end
 
 -- Who works at a cell, by name.

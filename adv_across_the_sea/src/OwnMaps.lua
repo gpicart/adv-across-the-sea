@@ -1,6 +1,7 @@
 -- The maps of a region that is read from no game, added to Emerald's.
 local folder = (...):gsub("[^.]+$", "")
 local Doorways = require(folder .. "Doorways")
+local HostLayout = require(folder .. "HostLayout")
 local OwnPlaces = require(folder .. "OwnPlaces")
 
 local OwnMaps = {}
@@ -35,7 +36,8 @@ function OwnMaps.define(region, place, blocks, engine, songs, section)
 end
 
 -- An inside that is one of another region's, with its tiles: a POKéMON CENTER
--- is the same everywhere.
+-- is the same everywhere.  With a `painted` of its own, only its tiles and its
+-- song are the other's (src/HostLayout.lua).
 function OwnMaps.like(region, place, host, section)
   local def = { midLayout = host.midLayout }
   for key, value in pairs(host) do def[key] = value end
@@ -63,6 +65,11 @@ function OwnMaps.install(region, import, engine, songs, maps, bundle, sectionOf)
     local blocks, section = import.blocks[place.id], sectionOf(place.id)
     if place.like then
       added[place.id] = OwnMaps.like(region, place, assert(maps[place.like], place.like), section)
+      if place.painted then
+        local def, painted = added[place.id], place.painted
+        def.width, def.height = painted.width, painted.height
+        def.midLayout = HostLayout.of(painted, place.id, def.pair, engine.LayoutNative.fromDecoded)
+      end
     else
       added[place.id] = OwnMaps.define(region, place, blocks, engine, songs, section)
       addBlocks(engine.Interactions, region.tag .. place.id, blocks:behaviors())

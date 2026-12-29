@@ -37,6 +37,19 @@ PenVisitors.LISTS = { kanto = {
   { name = "8 BADGES", badges = 8, species = { "SCYTHER", "PINSIR", "KANGASKHAN", "TAUROS", "LAPRAS", "SNORLAX" } },
   { name = "LEAGUE", league = true,
     species = { "BULBASAUR", "CHARMANDER", "SQUIRTLE", "OMANYTE", "KABUTO", "AERODACTYL" } },
+}, hoenn = {
+  { name = "MORNING", part = "morning",
+    species = { "TAILLOW", "LOTAD", "SURSKIT", "ROSELIA", "SKITTY", "SWABLU" } },
+  { name = "DAY", part = "day",
+    species = { "ZIGZAGOON", "SEEDOT", "ELECTRIKE", "NUMEL", "CACNEA", "SPINDA" } },
+  { name = "NIGHT", part = "night",
+    species = { "POOCHYENA", "SHUPPET", "DUSKULL", "SABLEYE", "VOLBEAT", "ILLUMISE" } },
+  { name = "LITTLE ONES", badges = 0, species = { "RALTS", "SLAKOTH", "WHISMUR", "ARON", "MEDITITE" } },
+  { name = "4 BADGES", badges = 4,
+    species = { "PLUSLE", "MINUN", "MAWILE", "TORKOAL", "ZANGOOSE", "SEVIPER" } },
+  { name = "8 BADGES", badges = 8, species = { "ABSOL", "KECLEON", "CASTFORM", "FEEBAS", "TRAPINCH", "BAGON" } },
+  { name = "LEAGUE", league = true,
+    species = { "BELDUM", "LILEEP", "ANORITH", "RELICANTH", "LUNATONE", "SOLROCK" } },
 } }
 
 -- `now`: { year, yday, hour }, the hour of the sky.

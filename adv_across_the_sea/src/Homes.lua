@@ -5,10 +5,12 @@
 local folder = (...):gsub("[^.]+$", "")
 local CeladonHouse = require(folder .. "CeladonHouse")
 local DecorCounter = require(folder .. "DecorCounter")
+local HoennBases = require(folder .. "HoennBases")
 local HomeClerks = require(folder .. "HomeClerks")
 local HomePen = require(folder .. "HomePen")
 local HomeYard = require(folder .. "HomeYard")
 local CeladonYard = require(folder .. "PlaceCeladonYard")
+local PlaceBaseYard = require(folder .. "PlaceBaseYard")
 
 -- The first number of what the clerks are hidden with, of the yard's, and of
 -- those that hide the visitors of its pen.
@@ -16,6 +18,13 @@ local CLERKS, CELADON_YARD, CELADON_PEN = 16, 8, 56
 local flags = HomeClerks.addFlags({ [CeladonHouse.SOLD] = 1 }, CeladonHouse.INSIDE, CLERKS)
 HomeYard.addFlags(flags, CeladonYard.yard, CELADON_YARD)
 HomePen.addFlags(flags, CeladonYard.yard, CELADON_PEN)
+-- Hoenn's SECRET BASES, that share theirs.
+local BASES = { clerks = 38, works = 44, pen = 51 }
+HomeClerks.addFlags(flags, HoennBases.HOME, BASES.clerks)
+HomeYard.addFlags(flags, PlaceBaseYard.yard, BASES.works)
+HomePen.addFlags(flags, PlaceBaseYard.yard, BASES.pen)
+local visits = { CeladonHouse.visit, DecorCounter.visit }
+for _, visit in ipairs(HoennBases.visits()) do visits[#visits + 1] = visit end
 
 return {
   id = "homes",
@@ -31,7 +40,7 @@ return {
   sprites = 50000,
   trainers = 16000,
   files = {},
-  places = { require(folder .. "PlaceCeladonHome"), CeladonYard },
-  visits = { CeladonHouse.visit, DecorCounter.visit },
+  places = { require(folder .. "PlaceCeladonHome"), CeladonYard, PlaceBaseYard },
+  visits = visits,
   story = { flags = flags, vars = { CELADON_HOME_PRESENT = 1 } },
 }

@@ -17,6 +17,14 @@ counter (`src/DecorCounter.lua`). PR 4 is HIRE and the SHOP clerk
 [plan.md](plan.md) apply here too. Kanto goes to `main`; Johto's house goes to
 the branch `johto`.
 
+PR 9 is Johto's house (`src/Route40House.lua`, `src/PlaceRoute40Home.lua`,
+`src/PlaceRoute40Yard.lua`, `src/BeachRoom.lua`) and Goldenrod's counter;
+`src/HouseSale.lua` has what both houses share, and `src/Homes.lua` a row for
+each.
+
+PR 10 is Hoenn's SECRET BASES (`src/HoennBases.lua`, `src/BasePc.lua`,
+`src/BaseDoor.lua`, `src/BaseArt.lua`, `src/PlaceBaseYard.lua`).
+
 **Changed since** (gpicart, 2026-12-29): Johto's house goes on ROUTE 40, on the
 line of its fence, with its door at 19,3, and not in Olivine City; and the way
 from a yard into the house is two cells wide, as its path. After Johto, the
@@ -33,7 +41,8 @@ clerks and a yard go to Hoenn's SECRET BASES too (PR 10).
 5. One trainer does EVs, IVs and natures.
 6. The TM clerk can be bought early. What is locked by badges is what they
    sell.
-7. The same clerk can be in both houses. Each region hires its own.
+7. The same clerk can be in all the homes. At first each region hired its own;
+   since the SECRET BASES came, what is paid in one home is paid for all.
 8. The TRAINER costs ¥10,000: the player already has all of it elsewhere, and
    pays only for the comfort.
 9. Olivine's house stands apart from the CAFE. Wall to wall looked crowded.
@@ -91,9 +100,9 @@ down, put it away.
 
 ## The clerks
 
-Hired at the house's PC, paid once per region. Once paid, the clerk is put in
-the room as a decoration is, on the same screen. HIRE moves them or gives them
-the day off, and calls them back for nothing; DECORATE's PUT AWAY works on them
+Hired at the house's PC, paid once for all the homes. Once paid, the
+clerk is put in the room as a decoration is, on the same screen. HIRE moves
+them or gives them the day off, and calls them back for nothing; DECORATE's PUT AWAY works on them
 too. Nobody has to be hired to have another. Clerks take none of the 16 places
 of the decorations.
 
@@ -153,7 +162,7 @@ the door, the beds, the pen and its people in place.
 
 ### What can be improved
 
-At the PC, under HIRE, once per region.
+At the PC, under HIRE, once for the yards of all the regions.
 
 | Improvement | What it does | Price |
 | --- | --- | --- |
@@ -187,6 +196,28 @@ Throwaway drivers on engine v0.4.20, played in the game:
 Tried in PR 7: planting and watering by hand in a yard, and trees that grow
 while the player is in another region.
 
+## Hoenn's SECRET BASES
+
+- **One home for the 24 of them.** Whichever is the player's, the clerks they
+  hired, the YARD DOOR and the yard are the same. In the save they are all
+  `EM_SECRET_BASE`. A place in one means nothing in another, so packing up
+  puts the clerks and the door away, paid.
+- **HIRE is a line of the base's PC**, before EXIT. The PC is a script of the
+  game's, so its two lists (with and without a registry) are copied with one
+  line more, and the answers after it are counted one more.
+- **The YARD DOOR** (¥10,000) is hung as a poster is, on a free cell of the
+  north wall with room before it. Every base has at least two such cells. No
+  poster, decoration or clerk can cover it or stand before it, except a mat
+  that does not stop who walks. It is a person of the map, flat, that lets the
+  player through from below.
+- **The yard** is made of Route 119's blocks (`src/HostLayout.lua` reads them
+  from the player's own Emerald). Its beds are trees 114 to 125 and its pen has
+  a list of Hoenn's, with nobody that comes to the other two.
+- In somebody else's base there are no clerks and no door.
+- The engine loads a base without its PC unless a script of the game says it is
+  not new; who comes back from the yard has to say so too
+  (`HoennBases:keepPc`).
+
 ## How it is built
 
 - The engine is not changed. `Decor.context` is wrapped to give each house its
@@ -219,7 +250,7 @@ while the player is in another region.
 | 7 | this one, `main` | The yard and its garden, the WAILMER PAIL, GARDEN and GARDENER |
 | 8 | this one, `main` | The pen, its sign, the HONEY and PEN 1 to 3 |
 | 9 | this one, `johto` | Olivine's house, its yard and pen, and Goldenrod's counter |
-| 10 | this one, `main` | Clerks and a door to one shared yard for Hoenn's SECRET BASES, in pictures first |
+| 10 | this one, `johto` and then `main` | Clerks and a door to one shared yard for Hoenn's SECRET BASES, in pictures first |
 | 11 | this one, both | Closing: guide, changelog, and a long run with both houses |
 
 Each one has a driver that plays it: buying with and without money, placing,
