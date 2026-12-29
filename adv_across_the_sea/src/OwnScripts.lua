@@ -44,6 +44,9 @@
 --   swap      it leaves, and another one comes (src/JohtoTrades.lua)
 --   wild      a species and a level: a battle with it, and what comes after
 --             when the player did not lose; `shiny`, of the other colour
+--   meet      two of the region's own specials and a number for them, for a
+--             POKéMON that is not always the same: the first says its species,
+--             for the cry, and the second brings it out; a battle, as `wild`
 --   outcome   how that battle ended, as the engine counts it; then an
 --   ifAnswer  a number; then `yes` or `no`
 --   ifMoney   at least so much; then `yes` or `no`
@@ -339,6 +342,13 @@ function STEPS:wild(step)
     { op = "setwildbattle", [1] = named(self.names.species, "SPECIES_" .. step[2]), [2] = step[3], [3] = 0 })
   if step.shiny then self:add({ op = "special", [1] = self.names.own.shinyWild }) end
   self:add({ op = "dowildbattle" })
+end
+
+function STEPS:meet(step)
+  local own = self.names.own
+  self:add({ op = "setvar", [1] = ARGUMENT, [2] = step[4] }, { op = "special", [1] = named(own, step[2]) },
+    { op = "playmoncry", [1] = OwnScripts.GIFT, [2] = 0 }, { op = "waitmoncry" }, { op = "closemessage" },
+    { op = "special", [1] = named(own, step[3]) }, { op = "dowildbattle" })
 end
 
 -- How the last battle ended is what `ifAnswer` looks at next.

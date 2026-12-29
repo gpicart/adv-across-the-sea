@@ -217,7 +217,9 @@
 --     src/ClerkPlacing.lua, src/ClerkShop.lua); behind it, a yard
 --     (src/PlaceCeladonYard.lua, src/HomeYard.lua, src/YardThings.lua,
 --     src/RowHomes.lua, src/HoneyTree.lua) with its garden
---     (src/HomeGarden.lua), and what is improved in it (src/HomeWorks.lua);
+--     (src/HomeGarden.lua), its pen (src/HomePen.lua, src/PenVisitors.lua,
+--     src/PenArt.lua, src/PenPage.lua, src/PenScreen.lua), and what is
+--     improved in it (src/HomeWorks.lua);
 --   * who the player can be (src/Characters.lua): on the map
 --     (src/CharacterWalk.lua, src/CharacterSheets.lua) and in pictures
 --     (src/CharacterPictures.lua); Ethan and Lyra are drawn by us
@@ -718,7 +720,7 @@ end
 local function clockOf(mod)
   local now, clock = os.date("*t"), mod.find("adv_day")
   local read = clock and clock.exports or {}
-  return { weekday = now.wday, hour = read.hour and read.hour() or now.hour,
+  return { weekday = now.wday, year = now.year, yday = now.yday, hour = read.hour and read.hour() or now.hour,
     minute = read.minute and read.minute() or now.min }
 end
 
@@ -1369,8 +1371,9 @@ return function(mod)
       if row.owns(mapId) then return row.region.id end
     end
   end
-  local homes = m.OwnHomes.new(m.Homes, engine, regions[1], mod.save, mod.find)
+  local homes = m.OwnHomes.new(m.Homes, engine, regions[1], mod.save, mod.find, function() return clockOf(mod) end)
   homes:install(m.MapThings, m.HostTiles.new(regions[1].import, engine.NativePack.decodePalettes))
+  mod.events:on("map.entered", function() homes.pen:pass() end)
   local cast = installCharacters(m, engine, regions, mod)
   dressHeroes(engine, looks.pictures, cast.walk)
   installNewGame(m, engine, regions, cast)

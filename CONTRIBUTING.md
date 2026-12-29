@@ -75,6 +75,7 @@ A driver plays the real game headless with the mod installed. It needs the playe
     DRIVER_SHARDS=5 DRIVER_SPEED=2 tools/driver.sh adv_across_the_sea/tests/drivers/decor_counter.lua # the decorations of CELADON CITY's DEPT. STORE: each list, buying, HALF PRICES, also with MENU on CLASSIC
     DRIVER_SHARDS=6 DRIVER_SPEED=2 tools/driver.sh adv_across_the_sea/tests/drivers/home_clerks.lua ../adv-moves/adv_items ../adv-moves/adv_movesets ../adv-moves/adv_learn # the clerks of that house: hired, put, moved and sent away, what SHOP sells, CHEAP IMPROVEMENTS, saved with them; also without the other mods
     DRIVER_SHARDS=4 DRIVER_SPEED=2 tools/driver.sh adv_across_the_sea/tests/drivers/home_yard.lua # its yard: both ways of the back door, the WAILMER PAIL, a BERRY planted, watered and picked, GARDEN and GARDENER
+    DRIVER_SHARDS=6 DRIVER_SPEED=2 tools/driver.sh adv_across_the_sea/tests/drivers/home_pen.lua # the pen of that yard: who comes at each hour, run from, beaten and caught, HONEY, its sign, PEN 1 to 3, saved with them
     DRIVER_SHARDS=10 tools/driver.sh adv_across_the_sea/tests/drivers/rocket.lua # JESSIE, JAMES and MEOWTH: each meeting, with a team, with one POKéMON, losing, and past them
     tools/driver.sh adv_across_the_sea/tests/drivers/summary.lua # the POKéPAD's summary of a POKéMON, every page
     tools/driver.sh adv_across_the_sea/tests/drivers/rematches.lua # Kanto's trainers in the PHONE: numbers, calls, rematches
