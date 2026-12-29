@@ -95,6 +95,22 @@ JohtoCast.miltank = {
   },
 }
 
+-- AMPHY, the light of Olivine City, as tall as JASMINE.
+JohtoCast.ampharos = {
+  wide = true,
+  colors = { ["#"] = { 41, 33, 33 }, k = { 57, 57, 82 }, Y = { 255, 239, 107 }, y = { 247, 206, 66 },
+    o = { 206, 148, 41 }, W = { 255, 255, 247 }, w = { 222, 214, 214 }, R = { 239, 66, 58 },
+    r = { 181, 24, 41 }, p = { 255, 140, 123 }, E = { 16, 16, 24 } },
+  still = {
+    "..###............###..", "..#kky#..####..#ykk#..", "...#YYk#oYYYYo#kYY#...", "...#ykkyYYrrYYykky#...",
+    "....#kyYYrpRrYYyk#....", ".....#oYYrRRrYYo#.....", "......#YYYrrYYY#......", "......#YEYYYYEY#......",
+    "......#yEYYYYEy#......", ".......#yYYYYy#.......", "........#yYYy#........", ".........#oo#.........",
+    ".........#kk#.........", ".........kyyk.........", "........#ykky#.....rr.", "......ooYYYYYYoo..rpRr",
+    ".....oYYyYWWYyYYo.rRRr", "....oYYoYWWWWYoYYo.rr.", "....oo#yWWWWWWy#oo.k#.", "....##YyWWWWWWyY###y#.",
+    "...#yYoywWWWWwyoYy#k#.", "...#yyyowwWWwwoyyy##..", "....#yy#owwwwo#yy##...", ".....##..####..##.....",
+  },
+}
+
 -- Of who walks with them in Ecruteak: one that sits in the sun of the morning,
 -- and one that sleeps until night.
 JohtoCast.espeon = {
