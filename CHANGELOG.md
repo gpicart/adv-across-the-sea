@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- The title screen has a new picture, with a pagoda before the sun, a new ship and new letters.
+
 ## 0.11.0 (2026-12-28)
 
 - The game comes as a program of its own too, for Windows and for Linux: open it, give it your two ROMs and play, without installing gen1recomp. It has the mods of A Tale Across the Sea Complete inside, keeps its saves apart, and offers once to copy the Emerald saves you have in gen1recomp. The cartridges and the mod's zip go on as before.

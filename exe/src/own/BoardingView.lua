@@ -10,8 +10,8 @@ BoardingView.__index = BoardingView
 local WIDTH, HEIGHT = 240, 160
 local MOD_ART = "mods/adv_across_the_sea/art/title"
 local PLATE = 136                     -- the row the words' plate begins at
-local SHIP_FROM = -144                -- from the title's place for it: half out of the picture
-local WAVE_STEP, SMOKE_STEP, FOAM_STEP, PICTURES = 14, 10, 7, 8
+local SHIP_FROM = -180                -- from the title's place for it: half out of the picture
+local WAVE_STEP, FOAM_STEP, PICTURES = 14, 9, 8
 local NAVY, GOLD = { 29 / 255, 27 / 255, 75 / 255 }, { 232 / 255, 168 / 255, 56 / 255 }
 local TONES = { plain = { 250 / 255, 236 / 255, 200 / 255 }, bad = { 1, 190 / 255, 170 / 255 } }
 local QUIET = { 176 / 255, 160 / 255, 190 / 255 }
@@ -35,7 +35,6 @@ function BoardingView:scene(screen)
   love.graphics.setColor(1, 1, 1)
   painter:put("land")
   painter:put("sea", math.floor(frame / WAVE_STEP) % PICTURES)
-  painter:put("smoke", math.floor(frame / SMOKE_STEP) % PICTURES, across)
   painter:put("ship", 0, across, frame % 160 < 80 and 0 or 1)
   painter:put("foam", math.floor(frame / FOAM_STEP) % PICTURES, across)
 end
