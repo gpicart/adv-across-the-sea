@@ -8,13 +8,13 @@ ClerkPlacing.__index = ClerkPlacing
 local FIRST = 1000
 local MARKED = 17 -- past the places of the decorations
 local BLACK, CLEAR = "TO_BLACK", "FROM_BLACK"
--- What Emerald's screen says of a decoration, of a person; %s is their name.
+-- What Emerald's screen says of a decoration, of a person; %s is their title.
 local WORDS = {
-  gText_PlaceItHere = "Should the %s clerk work here?",
+  gText_PlaceItHere = "Should the %s work here?",
   gText_CantBePlacedHere = "Nobody can work there.",
-  gText_CancelDecorating = "Leave the %s clerk as before?",
-  gText_ReturnDecorationToPC = "Send the %s clerk away?",
-  gText_DecorationReturnedToPC = "The %s clerk is off.\nHIRE calls them back.",
+  gText_CancelDecorating = "Leave the %s as before?",
+  gText_ReturnDecorationToPC = "Send the %s away?",
+  gText_DecorationReturnedToPC = "The %s is off.\nHIRE calls them back.",
 }
 
 -- `engine`: Decorations, DecorBox, DecorScreen, Fade, Player, RomText and
@@ -23,7 +23,8 @@ local WORDS = {
 function ClerkPlacing.new(engine, clerks, list, sprite)
   local self = setmetatable({ engine = engine, clerks = clerks, pieces = {} }, ClerkPlacing)
   for i, clerk in ipairs(list) do
-    self.pieces[FIRST + i] = { id = clerk.id, sprite = sprite(clerk.who), name = clerk.name }
+    self.pieces[FIRST + i] = { id = clerk.id, sprite = sprite(clerk.who), name = clerk.name,
+      title = clerk.title }
   end
   function self.words(...) return self:text(...) end
   return self
@@ -42,7 +43,7 @@ function ClerkPlacing:text(key, vars)
   local piece = screen.mode and self.pieces[screen.mode.decor]
   if screen._marked then self.marked = screen._marked.clerk end
   local id = piece and piece.id or screen.mode and screen.mode.kind == "putaway" and self.marked
-  if id and WORDS[key] then return WORDS[key]:format(self.pieces[self:number(id)].name) end
+  if id and WORDS[key] then return WORDS[key]:format(self.pieces[self:number(id)].title) end
   return self.engine.RomText.plain(key, vars and { stringVars = vars } or nil)
 end
 

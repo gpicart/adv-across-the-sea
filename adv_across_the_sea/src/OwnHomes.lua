@@ -9,7 +9,9 @@ local DecoratedRoom = require(folder .. "DecoratedRoom")
 local HirePage = require(folder .. "HirePage")
 local HomeClerks = require(folder .. "HomeClerks")
 local HomeDecor = require(folder .. "HomeDecor")
+local HomeLook = require(folder .. "HomeLook")
 local HomePc = require(folder .. "HomePc")
+local LentClerks = require(folder .. "LentClerks")
 local OwnEvents = require(folder .. "OwnEvents")
 local OwnImport = require(folder .. "OwnImport")
 local OwnMaps = require(folder .. "OwnMaps")
@@ -28,10 +30,11 @@ OwnHomes.__index = OwnHomes
 -- Nobody is drawn for them.
 local NOBODY = { exists = function() return false end, read = function() end }
 
--- `kanto`: its row, for its people and its city; `save`: the mod's own values.
-function OwnHomes.new(region, engine, kanto, save)
-  local self = setmetatable({ region = region, engine = engine, kanto = kanto, save = save, flags = {}, vars = {},
-    names = engine.Constants.of(engine.GameVersion.get()) }, OwnHomes)
+-- `kanto`: its row, for its people and its city; `save`: the mod's own values;
+-- `find(id)`: another mod.
+function OwnHomes.new(region, engine, kanto, save, find)
+  local self = setmetatable({ region = region, engine = engine, kanto = kanto, save = save, find = find,
+    flags = {}, vars = {}, names = engine.Constants.of(engine.GameVersion.get()) }, OwnHomes)
   for name, id in pairs(region.story.flags) do self.flags[name] = region.flags + id end
   for name, id in pairs(region.story.vars) do self.vars[name] = region.vars + id end
   return self
@@ -71,14 +74,16 @@ end
 -- The clerks: how they are put in a room, and the page that hires them.
 function OwnHomes:staff()
   local engine, list = self.engine, HomeClerks.LIST
-  self.clerks = HomeClerks.new(engine, self.region.places, self.flags, self.save)
+  self.clerks = HomeClerks.new(engine, self.region.places, self.flags, self.save, LentClerks.new(engine, self.find))
+  HomeLook.install(engine, function(who) return self:sprite(who) end)
   local placing = ClerkPlacing.new(engine, self.clerks, list, function(who) return (self:sprite(who)) end)
   placing:install()
-  self.hiring = HirePage.new(engine, self.clerks, list, placing)
+  self.hiring = HirePage.new(engine, self.clerks, placing)
   self.badges = RegionBadges.new(engine, { self.kanto })
   self.decor.words = placing.words
   self.decor.shown = function()
     ClerkShop.fill(engine.Marts, self.badges:countOf(self.kanto, engine.Space.getStore()), self.names.items.byName)
+    HomeLook.dress(engine)
     self.clerks:showAll()
   end
 end
@@ -107,6 +112,8 @@ end
 
 -- Of Kanto's; what it does not have, as a doll, is Emerald's.
 function OwnHomes:sprite(who)
+  local own = HomeLook.numberOf(who)
+  if own then return own end
   local region, numbers = self.kanto.region, self.kanto.numbers.from.event_objects.byName
   if numbers[who] then return numbers[who] + region.sprites, region.id end
   return assert(self.names.event_objects.byName[who], who)

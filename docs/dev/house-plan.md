@@ -7,8 +7,10 @@ and a yard behind to grow BERRIES and keep a pen.
 Status: the ideas were approved by gpicart on 2026-12-29. PR 1, Celadon's house
 with its bed and its PC (`src/Homes.lua`, `src/OwnHomes.lua`), and PR 2,
 decorating (`src/HomeDecor.lua`), are in `main`, and so is PR 3, the decoration
-counter (`src/DecorCounter.lua`). PR 4, HIRE and the SHOP clerk, is written
-(`src/HomeClerks.lua`, `src/HirePage.lua`, `src/ClerkPlacing.lua`). The rules of
+counter (`src/DecorCounter.lua`). PR 4 is HIRE and the SHOP clerk
+(`src/HomeClerks.lua`, `src/HirePage.lua`, `src/ClerkPlacing.lua`), PR 5 what
+`adv-moves` lends, and PR 6 its four clerks (`src/LentClerks.lua`,
+`src/HomeLook.lua`). The rules of
 [plan.md](plan.md) apply here too. Kanto goes to `main`; Johto's house goes to
 the branch `johto`.
 

@@ -5,6 +5,7 @@ local t = Kit.new()
 local _, emerald = Kit.constants()
 local ClerkPlacing, ClerkShop = Kit.module("ClerkPlacing"), Kit.module("ClerkShop")
 local HomeClerks, Homes = Kit.module("HomeClerks"), Kit.module("Homes")
+local HomeLook, LentClerks = Kit.module("HomeLook"), Kit.module("LentClerks")
 local home, SHOP = Homes.places[1], HomeClerks.LIST[1]
 
 -- The shop: more with each badge, each thing once.
@@ -34,7 +35,15 @@ local engine = { Map = { current = home.id }, Space = { getStore = none },
   Objects = { removeObject = function(id) seen[id] = nil end, addObject = none, syncFlagVisibility = none,
     refreshGraphics = none, copyObjectXYToPerm = none, setObjectXY = function(id, x, y) seen[id] = x .. "," .. y end } }
 local FLAG = 7
-local clerks = HomeClerks.new(engine, Homes.places, { [HomeClerks.flag(home.id, "shop")] = FLAG }, save)
+local service = { isOn = function() return true end, missing = function() return 0 end,
+  script = function() return "theirs" end }
+local mods = { adv_items = { exports = { clerk = service } } }
+local objects, bundle = {}, { scripts = {}, text = {} }
+for i in ipairs(HomeClerks.LIST) do objects[i] = {} end
+bundle.events, engine.Space.bundle = { [home.id] = { objects = objects } }, bundle
+engine.TextIR = { fromAscii = function(words) return words end }
+local lent = LentClerks.new(engine, function(id) return mods[id] end)
+local clerks = HomeClerks.new(engine, Homes.places, HomeClerks.addFlags({}, home.id, FLAG), save, lent)
 clerks:showAll()
 t.check(not clerks:isHired("shop") and flags[FLAG] and not clerks:isAnyHere(), "nobody, until hired")
 clerks:hire("shop")
@@ -50,6 +59,36 @@ engine.Map.current = home.id
 t.equal(clerks:price(SHOP), 5000, "the price")
 clerks.isCheap = function() return true end
 t.equal(clerks:price(SHOP), 100, "CHEAP IMPROVEMENTS")
+
+-- Those of other mods.
+local function offered()
+  local names = {}
+  for i, clerk in ipairs(clerks:offered()) do names[i] = clerk.name end
+  return table.concat(names, " ")
+end
+t.equal(offered(), "SHOP ITEMS", "whose mod is in")
+clerks:hire("items")
+clerks:put("items", 7, 5)
+t.equal(objects[2].scriptKey, "theirs", "does what that mod says")
+service.missing = function() return 2 end
+clerks:showAll()
+t.check(bundle.text[objects[2].scriptKey]:find("2 BADGES more"), "or says what is missing")
+service.missing = function() return 1 end
+clerks:showAll()
+t.check(bundle.text[objects[2].scriptKey]:find("1 BADGE more"), "a single one")
+mods.adv_items = nil
+clerks:showAll()
+t.check(offered() == "SHOP" and not clerks:at(7, 5) and not seen[2], "without the mod nobody is there")
+mods.adv_items = { exports = { clerk = service } }
+t.equal(clerks:at(7, 5), "items", "and is back with it")
+clerks:sendAway("items")
+for i, clerk in ipairs(HomeClerks.LIST) do
+  t.check(#clerk.title <= 12 and #clerk.name <= 10, clerk.name .. " fits")
+  t.check(clerk.lent or clerk.talk, clerk.name .. " does something")
+  t.check(HomeLook.numberOf(clerk.who) or clerk.who:find("^OBJ_EVENT_GFX_"), clerk.name .. " wears something")
+  t.equal(HomeClerks.addFlags({}, "X", 16)["X_" .. clerk.id:upper()], 15 + i, "a number each")
+end
+for _, row in ipairs(HomeLook.ROWS) do t.equal(#row.from, #row.to, row.name .. "'s colours") end
 
 -- Emerald's rules.
 local called = {}

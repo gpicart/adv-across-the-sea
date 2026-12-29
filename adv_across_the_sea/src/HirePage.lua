@@ -16,10 +16,9 @@ local LAYER, FRAME = "across_the_sea_hire", 1 / 60
 local BACK = { "B", "Back" }
 local NEXT, CHOOSE = { { "A", "Next" } }, { { "A", "Choose" }, BACK }
 
--- `clerks`: src/HomeClerks.lua; `list`: its LIST; `placing`:
--- src/ClerkPlacing.lua.
-function HirePage.new(engine, clerks, list, placing)
-  local self = setmetatable({ engine = engine, clerks = clerks, list = list, placing = placing,
+-- `clerks`: src/HomeClerks.lua; `placing`: src/ClerkPlacing.lua.
+function HirePage.new(engine, clerks, placing)
+  local self = setmetatable({ engine = engine, clerks = clerks, list = {}, placing = placing,
     talk = PadBagTalk.new(engine), arrows = HeldArrows.new() }, HirePage)
   self.frame = PadFrame.new(engine.Font, nil, function(share) engine.Renderer.battleDim = share end)
   self.screen = PadShopScreen.new(self.frame, engine)
@@ -33,6 +32,7 @@ end
 
 function HirePage:open(session, done)
   self.session, self.done, self.cursor, self.isOpen, self.said = session, done, 1, true, nil
+  self.list = self.clerks:offered()
   self.frame:open()
   self.engine.Stack.push(LAYER, self.layer, { hideBelow = true })
 end
@@ -64,7 +64,7 @@ function HirePage:pay(clerk, price)
   self.session.money = self:money() - price
   self.clerks:hire(clerk.id)
   self:sound("SE_SHOP")
-  self:say("Thank you! Now choose where the " .. clerk.name .. " clerk will work.",
+  self:say("Thank you! Now choose where the " .. clerk.title .. " will work.",
     function() self:place(clerk) end)
 end
 
@@ -74,16 +74,16 @@ function HirePage:offer(clerk)
     self:sound("SE_FAILURE")
     return self:say("You don't have enough money.")
   end
-  self:ask(("Hire the %s clerk for %s? You pay only once."):format(clerk.name, self.talk:money(price)),
+  self:ask(("Hire the %s for %s? You pay only once."):format(clerk.title, self.talk:money(price)),
     PadAnswers.words(self.engine), function(answer) if answer == 1 then self:pay(clerk, price) end end)
 end
 
 function HirePage:manage(clerk)
-  self:ask("What should the " .. clerk.name .. " clerk do?", { "MOVE", "LEAVE" }, function(answer)
+  self:ask("What should the " .. clerk.title .. " do?", { "MOVE", "LEAVE" }, function(answer)
     if answer == 1 then return self:place(clerk) end
     if answer == 2 then
       self.clerks:sendAway(clerk.id)
-      self:say("The " .. clerk.name .. " clerk is off. Call them from here any time.")
+      self:say("The " .. clerk.title .. " is off. Call them from here any time.")
     end
   end)
 end

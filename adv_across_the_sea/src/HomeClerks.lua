@@ -11,11 +11,33 @@ HomeClerks.__index = HomeClerks
 
 local KEY, CHEAP = "homeClerks", 100
 
--- `words` are for the PC, `talk` what they do (src/OwnScripts.lua).
+-- `words` are for the PC and `title` for what is said of them; `talk` is what
+-- they do (src/OwnScripts.lua), or `lent` the mod they come from
+-- (src/LentClerks.lua), its export and what they say with too few badges.
+-- A new one goes last: their places in the list are in the save's flags.
 HomeClerks.LIST = {
-  { id = "shop", name = "SHOP", price = 5000, who = "OBJ_EVENT_GFX_CLERK", talk = ClerkShop.TALK,
+  { id = "shop", name = "SHOP", title = "SHOP clerk", price = 5000, who = "OBJ_EVENT_GFX_CLERK", talk = ClerkShop.TALK,
     words = "Everyday items. More for each BADGE of the region." },
+  { id = "items", name = "ITEMS", title = "ITEMS clerk", price = 7500, who = "itemClerk",
+    words = "Items to hold, BERRIES and rare POKé BALLS.",
+    lent = { mod = "adv_items", as = "clerk",
+      waits = "I sell to seasoned TRAINERS. Win\n%s more in one region!" } },
+  { id = "tms", name = "TMs", title = "TM clerk", price = 7500, who = "tmClerk",
+    words = "TMs from far away. More for each BADGE.",
+    lent = { mod = "adv_movesets", as = "tmClerk",
+      waits = "My TMs are for LEADER beaters.\nWin %s and come back!" } },
+  { id = "tutor", name = "MOVE TUTOR", title = "MOVE TUTOR", price = 7500, who = "moveTutor",
+    words = "Teaches what every tutor does. More with BADGES.",
+    lent = { mod = "adv_movesets", as = "tutor", waits = "My lessons are not easy.\nWin %s more first!" } },
+  { id = "trainer", name = "TRAINER", title = "TRAINER", price = 10000, who = "OBJ_EVENT_GFX_COOLTRAINER_M",
+    words = "Changes the EVs, IVs or nature of a POKéMON.",
+    lent = { mod = "adv_learn", as = "coach",
+      waits = "Show me what you can do! Win\n%s more in this region." } },
 }
+local BY_ID = {}
+for _, clerk in ipairs(HomeClerks.LIST) do BY_ID[clerk.id] = clerk end
+-- For whom another mod has not told what to do yet.
+local QUIET = { { "say", "I'm ready to work!" } }
 
 function HomeClerks.flag(mapId, id) return mapId .. "_" .. id:upper() end
 
@@ -30,15 +52,15 @@ function HomeClerks.people(mapId, x, y)
   local out = {}
   for i, clerk in ipairs(HomeClerks.LIST) do
     out[i] = { clerk.who, x, y, "down", name = clerk.id, clerk = clerk.id, hidden = HomeClerks.flag(mapId, clerk.id),
-      talk = clerk.talk }
+      talk = clerk.talk or QUIET }
   end
   return out
 end
 
 -- `engine`: Flags, Map, Objects and Space; `places`: the houses; `flags`: their
--- numbers by name; `save`: the mod's own values.
-function HomeClerks.new(engine, places, flags, save)
-  local self = setmetatable({ engine = engine, flags = flags, save = save, people = {} }, HomeClerks)
+-- numbers by name; `save`: the mod's own values; `lent`: src/LentClerks.lua.
+function HomeClerks.new(engine, places, flags, save, lent)
+  local self = setmetatable({ engine = engine, flags = flags, save = save, lent = lent, people = {} }, HomeClerks)
   for _, place in ipairs(places) do
     for number, who in ipairs(place.people or {}) do
       if who.clerk then
@@ -70,9 +92,19 @@ function HomeClerks:isHired(id) return self:hired()[id] ~= nil end
 
 function HomeClerks:hire(id) self:hired()[id] = {} end
 
+-- Who can be hired today.
+function HomeClerks:offered()
+  local out = {}
+  for _, clerk in ipairs(HomeClerks.LIST) do
+    if self.lent:canCome(clerk) then out[#out + 1] = clerk end
+  end
+  return out
+end
+
+-- Where one works; whose mod is not in keeps the place for when it is back.
 function HomeClerks:spot(id)
   local at = self:hired()[id]
-  if at and at.x then return at.x, at.y end
+  if at and at.x and self.lent:canCome(BY_ID[id]) then return at.x, at.y end
 end
 
 -- `isCheap()`: CHEAP IMPROVEMENTS, of COMFORT.
@@ -88,10 +120,18 @@ function HomeClerks:hide(id)
   engine.Flags.setFlag(engine.Space.getStore(), nil, flag, true)
 end
 
+-- What who comes from another mod does today.
+function HomeClerks:brief(id)
+  if not BY_ID[id].lent then return end
+  local map = self.engine.Map.current
+  self.engine.Space.bundle.events[map].objects[self:here()[id]].scriptKey = self.lent:script(BY_ID[id], map)
+end
+
 -- In their place, if they have one.
 function HomeClerks:show(id)
   local x, y = self:spot(id)
   if not x then return self:hide(id) end
+  self:brief(id)
   local engine, number, flag = self.engine, self:here()[id], self:flagOf(id)
   engine.Flags.setFlag(engine.Space.getStore(), nil, flag, false)
   engine.Objects.syncFlagVisibility(flag, false, true)
