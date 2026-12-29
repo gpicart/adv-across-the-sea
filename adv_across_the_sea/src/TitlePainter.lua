@@ -1,17 +1,17 @@
 -- Draws the title screen from the pictures of art/title, which
--- tools/title/draw.py makes: the ship between the regions, at sunset.
+-- tools/title/draw.py makes: the ship before the three regions, at sunset.
 local TitleTimes = require((...):gsub("[^.]+$", "") .. "TitleTimes")
 
 local TitlePainter = {}
 TitlePainter.__index = TitlePainter
 
 local WIDTH, HEIGHT = 240, 160
-local MOVING, SHINING = TitleTimes.FRAMES, TitleTimes.SHINE_FRAMES
+local MOVING = TitleTimes.FRAMES
 -- Each file: where it goes, and how many pictures it has, one under the other.
 local PICTURES = {
-  land = { 0, 0, 1 }, sea = { 0, 94, MOVING }, smoke = { 40, 72, MOVING }, ship = { 60, 84, 1 },
-  foam = { 24, 134, MOVING }, small_line = { 0, 0, 1 }, big_line = { 0, 14, 1 },
-  shine = { 0, 14, SHINING }, press_start = { 40, 140, 1 },
+  land = { 0, 0, 1 }, sea = { 0, 94, MOVING }, ship = { 136, 100, 1 },
+  foam = { 110, 134, MOVING }, small_line = { 0, 0, 1 }, big_line = { 0, 14, 1 },
+  press_start = { 40, 140, 1 },
 }
 
 local function load(file, row)
@@ -44,12 +44,10 @@ function TitlePainter:draw(now)
   love.graphics.setColor(1, 1, 1, 1)
   self:put("land")
   self:put("sea", now.sea)
-  self:put("smoke", now.smoke, now.ship, now.bob)
   self:put("ship", 0, now.ship, now.bob)
   self:put("foam", now.foam, now.ship)
   self:put("small_line", 0, 0, now.small)
   self:put("big_line", 0, 0, now.big)
-  if now.shine then self:put("shine", now.shine, 0, now.big) end
   if now.press then self:put("press_start") end
 end
 

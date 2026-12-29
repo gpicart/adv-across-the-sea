@@ -1,4 +1,4 @@
-"""What moves without end: the water, the smoke and the foam, FRAMES pictures of each.
+"""What moves without end: the water and the ship's foam, FRAMES pictures of each.
 
 Everything is where it was after the last picture, so the first can follow it.
 """
@@ -6,16 +6,13 @@ import random
 
 import numpy as np
 
-from canvas import CENTRE, HEIGHT, HORIZON, WIDTH, X, Y, blank, borrow
-from hours import SUNSET
-from pixels import dither, rgb
-import ship
+from canvas import HEIGHT, HORIZON, WIDTH, blank, painted, picture, rgb
+from liner import LEFT, WATERLINE, liner
 
 FRAMES = 8
-SHIP_ACROSS, SHIP_DOWN = -12, 25  # from the label's place to the title's
-LEFT, TOP = ship.LEFT + SHIP_ACROSS, ship.TOP + SHIP_DOWN
-WATERLINE = ship.WATERLINE + SHIP_DOWN
-PUFFS = 7
+MIRROR = 241  # the sun's path is in the middle: column x has the light of 241 - x
+FLECKS = ((17, 14, 1), (24, 7, 2), (45, 9, 1), (72, 12, 1), (68, 7, 2), (92, 8, 1))  # column, how wide, rows down
+REACH = (12, 2)  # how far around a pixel its water is looked for: columns, rows
 
 
 def turn(frame, start):
@@ -23,104 +20,79 @@ def turn(frame, start):
     return np.sin(2 * np.pi * (frame / FRAMES + start))
 
 
-def dash(canvas, row, middle, length, code):
-    left = int(round(middle - length / 2))
-    canvas[row, max(0, left):max(0, left + length)] = rgb(code)
+def open_sea():
+    """The picture's water without the ship and its wake, filled from the other side of the sun."""
+    source = picture()
+    gone = painted(liner())
+    gone[WATERLINE:WATERLINE + 3, LEFT:LEFT + 112] = True
+    gone[103:WATERLINE, LEFT + 25:LEFT + 107] = True
+    rows, columns = np.where(gone)
+    other = np.clip(MIRROR - columns, 0, WIDTH - 1)
+    rows_from = np.where(gone[rows, other], WATERLINE + 4, rows)
+    filled = source.copy()
+    filled[rows, columns] = source[rows_from, other]
+    return filled
 
 
-def depth_of(row):
-    return (row - HORIZON) / (HEIGHT - HORIZON)
-
-
-def glints(canvas, row, half, source, frame):
-    """The sun's path on one row: each glint grows, shrinks and sways."""
-    depth = depth_of(row)
-    for number in range(int(9 - 4 * depth)):
-        length, middle = source.randint(3, 5 + int(9 * depth)), source.gauss(CENTRE, half * .52)
-        start = source.random()
-        if (row + number) % 2 == 0 or depth < .15:
-            code = SUNSET["glints"][0 if abs(middle - CENTRE) < half * .55 else 1]
-            dash(canvas, row, middle + turn(frame, start + .25), round(length * (.75 + .4 * turn(frame, start))), code)
-
-
-def waves(canvas, row, half, source, frame):
-    depth = depth_of(row)
-    far, near, dark = SUNSET["waves"]
-    for _ in range(int(3 + 3 * depth)):
-        length, middle = source.randint(3, 5 + int(10 * depth)), source.randint(-5, WIDTH + 5)
-        start, code = source.random(), dark
-        if source.random() < .6:
-            code = far if depth < .5 else near
-        size = round(length * (.7 + .5 * turn(frame, start)))
-        if abs(middle - CENTRE) > half and size > 0:
-            dash(canvas, row, middle + 1.5 * turn(frame, start + .25), size, code)
-
-
-def water(frame):
-    canvas, depth = blank(), depth_of(Y)
-    light = np.clip(.98 - depth * .95 - abs(X - CENTRE) / 330, 0, 1)
-    canvas[HORIZON:] = dither(light, SUNSET["water"], .55)[HORIZON:]
-    source = random.Random(11)
+def still(water):
+    """The water under the glints: the commonest colour around each pixel."""
+    colors, index = np.unique(water.reshape(-1, 3), axis=0, return_inverse=True)
+    index = index.reshape(HEIGHT, WIDTH)
+    base = water.copy()
     for row in range(HORIZON, HEIGHT):
-        far = depth_of(row)
-        half = 30 - 10 * far + 22 * far * far
-        glints(canvas, row, half, source, frame)
-        waves(canvas, row, half, source, frame)
-    # Still water, for PRESS START to be read on.
-    calm = (abs(X - CENTRE) < 58) & (Y > 142) & (Y < 158)
-    canvas[calm] = dither(light * .75, SUNSET["water"], .55)[calm]
-    canvas[HORIZON, abs(X[0] - CENTRE) < 44] = rgb(SUNSET["disc"][2])
-    return canvas
+        for column in range(WIDTH):
+            around = index[max(HORIZON, row - REACH[1]):row + REACH[1] + 1,
+                           max(0, column - REACH[0]):column + REACH[0] + 1]
+            base[row, column] = colors[np.bincount(around.ravel()).argmax()]
+    return base
 
 
-def smoke(frame):
-    """Each puff goes to the place of the next one, and the last one thins out."""
-    canvas = blank()
-    for x in ship.FUNNELS:
-        for number in range(PUFFS + 1):
-            puff = number + frame / FRAMES
-            left = max(0, min(1, PUFFS + 1 - puff))
-            across = (X - (LEFT + x - 1 - puff * 5)) * .8
-            down = Y - (TOP + 1 - puff * 1.1)
-            canvas[np.hypot(across, down) < (1.6 + puff * .55) * left] = rgb("a65a8c")
-            canvas[np.hypot(across, down - 1) < (.8 + puff * .5) * left - .3 * (left < 1)] = rgb("ea9184")
-    return canvas
+def glints(water, base):
+    """Each run of pixels unlike the water under it: row, first and last column, colours."""
+    unlike = abs(water.astype(int) - base).sum(2) > 45
+    found = []
+    for row in range(HORIZON + 1, HEIGHT):
+        edges = np.flatnonzero(np.diff(np.r_[0, unlike[row].astype(int), 0]))
+        for first, after in zip(edges[::2], edges[1::2]):
+            if after - first >= 2:
+                found.append((row, first, after, water[row, first:after].copy()))
+    return found
 
 
-def liner():
-    def layer(canvas):
-        ship.stamp(canvas, ship.picture())
-        ship.ropes(canvas)
-    canvas = blank()
-    borrow(canvas, layer, SHIP_ACROSS, SHIP_DOWN)
-    return canvas
+def sway(canvas, glint, start, frame):
+    """The glint moved to a side, wider the nearer it is, and a pixel shorter at its narrowest."""
+    row, first, after, colors = glint
+    aside = int(round((1 + (row - HORIZON) / 66) * turn(frame, start)))
+    less = int(after - first > 4 and turn(frame, start + .25) < -.3)
+    for column in range(first + less, after - less):
+        if 0 <= column + aside < WIDTH:
+            canvas[row, column + aside] = colors[column - first]
 
 
-def shade(canvas, frame):
-    """The hull on the water under it."""
-    source = random.Random(5)
-    for _ in range(26):
-        length, start = source.randint(6, 20), source.random()
-        middle, row = LEFT + source.randint(4, 96) + length / 2, WATERLINE + 3 + source.randint(0, 9)
-        code = source.choice(("241d5c", "241d5c", "6b4b9a"))
-        if row <= 142 or abs(middle - CENTRE) > 70:
-            dash(canvas, row, middle + 1.5 * turn(frame, start), length, code)
+def water():
+    """The FRAMES pictures: the calm sea, and every glint swaying on its own."""
+    calm, source = open_sea(), random.Random(11)
+    base = still(calm)
+    moving = [(glint, source.random()) for glint in glints(calm, base)]
+    for (row, first, after, _), _ in moving:
+        calm[row, first:after] = base[row, first:after]
+    frames = [calm.copy() for _ in range(FRAMES)]
+    for frame, canvas in enumerate(frames):
+        for glint, start in moving:
+            sway(canvas, glint, start, frame)
+    return frames
 
 
 def foam(frame):
     """The white water along the hull, the wake behind it and the wave at the bow."""
     canvas = blank()
-    shade(canvas, frame)
-    source = random.Random(5)
-    for x in range(LEFT + 2, LEFT + 112):
-        light = (x * 3 + frame * 7 // FRAMES) % 7 < 5
-        canvas[WATERLINE + 1, x] = rgb("ffe9c9" if light else "e9a6a0")
-        if turn(frame, source.random()) > 0:
-            canvas[WATERLINE + 2, x] = rgb("ffd0a8")
-    for step in range(0, 16, 3):
-        sway = int(round(2 * turn(frame, step / 16)))
-        canvas[WATERLINE + 1 + step // 5, LEFT - 30 + step * 2 - step // 4 + sway:LEFT + 2] = rgb("ffd0a8")
-    high = int(turn(frame, 0) > 0)
-    for x, row in ((106, 1), (107, 0), (108, 1), (109, 1), (110, 2), (108, 0), (109, 0), (109, -high), (111, 1 - high)):
-        canvas[WATERLINE + row, LEFT + x] = rgb("fff6e6")
+    back = int(round(3 * turn(frame, 0)))
+    canvas[WATERLINE, LEFT + 5 - back:LEFT + 105] = rgb("fbeebf")
+    for number, (first, wide, below) in enumerate(FLECKS):
+        left = LEFT + first + int(round(2 * turn(frame, number / 6)))
+        wide += int(round(2 * turn(frame, number / 6 + .3)))
+        canvas[WATERLINE + below, left:left + wide] = rgb("fbeebf")
+    high = int(turn(frame, .1) > 0)
+    for column, row in ((103, 0), (104, 0), (105, 0), (106, 0), (104, -1), (105, -high)):
+        canvas[WATERLINE + row, LEFT + column] = rgb("fbeebf")
     return canvas

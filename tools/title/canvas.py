@@ -1,21 +1,17 @@
-"""The title screen's canvas, 240 x 160, and what it takes from the cartridge's label.
-
-The label's own drawing (tools/label) is on a canvas of 256 x 130: `borrow`
-paints a layer of it there and copies it here, moved.
-"""
+"""The title screen's canvas, 240 x 160, and how its pictures are written."""
 import os
-import sys
 
 import numpy as np
 from PIL import Image
 
-sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "label"))
-import pixels  # noqa: E402  (tools/label's)
-
 WIDTH, HEIGHT = 240, 160
 HORIZON, CENTRE = 94, 120
-X, Y = np.meshgrid(np.arange(WIDTH), np.arange(HEIGHT))
 CLEAR = (255, 0, 255)  # nothing is painted in it: it is see-through in the files
+NAVY, CREAM = (26, 32, 58), (255, 241, 200)
+
+
+def rgb(code):
+    return tuple(int(code[i:i + 2], 16) for i in (0, 2, 4))
 
 
 def blank():
@@ -24,20 +20,14 @@ def blank():
     return canvas
 
 
+def picture():
+    """The whole sunset, ship included."""
+    path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "picture.png")
+    return np.asarray(Image.open(path).convert("RGB")).copy()
+
+
 def painted(canvas):
     return (canvas != CLEAR).any(2)
-
-
-def borrow(canvas, layer, across, down, bottom=HEIGHT):
-    """The label's layer, that far to the right and down, above the row `bottom`."""
-    source = np.zeros((pixels.HEIGHT, pixels.WIDTH, 3), np.uint8)
-    source[:] = CLEAR
-    layer(source)
-    rows, columns = np.where(painted(source))
-    inside = ((rows + down >= 0) & (rows + down < bottom)
-              & (columns + across >= 0) & (columns + across < WIDTH))
-    rows, columns = rows[inside], columns[inside]
-    canvas[rows + down, columns + across] = source[rows, columns]
 
 
 def save(frames, folder, name, area=(0, 0, WIDTH, HEIGHT)):
