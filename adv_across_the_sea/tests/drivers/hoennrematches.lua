@@ -1,7 +1,8 @@
 -- The trainers of Hoenn who want to fight again before the fifth badge: with
 -- one nobody does; with two LYDIA of Route 117 does, on the road and in a
 -- call, fights with her second team and then only talks; her neighbour MARIA,
--- whose next team is stronger, waits for the third.
+-- whose next team is stronger, waits for the third; and who calls the player
+-- asks for a battle.
 --
 --   EMERALD_ROM=<path> FIRERED_ROM=<path> tools/driver.sh adv_across_the_sea/tests/drivers/hoennrematches.lua
 local Kit = dofile(debug.getinfo(1, "S").source:match("^@(.*/)") .. "kit.lua")
@@ -144,4 +145,36 @@ local function inCalls()
   print("[hoennrematches]", "with three badges: " .. count .. " of 64")
 end
 
-return Kit.run("hoennrematches", { before, steps, onTheRoad, phone, fight, inCalls })
+local function call() return require("src.ui.game3.rse.pokenav.call_window").active() end
+
+-- Whoever calls on the street, without a word of the PHONE.
+local function theyCall()
+  setBadges(2)
+  for number = 0, 63 do rematch.set(Kit.session(), number, 0) end
+  local own = Kit.game.mods.exports.adv_across_the_sea.tests.calls
+  own.list, own.steps = {}, own.GAP
+  Kit.go("EM_LITTLEROOT_TOWN", 10, 10)
+  local state = calls.state(Kit.session())
+  for number = 1, 200 do
+    if call() then break end
+    state.minutes, state.stepCounter = math.huge, 10
+    if not Kit.step(number % 2 == 1 and "left" or "right") then Kit.step(number % 2 == 1 and "down" or "up") end
+    U.wait(4)
+  end
+  if not check(call(), "somebody calls") then return end
+  Kit.waitFor(function() return call().phase == "talk" end, 900)
+  U.wait(330)
+  Kit.shot("hoennrematches-3-call")
+  Kit.press("a", function() return not call() end, 200)
+  local ready = 0
+  for number = 0, 63 do ready = ready + (isReady(number) and 1 or 0) end
+  return ready
+end
+
+local function battleCalls()
+  local ready = 0
+  for _ = 1, 4 do ready = ready + (theyCall() or 0) end
+  check(ready >= 1, "of four calls some are for a battle: " .. ready)
+end
+
+return Kit.run("hoennrematches", { before, steps, onTheRoad, phone, fight, inCalls, battleCalls })

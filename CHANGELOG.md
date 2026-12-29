@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- When a trainer calls you, two times in three it is to ask for a battle, in both regions, if any of those in your PHONE has a stronger team. Before, nearly all of them only chatted: in Kanto one in five wanted a battle on a given day, and in Hoenn it was Emerald's rule, which is rarer still. In Hoenn those who ask are the ones whose next team is no stronger than the next LEADER's best POKéMON.
 - Every POKéMON on the maps cries when you talk to it. A few of Kanto's and Hoenn's did not: CERULEAN CITY's SLOWBRO, PEWTER CITY's JIGGLYPUFF, MT. CHIMNEY's POOCHYENA and those in the gardens of the DAY CARES.
 - The title screen has a new picture, with a pagoda before the sun, a new ship and new letters.
 - With the RUNNING SHOES you can run everywhere, in every region: in houses, shops, POKéMON CENTERS and GYMS too, and in long grass.

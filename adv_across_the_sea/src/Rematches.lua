@@ -6,6 +6,7 @@
 -- PHONE has them too.  One of every few wants a battle each day, once there
 -- is a stronger team of theirs to meet (the VS. SEEKER's rules say which).
 -- Whoever says so on the phone waits, with a hand up, until they are beaten.
+-- When it is they who call, it is mostly for that, whatever the day.
 local folder = (...):gsub("[^.]+$", "")
 local PhoneNumber = require(folder .. "PhoneNumber")
 local PhoneTrainers = require(folder .. "PhoneTrainers")
@@ -15,6 +16,8 @@ local Rematches = {}
 Rematches.__index = Rematches
 
 Rematches.ONE_IN = 5 -- of them wants a battle, each day
+-- Of every few calls of theirs, how many are to ask for one.
+Rematches.BATTLE_CALLS = { count = 2, outOf = 3 }
 local KEY = "rematches" -- in the save: `ready`, and `fought`, the day of the last one, by number
 local PRIME = 65521
 
@@ -70,11 +73,14 @@ function Rematches:hasStrongerTeam(person)
   return team ~= 0 and team ~= person.id
 end
 
+-- Whether there could be a battle today: they were not beaten again already.
+function Rematches:canFight(person)
+  return self:kept("fought", person) ~= self.own.today() and self:hasStrongerTeam(person)
+end
+
 function Rematches:wantsBattle(person)
-  local day = self.own.today()
   local player = tonumber(self.engine.Runtime.getSession().trainerId) or 0
-  return self:kept("fought", person) ~= day and isTheirDay(day, person.id, player % 65536)
-    and self:hasStrongerTeam(person)
+  return isTheirDay(self.own.today(), person.id, player % 65536) and self:canFight(person)
 end
 
 -- Whether anybody with a number could fight again, today or another day.
@@ -121,15 +127,20 @@ end
 
 function Rematches:oneOf(list) return list[self.own.random(#list)] end
 
+-- They want a battle, and wait for it from now on.
+function Rematches:ask(person)
+  self:keep("ready", person, true)
+  self:raiseHands()
+  return self:oneOf(PhoneVoices[person.voice].asks)
+end
+
 -- What they say now.  It may be that they want a battle: then they wait.
 function Rematches:speak(person)
   local voice, words = PhoneVoices[person.voice]
   if self:isReady(person) then
     words = self:isOnThisMap(person) and voice.sees or voice.waits
   elseif self:wantsBattle(person) then
-    words = self:oneOf(voice.asks)
-    self:keep("ready", person, true)
-    self:raiseHands()
+    words = self:ask(person)
   else
     words = self.own.random(2) == 1 and person.says or self:oneOf(voice.talks)
   end
@@ -156,20 +167,37 @@ function Rematches:contacts()
   return out
 end
 
--- Somebody to call the player, as a row of src/CallList.lua; those on the
--- same road only when they wait for a battle.  `isTime(row)`: whether they
--- have not called today.
-function Rematches:caller(isTime)
-  local able = {}
+-- Who may call now; those on the same road only when they wait for a battle.
+function Rematches:callers(isTime)
+  local out = {}
   for _, person in ipairs(self.people) do
     if self:hasNumber(person) and (self:isReady(person) or not self:isOnThisMap(person))
       and isTime({ id = person.contact, daily = true }) then
-      able[#able + 1] = person
+      out[#out + 1] = person
     end
   end
+  return out
+end
+
+-- Those of `people` who could ask for a battle.
+function Rematches:challengers(people)
+  local out = {}
+  for _, person in ipairs(people) do
+    if not self:isReady(person) and self:canFight(person) then out[#out + 1] = person end
+  end
+  return out
+end
+
+-- Somebody to call the player, as a row of src/CallList.lua, mostly to ask
+-- for a battle.  `isTime(row)`: whether they have not called today.
+function Rematches:caller(isTime)
+  local able = self:callers(isTime)
   if #able == 0 then return nil end
-  local person = self:oneOf(able)
-  return { id = person.contact, name = self:nameOf(person), words = self:speak(person), daily = true }
+  local chance, challengers = Rematches.BATTLE_CALLS, self:challengers(able)
+  local isBattle = #challengers > 0 and self.own.random(chance.outOf) <= chance.count
+  local person = self:oneOf(isBattle and challengers or able)
+  local words = isBattle and self:fill(self:ask(person), person) or self:speak(person)
+  return { id = person.contact, name = self:nameOf(person), words = words, daily = true }
 end
 
 -- On the map, whoever waits for a battle has a hand up, as when the VS.
