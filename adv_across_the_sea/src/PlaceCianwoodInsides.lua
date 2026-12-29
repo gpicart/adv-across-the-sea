@@ -96,10 +96,10 @@ return {
       { "say", "I'd love to show my POKéMON to a\nfriend in VIOLET. If it were nearer!" },
     } },
   }),
-  home("JO_CIANWOOD_PHARMACY", 3, { 3, 3, 4, 3 }, {
+  home("JO_CIANWOOD_PHARMACY", 3, { 3, 2, 4, 2 }, {
     { "oldShelf", 0, 0 }, { "oldShelf", 1, 0 }, { "stairChest", 2, 0 }, { "paperWindow", 5, 0 },
     { "oldDrawers", 7, 0 }, { "oldShelf", 8, 0 }, { "oldShelf", 9, 0 }, { "smallPine", 9, 6 }, { "paperLamp", 0, 6 },
-    { "doorstep", 3, 7 },
+    { "medicineStand", 2, 3 }, { "doorstep", 3, 7 },
   }, {
     { "OBJ_EVENT_GFX_OLD_MAN_2", 4, 3, "down", name = "pharmacist", talk = PHARMACIST },
   }, {
