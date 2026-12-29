@@ -54,7 +54,7 @@ t.equal(clerks:at(4, 5) .. tostring((clerks:at(5, 5))), "shopnil", "who is at a 
 t.equal(kept.homeClerks[home.id].shop.x, 4, "written in the save by name")
 engine.Map.current = "FR_CELADON_CITY"
 clerks:showAll()
-t.check(not clerks:isAnyHere() and not clerks:isHired("shop"), "nobody outside of that house")
+t.check(not clerks:isAnyHere(), "nobody outside of that house")
 engine.Map.current = home.id
 t.equal(clerks:price(SHOP), 5000, "the price")
 clerks.isCheap = function() return true end

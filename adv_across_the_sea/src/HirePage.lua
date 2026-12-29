@@ -78,7 +78,7 @@ function HirePage:buy(work, price)
   self:say(work.thanks)
 end
 
-local HIRE = "Hire the %s for %%s? You pay only once."
+local HIRE = "Hire the %s for %%s? You pay once for all your homes."
 
 function HirePage:offer(clerk)
   local price = self.clerks:price(clerk)

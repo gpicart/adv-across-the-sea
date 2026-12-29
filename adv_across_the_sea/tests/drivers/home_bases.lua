@@ -3,15 +3,17 @@
 -- or before it, the yard and its pen, a base left for another, and a game
 -- saved in the yard.
 --
---   EMERALD_ROM=<path> FIRERED_ROM=<path> DRIVER_SHARDS=5 DRIVER_SPEED=4 \
+--   EMERALD_ROM=<path> FIRERED_ROM=<path> DRIVER_SHARDS=6 DRIVER_SPEED=4 \
 --     tools/driver.sh adv_across_the_sea/tests/drivers/home_bases.lua
 --
 -- SHOT_DIR gets pictures of the PC, HIRE, the door in hand and the yard.
 local Kit = dofile(debug.getinfo(1, "S").source:match("^@(.*/)") .. "kit.lua")
 local M, U = Kit.M, Kit.U
+local CeladonHouse = require("mods.adv_across_the_sea.src.CeladonHouse")
 local HirePage = require("mods.adv_across_the_sea.src.HirePage")
 local HoennBases = require("mods.adv_across_the_sea.src.HoennBases")
 local HomeClerks = require("mods.adv_across_the_sea.src.HomeClerks")
+local HomeYard = require("mods.adv_across_the_sea.src.HomeYard")
 local Homes = require("mods.adv_across_the_sea.src.Homes")
 local PenPage = require("mods.adv_across_the_sea.src.PenPage")
 local PlaceBaseYard = require("mods.adv_across_the_sea.src.PlaceBaseYard")
@@ -21,6 +23,8 @@ local Rse = require("src.core.game3.rse.init")
 local Box = require("src.core.game3.rse.decoration_inventory")
 local Screen = require("src.ui.game3.rse.decoration")
 local Objects = require("src.core.game3.objects")
+local PcMenu = require("src.ui.game3.pc_menu")
+local HOUSE, HOUSE_YARD_MAP, HOUSE_YARD = CeladonHouse.INSIDE, Homes.places[2].id, Homes.places[2].yard
 local TREE, RED = "EM_SECRET_BASE_TREE1", "EM_SECRET_BASE_RED_CAVE1"
 local NUMBER = { [TREE] = 161, [RED] = 1 }
 local SPECIES = require("src.core.game3.constants").of("emerald").species.byName
@@ -354,7 +358,59 @@ local function saves()
   Kit.equal(Kit.session().dynamicWarp.map, OUTSIDE[1], "and the base its own")
 end
 
-local PARTS = { buysAndGoes, rules, another, yard, saves }
+-- By the PC of Celadon's house.
+local function openHouse()
+  Kit.go(HOUSE, 8, 3, "up")
+  Kit.finish()
+  Kit.tap("a", 60)
+  Kit.press("a", function() return PcMenu.open end, 20)
+  U.wait(60)
+  while PcMenu._rootEntries()[PcMenu.cursor].id ~= "hire" do Kit.tap("down", 12) end
+  Kit.tap("a", 30)
+end
+
+local function flag(name) return Homes.flags + Homes.story.flags[name] end
+
+-- What is paid in one home is paid in all: also what a house had by itself.
+local function shares()
+  M.Flags.setVar(M.Space.store, nil, Homes.vars + Homes.story.vars.CELADON_HOME_PRESENT, 1)
+  Kit.setFlag(flag(CeladonHouse.SOLD))
+  Kit.setFlag(flag(HomeYard.flag(HOUSE_YARD, "GARDENER")))
+  enter(TREE)
+  getDoor(DOOR.x, DOOR.y)
+  openHire()
+  to("SHOP")
+  for _ = 1, 3 do Kit.tap("a", 25) end
+  Kit.check(put(DOOR.x - 2, 2), "SHOP in the base")
+  to("GARDENER")
+  Kit.shot("base-shared")
+  Kit.equal(hire:row(hire.list[hire.cursor]).price, "DONE", "the house's GARDENER is the base's too")
+  to("GARDEN")
+  for _ = 1, 3 do Kit.tap("a", 25) end
+  leaveHire()
+  local money = Kit.session().money
+  goThrough(DOOR.x, DOOR.y)
+  stand(18, 10, "left")
+  Kit.tap("a", 60)
+  Kit.check(Kit.wasSaid("I water every bed"), "who is in the yard")
+  Kit.finish()
+  openHouse()
+  to("SHOP")
+  Kit.shot("base-house-hire")
+  Kit.equal(hire:row(hire.list[hire.cursor]).price, "OFF", "hired, and with no place in the house")
+  Kit.tap("a", 20)
+  Kit.check(put(4, 5), "put there")
+  to("GARDEN")
+  Kit.equal(hire:row(hire.list[hire.cursor]).price, "DONE", "GARDEN is the house's too")
+  Kit.press("b", function() return not PcMenu.open end, 60)
+  Kit.finish()
+  Kit.equal(Kit.session().money, money, "for nothing")
+  Kit.go(HOUSE_YARD_MAP, 11, 13, "up")
+  Kit.check(Kit.flag(flag(HomeYard.flag(HOUSE_YARD, "GARDEN"))), "with its beds cleared")
+  Kit.shot("base-house-yard")
+end
+
+local PARTS = { buysAndGoes, rules, another, yard, saves, shares }
 local first, of = (os.getenv("SHARD") or "0/1"):match("(%d+)/(%d+)")
 local parts = {}
 for i, part in ipairs(PARTS) do

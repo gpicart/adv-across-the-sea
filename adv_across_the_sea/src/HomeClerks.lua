@@ -108,21 +108,33 @@ function HomeClerks:home() return self.bases and self.bases:home() or self.engin
 -- The numbers of the clerks among the people of the player's map, by name.
 function HomeClerks:here() return self.people[self.engine.Map.current] end
 
--- What is known of those of a home, the player's if it is not said: { x, y } of
--- who works there, nothing in it for who was hired and is away.  In a base also
--- `map`, the one it was: a place in it means nothing in another.
-function HomeClerks:hired(home)
+-- What the save has of all the homes, by home.
+function HomeClerks:kept()
   local all = self.save:get(KEY)
   if not all then
     all = {}
     self.save:set(KEY, all)
   end
+  return all
+end
+
+-- What is known of those of a home, the player's if it is not said: { x, y } of
+-- who works there, nothing in it for who is away.  In a base also
+-- `map`, the one it was: a place in it means nothing in another.
+function HomeClerks:hired(home)
+  local all = self:kept()
   home = home or self:home()
   all[home] = all[home] or {}
   return all[home]
 end
 
-function HomeClerks:isHired(id) return self:hired()[id] ~= nil end
+-- Paid in one home, they can work in all of them.
+function HomeClerks:isHired(id)
+  for _, home in pairs(self:kept()) do
+    if home[id] then return true end
+  end
+  return false
+end
 
 function HomeClerks:hire(id) self:hired()[id] = {} end
 
@@ -194,8 +206,9 @@ function HomeClerks:showAll()
 end
 
 function HomeClerks:put(id, x, y)
-  local at = self:hired()[id]
-  at.x, at.y = x, y
+  local here = self:hired()
+  local at = here[id] or {}
+  here[id], at.x, at.y = at, x, y
   at.map = self:home() == HomeClerks.BASES and self.engine.Map.current or nil
   self:show(id)
 end
