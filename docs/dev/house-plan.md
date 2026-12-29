@@ -22,6 +22,9 @@ PR 9 is Johto's house (`src/Route40House.lua`, `src/PlaceRoute40Home.lua`,
 `src/HouseSale.lua` has what both houses share, and `src/Homes.lua` a row for
 each.
 
+PR 10 is Hoenn's SECRET BASES (`src/HoennBases.lua`, `src/BasePc.lua`,
+`src/BaseDoor.lua`, `src/BaseArt.lua`, `src/PlaceBaseYard.lua`).
+
 **Changed since** (gpicart, 2026-12-29): Johto's house goes on ROUTE 40, on the
 line of its fence, with its door at 19,3, and not in Olivine City; and the way
 from a yard into the house is two cells wide, as its path. After Johto, the
@@ -192,6 +195,28 @@ Throwaway drivers on engine v0.4.20, played in the game:
 Tried in PR 7: planting and watering by hand in a yard, and trees that grow
 while the player is in another region.
 
+## Hoenn's SECRET BASES
+
+- **One home for the 24 of them.** Whichever is the player's, the clerks they
+  hired, the YARD DOOR and the yard are the same. In the save they are all
+  `EM_SECRET_BASE`. A place in one means nothing in another, so packing up
+  puts the clerks and the door away, paid.
+- **HIRE is a line of the base's PC**, before EXIT. The PC is a script of the
+  game's, so its two lists (with and without a registry) are copied with one
+  line more, and the answers after it are counted one more.
+- **The YARD DOOR** (¥10,000) is hung as a poster is, on a free cell of the
+  north wall with room before it. Every base has at least two such cells. No
+  poster, decoration or clerk can cover it or stand before it, except a mat
+  that does not stop who walks. It is a person of the map, flat, that lets the
+  player through from below.
+- **The yard** is made of Route 119's blocks (`src/HostLayout.lua` reads them
+  from the player's own Emerald). Its beds are trees 114 to 125 and its pen has
+  a list of Hoenn's, with nobody that comes to the other two.
+- In somebody else's base there are no clerks and no door.
+- The engine loads a base without its PC unless a script of the game says it is
+  not new; who comes back from the yard has to say so too
+  (`HoennBases:keepPc`).
+
 ## How it is built
 
 - The engine is not changed. `Decor.context` is wrapped to give each house its
@@ -224,7 +249,7 @@ while the player is in another region.
 | 7 | this one, `main` | The yard and its garden, the WAILMER PAIL, GARDEN and GARDENER |
 | 8 | this one, `main` | The pen, its sign, the HONEY and PEN 1 to 3 |
 | 9 | this one, `johto` | Olivine's house, its yard and pen, and Goldenrod's counter |
-| 10 | this one, `main` | Clerks and a door to one shared yard for Hoenn's SECRET BASES, in pictures first |
+| 10 | this one, `johto` and then `main` | Clerks and a door to one shared yard for Hoenn's SECRET BASES, in pictures first |
 | 11 | this one, both | Closing: guide, changelog, and a long run with both houses |
 
 Each one has a driver that plays it: buying with and without money, placing,

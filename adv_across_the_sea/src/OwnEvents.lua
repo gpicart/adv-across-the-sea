@@ -8,7 +8,8 @@
 --           `name` tells two of the same apart, `hidden` is the flag they are
 --           not seen with, `restless` looks around and `wanders` walks about.
 --           `raised` is how many pixels over the floor, on some furniture
---           (src/DecorCounter.lua).
+--           (src/DecorCounter.lua), and `lowered` how many it hangs under
+--           its cell; what `isFlat` is walked on.
 --           `tree` is the number of a bed of earth in the save, one of those
 --           that Hoenn has (src/HomeGarden.lua).
 --           `trainer` is their battle in the region's story, which begins when
@@ -69,7 +70,8 @@ local function person(place, index, row, sprite, flags, key)
     scriptKey = key, movementType = movement(row), movement = "STAY",
     range = row[4]:upper(), rangeX = row.wanders and 1 or 0, rangeY = row.wanders and 1 or 0, kind = 0,
     trainerType = row.trainer and TRAINER or 0, trainerRange = row.sight or 0,
-    sight = row.sight or 0, raised = row.raised, berryTreeId = row.tree,
+    sight = row.sight or 0, raised = row.raised or row.lowered and -row.lowered,
+    isFlat = row.isFlat, berryTreeId = row.tree,
   }
 end
 

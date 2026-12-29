@@ -28,20 +28,20 @@ HomeWorks.LIST = {
 }
 for _, work in ipairs(HomeWorks.LIST) do work.isWork = true end
 
--- `engine`: Flags, Map and Space; `flags`: their numbers by name; `items`: the
--- engine's, by name.
-function HomeWorks.new(engine, places, flags, items)
-  local self = setmetatable({ engine = engine, flags = flags, items = items, yards = {} }, HomeWorks)
+-- `engine`: Flags and Space; `flags`: their numbers by name; `items`: the
+-- engine's, by name; `home()`: the home the player is in.
+function HomeWorks.new(engine, places, flags, items, home)
+  local self = setmetatable({ engine = engine, flags = flags, items = items, home = home, yards = {} }, HomeWorks)
   for _, place in ipairs(places) do
     if place.yard then self.yards[place.yard.home] = place.yard end
   end
   return self
 end
 
-function HomeWorks:flagOf(work) return self.flags[HomeYard.flag(self.yards[self.engine.Map.current], work.flag)] end
+function HomeWorks:flagOf(work) return self.flags[HomeYard.flag(self.yards[self.home()], work.flag)] end
 
 -- Those of the house the player is in.
-function HomeWorks:offered() return self.yards[self.engine.Map.current] and HomeWorks.LIST or {} end
+function HomeWorks:offered() return self.yards[self.home()] and HomeWorks.LIST or {} end
 
 function HomeWorks:isDone(work)
   return self.engine.Flags.getFlag(self.engine.Space.getStore(), nil, self:flagOf(work)) == true

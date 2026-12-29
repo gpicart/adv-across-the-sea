@@ -52,7 +52,8 @@ plant(90) plant(5)
 trees.timeUpdate(nil, 60)
 t.equal(trees.seen .. " " .. all[90].stage, "2 1", "without a GARDENER they are the engine's")
 
-local works = HomeWorks.new(engine, Homes.places, flags, emerald.items.byName)
+local works = HomeWorks.new(engine, Homes.places, flags, emerald.items.byName,
+  function() return engine.Map.current end)
 t.equal(#works:offered(), 0, "nothing to improve outside of a house")
 engine.Map.current = home.id
 local cleared, gardener = works:offered()[1], works:offered()[2]

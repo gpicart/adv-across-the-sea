@@ -67,7 +67,7 @@ function HirePage:pay(clerk, price)
   self.session.money = self:money() - price
   self.clerks:hire(clerk.id)
   self:sound("SE_SHOP")
-  self:say("Thank you! Now choose where the " .. clerk.title .. " will work.",
+  self:say(clerk.thanks or "Thank you! Now choose where the " .. clerk.title .. " will work.",
     function() self:place(clerk) end)
 end
 
@@ -81,7 +81,8 @@ end
 local HIRE = "Hire the %s for %%s? You pay only once."
 
 function HirePage:offer(clerk)
-  local price, first = self.clerks:price(clerk), clerk.isWork and self.works:missing(clerk)
+  local price = self.clerks:price(clerk)
+  local first = clerk.isWork and (self.clerks:missing() or self.works:missing(clerk))
   if first then
     self:sound("SE_FAILURE")
     return self:say(first .. " comes first.")
@@ -97,12 +98,19 @@ function HirePage:offer(clerk)
     end)
 end
 
+-- To who is in their place already.
+local OF_CLERK = { what = "What should the %s do?", away = "LEAVE", here = "AT WORK", off = "OFF",
+  gone = "The %s is off. Call them from here any time." }
+local OF_DOOR = { what = "What about the %s?", away = "REMOVE", here = "IN PLACE", off = "PUT AWAY",
+  gone = "The %s is down. Put it up from here any time." }
+
 function HirePage:manage(clerk)
-  self:ask("What should the " .. clerk.title .. " do?", { "MOVE", "LEAVE" }, function(answer)
+  local says = clerk.isDoor and OF_DOOR or OF_CLERK
+  self:ask(says.what:format(clerk.title), { "MOVE", says.away }, function(answer)
     if answer == 1 then return self:place(clerk) end
     if answer == 2 then
       self.clerks:sendAway(clerk.id)
-      self:say("The " .. clerk.title .. " is off. Call them from here any time.")
+      self:say(says.gone:format(clerk.title))
     end
   end)
 end
@@ -166,7 +174,8 @@ function HirePage:row(clerk)
     return { name = clerk.name, price = self.talk:money(price), isDear = price > self:money() }
   end
   if clerk.isWork then return { name = clerk.name, price = "DONE" } end
-  return { name = clerk.name, price = self.clerks:spot(clerk.id) and "AT WORK" or "OFF" }
+  local says = clerk.isDoor and OF_DOOR or OF_CLERK
+  return { name = clerk.name, price = self.clerks:spot(clerk.id) and says.here or says.off }
 end
 
 function HirePage:rows()
@@ -184,14 +193,16 @@ function HirePage:card(clerk)
   if clerk.isWork then
     return { icon = self.works:icon(clerk), label = "BOUGHT", text = clerk.words, owned = owned }
   end
-  return { decor = self.placing:number(clerk.id), label = "HIRED", text = clerk.words, owned = owned }
+  local label = clerk.isDoor and "BOUGHT" or "HIRED"
+  return { decor = self.placing:number(clerk.id), label = label, text = clerk.words, owned = owned }
 end
 
 function HirePage:keys(clerk)
   if self.said then return self.said.answers and CHOOSE or NEXT end
   if not clerk then return { { "A", "Back" } } end
   if clerk.isWork then return { { "A", self:isPaid(clerk) and "Look" or "Buy" }, BACK } end
-  local word = not self:isPaid(clerk) and "Hire" or self.clerks:spot(clerk.id) and "Choose" or "Place"
+  local pay = clerk.isDoor and "Buy" or "Hire"
+  local word = not self:isPaid(clerk) and pay or self.clerks:spot(clerk.id) and "Choose" or "Place"
   return { { "A", word }, BACK }
 end
 

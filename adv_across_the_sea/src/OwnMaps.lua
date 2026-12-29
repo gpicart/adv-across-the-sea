@@ -2,6 +2,7 @@
 local folder = (...):gsub("[^.]+$", "")
 local CopiedCells = require(folder .. "CopiedCells")
 local Doorways = require(folder .. "Doorways")
+local HostLayout = require(folder .. "HostLayout")
 local OwnEscapes = require(folder .. "OwnEscapes")
 local OwnPlaces = require(folder .. "OwnPlaces")
 local WestDoor = require(folder .. "WestDoor")
@@ -39,7 +40,8 @@ function OwnMaps.define(region, place, blocks, engine, songs, section)
 end
 
 -- An inside that is one of another region's, with its tiles: a POKéMON CENTER
--- is the same everywhere.
+-- is the same everywhere.  With a `painted` of its own, only its tiles and its
+-- song are the other's (src/HostLayout.lua).
 function OwnMaps.like(region, place, host, section)
   local def = { midLayout = host.midLayout }
   for key, value in pairs(host) do def[key] = value end
@@ -77,6 +79,11 @@ function OwnMaps.install(region, import, engine, songs, maps, bundle, sectionOf)
       if place.copies then
         local def = added[place.id]
         def.midLayout = CopiedCells.layout(def.midLayout, place.copies, place.id, engine.LayoutNative.fromDecoded)
+      end
+      if place.painted then
+        local def, painted = added[place.id], place.painted
+        def.width, def.height = painted.width, painted.height
+        def.midLayout = HostLayout.of(painted, place.id, def.pair, engine.LayoutNative.fromDecoded)
       end
       if place.west then openWest(added[place.id], place, maps, engine) end
     else
