@@ -33,11 +33,14 @@ local engine = { Behaviors = Behaviors, Decorations = decor, Map = { current = h
 for i, row in ipairs(home.decor) do t.equal(#row, home.room.width, "row " .. i) end
 t.equal(#home.decor, home.room.height, "a row for each line")
 local blocks = RoomBlocks.new(home)
+local own = #blocks.list
 local pieces = { layers = function() return { [0] = 5 }, { [1] = 6 } end }
 local forgotten = 0
 local room = DecoratedRoom.new(home, blocks, pair, pieces, engine, function() forgotten = forgotten + 1 end)
 engine.Interactions.behaviors[pair] = blocks:behaviors()
-local own = #blocks.list
+local all = #blocks.list
+t.check(all >= own + 16 * 9, "with blank ones for all that fits")
+t.equal(next((room:paint(blocks.list[all]))), nil, "that show nothing")
 local function tells(x, y) return blocks.list[blocks.numbers[y * home.room.width + x + 1]].behavior end
 t.equal(tells(4, 5), 0, "the floor takes anything")
 t.equal(tells(3, 0), Behaviors.id("SECRET_BASE_NORTH_WALL"), "a wall for posters")
@@ -54,7 +57,7 @@ end
 
 -- A block for a cell with something on it.
 local number = room:put(4, 5, TABLE)
-t.equal(number, own + 1, "a block more")
+t.equal(number .. " " .. #blocks.list, own + 1 .. " " .. all, "the first of the blank ones")
 t.equal(room:put(4, 5, TABLE), number, "and only one")
 t.equal(room:tileAt(4, 5), TABLE, "what stands there")
 t.equal(engine.Interactions.behaviors[pair][number], Behaviors.id("HOLDS_SMALL_DECORATION"), "what it does")
