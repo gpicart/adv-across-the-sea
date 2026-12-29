@@ -209,7 +209,9 @@
 --   * a house to buy in Celadon City (src/Homes.lua, src/OwnHomes.lua,
 --     src/CeladonHouse.lua, src/PlaceCeladonHome.lua), whose room is drawn
 --     by us (src/HomeRoom.lua, src/HomePieces.lua, src/HomeCanvas.lua), with
---     its PC (src/RoomPcs.lua);
+--     its PC (src/RoomPcs.lua) and decorated as a SECRET BASE is
+--     (src/HomeDecor.lua, src/HomePc.lua, src/DecoratedRoom.lua,
+--     src/PieceSheet.lua, src/PiecePreview.lua);
 --   * who the player can be (src/Characters.lua): on the map
 --     (src/CharacterWalk.lua, src/CharacterSheets.lua) and in pictures
 --     (src/CharacterPictures.lua); Ethan and Lyra are drawn by us
@@ -276,7 +278,7 @@ local MODULES = {
   "Johto", "JohtoItems", "OwnBadges", "OwnImport", "OwnMaps", "OwnMapRow", "OwnPictures",
   "OwnStory", "OwnTrainers", "OwnWilds",
   "MapThings", "HostTiles", "BugContest", "OddWilds", "RuinSecrets", "LaprasSong", "Haircuts", "OwnLeague",
-  "SaffronStation", "TrainRide", "Homes", "OwnHomes",
+  "SaffronStation", "TrainRide", "Homes", "HomeDecor", "OwnHomes",
   "Apricorns", "KurtBalls", "KurtBallPainter", "KurtsWork", "CornerPrizes", "CornerFlip", "JohtoTrades",
   "FruitTrees", "OwnCalendar", "Boulders", "OwnRematches", "NewBarkFriend", "TitleScreen", "TitlePainter",
   "MapLayouts", "RegionRules", "VoxelDiorama", "SuperVoxel",
@@ -359,6 +361,7 @@ local ENGINE = {
   HallOfFame = "ui.game3.hall_of_fame", Credits = "ui.game3.credits", PlayerPc = "ui.game3.rse.player_pc",
   ShopMenu = "ui.game3.shop_menu", ShopSkin = "ui.game3.rse.shop_menu",
   Decorations = "core.game3.rse.decoration", DecorBox = "core.game3.rse.decoration_inventory",
+  DecorScreen = "ui.game3.rse.decoration", SecretBase = "core.game3.rse.secret_base", Behaviors = "core.game3.mb",
   PcMenu = "ui.game3.pc_menu", ItemStorage = "ui.game3.rse.item_storage", Mailbox = "ui.game3.rse.mailbox",
   BoxStorage = "ui.game3.box_storage_ui", PcChrome = "ui.game3.pc_chrome", ReleaseSeq = "ui.game3.release_seq",
   MailRead = "ui.game3.rse.mail", Mail = "core.game3.mail",
@@ -444,9 +447,11 @@ local function installStory(m, engine, row)
   m.RegionTrainers.wrapBattleTypes(region, engine.Opcodes.forGame(numbers.to.game), running)
   m.RegionMusic.install(region, numbers, engine, here)
   m.RegionTiles.wrapNames(numbers.from, numbers.to, here)
-  m.RegionFloor.wrapSpinning(engine.ForcedMovement, here)
-  m.RegionFloor.wrapSteps(engine.Ctx, here)
-  m.RegionFloor.wrapCells(engine.ScriptCollision, here)
+  -- A house with decorations has the mats, the slides and the balloons of Emerald's.
+  local function onFloor() return here() and not m.HomeDecor.decorates(m.Homes, engine.Map.current) end
+  m.RegionFloor.wrapSpinning(engine.ForcedMovement, onFloor)
+  m.RegionFloor.wrapSteps(engine.Ctx, onFloor)
+  m.RegionFloor.wrapCells(engine.ScriptCollision, onFloor)
   m.RegionFloor.wrapObstacles(region, numbers.from.event_objects, engine.FieldMoves, here)
   row.here = here
 end
@@ -1356,7 +1361,7 @@ return function(mod)
       if row.owns(mapId) then return row.region.id end
     end
   end
-  local homes = m.OwnHomes.new(m.Homes, engine, regions[1])
+  local homes = m.OwnHomes.new(m.Homes, engine, regions[1], mod.save)
   homes:install(m.MapThings, m.HostTiles.new(regions[1].import, engine.NativePack.decodePalettes))
   local cast = installCharacters(m, engine, regions, mod)
   dressHeroes(engine, looks.pictures, cast.walk)

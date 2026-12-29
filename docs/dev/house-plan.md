@@ -5,9 +5,10 @@ Hoenn's secret bases, with clerks who move in and are placed like furniture,
 and a yard behind to grow BERRIES and keep a pen.
 
 Status: the ideas were approved by gpicart on 2026-12-29. PR 1, Celadon's house
-with its bed and its PC, is written (`src/Homes.lua`, `src/OwnHomes.lua`). The
-rules of [plan.md](plan.md) apply here too. Kanto goes to `main`;
-Johto's house goes to the branch `johto`.
+with its bed and its PC, is in `main` (`src/Homes.lua`, `src/OwnHomes.lua`), and
+PR 2, decorating, is written (`src/HomeDecor.lua`). The rules of
+[plan.md](plan.md) apply here too. Kanto goes to `main`; Johto's house goes to
+the branch `johto`.
 
 ## What gpicart picked (2026-12-29)
 
@@ -166,10 +167,10 @@ Throwaway drivers on engine v0.4.20, played in the game:
 - Both façades were seen in the game. Their doors do not open yet.
 
 **Not tried yet**, so first in their PR: planting and watering by hand in a
-yard, and trees that grow while the player is in another region; saving and continuing with things
-placed; a clerk drawn again on coming back (the engine skips whoever is not on
-a desk or a mat); whether clerks can be kept out of the 16 pieces. If they
-cannot, a clerk takes one of the 16, and this plan will say so.
+yard, and trees that grow while the player is in another region; a clerk drawn
+again on coming back (the engine skips whoever is not on a desk or a mat);
+whether clerks can be kept out of the 16 pieces. If they cannot, a clerk takes
+one of the 16, and this plan will say so.
 
 ## How it is built
 
@@ -177,14 +178,17 @@ cannot, a clerk takes one of the 16, and this plan will say so.
   own list in this mod's save, and `Decor.inUse` to look at the houses too.
 - On entering the map, the pieces are drawn with `Decor.showOnMap` and
   `initDecorationSprites`; the engine does so only for its own bases.
-- The rooms use the block pair of the secret bases, where the pieces' blocks
-  live, with floor and walls painted by us. Each has the 14 hidden dolls
+- The rooms keep their own blocks. A cell with something on it is one more
+  block, painted with that cell and the piece without its floor of rock
+  (`src/DecoratedRoom.lua`, `src/PieceSheet.lua`), so any floor and wall will
+  do. A place's `decor` says where things go. Each room has the 14 hidden dolls
   the engine needs.
 - A clerk is a piece registered with `mod_decorations.lua`, with a number over
   120, whose object gets the script of their shop.
 - Advance Items, Movesets and Learning export the script of their person, so
   that this mod opens it without copying it.
-- Everything is kept by the piece's name, not by its place in a table.
+- Emerald's pieces are kept by Emerald's own numbers, as the game does in its
+  bases. The clerks will be kept by name.
 
 ## The pull requests
 

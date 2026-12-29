@@ -28,6 +28,7 @@
 --   starter   "grass", "fire" or "water": the player gets the one of that ball
 --   item      one, by the engine's name, and how many; then `yes`, or `no`
 --             without room
+--   decor     decorations, by Emerald's names: they go to the PC
 --   gift      what a special said, as many as it said; then `yes`, or `no`
 --             without room
 --   menu      the special that writes the list to choose from: the answer is
@@ -277,6 +278,10 @@ function STEPS:item(step)
   if not (step.yes or step.no) then return end
   self:compare(ScriptRows.RESULT, YES)
   self:branch(step)
+end
+
+function STEPS:decor(step)
+  for i = 2, #step do self:add({ op = "adddecoration", [1] = named(self.names.decorations, step[i]) }) end
 end
 
 function STEPS:gift(step)

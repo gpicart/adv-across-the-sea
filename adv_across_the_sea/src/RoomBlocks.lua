@@ -86,7 +86,8 @@ function RoomBlocks:number(width, height)
     end
   end
   list[#list + 1] = { behavior = 0 }
-  for at = 1, width * height do numbers[at] = numbers[at] or #list end
+  self.black = #list
+  for at = 1, width * height do numbers[at] = numbers[at] or self.black end
 end
 
 -- Notes on the cells a piece takes.
@@ -116,7 +117,7 @@ function RoomBlocks:layout()
     local cell = self:cell(at % width, math.floor(at / width))
     cells[at + 1] = { mid = self.numbers[at + 1], coll = cell.coll, elev = cell.elev }
   end
-  local black = #self.list
+  local black = self.black
   return { width = width, height = height, trueWidth = width, trueHeight = height, borderWidth = BORDER,
     borderHeight = BORDER, borderMids = { black, black, black, black }, cells = cells }
 end

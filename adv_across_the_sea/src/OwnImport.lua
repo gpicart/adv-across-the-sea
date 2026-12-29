@@ -63,6 +63,13 @@ function OwnImport:files(mapId)
   return files
 end
 
+-- A map that changed is painted again.
+function OwnImport:forget(mapId)
+  for i = #self.painted, 1, -1 do
+    if self.painted[i].id == mapId then table.remove(self.painted, i) end
+  end
+end
+
 local FILES = { ["mids.idx"] = true, ["mids_over.idx"] = true, ["palettes.bin"] = true,
   ["anim_manifest.lua"] = true, ["anim_water.idx"] = true, ["anim_flower.idx"] = true }
 

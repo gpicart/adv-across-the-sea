@@ -6,11 +6,33 @@ local REST = {
   } },
 }
 
+-- What who sold it left for the first visit.
+local PRESENT = {
+  { "say", "There's a note by the door.\\p“Enjoy the house! An empty one is\nsad, so I left you a few things\\p"
+    .. "in the PC. DECORATE puts them where\nyou like.”" },
+  { "decor", "DECOR_RAGGED_DESK", "DECOR_PIKA_CUSHION", "DECOR_PIKACHU_DOLL" },
+  { "got", "{PLAYER} got a table, a cushion\nand a doll!" },
+  { "var", "CELADON_HOME_PRESENT", 1 },
+}
+
 return {
   id = "FR_CELADON_HOME", name = "CELADON CITY", mapType = 8, song = "MUS_RG_CELADON",
   room = { walls = "ownHouse", width = 13, height = 10 },
+  decor = { -- as src/DecoratedRoom.lua reads it
+    "...ww...ww...",
+    "..www.....www",
+    "..ffffkf..fff",
+    "..ffffkfkffff",
+    "fffffffffffff",
+    "fffffffffffff",
+    "fffffffffffff",
+    "fffffffffffff",
+    "fffffkkkfffff",
+    "fffffk.kfffff",
+  },
   things = { { "homeBed", 0, 1 }, { "homeDesk", 8, 1 } },
   doors = { { 6, 9, "down", to = "FR_CELADON_CITY" } }, -- `at`: src/CeladonHouse.lua
+  scenes = { { var = "CELADON_HOME_PRESENT", is = 0, steps = PRESENT } },
   signs = {
     { 0, 2, REST }, { 1, 2, REST }, { 0, 3, REST }, { 1, 3, REST },
     { 6, 1, "The back door won't open. The yard\nbehind it is a jungle of weeds!" },

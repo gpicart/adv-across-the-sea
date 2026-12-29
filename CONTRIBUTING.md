@@ -71,6 +71,7 @@ A driver plays the real game headless with the mod installed. It needs the playe
     tools/driver.sh adv_across_the_sea/tests/drivers/seapeople.lua # the nurses who are cousins, the MAGIKARP salesman of SLATEPORT CITY and the bird's shadow
     tools/driver.sh adv_across_the_sea/tests/drivers/stones.lua # LILYCOVE's clerk of the stones; also beside ../adv-dex/adv_evos
     DRIVER_SHARDS=4 DRIVER_SPEED=2 tools/driver.sh adv_across_the_sea/tests/drivers/home.lua # CELADON CITY's house for sale: locked, bought, its bed and its PC, saved in
+    DRIVER_SHARDS=4 DRIVER_SPEED=2 tools/driver.sh adv_across_the_sea/tests/drivers/home_decor.lua # that house decorated: the present, each kind of piece, what is stepped on, saved with it
     DRIVER_SHARDS=10 tools/driver.sh adv_across_the_sea/tests/drivers/rocket.lua # JESSIE, JAMES and MEOWTH: each meeting, with a team, with one POKéMON, losing, and past them
     tools/driver.sh adv_across_the_sea/tests/drivers/summary.lua # the POKéPAD's summary of a POKéMON, every page
     tools/driver.sh adv_across_the_sea/tests/drivers/rematches.lua # Kanto's trainers in the PHONE: numbers, calls, rematches
