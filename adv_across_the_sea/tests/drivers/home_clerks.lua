@@ -3,7 +3,7 @@
 -- DECORATE; what SHOP sells with no badge and with all; CHEAP IMPROVEMENTS; and
 -- who works there after leaving and after going on with a saved game.
 --
---   EMERALD_ROM=<path> FIRERED_ROM=<path> DRIVER_SHARDS=5 DRIVER_SPEED=2 \
+--   EMERALD_ROM=<path> FIRERED_ROM=<path> DRIVER_SHARDS=6 DRIVER_SPEED=2 \
 --     tools/driver.sh adv_across_the_sea/tests/drivers/home_clerks.lua
 --
 -- SHOT_DIR gets pictures of the PC, HIRE, the clerk in hand and at work.
@@ -95,9 +95,13 @@ local function outAndIn()
   Kit.go(HOME, 6, 6, "down")
 end
 
-local function hires(x, y)
+-- `row`: which one of HIRE, from 0.
+local function hires(x, y, row)
   openPc("hire")
+  for _ = 1, row or 0 do Kit.tap("down", 12) end
+  if row then Kit.shot("clerk-row-" .. row) end
   Kit.tap("a", 20)
+  if row then Kit.shot("clerk-ask-" .. row) end
   Kit.tap("a", 20)
   Kit.tap("a", 20)
   Kit.check(put(x, y), "the clerk is put down")
@@ -136,6 +140,12 @@ local function hire()
   Kit.shot("clerk-room")
 end
 
+local function winAll()
+  local badge = M.Space.store and require("src.core.game3.constants").of("firered").flags.byName.FLAG_BADGE01_GET
+  local first = require("mods.adv_across_the_sea.src.Regions")[1].flags + badge
+  for i = 0, 7 do Kit.setFlag(first + i) end
+end
+
 local function buys()
   visited()
   Kit.session().money = MONEY
@@ -150,9 +160,7 @@ local function buys()
   Kit.shot("clerk-shop")
   Kit.press("b", function() return not shop.isOpen() end, 30)
   Kit.finish()
-  local badge = M.Space.store and require("src.core.game3.constants").of("firered").flags.byName.FLAG_BADGE01_GET
-  local first = require("mods.adv_across_the_sea.src.Regions")[1].flags + badge
-  for i = 0, 7 do Kit.setFlag(first + i) end
+  winAll()
   outAndIn()
   Kit.go(HOME, 4, 6, "up")
   Kit.tap("a", 30)
@@ -257,7 +265,57 @@ local function cheap()
   Kit.equal(clerk(), "4,5", "and they work as well")
 end
 
-local PARTS = { hire, buys, stays, decorates, cheap }
+-- Those of Advance Items, Movesets and Learning, with no badge and with eight.
+-- What opens when each is spoken to, and where they stand.
+local LENT = { { "items", 2, 6 }, { "tms", 4, 6 }, { "tutor", 8, 6 }, { "trainer", 10, 6 } }
+
+local function speak(who)
+  Kit.go(HOME, who[2], who[3] + 1, "up")
+  Kit.tap("a", 60)
+end
+
+local function staff()
+  for i, who in ipairs(LENT) do hires(who[2], who[3], i) end
+  Kit.equal(Kit.session().money, 100, "each one paid")
+  outAndIn()
+  Kit.shot("clerks-all")
+end
+
+local function lends()
+  visited()
+  Kit.session().money = 32600
+  if not Kit.game.mods.exports.adv_learn then
+    openPc("hire")
+    Kit.equal(#page.list, 1, "only SHOP without the other mods")
+    return leave()
+  end
+  local Choice, Message = require("src.ui.game3.choice"), require("src.ui.game3.message")
+  staff()
+  for _, who in ipairs(LENT) do
+    speak(who)
+    U.wait(200)
+    Kit.shot("clerk-waits-" .. who[1])
+    if who[1] ~= "tutor" then
+      Kit.press("a", function() return not Message.open end, 30)
+      Kit.check(not Choice.isOpen() and not shop.isOpen(), who[1] .. " has nothing yet")
+    end
+    Kit.press("b", function() return not Message.open and not Choice.isOpen() end, 40)
+    Kit.finish()
+  end
+  winAll()
+  outAndIn()
+  for _, who in ipairs(LENT) do
+    speak(who)
+    Kit.press("a", function() return Choice.isOpen() or shop.isOpen() end, 30)
+    U.wait(30)
+    Kit.check(Choice.isOpen() or shop.isOpen(), who[1] .. " at work")
+    Kit.shot("clerk-works-" .. who[1])
+    Kit.press("b", function() return not Message.open and not Choice.isOpen() and not shop.isOpen() end, 60)
+    Kit.finish()
+  end
+end
+
+local PARTS = { hire, buys, stays, decorates, cheap, lends }
 local first, of = (os.getenv("SHARD") or "0/1"):match("(%d+)/(%d+)")
 local parts = {}
 for i, part in ipairs(PARTS) do

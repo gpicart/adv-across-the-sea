@@ -1366,7 +1366,7 @@ return function(mod)
       if row.owns(mapId) then return row.region.id end
     end
   end
-  local homes = m.OwnHomes.new(m.Homes, engine, regions[1], mod.save)
+  local homes = m.OwnHomes.new(m.Homes, engine, regions[1], mod.save, mod.find)
   homes:install(m.MapThings, m.HostTiles.new(regions[1].import, engine.NativePack.decodePalettes))
   local cast = installCharacters(m, engine, regions, mod)
   dressHeroes(engine, looks.pictures, cast.walk)
