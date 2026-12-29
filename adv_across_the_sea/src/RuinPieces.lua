@@ -181,7 +181,7 @@ function RuinPieces.add(pieces)
   pieces.ruinPit = flat(function() return hole(1) end, 1)
   pieces.ruinMouth = flat(function() return mouth(1) end, 2)
   pieces.ruinArch = flat(function() return mouth(2) end, 2)
-  pieces.ruinLadder = { draw = ladder, high = 2 }
+  pieces.ruinLadder = { draw = ladder, high = 2, flat = true }
   pieces.ruinSill = flat(sill, 1)
   -- What covers a hole and the way in the wall, until they open.
   pieces.ruinSlabs = { pair = RuinPieces.PAIR, whole = true, rows = { { 0x288, 0x288 } }, solid = { ".." } }
