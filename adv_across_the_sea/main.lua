@@ -35,6 +35,7 @@
 --   * the clerks' PREMIER BALLS, one for every ten Balls (src/PremierGift.lua),
 --     and their greeting, which stays while the shop opens (src/ShopGreeting.lua);
 --   * the big Poké Ball before a battle, whole (src/BigBall.lua);
+--   * running everywhere, buildings too (src/RunAnywhere.lua);
 --   * what is one for the whole adventure: the badges (src/RegionBadges.lua),
 --     the bag's items (src/RegionItems.lua, src/RegionLessons.lua), the
 --     Pokedex (src/RegionDex.lua, src/RegionDexTabs.lua, src/RegionDexArea.lua)
@@ -285,7 +286,7 @@ local MODULES = {
   "OneOfEach", "SecondRegion",
   "RegionOptions", "RegionLevels", "LevelLimit", "RegionLock", "LockedFoes", "LimitNotice",
   "FreeHm", "RepelAgain", "QuickHeal", "LowHpBeep", "NurseCousins", "FishSeller", "StoneClerk", "BirdShadow",
-  "BigBall",
+  "BigBall", "RunAnywhere",
   "DoubleMoney", "HalfPrices", "PremierGift", "ShopGreeting", "GameCopy", "AutoSave",
   "AutoSaveRow",
   "RetryBosses",
@@ -1609,6 +1610,7 @@ return function(mod)
   function mod.exports.regionMaps() return maps:list() end
   m.TextBoxes.new(engine, function() return options:get("boxes") == "paper" end):install()
   m.BigBall.install(engine.TransitionChrome, love.graphics)
+  m.RunAnywhere.install(engine.Player)
   installComforts(m, engine, mod, options)
   installCommon(m, engine, mod, here)
   installPassport(m, engine, regions, { here = here, save = mod.save, voyage = voyage, dex = dex, johto = johto })
