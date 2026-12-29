@@ -132,8 +132,8 @@ local AGAIN = 5 -- and that of somebody who was beaten and wants another
 -- marts, the engine's specials, and `own` ones (src/OwnCalendar.lua), by name;
 -- `takesBack(fight, flag, was)`: how a flag was before the script of a battle;
 -- `comesBack(fight)`: whether they fight again (src/PhoneTrainers.lua);
--- `gives(kind)`: the rows that give the first POKéMON.  `out`: where `scripts`
--- and `texts` are written.
+-- `gives(kind)`: the rows that give the first POKéMON.  `out`: where `scripts`,
+-- `texts` and `elsewhere`, those with other words, are written.
 function OwnScripts.new(names, out)
   return setmetatable({ names = names, out = out }, OwnScripts)
 end
@@ -144,10 +144,12 @@ function OwnScripts:add(...)
   for _, row in ipairs({ ... }) do self.rows[#self.rows + 1] = row end
 end
 
-function OwnScripts:text(words)
+-- `elsewhere`: what it says to who is not from the region (src/Mothers.lua).
+function OwnScripts:text(words, elsewhere)
   self.count = self.count + 1
   local key = self.key .. ":" .. self.count
   self.out.texts[key] = words
+  if elsewhere then self.out.elsewhere[key] = elsewhere end
   return key
 end
 
@@ -182,7 +184,7 @@ local function message(key) return { op = "message", ptr = key, [1] = key }, { o
 -- Stays while what comes next opens over it.
 function STEPS:tell(step) self:add(message(self:text(step[2]))) end
 
-function STEPS:say(step) self:add(ScriptRows.say(self:text(step[2]), MESSAGE)) end
+function STEPS:say(step) self:add(ScriptRows.say(self:text(step[2], step.elsewhere), MESSAGE)) end
 
 function STEPS:ask(step)
   self:add(ScriptRows.say(self:text(step[2]), YES_NO))

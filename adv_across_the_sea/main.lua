@@ -85,7 +85,7 @@
 --   * its PHONE, to call somebody (src/Phone.lua, src/PhoneBook.lua,
 --     src/PhoneTabs.lua, src/PhoneIcons.lua,
 --     src/PhoneContacts.lua, src/PhoneHoenn.lua, src/HoennNumbers.lua,
---     src/PhoneWords.lua,
+--     src/PhoneWords.lua, src/Mothers.lua, src/MotherWords.lua,
 --     src/PhoneProgress.lua, src/PhoneScreen.lua, src/PhonePainter.lua,
 --     src/PhonePictures.lua, src/PhoneScene.lua, src/ListCursor.lua,
 --     src/HeldArrows.lua), with the DAY-CARE of each region, which has
@@ -300,7 +300,8 @@
 local LAST = -1000 -- after whatever else is done at an event
 
 local MODULES = {
-  "Regions", "RegionImport", "AsGame", "RegionCache", "RegionNumbers", "RegionMaps", "RegionPeople", "RegionDoors",
+  "Regions", "RegionKeys",
+  "RegionImport", "AsGame", "RegionCache", "RegionNumbers", "RegionMaps", "RegionPeople", "RegionDoors",
   "RegionTiles", "RegionStory", "RegionBundle", "RegionSpecials", "RegionWarps", "RegionTrainers", "RegionWilds",
   "RegionMusic", "RegionFloor", "RegionWhiteout", "RegionSaves", "RegionRoamers", "RoamingPack", "JohtoRoamers",
   "OneOfEach", "SecondRegion",
@@ -319,7 +320,8 @@ local MODULES = {
   "RadioMusic", "RadioWaves", "RadioSignals", "RadioBackgrounds",
   "RadioGivers", "WildNews", "RadioDays", "LuckyNumber", "BuenaShow",
   "Today", "TodayBook", "TodayHoenn", "TodayJohto", "TodayPlaces", "TodayRematches", "TodayBeasts",
-  "DayCares", "Phone", "PhoneContacts", "PhoneHoenn", "PhonePictures", "PhoneProgress", "PhoneTrainers", "Rematches",
+  "DayCares", "Mothers", "MotherWords",
+  "Phone", "PhoneContacts", "PhoneHoenn", "PhonePictures", "PhoneProgress", "PhoneTrainers", "Rematches",
   "TrainerPairs", "KantoPairs", "JohtoPairs", "WayOut", "FreeGround", "HoennNumbers", "HoennRematches",
   "RegionRival", "RegionOpening", "RegionChoice", "ElmOpening", "NewGame",
   "Characters", "CharacterWalk", "CharacterPictures", "CharacterOpening", "CharacterChoice",
@@ -880,7 +882,8 @@ end
 -- voyage, and gsBall and heist, nil without Johto.
 local function installCalls(m, engine, mod, region, known)
   local calls = m.Calls.new(engine, { box = m.CallBox.new(engine), list = m.CallList, save = mod.save, region = region,
-    contacts = known.contacts, trainers = known.trainers, random = math.random,
+    contacts = known.contacts, mothers = known.mothers,
+    trainers = known.trainers, random = math.random,
     radio = heldRadio(m, engine), hasSailed = function() return known.voyage:hasSailed() end,
     clock = function() return clockOf(mod) end, has = {
       newTMs = function() return hasNewTMs(mod) end,
@@ -893,13 +896,30 @@ local function installCalls(m, engine, mod, region, known)
 end
 
 -- Kanto's and Johto's contacts.  `row`: Kanto's, of src/RegionRows.lua.
--- `own`: trainers, mapmaker and dayCares.
+-- `own`: trainers, mapmaker, dayCares and mothers.
 local function newContacts(m, engine, mod, kanto, row, johto, own)
   local progress = { johto = johto and johto.progress,
     [row.id] = m.PhoneProgress.ofGame(engine, row, kanto.region, m.Shores[1].begun),
     [m.Starters.HOST.id] = { begun = function() return m.PhoneHoenn.isOn(engine) end } }
   return m.PhoneContacts.new(engine, { save = mod.save, progress = progress, trainers = own.trainers,
-    mapmaker = own.mapmaker, dayCares = own.dayCares, rocket = own.rocket, buena = johto and johto.daily.buena })
+    mapmaker = own.mapmaker, dayCares = own.dayCares, mothers = own.mothers,
+    rocket = own.rocket, buena = johto and johto.daily.buena })
+end
+
+-- Whose mother is in each region's first house.
+local function installMothers(m, engine, characters, voyage)
+  local mothers = m.Mothers.new(engine, characters, function(id) return voyage:cameTo(id, m.Starters.HOST.id) end)
+  mothers:install()
+  return mothers
+end
+
+-- What is said there to who is not from the region.  `kanto`: main.lua's row.
+local function addMothersWords(m, engine, mothers, kanto, johto)
+  local texts, host = engine.Space.ensureBundle(nil).text, m.Starters.HOST.id
+  local function isKantos(key) return m.RegionKeys.owns(kanto, key) end
+  mothers:addGame(kanto.id, texts, m.MotherWords.kanto, isKantos)
+  mothers:addGame(host, texts, m.MotherWords.hoenn, function(key) return not isKantos(key) end)
+  for key, words in pairs(johto and johto.story.elsewhere or {}) do mothers:addText(johto.region.id, key, words) end
 end
 
 -- Each region's DAY-CARE.  `region(id)`: its row; `begun(id)`: whether it has
@@ -1628,12 +1648,14 @@ return function(mod)
   local together = installPairs(m, engine, mod, kanto, johto)
   local wayOut = installWayOut(m, engine, mod)
   local function here() return regionOf(engine.Map.current) or m.Starters.HOST.id end
+  local mothers = installMothers(m, engine, cast.characters, voyage)
   local contacts
   local dayCares = installDayCares(m, engine, mod, here, region, function(id) return contacts:isOn(id) end)
   contacts = newContacts(m, engine, mod, regions[1], kanto, johto,
-    { trainers = trainers, mapmaker = function() return later:news() end, dayCares = dayCares,
+    { trainers = trainers, mapmaker = function() return later:news() end, dayCares = dayCares, mothers = mothers,
       rocket = rematch and function() return rematch:news() end })
-  local calls = installCalls(m, engine, mod, region, { contacts = contacts, trainers = trainers, voyage = voyage,
+  local calls = installCalls(m, engine, mod, region, { contacts = contacts, mothers = mothers,
+    trainers = trainers, voyage = voyage,
     gsBall = johto and johto.daily.gsBall, heist = heist })
   local pictures = newPictures(m, engine, regions[1])
   local air = kantosAir(m, engine, mod, kanto, regions[1].region.sprites)
@@ -1663,6 +1685,7 @@ return function(mod)
     for _, row in ipairs(regions) do addRegion(m, engine, row, event.game) end
     if johto then addOwnRegion(m, engine, johto, event.game, regions[1]) end
     homes:addAll(event.game.data.maps)
+    addMothersWords(m, engine, mothers, regions[1].region, johto)
     m.RadioGivers.install(engine, engine.Space.ensureBundle(nil), heldRadio(m, engine).id, regions[1].numbers,
       m.Johto.open)
     addStarters(scenes, engine, regions)

@@ -6,6 +6,7 @@ Johto is in the code but closed (`open` in `adv_across_the_sea/src/Johto.lua`): 
 - Wild POKéMON of Johto visit the pen of that house: 40 of them, none of which goes to CELADON CITY's. Johto's BADGES and LEAGUE count there, and for what its SHOP sells.
 - GOLDENROD CITY's DEPT. STORE has a counter of decorations on 4F, with the same four lists as CELADON CITY's.
 - The woods between OLIVINE CITY and ROUTE 40 go on to the west. Before, the trees ended at once in open sea.
+- In Johto the MOM of NEW BARK TOWN is yours only if your journey began there. To the others she is ETHAN's MOM, in the PHONE, in her calls and in her house, and KRIS's MOM to ETHAN and LYRA.
 - After BURNED TOWER, SUICUNE stands on CIANWOOD CITY's shore, to the north, and is seen from down the beach, as in Crystal. Before, it only came out once you were next to it. Games already begun have it too. The ledge below it is on the sand now, with no scrap of grass around it.
 - CIANWOOD CITY stands on its beach: one open floor of sand, as in Crystal, with small gardens by the houses. Before, thin strips of grass and pieces of cliff cut the sand. The beaches of CHERRYGROVE CITY, OLIVINE CITY and ROUTES 34 and 40 end in foam by the sea and in grass by the grass too.
 - The rocks in the sea of OLIVINE CITY follow an uneven line, with some alone in the water by the beach, and leave more of it to SURF on.

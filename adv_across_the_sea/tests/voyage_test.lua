@@ -77,6 +77,7 @@ t.check(store.flags[0x2F11] and store.flags[0x2F12], "nobody waits in Hoenn befo
 t.check(not voyage:hasSailed(), "and it was not made")
 voyage:sail({}, KANTO, HOENN)
 t.check(voyage:hasSailed(), "it was")
+t.check(voyage:cameTo("hoenn", "hoenn") and not voyage:cameTo("kanto", "hoenn"), "Hoenn is not where the story began")
 for _, shore in ipairs(Shores) do
   t.check(voyage:badges(shore) == 0 and voyage:canSail(shore, shore.harbour), "from any pier: " .. shore.name)
 end
