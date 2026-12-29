@@ -3,6 +3,7 @@
 ## Unreleased
 
 - The title screen has a new picture, with a pagoda before the sun, a new ship and new letters.
+- With the RUNNING SHOES you can run everywhere, in every region: in houses, shops, POKéMON CENTERS and GYMS too, and in long grass.
 
 ## 0.11.0 (2026-12-28)
 
