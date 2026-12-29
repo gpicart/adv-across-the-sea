@@ -12,6 +12,7 @@ local ACES = { 15, 19, 24, 29, 31, 33 }
 local LEVELS = { [10] = 11, [11] = 22, [12] = 25, [13] = 28, [14] = 31, [20] = 9, [21] = 30, [22] = 33 }
 local ROWS = { [EASY] = { 10, 11, 12, 13, 14 }, [HARD] = { 20, 21, 22, 22, 22 }, [SPECIAL] = { 30, 31, 31, 31, 31 } }
 local badges, beaten, ready, asked = 0, {}, {}, nil
+local chosen, road, luck = true, nil, 1
 local own = { flags = Rematch.BADGE_FLAGS }
 
 Rematch.trainerIds = function(number) return ROWS[number] end
@@ -20,7 +21,8 @@ Rematch.table = function()
   return setmetatable({}, { __index = function(_, number) return { trainers = ROWS[number] or { 0 } } end })
 end
 Rematch.hasTrainerBeenFought = function(_, id) return beaten[id] == true end
-Rematch.flag = function() return true end
+Rematch.registeredFlagId = function(_, number) return number end
+Rematch.flag = function(_, id) return type(id) ~= "number" or ROWS[id] ~= nil end
 Rematch.get = function(_, number) return ready[number] or 0 end
 
 local engine = {
@@ -31,9 +33,13 @@ local engine = {
     asked = Rematch.BADGE_FLAGS
     if number == HARD and badges == 4 then error("a fault") end
     return true
-  end },
+  end, selectTrainer = function(_, state)
+    state.trainerId = 99
+    return chosen
+  end, rematchLocation = function(_, number) return number end, currentMapsec = function() return road end },
 }
-HoennRematches.new(engine, function() return badges end, function() return ACES[badges + 1] end):install()
+HoennRematches.new(engine, function() return badges end, function() return ACES[badges + 1] end,
+  function(count) return math.min(luck, count) end):install()
 local session = {}
 local function onTheRoad(number) return not Rematch.isForbidden(session, number) end
 local function calls(number) return engine.MatchCall.shouldTrainerRequestBattle(session, number) end
@@ -77,5 +83,24 @@ t.equal(asked, own.flags, "with the game's own badges")
 
 badges = 0
 t.check(onTheRoad(SPECIAL), "WALLY has the game's own rule")
+
+-- Who calls.
+badges, beaten, ready = 2, { [10] = true, [20] = true }, {}
+local function caller()
+  local state = {}
+  return engine.MatchCall.selectTrainer(session, state) and state.trainerId
+end
+t.equal(caller(), 10, "who calls is one who can fight")
+asked = nil
+t.check(calls(EASY) and not asked, "and asks for a battle, whatever Emerald's rule says")
+t.check(calls(EASY) and asked, "once: then it is the game's rule again")
+luck = 3
+t.equal(caller(), 99, "one call in three is of whoever the game chose")
+luck, ready[EASY] = 1, 1
+t.equal(caller(), 99, "who waits already does not ask again")
+ready[EASY], road = nil, EASY
+t.equal(caller(), 99, "nor who is on the same road")
+road, chosen = nil, false
+t.check(not caller(), "nobody calls when the game says so")
 
 t.finish()

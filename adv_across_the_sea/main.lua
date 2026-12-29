@@ -824,7 +824,7 @@ end
 
 -- Hoenn's trainers.  `hoenn`: its row of RegionRows.
 local function installHoennRematches(m, engine, hoenn, limit)
-  m.HoennRematches.new(engine, hoenn.badges, function() return limit:ace(hoenn) end):install()
+  m.HoennRematches.new(engine, hoenn.badges, function() return limit:ace(hoenn) end, math.random):install()
 end
 
 -- The trainers of `kanto` (a row of RegionRows) and of `johto`, if it is
