@@ -48,7 +48,7 @@ With names of maps at the end it writes only those, and the others stay as they 
 
     python3 tools/porymap/read.py <folder>
 
-It takes the maps that are not as `build.py` left them, and writes for each its ground and buildings in `src/Painted<Map>.lua` (read by `src/PaintedGrid.lua`), or the size and furniture of an inside, and its name in `src/PaintedMaps.lua`. From then on the letters and `things` of the map's own file are not used.
+It takes the maps that are not as `build.py` left them, and writes for each its ground and buildings in `src/Painted<Map>.lua` (read by `src/PaintedGrid.lua`), or the size and furniture of an inside, and its name in `src/PaintedMaps.lua`. From then on the letters and `things` of the map's own file are not used. The yards of the houses to buy (`src/Homes.lua`) have no letters and read their painted file by themselves, so they are not in that list.
 
 It also tells what else was moved, added or taken away: people, doors, signs, scenes. Those are put by hand in the map's own file, because the steps of a scene count cells. Then:
 
