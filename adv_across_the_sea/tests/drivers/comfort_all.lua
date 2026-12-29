@@ -10,7 +10,7 @@ local MAGIKARP, REPEL, BALL, HM_CUT, MONEY, HURT = 129, 86, 4, 339, 20000, 7
 local GYM, CENTER = "EM_RUSTBORO_CITY_GYM", "EM_OLDALE_TOWN_POKEMON_CENTER_1F"
 local ROXANNE_PAYS = 1500 -- the game: level 15 x 4 x 25, a LEADER
 local ON = { freeHm = "on", repelAgain = "on", quickHeal = "on", autosave = "on", retryBosses = "on",
-  lowHpBeep = "short", doubleMoney = "on", halfPrices = "on" }
+  lowHpBeep = "short", doubleMoney = "on", halfPrices = "on", cheapImprovements = "on" }
 local options, Story, SaveData
 
 local function watchOptions()
