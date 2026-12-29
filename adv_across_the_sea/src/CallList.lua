@@ -28,6 +28,8 @@
 --   soon      it rings as soon as the player is outside, without the steps
 --             that the others wait: what a BADGE or a gift just opened
 --   words     the lines, two a page, with \n, \\p and \\l as every text here
+--   elsewhere what a MOM says instead when she is not the player's
+--             (src/Mothers.lua)
 local MORE_TMS = "Each BADGE brings more of them, so\nlook in the MARTS as you go!"
 
 return {
@@ -80,7 +82,10 @@ return {
   { id = "kanto.mom.first", name = "MOM", contact = "kanto.mom", region = "kanto", most = 0,
     flags = { "FLAG_SYS_POKEDEX_GET" },
     words = "{PLAYER}! It works! I can hear you!\\pPROF. OAK gave me your number. I'll\ncall now and then.\\p"
-      .. "Not too often, I promise!" },
+      .. "Not too often, I promise!",
+    elsewhere = "{PLAYER}? This is {MOM},\nfrom PALLET TOWN.\\p"
+      .. "PROF. OAK gave me your number. My\n{KID} never calls, you see.\\p"
+      .. "So I'll call you now and then. Not\ntoo often, I promise!" },
   { id = "kanto.oak.shops", soon = true, name = "PROF. OAK", contact = "kanto.professor", region = "kanto", badges = 1,
     needs = "newTMs",
     words = "{PLAYER}, do you know what BROCK's\nBADGE is good for?\\p"
@@ -109,7 +114,9 @@ return {
       .. "he'll give you an EXP. SHARE.\\pIt's worth the walk!" },
   { id = "kanto.mom.island", name = "MOM", contact = "kanto.mom", region = "kanto", badges = 6, most = 6,
     words = "I can see CINNABAR ISLAND's smoke\nfrom the beach today.\\pIf you SURF by, stop at home!\n"
-      .. "Your bed is made." },
+      .. "Your bed is made.",
+    elsewhere = "I can see CINNABAR ISLAND's smoke\nfrom the beach today.\\p"
+      .. "If you SURF by, come and see me!\nThere's always a bed for you." },
   { id = "kanto.atlas.league", soon = true, name = "ATLAS", contact = "atlas",
     region = "kanto", badges = 8, waits = "route23",
     words = "Eight BADGES! I counted them on my\nmap, {PLAYER}!\\pI'm on ROUTE 23. You have to walk\n"
@@ -121,7 +128,10 @@ return {
       .. "came all this way with you.\\pThe LEAGUE is next. Good luck!" },
   { id = "kanto.mom.champion", name = "MOM", contact = "kanto.mom", region = "kanto", league = true,
     words = "CHAMPION! My {PLAYER}, the\nCHAMPION!\\pPeople ring the bell all day to ask\nabout you.\\p"
-      .. "I show them your baby pictures." },
+      .. "I show them your baby pictures.",
+    elsewhere = "The CHAMPION! And I have your\nnumber!\\p"
+      .. "People ring the bell all day to ask\nabout you.\\p"
+      .. "So I show them pictures of {KID}.\nThey're the ones I have!" },
   { id = "kanto.oak.national", name = "PROF. OAK", contact = "kanto.professor", region = "kanto", league = true,
     without = { "FLAG_SYS_NATIONAL_DEX" },
     words = "{PLAYER}, CHAMPION or not, there's\nstill work to do!\\pWhen you have caught sixty kinds of\n"
@@ -130,7 +140,10 @@ return {
     most = 0, flags = { "OAK_LEFT" },
     words = "{PLAYER}! PROF. ELM put my number\nin your phone.\\p"
       .. "He tried it out first. Six times!\\p"
-      .. "Call me when you get to VIOLET\nCITY, or before, or after!" },
+      .. "Call me when you get to VIOLET\nCITY, or before, or after!",
+    elsewhere = "{PLAYER}? This is {MOM},\nfrom NEW BARK TOWN.\\p"
+      .. "PROF. ELM gave me your number. He\ntried it out first. Six times!\\p"
+      .. "Call me whenever you like! {KID}\nis away, and it's so quiet here." },
   { id = "johto.elm.egg", soon = true, name = "PROF. ELM", contact = "johto.professor", region = "johto",
     badges = 1, most = 1, without = { "AIDE_AWAY" },
     words = "Your first BADGE! And I have a\nfavor to ask, {PLAYER}.\\p"
@@ -144,7 +157,10 @@ return {
     flags = { "ROCKETS_GONE" }, most = 2,
     words = "The SLOWPOKE of AZALEA TOWN are\nhome again! It was in the paper.\\p"
       .. "It says that a child from NEW BARK\nTOWN helped them.\\p"
-      .. "I cut it out. It's on the fridge." },
+      .. "I cut it out. It's on the fridge.",
+    elsewhere = "The SLOWPOKE of AZALEA TOWN are\nhome again! It was in the paper.\\p"
+      .. "It says that a TRAINER from across\nthe sea helped them.\\p"
+      .. "I cut it out. It's on my fridge!" },
   { id = "johto.elm.tree", name = "PROF. ELM", contact = "johto.professor", region = "johto",
     badges = 3, most = 3, without = { "TREE_FELL" },
     words = "{PLAYER}, have you seen the odd\ntree on ROUTE 36?\\p"

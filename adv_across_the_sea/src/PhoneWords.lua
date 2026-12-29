@@ -3,6 +3,9 @@
 --
 --   mother     by how many badges of her region the player has, and
 --              `champion`: where to go next
+--   otherMother
+--              the same, when she is not the player's (src/Mothers.lua): only
+--              what she says in another way
 --   professor  `count`, and then by how much of the region's POKéDEX is
 --              caught: the last row whose `from` (a share) is reached
 --   mapmaker   by the meeting he waits at (src/MapmakerRoad.lua), or by how
@@ -36,6 +39,28 @@ PhoneWords.mother = {
     "Seven! The neighbors ask about you.\\pI heard that the road to the east of\nMAHOGANY TOWN is closed. Be careful!",
     "Eight BADGES! I can't believe it!\\pCome and see me before you go on.\nI'll make your favorite!",
     champion = "Is this the CHAMPION of JOHTO?\\pI'm so proud that I told the whole\ntown. Twice!",
+  },
+}
+
+PhoneWords.otherMother = {
+  kanto = {
+    [0] = "{PLAYER}! It's {MOM}.\nMy {KID} is on a journey, too!\\p"
+      .. "PEWTER CITY is north of VIRIDIAN\nFOREST. It has the first GYM!",
+    "A BADGE! Wait until {KID} hears!\\pCERULEAN CITY is on the other side\nof MT. MOON. Take a jacket!",
+    "Two BADGES! You remind me of my\n{KID}.\\p"
+      .. "There's a GYM by the sea, too, in\nVERMILION CITY. Look at the ships!",
+    [6] = "Six! I put your photo on the wall,\nbeside {KID}'s.\\p"
+      .. "There's a GYM on CINNABAR ISLAND.\nIt's south of here, over the sea!",
+    champion = "The CHAMPION of KANTO, on my phone!\\p"
+      .. "If you meet {KID} out there, say\nthat dinner is ready. Any day!",
+  },
+  johto = {
+    [0] = "{PLAYER}! It's {MOM}.\nHow do you like JOHTO?\\p"
+      .. "VIOLET CITY has the first GYM. Go\nup ROUTE 30 and then ROUTE 31.",
+    [8] = "Eight BADGES! I can't believe it!\\p"
+      .. "Come and see me before you go on.\nI'll make what {KID} likes best!",
+    champion = "Is this the CHAMPION of JOHTO?\\p"
+      .. "I told the whole town that you eat\nat my house. Twice!",
   },
 }
 

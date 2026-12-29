@@ -25,7 +25,7 @@ local DAYS = { "sunday", "monday", "tuesday", "wednesday", "thursday", "friday",
 
 -- `own`: box (src/CallBox.lua), list, save, clock() ({ weekday, 1 is Sunday,
 -- hour }), region(id), its row of src/RegionRows.lua, contacts
--- (src/PhoneContacts.lua), trainers, by region (src/Rematches.lua),
+-- (src/PhoneContacts.lua), mothers (src/Mothers.lua), trainers, by region (src/Rematches.lua),
 -- random(count), from 1, hasSailed(), whether the player has taken the boat,
 -- radio, when there is one: isHeld() and give(),
 -- and has, by what a row needs of another mod: whether it is on.
@@ -132,14 +132,22 @@ function Calls:remember(row)
   self.own.save:set(KEY, kept)
 end
 
+-- Who calls, by name, and the words.
+function Calls:spoken(row)
+  local mothers = self.own.mothers
+  if row.name ~= mothers.NAME then return row.name, row.words end
+  return mothers:name(row.region), mothers:words(row.region, row.words, row.elsewhere)
+end
+
 function Calls:ring(row, session)
   local engine = self.engine
   self:remember(row)
   if row.radio then self.own.radio.give() end
   self:restart()
-  local text = { ir = engine.TextIR.fromAscii(row.words), ctx = engine.MatchCall.textCtx(session) }
+  local name, words = self:spoken(row)
+  local text = { ir = engine.TextIR.fromAscii(words), ctx = engine.MatchCall.textCtx(session) }
   engine.StepEvents.queueEvent({ type = "match_call", run = function(done)
-    self.box:start({ session = session, name = row.name, text = text, onDone = done })
+    self.box:start({ session = session, name = name, text = text, onDone = done })
   end })
 end
 

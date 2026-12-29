@@ -100,11 +100,14 @@ local kanto = {
 }
 local list, known, mapmaker, caller, luck = {}, {}, nil, nil, 1
 local hasTMs, hasSailed, eggs = false, false, {}
+local isHers = true
+local mothers = { NAME = "MOM", name = function() return isHers and "MOM" or "RED's MOM" end,
+  words = function(_, _, own, elsewhere) return isHers and own or elsewhere end }
 local calls = Calls.new(engine, {
   contacts = { eggCall = function(_, id) return eggs[id] end, hasNumber = function(_, id) return known[id] == true end,
     whereIsMapmaker = function() return mapmaker end },
   trainers = { kanto = { caller = function(_, isTime) return caller and isTime(caller) and caller or nil end } },
-  hasSailed = function() return hasSailed end,
+  hasSailed = function() return hasSailed end, mothers = mothers,
   random = function() return luck end, has = { newTMs = function() return hasTMs end },
   box = { install = function() end, start = function(_, opts) queued.started = opts end }, list = list,
   save = { get = function(_, key) return bucket[key] end, set = function(_, key, value) bucket[key] = value end },
@@ -131,6 +134,11 @@ t.equal(only({}), 1, "a call with nothing to wait for")
 queued[#queued].run("done")
 t.equal(queued.started.name .. queued.started.onDone, "MOMdone", "goes to the box with its name")
 t.equal(walk(Calls.GAP * 3), 0, "once in a save")
+isHers = false
+only({ elsewhere = "Hello!" })
+queued[#queued].run()
+t.equal(queued.started.name .. TextIR.toAscii(queued.started.text.ir), "RED's MOMHello!", "of somebody else's MOM")
+isHers = true
 outside = false
 t.equal(only({}), 0, "never inside")
 outside = true
