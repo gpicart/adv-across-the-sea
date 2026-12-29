@@ -2,6 +2,7 @@
 
 Johto is in the code but closed (`open` in `adv_across_the_sea/src/Johto.lua`): no way leads there and nothing of it is added to the game. When it opens, these go into [the changelog](../../CHANGELOG.md), and the README and the guide say so.
 
+- After BURNED TOWER, SUICUNE stands on CIANWOOD CITY's shore, to the north, and is seen from down the beach, as in Crystal. Before, it only came out once you were next to it. Games already begun have it too. The ledge below it is on the sand now, with no scrap of grass around it.
 - CIANWOOD CITY stands on its beach: one open floor of sand, as in Crystal, with small gardens by the houses. Before, thin strips of grass and pieces of cliff cut the sand. The beaches of CHERRYGROVE CITY, OLIVINE CITY and ROUTES 34 and 40 end in foam by the sea and in grass by the grass too.
 - The sign of CIANWOOD CITY's POKé SEER says where the house is: up ahead, to the north.
 - All of Johto's POKéMON cry when you talk to them. The lighthouse's AMPHAROS and the FARM's MILTANK do so in a lower voice while they are ill. Before, those two were silent then, and others always, such as AZALEA TOWN's SLOWPOKE.

@@ -246,7 +246,13 @@ local function island()
 end
 
 local function suicune()
+  J.setVar("BEASTS", 0)
+  Kit.go(ISLAND, 10, 20, "up")
+  Kit.check(flag("SUICUNE_OFF_CIANWOOD"), "nobody there before it wakes up")
   J.setVar("BEASTS", 2)
+  Kit.go(ISLAND, 10, 20, "up")
+  Kit.check(not flag("SUICUNE_OFF_CIANWOOD"), "SUICUNE is seen from the beach")
+  Kit.shot("suicune-waits")
   Kit.go(ISLAND, 11, 17, "up")
   Kit.step("up")
   U.wait(60)
@@ -256,6 +262,7 @@ local function suicune()
   Kit.shot("eusine")
   J.win("eusine")
   Kit.equal(var("BEASTS"), 3, "EUSINE goes on")
+  Kit.go(ISLAND, 10, 20, "up")
   Kit.check(flag("EUSINE_OFF_CIANWOOD") and flag("SUICUNE_OFF_CIANWOOD"), "and nobody stays")
 end
 
