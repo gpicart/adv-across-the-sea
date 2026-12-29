@@ -320,7 +320,7 @@ local MODULES = {
   "Apricorns", "KurtBalls", "KurtBallPainter", "KurtsWork", "CornerPrizes", "CornerFlip", "JohtoTrades",
   "FruitTrees", "OwnCalendar", "Boulders", "OwnRematches", "NewBarkFriend", "TitleScreen", "TitlePainter",
   "MapLayouts", "RegionRules", "VoxelDiorama", "SuperVoxel", "DeepMaps", "RoomPcs", "KurtsGlow", "FlatFall",
-  "GhostSteps", "HoleDrop",
+  "GhostSteps", "HoleDrop", "BoulderShow",
 }
 
 -- The engine's modules the steps below use, by the name they are given.
@@ -1201,6 +1201,15 @@ local function newOwnStory(m, engine, region, pictures, kanto, others)
     { region = kanto.region, event_objects = kanto.numbers.from.event_objects }, firsts, others)
 end
 
+-- CHUCK's boulder.
+local function newBoulderShow(m, engine, region, pictures, kanto)
+  local sounds = kanto.numbers.to.songs.byName
+  local show = m.BoulderShow.new(engine, region.sprites + pictures.numbers.chuckLifts,
+    { lift = sounds.SE_M_STRENGTH, throw = sounds.SE_M_VITAL_THROW, breaks = sounds.SE_M_ROCK_THROW })
+  show:install()
+  return show
+end
+
 -- What the hour is for what lives in the grass: that of the day and night mod
 -- when it is there.
 local function hourOf(mod)
@@ -1341,6 +1350,7 @@ local function installOwnRegion(m, engine, region, kanto, mod, scenes, looks)
   oddEgg:install()
   local hole = m.HoleDrop.new(engine)
   hole:install()
+  local boulder = newBoulderShow(m, engine, region, pictures, kanto)
   local story = newOwnStory(m, engine, region, pictures, kanto,
     { contest, league, m.OddWilds.new(engine), oddEgg,
       m.BugsysMachine.new(engine, mod.find), m.KenyaLetter.new(engine),
@@ -1348,7 +1358,7 @@ local function installOwnRegion(m, engine, region, kanto, mod, scenes, looks)
       ruins, m.LaprasSong.new(region, engine), m.KurtsWork.new(region, engine),
       m.CornerPrizes.new(region, engine, mod.find),
       m.CornerFlip.new(region, engine, scenes), trades, newTrain(m, engine, mod), pass, silver, lucky, buena,
-      gsBall, m.StoreLift.new(region, engine), hole })
+      gsBall, m.StoreLift.new(region, engine), hole, boulder })
   local music = newGscMusic(m, engine, region, mod, owns)
   if music then story.songs = music:songs(story.songs) end
   story:install({ friend = function() return friend:name() end, peak = function() return pass:name() end })

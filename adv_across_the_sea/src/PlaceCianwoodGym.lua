@@ -35,6 +35,19 @@ local GIVES = {
     .. "…but when it lands, WAHAHA!\nNothing is left standing!" },
 }
 
+-- He lifts the boulder at his side and throws it: src/BoulderShow.lua.
+local SHOW = {
+  { "say", "WAHAHA! So you made it this far!\\p"
+    .. "I'm tough, I warn you. My POKéMON\nbreak rocks with their bare hands!\\pNow watch this!" },
+  { "walk", "chuck", "look right" },
+  { "say", "Hnnnng…" },
+  { "watch", "boulderLifted", "chuck", "boulder1" },
+  { "say", "RAAAAAH!" },
+  { "watch", "boulderThrown", "chuck", "boulder1" },
+  { "leave", "boulder1" },
+  { "faces" },
+}
+
 local WON = {
   { "say", "CHUCK: WAHAHA! How about that! You're\nworthy of the STORMBADGE!" },
   { "got", "{PLAYER} received the\nSTORMBADGE!", "MUS_OBTAIN_BADGE" },
@@ -63,7 +76,7 @@ local gym = {
     { 13, 25, "down", to = "JO_CIANWOOD_CITY", at = 2, aside = true },
   },
   people = {
-    { "chuck", 12, 9, "down", trainer = "chuck", won = WON, talk = {
+    { "chuck", 12, 9, "down", trainer = "chuck", before = SHOW, won = WON, talk = {
       { "ifSet", "CHUCK_TM", yes = {
         { "say", "CHUCK: WAHAHA! That was a good battle!\\p"
           .. "But a loss is a loss. From now on I\ntrain day and night!" },

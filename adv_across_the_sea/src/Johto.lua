@@ -139,6 +139,6 @@ return {
       "will", "karen", "abra", "koga", "bruno", "lance", "elder", "red", "leaf", "peak", "lanceAsRed",
       "moveTutor", "espeon", "umbreon",
       "naokoKimono", "sayoKimono", "zukiKimono", "kuniKimono", "mikiKimono",
-      "smallWhirlpool" },
+      "smallWhirlpool", "chuckLifts" },
   },
 }
