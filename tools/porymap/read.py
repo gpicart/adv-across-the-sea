@@ -87,13 +87,14 @@ def main():
         cells = None if isInside else painting.cells(kinds)
         if row["id"] not in wanted and (wanted or "--all" not in options and painting.is_same(cells)):
             continue
-        written[row["id"]] = module(row["id"])
+        name = row.get("file") or module(row["id"])
+        written[row["id"]] = name
         text = painting.lua(title(row["id"])) if isInside else lua(painting, cells)
-        (SOURCES / (module(row["id"]) + ".lua")).write_text(text)
+        (SOURCES / (name + ".lua")).write_text(text)
         print(row["id"])
         for line in painting.moved():
             print("  " + line)
-    enlist(written)
+    enlist({row["id"]: written[row["id"]] for row in rows if row["id"] in written and not row.get("file")})
     print(f"{len(written)} of {len(rows)} maps written in {SOURCES}")
 
 
