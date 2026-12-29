@@ -10,6 +10,8 @@
 --   slide   one that goes into the wall on its right
 --   glass   two that slide, one to each side
 --   open    none: a way in that is always open
+--
+-- One that is seen from the inside of a room says what is `behind` it instead.
 local folder = (...):gsub("[^.]+$", "")
 local Parts = require(folder .. "HouseParts")
 local Picture = require(folder .. "Picture")
@@ -69,7 +71,8 @@ function DoorLeaves.frame(picture, door, frame)
       local at = line * door.w + column
       local now = picture.pixels[(door.y + line) * picture.width + door.x + column]
       local isCovered = door.kind == "open" or now ~= door.seen[at]
-      out[at] = isCovered and now or leafTone(door, frame, column, line) or room(door.w, door.h, column, line)
+      out[at] = isCovered and now or leafTone(door, frame, column, line)
+        or door.behind and door.behind[at] or room(door.w, door.h, column, line)
     end
   end
   return out
