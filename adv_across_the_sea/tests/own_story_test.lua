@@ -134,7 +134,7 @@ function names.fightOf(id) return Johto.story.fights[numbers(Johto.story.fights)
 local before = {}
 function takesBack(id, flag, was) before[id .. " " .. flag] = was end
 for name in pairs(Johto.story.marts) do names.marts[name] = "johto:mart:" .. name end
-local out = { scripts = {}, texts = {} }
+local out = { scripts = {}, texts = {}, elsewhere = {} }
 local writer = OwnScripts.new(names, out)
 local pictures = OwnPictures.new(Johto.drawn, Johto.sprites)
 local function sprite(who)
@@ -145,6 +145,10 @@ local function sprite(who)
 end
 local events = {}
 for _, place in ipairs(Johto.places) do events[place.id] = OwnEvents.of(Johto, place, writer, sprite, {}) end
+for key, words in pairs(out.elsewhere) do
+  Kit.fits(t, words, key)
+  t.check(out.texts[key], key .. " has its own words, too")
+end
 -- Those of Johto who are on Kanto's maps, where there are five people already.
 for _, visit in ipairs(Johto.visits) do
   local there = { objects = {}, bgEvents = {} }
