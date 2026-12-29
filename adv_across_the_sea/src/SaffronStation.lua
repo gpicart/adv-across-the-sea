@@ -4,6 +4,7 @@
 local folder = (...):gsub("[^.]+$", "")
 local AddedBlocks = require(folder .. "AddedBlocks")
 local CityHouses = require(folder .. "CityHouses")
+local MapLayouts = require(folder .. "MapLayouts")
 
 local SaffronStation = { MAP = "FR_SAFFRON_CITY", INSIDE = "FR_SAFFRON_STATION", TWIN = "JO_GOLDENROD_STATION" }
 
@@ -70,7 +71,7 @@ end
 -- On the game's `maps`, with the way in: `tag` as above.
 function SaffronStation.build(maps, interactions, tag)
   local city, inside, door = maps[SaffronStation.MAP], maps[SaffronStation.INSIDE], SaffronStation.DOOR
-  city.midLayout.cells = SaffronStation.cells(city.midLayout)
+  MapLayouts.change(city.midLayout, SaffronStation.cells(city.midLayout))
   local way = { x = door.x, y = door.y, destMap = SaffronStation.INSIDE, destWarp = 1 }
   city.warps[#city.warps + 1] = way
   inside.warps[1].destWarp = #city.warps
