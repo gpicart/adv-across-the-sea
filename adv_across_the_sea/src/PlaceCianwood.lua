@@ -79,40 +79,40 @@ return {
     ^^^^^^^^^^yy^^^^^^wwrrrr~~~~~~
     ^^^^^^^^^^vy^^^^^^wwrrrr~~~~~~
     ^^^^yyyyyyyyyy~~~~rr~~~~~~~~~~
-    ^^^^,,,,,,f,yy~~~~rr~~~~~~~~~~
-    ^^^^....,ff,yy~~~~rr~~~~~~~~~~
-    ^^^^....yyyyyy~~~~rr~~~~~~~~~~
-    ^^^^^^..yyyy~~~~~~rr~~~~~~~~~~
-    ^^^^^^..yyyy~~~~~~rr~~~~~~~~~~
-    ^^^^^^..yy~~~~~~~~rr~~~~~~~~~~
-    ^^^^^^..yy~~~~~~~~rr~~~~~~~~~~
-    ^^^^yy..jy~~~~~~rrrr~~~~~~~~~~
-    ^^^^yy..yy~~~~~~rrrr~~~~~~~~~~
-    ^^^^y,..,yyy~~~~rr~~~~~~~~~~~~
-    ^^^^yf..,yyy~~~~rr~~~~~~~~~~~~
-    ^^^^y,..,yyyy...rr~~~~~~~~~~~~
-    ^^^^y,..,yyyy...rr~~~~~~~~~~~~
-    ^^^^^^..,,,,,...yyyy~~~~~~~~~~
-    ^^^^^^..,,,,,...yyyy~~~~~~~~~~
-    ^^^^^^..........yyyyyyyy~~~~~~
-    ^^^^^^..i.......yyyyyyyy~~~~~~
-    ^^^^^^^^^^yy..,,,,,,jyyyyy~~~~
-    ^^^^^^^^^^y,..,,,,,,,yyyyy~~~~
-    ^^^^^^^^^^y,..,,,,,,,yyyyy~~~~
-    ^^^^^^^^^^y,..,,,,,,,yyyyy~~~~
-    ^^^^^^^^^^,,..........yyyyyy~~
-    ^^^^^^^^^^,,..,,,,,,..yyyyyy~~
-    ^^^^^^^^^^,,..,,,,,,..,,,,,y~~
-    ^^^^^^^^^^,,..,,,,,,..,,,,,y~~
-    ^^^^^^yyyy,,..f,,,,,..,,,,,y~~
-    ^^^^^^yyyy,,..,,,,,,..,,,,,y~~
-    ^^^^^^,,,,,,..........,,,,,y~~
-    ^^^^^^,,,,,,..,,,,,,..,,,,,y~~
-    ^^^^^^,,...................y~~
-    ^^^^^^,,...................y~~
-    ^^^^^^^^,f,,,,,,,,,y^^^^^^^^^^
-    ^^^^^^^^,,f,,,,,,,,i^^^^^^^^^^
-    ^^^^^^^^^^^^,,,,,ffy^^^^^^^^^^
+    ^^^^yyyyy,f,yy~~~~rr~~~~~~~~~~
+    ^^^^yyyyyff,yy~~~~rr~~~~~~~~~~
+    ^^^^yyyyyyyyyy~~~~rr~~~~~~~~~~
+    ^^^^^^yyyyyy~~~~~~rr~~~~~~~~~~
+    ^^^^^^yyyyyy~~~~~~rr~~~~~~~~~~
+    ^^^^^^yyyy~~~~~~~~rr~~~~~~~~~~
+    ^^^^^^yyyy~~~~~~~~rr~~~~~~~~~~
+    ^^^^yyyyjy~~~~~~rrrr~~~~~~~~~~
+    ^^^^yyyyyy~~~~~~rrrr~~~~~~~~~~
+    ^^^^yyyyyyyy~~~~rr~~~~~~~~~~~~
+    ^^^^,fyyyyyy~~~~rr~~~~~~~~~~~~
+    ^^^^f,yyyyyyyyyyrr~~~~~~~~~~~~
+    ^^^^yyyyyyyyyyyyrr~~~~~~~~~~~~
+    ^^^^^^yyyyyyyfyyyyyy~~~~~~~~~~
+    ^^^^^^yyyyyyyfyyyyyy~~~~~~~~~~
+    ^^^^^^yyyyyyyyyyyyyyyyyy~~~~~~
+    ^^^^^^yyjyyyyyyyyyyyyyyy~~~~~~
+    ^^^^^^^^^^yyyyyyyyyyjyyyyy~~~~
+    ^^^^^^^^^^yyyyyyyyyyyyyyyy~~~~
+    ^^^^^^^^^^f,yyyyyyyfyyyyyy~~~~
+    ^^^^^^^^^^,,yyyyyyyfyyyyyy~~~~
+    ^^^^^^^^^^,fyyyyyyyyyyyyyyyy~~
+    ^^^^^^^^^^yyyyyyyyyyyyyyyyyy~~
+    ^^^^^^^^^^yyyyyyyyyyyy,,,,,y~~
+    ^^^^^^^^^^yyyyyyyyyyyy,,,,,y~~
+    ^^^^^^,,,,,,yyfyyyyyyy,,,,,y~~
+    ^^^^^^,,,,,,yyfyyyyyyy,,,,,y~~
+    ^^^^^^,,,,,,yyyyyyyyyy,,,,,y~~
+    ^^^^^^,,,,,,yyyyyyyyyy,,,,,y~~
+    ^^^^^^yyyyyyyyyyyyyyyyyyyyyy~~
+    ^^^^^^yyyyyyyyyyyyyyyyyyyyyy~~
+    ^^^^^^^^yy,f,yyyyyyy^^^^^^^^^^
+    ^^^^^^^^yy,,fyyyyyyj^^^^^^^^^^
+    ^^^^^^^^^^^^yyyyyyyy^^^^^^^^^^
     ^^^^^^^^^^^^yyyyyyyy^^^^^^^^^^
     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
@@ -126,7 +126,7 @@ return {
   },
   things = {
     { "islandHome", 4, 17 }, { "islandHome", 8, 31 }, { "islandHome", 14, 37 }, { "gym", 5, 45 },
-    { "gymSign", 12, 45 }, { "islandHome", 15, 43 }, { "center", 22, 45 }, { "islandHome", 14, 49 },
+    { "beachGymSign", 12, 45 }, { "islandHome", 15, 43 }, { "center", 22, 45 }, { "islandHome", 14, 49 },
   },
   doors = {
     { 24, 45, "door", to = "JO_CIANWOOD_CENTER", at = 1 },
@@ -167,7 +167,7 @@ return {
     { 12, 45, "CIANWOOD CITY POKéMON GYM\nLEADER: CHUCK\\pHis fists talk for him" },
     { 19, 49, "CIANWOOD PHARMACY\n500 years looking after you" },
     { 8, 33, "PHOTO STUDIO\nA picture to remember!" },
-    { 8, 24, "Here lives the POKé SEER" },
+    { 8, 24, "POKé SEER\nThe house up ahead, to the north" },
   },
   scenes = {
     { cells = BAY, var = "BEASTS", is = 1, steps = SUICUNE },
