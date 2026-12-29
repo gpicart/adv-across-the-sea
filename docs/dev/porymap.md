@@ -13,6 +13,7 @@ The folder holds the games' pictures and is never committed. What comes back is 
 | `gTileset_General` | the blocks every town of FireRed has |
 | `gTileset_Johto` | the others that Johto's ground uses: paving, slabs, autumn trees, woods, beaches |
 | `gTileset_JohtoCaves` | those of its caves, which do not fit in the same set. A map that was in the folder before this set was made keeps the first one |
+| `gTileset_JohtoSea` | those of a map with currents in its sea, as Route 41 |
 | Objects with a sprite `OBJ_EVENT_GFX_JOHTO_...` | the buildings of `src/MapThings.lua` and the people drawn for the mod |
 | Objects with a sprite `OBJ_EVENT_GFX_JOHTO_IN_...` | the furniture of `src/Furniture.lua` |
 | Objects with a sprite `OBJ_EVENT_GFX_JOHTO_TREE_...` | the fruit trees (`fruitTree` in `people`), each as Emerald's grown tree of its berry, or ours of its APRICORN |

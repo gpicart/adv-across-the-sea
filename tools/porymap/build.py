@@ -59,7 +59,7 @@ def main():
     source, project, wanted = pathlib.Path(sys.argv[1]), pathlib.Path(sys.argv[2]), sys.argv[3:]
     with tempfile.TemporaryDirectory() as work:
         data, folder = dumped(source, pathlib.Path(work))
-        block_sets = grounds.write(project, data, folder)
+        block_sets = grounds.write(project, data, folder, wanted)
         write_notes(project, "things.json", data["things"])
         rooms.write_tilesets(project, data, folder)
         pictures.write(project, data, folder)

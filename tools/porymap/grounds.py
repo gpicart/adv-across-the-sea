@@ -1,14 +1,16 @@
 """The ground of Johto's maps in Porymap's folder: one set of tiles for what is
-outside and one for the caves, since the blocks of all do not fit in one."""
+outside, one for the caves and one for the sea with currents, since the blocks
+of all do not fit in one."""
 from collections import Counter, defaultdict
 
 import tileset
 from blocks import GENERAL, BlockSet, read_notes, write_notes
 from joined import with_tiles_of
 
-OUTSIDE, CAVES = "", "Caves"
-NAMES = (OUTSIDE, CAVES)
+OUTSIDE, CAVES, SEA = "", "Caves", "Sea"
+NAMES = (OUTSIDE, CAVES, SEA)
 UNDERGROUND = 4  # a map's `mapType`
+CURRENTS = range(0x110000, 0x120000)  # HostTiles.RAPID, adv_across_the_sea/src/HostTiles.lua
 FOLDER = "data/tilesets/secondary/johto"
 NOTES, PICTURES = "blocks", "johto/blocks"
 
@@ -17,12 +19,20 @@ def path_of(start, name, extension=""):
     return start + ("_" + name.lower() if name else "") + extension
 
 
-def choose(project, rows):
+def fitting(row):
+    if any(cell[0] in CURRENTS for cell in row["cells"]):
+        return SEA
+    return CAVES if row["mapType"] == UNDERGROUND else OUTSIDE
+
+
+def choose(project, rows, wanted):
     """Writes in each map which set it has.  One that is in the folder already
-    keeps its own: it may be painted."""
+    keeps its own: it may be painted.  But one with currents goes to theirs as
+    soon as it is written again, since the outside's has no room for them."""
     for row in rows:
-        old = read_notes(project, row["id"] + ".json")
-        row["ground"] = old.get("ground", OUTSIDE) if old else CAVES if row["mapType"] == UNDERGROUND else OUTSIDE
+        old, best = read_notes(project, row["id"] + ".json"), fitting(row)
+        isNew = not old or best == SEA and (not wanted or row["id"] in wanted)
+        row["ground"] = best if isNew else old.get("ground", OUTSIDE)
 
 
 def block_sets(project):
@@ -71,11 +81,14 @@ def write_set(project, name, rows, pixels, block_set):
     print(f"{name or 'Outside'}: {len(block_set.order)} blocks, {tiles} tiles, {palettes} palettes")
 
 
-def write(project, data, folder):
-    """Writes the sets; gives the numbers of their blocks."""
-    choose(project, data["maps"])
+def write(project, data, folder, wanted):
+    """Writes the sets; gives the numbers of their blocks.  `wanted`: the maps
+    that will be written, none for all."""
+    choose(project, data["maps"], wanted)
     size, drawn, sets = tileset.BLOCK_BYTES * 2, (folder / "blocks.rgba").read_bytes(), block_sets(project)
     pixels = {block: drawn[i * size:(i + 1) * size] for i, block in enumerate(data["blocks"])}
     for name in NAMES:
-        write_set(project, name, [row for row in data["maps"] if row["ground"] == name], pixels, sets[name])
+        rows = [row for row in data["maps"] if row["ground"] == name]
+        if rows:
+            write_set(project, name, rows, pixels, sets[name])
     return sets
