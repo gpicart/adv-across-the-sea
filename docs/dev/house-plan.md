@@ -5,8 +5,9 @@ Hoenn's secret bases, with clerks who move in and are placed like furniture,
 and a yard behind to grow BERRIES and keep a pen.
 
 Status: the ideas were approved by gpicart on 2026-12-29. PR 1, Celadon's house
-with its bed and its PC, is in `main` (`src/Homes.lua`, `src/OwnHomes.lua`), and
-PR 2, decorating, is written (`src/HomeDecor.lua`). The rules of
+with its bed and its PC (`src/Homes.lua`, `src/OwnHomes.lua`), and PR 2,
+decorating (`src/HomeDecor.lua`), are in `main`; PR 3, the decoration counter,
+is written (`src/DecorCounter.lua`). The rules of
 [plan.md](plan.md) apply here too. Kanto goes to `main`; Johto's house goes to
 the branch `johto`.
 
@@ -74,7 +75,8 @@ down, put it away.
   base or either house.
 - **Where to buy**: a decoration counter in the Dept. Stores of Celadon and
   Goldenrod, at Emerald's prices (¥200 to ¥10,000). Lilycove's stay as they
-  are.
+  are. It has the 90 that Hoenn's shops sell between them, in four lists; the
+  other 30 are prizes and presents there, and stay so.
 
 ## The clerks
 

@@ -33,6 +33,10 @@
 --             without room
 --   menu      the special that writes the list to choose from: the answer is
 --             the line, from 0
+--   choose    one of the story's `lists`; then the steps of the line, among its
+--             `cases`, or `no`
+--   loop      the steps after it, until they go somewhere else than `again`
+--   again     back to the first of the loop's, and the last step
 --   ifItem    one, by the engine's name, in the bag; then `yes` or `no`
 --   take      one of them leaves the bag
 --   mon       a species and a level: a POKéMON; then `yes`, or `no` without room
@@ -53,6 +57,7 @@
 --   egg       an EGG, by the species in it; then `yes`, or `no` without room
 --   fruit     the variable of a tree and what grows on it: one a day
 --   shop      a list of the region's (its story's `marts`)
+--   sell      the same, without a word before or after
 --   pokedex   the player has one from now on
 --   rest      the POKéMON are healed in the dark
 --   heal      they are, with the machine's song
@@ -148,6 +153,11 @@ function OwnScripts:compare(var, value)
 end
 
 local STEPS = {}
+
+local function message(key) return { op = "message", ptr = key, [1] = key }, { op = "waitmessage" } end
+
+-- Stays while what comes next opens over it.
+function STEPS:tell(step) self:add(message(self:text(step[2]))) end
 
 function STEPS:say(step) self:add(ScriptRows.say(self:text(step[2]), MESSAGE)) end
 
@@ -296,8 +306,6 @@ function STEPS:menu(step)
     { op = "multichoice", [1] = 0, [2] = 0, [3] = self.names.firstList + OwnScripts.MENU, [4] = 0 })
 end
 
-local function message(key) return { op = "message", ptr = key, [1] = key }, { op = "waitmessage" } end
-
 function STEPS:got(step)
   self:add({ op = "playfanfare", [1] = named(self.names.songs, step[3] or "MUS_RG_OBTAIN_KEY_ITEM") })
   self:add(message(self:text(step[2])))
@@ -385,6 +393,25 @@ local function choose(cases, no, from)
   return { { "ifAnswer", from, yes = cases[from], no = choose(cases, no, from + 1) } }
 end
 
+-- The answers count from 0.
+function STEPS:choose(step)
+  local cases = { unpack(step.cases, 2) }
+  cases[0] = step.cases[1]
+  self:add({ op = "multichoice", [1] = 0, [2] = 0, [3] = named(self.names.lists, step[2]), [4] = 0 })
+  self:steps(choose(cases, step.no, 0))
+end
+
+function STEPS:loop(step)
+  self.count = self.count + 1
+  local key = self.key .. ":" .. self.count .. "loop"
+  self.loop = key
+  self:add(ScriptRows.jump(key))
+  self:begin(key)
+  self:steps(step, 2)
+end
+
+function STEPS:again() self:add(ScriptRows.jump(self.loop)) end
+
 function STEPS:ifAnswer(step)
   self:compare(ScriptRows.RESULT, step[2])
   self:branch(step)
@@ -437,10 +464,14 @@ function STEPS:fruit(step)
   })
 end
 
-function STEPS:shop(step)
+function STEPS:sell(step)
   local list = named(self.names.marts, step[2])
-  self:add(message(self:text("Welcome! What can I get for you?")))
   self:add({ op = "pokemart", items = list, [1] = list })
+end
+
+function STEPS:shop(step)
+  STEPS.tell(self, { "tell", "Welcome! What can I get for you?" })
+  STEPS.sell(self, step)
   STEPS.say(self, { "say", "Come again any time!" })
 end
 

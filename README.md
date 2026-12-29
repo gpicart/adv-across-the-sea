@@ -22,7 +22,8 @@ This is a beta. Both regions can be played from start to end, but there may be b
 - **Start over in each region, if you want.** With [Fresh Start](#fresh-start) on, Pokemon above a region's maximum level cannot battle there.
 - **Fight more double battles.** In Kanto, many trainers fight in pairs: when one sees you, the other comes along.
 - **Buy a house** in Celadon City, with a bed that heals your team and a PC, and
-  decorate it with everything a Hoenn SECRET BASE can have.
+  decorate it with everything a Hoenn SECRET BASE can have. The city's DEPT.
+  STORE sells decorations too.
 - **Fill a passport.** The trainer card has room for the 16 badges and both Leagues, and counts how many times you crossed the sea.
 - **Look for the legendaries of both.** Latias or Latios roams Hoenn while Raikou, Entei or Suicune roams Kanto.
 

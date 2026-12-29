@@ -4,6 +4,7 @@
 -- with, and are open whether Johto is or not.
 local folder = (...):gsub("[^.]+$", "")
 local CeladonHouse = require(folder .. "CeladonHouse")
+local DecorCounter = require(folder .. "DecorCounter")
 
 return {
   id = "homes",
@@ -19,6 +20,6 @@ return {
   trainers = 16000,
   files = {},
   places = { require(folder .. "PlaceCeladonHome") },
-  visits = { CeladonHouse.visit },
+  visits = { CeladonHouse.visit, DecorCounter.visit },
   story = { flags = { [CeladonHouse.SOLD] = 1 }, vars = { CELADON_HOME_PRESENT = 1 } },
 }

@@ -211,7 +211,8 @@
 --     by us (src/HomeRoom.lua, src/HomePieces.lua, src/HomeCanvas.lua), with
 --     its PC (src/RoomPcs.lua) and decorated as a SECRET BASE is
 --     (src/HomeDecor.lua, src/HomePc.lua, src/DecoratedRoom.lua,
---     src/PieceSheet.lua, src/PiecePreview.lua);
+--     src/PieceSheet.lua, src/PiecePreview.lua), with what the DEPT. STORE
+--     of that city sells for it (src/DecorCounter.lua);
 --   * who the player can be (src/Characters.lua): on the map
 --     (src/CharacterWalk.lua, src/CharacterSheets.lua) and in pictures
 --     (src/CharacterPictures.lua); Ethan and Lyra are drawn by us

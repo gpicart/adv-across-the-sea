@@ -9,7 +9,8 @@ local REST = {
 -- What who sold it left for the first visit.
 local PRESENT = {
   { "say", "There's a note by the door.\\p“Enjoy the house! An empty one is\nsad, so I left you a few things\\p"
-    .. "in the PC. DECORATE puts them where\nyou like.”" },
+    .. "in the PC. DECORATE puts them where\nyou like.\\p"
+    .. "There's more on 4F of the DEPT.\nSTORE.”" },
   { "decor", "DECOR_RAGGED_DESK", "DECOR_PIKA_CUSHION", "DECOR_PIKACHU_DOLL" },
   { "got", "{PLAYER} got a table, a cushion\nand a doll!" },
   { "var", "CELADON_HOME_PRESENT", 1 },
