@@ -1,0 +1,142 @@
+# A house of your own: plan
+
+A house to buy in Kanto and another in Johto, decorated with the tools of
+Hoenn's secret bases, and clerks who move in and are placed like furniture.
+
+Status: the ideas were approved by gpicart on 2026-12-29. Nothing is written
+yet. The rules of [plan.md](plan.md) apply here too. Kanto goes to `main`;
+Johto's house goes to the branch `johto`.
+
+## What gpicart picked (2026-12-29)
+
+1. The house costs ¥10,000. Each region has its own, bought apart.
+2. It has to be quick to reach. A door in the 2nd floor of Celadon's mansion
+   (nothing behind that wall) and a penthouse on its roof (five floors to
+   climb) were turned down.
+3. A row CHEAP IMPROVEMENTS on the page COMFORT.
+4. Clerks can be bought and moved like decorations.
+5. One trainer does EVs, IVs and natures.
+6. The TM clerk can be bought early. What is locked by badges is what they
+   sell.
+7. The same clerk can be in both houses. Each region hires its own.
+
+## The two houses
+
+| | Kanto | Johto |
+| --- | --- | --- |
+| Town | Celadon City | Olivine City |
+| Building | The row house beside the POKéMON CENTER, which has no door today | A new beach house beside the CAFE |
+| Door | 43,11: five cells from the CENTER's | 2,23: twelve cells from the CENTER's |
+| Made of | The city's own door blocks; one flower goes | A house of our own drawing, on what are now trees and a fence |
+
+- Until it is bought the door is locked, and the seller stands beside it.
+  They ask YES or NO, take the money and hand over the key. With too little
+  money they say the price and nothing else happens.
+- No badge is asked for: ¥10,000 is the only condition.
+- The house does not touch Emerald's own room or secret base.
+- Johto's house moves what can be walked on. A save made on one of those cells
+  is taken to free ground (`FreeGround.lua`).
+
+## Inside
+
+One room each, drawn for this: wooden floor and warm wallpaper in Celadon,
+pale boards and sea blue in Olivine. A picture of each goes to gpicart before
+it is coded.
+
+- **Fixed**: a bed that heals the party, and a PC. The engine has no beds
+  among its decorations.
+- **The PC** has the storage of any PC, DECORATE and HIRE.
+- **A present on the first visit**: a table, a cushion and a doll.
+
+## Decorating
+
+It is Emerald's own screen: choose a piece, move it over the room, put it
+down, put it away.
+
+- 16 pieces a house, of which up to 14 dolls and cushions. These are the
+  engine's limits.
+- **One collection for every region.** What was bought in Hoenn can go in
+  Kanto. A piece stands in one place at a time, be it the bedroom, the secret
+  base or either house.
+- **Where to buy**: a decoration counter in the Dept. Stores of Celadon and
+  Goldenrod, at Emerald's prices (¥200 to ¥10,000). Lilycove's stay as they
+  are.
+
+## The clerks
+
+Hired at the house's PC, paid once per region. From then on the clerk is a
+piece of that house's list: placed, moved and put away with DECORATE.
+Nobody has to be hired to have another.
+
+| Clerk | What they do | Price | Comes from |
+| --- | --- | --- | --- |
+| SHOP | The everyday items of a town's mart, more with each badge | ¥5,000 | this mod |
+| ITEMS | Battle items, type items, Berries and special Balls | ¥7,500 | Advance Items |
+| TMs | The new TMs | ¥7,500 | Advance Movesets |
+| MOVE TUTOR | The tutors' lessons | ¥7,500 | Advance Movesets |
+| TRAINER | EVs, IVs and natures, asked first | ¥25,000 | Advance Learning |
+
+- **All can be hired from the first day.** What each one sells or teaches
+  unlocks with the same badges as elsewhere, so no house is a shortcut. The
+  TRAINER starts work with three badges of a region, as Mr. EV's family does.
+  Whoever has nothing to offer yet says which badge is missing.
+- What a clerk charges for a visit is what that mod charges elsewhere.
+- Without the mod a clerk comes from, HIRE does not list them, and one already
+  hired stays away until the mod is back. Nothing paid for is lost.
+
+## CHEAP IMPROVEMENTS
+
+| Row | Values | Default | What it does |
+| --- | --- | --- | --- |
+| CHEAP IMPROVEMENTS | OFF / ON | OFF | Each clerk costs ¥100 to hire |
+
+The house keeps its price, as in Gleaming House. HALF PRICES halves the
+decorations, since they are sold in a shop, but neither the house nor a clerk.
+
+## What was tried first
+
+Throwaway drivers on engine v0.4.20, played in the game:
+
+- Emerald's decorating works on a map that is not a secret base: placing,
+  putting away, a desk taking its dolls with it, and drawing all again on
+  coming back.
+- A clerk was listed in the menu, placed on the floor, spoken to, and opened
+  a shop.
+- Both façades were seen in the game. Their doors do not open yet.
+
+**Not tried yet**, so first in their PR: saving and continuing with things
+placed; a clerk drawn again on coming back (the engine skips whoever is not on
+a desk or a mat); whether clerks can be kept out of the 16 pieces. If they
+cannot, a clerk takes one of the 16, and this plan will say so.
+
+## How it is built
+
+- The engine is not changed. `Decor.context` is wrapped to give each house its
+  own list in this mod's save, and `Decor.inUse` to look at the houses too.
+- On entering the map, the pieces are drawn with `Decor.showOnMap` and
+  `initDecorationSprites`; the engine does so only for its own bases.
+- The rooms use the block pair of the secret bases, where the pieces' blocks
+  live, with floor and walls painted by us. Each has the 14 hidden dolls
+  the engine needs.
+- A clerk is a piece registered with `mod_decorations.lua`, with a number over
+  120, whose object gets the script of their shop.
+- Advance Items, Movesets and Learning export the script of their person, so
+  that this mod opens it without copying it.
+- Everything is kept by the piece's name, not by its place in a table.
+
+## The pull requests
+
+| # | Repository, branch | What |
+| --- | --- | --- |
+| 1 | this one, `main` | Celadon: the door, the seller, the room, the bed and the PC |
+| 2 | this one, `main` | Decorating, kept in the save, and the present |
+| 3 | this one, `main` | The decoration counter of Celadon's Dept. Store |
+| 4 | this one, `main` | HIRE, the SHOP clerk, moving clerks, and CHEAP IMPROVEMENTS |
+| 5 | `adv-moves`, `main` | What the other clerks need exported |
+| 6 | this one, `main` | ITEMS, TMs, MOVE TUTOR and TRAINER |
+| 7 | this one, `johto` | Olivine's house and Goldenrod's counter |
+| 8 | this one, both | Closing: guide, changelog, and a long run with both houses |
+
+Each one has a driver that plays it: buying with and without money, placing,
+leaving, coming back, saving and continuing, and each clerk with few and with
+many badges. Every map or screen is shown to gpicart in a picture first.
