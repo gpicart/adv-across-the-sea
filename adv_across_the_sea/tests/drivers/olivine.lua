@@ -10,6 +10,7 @@ local U, M = Kit.U, Kit.M
 local Shop = require("src.ui.game3.shop_menu")
 local ROAD_38, ROAD_39, SEA_40, SEA_41 = "JO_ROUTE_38", "JO_ROUTE_39", "JO_ROUTE_40", "JO_ROUTE_41"
 local PORT, ISLAND, STEEL, DOJO = "JO_OLIVINE_CITY", "JO_CIANWOOD_CITY", "JO_OLIVINE_GYM", "JO_CIANWOOD_GYM"
+local MEDICINE = "JO_CIANWOOD_PHARMACY"
 local BARN, HOUSE = "JO_MOOMOO_BARN", "JO_MOOMOO_FARMHOUSE"
 local SURF, STRENGTH = 57, 70 -- the numbers of the moves
 local STILL = 30 -- frames for a picture to settle
@@ -149,10 +150,33 @@ local function tower()
   beat(floor(5), "ernest")
 end
 
+-- He sells over his counter.  Whoever saved where it stands now walks out, and
+-- so does whoever goes behind it.
+local function pharmacy()
+  Kit.go(MEDICINE, 4, 5, "up")
+  Kit.tap("a", 60)
+  Kit.check(Kit.wasSaid("What do you need?"), "the PHARMACIST talks over his counter")
+  Kit.press("a", Shop.isOpen, 40)
+  Kit.check(Shop.isOpen(), "and sells")
+  U.wait(STILL)
+  Kit.shot("pharmacy-shop")
+  Kit.press("b", function() return not Shop.isOpen() end, 20)
+  Kit.finish("b")
+  Kit.go(MEDICINE, 4, 5, "up")
+  Kit.check(not Kit.step("up"), "nobody walks through the counter")
+  for _, x in ipairs({ 2, 3, 4, 5, 6 }) do
+    Kit.go(MEDICINE, x, 4, "down")
+    Kit.saveAndContinue()
+    Kit.check(Kit.step("down"), "out of the counter from " .. x .. ",4")
+  end
+  Kit.go(MEDICINE, 6, 3, "right")
+  Kit.check(Kit.step("right"), "and from behind it")
+end
+
 local function amphy()
   talkTo(floor(6), 6, 9, "up", "jasmine-asks")
   Kit.equal(var("AMPHY"), 1, "she asks for the medicine")
-  Kit.go("JO_CIANWOOD_PHARMACY", 4, 4, "up")
+  Kit.go(MEDICINE, 4, 5, "up")
   Kit.shot("pharmacy")
   Kit.tap("a", 60)
   Kit.finish("a")
@@ -270,8 +294,8 @@ local function dojo()
   boulders()
 end
 
-local PARTS = { roads = roads, farm = farm, town = town, tower = tower, amphy = amphy, gym = gym, sea = sea,
-  swimmers = swimmers, island = island, suicune = suicune, dojo = dojo }
+local PARTS = { roads = roads, farm = farm, town = town, tower = tower, amphy = amphy, pharmacy = pharmacy,
+  gym = gym, sea = sea, swimmers = swimmers, island = island, suicune = suicune, dojo = dojo }
 local only = PARTS[os.getenv("PART") or ""]
 return Kit.run("olivine", only and { setUp, only }
-  or { setUp, roads, farm, town, tower, amphy, gym, sea, swimmers, island, suicune, dojo })
+  or { setUp, roads, farm, town, tower, pharmacy, amphy, gym, sea, swimmers, island, suicune, dojo })
