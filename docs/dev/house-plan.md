@@ -4,8 +4,9 @@ A house to buy in Kanto and another in Johto, decorated with the tools of
 Hoenn's secret bases, with clerks who move in and are placed like furniture,
 and a yard behind to grow BERRIES and keep a pen.
 
-Status: the ideas were approved by gpicart on 2026-12-29. Nothing is written
-yet. The rules of [plan.md](plan.md) apply here too. Kanto goes to `main`;
+Status: the ideas were approved by gpicart on 2026-12-29. PR 1, Celadon's house
+with its bed and its PC, is written (`src/Homes.lua`, `src/OwnHomes.lua`). The
+rules of [plan.md](plan.md) apply here too. Kanto goes to `main`;
 Johto's house goes to the branch `johto`.
 
 ## What gpicart picked (2026-12-29)
@@ -44,7 +45,8 @@ Johto's house goes to the branch `johto`.
 - The house does not touch Emerald's own room or secret base.
 - The alley at the left of Celadon's house stays open: it leads to the back door
   of the mansion and to the item in the north west. The house takes only the
-  end of a blind path; the hidden PP UP is farther down, at 55,20.
+  end of a blind path, and one now walks behind it, from that path to the
+  alley; the hidden PP UP is farther down, at 55,20.
 - Both houses move what can be walked on. A save made on one of those cells is
   taken to free ground (`FreeGround.lua`).
 

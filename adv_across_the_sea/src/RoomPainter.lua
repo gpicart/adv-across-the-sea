@@ -62,15 +62,18 @@ function RoomPainter:furnish(things, worn)
   end
 end
 
--- Puts the pixels of a layer with their corner at (left, top).
-function RoomPainter:put(into, layer, left, top)
+-- Puts the pixels of a layer with their corner at (left, top); `wide` is that
+-- of the layer, if it is not a block's.
+function RoomPainter:put(into, layer, left, top, wide)
+  wide = wide or CELL
   for at, color in pairs(layer) do
-    local x, y = left + at % CELL, top + math.floor(at / CELL)
+    local x, y = left + at % wide, top + math.floor(at / wide)
     if x >= 0 and x < self.width and y >= 0 and y < self.height then into[y * self.width + x] = color end
   end
 end
 
 function RoomPainter:walls(style)
+  if style.draw then return self:put(self.under, style.draw(self.room).pixels, 0, 0, self.width) end
   local sheet = self.tiles:sheet(style.pair or Furniture.PAIR)
   for y = 0, self.room.height - 1 do
     for x = 0, self.room.width - 1 do

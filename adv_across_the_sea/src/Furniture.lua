@@ -3,11 +3,12 @@
 -- import (src/HostSheet.lua).
 --
 --   walls   by style: the three rows of the wall, the floor, and the floor in
---           the shade of the left side
+--           the shade of the left side; or `draw`, which gives a picture of
+--           all of it, one cell higher than the room
 --   plans   those of an inside of several rooms, by style (src/PlanWalls.lua)
 --   pieces  by name: `rows` of blocks, of which only what stands on the floor
 --           is taken; `solid`, a row of letters for each, "#" where nobody
---           walks and "c" where one talks to who is behind it.  Besides:
+--           walks, "c" where one talks to who is behind it and "p" a PC.  Besides:
 --             whole  the floor is taken too
 --             cut    { left, top, width, height } in pixels: only that part,
 --                    with everything that is on it, as a rug; `lift` is how
@@ -34,6 +35,8 @@ local GhostFloor = require(folder .. "GhostFloor")
 local GymPieces = require(folder .. "GymPieces")
 local HeartPicture = require(folder .. "HeartPicture")
 local HideoutPieces = require(folder .. "HideoutPieces")
+local HomePieces = require(folder .. "HomePieces")
+local HomeRoom = require(folder .. "HomeRoom")
 local IceFloor = require(folder .. "IceFloor")
 local LeagueRooms = require(folder .. "LeagueRooms")
 local RadioPieces = require(folder .. "RadioPieces")
@@ -60,6 +63,7 @@ Furniture.walls = {
   pink = { pair = STORE, rows = { 0x283, 0x28B, 0x282 }, floor = 0x281, shade = 0x281 },
   casino = CasinoPieces.wall,
   ruins = { pair = RuinPieces.PAIR, rows = { 0x284, 0x287, 0x2DC }, floor = 0x288, shade = 0x290 },
+  ownHouse = { draw = HomeRoom.draw },
 }
 
 Furniture.plans = {
@@ -111,6 +115,9 @@ Furniture.pieces = {
   machines = { pair = "oak_lab", rows = { { 0x2F9, 0x2FA }, { 0x301, 0x302 }, { 0x309, 0x30A } } },
   computer = { rows = { { 0x06D, 0x06E }, { 0x075, 0x076 }, { 0x07D, 0x07E } } },
   healer = { pair = "oak_lab", rows = { { 0x2B8, 0x2B9 }, { 0x2C0, 0x2C1 }, { 0x2DC, 0x2DD } }, solid = NOBODY },
+  -- Those of a house of the player's; `p` is where the PC is.
+  homeBed = { draw = HomePieces.bed, high = 3, flat = true, solid = { "..", "##", "##" } },
+  homeDesk = { draw = HomePieces.desk, high = 2, flat = true, solid = { "..", "p#" } },
   -- On the wall.
   window = { rows = { { 0x021, 0x022 }, { 0x029, 0x02A } } },
   woodenWindow = { rows = { { 0x118, 0x160 }, { 0x120, 0x168 } } },
