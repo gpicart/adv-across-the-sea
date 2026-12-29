@@ -120,8 +120,8 @@ the door, the beds, the pen and its people in place.
 - One in ten is rare. The rare groups open with the badges of that region and
   its League. Each has at least three perfect IVs.
 - A sign at the gate shows who may come, as grey shapes until seen.
-- The tree inside sells HONEY: rare visitors are twice as likely for the next
-  three arrivals.
+- The sign also sells HONEY: rare visitors are twice as likely for the next
+  three arrivals. There is no honey tree: gpicart took it out of the pen.
 - **Each region has its own list**, shown to gpicart before it is coded. The
   list leaves out what a region keeps for its story.
 
