@@ -25,23 +25,28 @@ Johto's house goes to the branch `johto`.
 9. Olivine's house stands apart from the CAFE. Wall to wall looked crowded.
 10. Both houses have a place to plant BERRIES, and a pen.
 11. The yard is behind the house and is seen so. gpicart finishes its map.
+12. Celadon's house goes to the right of the CENTER, not to its left, where the
+    way behind the houses runs.
 
 ## The two houses
 
 | | Kanto | Johto |
 | --- | --- | --- |
 | Town | Celadon City | Olivine City |
-| Building | The row house beside the POKéMON CENTER, which has no door today | A new beach house beside the CAFE |
-| Door | 43,11: five cells from the CENTER's | 1,23: thirteen cells from the CENTER's |
-| Made of | The city's own door blocks; one flower goes | A small house of our own drawing, four cells wide, with two cells of grass between it and the CAFE |
+| Building | A new row house to the right of the POKéMON CENTER, where trees stand today | A new beach house beside the CAFE |
+| Door | 53,11: five cells from the CENTER's | 1,23: thirteen cells from the CENTER's |
+| Made of | The city's own blocks, over cells 52,7 to 55,11 | A small house of our own drawing, four cells wide, with two cells of grass between it and the CAFE |
 
 - Until it is bought the door is locked, and the seller stands beside it.
   They ask YES or NO, take the money and hand over the key. With too little
   money they say the price and nothing else happens.
 - No badge is asked for: ¥10,000 is the only condition.
 - The house does not touch Emerald's own room or secret base.
-- Johto's house moves what can be walked on. A save made on one of those cells
-  is taken to free ground (`FreeGround.lua`).
+- The alley at the left of Celadon's house stays open: it leads to the back door
+  of the mansion and to the item in the north west. The house takes only the
+  end of a blind path; the hidden PP UP is farther down, at 55,20.
+- Both houses move what can be walked on. A save made on one of those cells is
+  taken to free ground (`FreeGround.lua`).
 
 ## Inside
 
