@@ -75,6 +75,7 @@ A driver plays the real game headless with the mod installed. It needs the playe
     DRIVER_SHARDS=5 tools/driver.sh adv_across_the_sea/tests/drivers/heist.lua # the end of JESSIE, JAMES and MEOWTH: the SEA MAP in each port, won and lost, her call, and the battle of each week
     tools/driver.sh adv_across_the_sea/tests/drivers/summary.lua # the POKéPAD's summary of a POKéMON, every page
     tools/driver.sh adv_across_the_sea/tests/drivers/rematches.lua # Kanto's trainers in the PHONE: numbers, calls, rematches
+    tools/driver.sh adv_across_the_sea/tests/drivers/running.lua # running with B in buildings of the three regions, on the ground that slows, and without the shoes
     DRIVER_SHARDS=4 tools/driver.sh adv_across_the_sea/tests/drivers/trainer_pairs.lua # Kanto's and Johto's trainers who fight together, each pair
     tools/driver.sh adv_across_the_sea/tests/drivers/way_out.lua # whoever has lost does not shut the player in; PART=burned in Johto, PART=maps looks at every map
     tools/driver.sh adv_across_the_sea/tests/drivers/free_ground.lua # a game saved inside something solid goes on beside it
