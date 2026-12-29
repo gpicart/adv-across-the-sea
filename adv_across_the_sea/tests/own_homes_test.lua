@@ -13,7 +13,8 @@ local trees = {}
 for i = 1, WIDE * HIGH do trees[i] = { mid = 30, coll = SOLID, elev = 0 } end
 local city = { midLayout = { width = WIDE, height = HIGH, cells = trees }, warps = { {}, {} }, regionMapSectionId = 9 }
 local inside = { warps = { { x = 6, y = 9 } } }
-CeladonHouse.build({ [CeladonHouse.MAP] = city, [CeladonHouse.INSIDE] = inside })
+local outside = {}
+CeladonHouse.build({ [CeladonHouse.MAP] = city, [CeladonHouse.INSIDE] = inside, [CeladonHouse.YARD] = outside })
 local function at(x, y) return city.midLayout.cells[y * WIDE + x + 1] end
 local changed = 0
 for i, cell in ipairs(city.midLayout.cells) do changed = changed + (cell ~= trees[i] and 1 or 0) end
@@ -25,6 +26,7 @@ t.equal(at(51, 9), trees[9 * WIDE + 52], "the alley is not touched")
 local way = city.warps[3]
 t.equal(way.x .. "," .. way.y .. " " .. way.destMap .. " " .. way.destWarp, "53,11 FR_CELADON_HOME 1", "the way in")
 t.equal(inside.warps[1].destWarp .. " " .. inside.regionMapSectionId, "3 9", "and back, in the same place")
+t.equal(outside.regionMapSectionId, 9, "as the yard")
 
 -- The lock.
 local isSold = false
@@ -45,6 +47,7 @@ t.equal(does(8, 2), "7 131", "the PC")
 t.equal(does(9, 2) .. " " .. does(0, 3), "7 0 7 0", "the desk and the bed")
 t.equal(does(8, 3) .. " " .. does(0, 4), "0 0 0 0", "and the floor before them")
 t.equal(does(6, 9), "0 101", "the way out")
+t.equal(does(6, 1), "0 96", "and the way to the yard")
 local picture = Kit.module("HomeRoom").draw(home.room)
 t.equal(picture.width .. "x" .. picture.height, "208x176", "a picture of all of it")
 local colors, count = {}, 0

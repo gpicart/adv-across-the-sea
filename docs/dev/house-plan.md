@@ -10,9 +10,14 @@ decorating (`src/HomeDecor.lua`), are in `main`, and so is PR 3, the decoration
 counter (`src/DecorCounter.lua`). PR 4 is HIRE and the SHOP clerk
 (`src/HomeClerks.lua`, `src/HirePage.lua`, `src/ClerkPlacing.lua`), PR 5 what
 `adv-moves` lends, and PR 6 its four clerks (`src/LentClerks.lua`,
-`src/HomeLook.lua`). The rules of
+`src/HomeLook.lua`). PR 7 is the yard with its garden (`src/HomeYard.lua`,
+`src/HomeGarden.lua`, `src/HomeWorks.lua`). The rules of
 [plan.md](plan.md) apply here too. Kanto goes to `main`; Johto's house goes to
 the branch `johto`.
+
+**Changed since** (gpicart, 2026-12-29): Johto's house goes on ROUTE 40, on the
+line of its fence, with its door at 19,3, and not in Olivine City; and the way
+from a yard into the house is two cells wide, as its path.
 
 ## What gpicart picked (2026-12-29)
 
@@ -146,8 +151,8 @@ At the PC, under HIRE, once per region.
 
 | Improvement | What it does | Price |
 | --- | --- | --- |
-| GARDEN | Twelve beds in place of eight | ¥5,000 |
-| GARDENER | Waters every day, picks what is ripe and plants it again | ¥5,000 |
+| GARDEN | Twelve beds in place of eight: until then bushes cover the last four | ¥5,000 |
+| GARDENER | Waters all the time, picks what is ripe, keeps it for the player and plants it again | ¥5,000 |
 | PEN 1 | Rare 15 in 100, four perfect IVs, better shiny odds | ¥10,000 |
 | PEN 2 | Rare 20 in 100, five perfect IVs, better still | ¥15,000 |
 | PEN 3 | Rare 30 in 100, six perfect IVs, the best | ¥20,000 |
@@ -173,8 +178,8 @@ Throwaway drivers on engine v0.4.20, played in the game:
 - A yard with twelve beds, and BERRIES at every stage in them.
 - Both façades were seen in the game. Their doors do not open yet.
 
-**Not tried yet**, so first in their PR: planting and watering by hand in a
-yard, and trees that grow while the player is in another region.
+Tried in PR 7: planting and watering by hand in a yard, and trees that grow
+while the player is in another region.
 
 ## How it is built
 

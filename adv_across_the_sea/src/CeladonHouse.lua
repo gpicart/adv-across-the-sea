@@ -1,7 +1,8 @@
 -- The house for sale in Celadon City, to the right of the POKéMON CENTER: a
 -- row house of the city's own blocks where trees and the end of a path were.
 -- The city is the player's own FireRed's; this puts a building on it.
-local CeladonHouse = { MAP = "FR_CELADON_CITY", INSIDE = "FR_CELADON_HOME", PRICE = 10000, SOLD = "CELADON_HOUSE" }
+local CeladonHouse = { MAP = "FR_CELADON_CITY", INSIDE = "FR_CELADON_HOME", YARD = "FR_CELADON_HOME_YARD",
+  PRICE = 10000, SOLD = "CELADON_HOUSE" }
 
 local LEFT, TOP = 52, 5 -- its upper left cell, with the two lines before the roof
 CeladonHouse.DOOR = { x = 53, y = 11 }
@@ -43,6 +44,7 @@ function CeladonHouse.build(maps)
   city.warps[#city.warps + 1] = { x = door.x, y = door.y, destMap = CeladonHouse.INSIDE, destWarp = 1 }
   inside.warps[1].destWarp = #city.warps
   inside.regionMapSectionId = city.regionMapSectionId
+  maps[CeladonHouse.YARD].regionMapSectionId = city.regionMapSectionId
 end
 
 -- Until it is bought its door leads nowhere, and nobody stands in it.

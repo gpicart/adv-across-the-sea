@@ -9,9 +9,12 @@ local DecoratedRoom = require(folder .. "DecoratedRoom")
 local HirePage = require(folder .. "HirePage")
 local HomeClerks = require(folder .. "HomeClerks")
 local HomeDecor = require(folder .. "HomeDecor")
+local HomeGarden = require(folder .. "HomeGarden")
 local HomeLook = require(folder .. "HomeLook")
 local HomePc = require(folder .. "HomePc")
+local HomeWorks = require(folder .. "HomeWorks")
 local LentClerks = require(folder .. "LentClerks")
+local OwnCalendar = require(folder .. "OwnCalendar")
 local OwnEvents = require(folder .. "OwnEvents")
 local OwnImport = require(folder .. "OwnImport")
 local OwnMaps = require(folder .. "OwnMaps")
@@ -78,7 +81,8 @@ function OwnHomes:staff()
   HomeLook.install(engine, function(who) return self:sprite(who) end)
   local placing = ClerkPlacing.new(engine, self.clerks, list, function(who) return (self:sprite(who)) end)
   placing:install()
-  self.hiring = HirePage.new(engine, self.clerks, placing)
+  self.hiring = HirePage.new(engine, self.clerks, placing,
+    HomeWorks.new(engine, self.region.places, self.flags, self.names.items.byName))
   self.badges = RegionBadges.new(engine, { self.kanto })
   self.decor.words = placing.words
   self.decor.shown = function()
@@ -97,6 +101,8 @@ function OwnHomes:install(things, tiles)
   RoomPcs.install(engine, region.places)
   DecorCounter.install(engine.ShopSkin)
   DecorCounter.raise(engine.Objects)
+  self.garden = HomeGarden.new(engine, region.places, function(name) return self:isSet(name) end, self.save)
+  self.garden:install()
   self:decorate(PieceSheet.new(engine, engine.Dataset.cache()))
   CeladonHouse.lock(engine.Collision, function() return self:isSet(CeladonHouse.SOLD) end)
 end
@@ -107,7 +113,7 @@ function OwnHomes:words()
   counter.marts[ClerkShop.MART] = ClerkShop.add(self.engine.Marts)
   return { flags = self.flags, vars = self.vars, marts = counter.marts, lists = counter.lists,
     items = names.items.byName, songs = names.songs.byName, specials = names.specials.byName,
-    decorations = names.decorations.byName }
+    decorations = names.decorations.byName, own = OwnCalendar.install(self.region, self.engine, { self.garden }) }
 end
 
 -- Of Kanto's; what it does not have, as a doll, is Emerald's.
@@ -125,6 +131,7 @@ function OwnHomes:writeEvents(bundle)
   for _, place in ipairs(self.region.places) do
     bundle.events[place.id] = OwnEvents.of(self.region, place, writer, sprite)
     if place.decor then HomeDecor.addDolls(bundle.events[place.id], self.names) end
+    if place.yard then HomeGarden.bringScript(bundle.events, place.id) end
   end
   OwnVisits.add(self.region, bundle.events, writer, sprite)
   for name, rows in pairs(out.scripts) do rawset(bundle.scripts, name, rows) end

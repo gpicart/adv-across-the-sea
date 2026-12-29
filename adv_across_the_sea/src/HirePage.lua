@@ -1,9 +1,10 @@
--- HIRE, in the PC of a house of the player's: who can work there and for how
--- much, paid once.  Who is hired is put in the room, moved or sent away from
+-- HIRE, in the PC of a house of the player's: who can work there and what can
+-- be improved, and for how much, paid once.  Who is hired is put in the room, moved or sent away from
 -- here too.  A page of ours on the engine's stack, with the look of a shop of
 -- the POKéPAD (src/PadShopScreen.lua).
 local folder = (...):gsub("[^.]+$", "")
 local HeldArrows = require(folder .. "HeldArrows")
+local PadBagView = require(folder .. "PadBagView")
 local PadAnswers = require(folder .. "PadAnswers")
 local PadBagTalk = require(folder .. "PadBagTalk")
 local PadFrame = require(folder .. "PadFrame")
@@ -16,9 +17,10 @@ local LAYER, FRAME = "across_the_sea_hire", 1 / 60
 local BACK = { "B", "Back" }
 local NEXT, CHOOSE = { { "A", "Next" } }, { { "A", "Choose" }, BACK }
 
--- `clerks`: src/HomeClerks.lua; `placing`: src/ClerkPlacing.lua.
-function HirePage.new(engine, clerks, placing)
-  local self = setmetatable({ engine = engine, clerks = clerks, list = {}, placing = placing,
+-- `clerks`: src/HomeClerks.lua; `placing`: src/ClerkPlacing.lua; `works`:
+-- src/HomeWorks.lua.
+function HirePage.new(engine, clerks, placing, works)
+  local self = setmetatable({ engine = engine, clerks = clerks, works = works, list = {}, placing = placing,
     talk = PadBagTalk.new(engine), arrows = HeldArrows.new() }, HirePage)
   self.frame = PadFrame.new(engine.Font, nil, function(share) engine.Renderer.battleDim = share end)
   self.screen = PadShopScreen.new(self.frame, engine)
@@ -32,7 +34,8 @@ end
 
 function HirePage:open(session, done)
   self.session, self.done, self.cursor, self.isOpen, self.said = session, done, 1, true, nil
-  self.list = self.clerks:offered()
+  self.above, self.list = 0, self.clerks:offered()
+  for _, work in ipairs(self.works:offered()) do self.list[#self.list + 1] = work end
   self.frame:open()
   self.engine.Stack.push(LAYER, self.layer, { hideBelow = true })
 end
@@ -68,14 +71,26 @@ function HirePage:pay(clerk, price)
     function() self:place(clerk) end)
 end
 
+function HirePage:buy(work, price)
+  self.session.money = self:money() - price
+  self.works:buy(work)
+  self:sound("SE_SHOP")
+  self:say(work.thanks)
+end
+
+local HIRE = "Hire the %s for %%s? You pay only once."
+
 function HirePage:offer(clerk)
   local price = self.clerks:price(clerk)
   if price > self:money() then
     self:sound("SE_FAILURE")
     return self:say("You don't have enough money.")
   end
-  self:ask(("Hire the %s for %s? You pay only once."):format(clerk.title, self.talk:money(price)),
-    PadAnswers.words(self.engine), function(answer) if answer == 1 then self:pay(clerk, price) end end)
+  self:ask((clerk.ask or HIRE:format(clerk.title)):format(self.talk:money(price)), PadAnswers.words(self.engine),
+    function(answer)
+      if answer ~= 1 then return end
+      if clerk.isWork then self:buy(clerk, price) else self:pay(clerk, price) end
+    end)
 end
 
 function HirePage:manage(clerk)
@@ -88,10 +103,16 @@ function HirePage:manage(clerk)
   end)
 end
 
+function HirePage:isPaid(row)
+  if row.isWork then return self.works:isDone(row) end
+  return self.clerks:isHired(row.id)
+end
+
 function HirePage:choose()
   local clerk = self.list[self.cursor]
   if not clerk then return self:close() end
-  if not self.clerks:isHired(clerk.id) then return self:offer(clerk) end
+  if not self:isPaid(clerk) then return self:offer(clerk) end
+  if clerk.isWork then return self:say(clerk.thanks) end
   if self.clerks:spot(clerk.id) then return self:manage(clerk) end
   self:place(clerk)
 end
@@ -136,37 +157,46 @@ end
 
 -- What it costs or, once paid, whether they are at work.
 function HirePage:row(clerk)
-  if not self.clerks:isHired(clerk.id) then
+  if not self:isPaid(clerk) then
     local price = self.clerks:price(clerk)
     return { name = clerk.name, price = self.talk:money(price), isDear = price > self:money() }
   end
+  if clerk.isWork then return { name = clerk.name, price = "DONE" } end
   return { name = clerk.name, price = self.clerks:spot(clerk.id) and "AT WORK" or "OFF" }
 end
 
 function HirePage:rows()
   local out = {}
-  for i, clerk in ipairs(self.list) do out[i] = self:row(clerk) end
-  out[#out + 1] = { name = self.talk:words("gText_Cancel2"), isWay = true }
+  for i = self.above + 1, math.min(self.above + PadBagView.ROWS, #self.list + 1) do
+    local clerk = self.list[i]
+    out[#out + 1] = clerk and self:row(clerk) or { name = self.talk:words("gText_Cancel2"), isWay = true }
+  end
   return out
 end
 
 function HirePage:card(clerk)
   if not clerk then return { icon = self.engine.BagChrome.returnIconIndex(), text = "Back to the PC." } end
-  return { decor = self.placing:number(clerk.id), label = "HIRED", text = clerk.words,
-    owned = self.clerks:isHired(clerk.id) and "YES" or "NO" }
+  local owned = self:isPaid(clerk) and "YES" or "NO"
+  if clerk.isWork then
+    return { icon = self.works:icon(clerk), label = "BOUGHT", text = clerk.words, owned = owned }
+  end
+  return { decor = self.placing:number(clerk.id), label = "HIRED", text = clerk.words, owned = owned }
 end
 
 function HirePage:keys(clerk)
   if self.said then return self.said.answers and CHOOSE or NEXT end
   if not clerk then return { { "A", "Back" } } end
-  local word = not self.clerks:isHired(clerk.id) and "Hire" or self.clerks:spot(clerk.id) and "Choose" or "Place"
+  if clerk.isWork then return { { "A", self:isPaid(clerk) and "Look" or "Buy" }, BACK } end
+  local word = not self:isPaid(clerk) and "Hire" or self.clerks:spot(clerk.id) and "Choose" or "Place"
   return { { "A", word }, BACK }
 end
 
 function HirePage:view()
-  local clerk = self.list[self.cursor]
-  return { title = "HIRE", money = self.talk:money(self:money()), rows = self:rows(), count = #self.list + 1,
-    above = 0, cursor = self.cursor, card = self:card(clerk), keys = self:keys(clerk), said = self.said }
+  local clerk, count = self.list[self.cursor], #self.list + 1
+  self.above = PadBagView.above(self.above, self.cursor, count)
+  return { title = "HIRE", money = self.talk:money(self:money()), rows = self:rows(), count = count,
+    above = self.above, cursor = self.cursor - self.above, card = self:card(clerk), keys = self:keys(clerk),
+    said = self.said }
 end
 
 return HirePage
