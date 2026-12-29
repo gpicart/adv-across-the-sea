@@ -279,6 +279,12 @@ local function staff()
   Kit.equal(Kit.session().money, 100, "each one paid")
   outAndIn()
   Kit.shot("clerks-all")
+  openPc("hire")
+  Kit.equal(#page.list, 7, "five clerks and two works")
+  Kit.tap("up", 20)
+  Kit.equal(page:view().above, 2, "a list longer than the page")
+  Kit.shot("clerks-last")
+  leave()
 end
 
 local function lends()
@@ -286,7 +292,7 @@ local function lends()
   Kit.session().money = 32600
   if not Kit.game.mods.exports.adv_learn then
     openPc("hire")
-    Kit.equal(#page.list, 1, "only SHOP without the other mods")
+    Kit.equal(#page.list, 1 + 2, "only SHOP, and the works of the yard, without the other mods")
     return leave()
   end
   local Choice, Message = require("src.ui.game3.choice"), require("src.ui.game3.message")

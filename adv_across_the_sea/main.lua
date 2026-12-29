@@ -214,7 +214,10 @@
 --     src/PieceSheet.lua, src/PiecePreview.lua), with what the DEPT. STORE
 --     of that city sells for it (src/DecorCounter.lua), and the clerks who
 --     are hired for it (src/HomeClerks.lua, src/HirePage.lua,
---     src/ClerkPlacing.lua, src/ClerkShop.lua);
+--     src/ClerkPlacing.lua, src/ClerkShop.lua); behind it, a yard
+--     (src/PlaceCeladonYard.lua, src/HomeYard.lua, src/YardThings.lua,
+--     src/RowHomes.lua, src/HoneyTree.lua) with its garden
+--     (src/HomeGarden.lua), and what is improved in it (src/HomeWorks.lua);
 --   * who the player can be (src/Characters.lua): on the map
 --     (src/CharacterWalk.lua, src/CharacterSheets.lua) and in pictures
 --     (src/CharacterPictures.lua); Ethan and Lyra are drawn by us

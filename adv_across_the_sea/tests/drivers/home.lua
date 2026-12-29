@@ -109,10 +109,6 @@ local function usesPc()
   Kit.finish()
   U.wait(STILL)
   Kit.shot("home-pc-off")
-  Kit.go(HOME, 6, 2, "up")
-  Kit.tap("a", 40)
-  Kit.finish()
-  said("weeds", "the back door")
 end
 
 local function goesOn()

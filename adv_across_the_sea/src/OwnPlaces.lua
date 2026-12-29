@@ -25,6 +25,7 @@ end
 
 -- "JO_UNION_CAVE_B1F" is UNION CAVE.  A house, a shop or a gate has none.
 function OwnPlaces.signOf(place)
+  if place.unnamed then return end -- a corner of another place
   local letters = place.id:gsub("^%u%u_", "")
   if place.mapType == INSIDE then return among(LANDMARKS, letters) end
   return among(LANDMARKS, letters) or among(SAID, letters) or (letters:gsub("_B?%d+F.*$", ""):gsub("_", " "))

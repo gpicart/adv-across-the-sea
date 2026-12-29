@@ -47,7 +47,8 @@ for y = 0, home.room.height - 1 do
   for x = 0, home.room.width - 1 do
     local letter = home.decor[y + 1]:sub(x + 1, x + 1)
     local isFree = blocks:cell(x, y).coll == 0
-    t.check(isFree == (letter == "f" or letter == "k") or x == 6 and y == 9, ("%d,%d is %s"):format(x, y, letter))
+    local isWay = x == 6 and (y == 9 or y == 1)
+    t.check(isFree == (letter == "f" or letter == "k") or isWay, ("%d,%d is %s"):format(x, y, letter))
   end
 end
 
