@@ -7,7 +7,7 @@ local HoennBases = require(folder .. "HoennBases")
 local HomePen = require(folder .. "HomePen")
 local HomeYard = require(folder .. "HomeYard")
 
-local MAT, TREE = { x = 13, y = 23 }, { x = 5, y = 9 }
+local MAT, TREE = { x = 13, y = 23 }, { x = 5, y = 8 }
 local YARD = {
   key = "BASE_YARD", home = HoennBases.HOME, first = 114, gardener = { 17, 10, "right" }, pail = { 17, 7 },
   beds = { { 19, 7 }, { 20, 7 }, { 21, 7 }, { 22, 7 }, { 19, 10 }, { 20, 10 }, { 21, 10 }, { 22, 10 },
