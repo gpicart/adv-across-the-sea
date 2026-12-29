@@ -49,7 +49,8 @@ function HomePen.addPeople(people, yard)
   return people
 end
 
-local function honeySteps()
+-- What the tree of the HONEY does, for who is not part of the ground there.
+function HomePen.honey()
   local cases = {}
   for i, words in ipairs(LAST) do cases[i] = { { "say", WILL_COME:format(words) } } end
   return { { "call", "penHoney", cases = cases, no = {
@@ -65,7 +66,7 @@ end
 -- Its sign and its tree, among those of the yard.
 function HomePen.addSigns(signs, yard)
   local pen = yard.pen
-  for _, at in ipairs(pen.honey) do signs[#signs + 1] = { at[1], at[2], honeySteps() } end
+  for _, at in ipairs(pen.honey) do signs[#signs + 1] = { at[1], at[2], HomePen.honey() } end
   signs[#signs + 1] = { pen.sign[1], pen.sign[2], { { "call", "penSign" } } }
   return signs
 end

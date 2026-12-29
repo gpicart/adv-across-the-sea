@@ -28,7 +28,8 @@ This is a beta. The three regions can be played from start to end, but there may
   decorations too. From its PC you can hire a clerk with a shop, and
   choose where they stand. [Advance Moves](https://github.com/gpicart/adv-moves) brings four more: items to hold, TMs, a move
   tutor, and a trainer of EVs, IVs and natures. In its yard you grow BERRIES as
-  in Hoenn, and wild POKéMON of the region visit its pen.
+  in Hoenn, and wild POKéMON of the region visit its pen. Your SECRET BASE in
+  Hoenn can have the clerks too, and a door to a yard of its own.
 - **Fill a passport.** The trainer card has room for the 24 badges and the three Leagues, and counts how many times you crossed the sea.
 - **Meet ATLAS**, a young mapmaker and your rival everywhere. After the three Leagues he has one last trip for you.
 

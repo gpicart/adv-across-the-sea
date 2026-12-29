@@ -257,6 +257,10 @@
 --     (src/HomeGarden.lua), its pen (src/HomePen.lua, src/PenVisitors.lua,
 --     src/PenArt.lua, src/PenPage.lua, src/PenScreen.lua), and what is
 --     improved in it (src/HomeWorks.lua);
+--   * Hoenn's SECRET BASES as one more house (src/HoennBases.lua): HIRE in
+--     their PC (src/BasePc.lua), and a door for their wall (src/BaseDoor.lua,
+--     src/BaseArt.lua) to the yard they share (src/PlaceBaseYard.lua,
+--     src/PaintedBaseYard.lua, src/HostLayout.lua);
 --   * who the player can be (src/Characters.lua): on the map
 --     (src/CharacterWalk.lua, src/CharacterSheets.lua) and in pictures
 --     (src/CharacterPictures.lua); Ethan and Lyra are drawn by us

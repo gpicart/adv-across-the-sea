@@ -5,10 +5,12 @@
 local folder = (...):gsub("[^.]+$", "")
 local CeladonHouse = require(folder .. "CeladonHouse")
 local DecorCounter = require(folder .. "DecorCounter")
+local HoennBases = require(folder .. "HoennBases")
 local HomeClerks = require(folder .. "HomeClerks")
 local HomePen = require(folder .. "HomePen")
 local HomeYard = require(folder .. "HomeYard")
 local Johto = require(folder .. "Johto")
+local PlaceBaseYard = require(folder .. "PlaceBaseYard")
 local Route40House = require(folder .. "Route40House")
 
 -- `yard` and `home` are files of places; and the first number of what each
@@ -36,6 +38,13 @@ for number, row in ipairs(HOUSES) do
     visits[#visits + 1] = row.house.visit
   end
 end
+-- Hoenn's SECRET BASES, that share theirs.
+local BASES = { clerks = 38, works = 44, pen = 51 }
+HomeClerks.addFlags(flags, HoennBases.HOME, BASES.clerks)
+HomeYard.addFlags(flags, PlaceBaseYard.yard, BASES.works)
+HomePen.addFlags(flags, PlaceBaseYard.yard, BASES.pen)
+places[#places + 1] = PlaceBaseYard
+for _, visit in ipairs(HoennBases.visits()) do visits[#visits + 1] = visit end
 if Johto.open then visits[#visits + 1] = DecorCounter.visit(DecorCounter.GOLDENROD) end
 
 return {
