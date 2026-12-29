@@ -80,9 +80,9 @@ local function base(c, round)
   round:part(LEDGE, function(turn, line, x, y)
     return RoundTower.tone(STONE, RoundTower.light(turn) + (line < 210 and 0.2 or -0.1), x, y)
   end)
-  round:disc(LEDGE.top, LEDGE.radiusAt() + 0.5, function(x, y)
+  round:disc(LEDGE.top, LEDGE.radiusAt(), function(x, y)
     local isShade = x > POLE + 26 and y > LEDGE.top - 6
-    return isShade and STONE[4] or (x + y * 3) % 17 == 0 and STONE[3] or STONE[2]
+    return isShade and STONE[4] or STONE[2]
   end)
 end
 
@@ -173,7 +173,7 @@ local function deck(round)
   round:part(DECK, function(turn, line, x, y)
     return RoundTower.tone(line < 76 and LIME or BLUE, RoundTower.light(turn) + (line < 76 and 0.15 or 0), x, y)
   end)
-  round:disc(DECK.top, DECK.radiusAt() + 0.5, function(x) return STONE[x > POLE + 12 and 4 or 2] end)
+  round:disc(DECK.top, DECK.radiusAt(), function(x) return STONE[x > POLE + 12 and 4 or 2] end)
 end
 
 -- The rail of the gallery: `isFront`, the half of it that is before the lamp.
@@ -201,7 +201,7 @@ local function lensTone(turn, line, frame, x, y)
   local face = math.cos((turn - frame / Lighthouse.FRAMES * math.pi) * 2)
   local ring = math.abs(line - 48)
   local shine = 0.62 + 0.42 * face - ring * 0.028 - (math.floor(ring) % 4 == 3 and 0.14 or 0)
-  return RoundTower.tone(LAMP, shine, x, y, 0.5)
+  return RoundTower.tone(LAMP, shine, x, y)
 end
 
 local function paneTone(frame)
@@ -216,7 +216,7 @@ local function paneTone(frame)
   end
 end
 
-local DOME = { top = 13, foot = 34, edge = true }
+local DOME = { top = 13, foot = 34, edge = true, dome = true }
 function DOME.radiusAt(line)
   local down = math.max(0.02, math.min(1, (line - 12) / 22))
   return 20.5 * math.sqrt(1 - (1 - down) ^ 2)
