@@ -33,7 +33,13 @@ HostTiles.RAPID = 0x110000 -- the sea with its currents
 -- left or on its right.
 HostTiles.REEF, HostTiles.REEF_RIGHT = 0x120000, 0x130000
 HostTiles.STONES = 0x140000 -- Saffron's, with its stones where there is grass
+-- Sand that ends in foam and in grass: the number of the block with the foam
+-- and, `GREEN` by `GREEN`, which of `GREENS` has the grass.
+HostTiles.SHORE = 0x150000
 local STEP = 0x10000
+local GREEN = 0x1000
+local GREENS = { [0] = 0x0D3, 0x0D4, 0x0D5, 0x0DB, 0x0DD, 0x0E3, 0x0E4, 0x0E5, 0x102, 0x103, 0x104, 0x105 }
+local SAND = 0x0DC
 local PAIRS = { [0] = HostTiles.PAIR, "general__cave", "general__viridian_forest", "general__saffron_city",
   "general__celadon_city", [HostTiles.FROST / STEP] = "general__seafoam_islands",
   [HostTiles.ICY / STEP] = "general__seafoam_islands", [HostTiles.STONES / STEP] = "general__saffron_city" }
@@ -97,7 +103,19 @@ end
 
 -- A block as Kanto's game has it: the pair of tilesets it is in, and its
 -- number there.
-function HostTiles.nameOf(block) return PAIRS[math.floor(block / STEP)] or HostTiles.PAIR, block % STEP end
+function HostTiles.nameOf(block)
+  local own = block % STEP
+  return PAIRS[math.floor(block / STEP)] or HostTiles.PAIR, block >= HostTiles.SHORE and own % GREEN or own
+end
+
+-- The number of the sand that ends in the foam of a block and in the grass of
+-- another one.
+function HostTiles.shore(foam, grass)
+  for i = 0, #GREENS do
+    if GREENS[i] == grass then return HostTiles.SHORE + i * GREEN + foam end
+  end
+  error(("no sand ends in grass as %03X"):format(grass))
+end
 
 function HostTiles:sheetOf(block)
   local pair, own = HostTiles.nameOf(block)
@@ -186,6 +204,15 @@ local function reef(own, from, seen)
   return out
 end
 
+-- The sand of a shore, over what `foam` has: the grass is what the block of
+-- its side has and the sand has not.
+function HostTiles:shoreOver(foam, block)
+  local out, sand = {}, self:block(SAND, "under")
+  local grass = self:block(GREENS[math.floor(block % STEP / GREEN)], "under")
+  for at, color in pairs(foam) do out[at] = grass[at] ~= sand[at] and grass[at] or color end
+  return out
+end
+
 -- What is over the people in a block with the tip of a tree.
 function HostTiles:withTip(block, tip)
   local out = {}
@@ -200,10 +227,13 @@ function HostTiles:block(number, name)
   local block, tip = TreeTips.split(number)
   if tip and name == "over" then return self:withTip(block, tip) end
   local sheet, own = self:sheetOf(block)
-  local from = block - own
+  local from = block - block % STEP
   if name == "over" then return FLAT[block] and {} or layer(sheet, own, "top", from) end
   if ENDS[from] and not self.kept[block] then
     self.kept[block] = reef(own, from, function(each) return self:block(each, name) end)
+  end
+  if from == HostTiles.SHORE and not self.kept[block] then
+    self.kept[block] = self:shoreOver(self:block(own, name), block)
   end
   if not self.kept[block] then
     local out, bottom, middle = {}, layer(sheet, own, "bottom", from), layer(sheet, own, "middle", from)
@@ -224,6 +254,7 @@ local function movingAs(number)
   local block = TreeTips.split(number)
   local own = block % STEP
   local from = block - own
+  if from == HostTiles.SHORE then return own % GREEN, from end
   if from == HostTiles.RAPID or from == HostTiles.PAVED or ENDS[from] then return own, from end
   return block, 0
 end
@@ -248,6 +279,9 @@ function HostTiles:frame(kind, number, frame)
   self:load()
   local row, block, from = self.moving[kind], movingAs(number)
   if ENDS[from] then return reef(block, from, function(each) return self:frame(kind, each, frame) end) end
+  if from == HostTiles.SHORE then
+    return self:shoreOver(self:frame(kind, block, frame), (TreeTips.split(number)))
+  end
   row.file = row.file or self:sheet(HostTiles.PAIR):file("anim_" .. kind .. ".rgba")
   local start, out = (frame * row.count + row.slots[block]) * SIZE * 4, {}
   for at = 0, SIZE - 1 do
