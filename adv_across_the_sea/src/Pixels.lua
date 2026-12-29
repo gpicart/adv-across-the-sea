@@ -37,12 +37,13 @@ end
 
 -- The leaves of a door, which was just drawn; `kind` is one of those of
 -- src/DoorLeaves.lua.  Only src/Picture.lua keeps what they look like.
-function Pixels:door(kind, x, y, w, h)
+function Pixels:door(kind, x, y, w, h, behind)
   if not self.get then return end
   local seen = {}
   for at = 0, w * h - 1 do seen[at] = self.get(x + at % w, y + math.floor(at / w)) end
   self.doors = self.doors or {}
-  self.doors[#self.doors + 1] = { kind = kind, x = x, y = y, w = w, h = h, seen = seen }
+  self.doors[#self.doors + 1] = { kind = kind, x = x, y = y, w = w, h = h, seen = seen,
+    behind = behind and behind.pixels }
 end
 
 function Pixels:box(rgb, x, y, w, h)

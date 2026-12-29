@@ -4,6 +4,7 @@
 -- Kanto's blocks has the door that Kanto's game has for them.
 local folder = (...):gsub("[^.]+$", "")
 local DoorLeaves = require(folder .. "DoorLeaves")
+local Furniture = require(folder .. "Furniture")
 local HostTiles = require(folder .. "HostTiles")
 local Picture = require(folder .. "Picture")
 local TreeTips = require(folder .. "TreeTips")
@@ -33,17 +34,37 @@ function OwnDoors:block(mapId, x, y)
   return blocks.list[blocks.numbers[y * blocks.grid.width + x + 1]]
 end
 
+function OwnDoors:room(mapId) return self.import.blocks[mapId].grid.place.room end
+
+-- The door of a picture on the cell whose corner is at (left, top) of it.
+local function doorOf(picture, left, top)
+  for _, door in ipairs(picture.doors or {}) do
+    if isOn(door, left, top) then return picture, door, door.x - left, door.y - top end
+  end
+end
+
+-- That of a room: a piece of furniture that `opens`.
+function OwnDoors:inRoom(mapId, x, y)
+  for _, row in ipairs(self.import.blocks[mapId].grid.place.things) do
+    local piece = Furniture.pieces[row[1]]
+    if piece.opens then
+      local picture, door, left, down = doorOf(piece.draw(), (x - row[2]) * CELL, (y - row[3]) * CELL)
+      if door then return picture, door, left, down end
+    end
+  end
+end
+
 -- The door that is seen on a cell of a map: its picture, its row there, and
 -- how far it is from the corner of the cell.
 function OwnDoors:at(mapId, x, y)
+  if self:room(mapId) then return self:inRoom(mapId, x, y) end
   local cell = self:block(mapId, x, y).cell
   for i = #(cell and cell.things or {}), 1, -1 do
     local thing = cell.things[i]
     local picture = thing.kind.draw and self.import:picture(thing.name) or {}
     local left, top = (x - thing.x) * CELL, (picture.height or 0) - (thing.y + 1 - y) * CELL
-    for _, door in ipairs(picture.doors or {}) do
-      if isOn(door, left, top) then return picture, door, door.x - left, door.y - top end
-    end
+    local _, door, right, down = doorOf(picture, left, top)
+    if door then return picture, door, right, down end
   end
 end
 
@@ -90,7 +111,7 @@ function OwnDoors:list(mapId)
   for _, door in ipairs(blocks and blocks.numbers and blocks.grid.place.doors or {}) do
     if door[3] == "door" then
       local row, entry = self:row(mapId, door[1], door[2])
-      if not row then row, entry = self:hostRow(mapId, door[1], door[2]) end
+      if not row and not self:room(mapId) then row, entry = self:hostRow(mapId, door[1], door[2]) end
       if row then
         out.doors[entry.tile] = row
         out.by_mid[blocks.numbers[door[2] * blocks.grid.width + door[1] + 1]] = entry

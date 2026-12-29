@@ -116,11 +116,11 @@ return {
     song = "MUS_RG_VERMILLION",
     room = { walls = "laboratory", width = 15, height = 9 },
     things = {
-      { "labWindow", 1, 0 }, { "labWindow", 3, 0 }, { "towerUp", 7, 0 }, { "labWindow", 11, 0 },
+      { "labWindow", 1, 0 }, { "labWindow", 3, 0 }, { "portDoor", 6, 0 }, { "labWindow", 11, 0 },
       { "labWindow", 13, 0 }, { "plant", 0, 2 }, { "plant", 14, 2 }, { "workbench", 1, 4 }, { "workbench", 11, 4 },
-      { "mat", 6, 8 },
+      { "mat", 6, 2 }, { "mat", 6, 8 },
     },
-    doors = { { 7, 1, "opening", to = TOWN, at = 9 } },
+    doors = { { 7, 1, "door", to = TOWN, at = 9 } },
     people = {
       { "OBJ_EVENT_GFX_SAILOR", 7, 7, "up", name = "guard", talk = {
         { "say", "This way to the FAST SHIP! But not\ntoday.\\p"

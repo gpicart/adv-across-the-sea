@@ -50,6 +50,23 @@ for _, place in ipairs(Johto.places) do
     end
   end
 end
+-- One of a room, a piece of furniture: behind its panes is the quay, not the dark.
+local function checkRoom(id, x, y)
+  local blocks = import.blocks[id]
+  local list = doors:list(id)
+  local entry = list.by_mid[blocks.numbers[y * blocks.grid.width + x + 1]]
+  if not entry then return t.check(false, id .. "'s door opens") end
+  local row = list.doors[entry.tile]
+  t.equal(row.left + row.frame_width / 2, CELL / 2, id .. "'s door is in the middle of its cell")
+  t.check(row.down + row.frame_height <= CELL, id .. "'s door ends on the wall")
+  t.equal(entry.sound, "sliding", id .. "'s door slides")
+  local picture, door = doors:at(id, x, y)
+  local isSeen = true
+  local open = DoorLeaves.frame(picture, door, DoorLeaves.FRAMES - 1)
+  for at = 0, door.w * door.h - 1 do isSeen = isSeen and open[at] == door.behind[at] end
+  t.check(isSeen, id .. "'s door, once open, shows what is outside")
+end
+checkRoom("JO_OLIVINE_PORT", 7, 1)
 t.check(ours > 40 and theirs > 20, ("doors of ours (%d) and of Kanto's blocks (%d)"):format(ours, theirs))
 
 -- What hangs before a door stays there while it opens.

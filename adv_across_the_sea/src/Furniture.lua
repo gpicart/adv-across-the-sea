@@ -24,6 +24,8 @@
 --                    the head of who stands before it is seen, and the rest
 --                    over them, unless it is `flat`; `high` is how many cells
 --                    it has downwards
+--             opens  it has the leaves of a door (Pixels:door), which opens
+--                    if the room has a `door` there (src/OwnDoors.lua)
 --             frames it sways: how many pictures `draw(frame)` gives, from 0.
 --                    Only what is over the people moves, and nothing else is
 --                    drawn on top of it
@@ -73,6 +75,7 @@ local StudioWalls = require(folder .. "StudioWalls")
 local PottedPlants = require(folder .. "PottedPlants")
 local StationThings = require(folder .. "StationThings")
 local StationHall = require(folder .. "StationHall")
+local PortDoor = require(folder .. "PortDoor")
 local RocketMachine = require(folder .. "RocketMachine")
 local RuinPieces = require(folder .. "RuinPieces")
 local SagesHall = require(folder .. "SagesHall")
@@ -245,6 +248,6 @@ for _, more in ipairs({ FarmPieces, HideoutPieces, TowerFloor, LighthouseDecor, 
   KurtsWorkshop, OldShelves, OldWallThings, OldHearth, OldTables, OldFloorThings,
   OldHomeThings, OldStairs, KimonoThings, GuestThings, StudioStairs, StudioDesks, StudioGear, StudioDecor,
   PottedPlants, StationHall, StationThings, SagesThings, TheatreStage,
-  BurnedFloor, BurnedRuins }) do more.add(Furniture.pieces) end
+  BurnedFloor, BurnedRuins, PortDoor }) do more.add(Furniture.pieces) end
 
 return Furniture

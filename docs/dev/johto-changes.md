@@ -78,4 +78,5 @@ Johto is in the code but closed (`open` in `adv_across_the_sea/src/Johto.lua`): 
 - The doors of Johto open as what they are. Each house's own door swings, slides or parts in two, at its size and in its place, over a dark room with light on the floor. Before, all of them turned into the same black square, which seldom fitted.
 - The hall of the sages in ECRUTEAK CITY has a new entrance: a tiled gable with its crest over red posts, a double door and windows of paper that are lit at night.
 - The stairs of OLIVINE CITY's lighthouse are walked up to the door, and TIN TOWER's double door is two cells wide. A second sage watches it with the first.
+- One comes into OLIVINE CITY's port by a door of glass with an anchor over it, which slides open to the quay. Before, there were stairs on that wall that led nowhere.
 - The hall of the sages in ECRUTEAK CITY is drawn anew: red posts and windows of paper, mats with a cushion for each sage, a bell and two lamps. The stairs that led nowhere are a gate now, open to the way of maples behind it, and its leaves blow in.
