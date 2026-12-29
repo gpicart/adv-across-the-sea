@@ -22,6 +22,7 @@ t.check(not RegionRanges.owns(Johto, "sprites", nil), "no number is nobody's")
 -- The doors.
 local byId = {}
 for _, place in ipairs(Johto.places) do byId[place.id] = place end
+for _, place in ipairs(Kit.module("Homes").places) do byId[place.id] = place end -- a door of Route 40 leads there
 local TALL, SURF = 0x18, Kit.module("MapGrid").SURF -- tall grass is walked too
 local function isOpen(blocks, x, y, swims)
   local coll = blocks:cell(x, y).coll

@@ -239,6 +239,24 @@
 --     src/GsBall.lua, src/GsBallStory.lua and src/CelebiVisit.lua, and
 --     the BUG-CATCHING CONTEST in src/BugContest.lua, src/ContestScore.lua
 --     and src/ContestSteps.lua;
+--   * a house to buy in Celadon City and one on Route 40 (src/Homes.lua,
+--     src/OwnHomes.lua, src/HouseSale.lua, src/CeladonHouse.lua,
+--     src/PlaceCeladonHome.lua, src/Route40House.lua,
+--     src/PlaceRoute40Home.lua, src/HomeTalk.lua), whose rooms are drawn by
+--     us (src/HomeRoom.lua, src/BeachRoom.lua, src/HomePieces.lua,
+--     src/HomeCanvas.lua), with their PC (src/RoomPcs.lua) and decorated as
+--     a SECRET BASE is
+--     (src/HomeDecor.lua, src/HomePc.lua, src/DecoratedRoom.lua,
+--     src/PieceSheet.lua, src/PiecePreview.lua), with what the DEPT. STORE
+--     of a city sells for it (src/DecorCounter.lua), and the clerks who
+--     are hired for it (src/HomeClerks.lua, src/HirePage.lua,
+--     src/ClerkPlacing.lua, src/ClerkShop.lua); behind each, a yard
+--     (src/PlaceCeladonYard.lua, src/PlaceRoute40Yard.lua,
+--     src/HomeYard.lua, src/YardThings.lua, src/RowHomes.lua,
+--     src/HoneyTree.lua) with its garden
+--     (src/HomeGarden.lua), its pen (src/HomePen.lua, src/PenVisitors.lua,
+--     src/PenArt.lua, src/PenPage.lua, src/PenScreen.lua), and what is
+--     improved in it (src/HomeWorks.lua);
 --   * who the player can be (src/Characters.lua): on the map
 --     (src/CharacterWalk.lua, src/CharacterSheets.lua) and in pictures
 --     (src/CharacterPictures.lua); Ethan and Lyra are drawn by us
@@ -319,6 +337,7 @@ local MODULES = {
   "MapThings", "HostTiles", "BugContest", "OddWilds", "OddEgg", "BugsysMachine", "FarfetchdRun", "KenyaLetter",
   "RuinSecrets", "LaprasSong", "Haircuts", "StoreLift", "OwnLeague",
   "SilverPass", "GsBall", "CelebiVisit", "SilverWeek", "DrawnRegion", "NightLights", "SaffronStation", "TrainRide",
+  "Homes", "HomeDecor", "OwnHomes",
   "Apricorns", "KurtBalls", "KurtBallPainter", "KurtsWork", "CornerPrizes", "CornerFlip", "JohtoTrades",
   "FruitTrees", "OwnCalendar", "Boulders", "OwnRematches", "NewBarkFriend", "TitleScreen", "TitlePainter",
   "MapLayouts", "RegionRules", "VoxelDiorama", "SuperVoxel", "DeepMaps", "RoomPcs", "KurtsGlow", "FlatFall",
@@ -402,6 +421,7 @@ local ENGINE = {
   HallOfFame = "ui.game3.hall_of_fame", Credits = "ui.game3.credits", PlayerPc = "ui.game3.rse.player_pc",
   ShopMenu = "ui.game3.shop_menu", ShopSkin = "ui.game3.rse.shop_menu",
   Decorations = "core.game3.rse.decoration", DecorBox = "core.game3.rse.decoration_inventory",
+  DecorScreen = "ui.game3.rse.decoration", SecretBase = "core.game3.rse.secret_base", Behaviors = "core.game3.mb",
   PcMenu = "ui.game3.pc_menu", ItemStorage = "ui.game3.rse.item_storage", Mailbox = "ui.game3.rse.mailbox",
   BoxStorage = "ui.game3.box_storage_ui", PcChrome = "ui.game3.pc_chrome", ReleaseSeq = "ui.game3.release_seq",
   MailRead = "ui.game3.rse.mail", Mail = "core.game3.mail",
@@ -487,9 +507,11 @@ local function installStory(m, engine, row)
   m.RegionTrainers.wrapBattleTypes(region, engine.Opcodes.forGame(numbers.to.game), running)
   m.RegionMusic.install(region, numbers, engine, here)
   m.RegionTiles.wrapNames(numbers.from, numbers.to, here)
-  m.RegionFloor.wrapSpinning(engine.ForcedMovement, here)
-  m.RegionFloor.wrapSteps(engine.Ctx, here)
-  m.RegionFloor.wrapCells(engine.ScriptCollision, here)
+  -- A house with decorations has the mats, the slides and the balloons of Emerald's.
+  local function onFloor() return here() and not m.HomeDecor.decorates(m.Homes, engine.Map.current) end
+  m.RegionFloor.wrapSpinning(engine.ForcedMovement, onFloor)
+  m.RegionFloor.wrapSteps(engine.Ctx, onFloor)
+  m.RegionFloor.wrapCells(engine.ScriptCollision, onFloor)
   m.RegionFloor.wrapObstacles(region, numbers.from.event_objects, engine.FieldMoves, here)
   row.here = here
 end
@@ -751,7 +773,7 @@ end
 local function clockOf(mod)
   local now, clock = os.date("*t"), mod.find("adv_day")
   local read = clock and clock.exports or {}
-  return { weekday = now.wday, hour = read.hour and read.hour() or now.hour,
+  return { weekday = now.wday, year = now.year, yday = now.yday, hour = read.hour and read.hour() or now.hour,
     minute = read.minute and read.minute() or now.min }
 end
 
@@ -1449,17 +1471,21 @@ local function shipModels(m, kanto)
 end
 
 -- The mods that show the map in three dimensions, if one is there.  `maps` are
--- the game's, and Johto's are made of the tiles of `kanto`'s game.
+-- the game's; Johto's and the player's houses are made of the tiles of `kanto`'s
+-- game.
 local function fitMapViewers(m, engine, mod, maps, kanto)
   m.MapLayouts.install(engine, function(mapId) return maps[mapId] end)
   local function gameOf(mapId)
     local pair = maps[mapId] and maps[mapId].pair or ""
-    local isRegions = pair:find(kanto.region.tag, 1, true) == 1 or pair:find(m.Johto.tag, 1, true) == 1
+    local isRegions = false
+    for _, region in ipairs({ kanto.region, m.Johto, m.Homes }) do
+      isRegions = isRegions or pair:find(region.tag, 1, true) == 1
+    end
     return isRegions and kanto.import.game or nil
   end
   m.DeepMaps.install(engine, m.Johto.tag, { m.FlatFall.VIOLET, m.FlatFall.ECRUTEAK, m.KurtsGlow })
   m.GhostSteps.install(engine, m.FlatFall.ECRUTEAK.MAP)
-  m.RoomPcs.install(engine, m.Johto.places)
+  m.RoomPcs.install(engine, m.Johto.places, m.Homes.places)
   if mod.find(m.VoxelDiorama.ID) then
     m.VoxelDiorama.install(engine, m.RegionRules.new(gameOf):answerFamily(engine.Family))
   end
@@ -1507,7 +1533,8 @@ local function addRegionExports(mod, m, list, every, voyage, tests, johto)
 end
 
 -- The small helps of COMFORT, in OPTIONS (docs/dev/comfort-plan.md).
-local function installComforts(m, engine, mod, options)
+-- `homes`: src/OwnHomes.lua.
+local function installComforts(m, engine, mod, options, homes)
   local function isOn(key)
     return function() return options:get(key) == "on" end
   end
@@ -1517,6 +1544,7 @@ local function installComforts(m, engine, mod, options)
   m.DoubleMoney.install(engine.Prize, isOn("doubleMoney"))
   local half = m.HalfPrices.new(engine, isOn("halfPrices"))
   half:install()
+  homes.clerks.isCheap = isOn("cheapImprovements")
   m.PremierGift.new(engine):install()
   m.ShopGreeting.new(engine):install()
   -- For what another mod charges: `price(n)` is what the player pays.
@@ -1586,6 +1614,10 @@ return function(mod)
       if row.owns(mapId) then return row.region.id end
     end
   end
+  local homes = m.OwnHomes.new(m.Homes, engine, { kanto = regions[1], johto = johto and johto.progress,
+    save = mod.save, find = mod.find, now = function() return clockOf(mod) end })
+  homes:install(m.MapThings, m.HostTiles.new(regions[1].import, engine.NativePack.decodePalettes))
+  mod.events:on("map.entered", function() homes.pen:pass() end)
   local cast = installCharacters(m, engine, regions, mod)
   dressHeroes(engine, looks.pictures, cast.walk)
   installNewGame(m, engine, regions, cast)
@@ -1645,13 +1677,14 @@ return function(mod)
   m.TextBoxes.new(engine, function() return options:get("boxes") == "paper" end):install()
   m.BigBall.install(engine.TransitionChrome, love.graphics)
   m.RunAnywhere.install(engine.Player)
-  installComforts(m, engine, mod, options)
+  installComforts(m, engine, mod, options, homes)
   installCommon(m, engine, mod, here)
   installPassport(m, engine, regions, { here = here, save = mod.save, voyage = voyage, dex = dex, johto = johto })
   m.RegionSaves.install(mod.id, engine.SaveData, regionOf, engine.HealLocations)
   mod.events:on("game.ready", function(event)
     for _, row in ipairs(regions) do addRegion(m, engine, row, event.game) end
     if johto then addOwnRegion(m, engine, johto, event.game, regions[1]) end
+    homes:addAll(event.game.data.maps)
     addMothersWords(m, engine, mothers, regions[1].region, johto)
     m.RadioGivers.install(engine, engine.Space.ensureBundle(nil), heldRadio(m, engine).id, regions[1].numbers,
       m.Johto.open)

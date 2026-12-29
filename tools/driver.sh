@@ -42,11 +42,13 @@
 #                    of its own (tests/drivers/cart.lua).
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-DIR="$ROOT/.upstream"
+# ENGINE_DIR: another engine folder than .upstream (exe/driver.sh gives the
+# built package's).
+DIR="${ENGINE_DIR:-$ROOT/.upstream}"
 DRIVER="${1:?usage: tools/driver.sh <driver.lua> [<extra mod folder>...]}"
 shift
 DRIVER="$(cd "$(dirname "$DRIVER")" && pwd)/$(basename "$DRIVER")"
-[ -d "$DIR/.git" ] || { echo "no .upstream checkout: run tools/upstream.sh first" >&2; exit 2; }
+[ -f "$DIR/main.lua" ] || { echo "no engine in $DIR: run tools/upstream.sh first" >&2; exit 2; }
 
 VERSION="${VERSION:-emerald}"
 REGION_GAMES="${REGION_GAMES:-firered}"
@@ -87,7 +89,7 @@ trap cleanup EXIT
 install_mod() {
   local src="$1" id
   id="$(basename "$src")"
-  if git -C "$DIR" ls-files --error-unmatch "mods/$id" >/dev/null 2>&1; then
+  if [ -d "$DIR/.git" ] && git -C "$DIR" ls-files --error-unmatch "mods/$id" >/dev/null 2>&1; then
     echo "error: mods/$id is one of gen1recomp's own folders" >&2; exit 2
   fi
   rm -rf "$DIR/mods/$id"

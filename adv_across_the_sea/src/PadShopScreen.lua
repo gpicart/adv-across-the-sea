@@ -142,10 +142,10 @@ function PadShopScreen:drawFoot(view)
   if card.move then self:right(card.label .. " " .. card.owned, RIGHT, PadFrame.FOOT + 1, INK.word) end
 end
 
--- `view`: what src/PadShopView.lua reads.
+-- `view`: what src/PadShopView.lua reads, or src/HirePage.lua with a `title`.
 function PadShopScreen:draw(view)
   self.frame:draw(function()
-    self.pieces:drawTitle("BUY")
+    self.pieces:drawTitle(view.title or "BUY")
     self:right(view.money, RIGHT, S.y + 1, PadFrame.INK.time)
     self:drawList(view)
     self.pieces:drawCard(CARD.x, CARD.y, CARD.width, CARD.height)

@@ -33,3 +33,7 @@ jobs:
         run: scripts/test.sh
       - name: The tree as a public repository (English, no nickname, no ROM data, no file over 1 MiB)
         run: tools/public_check.sh
+      - name: The game's own package holds no launcher file and no ROM data (exe/build.sh)
+        # plain: without the other repositories' mods, whose pinned Releases
+        # may not be out yet; exe/release.sh checks the package that has them.
+        run: exe/build.sh "$RUNNER_TEMP/exe" plain

@@ -37,10 +37,15 @@
 --   starter   "grass", "fire" or "water": the player gets the one of that ball
 --   item      one, by the engine's name, and how many; then `yes`, or `no`
 --             without room
+--   decor     decorations, by Emerald's names: they go to the PC
 --   gift      what a special said, as many as it said; then `yes`, or `no`
 --             without room
 --   menu      the special that writes the list to choose from: the answer is
 --             the line, from 0.  It begins at the first one, or at another
+--   choose    one of the story's `lists`; then the steps of the line, among its
+--             `cases`, or `no`
+--   loop      the steps after it, until they go somewhere else than `again`
+--   again     back to the first of the loop's, and the last step
 --   ifItem    one, by the engine's name, in the bag; then `yes` or `no`
 --   take      one of them leaves the bag
 --   mon       a species and a level: a POKéMON; then `yes`, or `no` without room
@@ -48,6 +53,9 @@
 --   swap      it leaves, and another one comes (src/JohtoTrades.lua)
 --   wild      a species and a level: a battle with it, and what comes after
 --             when the player did not lose; `shiny`, of the other colour
+--   meet      two of the region's own specials and a number for them, for a
+--             POKéMON that is not always the same: the first says its species,
+--             for the cry, and the second brings it out; a battle, as `wild`
 --   outcome   how that battle ended, as the engine counts it; then an
 --   ifAnswer  a number; then `yes` or `no`
 --   ifMoney   at least so much; then `yes` or `no`
@@ -55,12 +63,14 @@
 --   ifCoins   at least so many of the GAME CORNER's; then `yes` or `no`
 --   coins     so many more, or fewer with a minus
 --   purse     the steps after it, with how many there are in sight
+--   wallet    the steps after it, with how much money there is in sight
 --   slots     a machine to play at, by how lucky it is, from 0 to 5
 --   got       a text, with the song of something that matters, or another
 --   egg       an EGG, by the species in it, or `odd` for one that nobody knows
 --             (src/OddEgg.lua); then `yes`, or `no` without room
 --   fruit     the variable of a tree and what grows on it: one a day
 --   shop      a list of the region's (its story's `marts`)
+--   sell      the same, without a word before or after
 --   pokedex   the player has one from now on
 --   rest      the POKéMON are healed in the dark
 --   heal      they are, with the machine's song
@@ -75,6 +85,8 @@
 --   cry       that of a species; "weak" after it, of one that is ill
 --   watch     a scene drawn by us, by its special's name, and the people of the
 --             map who are in it
+--   enter     a door of the map, by its cell, and who goes in by it: they are
+--             before it, and are gone
 --   gates     what closes the ways of the map is put as its flags say now
 --             (src/RoomGates.lua)
 --   stop      ends here
@@ -166,6 +178,11 @@ function OwnScripts:compare(var, value)
 end
 
 local STEPS = {}
+
+local function message(key) return { op = "message", ptr = key, [1] = key }, { op = "waitmessage" } end
+
+-- Stays while what comes next opens over it.
+function STEPS:tell(step) self:add(message(self:text(step[2]))) end
 
 function STEPS:say(step) self:add(ScriptRows.say(self:text(step[2], step.elsewhere), MESSAGE)) end
 
@@ -294,6 +311,13 @@ end
 function STEPS:appear(step) self:add({ op = "addobject", [1] = self:who(step[2]) }) end
 function STEPS:leave(step) self:add({ op = "removeobject", [1] = self:who(step[2]) }) end
 
+function STEPS:enter(step)
+  local x, y = step[2], step[3]
+  self:add({ op = "closemessage" }, { op = "opendoor", [1] = x, [2] = y }, { op = "waitdooranim" })
+  self:steps({ { "walk", step[4], "up" }, { "leave", step[4] } })
+  self:add({ op = "closedoor", [1] = x, [2] = y }, { op = "waitdooranim" })
+end
+
 function STEPS:go(step)
   local group, number = self.names.mapNumber(step[2])
   self:add({ op = "closemessage" },
@@ -330,6 +354,10 @@ function STEPS:item(step)
   self:branch(step)
 end
 
+function STEPS:decor(step)
+  for i = 2, #step do self:add({ op = "adddecoration", [1] = named(self.names.decorations, step[i]) }) end
+end
+
 function STEPS:gift(step)
   self:add({ op = "setorcopyvar", [1] = ITEM, [2] = OwnScripts.GIFT },
     { op = "setorcopyvar", [1] = COUNT, [2] = OwnScripts.GIFTS }, { op = "callstd", std = OBTAIN, [1] = OBTAIN })
@@ -342,8 +370,6 @@ function STEPS:menu(step)
     { op = step[3] and "multichoicedefault" or "multichoice", [1] = 0, [2] = 0,
       [3] = self.names.firstList + OwnScripts.MENU, [4] = step[3] or 0, [5] = 0 })
 end
-
-local function message(key) return { op = "message", ptr = key, [1] = key }, { op = "waitmessage" } end
 
 function STEPS:got(step)
   self:add({ op = "playfanfare", [1] = named(self.names.songs, step[3] or "MUS_RG_OBTAIN_KEY_ITEM") })
@@ -381,6 +407,13 @@ function STEPS:wild(step)
   self:add({ op = "dowildbattle" })
 end
 
+function STEPS:meet(step)
+  local own = self.names.own
+  self:add({ op = "setvar", [1] = ARGUMENT, [2] = step[4] }, { op = "special", [1] = named(own, step[2]) },
+    { op = "playmoncry", [1] = OwnScripts.GIFT, [2] = 0 }, { op = "waitmoncry" }, { op = "closemessage" },
+    { op = "special", [1] = named(own, step[3]) }, { op = "dowildbattle" })
+end
+
 -- How the last battle ended is what `ifAnswer` looks at next.
 function STEPS:outcome() self:add({ op = "special", [1] = self.names.specials.GetBattleOutcome }) end
 
@@ -413,6 +446,12 @@ function STEPS:purse(step)
   self:add({ op = "hidecoinsbox", [1] = PURSE_X, [2] = PURSE_Y })
 end
 
+function STEPS:wallet(step)
+  self:add({ op = "showmoneybox", [1] = 0, [2] = 0, [3] = 0 })
+  self:steps(step, 2)
+  self:add({ op = "hidemoneybox", [1] = 0, [2] = 0 })
+end
+
 function STEPS:slots(step) self:add({ op = "closemessage" }, { op = "playslotmachine", [1] = step[2] }) end
 
 -- Asks one of the region's specials about a tree.
@@ -426,6 +465,25 @@ local function choose(cases, no, from)
   if not cases[from] then return no or {} end
   return { { "ifAnswer", from, yes = cases[from], no = choose(cases, no, from + 1) } }
 end
+
+-- The answers count from 0.
+function STEPS:choose(step)
+  local cases = { unpack(step.cases, 2) }
+  cases[0] = step.cases[1]
+  self:add({ op = "multichoice", [1] = 0, [2] = 0, [3] = named(self.names.lists, step[2]), [4] = 0 })
+  self:steps(choose(cases, step.no, 0))
+end
+
+function STEPS:loop(step)
+  self.count = self.count + 1
+  local key = self.key .. ":" .. self.count .. "loop"
+  self.loop = key
+  self:add(ScriptRows.jump(key))
+  self:begin(key)
+  self:steps(step, 2)
+end
+
+function STEPS:again() self:add(ScriptRows.jump(self.loop)) end
 
 function STEPS:ifAnswer(step)
   self:compare(ScriptRows.RESULT, step[2])
@@ -492,10 +550,14 @@ function STEPS:fruit(step)
   })
 end
 
-function STEPS:shop(step)
+function STEPS:sell(step)
   local list = named(self.names.marts, step[2])
-  self:add(message(self:text("Welcome! What can I get for you?")))
   self:add({ op = "pokemart", items = list, [1] = list })
+end
+
+function STEPS:shop(step)
+  STEPS.tell(self, { "tell", "Welcome! What can I get for you?" })
+  STEPS.sell(self, step)
   STEPS.say(self, { "say", "Come again any time!" })
 end
 

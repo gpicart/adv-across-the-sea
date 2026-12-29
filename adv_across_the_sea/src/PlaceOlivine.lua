@@ -100,6 +100,7 @@ return {
   connections = {
     { map = "JO_ROUTE_39", dir = "north", offset = 6 },
     { map = "JO_ROUTE_40", dir = "west", offset = 20 },
+    { map = "JO_OLIVINE_WOODS", dir = "west", offset = 0 },
   },
   things = {
     { "olivineQuay", 0, 41 }, { "pierMat", 19, 30 },

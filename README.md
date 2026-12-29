@@ -22,6 +22,13 @@ This is a beta. The three regions can be played from start to end, but there may
 - **Play as Red, Leaf, Ethan, Lyra, Brendan or May**, in any region.
 - **Start over in each region, if you want.** With [Fresh Start](#fresh-start) on, Pokemon above a region's maximum level cannot battle there.
 - **Fight more double battles.** In Kanto and Johto, many trainers fight in pairs: when one sees you, the other comes along. In Johto, LANCE battles beside you against TEAM ROCKET.
+- **Buy a house** in Celadon City and another by the sea on Johto's Route 40, with
+  a bed that heals your team and a PC, and decorate them with everything a Hoenn
+  SECRET BASE can have. The DEPT. STOREs of Celadon City and Goldenrod City sell
+  decorations too. From its PC you can hire a clerk with a shop, and
+  choose where they stand. [Advance Moves](https://github.com/gpicart/adv-moves) brings four more: items to hold, TMs, a move
+  tutor, and a trainer of EVs, IVs and natures. In its yard you grow BERRIES as
+  in Hoenn, and wild POKéMON of the region visit its pen.
 - **Fill a passport.** The trainer card has room for the 24 badges and the three Leagues, and counts how many times you crossed the sea.
 - **Meet ATLAS**, a young mapmaker and your rival everywhere. After the three Leagues he has one last trip for you.
 
@@ -78,12 +85,18 @@ You can turn each one on or off in OPTIONS, under COMFORT.
 
 ## What you need
 
-- gen1recomp 0.4.20 or later.
-- **Two ROMs of your own**: Emerald, and FireRed or LeafGreen, both imported in the launcher. It runs on Emerald.
+- **Two ROMs of your own**: Emerald, and FireRed or LeafGreen. It runs on Emerald.
+- gen1recomp 0.4.20 or later, with both ROMs imported in its launcher. The game as its own program does not need it.
 
 ## Installing
 
-From the [latest Release](https://github.com/gpicart/adv-across-the-sea/releases/latest), one of the three:
+From the [latest Release](https://github.com/gpicart/adv-across-the-sea/releases/latest), the game as its own program or, in gen1recomp, one of the three after it.
+
+**Its own program**, for Windows (`tales-across-the-sea-<version>-windows.zip`) and for Linux (`tales-across-the-sea-<version>-linux-x86_64.tar.gz`). Unpack it, open the `.exe` or the `.AppImage` and give it your two ROMs: there is nothing else to install. It has the four packs of the complete cartridge inside; each of their mods can be turned off in OPTION, under MODS. It keeps its saves in a folder of its own, and offers once to copy the Emerald saves you have in gen1recomp. Windows warns that it is not signed.
+
+On a Mac there is no program yet. Install [LOVE 11.5](https://love2d.org) and open `tales-across-the-sea-<version>.love` with it. Nobody has tried it on a Mac.
+
+In gen1recomp:
 
 - **The cartridge** (recommended): `across_the_sea-<version>.g1rcart`. Import it in the launcher, under Emerald's Custom Carts. It installs the mod and keeps its saves apart from your Emerald's.
 - **The complete cartridge**: `across_the_sea_complete-<version>.g1rcart`. The same, with [Advance Dex](https://github.com/gpicart/adv-dex), [Advance Challenge](https://github.com/gpicart/adv-challenge), [Advance Moves](https://github.com/gpicart/adv-moves) and [Advance Day](https://github.com/gpicart/adv-day) installed too. It has saves of its own: a game started on one cartridge does not show up on the other.

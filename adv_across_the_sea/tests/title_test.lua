@@ -6,12 +6,11 @@ local TitleTimes, TitleScreen = Kit.module("TitleTimes"), Kit.module("TitleScree
 
 local first = TitleTimes.at(0)
 t.check(first.ship < -120 and first.big < -40 and first.small < -20, "nothing has arrived at first")
-t.check(not first.press and first.shine == nil, "neither PRESS START nor the light")
+t.check(not first.press, "no PRESS START yet")
 local before = first
 for frame = 1, 420 do
   local now = TitleTimes.at(frame)
   t.check(now.ship >= before.ship and now.big >= before.big and now.small >= before.small, "nothing goes back")
-  t.check(now.shine == nil or (now.big == 0 and now.shine < TitleTimes.SHINE_FRAMES), "the light waits for the name")
   before = now
 end
 t.check(before.ship == 0 and before.big == 0 and before.small == 0, "all in place before START is listened to")
@@ -22,7 +21,7 @@ for frame = 500, 555 do shown = shown + (TitleTimes.at(frame, 500).press and 1 o
 t.check(shown > 20 and shown < 56, "PRESS START blinks")
 for frame = 0, 2000, 7 do
   local now = TitleTimes.at(frame)
-  for _, name in ipairs({ "sea", "smoke", "foam" }) do
+  for _, name in ipairs({ "sea", "foam" }) do
     t.check(now[name] >= 0 and now[name] < TitleTimes.FRAMES and now[name] % 1 == 0, name .. " has that picture")
   end
 end

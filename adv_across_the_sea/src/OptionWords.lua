@@ -11,6 +11,7 @@ OptionWords.HELP = {
   ["adv_across_the_sea.lowHpBeep"] = "The alarm of the red HP bar.",
   ["adv_across_the_sea.doubleMoney"] = "Trainers pay twice as much.",
   ["adv_across_the_sea.halfPrices"] = "Every shop charges half.",
+  ["adv_across_the_sea.cheapImprovements"] = "Clerks for your house cost ¥100.",
   textSpeed = "How fast the words come out.",
   speedOverworld = "How fast the world goes.",
   speedBattle = "How fast battles go.",
@@ -54,6 +55,7 @@ OptionWords.HELP = {
   ["adv_battle.lastBall"] = "SELECT throws the last BALL again.",
   ["adv_battle.catchChance"] = "How likely the BALL is to catch.",
   ["adv_battle.critical"] = "A lucky BALL catches in one shake.",
+  ["adv_battle.effectiveness"] = "Says how well each move will hit.",
 
   ["adv_challenge.trainerAi"] = "How well trainers choose moves.",
   ["adv_challenge.difficulty"] = "HARD and ULTRA bring better teams.",
@@ -87,6 +89,7 @@ OptionWords.HELP = {
   ["adv_moves.itemdata"] = "What held items are worth.",
   ["adv_moves.itemshops"] = "A second clerk in every MART.",
   ["adv_moves.bagspace"] = "How much fits in the BAG.",
+  ["adv_moves.heldpocket"] = "A pocket for what POKéMON hold.",
   ["adv_moves.tms"] = "A TM is not used up.",
   ["adv_moves.tutors"] = "Tutors teach as often as asked.",
   ["adv_moves.relearn"] = "Forgotten moves, from the team.",
@@ -107,7 +110,7 @@ OptionWords.IS_LONG = {
   ["adv_across_the_sea.lowHpBeep"] = true,
   musicFilter = true, faithfulRes = true, tilt = true, shaderfx = true, shaderfx2 = true, haptics = true,
   ["adv_challenge.levelScaling"] = true, ["adv_challenge.levelCap"] = true, ["adv_challenge.rematch"] = true,
-  ["adv_moves.trainers"] = true, ["adv_day.myLight"] = true,
+  ["adv_moves.trainers"] = true, ["adv_day.myLight"] = true, ["adv_battle.effectiveness"] = true,
 }
 
 return OptionWords

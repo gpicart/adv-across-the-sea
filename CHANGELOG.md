@@ -2,14 +2,32 @@
 
 ## Unreleased
 
+- A house for sale in CELADON CITY, to the right of the POKéMON CENTER, for ¥10,000. Its owner is at the door. Inside there are a bed, where your POKéMON rest, and a PC. A game saved where the house stands now goes on beside it.
+- That house is decorated from its PC as a SECRET BASE is in Hoenn: DECORATE has your tables, plants, posters, mats, toys and dolls, up to 16 in the house. A piece stands in one place at a time, be it the SECRET BASE, your bedroom or the house. Whoever sold it leaves a table, a cushion and a doll in the PC for your first visit.
+- CELADON CITY's DEPT. STORE sells decorations on 4F, behind the case with the dolls: the 90 that Hoenn's shops have, at the same prices, in four lists. What is only won or given in Hoenn is not for sale. They go to your PC, for the house, your bedroom or a SECRET BASE.
+- The house's PC has HIRE, for clerks who work there. SHOP, for ¥5000, sells the everyday items of a MART: four with no BADGE of the region, 22 with the eight. You pay once and choose where in the room the clerk stands; HIRE moves them, gives them the day off and calls them back for nothing. They take none of the 16 places of your decorations.
+- With Advance Items, Movesets and Learning, of the Advance Moves pack, HIRE has four more: ITEMS, TMs and MOVE TUTOR for ¥7500 each, and TRAINER, who changes EVs, IVs and natures, for ¥10000. They can be hired from the first day; what they offer and charge is what it is elsewhere, and who has nothing for you yet says how many BADGES are missing. Without its mod a clerk is away, and comes back with it.
+- The house has a yard, by its back door, with eight beds to grow BERRIES and a pen. The beds are Hoenn's: you plant, water and pick as there, and they grow wherever you are. Who has no WAILMER PAIL finds one in the yard.
+- HIRE has two improvements for the garden, ¥5000 each and paid once: GARDEN clears four more beds, and the GARDENER waters them all, picks what is ripe and plants it again. Talk to them in the yard to get what they picked.
+- Wild POKéMON of Kanto visit the pen: one comes each morning, each day and each night, wherever you are, and up to three stay. Talk to one and you battle it, at a level that goes with your BADGES. It leaves if you catch or beat it, and stays if you run. One in ten is rare, from the babies to the three first partners of Kanto, by your BADGES and the LEAGUE, and all have at least three perfect IVs.
+- The sign of the pen shows who may come and when, as grey shapes until you have seen them. The tree beside it takes HONEY, for ¥300: for the next three visits, rare POKéMON come twice as often.
+- HIRE improves the pen too: PEN 1, 2 and 3, for ¥10000, ¥15000 and ¥20000, bring more rare POKéMON, up to six perfect IVs, and more of other colours.
+- CHEAP IMPROVEMENTS, in COMFORT, has each clerk and each improvement of the yard cost ¥100. It starts on OFF, and the house keeps its price.
 - MOM is yours only in the region where your journey began. In the others the PHONE has the mother of the one you might have been and who is not your rival: RED's MOM in Kanto (LEAF's if you are RED) and BRENDAN's MOM in Hoenn (MAY's if you are a girl). She speaks as a friend would, in her calls and in her house, where you can still rest. If you play that very character, she has another name: RUBY's MOM or SAPPHIRE's MOM.
 - When a trainer calls you, two times in three it is to ask for a battle, in the three regions, if any of those in your PHONE has a stronger team. Before, nearly all of them only chatted: in Kanto and Johto one in five wanted a battle on a given day, and in Hoenn it was Emerald's rule, which is rarer still. In Hoenn those who ask are the ones whose next team is no stronger than the next LEADER's best POKéMON.
 - Johto's trainers come back stronger from the second BADGE on, with POKéMON of about Lv. 20. They waited for the fourth, so nobody asked for a rematch until then.
 - Every POKéMON on the maps cries when you talk to it. A few of Kanto's and Hoenn's did not: CERULEAN CITY's SLOWBRO, PEWTER CITY's JIGGLYPUFF, MT. CHIMNEY's POOCHYENA and those in the gardens of the DAY CARES.
 - With the RUNNING SHOES you can run everywhere, in every region: in houses, shops, POKéMON CENTERS and GYMS too, and in long grass.
 - Fixed: when somebody opened a shop in Kanto or Johto, "How may I serve you?" took the place of their greeting as soon as it was written, as with the farmer who sells MOOMOO MILK. The greeting stays while you choose between BUY, SELL and QUIT.
-- When JESSIE, JAMES and MEOWTH are blown away without their balloon, each flies to where their star twinkles. Before, they went straight up and the stars were in the corner of the screen. BUTCH and CASSIDY too.
 - With the next Advance Dex, Johto's eight LEADERS give the NOTEBOOK and the DARK CASE for the new POKéDEX, and PROF. ELM keeps them when the BAG is full. Before, the POKéDEX sent you to PROF. BIRCH in Hoenn.
+- The title screen has a new picture, with a pagoda before the sun, a new ship and new letters.
+
+## 0.11.0 (2026-12-28)
+
+- The game comes as a program of its own too, for Windows and for Linux: open it, give it your two ROMs and play, without installing gen1recomp. It has the mods of A Tale Across the Sea Complete inside, keeps its saves apart, and offers once to copy the Emerald saves you have in gen1recomp. The cartridges and the mod's zip go on as before.
+- The POKéPAD's OPTIONS say what EFFECTIVENESS, of Advance Battle, and HELD POCKET, of Advance Items, are for.
+- A Tale Across the Sea Complete has Advance Dex 1.2.0, Advance Challenge 1.2.0, Advance Moves 1.2.0 and Advance Day 1.1.0.
+- When JESSIE, JAMES and MEOWTH are blown away without their balloon, each flies to where their star twinkles. Before, they went straight up and the stars were in the corner of the screen.
 - The move of an HM can always be forgotten like any other: when a POKéMON levels up, with a TM, with a tutor and when it remembers a move. Before, FREE HM had to be on and the HM in the BAG.
 - Other mods can ask who comes out in the morning, by day and at night on each map of Johto. With the next Advance Dex, SELECT in the DEXNAV shows it.
 - The BADGES of Kanto and Hoenn on the TRAINER PASS are in several colours each, like those of Johto. Each had a single colour before, and Hoenn's first two looked almost the same.

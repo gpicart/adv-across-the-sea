@@ -28,6 +28,7 @@ kept per save, like the other options.
 | LOW HP BEEP | SHORT / ALWAYS / OFF | SHORT | The alarm of the red bar lasts 3 seconds |
 | DOUBLE MONEY | OFF / ON | OFF | Trainers pay twice as much |
 | HALF PRICES | OFF / ON | OFF | Shops charge half |
+| CHEAP IMPROVEMENTS | OFF / ON | OFF | The clerks of the player's houses cost ¥100 ([house-plan.md](house-plan.md)) |
 
 What changes the game's difficulty starts OFF. The defaults of the first six
 are Gleaming Comforts', but for FREE HM, which gpicart turned ON on 2026-12-27.

@@ -31,6 +31,7 @@ local DragonHall = require(folder .. "DragonHall")
 local RoadThings = require(folder .. "RoadThings")
 local ParkThings = require(folder .. "ParkThings")
 local SeaThings = require(folder .. "SeaThings")
+local YardThings = require(folder .. "YardThings")
 local CAVE, FROST = HostTiles.CAVE, HostTiles.FROST
 
 -- metatile_behaviors.h: a cell that is not left, or entered, by a side.
@@ -52,7 +53,7 @@ local SIDE_GATE = { { false, 0x044, 0x045, 0x045, 0x045, 0x045, 0x046, false },
   { 0x148, 0x064, 0x065, 0x065, 0x065, 0x065, 0x066, 0x14C } }
 local FOUR_STEPS = { { 0, 0, 0 }, { 1, 0, 0 }, { 2, 0, 0 }, { 3, 0, 0 } }
 
-return BurnedCellar.add(DragonHall.add(RoadThings.add(LakeThings.add(
+return YardThings.add(BurnedCellar.add(DragonHall.add(RoadThings.add(LakeThings.add(
   HarbourThings.add(SeaThings.add(ParkThings.add(CityThings.add({
   center = { cells = { 5, 4 }, blocks = {
     { 0x17B, 0x17C, 0x17D, 0x17E, 0x17F }, { 0x048, 0x049, 0x04A, 0x04B, 0x187 },
@@ -135,4 +136,4 @@ return BurnedCellar.add(DragonHall.add(RoadThings.add(LakeThings.add(
   souvenirs = { cells = { 5, 3 }, high = 5, draw = JohtoHouses.souvenirs },
   farmHome = { cells = { 5, 3 }, high = 5, draw = JohtoHouses.farmCabin },
   mountainHome = { cells = { 5, 3 }, high = 5, draw = JohtoHouses.mountainCabin },
-}))))))))
+})))))))))

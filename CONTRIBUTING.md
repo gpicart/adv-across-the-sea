@@ -70,6 +70,13 @@ A driver plays the real game headless with the mod installed. It needs the playe
     tools/driver.sh adv_across_the_sea/tests/drivers/devon.lua  # where the POKéNAV went: MR. STONE and the scientist outside, also with MENU on CLASSIC
     tools/driver.sh adv_across_the_sea/tests/drivers/seapeople.lua # the nurses who are cousins, the MAGIKARP salesman of SLATEPORT CITY and the bird's shadow
     tools/driver.sh adv_across_the_sea/tests/drivers/stones.lua # LILYCOVE's clerk of the stones; also beside ../adv-dex/adv_evos
+    DRIVER_SHARDS=4 DRIVER_SPEED=2 tools/driver.sh adv_across_the_sea/tests/drivers/home.lua # CELADON CITY's house for sale: locked, bought, its bed and its PC, saved in
+    DRIVER_SHARDS=4 DRIVER_SPEED=2 tools/driver.sh adv_across_the_sea/tests/drivers/home_decor.lua # that house decorated: the present, each kind of piece, what is stepped on, saved with it
+    DRIVER_SHARDS=5 DRIVER_SPEED=2 tools/driver.sh adv_across_the_sea/tests/drivers/decor_counter.lua # the decorations of CELADON CITY's DEPT. STORE: each list, buying, HALF PRICES, also with MENU on CLASSIC
+    DRIVER_SHARDS=6 DRIVER_SPEED=2 tools/driver.sh adv_across_the_sea/tests/drivers/home_clerks.lua ../adv-moves/adv_items ../adv-moves/adv_movesets ../adv-moves/adv_learn # the clerks of that house: hired, put, moved and sent away, what SHOP sells, CHEAP IMPROVEMENTS, saved with them; also without the other mods
+    DRIVER_SHARDS=4 DRIVER_SPEED=2 tools/driver.sh adv_across_the_sea/tests/drivers/home_yard.lua # its yard: both ways of the back door, the WAILMER PAIL, a BERRY planted, watered and picked, GARDEN and GARDENER
+    DRIVER_SHARDS=6 DRIVER_SPEED=2 tools/driver.sh adv_across_the_sea/tests/drivers/home_pen.lua # the pen of that yard: who comes at each hour, run from, beaten and caught, HONEY, its sign, PEN 1 to 3, saved with them
+    DRIVER_SHARDS=6 DRIVER_SPEED=2 tools/driver.sh adv_across_the_sea/tests/drivers/route40_home.lua # Johto's house: bought from both sides, its room, SHOP and pen by Johto's BADGES, its yard, the woods beside Olivine City, and the decorations of Goldenrod City's DEPT. STORE
     DRIVER_SHARDS=14 tools/driver.sh adv_across_the_sea/tests/drivers/rocket.lua # JESSIE, JAMES and MEOWTH: each meeting, with a team, with one POKéMON, losing, and past them
     tools/driver.sh adv_across_the_sea/tests/drivers/gsball.lua # the GS BALL: OAK's call, KURT's day, and CELEBI at the shrine: beaten, caught, and losing
     DRIVER_SHARDS=5 tools/driver.sh adv_across_the_sea/tests/drivers/heist.lua # the end of JESSIE, JAMES and MEOWTH: the SEA MAP in each port, won and lost, her call, and the battle of each week

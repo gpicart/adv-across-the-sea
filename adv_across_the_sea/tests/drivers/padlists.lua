@@ -128,15 +128,15 @@ local function links()
   union.isUnionMap = own
 end
 
--- The scientist of Devon asks for the POKéNAV, by the number of its row.
+-- The scientist of Devon asks for the POKéNAV, by the number of its row in the
+-- game's own list: the lesson never has the POKéPAD.
 local function lesson()
   local picked
   menu().show({ session = Kit.session(), game = Kit.game, tutorial = true,
     onTutorialSelect = function(row) picked = row end })
   U.wait(30)
   Kit.shot("padlists-7-lesson")
-  Kit.tap("r", 6)
-  Kit.press("right", function() return under() == "pokenav" end, 6)
+  check(Kit.press("down", function() return under() == "pokenav" end, 8), "the lesson has the POKéNAV")
   Kit.shot("padlists-7-lesson-found")
   Kit.tap("a", 20)
   equal(picked, 3, "the lesson hears of the POKéNAV")
