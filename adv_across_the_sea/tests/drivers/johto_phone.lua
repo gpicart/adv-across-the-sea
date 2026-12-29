@@ -69,7 +69,7 @@ end
 local function teams()
   local seeker, get = require("src.core.game3.vs_seeker"), require("src.core.game3.scripting.trainers").get
   local nameOf = require("src.core.game3.pokemon").name
-  for _, count in ipairs({ 0, 4, 6, 8 }) do
+  for _, count in ipairs({ 0, 2, 4, 6, 8 }) do
     setBadges(count)
     local lines = {}
     for _, person in ipairs(trainers.people) do
@@ -142,7 +142,7 @@ local function listen(name, shot)
 end
 
 local function again()
-  setBadges(4)
+  setBadges(2)
   function trainers:wantsBattle(one) return one == joey and not self:isReady(one) and self:hasStrongerTeam(one) end
   openPhone("right")
   Kit.shot("johto-phone-3-list")

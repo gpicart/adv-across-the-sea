@@ -130,6 +130,20 @@ local beaten = rematches:ofToday()
 t.check(beaten.fought and #beaten.waiting + #beaten.asking == 0, "and TODAY says it is done")
 t.equal(#queued, 1, "his number is not given again")
 t.equal(rematches:caller(always), nil, "those on the same road do not call to chat")
+engine.Map.current = "FR_PALLET_TOWN"
+answer = 1
+t.equal(#rematches:challengers(rematches.people), 0, "nor does he ask again that day")
+dayWhen(false)
+answer = 3
+rematches:caller(function(row) return row.id == "kanto.trainer89" end)
+t.check(not rematches:isReady(ben), "one call in three is to chat")
+answer = 2
+local again = rematches:caller(always)
+t.equal(again.name, "BEN", "the others are of who has a stronger team")
+t.check(again.words:find("at ROUTE 3", 1, true) and rematches:isReady(ben), "for a battle, though it is not his day")
+t.equal(#rematches:challengers(rematches.people), 0, "and he does not ask twice")
+rematches:keep("ready", ben, nil)
+engine.Map.current = "FR_ROUTE_3"
 answer = 1
 t.equal(rematches:fill("{MON}", ben), "RATICATE", "he talks of his new team")
 dayWhen(true)

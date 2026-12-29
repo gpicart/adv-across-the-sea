@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- When a trainer calls you, two times in three it is to ask for a battle, in the three regions, if any of those in your PHONE has a stronger team. Before, nearly all of them only chatted: in Kanto and Johto one in five wanted a battle on a given day, and in Hoenn it was Emerald's rule, which is rarer still. In Hoenn those who ask are the ones whose next team is no stronger than the next LEADER's best POKéMON.
+- Johto's trainers come back stronger from the second BADGE on, with POKéMON of about Lv. 20. They waited for the fourth, so nobody asked for a rematch until then.
 - Every POKéMON on the maps cries when you talk to it. A few of Kanto's and Hoenn's did not: CERULEAN CITY's SLOWBRO, PEWTER CITY's JIGGLYPUFF, MT. CHIMNEY's POOCHYENA and those in the gardens of the DAY CARES.
 - With the RUNNING SHOES you can run everywhere, in every region: in houses, shops, POKéMON CENTERS and GYMS too, and in long grass.
 - Fixed: when somebody opened a shop in Kanto or Johto, "How may I serve you?" took the place of their greeting as soon as it was written, as with the farmer who sells MOOMOO MILK. The greeting stays while you choose between BUY, SELL and QUIT.
