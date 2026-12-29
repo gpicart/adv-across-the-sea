@@ -1,9 +1,13 @@
 """Makes a room drawn with more tiles or blocks than a set of Porymap's can
 hold fit in it: those that look the most alike become one.  An inside's walls
-and floor are only there to be seen, so nothing goes back into the mod."""
+and floor are only there to be seen, so nothing goes back into the mod.
+
+And lets the blocks outside that no map uses any more take no room."""
 from collections import Counter
 
 import numpy as np
+
+from tileset import FLIPS, flipped
 
 SEE_THROUGH = (-200, -200, -200)  # far from every colour
 
@@ -65,3 +69,15 @@ def fewer_tiles(drawn, uses, most):
     into = alike([looks([tile]) for tile in tiles], [count[tile] for tile in tiles], most)
     stands = {tile: tiles[i] for tile, i in zip(tiles, into)}
     return [[stands.get(tile, tile) for tile in block] for block in drawn]
+
+
+def with_tiles_of(live, block):
+    """A block drawn with the tiles of others, turned or not: for each of its
+    own, the one that looks the most like it."""
+    own = [tile for tile in block if any(tile)]
+    if not own:
+        return block
+    there = list({flipped(tile, *way) for other in live for tile in other if any(tile) for way in FLIPS})
+    rows = np.array([looks([tile]) for tile in there], np.float32)
+    near = {tile: there[int(((rows - looks([tile])) ** 2).sum(1).argmin())] for tile in own}
+    return [near.get(tile, tile) for tile in block]

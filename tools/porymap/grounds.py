@@ -4,6 +4,7 @@ from collections import Counter, defaultdict
 
 import tileset
 from blocks import GENERAL, BlockSet, read_notes, write_notes
+from joined import with_tiles_of
 
 OUTSIDE, CAVES = "", "Caves"
 NAMES = (OUTSIDE, CAVES)
@@ -43,16 +44,27 @@ def used(rows):
                    if block >= GENERAL})
 
 
+def drawn_blocks(sheet, order, live):
+    """The tiles of each block.  One that no map uses any more keeps its number,
+    since a painted map may have it, but not tiles of its own: there is room
+    for few."""
+    blocks = tileset.tiles_of(sheet)
+    seen = [block for block, number in zip(blocks, order) if number in live]
+    return [block if number in live else with_tiles_of(seen, block) for block, number in zip(blocks, order)]
+
+
 def write_set(project, name, rows, pixels, block_set):
     """`pixels`: the two layers of each block, by the mod's number."""
     size, does, old = tileset.BLOCK_BYTES * 2, behaviors_of(rows), project / path_of(PICTURES, name, ".rgba")
     pixels, kept = dict(pixels), old.read_bytes() if old.exists() else b""
     for i in range(len(kept) // size):  # one that no map uses any more keeps its place
         pixels.setdefault(block_set.order[i], kept[i * size:(i + 1) * size])
-    block_set.add(used(rows))
+    live = used(rows)
+    block_set.add(live)
     sheet = b"".join(pixels[block] for block in block_set.order)
     folder = path_of(FOLDER, name)
-    tiles, palettes = tileset.write(project / folder, tileset.tiles_of(sheet), [does.get(b, 0) for b in block_set.order])
+    tiles, palettes = tileset.write(project / folder, drawn_blocks(sheet, block_set.order, live),
+                                    [does.get(b, 0) for b in block_set.order])
     write_notes(project, path_of(NOTES, name, ".json"), block_set.order)
     old.write_bytes(sheet)
     tileset.declare(project, name, folder)

@@ -26,6 +26,8 @@ A room is its size and its furniture. Furniture is moved, copied, taken away and
 
 What lies on a floor and would hide what stands on it is painted with the floor, and stays where it is: the floors of the lighthouse and of some Gyms, and the theatre's stage. A room with its floor drawn whole, and the hideout, keep their size. A mat may cover the marker of its door: move the mat, and `read.py` tells where the door goes. A floor drawn with more tiles than Porymap can hold, as in some Gyms, is seen there with less detail than in the game (`joined.py`).
 
+The outside's set has room for 384 tiles and uses most of them. A block that no map uses any more keeps its number there, since a painted map may have it, but it is drawn with the tiles of the blocks that are used.
+
 The Pokémon Centers, the Marts, the gates and GOLDENROD's department store are not in the folder. They are FireRed's own insides (`like` in their files).
 
 ## Collision
