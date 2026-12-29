@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Every POKéMON on the maps cries when you talk to it. A few of Kanto's and Hoenn's did not: CERULEAN CITY's SLOWBRO, PEWTER CITY's JIGGLYPUFF, MT. CHIMNEY's POOCHYENA and those in the gardens of the DAY CARES.
 - With the RUNNING SHOES you can run everywhere, in every region: in houses, shops, POKéMON CENTERS and GYMS too, and in long grass.
 - Fixed: when somebody opened a shop in Kanto or Johto, "How may I serve you?" took the place of their greeting as soon as it was written, as with the farmer who sells MOOMOO MILK. The greeting stays while you choose between BUY, SELL and QUIT.
 - When JESSIE, JAMES and MEOWTH are blown away without their balloon, each flies to where their star twinkles. Before, they went straight up and the stars were in the corner of the screen. BUTCH and CASSIDY too.

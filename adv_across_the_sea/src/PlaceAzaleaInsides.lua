@@ -163,6 +163,7 @@ return {
       { "kurt", 4, 3, "down", hidden = "KURT_OUT", talk = kurt },
       { "OBJ_EVENT_GFX_LITTLE_GIRL", 11, 4, "left", talk = GIRL },
       { "OBJ_EVENT_GFX_SLOWPOKE", 11, 6, "left", hidden = "SLOWPOKE_AWAY", talk = {
+        { "cry", "SLOWPOKE" },
         { "say", "SLOWPOKE: … Yawn?" },
       } },
     },

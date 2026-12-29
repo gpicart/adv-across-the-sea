@@ -37,6 +37,7 @@ local SICK = {
     { "cry", "MILTANK" },
     { "say", "MILTANK: Mooo!" },
   }, no = {
+    { "cry", "MILTANK", "weak" },
     { "say", "MILTANK: …Moo…\\pIt hardly has a voice." },
     { "ask", "Give MILTANK a BERRY?", yes = feed(1), no = {
       { "say", "MILTANK looks at you sadly." },

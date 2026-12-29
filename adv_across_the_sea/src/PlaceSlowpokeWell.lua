@@ -89,9 +89,11 @@ return {
     { "proton", 9, 6, "down", name = "protonWell", hidden = "ROCKETS_GONE", trainer = "protonWell",
       won = OVER, talk = { { "say", "PROTON: We'll be back…" } } },
     { "OBJ_EVENT_GFX_SLOWPOKE", 10, 6, "down", name = "slowpoke1", hidden = "ROCKETS_GONE", talk = {
+      { "cry", "SLOWPOKE" },
       { "say", "It's a SLOWPOKE without a tail.\nIt doesn't seem to have noticed." },
     } },
     { "OBJ_EVENT_GFX_SLOWPOKE", 11, 8, "left", name = "slowpoke2", hidden = "ROCKETS_GONE", talk = {
+      { "cry", "SLOWPOKE" },
       { "say", "A SLOWPOKE without a tail. There's a\nletter tied to it. Read it?\\p"
         .. "“Look after grandpa and the SLOWPOKE.\nI'll write again soon. Dad.”" },
     } },

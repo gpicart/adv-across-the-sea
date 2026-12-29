@@ -39,7 +39,7 @@ local function silver(y)
   return { cells = { { WEST, y } }, var = "AZALEA", is = 1, steps = steps }
 end
 
-local YAWN = { { "say", "SLOWPOKE: …\\p… … … Yawn?" } }
+local YAWN = { { "cry", "SLOWPOKE" }, { "say", "SLOWPOKE: …\\p… … … Yawn?" } }
 
 return {
   id = "JO_AZALEA_TOWN",
