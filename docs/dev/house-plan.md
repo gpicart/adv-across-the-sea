@@ -1,7 +1,8 @@
 # A house of your own: plan
 
 A house to buy in Kanto and another in Johto, decorated with the tools of
-Hoenn's secret bases, and clerks who move in and are placed like furniture.
+Hoenn's secret bases, with clerks who move in and are placed like furniture,
+and a yard behind to grow BERRIES and keep a pen.
 
 Status: the ideas were approved by gpicart on 2026-12-29. Nothing is written
 yet. The rules of [plan.md](plan.md) apply here too. Kanto goes to `main`;
@@ -22,6 +23,7 @@ Johto's house goes to the branch `johto`.
 8. The TRAINER costs ¥10,000: the player already has all of it elsewhere, and
    pays only for the comfort.
 9. Olivine's house stands apart from the CAFE. Wall to wall looked crowded.
+10. Both houses have a place to plant BERRIES, and a pen.
 
 ## The two houses
 
@@ -87,11 +89,53 @@ Nobody has to be hired to have another.
 - Without the mod a clerk comes from, HIRE does not list them, and one already
   hired stays away until the mod is back. Nothing paid for is lost.
 
+## The yard
+
+A back door in the room leads to a map of its own, behind each house: a fenced
+lawn with the garden on one side and the pen on the other. It is modelled on
+Gleaming House's. The yard, eight beds and the pen come with the house.
+Celadon's is closed by hedges and trees; Olivine's looks over the beach.
+
+### The garden
+
+- **The beds are Hoenn's.** Planting, watering, growing and picking are the
+  engine's own, with Emerald's trees and its times, in Kanto and in Johto too.
+- Emerald keeps 128 trees, and the maps leave numbers free: twelve for each
+  house. They go in the save as any other tree does.
+- Watering needs the WAILMER PAIL, which only Hoenn gives. Whoever has none
+  finds one on the first visit to a yard.
+
+### The pen
+
+- A wild Pokemon arrives each morning, day and night. Three stay at most; the
+  newest takes the place of the oldest.
+- Talking to one starts a wild battle at a level by that region's badges.
+  Caught or beaten, it leaves; if the player runs, it stays.
+- One in ten is rare. The rare groups open with the badges of that region and
+  its League. Each has at least three perfect IVs.
+- A sign at the gate shows who may come, as grey shapes until seen.
+- The tree inside sells HONEY: rare visitors are twice as likely for the next
+  three arrivals.
+- **Each region has its own list**, shown to gpicart before it is coded. The
+  list leaves out what a region keeps for its story.
+
+### What can be improved
+
+At the PC, under HIRE, once per region.
+
+| Improvement | What it does | Price |
+| --- | --- | --- |
+| GARDEN | Twelve beds in place of eight | ¥5,000 |
+| GARDENER | Waters every day, picks what is ripe and plants it again | ¥5,000 |
+| PEN 1 | Rare 15 in 100, four perfect IVs, better shiny odds | ¥10,000 |
+| PEN 2 | Rare 20 in 100, five perfect IVs, better still | ¥15,000 |
+| PEN 3 | Rare 30 in 100, six perfect IVs, the best | ¥20,000 |
+
 ## CHEAP IMPROVEMENTS
 
 | Row | Values | Default | What it does |
 | --- | --- | --- | --- |
-| CHEAP IMPROVEMENTS | OFF / ON | OFF | Each clerk costs ¥100 to hire |
+| CHEAP IMPROVEMENTS | OFF / ON | OFF | Each clerk and each improvement of the yard costs ¥100 |
 
 The house keeps its price, as in Gleaming House. HALF PRICES halves the
 decorations, since they are sold in a shop, but neither the house nor a clerk.
@@ -105,9 +149,11 @@ Throwaway drivers on engine v0.4.20, played in the game:
   coming back.
 - A clerk was listed in the menu, placed on the floor, spoken to, and opened
   a shop.
+- A yard with twelve beds, and BERRIES at every stage in them.
 - Both façades were seen in the game. Their doors do not open yet.
 
-**Not tried yet**, so first in their PR: saving and continuing with things
+**Not tried yet**, so first in their PR: planting and watering by hand in a
+yard, and trees that grow while the player is in another region; saving and continuing with things
 placed; a clerk drawn again on coming back (the engine skips whoever is not on
 a desk or a mat); whether clerks can be kept out of the 16 pieces. If they
 cannot, a clerk takes one of the 16, and this plan will say so.
@@ -137,8 +183,10 @@ cannot, a clerk takes one of the 16, and this plan will say so.
 | 4 | this one, `main` | HIRE, the SHOP clerk, moving clerks, and CHEAP IMPROVEMENTS |
 | 5 | `adv-moves`, `main` | What the other clerks need exported |
 | 6 | this one, `main` | ITEMS, TMs, MOVE TUTOR and TRAINER |
-| 7 | this one, `johto` | Olivine's house and Goldenrod's counter |
-| 8 | this one, both | Closing: guide, changelog, and a long run with both houses |
+| 7 | this one, `main` | The yard and its garden, the WAILMER PAIL, GARDEN and GARDENER |
+| 8 | this one, `main` | The pen, its sign, the HONEY and PEN 1 to 3 |
+| 9 | this one, `johto` | Olivine's house, its yard and pen, and Goldenrod's counter |
+| 10 | this one, both | Closing: guide, changelog, and a long run with both houses |
 
 Each one has a driver that plays it: buying with and without money, placing,
 leaving, coming back, saving and continuing, and each clerk with few and with
