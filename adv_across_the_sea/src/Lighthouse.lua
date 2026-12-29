@@ -24,18 +24,27 @@ local DOOR = { { 156, 206, 239 }, { 57, 107, 189 }, { 41, 66, 132 } }
 
 local COURSE, BRICK = 9, 0.62 -- how high a course of stones is, and how long one, as an angle
 
--- A little darker where two stones meet; `long` is the length of one.
-local function joint(turn, line, long)
+-- The same tones, each a step darker: where two stones meet.
+local function darker(tones, last)
+  local dark = {}
+  for i = 1, #tones do dark[i] = tones[i + 1] or last end
+  return dark
+end
+
+local LIME_JOINT, STONE_JOINT = darker(LIME, { 99, 107, 156 }), darker(STONE, { 90, 82, 115 })
+local BLUE_JOINT = darker(BLUE, { 33, 49, 107 })
+
+-- Whether two stones meet there; `long` is the length of one.
+local function isJoint(turn, line, long)
+  if line % COURSE < 1 then return true end
   local row = math.floor(line / COURSE)
-  if line % COURSE < 1 then return 0.14 end
-  local along = (turn / long + row % 2 * 0.5) % 1
-  return along < 0.05 and 0.12 or 0
+  return (turn / long + row % 2 * 0.5) % 1 < 0.05
 end
 
 local function between(from, to, share) return from + (to - from) * share end
 
--- The tower spreads a little towards its foot.
-local TOWER = { top = 84, foot = 216 }
+-- The tower spreads a little towards its foot, which stands on the terrace.
+local TOWER = { top = 84, foot = 218, edge = true }
 function TOWER.radiusAt(line)
   local down = math.max(0, math.min(1, (line - TOWER.top) / (TOWER.foot - TOWER.top)))
   return between(22, 28, down) + 6 * down ^ 3
@@ -50,19 +59,20 @@ local function bandAt(line)
 end
 
 local function towerTone(turn, line, x, y)
-  local light = RoundTower.light(turn) - joint(turn, line, BRICK) * 0.8
+  local light, isDark = RoundTower.light(turn), isJoint(turn, line, BRICK)
   if line < TOWER.top + 9 then light = light - 0.3 end -- under the gallery
   local band = bandAt(line)
-  if not band then return RoundTower.tone(LIME, light, x, y) end
+  if not band then return RoundTower.tone(isDark and LIME_JOINT or LIME, light, x, y) end
   if line < band[1] + 1.2 or line >= band[2] - 1.2 then return RoundTower.tone(LIME, light + 0.2, x, y) end
-  return RoundTower.tone(BLUE, light, x, y)
+  return RoundTower.tone(isDark and BLUE_JOINT or BLUE, light, x, y)
 end
 
-local BASE = { top = 212, foot = 238, edge = true, radiusAt = function() return 46 end }
-local LEDGE = { top = 208, foot = 213, edge = true, radiusAt = function() return 48 end }
+-- The terrace: its front is where the stairs end.
+local BASE = { top = 223, foot = 238, edge = true, radiusAt = function() return 46 end }
+local LEDGE = { top = 220, foot = 224, edge = true, radiusAt = function() return 48 end }
 
 local function stoneTone(turn, line, x, y)
-  return RoundTower.tone(STONE, RoundTower.light(turn) - joint(turn, line - BASE.top, 0.36), x, y)
+  return RoundTower.tone(isJoint(turn, line - BASE.top, 0.36) and STONE_JOINT or STONE, RoundTower.light(turn), x, y)
 end
 
 local function shadow(c)
@@ -77,12 +87,12 @@ end
 local function base(c, round)
   shadow(c)
   round:part(BASE, stoneTone)
-  round:part(LEDGE, function(turn, line, x, y)
-    return RoundTower.tone(STONE, RoundTower.light(turn) + (line < 210 and 0.2 or -0.1), x, y)
+  round:part(LEDGE, function(turn, _, x, y)
+    return RoundTower.tone(STONE, RoundTower.light(turn) + 0.2, x, y)
   end)
   round:disc(LEDGE.top, LEDGE.radiusAt(), function(x, y)
-    local isShade = x > POLE + 26 and y > LEDGE.top - 6
-    return isShade and STONE[4] or STONE[2]
+    local across, down = (x - POLE - 22) / 34, (y - LEDGE.top - 4) / 13 -- the tower's shade
+    return across * across + down * down < 1 and STONE[4] or STONE[2]
   end)
 end
 
@@ -132,13 +142,21 @@ local function steps(c)
   end
 end
 
-local function doorway(c)
+-- The stones around the door, with a line around them that has no gaps.
+local function arch(c)
+  local above = -3
   for line = 0, 34 do
     local half = line < 10 and math.floor(math.sqrt(100 - (10 - line) ^ 2) + 0.5) or 10
+    local stone = math.min(half + 1, above + 2)
     c:box(INK, 56 - half - 2, 192 + line, half * 2 + 4, 1)
-    c:box(line < 2 and STONE[1] or STONE[2], 56 - half - 1, 192 + line, half * 2 + 2, 1)
+    if stone > 0 then c:box(line < 3 and STONE[1] or STONE[2], 56 - stone, 192 + line, stone * 2, 1) end
     if line > 2 then c:box(INK, 56 - half + 2, 192 + line, half * 2 - 4, 1) end
+    above = half
   end
+end
+
+local function doorway(c)
+  arch(c)
   for line = 4, 11 do
     local half = math.floor(math.sqrt(math.max(0, 64 - (12 - line) ^ 2)))
     c:box(GLASS[line < 8 and 3 or 2], 56 - half + 1, 192 + line, half * 2 - 2, 1)
