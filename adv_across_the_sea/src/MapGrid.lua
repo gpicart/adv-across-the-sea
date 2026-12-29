@@ -39,9 +39,9 @@
 -- src/OwnEvents.lua how its people and signs are written, and
 -- src/RoomBlocks.lua how an inside is.
 local folder = (...):gsub("[^.]+$", "")
-local Doorways = require(folder .. "Doorways")
 local MapEdges = require(folder .. "MapEdges")
 local PaintedGrid = require(folder .. "PaintedGrid")
+local StandingThings = require(folder .. "StandingThings")
 
 local MapGrid = {}
 MapGrid.__index = MapGrid
@@ -174,34 +174,8 @@ function MapGrid:isOpen(x, y)
   return coll == WALK or coll == TALL
 end
 
--- Whether a cell has the thing on it, or the part of its roof that nobody goes
--- under: `up` rows from its foot, in one of its columns from 1.
-local function isShut(thing, column, up)
-  if up < thing.cells[2] then return true end
-  local line = thing.blocks[#thing.blocks - up]
-  return line ~= nil and line[column] ~= false
-end
-
--- The cells a thing stands on: true where nobody walks, or what the cell does
--- where its `steps` or a door are.  Of some, nobody goes `behind` either: so
--- many rows under what is seen of the roof.  `things` is src/MapThings.lua.
-function MapGrid:solids(things)
-  local out = {}
-  for _, row in ipairs(self.place.things or {}) do
-    local thing = assert(things[row[1]], row[1])
-    -- What lies on the ground takes none of it.
-    for up = 0, thing.flat and -1 or thing.cells[2] - 1 + (thing.behind or 0) do
-      for column = 1, thing.cells[1] do
-        if isShut(thing, column, up) then out[(row[3] - up) * self.width + row[2] + column - 1] = true end
-      end
-    end
-    for _, step in ipairs(thing.steps or {}) do
-      out[(row[3] - step[2]) * self.width + row[2] + step[1]] = step[3]
-    end
-  end
-  Doorways.put(self.place, self.width, out)
-  return out
-end
+-- The cells a thing stands on.  `things` is src/MapThings.lua.
+function MapGrid:solids(things) return StandingThings.solids(self.place, self.width, things) end
 
 -- Nobody goes on a POKéMON's back from a high floor: there would be no way up.
 function MapGrid:isUnderHigh(x, y)

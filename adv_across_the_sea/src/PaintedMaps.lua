@@ -4,4 +4,5 @@
 return {
   JO_CHERRYGROVE_CITY = "PaintedCherrygroveCity",
   JO_NEW_BARK_TOWN = "PaintedNewBarkTown",
+  JO_OLIVINE_CITY = "PaintedOlivineCity",
 }
