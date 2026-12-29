@@ -23,8 +23,9 @@ function RoundTower.light(turn)
   return math.max(0, math.min(0.999, 0.2 + 0.74 * math.cos(turn - SUN) + back))
 end
 
-function RoundTower.tone(tones, light, x, y, soft)
-  return Pixels.tone(tones, 1 - math.max(0, math.min(0.999, light)), x, y, soft or 0.2)
+-- One of `tones` for that much light, without mixing two of them.
+function RoundTower.tone(tones, light, x, y)
+  return Pixels.tone(tones, 1 - math.max(0, math.min(0.999, light)), x, y, 0)
 end
 
 -- Where a pixel is on a part: the line of its ring and the angle around the
@@ -41,18 +42,25 @@ function RoundTower:at(radiusAt, x, y)
 end
 
 -- A part from line `top` to line `foot`.  `paint(turn, line, x, y)` gives the
--- colour of a pixel, or nil where it is not seen.
+-- colour of a pixel, or nil where it is not seen.  `edge`: it has an outline
+-- below; `dome`: and above.
 function RoundTower:part(part, paint)
   local reach = math.ceil(math.max(part.radiusAt(part.top), part.radiusAt(part.foot)))
   local function isOn(x, y)
     local line = self:at(part.radiusAt, x, y)
     return line and line >= part.top and line < part.foot
   end
+  -- Where it ends at a side, or above if it is a dome.  Not where a neighbour
+  -- only is of the part above: that would leave a line of dots.
+  local function isSide(x, y)
+    if part.dome and not isOn(x, y - 1) then return true end
+    return not (self:at(part.radiusAt, x - 1, y) and self:at(part.radiusAt, x + 1, y))
+  end
   for y = math.floor(part.top), math.ceil(part.foot + reach * self.tilt) do
     for x = math.floor(self.pole - reach), math.ceil(self.pole + reach) do
       local line, turn = self:at(part.radiusAt, x, y)
       if line and line >= part.top and line < part.foot then
-        local isEdge = not (isOn(x - 1, y) and isOn(x + 1, y)) or part.edge and not isOn(x, y + 1)
+        local isEdge = isSide(x, y) or part.edge and not isOn(x, y + 1)
         self.canvas:dot(isEdge and self.ink or paint(turn, line, x, y), x, y)
       end
     end
@@ -62,11 +70,11 @@ end
 -- What is seen of the top of a part: a disc.  `paint(x, y)`.
 function RoundTower:disc(line, radius, paint)
   local high = radius * self.tilt
+  local function isOn(x, y) return ((x - self.pole) / radius) ^ 2 + ((y - line) / high) ^ 2 <= 1 end
   for y = math.floor(line - high), math.ceil(line + high) do
     for x = math.floor(self.pole - radius), math.ceil(self.pole + radius) do
-      local across, down = (x - self.pole) / radius, (y - line) / high
-      local far = across * across + down * down
-      if far <= 1 then self.canvas:dot(far > 0.93 and y < line and self.ink or paint(x, y), x, y) end
+      local isRim = y < line and not isOn(x, y - 1)
+      if isOn(x, y) then self.canvas:dot(isRim and self.ink or paint(x, y), x, y) end
     end
   end
 end

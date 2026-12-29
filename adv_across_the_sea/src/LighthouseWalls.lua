@@ -50,10 +50,11 @@ function FLOORS.deck(x, y)
   return BOARD[isGrain and math.min(3, tone + 1) or tone]
 end
 
--- How much of the lamp's light a pixel gets, in uneven steps.
+-- How much of the lamp's light a tile gets, all of it the same.
 local function lightAt(x, y)
+  x, y = math.floor(x / 8) * 8 + 4, math.floor(y / 8) * 8 + 4
   local across, down = (x - LAMP.x) / LAMP.half, (y - LAMP.y) / LAMP.half * 1.3
-  return 1 - math.sqrt(across * across + down * down) + ((x + y) % 2 * 2 + y % 2 - 1.5) * 0.035
+  return 1 - math.sqrt(across * across + down * down)
 end
 
 local function tiles(light)
