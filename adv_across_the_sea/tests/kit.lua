@@ -21,7 +21,8 @@ end
 -- Every line of a call fits: the box takes two of 36 letters.  The words that
 -- are filled in are as long as they get.
 local LONGEST = { ["{PLAYER}"] = "BRENDAN", ["{REGION}"] = "JOHTO", ["{MON}"] = "WIGGLYTUFF",
-  ["{PLACE}"] = "RESORT GORGEOUS", ["%d"] = "251" }
+  ["{PLACE}"] = "RESORT GORGEOUS",
+  ["{MOM}"] = "SAPPHIRE's MOM", ["{KID}"] = "SAPPHIRE", ["%d"] = "251" }
 function Kit.fits(t, words, what)
   words = words:gsub("{%u+}", LONGEST):gsub("%%d", LONGEST)
   for page in (words:gsub("\\p", "\f") .. "\f"):gmatch("(.-)\f") do

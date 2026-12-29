@@ -7,7 +7,7 @@
 local CallWords = {}
 
 local BEEP, CLICK = "^….*Beep!$", "^….*Click!$"
-local SPEAKER = "^(%u[%u%. ]*): ?(.*)$"
+local SPEAKER = "^(%u[%u%.'s ]*): ?(.*)$" -- "RED's MOM", too
 
 local function pagesOf(ir)
   local pages = { {} }

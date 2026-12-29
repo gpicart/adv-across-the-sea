@@ -1,15 +1,26 @@
--- The player's home in New Bark Town, both floors.
-local function mom(words)
-  return { { "say", words }, { "rest" }, { "say", "MOM: There, as good as new!\nCall if you're late for dinner." } }
-end
+-- The player's home in New Bark Town, both floors; or that of somebody else,
+-- for who came on the boat (`elsewhere`, src/Mothers.lua).
+local RESTS = {
+  { "say", "MOM: What a lovely POKéMON!\nSit down, both of you.",
+    elsewhere = "{MOM}: What a lovely\nPOKéMON! Sit down, both of you." },
+  { "rest" },
+  { "say", "MOM: There, as good as new!\nCall if you're late for dinner.",
+    elsewhere = "{MOM}: There, as good\nas new! Come again any time." },
+}
+
+local SINK = { { "say", "The sink shines. It must be MOM's\nturn this week.",
+  elsewhere = "The sink shines. {KID} must\nhave had the last turn." } }
 
 -- When they come home without a POKéMON that can fight.
 local waking = {
   { "walk", "mom", "look down" },
-  { "say", "MOM: {PLAYER}! Look at the state\nof you… all of you!\\pSit down. Dinner can wait." },
+  { "say", "MOM: {PLAYER}! Look at the state\nof you… all of you!\\pSit down. Dinner can wait.",
+    elsewhere = "{MOM}: {PLAYER}! Look\nat the state of you… all of you!\\pSit down. I'll make some tea." },
   { "rest" },
   { "say", "MOM: There. That's better, isn't it?\\p"
-    .. "It's no shame to turn back. There's\nalways a CENTER on the road, too." },
+    .. "It's no shame to turn back. There's\nalways a CENTER on the road, too.",
+    elsewhere = "{MOM}: There. That's\nbetter, isn't it?\\p"
+      .. "It's no shame to turn back. There's\nalways a CENTER on the road, too." },
   { "walk", "mom", "look left" },
 }
 
@@ -44,15 +55,15 @@ return {
           { "ifIs", "ELM", 1, yes = {
             { "say", "MOM: An errand for PROF. ELM?\nWith a POKéMON of your own?\\p"
               .. "Go on, then! Don't keep it waiting." },
-          }, no = mom("MOM: What a lovely POKéMON!\nSit down, both of you.") },
+          }, no = RESTS },
         } },
       } },
     },
     bed = { heal = 90, x = 7, y = 5, healer = 1, script = "waking" },
     scripts = { waking = waking },
     signs = {
-      { 0, 1, "The sink shines. It must be MOM's\nturn this week." },
-      { 1, 1, "The sink shines. It must be MOM's\nturn this week." },
+      { 0, 1, SINK },
+      { 1, 1, SINK },
       { 2, 1, "FRESH WATER, SODA POP, and a cake\nthat says “NOT YET”." },
       { 3, 1, "The good plates.\nThey're for guests." },
       { 4, 1, "The good plates.\nThey're for guests." },
@@ -77,7 +88,8 @@ return {
     },
     doors = { { 10, 2, "stairsDown", to = "JO_PLAYERS_HOUSE_1F", at = 2 } },
     signs = {
-      { 0, 1, "{PLAYER}'S computer. The desktop is a\nphoto of the sea." },
+      { 0, 1, { { "say", "{PLAYER}'S computer. The desktop is a\nphoto of the sea.",
+        elsewhere = "{KID}'S computer. The desktop\nis a photo of the sea." } } },
       { 1, 1, "Drawings of every POKéMON that ever\ncame near the window." },
       { 3, 1, "“A guide to JOHTO”, with a bookmark\nin every chapter." },
       { 4, 1, "“A guide to JOHTO”, with a bookmark\nin every chapter." },
