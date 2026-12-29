@@ -5,6 +5,9 @@
 local folder = (...):gsub("[^.]+$", "")
 local CeladonHouse = require(folder .. "CeladonHouse")
 local DecorCounter = require(folder .. "DecorCounter")
+local HomeClerks = require(folder .. "HomeClerks")
+
+local CLERKS = 16 -- the first number of what they are hidden with
 
 return {
   id = "homes",
@@ -21,5 +24,6 @@ return {
   files = {},
   places = { require(folder .. "PlaceCeladonHome") },
   visits = { CeladonHouse.visit, DecorCounter.visit },
-  story = { flags = { [CeladonHouse.SOLD] = 1 }, vars = { CELADON_HOME_PRESENT = 1 } },
+  story = { flags = HomeClerks.addFlags({ [CeladonHouse.SOLD] = 1 }, CeladonHouse.INSIDE, CLERKS),
+    vars = { CELADON_HOME_PRESENT = 1 } },
 }

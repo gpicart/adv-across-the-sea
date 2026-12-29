@@ -113,14 +113,19 @@ local menu = { mode = "root", open = true, cursor = 3, _rootEntries = function()
 end }
 function menu.handleInput() chosen = menu._rootEntries()[menu.cursor].id .. menu.cursor end
 local isHome, opened = true, nil
-HomePc.install({ PcMenu = menu, Audio = { playSe = function() end } }, {
-  here = function() return isHome end, open = function(_, _, done) opened = done end })
+HomePc.install({ PcMenu = menu, Audio = { playSe = function() end } }, function() return isHome end, {
+  { id = "decorate", label = "DECORATE", open = function(_, done) opened = done end },
+  { id = "hire", label = "HIRE", open = function() opened = "hire" end },
+})
 local input = { wasPressed = function(_, button) return button == pressed end }
 menu.handleInput(input)
 t.equal(menu.mode, "rse_child", "DECORATE opens")
 opened()
 t.equal(menu.mode, "root", "and comes back")
 menu.cursor = 4
+menu.handleInput(input)
+t.equal(opened, "hire", "and so does HIRE")
+menu.mode, menu.cursor = "root", 5
 menu.handleInput(input)
 t.equal(chosen, "quit3", "LOG OFF has the number a script knows")
 menu.cursor = 1

@@ -2,8 +2,12 @@
 -- rooms, what is said in them, and the buildings in their cities.
 local folder = (...):gsub("[^.]+$", "")
 local CeladonHouse = require(folder .. "CeladonHouse")
+local ClerkPlacing = require(folder .. "ClerkPlacing")
+local ClerkShop = require(folder .. "ClerkShop")
 local DecorCounter = require(folder .. "DecorCounter")
 local DecoratedRoom = require(folder .. "DecoratedRoom")
+local HirePage = require(folder .. "HirePage")
+local HomeClerks = require(folder .. "HomeClerks")
 local HomeDecor = require(folder .. "HomeDecor")
 local HomePc = require(folder .. "HomePc")
 local OwnEvents = require(folder .. "OwnEvents")
@@ -13,6 +17,7 @@ local OwnScripts = require(folder .. "OwnScripts")
 local OwnVisits = require(folder .. "OwnVisits")
 local PiecePreview = require(folder .. "PiecePreview")
 local PieceSheet = require(folder .. "PieceSheet")
+local RegionBadges = require(folder .. "RegionBadges")
 local RegionCache = require(folder .. "RegionCache")
 local RegionWarps = require(folder .. "RegionWarps")
 local RoomPcs = require(folder .. "RoomPcs")
@@ -52,11 +57,30 @@ function OwnHomes:decorate(pieces)
   local engine = self.engine
   self.decor = HomeDecor.new(engine, self:decorated(pieces), self.save)
   self.decor:install()
-  HomePc.install(engine, self.decor)
+  self:staff()
+  HomePc.install(engine, function() return self.decor:here() ~= nil end, {
+    { id = "decorate", label = "DECORATE", open = function(...) self.decor:open(...) end },
+    { id = "hire", label = "HIRE", open = function(...) self.hiring:open(...) end },
+  })
   PiecePreview.new(engine, pieces, function()
     local room = self.decor:here()
     return room and room.pair
   end):install()
+end
+
+-- The clerks: how they are put in a room, and the page that hires them.
+function OwnHomes:staff()
+  local engine, list = self.engine, HomeClerks.LIST
+  self.clerks = HomeClerks.new(engine, self.region.places, self.flags, self.save)
+  local placing = ClerkPlacing.new(engine, self.clerks, list, function(who) return (self:sprite(who)) end)
+  placing:install()
+  self.hiring = HirePage.new(engine, self.clerks, list, placing)
+  self.badges = RegionBadges.new(engine, { self.kanto })
+  self.decor.words = placing.words
+  self.decor.shown = function()
+    ClerkShop.fill(engine.Marts, self.badges:countOf(self.kanto, engine.Space.getStore()), self.names.items.byName)
+    self.clerks:showAll()
+  end
 end
 
 -- `things` and `tiles` are as in src/OwnImport.lua.
@@ -75,6 +99,7 @@ end
 -- What a step can name (src/OwnScripts.lua).
 function OwnHomes:words()
   local names, counter = self.names, DecorCounter.add(self.engine, self.region.lists)
+  counter.marts[ClerkShop.MART] = ClerkShop.add(self.engine.Marts)
   return { flags = self.flags, vars = self.vars, marts = counter.marts, lists = counter.lists,
     items = names.items.byName, songs = names.songs.byName, specials = names.specials.byName,
     decorations = names.decorations.byName }

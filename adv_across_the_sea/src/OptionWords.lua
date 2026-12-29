@@ -11,6 +11,7 @@ OptionWords.HELP = {
   ["adv_across_the_sea.lowHpBeep"] = "The alarm of the red HP bar.",
   ["adv_across_the_sea.doubleMoney"] = "Trainers pay twice as much.",
   ["adv_across_the_sea.halfPrices"] = "Every shop charges half.",
+  ["adv_across_the_sea.cheapImprovements"] = "Clerks for your house cost ¥100.",
   textSpeed = "How fast the words come out.",
   speedOverworld = "How fast the world goes.",
   speedBattle = "How fast battles go.",

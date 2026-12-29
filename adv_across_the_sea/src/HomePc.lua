@@ -1,45 +1,44 @@
--- DECORATE among the rows of the PC of a house of the player's, over the one
--- that turns it off.
+-- What the PC of a house of the player's has besides, over the row that turns
+-- it off: DECORATE and HIRE.
 local HomePc = {}
 
-HomePc.ID = "decorate"
-local LABEL = "DECORATE"
 local CHILD, ROOT = "rse_child", "root" -- pages of the engine's PC
 local SELECT = 5 -- SE_SELECT
 
--- `engine`: Audio and PcMenu; `decor`: src/HomeDecor.lua.
-function HomePc.install(engine, decor)
+-- `engine`: Audio and PcMenu; `isHome()`: whether the PC is one of those;
+-- `rows`: { id, label, open(session, done) }.
+function HomePc.install(engine, isHome, rows)
   local menu = engine.PcMenu
   local rootEntries, handleInput = menu._rootEntries, menu.handleInput
-  local isPlain = false -- without the new row
+  local isPlain = false -- without the new rows
 
   function menu._rootEntries(...)
-    local rows = rootEntries(...)
-    if isPlain or not decor:here() then return rows end
-    local out = { unpack(rows) }
-    table.insert(out, #out, { id = HomePc.ID, label = LABEL })
+    local own = rootEntries(...)
+    if isPlain or not isHome() then return own end
+    local out = { unpack(own) }
+    for _, row in ipairs(rows) do table.insert(out, #out, row) end
     return out
   end
 
-  local function open()
+  local function open(row)
     engine.Audio.playSe(SELECT)
     menu.mode = CHILD
-    decor:open(menu._session, function() menu.mode = ROOT end)
+    row.open(menu._session, function() menu.mode = ROOT end)
   end
 
   -- A script that asks which PC it is counts the rows it knows.
   local function choose(input, ...)
-    isPlain, menu.cursor = true, menu.cursor - 1
+    isPlain, menu.cursor = true, menu.cursor - #rows
     local result = handleInput(input, ...)
     isPlain = false
     return result
   end
 
   function menu.handleInput(input, ...)
-    local rows = menu._rootEntries()
-    if menu.mode == ROOT and menu.open and decor:here() and input:wasPressed("a") then
-      if rows[menu.cursor].id == HomePc.ID then return open() end
-      if menu.cursor == #rows then return choose(input, ...) end
+    local all = menu._rootEntries()
+    if menu.mode == ROOT and menu.open and isHome() and input:wasPressed("a") then
+      if all[menu.cursor].open then return open(all[menu.cursor]) end
+      if menu.cursor == #all then return choose(input, ...) end
     end
     return handleInput(input, ...)
   end

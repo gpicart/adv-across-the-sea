@@ -1,5 +1,9 @@
 -- The player's house in Celadon City (src/CeladonHouse.lua), inside: a room
--- with a bed, a PC and a back door.  The middle is free for the decorations.
+-- with a bed, a PC and a back door.  The middle is free for the decorations
+-- and for the clerks who are hired (src/HomeClerks.lua).
+local HomeClerks = require((...):gsub("[^.]+$", "") .. "HomeClerks")
+
+local ID = "FR_CELADON_HOME"
 local REST = {
   { "ask", "It's your bed.\nDo you want to rest?", yes = {
     { "rest" }, { "say", "{PLAYER} and the POKéMON are full of\nenergy!" },
@@ -17,7 +21,7 @@ local PRESENT = {
 }
 
 return {
-  id = "FR_CELADON_HOME", name = "CELADON CITY", mapType = 8, song = "MUS_RG_CELADON",
+  id = ID, name = "CELADON CITY", mapType = 8, song = "MUS_RG_CELADON",
   room = { walls = "ownHouse", width = 13, height = 10 },
   decor = { -- as src/DecoratedRoom.lua reads it
     "...ww...ww...",
@@ -33,6 +37,7 @@ return {
   },
   things = { { "homeBed", 0, 1 }, { "homeDesk", 8, 1 } },
   doors = { { 6, 9, "down", to = "FR_CELADON_CITY" } }, -- `at`: src/CeladonHouse.lua
+  people = HomeClerks.people(ID, 4, 5),
   scenes = { { var = "CELADON_HOME_PRESENT", is = 0, steps = PRESENT } },
   signs = {
     { 0, 2, REST }, { 1, 2, REST }, { 0, 3, REST }, { 1, 3, REST },

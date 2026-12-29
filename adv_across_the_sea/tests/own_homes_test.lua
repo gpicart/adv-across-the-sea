@@ -57,8 +57,13 @@ t.check(count <= 240, count .. " colours, of the 240 that a map can have")
 
 -- What is said, and what is written in the save.
 local _, emerald = Kit.constants()
-local out, flags = { scripts = {}, texts = {} }, { [CeladonHouse.SOLD] = Homes.flags + 1 }
-local writer = OwnScripts.new({ flags = flags, vars = Homes.story.vars, items = emerald.items.byName,
+local out, flags, taken = { scripts = {}, texts = {} }, {}, {}
+for name, number in pairs(Homes.story.flags) do
+  t.check(number > 0 and number < 0x41 and not taken[number], name .. " has a number of its own")
+  flags[name], taken[number] = Homes.flags + number, true
+end
+local writer = OwnScripts.new({ flags = flags, marts = { homeShop = "shop" }, vars = Homes.story.vars,
+  items = emerald.items.byName,
   songs = emerald.songs.byName,
   specials = emerald.specials.byName, decorations = emerald.decorations.byName }, out)
 local function sprite() return 1, "kanto" end

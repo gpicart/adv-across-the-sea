@@ -260,4 +260,35 @@ PcPictures.trophy = {
   },
 }
 
+-- Who works in a house of the player's, behind a counter.
+PcPictures.clerk = {
+  colors = { K = "24223a", W = "fcf8ec", w = "ccd0e0", A = "e87858", a = "b84838", L = "ffb090", R = "d83c40",
+    F = "fcd8b0", f = "e8b088", H = "8c5830", h = "6c4024", P = "f8a090", B = "e8b878", b = "b47c54", k = "e8b088" },
+  rows = {
+    "..........................................", ".............KKKKKKKKKKKKKKKK.............",
+    "............KKAAAAAAAAAAAAAAKK............", "...........KKALLLLLLLLLLAAAAAKK...........",
+    "..........KKAAAAAAWWWWWWAAAaaaaK..........", ".........KKAAAAAAWRRRRRRWAAaaaaKK.........",
+    ".........KAAAAAAAWWRRRRWWAAaaaaAK.........", ".........KKAAAAAAWWWRRWWWAAaaaaKK.........",
+    "..........KKAAAAAAWWWWWWAAAaaaKK..........", "...........KKAAAAAAAAAAAAAAaaaK...........",
+    ".........KKKKKKKKKKKKKKKKKKKKKKKK.........", "........KaLLLLLLLLLLLLLLLLaaaaaaaK........",
+    "........KaaaaaaaaaaaaaaaaaaaaaaaaK........", ".........KKKKKKKKKKKKKKKKKKKKKKKK.........",
+    "..........KHHHFFFFFFFFFFFFFFHHHK..........", "..........KHHHFFFFFFFFFFFFFFHHHK..........",
+    "..........KhhHFFWKFFFFFFWKFFHhhK..........", "..........KhhHFFKKFFFFFFKKFFHhhK..........",
+    "..........KFFFFFKKFFFFFFKKFFFFFK..........", "..........KKFFFFKKFFFFFFKKFFFFKK..........",
+    "...........KfPPPFFFKFFKFFFPPPfK...........", "...........KKfFFFFFFKKFFFFFFfKK...........",
+    "............KKKffffffffffffKKK............", "..............KKkkkkkkkkkkKK..............",
+    "............KKKKKKKKKKKKKKKKKK............", "...........KKKAWWWkkkkkkWWWAKKK...........",
+    "..........KKWKAWWWkkkkkkWWWAKWKK..........", ".........KKWWKAWWWWWWWWWWWWAKWWKK.........",
+    "........KKWWWKAWWWWWWWWWWWWAKWWWKK........", ".......KKWWWWKKKKKKKKKKKKKKKKWWWWKK.......",
+    ".......KWWWWKLLLLLLLLLLLLLaaaKWWWWK.......", ".......KWWWWKAAAAAAAAAAAAAaaaKWWWWK.......",
+    ".......KWWWWKAAAAAAAAAAAAAaaaKWWWWK.......", ".......KwwwWKAAAAAAKKKKAAAaaaKWwwwK.......",
+    ".......KwwwWKAAAAAKRRRRKAAaaaKWwwwK.......", ".......KwwwWKAAAAKRRRRRRKAaaaKWwwwK.......",
+    ".......KwwwWKAAAAKKRWWRKKAaaaKWwwwK.......", ".......KwwwWKAAAAKKKWWKKKAaaaKWwwwK.......",
+    ".......KwwwWKAAAAKKWWWWKKAaaaKWwwwK.......", ".......KwwwWKAAAAAKWWWWKAAaaaKWwwwK.......",
+    ".......KwwwWKAAAAAAKKKKAAAaaaKWwwwK.......", "KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK",
+    "KBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBK", "KbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbK",
+    "KbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbK", "KbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbK",
+  },
+}
+
 return PcPictures

@@ -6,8 +6,9 @@ and a yard behind to grow BERRIES and keep a pen.
 
 Status: the ideas were approved by gpicart on 2026-12-29. PR 1, Celadon's house
 with its bed and its PC (`src/Homes.lua`, `src/OwnHomes.lua`), and PR 2,
-decorating (`src/HomeDecor.lua`), are in `main`; PR 3, the decoration counter,
-is written (`src/DecorCounter.lua`). The rules of
+decorating (`src/HomeDecor.lua`), are in `main`, and so is PR 3, the decoration
+counter (`src/DecorCounter.lua`). PR 4, HIRE and the SHOP clerk, is written
+(`src/HomeClerks.lua`, `src/HirePage.lua`, `src/ClerkPlacing.lua`). The rules of
 [plan.md](plan.md) apply here too. Kanto goes to `main`; Johto's house goes to
 the branch `johto`.
 
@@ -80,9 +81,11 @@ down, put it away.
 
 ## The clerks
 
-Hired at the house's PC, paid once per region. From then on the clerk is a
-piece of that house's list: placed, moved and put away with DECORATE.
-Nobody has to be hired to have another.
+Hired at the house's PC, paid once per region. Once paid, the clerk is put in
+the room as a decoration is, on the same screen. HIRE moves them or gives them
+the day off, and calls them back for nothing; DECORATE's PUT AWAY works on them
+too. Nobody has to be hired to have another. Clerks take none of the 16 places
+of the decorations.
 
 | Clerk | What they do | Price | Comes from |
 | --- | --- | --- | --- |
@@ -169,10 +172,7 @@ Throwaway drivers on engine v0.4.20, played in the game:
 - Both façades were seen in the game. Their doors do not open yet.
 
 **Not tried yet**, so first in their PR: planting and watering by hand in a
-yard, and trees that grow while the player is in another region; a clerk drawn
-again on coming back (the engine skips whoever is not on a desk or a mat);
-whether clerks can be kept out of the 16 pieces. If they cannot, a clerk takes
-one of the 16, and this plan will say so.
+yard, and trees that grow while the player is in another region.
 
 ## How it is built
 
@@ -185,12 +185,13 @@ one of the 16, and this plan will say so.
   (`src/DecoratedRoom.lua`, `src/PieceSheet.lua`), so any floor and wall will
   do. A place's `decor` says where things go. Each room has the 14 hidden dolls
   the engine needs.
-- A clerk is a piece registered with `mod_decorations.lua`, with a number over
-  120, whose object gets the script of their shop.
+- A clerk is a person of the house's map with a script of their own, hidden by
+  a flag until they work there. Only while in hand are they a piece for
+  Emerald's screen, with a number over 1000 that nothing keeps.
 - Advance Items, Movesets and Learning export the script of their person, so
   that this mod opens it without copying it.
 - Emerald's pieces are kept by Emerald's own numbers, as the game does in its
-  bases. The clerks will be kept by name.
+  bases. The clerks are kept by name.
 
 ## The pull requests
 
