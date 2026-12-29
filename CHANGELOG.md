@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- CIANWOOD CITY stands on its beach: one open floor of sand, as in Crystal, with small gardens by the houses. Before, thin strips of grass and pieces of cliff cut the sand. The beaches of CHERRYGROVE CITY, OLIVINE CITY and ROUTES 34 and 40 end in foam by the sea and in grass by the grass too.
+- The sign of CIANWOOD CITY's POKé SEER says where the house is: up ahead, to the north.
 - Every POKéMON on the maps cries when you talk to it. A few of Kanto's and Hoenn's did not: CERULEAN CITY's SLOWBRO, PEWTER CITY's JIGGLYPUFF, MT. CHIMNEY's POOCHYENA and those in the gardens of the DAY CARES.
 - With the RUNNING SHOES you can run everywhere, in every region: in houses, shops, POKéMON CENTERS and GYMS too, and in long grass.
 - Fixed: when somebody opened a shop in Kanto or Johto, "How may I serve you?" took the place of their greeting as soon as it was written, as with the farmer who sells MOOMOO MILK. The greeting stays while you choose between BUY, SELL and QUIT.
