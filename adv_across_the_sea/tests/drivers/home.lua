@@ -11,6 +11,7 @@ local CeladonHouse = require("mods.adv_across_the_sea.src.CeladonHouse")
 local Homes = require("mods.adv_across_the_sea.src.Homes")
 local CITY, HOME, DOOR, PRICE = CeladonHouse.MAP, CeladonHouse.INSIDE, CeladonHouse.DOOR, CeladonHouse.PRICE
 local SOLD = Homes.flags + Homes.story.flags[CeladonHouse.SOLD]
+local PRESENT = Homes.vars + Homes.story.vars.CELADON_HOME_PRESENT -- home_decor.lua plays the first visit
 local MONEY, STILL = 23000, 30
 
 -- Walks that way as far as a cell, one at a time.
@@ -23,12 +24,13 @@ end
 
 local function said(text, what) Kit.check(Kit.wasSaid(text), what) end
 
+local function visited() M.Flags.setVar(M.Space.store, nil, PRESENT, 1) end
+
 local function talk(x, y, facing, button)
   Kit.go(CITY, x, y, facing)
   Kit.tap("a", 40)
   Kit.finish(button)
 end
-
 
 local function locked()
   Kit.go(CITY, DOOR.x, DOOR.y + 1, "up")
@@ -71,6 +73,7 @@ local function buys()
 end
 
 local function enters()
+  visited()
   Kit.go(CITY, DOOR.x, DOOR.y + 1, "up")
   Kit.tap("a", 40)
   Kit.finish()
@@ -83,6 +86,7 @@ local function enters()
 end
 
 local function sleeps()
+  visited()
   M.Party.giveMon(Kit.session(), 25, 30)
   local mon = Kit.session().party[1]
   mon.hp = 1
@@ -95,6 +99,7 @@ local function sleeps()
 end
 
 local function usesPc()
+  visited()
   Kit.go(HOME, 8, 3, "up")
   Kit.tap("a", 60)
   Kit.press("a", function() return not M.Message.isOpen() or M.Boxes.isOpen() end, 6)
@@ -111,6 +116,7 @@ local function usesPc()
 end
 
 local function goesOn()
+  visited()
   Kit.go(HOME, 6, 5, "down")
   Kit.saveAndContinue()
   Kit.equal(Kit.where(), HOME .. " 6,5", "the game goes on inside")

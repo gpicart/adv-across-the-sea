@@ -17,6 +17,7 @@ local ROOT = {
   storage = { scene = "storage", color = "f0968c", words = "Your POKéMON, in their BOXES." },
   player = { scene = "player", color = "b0dca8", words = "The items and the MAIL you keep here." },
   hall = { scene = "hall", color = "c4b4f0", words = "The teams that beat the POKéMON LEAGUE." },
+  decorate = { scene = "decoration", color = "f8bccc", words = "Put your decorations in this house." },
   quit = { scene = "off", color = OFF, words = "Turn off the PC." },
 }
 local PLAYER = {

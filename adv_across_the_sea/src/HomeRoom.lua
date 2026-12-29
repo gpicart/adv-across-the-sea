@@ -49,21 +49,21 @@ local function wall(c)
   c:boxes({ { PANEL[4], 0, 29, c.width, 1 }, { OAK[2], 0, 30, c.width, 1 }, { INK, 0, 31, c.width, 1 } })
 end
 
--- With curtains tied at their sides.
+-- With curtains tied at their sides; as high as a cell, for what hangs below.
 local function window(c, x)
-  c:boxes({ { INK, 0, 4, 34, 15 }, { WHITE, 1, 5, 32, 13 }, { SKY[3], 2, 6, 30, 3 }, { SKY[2], 2, 9, 30, 4 },
-    { SKY[1], 2, 13, 30, 1 }, { GRASS[1], 2, 14, 30, 1 }, { GRASS[2], 2, 15, 30, 2 }, { WHITE, 16, 5, 2, 13 },
-    { OAK[1], -1, 18, 36, 1 }, { OAK[3], -1, 19, 36, 1 } }, x)
-  c:boxes({ { WHITE, 9, 7, 4, 1 }, { WHITE, 8, 8, 6, 1 }, { WHITE, 21, 9, 5, 1 } }, x)
-  for line = 0, 12 do
-    local wide = line < 4 and 8 - line or line < 8 and 5 or 6
+  c:boxes({ { INK, 0, 2, 34, 13 }, { WHITE, 1, 3, 32, 11 }, { SKY[3], 2, 4, 30, 2 }, { SKY[2], 2, 6, 30, 3 },
+    { SKY[1], 2, 9, 30, 1 }, { GRASS[1], 2, 10, 30, 1 }, { GRASS[2], 2, 11, 30, 2 }, { WHITE, 16, 3, 2, 11 },
+    { OAK[1], -1, 14, 36, 1 }, { OAK[3], -1, 15, 36, 1 } }, x)
+  c:boxes({ { WHITE, 9, 5, 4, 1 }, { WHITE, 8, 6, 6, 1 }, { WHITE, 21, 7, 5, 1 } }, x)
+  for line = 0, 10 do
+    local wide = line < 3 and 8 - line or line < 7 and 5 or 6
     for _, side in ipairs({ x + 1, x + 33 - wide }) do
-      c:box(QUILT[2], side, 5 + line, wide, 1)
-      for column = side, side + wide - 1, 3 do c:dot(QUILT[3], column, 5 + line) end
+      c:box(QUILT[2], side, 3 + line, wide, 1)
+      for column = side, side + wide - 1, 3 do c:dot(QUILT[3], column, 3 + line) end
     end
   end
-  c:boxes({ { GOLD[2], 1, 12, 5, 1 }, { GOLD[2], 28, 12, 5, 1 }, { INK, -2, 3, 38, 1 },
-    { GOLD[2], -2, 2, 38, 1 } }, x)
+  c:boxes({ { GOLD[2], 1, 9, 5, 1 }, { GOLD[2], 28, 9, 5, 1 }, { INK, -2, 1, 38, 1 },
+    { GOLD[2], -2, 0, 38, 1 } }, x)
 end
 
 -- What the sun paints on the boards under a window.
@@ -100,9 +100,9 @@ function HomeRoom.draw(room)
     c:box(BLACK, 0, 0, c.width, c.height)
     floor(c)
     wall(c)
-    window(c, 22)
+    window(c, 6)
     window(c, 167)
-    sun(c, 34, WALL + 12)
+    sun(c, 40, WALL + 12)
     sun(c, 172, WALL + 12)
     backDoor(c, 96)
     frontMat(c, 88, c.height - CELL * 2)

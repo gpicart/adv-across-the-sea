@@ -20,5 +20,5 @@ return {
   files = {},
   places = { require(folder .. "PlaceCeladonHome") },
   visits = { CeladonHouse.visit },
-  story = { flags = { [CeladonHouse.SOLD] = 1 }, vars = {} },
+  story = { flags = { [CeladonHouse.SOLD] = 1 }, vars = { CELADON_HOME_PRESENT = 1 } },
 }
