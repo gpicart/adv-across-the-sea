@@ -7,6 +7,9 @@
 --          `false`, for who is seen from the front instead
 --   still  or only one picture, for what is always seen the same way
 --   dull   it lies in the ice or the water, which doesn't mirror it
+--   turns  it never stops moving: how many pictures it has, all of them drawn
+--          by its `draw(pixels)`
+--   flat   it lies on the ground around its cell, under whoever passes by
 --   wide   the sheet is two cells wide, with the drawing in the middle
 --   dressed  walks as the player does when it is them (src/CharacterWalk.lua)
 --   lent   who is seen as in a game of the player's own, Kanto's when `from` says
@@ -18,6 +21,7 @@
 -- src/LeagueCast.lua, and Ethan and Lyra in src/JohtoHeroes.lua.
 local folder = (...):gsub("[^.]+$", "")
 local Joinery = require(folder .. "Joinery")
+local WhirlpoolArt = require(folder .. "WhirlpoolArt")
 
 local JohtoCast = {}
 
@@ -225,15 +229,7 @@ JohtoCast.murkrow = {
   },
 }
 
-JohtoCast.whirlpool = {
-  dull = true,
-  still = {
-    "................", "....WWWWWWWW....", "..WWccccccccWW..", ".WccTTTTTTTTccW.",
-    ".WcTWWWWWWWTTcW.", "WcTWccccccTWTTcW", "WcTWcTqqqTcTWTcW", "WcTWcqWWqqTcWTcW",
-    "WcTWcqWqQqTcWTcW", "WcTTWcTqqTTcWTcW", "WccTWWcccccWWTcW", ".WcTTTWWWWWTTcW.",
-    ".WWccTTTTTTTccW.", "..WWWccccccWWW..", "....WWWWWWWW....", "................",
-  },
-}
+JohtoCast.whirlpool, JohtoCast.smallWhirlpool = WhirlpoolArt.whole, WhirlpoolArt.small
 
 for _, file in ipairs({ "JohtoPeople", "LeagueCast" }) do
   for name, one in pairs(require(folder .. file)) do JohtoCast[name] = one end

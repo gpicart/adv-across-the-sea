@@ -219,6 +219,7 @@
 --     who waits there (src/SilverPass.lua, src/WestDoor.lua), and where Silver
 --     trains after it in src/SilverWeek.lua; how they all look is in
 --     src/OwnPictures.lua, src/Strides.lua, src/JohtoCast.lua,
+--     src/WhirlpoolArt.lua,
 --     src/JohtoPeople.lua,
 --     src/JohtoPortraits.lua, src/StoryPortraits.lua, src/LeagueCast.lua and
 --     src/LeaguePortraits.lua; who lives next door is in
@@ -1282,7 +1283,7 @@ local function installOwnLooks(m, engine, region, kanto)
   local cache = engine.Dataset.cache()
   local pictures = m.OwnPictures.new(region.drawn, region.sprites, engine.OwExtract,
     function() return cache:read(COMMON_MAN) end)
-  pictures:keepDull(engine.Objects)
+  pictures:keep(engine.Objects, engine.TileAnimation)
   borrowPeople(engine, pictures, kanto)
   local import = m.OwnImport.new(region, m.MapThings,
     m.HostTiles.new(kanto.import, engine.NativePack.decodePalettes), pictures)

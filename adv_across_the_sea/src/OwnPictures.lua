@@ -12,6 +12,9 @@ local FRONT, WIDTH, HEIGHT, FRAMES = 64, 16, 32, 9
 local WIDE = 32 -- who is `wide` in src/JohtoCast.lua
 local EMPTY = "\0\0\0\0"
 local FRONT_VIEW, SIDE_VIEW = 1, 3
+local TICKS = 5 -- how long each picture of what turns is seen
+local APART = 3 -- pictures that one is ahead of another in the row above it
+local LOWER, UNDER = 8, 255 -- for what lies flat: to the middle of its cell, and behind everybody
 
 local function paint(width, height, draw)
   local canvas, out = {}, {}
@@ -77,6 +80,7 @@ function OwnPictures:walk(name)
   local who = self.cast[name]
   if who.dressed then return self.dressed(name) end
   if who.lent then return lent(who, self.sheetOf(who)) end
+  if who.turns then return paint(widthOf(who), HEIGHT * who.turns, who.draw) end
   if who.still then return still(who, who.colors or self.cast.COLORS) end
   return whole(who, self.cast.COLORS)
 end
@@ -91,18 +95,31 @@ function OwnPictures:borrow(sheetOf) self.sheetOf = sheetOf end
 function OwnPictures:meta(number)
   local sheet, who = assert(self.owExtract.decodeMeta(self.like())), self.cast[self.order[number]]
   sheet.graphicsId, sheet.width, sheet.height, sheet.frameCount =
-    self.first + number, who.wide and WIDE or WIDTH, HEIGHT, FRAMES
+    self.first + number, widthOf(who), HEIGHT, who.turns or FRAMES
   return self.owExtract.encodeMeta(sheet)
 end
 
--- Ice and water mirror whoever stands there, but not what lies in them.
-function OwnPictures:keepDull(objects)
-  local forDraw = objects.forDraw
+-- What someone on the map does by what they are: ice and water mirror whoever
+-- stands there, but not what lies in them.
+local function settle(object, who, ticks)
+  if who.dull then object.hideReflection = true end
+  if who.turns then object.customFrame = (math.floor(ticks / TICKS) + APART * (object.cellY or 0)) % who.turns end
+  if who.flat then object.raiseY, object.fixedPriority, object.subpriority = LOWER, true, UNDER end
+end
+
+-- `animation` is the engine's of the ground, of which each step is counted: its
+-- own counts begin again as each map says.
+function OwnPictures:keep(objects, animation)
+  local forDraw, step, ticks = objects.forDraw, animation.step, 0
+  function animation.step(...)
+    ticks = ticks + 1
+    return step(...)
+  end
   function objects.forDraw(...)
     local list = forDraw(...)
     for _, object in ipairs(list) do
       local who = self.cast[self.order[(tonumber(object.graphicsId) or 0) - self.first]]
-      if who and who.dull then object.hideReflection = true end
+      if who then settle(object, who, ticks) end
     end
     return list
   end

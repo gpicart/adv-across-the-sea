@@ -132,7 +132,7 @@ return {
         "We're going to tell on you. The MASTER\nwill be very angry!", "leapia"),
       ball(30, 4, "ball2", "DEN_CALCIUM", "ITEM_CALCIUM"),
       ball(5, 20, "ball3", "DEN_ELIXIR", "ITEM_MAX_ELIXIR"),
-      whirlpool(10, 20, "whirlpool", "DEN_WHIRLPOOL_CALM"),
+      whirlpool(10, 20, "whirlpool", "DEN_WHIRLPOOL_CALM", "smallWhirlpool"),
     },
     buried = {
       { 33, 29, "ITEM_REVIVE", hidden = "DEN_HIDDEN_REVIVE" },
