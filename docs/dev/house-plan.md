@@ -19,6 +19,9 @@ Johto's house goes to the branch `johto`.
 6. The TM clerk can be bought early. What is locked by badges is what they
    sell.
 7. The same clerk can be in both houses. Each region hires its own.
+8. The TRAINER costs ¥10,000: the player already has all of it elsewhere, and
+   pays only for the comfort.
+9. Olivine's house stands apart from the CAFE. Wall to wall looked crowded.
 
 ## The two houses
 
@@ -26,8 +29,8 @@ Johto's house goes to the branch `johto`.
 | --- | --- | --- |
 | Town | Celadon City | Olivine City |
 | Building | The row house beside the POKéMON CENTER, which has no door today | A new beach house beside the CAFE |
-| Door | 43,11: five cells from the CENTER's | 2,23: twelve cells from the CENTER's |
-| Made of | The city's own door blocks; one flower goes | A house of our own drawing, on what are now trees and a fence |
+| Door | 43,11: five cells from the CENTER's | 1,23: thirteen cells from the CENTER's |
+| Made of | The city's own door blocks; one flower goes | A small house of our own drawing, four cells wide, with two cells of grass between it and the CAFE |
 
 - Until it is bought the door is locked, and the seller stands beside it.
   They ask YES or NO, take the money and hand over the key. With too little
@@ -74,7 +77,7 @@ Nobody has to be hired to have another.
 | ITEMS | Battle items, type items, Berries and special Balls | ¥7,500 | Advance Items |
 | TMs | The new TMs | ¥7,500 | Advance Movesets |
 | MOVE TUTOR | The tutors' lessons | ¥7,500 | Advance Movesets |
-| TRAINER | EVs, IVs and natures, asked first | ¥25,000 | Advance Learning |
+| TRAINER | EVs, IVs and natures, asked first | ¥10,000 | Advance Learning |
 
 - **All can be hired from the first day.** What each one sells or teaches
   unlocks with the same badges as elsewhere, so no house is a shortcut. The
