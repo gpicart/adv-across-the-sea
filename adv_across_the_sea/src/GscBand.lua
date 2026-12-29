@@ -13,10 +13,10 @@
 --            game's songs give it do not pass.  Not for brass: the game plays
 --            its trumpets and horns as hard up there, and softer they sound
 --            dull at the top of each phrase
---   apart    how much of its length a quick note lasts, for one that is tongued:
---            stuck to the next one a trumpet sounds like an organ
 --   share    how much of the others' volume it has in a mix, when its recording
 --            is far louder than theirs
+--   under    who plays an octave under it when it sings, and how loud: alone it
+--            is thin
 --   isChip   it is one of the chip's voices, and takes none of the recordings'
 --   short    it dies by itself, so it neither trembles nor fades
 local SongChips = require((...):gsub("[^.]+$", "") .. "SongChips")
@@ -56,7 +56,7 @@ GscBand.INSTRUMENTS = {
   harp = from(94, 46, 1.35, { home = 78, low = 67, high = 96, short = true, sweet = 89 }),
   timpani = from(118, 47, 0.9, { home = 42, low = 40, high = 55, short = true, tune = -16 }),
   strings = from(55, 48, 0.8, { home = 74, low = 48, high = 93, sweet = 84 }),
-  trumpet = from(53, 56, 1.3, { home = 72, low = 52, high = 88, apart = 0.7 }),
+  trumpet = from(53, 56, 1.3, { home = 72, low = 52, high = 88, under = { "horn", 0.72 } }),
   tuba = from(15, 58, 0.8, { home = 50, low = 28, high = 58 }),
   horn = from(53, 60, 0.66, { home = 67, low = 46, high = 86 }),
   flute = from(15, 73, 0.84, { home = 82, low = 67, high = 95, sweet = 82 }),

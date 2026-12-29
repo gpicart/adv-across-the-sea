@@ -1,10 +1,12 @@
--- How a held note lives in the songs of the game itself: it begins full, after
--- a while it trembles, and then it dies away, or comes back to lead to the
--- next one.  Without it a recording that goes round sounds like a machine.
+-- How a held note lives in the songs of the game itself: it is as full at its
+-- end as when it began, and after a while it trembles.  Only one in five dies
+-- away: the longest ones, and those that a silence follows.  Without it a
+-- recording that goes round sounds like a machine.
 local SongBreath = {}
 
 local HELD = 20 -- ticks, 24 to a quarter: what is shorter is left alone
 local LONG = 66 -- from here on it can come back
+local HALF = 48 -- and from here on it dies away when a silence follows
 local STEP = 4 -- ticks between a volume and the next
 local TREMBLE = 5
 local AFTER = 0.45 -- of its length: when it begins to tremble
@@ -28,6 +30,7 @@ function SongBreath.of(note, next)
   if note.length < HELD then return out end
   local isJoined = next ~= nil and next - (note.at + note.length) <= STEP
   local isLong = note.length >= LONG
+  local fades = isLong or not isJoined and note.length >= HALF
   local tremblesAt, trembles = note.length * AFTER, false
   for tick = STEP, note.length - 1, STEP do
     if not next or note.at + tick < next then
@@ -35,7 +38,7 @@ function SongBreath.of(note, next)
         out[#out + 1], trembles = { at = note.at + tick, tremble = TREMBLE }, true
       end
       local loud = level(tick / note.length, isLong, isJoined)
-      if loud < 1 then out[#out + 1] = { at = note.at + tick, volume = loud } end
+      if fades and loud < 1 then out[#out + 1] = { at = note.at + tick, volume = loud } end
     end
   end
   return out
