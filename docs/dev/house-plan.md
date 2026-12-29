@@ -17,6 +17,11 @@ counter (`src/DecorCounter.lua`). PR 4 is HIRE and the SHOP clerk
 [plan.md](plan.md) apply here too. Kanto goes to `main`; Johto's house goes to
 the branch `johto`.
 
+PR 9 is Johto's house (`src/Route40House.lua`, `src/PlaceRoute40Home.lua`,
+`src/PlaceRoute40Yard.lua`, `src/BeachRoom.lua`) and Goldenrod's counter;
+`src/HouseSale.lua` has what both houses share, and `src/Homes.lua` a row for
+each.
+
 **Changed since** (gpicart, 2026-12-29): Johto's house goes on ROUTE 40, on the
 line of its fence, with its door at 19,3, and not in Olivine City; and the way
 from a yard into the house is two cells wide, as its path. After Johto, the
@@ -46,10 +51,10 @@ clerks and a yard go to Hoenn's SECRET BASES too (PR 10).
 
 | | Kanto | Johto |
 | --- | --- | --- |
-| Town | Celadon City | Olivine City |
-| Building | A new row house to the right of the POKéMON CENTER, where trees stand today | A new beach house beside the CAFE |
-| Door | 53,11: five cells from the CENTER's | 1,23: thirteen cells from the CENTER's |
-| Made of | The city's own blocks, over cells 52,7 to 55,11 | A small house of our own drawing, four cells wide, with two cells of grass between it and the CAFE |
+| Place | Celadon City | Route 40, beside Olivine City |
+| Building | A new row house to the right of the POKéMON CENTER, where trees stand today | A new beach house on the line of the fence, before the woods |
+| Door | 53,11: five cells from the CENTER's | 19,3 |
+| Made of | The city's own blocks, over cells 52,7 to 55,11 | A small house of our own drawing, four cells wide; the top of its roof is on the woods' map |
 
 - Until it is bought the door is locked, and the seller stands beside it.
   They ask YES or NO, take the money and hand over the key. With too little
@@ -66,7 +71,7 @@ clerks and a yard go to Hoenn's SECRET BASES too (PR 10).
 ## Inside
 
 One room each, drawn for this: wooden floor and warm wallpaper in Celadon,
-pale boards and sea blue in Olivine. A picture of each goes to gpicart before
+pale boards and sea blue on Route 40. A picture of each goes to gpicart before
 it is coded.
 
 - **Fixed**: a bed that heals the party, and a PC. The engine has no beds

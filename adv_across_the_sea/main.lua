@@ -239,17 +239,21 @@
 --     src/GsBall.lua, src/GsBallStory.lua and src/CelebiVisit.lua, and
 --     the BUG-CATCHING CONTEST in src/BugContest.lua, src/ContestScore.lua
 --     and src/ContestSteps.lua;
---   * a house to buy in Celadon City (src/Homes.lua, src/OwnHomes.lua,
---     src/CeladonHouse.lua, src/PlaceCeladonHome.lua), whose room is drawn
---     by us (src/HomeRoom.lua, src/HomePieces.lua, src/HomeCanvas.lua), with
---     its PC (src/RoomPcs.lua) and decorated as a SECRET BASE is
+--   * a house to buy in Celadon City and one on Route 40 (src/Homes.lua,
+--     src/OwnHomes.lua, src/HouseSale.lua, src/CeladonHouse.lua,
+--     src/PlaceCeladonHome.lua, src/Route40House.lua,
+--     src/PlaceRoute40Home.lua, src/HomeTalk.lua), whose rooms are drawn by
+--     us (src/HomeRoom.lua, src/BeachRoom.lua, src/HomePieces.lua,
+--     src/HomeCanvas.lua), with their PC (src/RoomPcs.lua) and decorated as
+--     a SECRET BASE is
 --     (src/HomeDecor.lua, src/HomePc.lua, src/DecoratedRoom.lua,
 --     src/PieceSheet.lua, src/PiecePreview.lua), with what the DEPT. STORE
---     of that city sells for it (src/DecorCounter.lua), and the clerks who
+--     of a city sells for it (src/DecorCounter.lua), and the clerks who
 --     are hired for it (src/HomeClerks.lua, src/HirePage.lua,
---     src/ClerkPlacing.lua, src/ClerkShop.lua); behind it, a yard
---     (src/PlaceCeladonYard.lua, src/HomeYard.lua, src/YardThings.lua,
---     src/RowHomes.lua, src/HoneyTree.lua) with its garden
+--     src/ClerkPlacing.lua, src/ClerkShop.lua); behind each, a yard
+--     (src/PlaceCeladonYard.lua, src/PlaceRoute40Yard.lua,
+--     src/HomeYard.lua, src/YardThings.lua, src/RowHomes.lua,
+--     src/HoneyTree.lua) with its garden
 --     (src/HomeGarden.lua), its pen (src/HomePen.lua, src/PenVisitors.lua,
 --     src/PenArt.lua, src/PenPage.lua, src/PenScreen.lua), and what is
 --     improved in it (src/HomeWorks.lua);
@@ -1590,7 +1594,8 @@ return function(mod)
       if row.owns(mapId) then return row.region.id end
     end
   end
-  local homes = m.OwnHomes.new(m.Homes, engine, regions[1], mod.save, mod.find, function() return clockOf(mod) end)
+  local homes = m.OwnHomes.new(m.Homes, engine, { kanto = regions[1], johto = johto and johto.progress,
+    save = mod.save, find = mod.find, now = function() return clockOf(mod) end })
   homes:install(m.MapThings, m.HostTiles.new(regions[1].import, engine.NativePack.decodePalettes))
   mod.events:on("map.entered", function() homes.pen:pass() end)
   local cast = installCharacters(m, engine, regions, mod)

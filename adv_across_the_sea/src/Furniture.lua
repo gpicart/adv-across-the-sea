@@ -50,6 +50,7 @@ local GreenhouseFloor = require(folder .. "GreenhouseFloor")
 local GymPieces = require(folder .. "GymPieces")
 local GuestThings = require(folder .. "GuestThings")
 local HideoutPieces = require(folder .. "HideoutPieces")
+local BeachRoom = require(folder .. "BeachRoom")
 local HomePieces = require(folder .. "HomePieces")
 local HomeRoom = require(folder .. "HomeRoom")
 local IceFloor = require(folder .. "IceFloor")
@@ -112,6 +113,7 @@ Furniture.walls = {
   casino = CasinoPieces.wall,
   ruins = { pair = RuinPieces.PAIR, rows = { 0x284, 0x287, 0x2DC }, floor = 0x288, shade = 0x290 },
   ownHouse = { draw = HomeRoom.draw },
+  beachHome = { draw = BeachRoom.draw },
 }
 
 OldRoomWalls.add(Furniture.walls)
@@ -143,6 +145,14 @@ end
 
 local NOBODY = { "##", "##", "##" }
 
+local function ownBed(style)
+  return { draw = function() return HomePieces.bed(style) end, high = 3, flat = true, solid = { "..", "##", "##" } }
+end
+
+local function ownDesk(style)
+  return { draw = function() return HomePieces.desk(style) end, high = 2, flat = true, solid = { "..", "p#" } }
+end
+
 Furniture.pieces = {
   -- Against a wall.
   sink = { rows = { { 0x020, 0x020 }, { 0x031, 0x032 }, { 0x039, 0x03A } } },
@@ -165,8 +175,8 @@ Furniture.pieces = {
   computer = { rows = { { 0x06D, 0x06E }, { 0x075, 0x076 }, { 0x07D, 0x07E } } },
   healer = { pair = "oak_lab", rows = { { 0x2B8, 0x2B9 }, { 0x2C0, 0x2C1 }, { 0x2DC, 0x2DD } }, solid = NOBODY },
   -- Those of a house of the player's; `p` is where the PC is.
-  homeBed = { draw = HomePieces.bed, high = 3, flat = true, solid = { "..", "##", "##" } },
-  homeDesk = { draw = HomePieces.desk, high = 2, flat = true, solid = { "..", "p#" } },
+  homeBed = ownBed("city"), homeDesk = ownDesk("city"),
+  beachBed = ownBed("beach"), beachDesk = ownDesk("beach"),
   -- On the wall.
   window = { rows = { { 0x021, 0x022 }, { 0x029, 0x02A } } },
   woodenWindow = { rows = { { 0x118, 0x160 }, { 0x120, 0x168 } } },

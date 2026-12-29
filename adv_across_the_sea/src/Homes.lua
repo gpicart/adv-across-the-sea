@@ -1,26 +1,47 @@
 -- The houses that the player can buy (docs/dev/house-plan.md), as a region
 -- read from no game (src/Johto.lua says what each value is): their maps are
 -- added to those of the region they are in, by the letters their names begin
--- with, and are open whether Johto is or not.
+-- with.  Celadon City's is open whether Johto is or not.
 local folder = (...):gsub("[^.]+$", "")
 local CeladonHouse = require(folder .. "CeladonHouse")
 local DecorCounter = require(folder .. "DecorCounter")
 local HomeClerks = require(folder .. "HomeClerks")
 local HomePen = require(folder .. "HomePen")
 local HomeYard = require(folder .. "HomeYard")
-local CeladonYard = require(folder .. "PlaceCeladonYard")
+local Johto = require(folder .. "Johto")
+local Route40House = require(folder .. "Route40House")
 
--- The first number of what the clerks are hidden with, of the yard's, and of
--- those that hide the visitors of its pen.
-local CLERKS, CELADON_YARD, CELADON_PEN = 16, 8, 56
-local flags = HomeClerks.addFlags({ [CeladonHouse.SOLD] = 1 }, CeladonHouse.INSIDE, CLERKS)
-HomeYard.addFlags(flags, CeladonYard.yard, CELADON_YARD)
-HomePen.addFlags(flags, CeladonYard.yard, CELADON_PEN)
+-- `yard` and `home` are files of places; and the first number of what each
+-- house keeps in the save: `sold`, what its clerks are hidden with, its
+-- yard's, and those that hide the visitors of its pen.  A new house goes last.
+local HOUSES = {
+  { house = CeladonHouse, home = require(folder .. "PlaceCeladonHome"), yard = require(folder .. "PlaceCeladonYard"),
+    present = "CELADON_HOME_PRESENT", sold = 1, clerks = 16, works = 8, pen = 56, isOpen = true },
+  { house = Route40House, home = require(folder .. "PlaceRoute40Home"), yard = require(folder .. "PlaceRoute40Yard"),
+    present = "ROUTE_40_HOME_PRESENT", sold = 2, clerks = 32, works = 24, pen = 59, isOpen = Johto.open },
+}
+
+-- The numbers are the same with Johto closed; its maps are not there.
+local flags, vars, places, houses = {}, {}, {}, {}
+local visits = { DecorCounter.visit(DecorCounter.CELADON) }
+for number, row in ipairs(HOUSES) do
+  flags[row.house.SOLD], vars[row.present] = row.sold, number
+  HomeClerks.addFlags(flags, row.house.INSIDE, row.clerks)
+  HomeYard.addFlags(flags, row.yard.yard, row.works)
+  HomePen.addFlags(flags, row.yard.yard, row.pen)
+  if row.isOpen then
+    houses[#houses + 1] = row.house
+    places[#places + 1] = row.home
+    places[#places + 1] = row.yard
+    visits[#visits + 1] = row.house.visit
+  end
+end
+if Johto.open then visits[#visits + 1] = DecorCounter.visit(DecorCounter.GOLDENROD) end
 
 return {
   id = "homes",
   tag = "homes.",
-  mapPrefixes = { "FR_CELADON_HOME" },
+  mapPrefixes = { "FR_CELADON_HOME", "JO_ROUTE_40_HOME" },
   -- Few of each, among numbers that no game uses.
   flags = 0x2F50,
   vars = 0x2FF50,
@@ -31,7 +52,8 @@ return {
   sprites = 50000,
   trainers = 16000,
   files = {},
-  places = { require(folder .. "PlaceCeladonHome"), CeladonYard },
-  visits = { CeladonHouse.visit, DecorCounter.visit },
-  story = { flags = flags, vars = { CELADON_HOME_PRESENT = 1 } },
+  houses = houses, -- src/HouseSale.lua
+  places = places,
+  visits = visits,
+  story = { flags = flags, vars = vars },
 }

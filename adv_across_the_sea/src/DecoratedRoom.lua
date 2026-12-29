@@ -116,4 +116,8 @@ function DecoratedRoom:paint(block)
   return under, top
 end
 
+-- Nothing sways in these rooms (src/BlockFiles.lua asks).
+function DecoratedRoom.frames() return 0 end
+function DecoratedRoom.sways() return false end
+
 return DecoratedRoom

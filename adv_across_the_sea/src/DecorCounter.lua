@@ -1,8 +1,9 @@
--- The counter of decorations of Celadon City's DEPT. STORE, on 4F: what
+-- The counters of decorations of the DEPT. STOREs of Celadon City and
+-- Goldenrod City, on 4F, whose floors are the same: what
 -- Hoenn's shops sell, at the same prices, for the houses, the bedroom or a
 -- SECRET BASE.  The shop is the engine's (src/PadShop.lua draws it); it asks
 -- first for a kind, and goes straight to its list.
-local DecorCounter = { MAP = "FR_CELADON_CITY_DEPARTMENT_STORE_4F" }
+local DecorCounter = { CELADON = "FR_CELADON_CITY_DEPARTMENT_STORE_4F", GOLDENROD = "JO_GOLDENROD_STORE_4F" }
 
 local MENU, SOLD_IN, KEY = "decorKinds", "decorations", "homes:mart:"
 local ON_GLASS = 7
@@ -103,22 +104,24 @@ end
 -- On the glass, not at the edge of it.
 local function shown(who, x, y) return { who, x, y, "down", raised = ON_GLASS } end
 
--- Who and what there is of it in the store (src/OwnVisits.lua).
-DecorCounter.visit = {
-  id = DecorCounter.MAP,
-  people = {
-    { "OBJ_EVENT_GFX_CLERK", 10, 6, "down", talk = sells() },
-    shown("OBJ_EVENT_GFX_PIKACHU_DOLL", 9, 7), shown("OBJ_EVENT_GFX_JIGGLYPUFF_DOLL", 11, 7),
-    shown("OBJ_EVENT_GFX_BALL_CUSHION", 9, 9), shown("OBJ_EVENT_GFX_MARILL_DOLL", 11, 9),
-  },
-  -- The cases have words of their own, also for who asks over one.
-  signs = {
-    { 10, 7, sells() },
-    { 9, 7, "It's a PIKACHU DOLL. It smiles at\neverybody who goes by." },
-    { 11, 7, "It's a JIGGLYPUFF DOLL. This one\ndoesn't sing." },
-    { 9, 9, "A cushion like a POKé BALL.\nIt looks soft!" },
-    { 11, 9, "It's a MARILL DOLL. It would look\nnice on a table." },
-  },
-}
+-- Who and what there is of it in the store of `mapId` (src/OwnVisits.lua).
+function DecorCounter.visit(mapId)
+  return {
+    id = mapId,
+    people = {
+      { "OBJ_EVENT_GFX_CLERK", 10, 6, "down", talk = sells() },
+      shown("OBJ_EVENT_GFX_PIKACHU_DOLL", 9, 7), shown("OBJ_EVENT_GFX_JIGGLYPUFF_DOLL", 11, 7),
+      shown("OBJ_EVENT_GFX_BALL_CUSHION", 9, 9), shown("OBJ_EVENT_GFX_MARILL_DOLL", 11, 9),
+    },
+    -- The cases have words of their own, also for who asks over one.
+    signs = {
+      { 10, 7, sells() },
+      { 9, 7, "It's a PIKACHU DOLL. It smiles at\neverybody who goes by." },
+      { 11, 7, "It's a JIGGLYPUFF DOLL. This one\ndoesn't sing." },
+      { 9, 9, "A cushion like a POKé BALL.\nIt looks soft!" },
+      { 11, 9, "It's a MARILL DOLL. It would look\nnice on a table." },
+    },
+  }
+end
 
 return DecorCounter

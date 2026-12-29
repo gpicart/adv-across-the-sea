@@ -43,6 +43,34 @@ end
 function HarbourHomes.coral() return JohtoHouses.cabinOf(CORAL, NAVY[2], NAVY, PLASTER, shutters(NAVY)) end
 function HarbourHomes.sand() return JohtoHouses.cabinOf(TEAL, CORAL[3], RED, SAND, shutters(RED)) end
 
+-- The house to buy (docs/dev/house-plan.md): four cells, white boards and a
+-- porch lamp.  Its door is on the second cell.
+local NEST = { w = 64, flat = 26, high = 11, deep = 36, seam = 4, lines = true }
+local function nest(c)
+  Parts.wall(c, PLASTER, 5, 2, { w = 53, inset = 5, foot = 69, roof = NEST })
+  c:box(NAVY[3], 6, 66, 51, 3)
+  Parts.post(c, PLASTER, 6, 51, 18, NAVY[3])
+  Parts.post(c, PLASTER, 51, 51, 18, NAVY[3])
+  Parts.door(c, NAVY, 17, 54, 15)
+  Parts.window(c, 39, 53, 1, 9, 10)
+  for _, x in ipairs({ 35, 51 }) do
+    c:box(INK, x, 52, 4, 12)
+    c:box(NAVY[2], x + 1, 53, 2, 10)
+  end
+  c:box(WOOD[3], 37, 64, 15, 3)
+  for i = 0, 4 do
+    c:box(LEAF[2], 37 + i * 3, 62, 3, 3)
+    c:box(i % 2 == 0 and RED[2] or GOLD[1], 38 + i * 3, 62, 2, 2)
+  end
+  c:box(INK, 27, 41, 10, 9)
+  c:box(GOLD[2], 28, 42, 8, 7)
+  c:box(GOLD[1], 28, 42, 8, 2)
+  c:box(RED[2], 30, 45, 4, 3)
+  c:box(RED[2], 31, 44, 2, 1)
+  Parts.roof(c, TEAL, 0, 2, NEST)
+end
+function HarbourHomes.nest() return Picture.draw(64, 72, nest) end
+
 local RING = { "..#####..", ".#RWWRR#.", "#RR###RR#", "#W#...#W#", "#W#...#W#", "#W#...#W#", "#RR###RR#", ".#RWWRR#.",
   "..#####.." }
 local FISH = { "...####...#", ".##SSSS#.##", "#S#SSSSS#S#", "#SSSSSSs#s#", ".##ssss#.##", "...####...#" }

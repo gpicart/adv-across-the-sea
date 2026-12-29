@@ -71,7 +71,7 @@ function HomePen.addSigns(signs, yard)
 end
 
 -- `world`: { places, isSet(flag of the story), setFlag(flag, isOn, adapters), save,
--- progress() as PenVisitors has it, now(), species: the engine's by name,
+-- progress(map) as PenVisitors has it, now(), species: the engine's by name,
 -- page: src/PenPage.lua }.
 function HomePen.new(engine, world)
   local self = setmetatable({ engine = engine, world = world, yards = {} }, HomePen)
@@ -100,7 +100,7 @@ end
 local function listOf(yard) return PenVisitors.LISTS[yard.pen.list] end
 
 function HomePen:update(yard)
-  local progress = self.world.progress()
+  local progress = self.world.progress(yard.home)
   PenVisitors.update(self:record(yard), PenVisitors.moment(self.world.now()), { list = listOf(yard),
     level = self:level(yard), badges = progress.badges, league = progress.league, random = math.random })
 end
@@ -152,7 +152,7 @@ end
 
 -- What the page of the sign shows.
 function HomePen:sign(yard)
-  local progress, groups, dex = self.world.progress(), {}, self.engine.Runtime.getSession().dex
+  local progress, groups, dex = self.world.progress(yard.home), {}, self.engine.Runtime.getSession().dex
   for i, group in ipairs(listOf(yard)) do
     local mons = {}
     for slot, name in ipairs(group.species) do

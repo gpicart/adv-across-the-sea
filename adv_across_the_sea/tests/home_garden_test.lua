@@ -85,7 +85,8 @@ trees.timeUpdate(nil, 0)
 t.equal(garden:basket(yard)["1"], 3, "what was ripe before is picked too")
 
 -- Hoenn's script, for the beds.
-local events = { MAP_A = { objects = { {}, { berryTreeId = 1, scriptKey = "tree" } } },
+local events = { JO_A = { objects = { { berryTreeId = 0x30050, scriptKey = "fruit" } } },
+  MAP_A = { objects = { {}, { berryTreeId = 1, scriptKey = "tree" } } },
   [place.id] = { objects = { { berryTreeId = 90 }, { scriptKey = "own" } } } }
 HomeGarden.bringScript(events, place.id)
 t.equal(events[place.id].objects[1].scriptKey .. events[place.id].objects[2].scriptKey, "treeown", "Hoenn's beds")

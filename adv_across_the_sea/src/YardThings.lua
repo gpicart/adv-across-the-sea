@@ -2,6 +2,7 @@
 -- and what is in it, the mat at the back door, and the houses that stand
 -- between the yard and the street (src/RowHomes.lua).
 local folder = (...):gsub("[^.]+$", "")
+local HarbourHomes = require(folder .. "HarbourHomes")
 local HoneyTree = require(folder .. "HoneyTree")
 local Parts = require(folder .. "HouseParts")
 local Picture = require(folder .. "Picture")
@@ -57,7 +58,19 @@ local function mat()
     for i = 0, 3 do c:box(WHITE, 12 + i, 7 + i, 8 - i * 2, 1) end
   end)
 end
+-- What of the house is over the edge of Route 40's map, on the next one's.
+local function roofTop()
+  local house = HarbourHomes.nest()
+  local over, pixels = house.height - 64, {}
+  for y = 0, over - 1 do
+    for x = 0, house.width - 1 do pixels[(16 - over + y) * house.width + x] = house.pixels[y * house.width + x] end
+  end
+  return { width = house.width, height = 16, pixels = pixels }
+end
 function Yard.add(all)
+  all.beachHouse = { cells = { 4, 4 }, high = 5, draw = HarbourHomes.nest }
+  all.beachHouseTop = { cells = { 4, 0 }, high = 1, draw = roofTop }
+  all.nest = { cells = { 4, 5 }, high = 5, draw = HarbourHomes.nest }
   all.backMat = { cells = { 2, 1 }, high = 1, flat = true, draw = mat }
   all.bed = { cells = { 1, 1 }, high = 1, flat = true, draw = bed }
   all.rail = { cells = { 1, 1 }, high = 1, draw = across(true, true) }

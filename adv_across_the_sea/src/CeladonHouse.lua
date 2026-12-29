@@ -1,6 +1,8 @@
 -- The house for sale in Celadon City, to the right of the POKéMON CENTER: a
 -- row house of the city's own blocks where trees and the end of a path were.
 -- The city is the player's own FireRed's; this puts a building on it.
+local HouseSale = require((...):gsub("[^.]+$", "") .. "HouseSale")
+
 local CeladonHouse = { MAP = "FR_CELADON_CITY", INSIDE = "FR_CELADON_HOME", YARD = "FR_CELADON_HOME_YARD",
   PRICE = 10000, SOLD = "CELADON_HOUSE" }
 
@@ -43,60 +45,30 @@ function CeladonHouse.build(maps)
   city.midLayout.cells = CeladonHouse.cells(city.midLayout)
   city.warps[#city.warps + 1] = { x = door.x, y = door.y, destMap = CeladonHouse.INSIDE, destWarp = 1 }
   inside.warps[1].destWarp = #city.warps
-  inside.regionMapSectionId = city.regionMapSectionId
-  maps[CeladonHouse.YARD].regionMapSectionId = city.regionMapSectionId
 end
 
--- Until it is bought its door leads nowhere, and nobody stands in it.
-function CeladonHouse.lock(collision, isSold)
-  local warpAt, canEnter, door = collision.warpAt, collision.canEnter, CeladonHouse.DOOR
-  local function isShut(x, y)
-    return x == door.x and y == door.y and collision._mapId == CeladonHouse.MAP and not isSold()
-  end
-  function collision.warpAt(x, y)
-    if isShut(x, y) then return nil end
-    return warpAt(x, y)
-  end
-  function collision.canEnter(game, x, y, ...)
-    if isShut(x, y) then return false end
-    return canEnter(game, x, y, ...)
-  end
-end
+local OWNER, CENTER = HouseSale.SELLER, { x = 48, y = 11 }
 
-local OWNER, CENTER = "owner", { x = 48, y = 11 }
-
--- To the POKéMON CENTER, round the player if they are in the way.
-local LEAVES = { "ifFacing", "right",
-  yes = { { "walk", OWNER, "down", "left", "left", "left", "left", "left", "left", "up" } },
-  no = { { "walk", OWNER, "left", "left", "left", "left", "left", "left" } },
+CeladonHouse.seller = {
+  who = "OBJ_EVENT_GFX_GENTLEMAN", x = 54, y = 12,
+  words = {
+    offer = "Nice house, isn't it? It's for sale!\n¥10,000, with its bed and its PC.\\p"
+      .. "Do you want to buy it?",
+    later = "Take your time. Houses don't run\naway, as far as I know!",
+    poor = "It's ¥10,000, and you don't have\nthat much. I'll wait here!",
+    thanks = "It's a deal! Here's the key.",
+    farewell = "Fill it with things you like.\nA house is happier that way.\\p"
+      .. "My POKéMON are at the CENTER.\nThey'll want to hear about this!",
+  },
+  -- To the POKéMON CENTER, round the player if they are in the way.
+  leaves = {
+    { "ifFacing", "right",
+      yes = { { "walk", OWNER, "down", "left", "left", "left", "left", "left", "left", "up" } },
+      no = { { "walk", OWNER, "left", "left", "left", "left", "left", "left" } } },
+    { "enter", CENTER.x, CENTER.y, OWNER },
+  },
 }
 
-local SELLS = {
-  { "wallet", { "ask", "Nice house, isn't it? It's for sale!\n¥10,000, with its bed and its PC.\\p"
-    .. "Do you want to buy it?",
-    no = { { "say", "Take your time. Houses don't run\naway, as far as I know!" } },
-    yes = { { "ifMoney", CeladonHouse.PRICE,
-      no = { { "say", "It's ¥10,000, and you don't have\nthat much. I'll wait here!" } },
-      yes = { { "pay", CeladonHouse.PRICE }, { "set", CeladonHouse.SOLD } },
-    } },
-  } },
-  { "ifSet", CeladonHouse.SOLD, yes = {
-    { "say", "It's a deal! Here's the key." },
-    { "got", "{PLAYER} got the key of the house!" },
-    { "say", "Fill it with things you like.\nA house is happier that way.\\p"
-      .. "My POKéMON are at the CENTER.\nThey'll want to hear about this!" },
-    LEAVES, { "enter", CENTER.x, CENTER.y, OWNER },
-  } },
-}
-
--- What there is of it in the city (src/OwnVisits.lua).
-CeladonHouse.visit = {
-  id = CeladonHouse.MAP,
-  people = { { "OBJ_EVENT_GFX_GENTLEMAN", 54, 12, "down", name = OWNER, hidden = CeladonHouse.SOLD, talk = SELLS } },
-  signs = { { CeladonHouse.DOOR.x, CeladonHouse.DOOR.y, { { "ifSet", CeladonHouse.SOLD,
-    yes = { { "say", "It's {PLAYER}'s house." } },
-    no = { { "say", "It's locked. There's a note:\n“For sale! Ask outside.”" } },
-  } } } },
-}
+CeladonHouse.visit = HouseSale.visit(CeladonHouse)
 
 return CeladonHouse

@@ -6,6 +6,7 @@ local ClerkPlacing = require(folder .. "ClerkPlacing")
 local ClerkShop = require(folder .. "ClerkShop")
 local DecorCounter = require(folder .. "DecorCounter")
 local DecoratedRoom = require(folder .. "DecoratedRoom")
+local HouseSale = require(folder .. "HouseSale")
 local HirePage = require(folder .. "HirePage")
 local HomeClerks = require(folder .. "HomeClerks")
 local HomeDecor = require(folder .. "HomeDecor")
@@ -36,11 +37,13 @@ OwnHomes.__index = OwnHomes
 -- Nobody is drawn for them.
 local NOBODY = { exists = function() return false end, read = function() end }
 
--- `kanto`: its row, for its people and its city; `save`: the mod's own values;
--- `find(id)`: another mod; `now()`: { year, yday, hour }.
-function OwnHomes.new(region, engine, kanto, save, find, now)
-  local self = setmetatable({ region = region, engine = engine, kanto = kanto, save = save, find = find,
-    now = now, flags = {}, vars = {}, names = engine.Constants.of(engine.GameVersion.get()) }, OwnHomes)
+-- `world`: { kanto: its row, for its people and its city; johto: its progress
+-- (src/PhoneProgress.lua), if it is open; save: the mod's own values;
+-- find(id): another mod; now(): { year, yday, hour } }.
+function OwnHomes.new(region, engine, world)
+  local self = setmetatable({ region = region, engine = engine, kanto = world.kanto, johto = world.johto,
+    save = world.save, find = world.find, now = world.now, flags = {}, vars = {},
+    names = engine.Constants.of(engine.GameVersion.get()) }, OwnHomes)
   for name, id in pairs(region.story.flags) do self.flags[name] = region.flags + id end
   for name, id in pairs(region.story.vars) do self.vars[name] = region.vars + id end
   return self
@@ -57,8 +60,10 @@ function OwnHomes:setFlag(name, isOn, adapters)
   if adapters.onFlagChanged then adapters.onFlagChanged(flag, isOn) end
 end
 
--- What the player has done in Kanto.
-function OwnHomes:progress()
+-- What the player has done in the region of a map.
+function OwnHomes:progress(mapId)
+  local johto = self.johto
+  if johto and johto.owns(mapId) then return { badges = johto.badges(), league = johto.isChampion() } end
   local numbers, store = self.kanto.numbers, self.engine.Space.getStore()
   local won = numbers:flag(numbers.from.flags.byName.FLAG_SYS_GAME_CLEAR)
   return { badges = self.badges:countOf(self.kanto, store),
@@ -70,7 +75,7 @@ function OwnHomes:openPens()
   local engine = self.engine
   self.pen = HomePen.new(engine, { places = self.region.places, save = self.save, now = self.now,
     species = self.names.species.byName, page = PenPage.new(engine),
-    progress = function() return self:progress() end, isSet = function(name) return self:isSet(name) end,
+    progress = function(mapId) return self:progress(mapId) end, isSet = function(name) return self:isSet(name) end,
     setFlag = function(...) self:setFlag(...) end })
   PenArt.install(engine, PenVisitors.MOST, function(spot) return self.pen:speciesAt(spot) end, love.timer.getTime)
 end
@@ -114,7 +119,7 @@ function OwnHomes:staff()
   self.badges = RegionBadges.new(engine, { self.kanto })
   self.decor.words = placing.words
   self.decor.shown = function()
-    ClerkShop.fill(engine.Marts, self.badges:countOf(self.kanto, engine.Space.getStore()), self.names.items.byName)
+    ClerkShop.fill(engine.Marts, self:progress(engine.Map.current).badges, self.names.items.byName)
     HomeLook.dress(engine)
     self.clerks:showAll()
   end
@@ -132,7 +137,7 @@ function OwnHomes:install(things, tiles)
   self.garden:install()
   self:openPens()
   self:decorate(PieceSheet.new(engine, engine.Dataset.cache()))
-  CeladonHouse.lock(engine.Collision, function() return self:isSet(CeladonHouse.SOLD) end)
+  HouseSale.lock(engine.Collision, region.houses, function(house) return self:isSet(house.SOLD) end)
 end
 
 -- What a step can name (src/OwnScripts.lua).
@@ -174,6 +179,7 @@ function OwnHomes:addAll(maps)
   self:writeEvents(bundle)
   OwnMaps.install(self.region, self.import, engine, self.names.songs.byName, maps, bundle, function() end)
   CeladonHouse.build(maps)
+  for _, house in ipairs(self.region.houses) do HouseSale.join(maps, house) end
   local visited = {}
   for _, visit in ipairs(self.region.visits) do visited[visit.id] = maps[visit.id] end
   engine.Space.attachEventsToMaps(visited, bundle)

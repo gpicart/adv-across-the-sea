@@ -104,7 +104,7 @@ return {
     "Route27", "Route26", "TohjoFalls", "LeagueRoad", "VictoryRoad",
     "League", "LeagueRooms", "SaffronStation",
     "Route28", "MtSilver", "SilverCave", "SilverInsides", "BillsFamily",
-    "EcruteakHomes"),
+    "EcruteakHomes", "OlivineWoods"),
   visits = require(folder .. "TrainVisits"),
   story = require(folder .. "JohtoStory"),
   wilds = require(folder .. "JohtoWilds"),
