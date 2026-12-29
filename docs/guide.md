@@ -77,13 +77,17 @@ In a house, the bed heals your team, and the PC has the storage of any other, DE
 | | What for | Price |
 |---|---|---|
 | SHOP | the items of a MART, more with each BADGE of the region | ¥5,000 |
-| ITEMS, TMs, MOVE TUTOR | what [Advance Moves](https://github.com/gpicart/adv-moves) adds; each needs its mod | ¥7,500 each |
+| TMs | the 50 of the game, more with BADGES: up to 80 of power with five, the strongest with eight | ¥7,500 |
+| MOVE TUTOR | the 30 moves of Emerald's tutors, for nothing, more with three, five and eight BADGES | ¥7,500 |
+| ITEMS | items to hold; needs Advance Items | ¥7,500 |
 | TRAINER | EVs, IVs and natures; needs Advance Learning | ¥10,000 |
 | GARDEN | twelve beds in the yard, in place of eight | ¥5,000 |
 | GARDENER | waters, picks and plants again; talk to them to get the BERRIES | ¥5,000 |
 | PEN 1, 2 and 3 | more rare POKéMON, with better IVs and more of other colours | ¥10,000, ¥15,000, ¥20,000 |
 
 **The yard** is behind the back door, or the YARD DOOR. Its beds are Hoenn's: plant a BERRY, water it with the WAILMER PAIL (there is one in the yard if you have none) and it grows wherever you are. In **the pen** a wild POKéMON of the region comes each morning, each day and each night, and up to three stay. Talk to one to battle it: it leaves if you catch or beat it. The sign says who may come, and HONEY on the tree, for ¥300, brings the rare ones twice as often for three visits.
+
+For TMs and MOVE TUTOR, the BADGES are those of the region where you have the most. With Advance Movesets they have its new moves too. ITEMS and TRAINER come with [Advance Moves](https://github.com/gpicart/adv-moves).
 
 With CHEAP IMPROVEMENTS on, in COMFORT, everything in HIRE costs ¥100.
 
