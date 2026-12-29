@@ -168,7 +168,7 @@
 --     src/CaveMouth.lua,
 --     src/Picture.lua, src/BlockFiles.lua), with the caves of ice
 --     (src/FrostBlocks.lua), the boulders that fall (src/Boulders.lua) and
---     the currents of the sea (src/Currents.lua), its houses
+--     the currents of the sea (src/Currents.lua, src/CurrentWays.lua), its houses
 --     inside put together with Kanto's furniture (src/RoomBlocks.lua,
 --     src/RoomPainter.lua, src/Furniture.lua, src/TheatreStage.lua,
 --     src/BurnedFloor.lua, src/GhostFloor.lua, src/HoleFloor.lua, src/TowerFloor.lua,

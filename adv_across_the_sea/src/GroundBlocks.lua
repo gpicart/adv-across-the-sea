@@ -3,6 +3,7 @@
 local folder = (...):gsub("[^.]+$", "")
 local BeachBlocks = require(folder .. "BeachBlocks")
 local CityBlocks = require(folder .. "CityBlocks")
+local CurrentWays = require(folder .. "CurrentWays")
 local FrostBlocks = require(folder .. "FrostBlocks")
 local HedgeBlocks = require(folder .. "HedgeBlocks")
 local HostTiles = require(folder .. "HostTiles")
@@ -55,7 +56,6 @@ local WATERS = { sea = 0x122, pond = 0x1A5 }
 local BANK = 0x133
 
 local ROCK, ROCK_TOP = 0x110, 0x108 -- a rock, and one under the rocks of the edge
-local CURRENT = HostTiles.RAPID + 0x12B
 local SEA_TIP = 0x10A -- the point of a tree, over the sea
 local OPEN_SEA = 0x12B
 
@@ -69,7 +69,7 @@ end
 local SHORES = { sea = true, sand = true, hill = true }
 
 local function water(grid, x, y, ground)
-  if grid:letter(x, y) == "%" then return CURRENT end
+  if grid:letter(x, y) == "%" then return HostTiles.RAPID + CurrentWays.at(grid, x, y) end
   local function on(dx, dy)
     local other = grid:ground(x + dx, y + dy)
     return other == ground or ground == "sea" and SHORES[other]
