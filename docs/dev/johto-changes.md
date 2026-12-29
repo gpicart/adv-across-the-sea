@@ -85,3 +85,4 @@ Johto is in the code but closed (`open` in `adv_across_the_sea/src/Johto.lua`): 
 - One comes into OLIVINE CITY's port by a door of glass with an anchor over it, which slides open to the quay. Before, there were stairs on that wall that led nowhere.
 - The hall of the sages in ECRUTEAK CITY is drawn anew: red posts and windows of paper, mats with a cushion for each sage, a bell and two lamps. The stairs that led nowhere are a gate now, open to the way of maples behind it, and its leaves blow in.
 - The whirlpools of ROUTE 41, NEW BARK TOWN and the DRAGON'S DEN are drawn anew, and turn. ROUTE 41's currents run along their way to the whirlpool, with foam at their banks.
+- CHUCK does what he says before his battle: he pulls at the boulder by his side until it comes loose and throws it across the GYM, where it breaks to pieces. Before, there were only his words.

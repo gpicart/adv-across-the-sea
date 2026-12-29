@@ -5,6 +5,7 @@
 local folder = (...):gsub("[^.]+$", "")
 local BurnedWood = require(folder .. "BurnedWood")
 local OverMap = require(folder .. "OverMap")
+local SceneFrames = require(folder .. "SceneFrames")
 
 local HoleDrop = {}
 HoleDrop.__index = HoleDrop
@@ -28,19 +29,13 @@ function HoleDrop:shake(frame)
   self.engine.FieldView.setCameraPanning(0, frame < SHAKE and side * SWAY or 0)
 end
 
--- Runs `each(frame)` for so many frames, while the script waits.
+-- One of its scenes, for so many frames.
 function HoleDrop:during(ctx, scene, frames, each)
-  local isOver = false
   self.scene, self.frame = scene, 0
-  self.engine.Natives.awaitState(ctx, function() return isOver end)
-  self.engine.Task.spawn(function()
-    self.frame = self.frame + 1
-    if each then each(self.frame) end
-    if self.frame < frames then return false end
-    self.scene, isOver = nil, true
-    return true
-  end)
-  return false
+  return SceneFrames.play(self.engine, ctx, frames, function(frame)
+    self.frame = frame
+    if each then each(frame) end
+  end, function() self.scene = nil end)
 end
 
 -- To the floor below, by the engine's own fall.

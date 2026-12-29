@@ -11,10 +11,7 @@ local CHUCK = {
   id = "chuck", name = "CHUCK", like = "LEADER", front = "chuck", clever = true,
   party = { { "PRIMEAPE", 31, moves = { "LEER", "RAGE", "KARATE_CHOP", "FURY_SWIPES" } },
     { "POLIWRATH", 33, moves = { "HYPNOSIS", "BODY_SLAM", "SURF", "DYNAMIC_PUNCH" } } },
-  texts = { intro = "WAHAHA! So you made it this far!\\p"
-      .. "I'm tough, I warn you. My POKéMON\nbreak rocks with their bare hands!\\p"
-      .. "Now watch this!\\pHnnnng… RAAAAAH!\\p"
-      .. "Scared, eh? What do you mean, it has\nnothing to do with POKéMON?\\p"
+  texts = { intro = "Scared, eh? What do you mean, it has\nnothing to do with POKéMON?\\p"
       .. "…You're right. Let's battle!",
     defeat = "What? How?\nI lost?" },
 }
