@@ -61,7 +61,7 @@ end
 for _, name in ipairs(NAMES) do check(name, People[name]) end
 
 for _, name in ipairs({ "redGyarados", "ampharos", "dratini" }) do
-  local one = People[name]
+  local one = Kit.module("JohtoCast")[name]
   t.check(count(one.colors) <= COLORS, name .. " has at most fifteen colours")
   checkRows(one.still, one.colors, widthOf(one), name)
 end
