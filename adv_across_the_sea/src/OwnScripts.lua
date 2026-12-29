@@ -20,6 +20,7 @@
 --   walk      who ("player", or a person of the map), and then, one by one:
 --             a way, "look <way>", "!" or "wait"; faster, "run <way>", over a
 --             cell, "leap <way>", and in the same one, "hop <way>"
+--   faces     who was talked to looks at the player again
 --   follow    who, the way to where they stand, and then their own ways: the
 --             player goes behind them, a step later
 --   together  two people of the map, and the ways that both walk at a time
@@ -72,6 +73,8 @@
 --   theirs    a map across the sea and a number: what that person does by
 --             themselves; the last step, too
 --   cry       that of a species; "weak" after it, of one that is ill
+--   watch     a scene drawn by us, by its special's name, and the people of the
+--             map who are in it
 --   gates     what closes the ways of the map is put as its flags say now
 --             (src/RoomGates.lua)
 --   stop      ends here
@@ -214,7 +217,7 @@ end
 -- A flag that the script changes: `was`, how it found it.
 function OwnScripts:touch(name, was)
   local flag = named(self.names.flags, name)
-  if self.before[flag] == nil then self.before[flag] = was end
+  if self.changed[flag] == nil then self.changed[flag] = was end
 end
 
 function STEPS:set(step)
@@ -263,6 +266,8 @@ function STEPS:walk(step)
   self:add({ op = "waitmovement", [1] = id })
 end
 
+function STEPS:faces() self:add({ op = "faceplayer" }) end
+
 function STEPS:follow(step)
   local id, behind = self:who(step[2]), movements(step, 3)
   table.remove(behind, #behind - 1)
@@ -305,7 +310,7 @@ end
 
 function STEPS:fight(step)
   -- Nothing of a script is left after a battle that ends at a CENTER.
-  for flag, was in pairs(self.before) do self.names.takesBack(step[2], flag, was) end
+  for flag, was in pairs(self.changed) do self.names.takesBack(step[2], flag, was) end
   self:add({ op = "closemessage" }, { op = "special", [1] = named(self.names.fights, step[2]) }, { op = "waitstate" })
   self:compare(ScriptRows.RESULT, LOST)
   self:branch({ yes = step.lost, no = step.won })
@@ -448,7 +453,9 @@ end
 
 -- A scene of our own over the map, that a special plays until it is over.
 function STEPS:watch(step)
-  self:add({ op = "closemessage" }, { op = "special", [1] = named(self.names.own, step[2]) }, { op = "waitstate" })
+  self:add({ op = "closemessage" })
+  for i = 3, #step do self:add({ op = "setvar", [1] = ARGUMENT + i - 3, [2] = self:who(step[i]) }) end
+  self:add({ op = "special", [1] = named(self.names.own, step[2]) }, { op = "waitstate" })
 end
 
 -- The player's POKéMON are shown, for one to be chosen: a special says which.
@@ -563,18 +570,30 @@ local function kindOf(fight, after)
   return fight.like == "LEADER" and GOES_ON_SILENT or GOES_ON
 end
 
+-- What a trainer does before the battle, until they are beaten.
+function OwnScripts:before(key, number, steps)
+  self:add({ op = "checktrainerflag", [1] = number })
+  self:add({ op = "goto_if", cond = EQUAL, target = key .. ":met", [1] = EQUAL, [2] = key .. ":met" })
+  self:add({ op = "lockall" }, { op = "faceplayer" })
+  self:steps(steps)
+  self:add({ op = "closemessage" }, ScriptRows.jump(key .. ":met"))
+  self:begin(key .. ":met")
+end
+
 -- A trainer who is met by their eyes, and what they say from then on; `won`:
 -- the steps right after losing to the player.  The second battle is the one of
 -- those who come back; the engine passes over it until they want it.  Two
 -- who are one trainer, TWINS, fight two against two: `few` is what they say to
--- whoever has not got two POKéMON.
-function OwnScripts:trainer(key, people, fight, steps, won)
-  self.key, self.people, self.count, self.before = key, people, 0, {}
+-- whoever has not got two POKéMON.  `before`: the steps before the battle, of
+-- who waits to be talked to.
+function OwnScripts:trainer(key, people, fight, steps, won, before)
+  self.key, self.people, self.count, self.changed = key, people, 0, {}
   local after = won and self:beaten(key .. ":won", won)
   self:begin(key)
   local number, intro, defeat = named(self.names.trainers, fight.id), self:text(fight.texts.intro),
     self:text(fight.texts.defeat)
   local few = fight.few and self:text(fight.few)
+  if before then self:before(key, number, before) end
   self:add({ op = "trainerbattle", type = kindOf(fight, after), trainer = number, localId = 0,
     introText = intro, defeatText = defeat, notEnoughText = few, eventScript = after, [1] = number, [2] = 0 })
   if self.names.comesBack(fight.id) then
@@ -598,7 +617,7 @@ end
 -- Writes a script and gives its key.  `people`: numbers by name of those of
 -- the map.  `first`: the rows it begins with.
 function OwnScripts:write(key, people, first, steps)
-  self.key, self.people, self.count, self.before = key, people, 0, {}
+  self.key, self.people, self.count, self.changed = key, people, 0, {}
   self:begin(key)
   self:add(unpack(first))
   self:steps(steps)
@@ -617,7 +636,7 @@ end
 
 -- With the map not seen yet: nobody is locked, and nothing is said.
 function OwnScripts:quiet(key, people, steps)
-  self.key, self.people, self.count, self.before = key, people, 0, {}
+  self.key, self.people, self.count, self.changed = key, people, 0, {}
   self:begin(key)
   self:steps(steps)
   self:add({ op = "end" })
@@ -627,7 +646,7 @@ end
 -- Puts the gates of a place: one script to be called, and `key` when its map
 -- is entered.
 function OwnScripts:gates(key, called, steps)
-  self.key, self.count, self.before = called, 0, {}
+  self.key, self.count, self.changed = called, 0, {}
   self:begin(called)
   self:steps(steps)
   self:add({ op = "return" })
@@ -639,7 +658,7 @@ end
 -- A sign: one text, or steps.
 function OwnScripts:sign(key, people, what)
   if type(what) == "table" then return self:scene(key, people, what) end
-  self.key, self.count, self.before = key, 0, {}
+  self.key, self.count, self.changed = key, 0, {}
   self:begin(key)
   self:add(ScriptRows.say(self:text(what), SIGN))
   self:add({ op = "end" })

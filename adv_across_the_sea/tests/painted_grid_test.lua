@@ -42,6 +42,18 @@ t.equal(does(0, 2), "7 3 0", "a building is in the way, whatever is under it")
 t.equal(does(2, 1), "0 3 105", "and a door is a door")
 t.check(grid:isOpen(0, 2) and not grid:isOpen(1, 0) and not grid:isOpen(2, 0), "what is walked on foot")
 
+-- A thing takes the same cells as on a map of letters.
+local function shut(thing)
+  local own = place()
+  own.things = { { "it", 0, 2 } }
+  local taken, out = MapGrid.new(own):solids({ it = thing }), {}
+  for cell = 0, 8 do out[#out + 1] = taken[cell] == true and "#" or "." end
+  return table.concat(out)
+end
+t.equal(shut({ cells = { 2, 1 }, blocks = { { 1, 1 } }, flat = true }), ".........", "a street takes no cells")
+t.equal(shut({ cells = { 2, 1 }, blocks = { { 1, false }, { 1, 1 } }, behind = 1 }), "...#..##.",
+  "nobody goes behind a gate, but where it has no roof")
+
 local layout = MapBlocks.new(grid, things):layout()
 t.equal(layout.width .. " " .. #layout.cells .. " " .. #layout.borderMids, "3 9 4", "the engine gets all of it")
 

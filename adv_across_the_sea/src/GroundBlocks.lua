@@ -81,11 +81,14 @@ local function water(grid, x, y, ground)
   return (ground == "sea" and CityBlocks.isShore(grid, x, y) and HostTiles.PAVED or 0) + block
 end
 
--- A ledge ends in a point where whoever walks can go round it.
+-- A ledge ends in a point where whoever walks can go round it.  That of a
+-- beach has sand all around, and not the grass that a path ends in.
 local LEDGES = { v = { 0x0B0, 0x087, 0x0B1 }, V = { 0x0C0, 0x097, 0x0C1 } }
+local BEACH_LEDGE = { HostTiles.SANDY + 0x0B0, HostTiles.SANDY + 0x087, HostTiles.SANDY + 0x0B1 }
 
 local function ledge(grid, x, y)
-  local blocks = LEDGES[grid:letter(x, y)]
+  local onBeach = grid:letter(x, y) == "V" and grid:ground(x, y + 1) == "sand"
+  local blocks = onBeach and BEACH_LEDGE or LEDGES[grid:letter(x, y)]
   if grid:isOpen(x - 1, y) then return blocks[1] end
   return grid:isOpen(x + 1, y) and blocks[3] or blocks[2]
 end

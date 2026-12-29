@@ -9,7 +9,8 @@
 --           not seen with, `restless` looks around and `wanders` walks about.
 --           `trainer` is their battle in the region's story, which begins when
 --           they see the player `sight` cells away, and `talk` what they say
---           afterwards, after the steps of `won`; `found` is the item in a ball;
+--           afterwards, after the steps of `won`; `before`, the steps before
+--           the battle, for who has no `sight`; `found` is the item in a ball;
 --           `same` = { map, number } does what that person of the region across
 --           the sea does
 --           A tree, a rock or a boulder with none of these does what those
@@ -75,7 +76,9 @@ end
 
 -- The key of what somebody says or does.
 local function scriptOf(writer, key, ids, row)
-  if row.trainer then return writer:trainer(key, ids, writer.names.fightOf(row.trainer), row.talk, row.won) end
+  if row.trainer then
+    return writer:trainer(key, ids, writer.names.fightOf(row.trainer), row.talk, row.won, row.before)
+  end
   if row.same then return writer.names.scriptOf(row.same[1], row.same[2]) end
   if row.found then return writer:ball(key, row.found) end
   if row.talk then return writer:talk(key, ids, row.talk) end

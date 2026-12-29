@@ -29,6 +29,13 @@ local function after()
   }
 end
 
+-- It stands there from the day it woke up, to be seen from down the beach,
+-- until the player comes close.
+local ARRIVES = {}
+for _, met in ipairs({ 1, 2 }) do
+  table.insert(ARRIVES, { "ifIs", "BEASTS", met, yes = { { "clear", "SUICUNE_OFF_CIANWOOD" } }, no = {} })
+end
+
 local SUICUNE = {
   { "clear", "SUICUNE_OFF_CIANWOOD" },
   { "appear", "suicune" },
@@ -61,6 +68,7 @@ return {
   mapType = 2, -- a city
   song = "MUS_RG_CINNABAR",
   border = "^",
+  arrives = ARRIVES,
   grid = [[
     ^^^^^^^^^^^^^^^^wwwwwwwwwwrr~~
     ^^^^^^^^^^^^^^^^wwwwwwwwwwrr~~
@@ -77,9 +85,9 @@ return {
     ^^^^^^^^^^^^^^^^^^wwwwrr~~~~~~
     ^^^^^^^^^^^^^^^^^^wwwwrr~~~~~~
     ^^^^^^^^^^yy^^^^^^wwrrrr~~~~~~
-    ^^^^^^^^^^vy^^^^^^wwrrrr~~~~~~
+    ^^^^^^^^^^Vy^^^^^^wwrrrr~~~~~~
     ^^^^yyyyyyyyyy~~~~rr~~~~~~~~~~
-    ^^^^yyyyy,f,yy~~~~rr~~~~~~~~~~
+    ^^^^yyyyy,,,yy~~~~rr~~~~~~~~~~
     ^^^^yyyyyff,yy~~~~rr~~~~~~~~~~
     ^^^^yyyyyyyyyy~~~~rr~~~~~~~~~~
     ^^^^^^yyyyyy~~~~~~rr~~~~~~~~~~

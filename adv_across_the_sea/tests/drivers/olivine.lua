@@ -13,6 +13,7 @@ local PORT, ISLAND, STEEL, DOJO = "JO_OLIVINE_CITY", "JO_CIANWOOD_CITY", "JO_OLI
 local MEDICINE = "JO_CIANWOOD_PHARMACY"
 local BARN, HOUSE = "JO_MOOMOO_BARN", "JO_MOOMOO_FARMHOUSE"
 local SURF, STRENGTH = 57, 70 -- the numbers of the moves
+local BROKEN = 6 -- the number of the boulder that CHUCK throws
 local STILL = 30 -- frames for a picture to settle
 
 local function floor(number) return "JO_LIGHTHOUSE_" .. number .. "F" end
@@ -245,7 +246,13 @@ local function island()
 end
 
 local function suicune()
+  J.setVar("BEASTS", 0)
+  Kit.go(ISLAND, 10, 20, "up")
+  Kit.check(flag("SUICUNE_OFF_CIANWOOD"), "nobody there before it wakes up")
   J.setVar("BEASTS", 2)
+  Kit.go(ISLAND, 10, 20, "up")
+  Kit.check(not flag("SUICUNE_OFF_CIANWOOD"), "SUICUNE is seen from the beach")
+  Kit.shot("suicune-waits")
   Kit.go(ISLAND, 11, 17, "up")
   Kit.step("up")
   U.wait(60)
@@ -255,6 +262,7 @@ local function suicune()
   Kit.shot("eusine")
   J.win("eusine")
   Kit.equal(var("BEASTS"), 3, "EUSINE goes on")
+  Kit.go(ISLAND, 10, 20, "up")
   Kit.check(flag("EUSINE_OFF_CIANWOOD") and flag("SUICUNE_OFF_CIANWOOD"), "and nobody stays")
 end
 
@@ -288,7 +296,10 @@ local function dojo()
   beat(DOJO, "lao")
   beat(DOJO, "nob")
   beat(DOJO, "lung")
+  local boulder = M.Objects.find(BROKEN)
+  Kit.check(not boulder.hidden, "a boulder is by CHUCK's side")
   beat(DOJO, "chuck")
+  Kit.check(M.Objects.find(BROKEN).hidden, "and he broke it (src/BoulderShow.lua)")
   Kit.check(flag("STORM_BADGE"), "the STORMBADGE")
   Kit.equal(has("ITEM_TM01"), 1, "and FOCUS PUNCH")
   boulders()
