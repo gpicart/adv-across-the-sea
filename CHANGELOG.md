@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- A house for sale in CELADON CITY, to the right of the POKéMON CENTER, for ¥10,000. Its owner is at the door. Inside there are a bed, where your POKéMON rest, and a PC. A game saved where the house stands now goes on beside it.
 - When a trainer calls you, two times in three it is to ask for a battle, in both regions, if any of those in your PHONE has a stronger team. Before, nearly all of them only chatted: in Kanto one in five wanted a battle on a given day, and in Hoenn it was Emerald's rule, which is rarer still. In Hoenn those who ask are the ones whose next team is no stronger than the next LEADER's best POKéMON.
 - Every POKéMON on the maps cries when you talk to it. A few of Kanto's and Hoenn's did not: CERULEAN CITY's SLOWBRO, PEWTER CITY's JIGGLYPUFF, MT. CHIMNEY's POOCHYENA and those in the gardens of the DAY CARES.
 - The title screen has a new picture, with a pagoda before the sun, a new ship and new letters.

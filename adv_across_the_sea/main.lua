@@ -206,6 +206,10 @@
 --     who trade a POKéMON in src/JohtoTrades.lua, and
 --     the BUG-CATCHING CONTEST in src/BugContest.lua, src/ContestScore.lua
 --     and src/ContestSteps.lua;
+--   * a house to buy in Celadon City (src/Homes.lua, src/OwnHomes.lua,
+--     src/CeladonHouse.lua, src/PlaceCeladonHome.lua), whose room is drawn
+--     by us (src/HomeRoom.lua, src/HomePieces.lua, src/HomeCanvas.lua), with
+--     its PC (src/RoomPcs.lua);
 --   * who the player can be (src/Characters.lua): on the map
 --     (src/CharacterWalk.lua, src/CharacterSheets.lua) and in pictures
 --     (src/CharacterPictures.lua); Ethan and Lyra are drawn by us
@@ -272,7 +276,7 @@ local MODULES = {
   "Johto", "JohtoItems", "OwnBadges", "OwnImport", "OwnMaps", "OwnMapRow", "OwnPictures",
   "OwnStory", "OwnTrainers", "OwnWilds",
   "MapThings", "HostTiles", "BugContest", "OddWilds", "RuinSecrets", "LaprasSong", "Haircuts", "OwnLeague",
-  "SaffronStation", "TrainRide",
+  "SaffronStation", "TrainRide", "Homes", "OwnHomes",
   "Apricorns", "KurtBalls", "KurtBallPainter", "KurtsWork", "CornerPrizes", "CornerFlip", "JohtoTrades",
   "FruitTrees", "OwnCalendar", "Boulders", "OwnRematches", "NewBarkFriend", "TitleScreen", "TitlePainter",
   "MapLayouts", "RegionRules", "VoxelDiorama", "SuperVoxel",
@@ -307,7 +311,8 @@ local ENGINE = {
   NavMap = "ui.game3.rse.pokenav.region_map", NavGfx = "ui.game3.rse.pokenav.gfx",
   MapNatives = "core.game3.scripting.natives_region_map_rse", Items = "core.game3.items_data",
   MapPosition = "ui.game3.region_map_position",
-  Interactions = "core.game3.scripting.interaction_scripts", Map = "core.game3.map", Marts = "core.game3.marts",
+  Interactions = "core.game3.scripting.interaction_scripts", Map = "core.game3.map", PcAnim = "core.game3.pc_anim",
+  Marts = "core.game3.marts",
   Multichoice = "core.game3.scripting.multichoice", Natives = "core.game3.scripting.natives",
   NamingChrome = "ui.game3.naming_chrome", Naming = "ui.game3.naming", NewGameScene = "ui.game3.new_game_scene",
   Ghosts = "core.game3.ghosts",
@@ -1231,12 +1236,16 @@ local function shipModels(m, kanto)
 end
 
 -- The mods that show the map in three dimensions, if one is there.  `maps` are
--- the game's, and Johto's are made of the tiles of `kanto`'s game.
+-- the game's; Johto's and the player's houses are made of the tiles of `kanto`'s
+-- game.
 local function fitMapViewers(m, engine, mod, maps, kanto)
   m.MapLayouts.install(engine, function(mapId) return maps[mapId] end)
   local function gameOf(mapId)
     local pair = maps[mapId] and maps[mapId].pair or ""
-    local isRegions = pair:find(kanto.region.tag, 1, true) == 1 or pair:find(m.Johto.tag, 1, true) == 1
+    local isRegions = false
+    for _, region in ipairs({ kanto.region, m.Johto, m.Homes }) do
+      isRegions = isRegions or pair:find(region.tag, 1, true) == 1
+    end
     return isRegions and kanto.import.game or nil
   end
   if mod.find(m.VoxelDiorama.ID) then
@@ -1347,6 +1356,8 @@ return function(mod)
       if row.owns(mapId) then return row.region.id end
     end
   end
+  local homes = m.OwnHomes.new(m.Homes, engine, regions[1])
+  homes:install(m.MapThings, m.HostTiles.new(regions[1].import, engine.NativePack.decodePalettes))
   local cast = installCharacters(m, engine, regions, mod)
   dressHeroes(engine, looks.pictures, cast.walk)
   installNewGame(m, engine, regions, cast)
@@ -1403,6 +1414,7 @@ return function(mod)
   mod.events:on("game.ready", function(event)
     for _, row in ipairs(regions) do addRegion(m, engine, row, event.game) end
     if johto then addOwnRegion(m, engine, johto, event.game, regions[1]) end
+    homes:addAll(event.game.data.maps)
     m.RadioGivers.install(engine, engine.Space.ensureBundle(nil), heldRadio(m, engine).id, regions[1].numbers,
       m.Johto.open)
     addStarters(scenes, engine, regions)

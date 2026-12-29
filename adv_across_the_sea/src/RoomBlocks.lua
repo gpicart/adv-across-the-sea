@@ -29,11 +29,12 @@ local WALL = 2 -- rows of cells that are not walked
 local BORDER = 2
 local DARK = 3 -- cells from a floor to where nothing is seen
 -- What a letter of a piece's `solid` makes of a cell.
-local SOLIDS = { ["#"] = true, c = "counter", i = 0x23, -- MB_ICE
+local SOLIDS = { ["#"] = true, c = "counter", p = "pc", i = 0x23, -- MB_ICE
   v = "v", ["<"] = "<", [">"] = ">" }
 -- Those to hop over, as the letters of src/MapGrid.lua.
 local LEDGES = { v = { coll = 0xA3, behavior = 0x3B, elev = 0 }, ["<"] = { coll = 0xA1, behavior = 0x39, elev = 0 },
   [">"] = { coll = 0xA0, behavior = 0x38, elev = 0 } }
+local PC = { coll = SOLID, behavior = 0x83, elev = LAND } -- MB_PC
 
 -- Whether nobody walks a cell before there is any furniture.
 local function isWall(room, x, y)
@@ -102,6 +103,7 @@ end
 function RoomBlocks:cell(x, y)
   local taken = self.solids[y * self.grid.width + x]
   if LEDGES[taken] then return LEDGES[taken] end
+  if taken == "pc" then return PC end
   local coll = taken == true and SOLID or taken == "counter" and COUNTER or WALK
   return { coll = coll, elev = LAND, behavior = tonumber(taken) or 0 }
 end

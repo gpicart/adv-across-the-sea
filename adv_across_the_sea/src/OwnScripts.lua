@@ -46,6 +46,7 @@
 --   ifCoins   at least so many of the GAME CORNER's; then `yes` or `no`
 --   coins     so many more, or fewer with a minus
 --   purse     the steps after it, with how many there are in sight
+--   wallet    the steps after it, with how much money there is in sight
 --   slots     a machine to play at, by how lucky it is, from 0 to 5
 --   got       a text, with the song of something that matters, or another
 --   egg       an EGG, by the species in it; then `yes`, or `no` without room
@@ -61,6 +62,8 @@
 --   theirs    a map across the sea and a number: what that person does by
 --             themselves; the last step, too
 --   cry       that of a species
+--   enter     a door of the map, by its cell, and who goes in by it: they are
+--             before it, and are gone
 --   gates     what closes the ways of the map is put as its flags say now
 --             (src/RoomGates.lua)
 --   stop      ends here
@@ -245,6 +248,13 @@ end
 function STEPS:appear(step) self:add({ op = "addobject", [1] = self:who(step[2]) }) end
 function STEPS:leave(step) self:add({ op = "removeobject", [1] = self:who(step[2]) }) end
 
+function STEPS:enter(step)
+  local x, y = step[2], step[3]
+  self:add({ op = "closemessage" }, { op = "opendoor", [1] = x, [2] = y }, { op = "waitdooranim" })
+  self:steps({ { "walk", step[4], "up" }, { "leave", step[4] } })
+  self:add({ op = "closedoor", [1] = x, [2] = y }, { op = "waitdooranim" })
+end
+
 function STEPS:go(step)
   local group, number = self.names.mapNumber(step[2])
   self:add({ op = "closemessage" },
@@ -348,6 +358,12 @@ function STEPS:purse(step)
   self:add({ op = "showcoinsbox", [1] = PURSE_X, [2] = PURSE_Y })
   self:steps(step, 2)
   self:add({ op = "hidecoinsbox", [1] = PURSE_X, [2] = PURSE_Y })
+end
+
+function STEPS:wallet(step)
+  self:add({ op = "showmoneybox", [1] = 0, [2] = 0, [3] = 0 })
+  self:steps(step, 2)
+  self:add({ op = "hidemoneybox", [1] = 0, [2] = 0 })
 end
 
 function STEPS:slots(step) self:add({ op = "closemessage" }, { op = "playslotmachine", [1] = step[2] }) end
