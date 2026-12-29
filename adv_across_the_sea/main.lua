@@ -214,7 +214,8 @@
 --     src/PieceSheet.lua, src/PiecePreview.lua), with what the DEPT. STORE
 --     of that city sells for it (src/DecorCounter.lua), and the clerks who
 --     are hired for it (src/HomeClerks.lua, src/HirePage.lua,
---     src/ClerkPlacing.lua, src/ClerkShop.lua); behind it, a yard
+--     src/ClerkPlacing.lua, src/ClerkShop.lua, src/ClerkTms.lua,
+--     src/ClerkLessons.lua, src/LessonPage.lua); behind it, a yard
 --     (src/PlaceCeladonYard.lua, src/HomeYard.lua, src/YardThings.lua,
 --     src/RowHomes.lua, src/HoneyTree.lua) with its garden
 --     (src/HomeGarden.lua), its pen (src/HomePen.lua, src/PenVisitors.lua,
@@ -1407,6 +1408,7 @@ return function(mod)
   local list = m.RegionRows.new(engine, regions, { id = m.Starters.HOST.id, name = "HOENN",
     owns = function(mapId) return regionOf(mapId) == nil end })
   local everywhere = withOwnRegion(engine, list, johto and johto.progress)
+  homes.regions = everywhere
   local levels, options = installLevels(m, engine, everywhere, mod)
   local voyage = installVoyage(m, engine, walked, mod.find, levels)
   local lock = installLock(m, engine, everywhere, mod, options, voyage)

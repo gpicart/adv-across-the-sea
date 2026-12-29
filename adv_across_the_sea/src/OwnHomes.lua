@@ -5,8 +5,10 @@ local BaseArt = require(folder .. "BaseArt")
 local BaseDoor = require(folder .. "BaseDoor")
 local BasePc = require(folder .. "BasePc")
 local CeladonHouse = require(folder .. "CeladonHouse")
+local ClerkLessons = require(folder .. "ClerkLessons")
 local ClerkPlacing = require(folder .. "ClerkPlacing")
 local ClerkShop = require(folder .. "ClerkShop")
+local ClerkTms = require(folder .. "ClerkTms")
 local DecorCounter = require(folder .. "DecorCounter")
 local DecoratedRoom = require(folder .. "DecoratedRoom")
 local HoennBases = require(folder .. "HoennBases")
@@ -19,6 +21,8 @@ local HomePen = require(folder .. "HomePen")
 local HomePc = require(folder .. "HomePc")
 local HomeWorks = require(folder .. "HomeWorks")
 local LentClerks = require(folder .. "LentClerks")
+local LessonPage = require(folder .. "LessonPage")
+local MoveCategory = require(folder .. "MoveCategory")
 local OwnCalendar = require(folder .. "OwnCalendar")
 local OwnEvents = require(folder .. "OwnEvents")
 local OwnImport = require(folder .. "OwnImport")
@@ -32,6 +36,7 @@ local PenPage = require(folder .. "PenPage")
 local PenVisitors = require(folder .. "PenVisitors")
 local RegionBadges = require(folder .. "RegionBadges")
 local RegionCache = require(folder .. "RegionCache")
+local RegionTutors = require(folder .. "RegionTutors")
 local RegionWarps = require(folder .. "RegionWarps")
 local RoomPcs = require(folder .. "RoomPcs")
 
@@ -83,6 +88,26 @@ function OwnHomes:progress(mapId)
   local won = numbers:flag(numbers.from.flags.byName.FLAG_SYS_GAME_CLEAR)
   return { badges = self.badges:countOf(self.kanto, store),
     league = self.engine.Flags.getFlag(store, nil, won) == true }
+end
+
+-- The badges of the region where the player has the most: what the TM clerk
+-- and the MOVE TUTOR go by, who are the same in every home.  `regions`: the
+-- rows of all of them (src/RegionRows.lua), from main.lua.
+function OwnHomes:mostBadges()
+  local most = 0
+  for _, region in ipairs(self.regions:list()) do most = math.max(most, region.badges()) end
+  return most
+end
+
+-- The lessons of the MOVE TUTOR, and their page.
+function OwnHomes:openLessons()
+  local categories = MoveCategory.new(function()
+    local split = self.find("adv_split")
+    return split and split.exports and split.exports.category and split.exports
+  end)
+  self.lessons = ClerkLessons.new(self.engine, self.find, RegionTutors, function(...) self.lessonPage:open(...) end)
+  self.lessons:install()
+  self.lessonPage = LessonPage.new(self.engine, self.lessons, function() return self:mostBadges() end, categories)
 end
 
 -- The pens of the yards: who comes to them and how they look.
@@ -149,6 +174,7 @@ end
 function OwnHomes:showStaff()
   local engine = self.engine
   ClerkShop.fill(engine.Marts, self:progress(engine.Map.current).badges, self.names.items.byName)
+  ClerkTms.fill(engine.Marts, self:mostBadges(), ClerkTms.others(self.find))
   HomeLook.dress(engine)
   self.clerks:showAll()
 end
@@ -177,6 +203,7 @@ function OwnHomes:install(things, tiles)
   self.garden = HomeGarden.new(engine, region.places, function(name) return self:isSet(name) end, self.save)
   self.garden:install()
   self:openPens()
+  self:openLessons()
   self:decorate(PieceSheet.new(engine, engine.Dataset.cache()))
   CeladonHouse.lock(engine.Collision, function() return self:isSet(CeladonHouse.SOLD) end)
 end
@@ -185,10 +212,11 @@ end
 function OwnHomes:words()
   local names, counter = self.names, DecorCounter.add(self.engine, self.region.lists)
   counter.marts[ClerkShop.MART] = ClerkShop.add(self.engine.Marts)
+  counter.marts[ClerkTms.MART] = ClerkTms.add(self.engine.Marts)
   return { flags = self.flags, vars = self.vars, marts = counter.marts, lists = counter.lists,
     items = names.items.byName, songs = names.songs.byName, specials = names.specials.byName,
     decorations = names.decorations.byName,
-    own = OwnCalendar.install(self.region, self.engine, { self.garden, self.pen, self.basePc }) }
+    own = OwnCalendar.install(self.region, self.engine, { self.garden, self.pen, self.basePc, self.lessons }) }
 end
 
 -- Of Kanto's; what it does not have, as a doll, is Emerald's.

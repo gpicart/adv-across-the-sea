@@ -23,9 +23,10 @@ This is a beta. Both regions can be played from start to end, but there may be b
 - **Fight more double battles.** In Kanto, many trainers fight in pairs: when one sees you, the other comes along.
 - **Buy a house** in Celadon City, with a bed that heals your team and a PC, and
   decorate it with everything a Hoenn SECRET BASE can have. The city's DEPT.
-  STORE sells decorations too. From its PC you can hire a clerk with a shop, and
-  choose where they stand. [Advance Moves](https://github.com/gpicart/adv-moves) brings four more: items to hold, TMs, a move
-  tutor, and a trainer of EVs, IVs and natures. In its yard you grow BERRIES as
+  STORE sells decorations too. From its PC you can hire a clerk with a shop,
+  another with the 50 TMs and a move tutor, and choose where they stand.
+  [Advance Moves](https://github.com/gpicart/adv-moves) brings two more, for items to hold and for EVs, IVs and natures,
+  and new moves for the others. In its yard you grow BERRIES as
   in Hoenn, and wild POKéMON visit its pen. Your SECRET BASE in Hoenn can have
   the clerks too, and a door to a yard of its own.
 - **Fill a passport.** The trainer card has room for the 16 badges and both Leagues, and counts how many times you crossed the sea.

@@ -66,7 +66,7 @@ local function offered()
   for i, clerk in ipairs(clerks:offered()) do names[i] = clerk.name end
   return table.concat(names, " ")
 end
-t.equal(offered(), "SHOP ITEMS", "whose mod is in")
+t.equal(offered(), "SHOP ITEMS TMs MOVE TUTOR", "ours, and whose mod is in")
 clerks:hire("items")
 clerks:put("items", 7, 5)
 t.equal(objects[2].scriptKey, "theirs", "does what that mod says")
@@ -78,7 +78,7 @@ clerks:showAll()
 t.check(bundle.text[objects[2].scriptKey]:find("1 BADGE more"), "a single one")
 mods.adv_items = nil
 clerks:showAll()
-t.check(offered() == "SHOP" and not clerks:at(7, 5) and not seen[2], "without the mod nobody is there")
+t.check(offered() == "SHOP TMs MOVE TUTOR" and not clerks:at(7, 5) and not seen[2], "without the mod nobody is there")
 mods.adv_items = { exports = { clerk = service } }
 t.equal(clerks:at(7, 5), "items", "and is back with it")
 clerks:sendAway("items")

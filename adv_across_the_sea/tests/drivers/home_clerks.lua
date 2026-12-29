@@ -3,7 +3,7 @@
 -- DECORATE; what SHOP sells with no badge and with all; CHEAP IMPROVEMENTS; and
 -- who works there after leaving and after going on with a saved game.
 --
---   EMERALD_ROM=<path> FIRERED_ROM=<path> DRIVER_SHARDS=6 DRIVER_SPEED=2 \
+--   EMERALD_ROM=<path> FIRERED_ROM=<path> DRIVER_SHARDS=8 DRIVER_SPEED=2 \
 --     tools/driver.sh adv_across_the_sea/tests/drivers/home_clerks.lua
 --
 -- SHOT_DIR gets pictures of the PC, HIRE, the clerk in hand and at work.
@@ -266,7 +266,107 @@ local function cheap()
   Kit.equal(clerk(), "4,5", "and they work as well")
 end
 
--- Those of Advance Items, Movesets and Learning, with no badge and with eight.
+-- The TM clerk and the MOVE TUTOR, who need no other mod.
+local LessonPage = require("mods.adv_across_the_sea.src.LessonPage")
+local PartyMenu, MoveLearn = require("src.ui.game3.party_menu"), require("src.core.game3.move_learn")
+local lessonPage
+local openLessons = LessonPage.open
+function LessonPage.open(self, ...)
+  lessonPage = self
+  return openLessons(self, ...)
+end
+
+local function sells(shot)
+  outAndIn()
+  Kit.go(HOME, 4, 6, "up")
+  Kit.tap("a", 30)
+  Kit.press("a", function() return shop.isOpen() end, 20)
+  U.wait(30)
+  Kit.tap("a", 40)
+  Kit.shot(shot)
+  local count = #shop._items
+  Kit.press("b", function() return not shop.isOpen() end, 30)
+  Kit.finish()
+  return count
+end
+
+local function hasMovesets() return Kit.game.mods.exports.adv_movesets ~= nil end
+
+local function machines()
+  visited()
+  Kit.session().money = MONEY
+  hires(4, 5, hasMovesets() and Kit.game.mods.exports.adv_items and 2 or 1)
+  local few = sells("tms-few")
+  Kit.check(hasMovesets() and few >= 10 or few == 10, "TMs with no badge: " .. few)
+  winAll()
+  local all = sells("tms-all")
+  Kit.check(hasMovesets() and all > 90 or all == 50, "and with eight: " .. all)
+end
+
+local function toLessons()
+  Kit.go(HOME, 4, 6, "up")
+  Kit.tap("a", 30)
+  Kit.press("a", function() return lessonPage and lessonPage.isOpen end, 20)
+  U.wait(30)
+end
+
+-- The cursor on a move by Emerald's number.
+local function pick(number)
+  local at
+  for i, lesson in ipairs(lessonPage.list) do
+    if lesson.number == 200 + number then at = i end
+  end
+  while lessonPage.cursor ~= at do Kit.tap("down", 8) end
+  U.wait(10)
+end
+
+local ABRA = 63 -- learns MIMIC, and has places left
+
+local function teaches()
+  visited()
+  Kit.session().party = {}
+  M.Party.giveMon(Kit.session(), ABRA, 10)
+  Kit.session().money = MONEY
+  hires(4, 5, Kit.game.mods.exports.adv_items and 3 or 2)
+  toLessons()
+  Kit.shot("lessons-few")
+  local MIMIC, PUNCH = 7, 15
+  local strong = require("src.core.game3.pokemon").moveName(MoveLearn.tutorMove(200 + PUNCH))
+  Kit.check(strong:find("DYNAMIC"), "Emerald's own in Kanto: " .. strong)
+  pick(PUNCH)
+  Kit.shot("lessons-far")
+  Kit.tap("a", 20)
+  Kit.check(lessonPage.said and lessonPage.said.text:find("8 BADGES"), "a strong one waits")
+  Kit.shot("lessons-waits")
+  Kit.tap("a", 20)
+  pick(MIMIC)
+  Kit.tap("a", 60)
+  Kit.check(PartyMenu.open, "who learns it")
+  Kit.shot("lessons-team")
+  Kit.press("a", function() return not PartyMenu.open end, 60)
+  U.wait(30)
+  local learned
+  for _, move in ipairs(Kit.session().party[1].moves) do
+    learned = learned or (type(move) == "table" and (move.id or move.move) or move) == MoveLearn.tutorMove(200 + MIMIC)
+  end
+  Kit.check(learned, "and learns it")
+  Kit.check(lessonPage.isOpen, "back on the page")
+  Kit.shot("lessons-back")
+  Kit.press("b", function() return not lessonPage.isOpen end, 20)
+  Kit.finish()
+  winAll()
+  outAndIn()
+  toLessons()
+  pick(PUNCH)
+  Kit.shot("lessons-all")
+  Kit.check(not lessonPage:row(lessonPage.list[lessonPage.cursor]).isFar, "with the eight")
+  Kit.press("b", function() return not lessonPage.isOpen end, 20)
+  Kit.finish()
+  Kit.step("down")
+  Kit.check(Kit.where() ~= HOME .. " 4,6", "and the player goes on")
+end
+
+-- Those of Advance Items and Learning too, with no badge and with eight.
 -- What opens when each is spoken to, and where they stand.
 local LENT = { { "items", 2, 6 }, { "tms", 4, 6 }, { "tutor", 8, 6 }, { "trainer", 10, 6 } }
 
@@ -293,36 +393,37 @@ local function lends()
   Kit.session().money = 32600
   if not Kit.game.mods.exports.adv_learn then
     openPc("hire")
-    Kit.equal(#page.list, 1 + #HomeWorks.LIST, "only SHOP, and the works of the yard, without the other mods")
+    Kit.equal(#page.list, 3 + #HomeWorks.LIST, "SHOP, TMs and MOVE TUTOR, and the works of the yard")
     return leave()
   end
   local Choice, Message = require("src.ui.game3.choice"), require("src.ui.game3.message")
+  local function isBusy() return Choice.isOpen() or shop.isOpen() or lessonPage ~= nil and lessonPage.isOpen end
   staff()
   for _, who in ipairs(LENT) do
     speak(who)
     U.wait(200)
     Kit.shot("clerk-waits-" .. who[1])
-    if who[1] ~= "tutor" then
+    if who[1] ~= "tutor" and who[1] ~= "tms" then
       Kit.press("a", function() return not Message.open end, 30)
       Kit.check(not Choice.isOpen() and not shop.isOpen(), who[1] .. " has nothing yet")
     end
-    Kit.press("b", function() return not Message.open and not Choice.isOpen() end, 40)
+    Kit.press("b", function() return not Message.open and not isBusy() end, 40)
     Kit.finish()
   end
   winAll()
   outAndIn()
   for _, who in ipairs(LENT) do
     speak(who)
-    Kit.press("a", function() return Choice.isOpen() or shop.isOpen() end, 30)
+    Kit.press("a", isBusy, 30)
     U.wait(30)
-    Kit.check(Choice.isOpen() or shop.isOpen(), who[1] .. " at work")
+    Kit.check(isBusy(), who[1] .. " at work")
     Kit.shot("clerk-works-" .. who[1])
-    Kit.press("b", function() return not Message.open and not Choice.isOpen() and not shop.isOpen() end, 60)
+    Kit.press("b", function() return not Message.open and not isBusy() end, 60)
     Kit.finish()
   end
 end
 
-local PARTS = { hire, buys, stays, decorates, cheap, lends }
+local PARTS = { hire, buys, stays, decorates, cheap, lends, machines, teaches }
 local first, of = (os.getenv("SHARD") or "0/1"):match("(%d+)/(%d+)")
 local parts = {}
 for i, part in ipairs(PARTS) do
