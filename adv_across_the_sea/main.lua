@@ -1621,7 +1621,7 @@ return function(mod)
   local homes = m.OwnHomes.new(m.Homes, engine, { kanto = regions[1], johto = johto and johto.progress,
     save = mod.save, find = mod.find, now = function() return clockOf(mod) end })
   homes:install(m.MapThings, m.HostTiles.new(regions[1].import, engine.NativePack.decodePalettes))
-  mod.events:on("map.entered", function() homes.pen:pass() end)
+  mod.events:on("map.entered", function() homes:entered() end)
   local cast = installCharacters(m, engine, regions, mod)
   dressHeroes(engine, looks.pictures, cast.walk)
   installNewGame(m, engine, regions, cast)

@@ -69,6 +69,12 @@ clerks:showAll()
 t.equal(next(seen), nil, "nobody in somebody else's base")
 whose = 0
 
+engine.Map.current = "FR_CELADON_HOME"
+t.check(clerks:isHired("shop") and not clerks:spot("shop"), "paid in a base, paid in a house, with no place there")
+clerks:hired().shop = { x = 1, y = 1 }
+engine.Map.current = TREE
+t.equal(clerks:spot("shop"), 4, "each home has its own places")
+
 -- The door is walked into from below, and the mat leads back.
 local yard = PlaceBaseYard
 local door = BaseDoor.new(engine, bases, clerks, { id = yard.id, mat = { x = 13, y = 23 } })

@@ -41,7 +41,8 @@ clerks and a yard go to Hoenn's SECRET BASES too (PR 10).
 5. One trainer does EVs, IVs and natures.
 6. The TM clerk can be bought early. What is locked by badges is what they
    sell.
-7. The same clerk can be in both houses. Each region hires its own.
+7. The same clerk can be in all the homes. At first each region hired its own;
+   since the SECRET BASES came, what is paid in one home is paid for all.
 8. The TRAINER costs ¥10,000: the player already has all of it elsewhere, and
    pays only for the comfort.
 9. Olivine's house stands apart from the CAFE. Wall to wall looked crowded.
@@ -99,9 +100,9 @@ down, put it away.
 
 ## The clerks
 
-Hired at the house's PC, paid once per region. Once paid, the clerk is put in
-the room as a decoration is, on the same screen. HIRE moves them or gives them
-the day off, and calls them back for nothing; DECORATE's PUT AWAY works on them
+Hired at the house's PC, paid once for all the homes. Once paid, the
+clerk is put in the room as a decoration is, on the same screen. HIRE moves
+them or gives them the day off, and calls them back for nothing; DECORATE's PUT AWAY works on them
 too. Nobody has to be hired to have another. Clerks take none of the 16 places
 of the decorations.
 
@@ -161,7 +162,7 @@ the door, the beds, the pen and its people in place.
 
 ### What can be improved
 
-At the PC, under HIRE, once per region.
+At the PC, under HIRE, once for the yards of all the regions.
 
 | Improvement | What it does | Price |
 | --- | --- | --- |

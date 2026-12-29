@@ -99,6 +99,12 @@ function OwnHomes:openPens()
   PenArt.install(engine, PenVisitors.MOST, function(spot) return self.pen:speciesAt(spot) end, love.timer.getTime)
 end
 
+-- When a map is entered.
+function OwnHomes:entered()
+  self.works:share()
+  self.pen:pass()
+end
+
 -- The rooms that can be decorated, by map.
 function OwnHomes:decorated(pieces)
   local out, engine = {}, self.engine
@@ -135,9 +141,9 @@ function OwnHomes:staff()
   HomeLook.install(engine, function(who) return self:sprite(who) end)
   local placing = ClerkPlacing.new(engine, self.clerks, list, function(who) return (self:sprite(who)) end)
   placing:install()
-  self.hiring = HirePage.new(engine, self.clerks, placing,
-    HomeWorks.new(engine, self.region.places, self.flags, self.names.items.byName,
-      function() return self.bases:home() end))
+  self.works = HomeWorks.new(engine, self.region.places, self.flags, self.names.items.byName,
+    function() return self.bases:home() end)
+  self.hiring = HirePage.new(engine, self.clerks, placing, self.works)
   self.badges = RegionBadges.new(engine, { self.kanto })
   self.decor.words = placing.words
   self.decor.shown = function() self:showStaff() end

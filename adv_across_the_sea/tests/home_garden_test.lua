@@ -60,6 +60,19 @@ local cleared, gardener = works:offered()[1], works:offered()[2]
 for _, work in ipairs(works:offered()) do t.check(works:icon(work), work.name .. " has a picture") end
 works:buy(gardener)
 t.check(works:isDone(gardener) and not works:isDone(cleared), "each one by itself")
+local isShared = true
+for _, other in ipairs(Homes.places) do
+  if other.yard then isShared = isShared and set[flags[other.yard.key .. "_GARDENER"]] == true end
+end
+t.check(isShared, "and in every yard")
+local mine = place.yard.key .. "_GARDEN"
+set[flags[mine]] = true
+works:share()
+local missing = 0
+for _, other in ipairs(Homes.places) do
+  if other.yard and not set[flags[other.yard.key .. "_GARDEN"]] then missing = missing + 1 end
+end
+t.equal(missing, 0, "what one yard had before goes to the others")
 local first, second = works:offered()[3], works:offered()[4]
 t.equal(works:missing(second), first.name, "PEN 2 waits for PEN 1")
 works:buy(first)
