@@ -178,7 +178,7 @@ function OwnStory:eventsOf(place, bundle, writer)
 end
 
 function OwnStory:addAll(bundle)
-  local key, out = self.region.id .. ":first:", { scripts = {}, texts = {} }
+  local key, out = self.region.id .. ":first:", { scripts = {}, texts = {}, elsewhere = {} }
   local specials, writer = self.names.specials.byName, OwnScripts.new(self:words(key, bundle, out), out)
   for _, place in ipairs(self.region.places) do
     bundle.events[place.id] = self:eventsOf(place, bundle, writer)
@@ -192,6 +192,7 @@ function OwnStory:addAll(bundle)
   for name, words in pairs(StarterGift.texts(key)) do out.texts[name] = words end
   for name, rows in pairs(out.scripts) do rawset(bundle.scripts, name, rows) end
   for name, words in pairs(out.texts) do bundle.text[name] = self.engine.TextIR.fromAscii(words) end
+  self.elsewhere = out.elsewhere
 end
 
 return OwnStory

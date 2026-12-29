@@ -143,7 +143,7 @@ return {
   signs = {
     { 18, 17, "NEW BARK TOWN\n“The wind brings news of the sea.”" },
     { 18, 11, "PROF. ELM'S LABORATORY\nHis home is up the stairs." },
-    { 28, 11, "{PLAYER}'S house" },
+    { 28, 11, { { "say", "{PLAYER}'S house", elsewhere = "{KID}'S house" } } },
     { 24, 21, { { "ifLyra", yes = { { "say", "ETHAN'S house" } }, no = { { "say", "LYRA'S house" } } } } },
   },
   connections = {

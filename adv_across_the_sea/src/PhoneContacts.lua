@@ -43,7 +43,7 @@ end
 -- one POKéMON.
 PhoneContacts.PEOPLE = {
   kanto = {
-    { id = "kanto.mom", name = "MOM", place = "PALLET TOWN", kind = "mother",
+    { id = "kanto.mom", place = "PALLET TOWN", kind = "mother",
       picture = { home = "FR_PLAYERS_HOUSE_1F", person = 1, facing = "left" } },
     { id = "kanto.professor", name = "PROF. OAK", place = "PALLET TOWN", kind = "professor",
       picture = { file = "oak" } },
@@ -53,7 +53,7 @@ PhoneContacts.PEOPLE = {
   },
   hoenn = { dayCare("hoenn.dayCare", "ROUTE 117", "EM_ROUTE117", 3) },
   johto = {
-    { id = "johto.mom", name = "MOM", place = "NEW BARK TOWN", kind = "mother",
+    { id = "johto.mom", place = "NEW BARK TOWN", kind = "mother",
       picture = { home = "JO_PLAYERS_HOUSE_1F", person = 1, facing = "down" } },
     { id = "johto.professor", name = "PROF. ELM", place = "NEW BARK TOWN", kind = "professor",
       picture = { home = "JO_ELMS_LAB", person = 1, facing = "down" } },
@@ -66,7 +66,7 @@ PhoneContacts.PEOPLE = {
 
 -- `own`: progress (src/PhoneProgress.lua, by region), trainers
 -- (src/Rematches.lua, by region; not every one has them), save, dayCares
--- (src/DayCares.lua), buena (src/BuenaShow.lua), mapmaker(), which says
+-- (src/DayCares.lua), mothers (src/Mothers.lua), buena (src/BuenaShow.lua), mapmaker(), which says
 -- how far ATLAS is, or nil before he is met, and rocket(), the same for JESSIE.
 function PhoneContacts.new(engine, own)
   return setmetatable({ engine = engine, own = own }, PhoneContacts)
@@ -76,10 +76,11 @@ end
 -- have something new.  `battle` is where they wait for one.
 local SAYS = {}
 
-function SAYS.mother(_, region, progress)
-  local words, badges = PhoneWords.mother[region], progress.badges()
-  local key = progress.isChampion() and "champion" or badges
-  return { words = words[key], key = tostring(key) }
+function SAYS.mother(self, region, progress)
+  local key = progress.isChampion() and "champion" or progress.badges()
+  local own, elsewhere = PhoneWords.mother[region][key], PhoneWords.otherMother[region][key]
+  local mothers = self.own.mothers
+  return { name = mothers:name(region), words = mothers:words(region, own, elsewhere), key = tostring(key) }
 end
 
 function SAYS.professor(self, _, progress)
@@ -133,7 +134,7 @@ function PhoneContacts:text(words)
 end
 
 function PhoneContacts:contact(person, says)
-  local out = { id = person.id, name = person.name, place = person.place,
+  local out = { id = person.id, name = says.name or person.name, place = person.place,
     note = person.place, picture = person.picture, road = person.road, spot = person.spot }
   if says.battle then
     out.mark, out.note = "ready", "Battle! " .. says.battle

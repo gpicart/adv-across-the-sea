@@ -200,11 +200,25 @@ function Voyage:sail(ctx, left, shore)
   self:cross(ctx, left, shore, function() self:land(shore) end)
 end
 
--- Whether the boat has ever taken the player: it waits on a landing since then.
-function Voyage:hasSailed()
+-- Whether the story of a region began with the boat: it waits on the landing
+-- since then.
+function Voyage:hasLanded(shore)
   local flags = self:store().flags
+  return flags[shore.own.seeded] == true and not flags[shore.own.noBoat]
+end
+
+-- The same by the region's id; `host` is Emerald's.
+function Voyage:cameTo(regionId, host)
   for _, shore in ipairs(self.shores) do
-    if flags[shore.own.seeded] and not flags[shore.own.noBoat] then return true end
+    if (shore.region or host) == regionId then return self:hasLanded(shore) end
+  end
+  return false
+end
+
+-- Whether the boat has ever taken the player.
+function Voyage:hasSailed()
+  for _, shore in ipairs(self.shores) do
+    if self:hasLanded(shore) then return true end
   end
   return false
 end

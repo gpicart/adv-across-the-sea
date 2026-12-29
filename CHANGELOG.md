@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- MOM is yours only in the region where your journey began. In the others the PHONE has the mother of the one you might have been and who is not your rival: RED's MOM in Kanto (LEAF's if you are RED) and BRENDAN's MOM in Hoenn (MAY's if you are a girl). She speaks as a friend would, in her calls and in her house, where you can still rest. If you play that very character, she has another name: RUBY's MOM or SAPPHIRE's MOM.
 - When a trainer calls you, two times in three it is to ask for a battle, in the three regions, if any of those in your PHONE has a stronger team. Before, nearly all of them only chatted: in Kanto and Johto one in five wanted a battle on a given day, and in Hoenn it was Emerald's rule, which is rarer still. In Hoenn those who ask are the ones whose next team is no stronger than the next LEADER's best POKéMON.
 - Johto's trainers come back stronger from the second BADGE on, with POKéMON of about Lv. 20. They waited for the fourth, so nobody asked for a rematch until then.
 - Every POKéMON on the maps cries when you talk to it. A few of Kanto's and Hoenn's did not: CERULEAN CITY's SLOWBRO, PEWTER CITY's JIGGLYPUFF, MT. CHIMNEY's POOCHYENA and those in the gardens of the DAY CARES.
