@@ -5,7 +5,9 @@
 -- the decorations'.
 local folder = (...):gsub("[^.]+$", "")
 local BaseArt = require(folder .. "BaseArt")
+local ClerkLessons = require(folder .. "ClerkLessons")
 local ClerkShop = require(folder .. "ClerkShop")
+local ClerkTms = require(folder .. "ClerkTms")
 
 local HomeClerks = { BASES = "EM_SECRET_BASE" } -- src/HoennBases.lua
 HomeClerks.__index = HomeClerks
@@ -23,13 +25,10 @@ HomeClerks.LIST = {
     words = "Items to hold, BERRIES and rare POKé BALLS.",
     lent = { mod = "adv_items", as = "clerk",
       waits = "I sell to seasoned TRAINERS. Win\n%s more in one region!" } },
-  { id = "tms", name = "TMs", title = "TM clerk", price = 7500, who = "tmClerk",
-    words = "TMs from far away. More for each BADGE.",
-    lent = { mod = "adv_movesets", as = "tmClerk",
-      waits = "My TMs are for LEADER beaters.\nWin %s and come back!" } },
+  { id = "tms", name = "TMs", title = "TM clerk", price = 7500, who = "tmClerk", talk = ClerkTms.TALK,
+    words = "TMs of every type. Stronger ones with more BADGES." },
   { id = "tutor", name = "MOVE TUTOR", title = "MOVE TUTOR", price = 7500, who = "moveTutor",
-    words = "Teaches what every tutor does. More with BADGES.",
-    lent = { mod = "adv_movesets", as = "tutor", waits = "My lessons are not easy.\nWin %s more first!" } },
+    talk = ClerkLessons.TALK, words = "Teaches what every tutor does. More with BADGES." },
   { id = "trainer", name = "TRAINER", title = "TRAINER", price = 10000, who = "OBJ_EVENT_GFX_COOLTRAINER_M",
     words = "Changes the EVs, IVs or nature of a POKéMON.",
     lent = { mod = "adv_learn", as = "coach",

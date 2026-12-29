@@ -1,4 +1,4 @@
--- The clerks of a house who come from another mod: Advance Items, Movesets and
+-- The clerks of a house who come from another mod: Advance Items and
 -- Learning each lend the script of their person (docs/dev/pack-plan.md of
 -- gpicart/adv-moves).  Without the mod, or with its option off, they are not
 -- there; and who has nothing to offer yet says how many badges are missing.

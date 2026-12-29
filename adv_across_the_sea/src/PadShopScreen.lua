@@ -51,7 +51,8 @@ function PadShopScreen:drawFitted(text, x, y, width, look)
 end
 
 function PadShopScreen:drawRow(row, y, isChosen)
-  local look, room = isChosen and INK.chosen or row.isWay and INK.way or INK.word, ROW.price - ROW.name
+  local plain = row.isWay and INK.way or row.isFar and INK.dear or INK.word
+  local look, room = isChosen and INK.chosen or plain, ROW.price - ROW.name
   if row.price then
     local note = row.isDear and INK.dear or isChosen and INK.chosen or INK.note
     self:right(row.price, ROW.x + ROW.price, y + 2, note)
@@ -142,7 +143,8 @@ function PadShopScreen:drawFoot(view)
   if card.move then self:right(card.label .. " " .. card.owned, RIGHT, PadFrame.FOOT + 1, INK.word) end
 end
 
--- `view`: what src/PadShopView.lua reads, or src/HirePage.lua with a `title`.
+-- `view`: what src/PadShopView.lua reads, or src/HirePage.lua and
+-- src/LessonPage.lua with a `title`.
 function PadShopScreen:draw(view)
   self.frame:draw(function()
     self.pieces:drawTitle(view.title or "BUY")
