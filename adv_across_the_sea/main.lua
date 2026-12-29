@@ -35,6 +35,7 @@
 --   * the clerks' PREMIER BALLS, one for every ten Balls (src/PremierGift.lua);
 --   * the big Poké Ball before a battle, whole (src/BigBall.lua);
 --   * running everywhere, buildings too (src/RunAnywhere.lua);
+--   * the cry of every POKéMON of the maps that is spoken to (src/MapCries.lua);
 --   * what is one for the whole adventure: the badges (src/RegionBadges.lua),
 --     the bag's items (src/RegionItems.lua, src/RegionLessons.lua), the
 --     Pokedex (src/RegionDex.lua, src/RegionDexTabs.lua, src/RegionDexArea.lua)
@@ -248,7 +249,7 @@ local MODULES = {
   "OneOfEach", "SecondRegion",
   "RegionOptions", "RegionLevels", "LevelLimit", "RegionLock", "LockedFoes", "LimitNotice",
   "FreeHm", "RepelAgain", "QuickHeal", "LowHpBeep", "NurseCousins", "FishSeller", "StoneClerk", "BirdShadow",
-  "BigBall", "RunAnywhere",
+  "BigBall", "RunAnywhere", "MapCries",
   "DoubleMoney", "HalfPrices", "PremierGift", "GameCopy", "AutoSave", "AutoSaveRow",
   "RetryBosses",
   "RegionSafari", "RegionVsSeeker", "RegionFinds", "RegionLeague", "RegionTower", "RegionPlaces",
@@ -1412,6 +1413,7 @@ return function(mod)
     trio:addAll(event.game.data.maps)
     m.FishSeller.install(engine, regions[1], event.game.data.maps)
     m.StoneClerk.install(engine, event.game.data.maps)
+    m.MapCries.install(engine.Space, regions[1].numbers.to.species.byName, event.game.data.maps)
     m.NavScenes.install(engine, engine.Space.ensureBundle(nil),
       { flags = regions[1].numbers.to.flags.byName, specials = specials },
       function() return options:get("menu") == "pokepad" end)
