@@ -25,6 +25,10 @@ each.
 PR 10 is Hoenn's SECRET BASES (`src/HoennBases.lua`, `src/BasePc.lua`,
 `src/BaseDoor.lua`, `src/BaseArt.lua`, `src/PlaceBaseYard.lua`).
 
+PR 11 closes the plan: the guide's page, a year in one game with the three
+homes (`tests/drivers/home_year.lua`), and the mods that show the map in 3D
+(`MapLayouts.change`). Never tried: LeafGreen in place of FireRed.
+
 **Changed since** (gpicart, 2026-12-29): Johto's house goes on ROUTE 40, on the
 line of its fence, with its door at 19,3, and not in Olivine City; and the way
 from a yard into the house is two cells wide, as its path. After Johto, the

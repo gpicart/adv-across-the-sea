@@ -80,6 +80,19 @@ function SuperVoxel:installSources(tex)
   end
 end
 
+-- It finds the models of a town by its cells: one of ours has another building
+-- (src/MapLayouts.lua), and the rest of the town is still the game's.
+local function installTowns(lib)
+  local found, files = pcall(lib.gen3, "E3ds")
+  if not found or type(files) ~= "table" or type(files.key) ~= "function" then return end
+  local key = files.key
+  function files.key(layout)
+    if not layout.gameCells then return key(layout) end
+    return key({ width = layout.width, height = layout.height, trueWidth = layout.trueWidth,
+      trueHeight = layout.trueHeight, cells = layout.gameCells })
+  end
+end
+
 -- Its models of ships, shown for Emerald's numbers only: a region's ship is
 -- given to it with the number of one of those, and gets its own model before
 -- it is put on the water.  `ships`: by the picture's number, the `kind` of
@@ -116,6 +129,7 @@ function SuperVoxel:install(rules)
   local ok, known = pcall(hasAll, self.lib)
   if not (ok and known) then return false end
   self:installSources(self.lib.gen3("ModelTex"))
+  installTowns(self.lib)
   rules:wrap(self.lib.gen3("Snapshot"), "build", function(_, mapId) return mapId end)
   local source = self.lib.gen3("Scene").source
   for _, name in ipairs({ "prepare", "buildSync" }) do

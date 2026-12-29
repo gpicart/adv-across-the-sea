@@ -58,6 +58,35 @@ On the game's own OPTION the three are on the page REGIONS.
 
 TODAY is what there is each day in every region: Hoenn's lottery, tides, berries and outbreaks; Johto's BUG-CATCHING CONTEST, haircuts, fruit trees, LUCKY NUMBER, PASSWORD and who gives a present that day of the week; the POKéMON of Kanto's RADIO that has to be guessed; and the trainers who want a rematch. Left and right go to another day. Something is on the list once you have been to its place.
 
+## A house of your own
+
+Three places can be yours, one in each region. All of them have a PC, clerks, a garden and a pen.
+
+| | Where | How |
+|---|---|---|
+| Kanto | CELADON CITY, to the right of the POKéMON CENTER | ¥10,000, to the owner at the door |
+| Johto | ROUTE 40, by OLIVINE CITY | ¥10,000, to the sailor at the door |
+| Hoenn | Any SECRET BASE | the YARD DOOR, for ¥10,000, in its PC |
+
+In a house, the bed heals your team, and the PC has the storage of any other, DECORATE and HIRE. In a SECRET BASE, HIRE is one more line of its PC.
+
+**DECORATE** is as in a SECRET BASE: up to 16 pieces in each home. The DEPT. STOREs of CELADON CITY and GOLDENROD CITY sell decorations on 4F. A piece stands in one place at a time.
+
+**HIRE** has the clerks and what makes the yard better. You pay once for all your homes, and each home has them where you put them.
+
+| | What for | Price |
+|---|---|---|
+| SHOP | the items of a MART, more with each BADGE of the region | ¥5,000 |
+| ITEMS, TMs, MOVE TUTOR | what [Advance Moves](https://github.com/gpicart/adv-moves) adds; each needs its mod | ¥7,500 each |
+| TRAINER | EVs, IVs and natures; needs Advance Learning | ¥10,000 |
+| GARDEN | twelve beds in the yard, in place of eight | ¥5,000 |
+| GARDENER | waters, picks and plants again; talk to them to get the BERRIES | ¥5,000 |
+| PEN 1, 2 and 3 | more rare POKéMON, with better IVs and more of other colours | ¥10,000, ¥15,000, ¥20,000 |
+
+**The yard** is behind the back door, or the YARD DOOR. Its beds are Hoenn's: plant a BERRY, water it with the WAILMER PAIL (there is one in the yard if you have none) and it grows wherever you are. In **the pen** a wild POKéMON of the region comes each morning, each day and each night, and up to three stay. Talk to one to battle it: it leaves if you catch or beat it. The sign says who may come, and HONEY on the tree, for ¥300, brings the rare ones twice as often for three visits.
+
+With CHEAP IMPROVEMENTS on, in COMFORT, everything in HIRE costs ¥100.
+
 ## With our other mods
 
 It needs none of them, and it knows what to do when they are installed.

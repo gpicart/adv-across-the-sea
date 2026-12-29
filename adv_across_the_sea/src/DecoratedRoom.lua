@@ -19,6 +19,11 @@ local WHAT = { f = "NORMAL", w = "SECRET_BASE_NORTH_WALL", k = "SECRET_BASE_TRAI
 -- theirs, ready from the start.
 local CHANGES = { SECRET_BASE_BALLOON = { 1, 2, 3 } }
 
+-- Blocks that are there from the start, blank, for what will be put: the 16
+-- mats of nine that a home can have, and some more.  SuperVoxel69 keeps paint
+-- of its own after a room's last block, and looks for it there later on.
+local SPARE = 160
+
 -- `blocks`: src/RoomBlocks.lua, of `place`; `pair`: its name in the engine;
 -- `pieces`: src/PieceSheet.lua; `engine`: Behaviors, Decorations,
 -- Interactions and Tiles; `forget()`: what was painted is painted again.
@@ -26,11 +31,20 @@ function DecoratedRoom.new(place, blocks, pair, pieces, engine, forget)
   local self = setmetatable({ place = place, blocks = blocks, pair = pair, pieces = pieces, engine = engine,
     forget = forget, own = #blocks.list, tiles = {}, numbers = {}, free = {} }, DecoratedRoom)
   self:mark()
+  self:spare()
   function blocks.painter(_, tiles)
     self.room = self.room or RoomPainter.new(blocks, tiles)
     return self
   end
   return self
+end
+
+-- The first ones are used first.
+function DecoratedRoom:spare()
+  for id = self.own + SPARE, self.own + 1, -1 do
+    self.blocks.list[id] = { behavior = 0, isSpare = true }
+    self.free[#self.free + 1] = id
+  end
 end
 
 local function key(x, y) return y * 256 + x end
@@ -107,6 +121,7 @@ local function over(below, piece)
 end
 
 function DecoratedRoom:paint(block)
+  if block.isSpare then return {}, {} end
   local under, top = self.room:paint(block)
   if block.tile then
     local low, high = self.pieces:layers(block.tile)
