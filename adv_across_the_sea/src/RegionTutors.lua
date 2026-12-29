@@ -3,12 +3,22 @@
 -- has others of its own.  The engine knows them, but not in Emerald.
 local RegionTutors = {}
 
+local isAsked = false -- as if the player were in Emerald's own region
+
+-- What `work()` answers with Emerald's numbers, wherever the player is.
+function RegionTutors.asEmerald(work)
+  isAsked = true
+  local answer = work()
+  isAsked = false
+  return answer
+end
+
 -- `learn`: the engine's MoveLearn.  `here()`: whether the player is there.
 function RegionTutors.install(learn, here)
   local rows = {}
   for _, row in pairs(learn.CAPE_BRINK) do rows[row.tutor] = row end
   local move, canLearn, count = learn.tutorMove, learn.canLearnTutorMove, learn.tutorMoveCount
-  local function rowOf(tutor) return here() and rows[tonumber(tutor)] or nil end
+  local function rowOf(tutor) return not isAsked and here() and rows[tonumber(tutor)] or nil end
 
   function learn.tutorMove(tutor)
     local row = rowOf(tutor)

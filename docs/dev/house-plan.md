@@ -114,14 +114,21 @@ of the decorations.
 | --- | --- | --- | --- |
 | SHOP | The everyday items of a town's mart, more with each badge | ¥5,000 | this mod |
 | ITEMS | Battle items, type items, Berries and special Balls | ¥7,500 | Advance Items |
-| TMs | The new TMs | ¥7,500 | Advance Movesets |
-| MOVE TUTOR | The tutors' lessons | ¥7,500 | Advance Movesets |
+| TMs | The 50 TMs of the game, and the new ones | ¥7,500 | this mod; the new ones, Advance Movesets |
+| MOVE TUTOR | The 30 lessons of Emerald's tutors, and the new ones | ¥7,500 | this mod; the new ones, Advance Movesets |
 | TRAINER | EVs, IVs and natures, asked first | ¥10,000 | Advance Learning |
 
 - **All can be hired from the first day.** What each one sells or teaches
   unlocks with the same badges as elsewhere, so no house is a shortcut. The
   TRAINER starts work with three badges of a region, as Mr. EV's family does.
   Whoever has nothing to offer yet says which badge is missing.
+- **TMs and MOVE TUTOR need no other mod** (gpicart, 2026-12-29). Both go by the
+  region where the player has the most badges. The TMs are sold at the game's
+  price: ten weak ones with no badge, five more with each of the first four,
+  up to 80 of power with five and the rest with eight, as Advance Movesets
+  does with its own (`src/ClerkTms.lua`). The lessons are free and come with no
+  badge, three, five or eight (`src/ClerkLessons.lua`), on a page that shows
+  the ones to come too (`src/LessonPage.lua`).
 - What a clerk charges for a visit is what that mod charges elsewhere.
 - Without the mod a clerk comes from, HIRE does not list them, and one already
   hired stays away until the mod is back. Nothing paid for is lost.
@@ -236,8 +243,8 @@ while the player is in another region.
 - A clerk is a person of the house's map with a script of their own, hidden by
   a flag until they work there. Only while in hand are they a piece for
   Emerald's screen, with a number over 1000 that nothing keeps.
-- Advance Items, Movesets and Learning export the script of their person, so
-  that this mod opens it without copying it.
+- Advance Items and Learning export the script of their person, so
+  that this mod opens it without copying it.  Movesets lends only its lists of TMs and lessons.
 - Emerald's pieces are kept by Emerald's own numbers, as the game does in its
   bases. The clerks are kept by name.
 
@@ -256,6 +263,7 @@ while the player is in another region.
 | 9 | this one, `johto` | Olivine's house, its yard and pen, and Goldenrod's counter |
 | 10 | this one, `johto` and then `main` | Clerks and a door to one shared yard for Hoenn's SECRET BASES, in pictures first |
 | 11 | this one, both | Closing: guide, changelog, and a long run with both houses |
+| 12 | this one, `main` and then `johto` | TMs and MOVE TUTOR without Advance Movesets |
 
 Each one has a driver that plays it: buying with and without money, placing,
 leaving, coming back, saving and continuing, and each clerk with few and with

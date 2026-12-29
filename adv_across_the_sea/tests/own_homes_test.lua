@@ -65,7 +65,8 @@ for name, number in pairs(Homes.story.flags) do
   t.check(number > 0 and number < 0x41 and not taken[number], name .. " has a number of its own")
   flags[name], taken[number] = Homes.flags + number, true
 end
-local writer = OwnScripts.new({ flags = flags, marts = { homeShop = "shop" }, vars = Homes.story.vars,
+local writer = OwnScripts.new({ flags = flags, marts = { homeShop = "shop", homeTms = "tms" },
+  own = { homeLessons = 1 }, vars = Homes.story.vars,
   items = emerald.items.byName,
   songs = emerald.songs.byName,
   specials = emerald.specials.byName, decorations = emerald.decorations.byName }, out)
