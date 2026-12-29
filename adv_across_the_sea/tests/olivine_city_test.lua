@@ -50,6 +50,10 @@ for number, floor in ipairs(tower) do
   t.equal(#floor.room.plan, #rows + 3, floor.id .. ": two rows of wall, and one below")
 end
 
+for _, name in ipairs({ "lighthouseUp", "lighthouseDown", "ruinLadder" }) do
+  t.check(Furniture.pieces[name].flat, name .. " covers no head: it is under who stands on it")
+end
+
 local lamp, dark = Furniture.pieces.greatLamp, Furniture.pieces.darkLamp
 t.equal(table.concat(lamp.solid, "/"), table.concat(dark.solid, "/"), "lit or not, the lamp takes the same cells")
 local top = RoomBlocks.new(tower[6])

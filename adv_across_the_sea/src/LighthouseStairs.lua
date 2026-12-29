@@ -23,7 +23,8 @@ local function post(c, x, y, high)
   c:box(T.GOLD[3], x + 2, y + 1, 1, high - 2)
 end
 
--- Up, higher than its cell: who walks behind it is hidden to the waist.
+-- Up, higher than its cell, and flat as the way down: who stands on a stair
+-- would lose the head behind its upper half.
 local function up()
   return Picture.draw(CELL, CELL * 2, function(c)
     c:box(T.INK, 1, 6, 14, 26)
@@ -70,8 +71,8 @@ end
 
 -- `pieces`: those of src/Furniture.lua.
 function LighthouseStairs.add(pieces)
-  pieces.lighthouseUp = { draw = up, high = 2 }
-  pieces.lighthouseDown = { draw = down, high = 2 }
+  pieces.lighthouseUp = { draw = up, high = 2, flat = true }
+  pieces.lighthouseDown = { draw = down, high = 2, flat = true }
   pieces.brokenBoards = { draw = hole, high = 1, flat = true }
   return pieces
 end
