@@ -35,13 +35,13 @@ local GIVES = {
     .. "…but when it lands, WAHAHA!\nNothing is left standing!" },
 }
 
--- He lifts the boulder at his side and throws it: src/BoulderShow.lua.
+-- He pulls the boulder at his side loose and throws it: src/BoulderShow.lua.
 local SHOW = {
   { "say", "WAHAHA! So you made it this far!\\p"
     .. "I'm tough, I warn you. My POKéMON\nbreak rocks with their bare hands!\\pNow watch this!" },
   { "walk", "chuck", "look right" },
   { "say", "Hnnnng…" },
-  { "watch", "boulderLifted", "chuck", "boulder1" },
+  { "watch", "boulderPulled", "chuck", "boulder1" },
   { "say", "RAAAAAH!" },
   { "watch", "boulderThrown", "chuck", "boulder1" },
   { "leave", "boulder1" },

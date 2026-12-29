@@ -1,10 +1,10 @@
--- CHUCK's boulder (src/BoulderShow.lua): its way over his head and across the
--- room, what the script waits for, and what is left as it was.
+-- CHUCK's boulder (src/BoulderShow.lua): its way across the room, what the
+-- script waits for, and what is left as it was.
 local Kit = dofile("adv_across_the_sea/tests/kit.lua")
 local t = Kit.new()
-local BoulderShow, Gym, Johto = Kit.module("BoulderShow"), Kit.module("PlaceCianwoodGym"), Kit.module("Johto")
+local BoulderShow, Gym = Kit.module("BoulderShow"), Kit.module("PlaceCianwoodGym")
 
-local SIDE, LIFTING, OWN = 16, 77, 5
+local SIDE, OWN = 16, 5
 local chuck, boulder = { cellX = 12, cellY = 9, graphicsId = OWN }, { cellX = 13, cellY = 9, graphicsId = 6 }
 local tasks, waits, sways, heard = {}, nil, 0, {}
 local pan = 0
@@ -18,7 +18,7 @@ local show = BoulderShow.new({
   Natives = { awaitState = function(_, isOver) waits = isOver end },
   Objects = { find = function(id) return ({ chuck, boulder })[id] end },
   Space = {}, Task = { spawn = function(task) tasks[#tasks + 1] = task end },
-}, LIFTING, { lift = "lift", throw = "throw", breaks = "breaks" })
+}, { pull = "pull", throw = "throw", breaks = "breaks" })
 local handlers = show:handlers()
 for _, name in ipairs(BoulderShow.NAMES) do t.check(handlers[name], name .. " is a special") end
 
@@ -35,22 +35,25 @@ local function play(name)
   return frames
 end
 
-t.equal(play("boulderLifted"), BoulderShow.LIFTED, "it is over his head")
-t.equal(chuck.graphicsId, LIFTING, "with his arms up")
-t.check(boulder.invisible, "and not on the ground")
+t.equal(play("boulderPulled"), BoulderShow.PULLED, "it comes loose")
+t.check(chuck.customFrame and chuck.raiseX, "he leans to it")
+t.check(boulder.invisible, "and the one that is seen is the show's")
 t.equal(#tasks, 1, "it trembles while he shouts")
 t.equal(play("boulderThrown"), BoulderShow.THROWN, "it is in pieces")
-t.equal(chuck.graphicsId, OWN, "and his arms are down")
+t.check(not chuck.customFrame and not chuck.raiseX and chuck.graphicsId == OWN, "and he stands as before")
 t.equal(#tasks, 0, "nothing goes on")
 t.check(sways > 0 and pan == 0, "the ground shook, and is still")
-t.equal(table.concat(heard, " "), "lift throw breaks", "each with its sound")
+t.equal(table.concat(heard, " "), "pull throw breaks", "each with its sound")
 
 -- No jump from one half to the other.
-local x, y = BoulderShow.lift(0, SIDE)
+local x, y = BoulderShow.pull(0, SIDE)
 t.check(x == SIDE and y == 0, "it begins where it lay")
-local _, over = BoulderShow.lift(BoulderShow.LIFTED, SIDE)
-local _, start = BoulderShow.throw(0, SIDE)
-t.equal(start, over, "it is thrown from where he holds it")
+local from, up = BoulderShow.throw(0, SIDE)
+t.check(from == SIDE and up == 0, "it is thrown from there")
+for frame = 0, BoulderShow.CRASH do
+  local gap = BoulderShow.throw(frame, SIDE) - BoulderShow.body(frame)
+  t.check(gap >= SIDE - 3, "it is never on top of him, frame " .. frame)
+end
 local far, down = BoulderShow.throw(BoulderShow.CRASH, SIDE)
 t.check(math.abs(down) < 0.01, "and falls to the ground")
 
@@ -68,6 +71,5 @@ for _, row in ipairs(Gym.people) do people[row.name or row[1]] = row end
 t.check(people.boulder1[2] == people.chuck[2] + 1 and people.boulder1[3] == people.chuck[3], "it is at his side")
 t.check(not people.boulder1.hidden, "it comes back")
 t.check(people.chuck.before and not people.chuck.sight, "he waits to be talked to")
-t.check(Johto.drawn.cast.chuckLifts, "his arms are drawn")
 
 t.finish("boulder_show_test")

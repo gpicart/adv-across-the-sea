@@ -1202,10 +1202,10 @@ local function newOwnStory(m, engine, region, pictures, kanto, others)
 end
 
 -- CHUCK's boulder.
-local function newBoulderShow(m, engine, region, pictures, kanto)
+local function newBoulderShow(m, engine, kanto)
   local sounds = kanto.numbers.to.songs.byName
-  local show = m.BoulderShow.new(engine, region.sprites + pictures.numbers.chuckLifts,
-    { lift = sounds.SE_M_STRENGTH, throw = sounds.SE_M_VITAL_THROW, breaks = sounds.SE_M_ROCK_THROW })
+  local show = m.BoulderShow.new(engine,
+    { pull = sounds.SE_M_STRENGTH, throw = sounds.SE_M_VITAL_THROW, breaks = sounds.SE_M_ROCK_THROW })
   show:install()
   return show
 end
@@ -1350,7 +1350,7 @@ local function installOwnRegion(m, engine, region, kanto, mod, scenes, looks)
   oddEgg:install()
   local hole = m.HoleDrop.new(engine)
   hole:install()
-  local boulder = newBoulderShow(m, engine, region, pictures, kanto)
+  local boulder = newBoulderShow(m, engine, kanto)
   local story = newOwnStory(m, engine, region, pictures, kanto,
     { contest, league, m.OddWilds.new(engine), oddEgg,
       m.BugsysMachine.new(engine, mod.find), m.KenyaLetter.new(engine),

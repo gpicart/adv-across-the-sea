@@ -154,20 +154,6 @@ JohtoPeople.chuck = {
   },
 }
 
--- With a boulder over his head (src/BoulderShow.lua).
-JohtoPeople.chuckLifts = {
-  wide = true,
-  colors = JohtoPeople.chuck.colors,
-  still = {
-    ".emm....da#....mme.", "emlme..adda#..emlme", "emmke..#aa##..ekmme", "#emme.#addda#.emme#",
-    ".emmeadkdddkdaemme.", ".ejme#djlmmllj#mje.", "ejmm#ammlllmma#mmje", "ejm#maadllldaam#mje",
-    "ejm#jan#jlj#naj#mje", "#ejm#dmjmmmjmh#mje#", ".#jm#ddaahaadd#mj#.", "..#mm#ailmmia#mm#..",
-    "...#mjkeeeeejkm#...", "...#mklljjkmmkm#...", "...#kjjjmmmjjjk#...", "...#bhmmmmmmlhb#...",
-    "...#gbbb#b#bbaf#...", "...#ggg#b#b#ggg#...", "....#gbb#f#bcg#....", "...#jlj#...#kmj#...",
-    "....###.....###....", "...................",
-  },
-}
-
 JohtoPeople.jasmine = {
   wide = true,
   colors = {

@@ -1,5 +1,5 @@
--- CHUCK shows how strong he is: he pulls at the boulder by his side, lifts it
--- over his head, and throws it across the room, where it breaks to pieces.
+-- CHUCK shows how strong he is: he pulls at the boulder by his side until it
+-- comes loose, and hurls it across the room, where it breaks to pieces.
 -- Scripts call its two halves as specials, by the step `watch` of
 -- src/OwnScripts.lua, with him and the boulder; what he shouts goes between.
 local folder = (...):gsub("[^.]+$", "")
@@ -9,18 +9,19 @@ local SceneFrames = require(folder .. "SceneFrames")
 local BoulderShow = {}
 BoulderShow.__index = BoulderShow
 
-BoulderShow.NAMES = { "boulderLifted", "boulderThrown" }
+BoulderShow.NAMES = { "boulderPulled", "boulderThrown" }
 local WHO, BOULDER = 0x8004, 0x8005 -- where the step says who they are
 local CELL, HALF = 16, 8
-local PULL, RISE, HOLD = 34, 26, 14 -- frames of the first half
-local AIM, FLIGHT, BREAK = 14, 24, 84 -- and of the second
-BoulderShow.LIFTED, BoulderShow.THROWN = PULL + RISE + HOLD, AIM + FLIGHT + BREAK
+local PULL = 40 -- frames of the first half
+local AIM, FLIGHT, BREAK = 12, 20, 84 -- and of the second
+BoulderShow.PULLED, BoulderShow.THROWN = PULL, AIM + FLIGHT + BREAK
 BoulderShow.CRASH = AIM + FLIGHT
-local ARMS = PULL + 9 -- when his go up: it is at his chest
-local OVER = 19 -- how far over his feet's cell he holds it, in pixels
-local BOW, ARC = 9, 20 -- how much its way up and its way across are bent
+local GRIP = 10 -- frames before the boulder begins to give
+local STRIDE = 7 -- which of his nine pictures has him with his feet apart, from the side
+local LEAN, LUNGE = 1, 5 -- how far he leans to it, and goes after it as he throws, in pixels
+local ARC = 9 -- how high it goes
 local FAR = 30 -- from where it was to where it falls
-local BACK = 4 -- how far he draws it back before the throw
+local BACK = 4 -- how far he draws back with it before the throw
 local QUARTER, TURN = math.pi / 2, 4 -- it turns by quarters, so many frames each
 local SHAKE, PACE, SWAY = 34, 2, 4 -- frames, frames to each side, and pixels at first
 local PIECE, WEIGHT, SPRING = 4, 0.17, 0.38 -- a piece's side, its fall each frame, and what a bounce leaves
@@ -29,35 +30,35 @@ local PUFF = 26 -- frames that the dust lasts
 local PUFFS = { { -1.0, 0.1, 5 }, { -0.7, 0.5, 6 }, { -0.2, 0.8, 7 }, { 0.3, 0.7, 6 }, { 0.8, 0.45, 6 },
   { 1.0, 0.1, 5 }, { 0, 0.15, 7 } } -- the way of each and its size
 local DUST = { { 0.62, 0.58, 0.50 }, { 0.86, 0.82, 0.72 } } -- its shade and its light
-local CLEAR = 13 -- how far from him its shadow is seen
 local SHADOW = { 0.12, 0.10, 0.20, 0.35 }
 
 -- `engine`: Audio, FieldSheets, FieldView, Flags, Natives, Objects, OwSprites,
--- Player, Space and Task; `lifting`: the number of his picture with his arms
--- up; `sounds`: { lift, throw, breaks }.
-function BoulderShow.new(engine, lifting, sounds)
-  return setmetatable({ engine = engine, lifting = lifting, sounds = sounds }, BoulderShow)
+-- Player, Space and Task; `sounds`: { pull, throw, breaks }.
+function BoulderShow.new(engine, sounds)
+  return setmetatable({ engine = engine, sounds = sounds }, BoulderShow)
 end
-
-local function smooth(part) return part * part * (3 - 2 * part) end
 
 local function tremble(frame) return math.floor(frame / 2) % 2 * 2 - 1 end
 
 -- Where the middle of the boulder is in each frame of the first half, from
 -- the middle of his cell; `side`: where it lay.
-function BoulderShow.lift(frame, side)
-  if frame <= PULL then return side + (frame > PULL / 3 and tremble(frame) or 0), 0 end
-  local part = math.min(1, (frame - PULL) / RISE)
-  local x = side * (1 - smooth(part)) + math.sin(part * math.pi) * BOW
-  return x + (part == 1 and tremble(frame) * 0.5 or 0), -OVER * smooth(part)
+function BoulderShow.pull(frame, side)
+  return side + (frame > GRIP and tremble(frame) or 0), 0
 end
 
 -- And in the second, until it breaks; then how many quarters it has turned.
 function BoulderShow.throw(frame, side)
-  if frame <= AIM then return -BACK * math.sin(frame / AIM * QUARTER), -OVER, 0 end
+  if frame <= AIM then return side - BACK * math.sin(frame / AIM * QUARTER), 0, 0 end
   local part = math.min(1, (frame - AIM) / FLIGHT)
-  local x = -BACK + (side + FAR + BACK) * part
-  return x, -OVER * (1 - part * part) - math.sin(part * math.pi) * ARC, math.floor((frame - AIM) / TURN)
+  return side - BACK + (FAR + BACK) * part, -math.sin(part * math.pi) * ARC, math.floor((frame - AIM) / TURN)
+end
+
+-- How far he is from his place as he throws: back with it, after it, and home.
+function BoulderShow.body(frame)
+  if frame <= AIM then return LEAN - BACK * math.sin(frame / AIM * QUARTER) end
+  local after = frame - AIM
+  if after <= FLIGHT then return math.min(LUNGE, LEAN - BACK + after * 1.6) end
+  return math.max(0, LUNGE - (after - FLIGHT) / 2)
 end
 
 -- A piece of the boulder, by its place in the picture, so many frames after
@@ -88,22 +89,24 @@ function BoulderShow:begin(ctx, scene)
   self.scene, self.frame, self.boulder.invisible = scene, 0, true
 end
 
--- His arms go up with it, and stay so until he throws.
-function BoulderShow:lifted(ctx)
-  self:begin(ctx, "lift")
-  self.own = self.who.graphicsId
-  self:sound("lift")
-  return SceneFrames.play(self.engine, ctx, BoulderShow.LIFTED, function(frame)
-    self.frame = frame
-    if frame == ARMS then self.who.graphicsId = self.lifting end
-  end, function() self:hold() end)
+-- Where he stands in his cell, and with which picture; nothing: as always.
+function BoulderShow:pose(across, frame)
+  self.who.raiseX, self.who.customFrame = across and math.floor(across + 0.5), frame
 end
 
--- It goes on trembling up there while he shouts.
+function BoulderShow:pulled(ctx)
+  self:begin(ctx, "pull")
+  self:sound("pull")
+  self:pose(LEAN, STRIDE)
+  return SceneFrames.play(self.engine, ctx, BoulderShow.PULLED, function(frame) self.frame = frame end,
+    function() self:hold() end)
+end
+
+-- It goes on trembling while he shouts.
 function BoulderShow:hold()
   self.engine.Task.spawn(function()
-    if self.scene == "lift" then self.frame = self.frame + 1 end
-    return self.scene ~= "lift"
+    if self.scene == "pull" then self.frame = self.frame + 1 end
+    return self.scene ~= "pull"
   end)
 end
 
@@ -117,18 +120,22 @@ function BoulderShow:thrown(ctx)
   self:begin(ctx, "throw")
   return SceneFrames.play(self.engine, ctx, BoulderShow.THROWN, function(frame)
     self.frame = frame
-    if frame == AIM then
-      self.who.graphicsId = self.own
-      self:sound("throw")
-    end
+    local across = BoulderShow.body(frame)
+    self:pose(across, across ~= 0 and STRIDE or nil)
+    if frame == AIM then self:sound("throw") end
     if frame == BoulderShow.CRASH then self:sound("breaks") end
     if frame >= BoulderShow.CRASH then self:shake(frame - BoulderShow.CRASH) end
-  end, function() self.scene = nil end)
+  end, function() self:finish() end)
+end
+
+function BoulderShow:finish()
+  self:pose()
+  self.scene = nil
 end
 
 function BoulderShow:handlers()
   return {
-    boulderLifted = function(ctx) return self:lifted(ctx) end,
+    boulderPulled = function(ctx) return self:pulled(ctx) end,
     boulderThrown = function(ctx) return self:thrown(ctx) end,
   }
 end
@@ -191,7 +198,7 @@ function BoulderShow:draw(camX, camY)
     return
   end
   local across, down, turned = BoulderShow[self.scene](self.frame, side)
-  if down < 0 and math.abs(across) > CLEAR then drawShadow(math.floor(x + across), y, -down) end
+  if down < 0 then drawShadow(math.floor(x + across), y, -down) end
   drawWhole(picture, math.floor(x + across), y, math.floor(-down), turned or 0)
 end
 
