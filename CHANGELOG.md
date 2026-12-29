@@ -2,7 +2,6 @@
 
 ## Unreleased
 
-- MOM is yours only in the region where your journey began. In the others the PHONE has the mother of the one you might have been and who is not your rival: RED's MOM in Kanto (LEAF's if you are RED) and BRENDAN's MOM in Hoenn (MAY's if you are a girl). She speaks as a friend would, in her calls and in her house, where you can still rest. If you play that very character, she has another name: RUBY's MOM or SAPPHIRE's MOM.
 - A house for sale in CELADON CITY, to the right of the POKéMON CENTER, for ¥10,000. Its owner is at the door. Inside there are a bed, where your POKéMON rest, and a PC. A game saved where the house stands now goes on beside it.
 - That house is decorated from its PC as a SECRET BASE is in Hoenn: DECORATE has your tables, plants, posters, mats, toys and dolls, up to 16 in the house. A piece stands in one place at a time, be it the SECRET BASE, your bedroom or the house. Whoever sold it leaves a table, a cushion and a doll in the PC for your first visit.
 - CELADON CITY's DEPT. STORE sells decorations on 4F, behind the case with the dolls: the 90 that Hoenn's shops have, at the same prices, in four lists. What is only won or given in Hoenn is not for sale. They go to your PC, for the house, your bedroom or a SECRET BASE.
