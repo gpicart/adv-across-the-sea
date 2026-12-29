@@ -4,6 +4,15 @@
 -- which knows nothing of the regions, and Johto's are in no file at all.
 local MapLayouts = {}
 
+-- Other cells for a map of a game's.  `_workerSource`, the file it was read
+-- from, goes: a 3D mod would read the map there again.  With `isKnown`, what
+-- it had stays in `gameCells`, for who knows the map by them
+-- (src/SuperVoxel.lua): only for cells made of the game's own blocks.
+function MapLayouts.change(layout, cells, isKnown)
+  layout.gameCells = isKnown and layout.cells or nil
+  layout.cells, layout._workerSource = cells, nil
+end
+
 -- `rowOf(mapId)` is the game's own row of a map, for the blocks that are worked
 -- out here and not read.
 local function lend(engine, rowOf)

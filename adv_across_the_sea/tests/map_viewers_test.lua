@@ -25,6 +25,13 @@ t.equal(engine.Map.ensureMidLayout(nil, "EM_TEST", rows.EM_TEST), nil, "a map wi
 t.equal(engine.Map.ensureMidLayout(nil, "OTHER", {}), nil, "nor one that is not the game's")
 t.equal(engine.Map.ensureMidLayout(nil, "JO_TEST"), nil, "nor whoever brings no row")
 
+-- Another building in a town of a game's.
+local town = { cells = "the game's", _workerSource = "its file" }
+MapLayouts.change(town, "ours")
+t.check(town.cells == "ours" and not town._workerSource and not town.gameCells, "its cells are ours alone")
+MapLayouts.change(town, "ours too", true)
+t.equal(town.gameCells .. " " .. town.cells, "ours ours too", "and what it had is known, if asked")
+
 -- The game that answers.
 local Family = { of = function(game) return "family of " .. game end }
 function Family.active() return "family of emerald" end
@@ -62,6 +69,7 @@ local function newLib()
   function tex.tilesFromPng(png, size) return png .. size end
   function tex.source(...) return { made = table.concat({ ... }, "|", 1, 4), split = select(5, ...) } end
   local modules = { ModelTex = tex, Snapshot = { build = function() return Version.get() end },
+    E3ds = { key = function(layout) return layout.cells .. layout.width end },
     Scene = { source = { prepare = function() return Version.get() end } } }
   local lib = { gen3 = function(name) return modules[name] end, ships = { place = function(boats) return #boats end } }
   function lib.require() return lib.ships end
@@ -98,6 +106,9 @@ t.equal(tex.pageSource(model(78), "EM_A"), "own page EM_A", "Hoenn's models")
 t.equal(modules.Snapshot.build(nil, "FR_A"), "firered", "a map of Kanto is read as FireRed's")
 t.equal(modules.Snapshot.build(nil, "EM_A"), "emerald", "and one of Hoenn as Emerald's")
 t.equal(modules.Scene.source.prepare({ id = "FR_A" }), "firered", "also when it is built")
+local towns = modules.E3ds
+t.equal(towns.key({ cells = "new", width = 5, gameCells = "old" }), "old5", "a town with a house of ours is still it")
+t.equal(towns.key({ cells = "new", width = 5 }), "new5", "and the others are what they are")
 t.check(not SuperVoxel.new(nil, import, folders, decode):install(rules), "a version without lib is left alone")
 local other, _, parts = newLib()
 parts.ModelTex.tilesFromPng = nil

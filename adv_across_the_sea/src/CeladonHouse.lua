@@ -1,6 +1,9 @@
 -- The house for sale in Celadon City, to the right of the POKéMON CENTER: a
 -- row house of the city's own blocks where trees and the end of a path were.
 -- The city is the player's own FireRed's; this puts a building on it.
+local folder = (...):gsub("[^.]+$", "")
+local MapLayouts = require(folder .. "MapLayouts")
+
 local CeladonHouse = { MAP = "FR_CELADON_CITY", INSIDE = "FR_CELADON_HOME", YARD = "FR_CELADON_HOME_YARD",
   PRICE = 10000, SOLD = "CELADON_HOUSE" }
 
@@ -40,7 +43,7 @@ end
 -- On the game's `maps`, with the way in.
 function CeladonHouse.build(maps)
   local city, inside, door = maps[CeladonHouse.MAP], maps[CeladonHouse.INSIDE], CeladonHouse.DOOR
-  city.midLayout.cells = CeladonHouse.cells(city.midLayout)
+  MapLayouts.change(city.midLayout, CeladonHouse.cells(city.midLayout), true)
   city.warps[#city.warps + 1] = { x = door.x, y = door.y, destMap = CeladonHouse.INSIDE, destWarp = 1 }
   inside.warps[1].destWarp = #city.warps
   inside.regionMapSectionId = city.regionMapSectionId
