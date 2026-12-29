@@ -290,8 +290,9 @@ local function classic()
 end
 
 -- Over the counter.
-local CLERKS = { { "FR_PEWTER_CITY_MART", 4, 3 },
-  { "EM_PETALBURG_CITY_MART", 3, 3 }, { "EM_SLATEPORT_CITY_MART", 3, 3 } }
+local SERVE = "How may I serve you?"
+local CLERKS = { { "FR_PEWTER_CITY_MART", 4, 3, "Hi, there!\nMay I help you?" },
+  { "EM_PETALBURG_CITY_MART", 3, 3, SERVE }, { "EM_SLATEPORT_CITY_MART", 3, 3, SERVE } }
 
 local function clerks()
   for _, place in ipairs(CLERKS) do
@@ -299,6 +300,8 @@ local function clerks()
     Kit.press("a", function() return menu().open end, 40)
     if check(menu().open, "the clerk opens the shop") then
       U.wait(30)
+      equal(menu()._status, place[4], "the greeting stays")
+      Kit.shot("greeting-" .. place[1])
       Kit.tap("a", 20)
       shot("clerk-" .. place[1])
       Kit.tap("a", 6)

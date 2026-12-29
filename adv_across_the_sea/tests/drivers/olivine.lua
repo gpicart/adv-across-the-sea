@@ -7,6 +7,7 @@
 local J = dofile(debug.getinfo(1, "S").source:match("^@(.*/)") .. "johto_kit.lua")
 local Kit, beat, flag, var, has = J.Kit, J.beat, J.flag, J.var, J.has
 local U, M = Kit.U, Kit.M
+local Shop = require("src.ui.game3.shop_menu")
 local ROAD_38, ROAD_39, SEA_40, SEA_41 = "JO_ROUTE_38", "JO_ROUTE_39", "JO_ROUTE_40", "JO_ROUTE_41"
 local PORT, ISLAND, STEEL, DOJO = "JO_OLIVINE_CITY", "JO_CIANWOOD_CITY", "JO_OLIVINE_GYM", "JO_CIANWOOD_GYM"
 local BARN, HOUSE = "JO_MOOMOO_BARN", "JO_MOOMOO_FARMHOUSE"
@@ -83,7 +84,9 @@ local function farm()
   Kit.equal(has("ITEM_ORAN_BERRY") + has("ITEM_SITRUS_BERRY"), 1, "one is left")
   talkTo(BARN, 6, 5, "up")
   Kit.go(HOUSE, 4, 4, "up")
-  Kit.press("a", M.Boxes.isOpen, 20)
+  Kit.press("a", function() return Shop.open end, 40)
+  Kit.equal(Shop._status, "Welcome! What can I get for you?", "the farmer's greeting stays")
+  U.wait(STILL)
   Kit.shot("farmer")
   Kit.finish("b")
   talkTo(HOUSE, 8, 5, "right", "farmer-wife")
