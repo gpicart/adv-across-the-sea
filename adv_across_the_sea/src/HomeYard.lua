@@ -7,11 +7,12 @@
 --   first     the number, in the save, of the tree of the first bed
 --   gardener  { x, y, way }
 --   pail      { x, y }
+--   pen       as src/HomePen.lua reads it
 local HomeYard = {}
 
 HomeYard.OPEN = 8 -- beds that come with the house
 -- What each yard keeps in the save.
-HomeYard.FLAGS = { "PAIL", "GARDEN", "GARDENER", "GARDENER_AWAY" }
+HomeYard.FLAGS = { "PAIL", "GARDEN", "GARDENER", "GARDENER_AWAY", "PEN1", "PEN2", "PEN3" }
 
 local BUSH = { { "say", "A wild bush covers this bed.\nGARDEN, in the PC, has it cleared." } }
 
@@ -53,13 +54,14 @@ function HomeYard.people(yard)
   return out
 end
 
--- Before its people are seen: the pail is for who has none, and the GARDENER
--- comes once hired.
+-- Before its people are seen: the pail is for who has none, the GARDENER
+-- comes once hired, and the pen has its visitors.
 function HomeYard.arrives(yard)
   local away = HomeYard.flag(yard, "GARDENER_AWAY")
   return {
     { "ifItem", "ITEM_WAILMER_PAIL", yes = { { "set", HomeYard.flag(yard, "PAIL") } } },
     { "ifSet", HomeYard.flag(yard, "GARDENER"), yes = { { "clear", away } }, no = { { "set", away } } },
+    { "call", "penArrives" },
   }
 end
 

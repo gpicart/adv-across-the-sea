@@ -81,7 +81,11 @@ end
 local HIRE = "Hire the %s for %%s? You pay only once."
 
 function HirePage:offer(clerk)
-  local price = self.clerks:price(clerk)
+  local price, first = self.clerks:price(clerk), clerk.isWork and self.works:missing(clerk)
+  if first then
+    self:sound("SE_FAILURE")
+    return self:say(first .. " comes first.")
+  end
   if price > self:money() then
     self:sound("SE_FAILURE")
     return self:say("You don't have enough money.")

@@ -11,13 +11,16 @@ counter (`src/DecorCounter.lua`). PR 4 is HIRE and the SHOP clerk
 (`src/HomeClerks.lua`, `src/HirePage.lua`, `src/ClerkPlacing.lua`), PR 5 what
 `adv-moves` lends, and PR 6 its four clerks (`src/LentClerks.lua`,
 `src/HomeLook.lua`). PR 7 is the yard with its garden (`src/HomeYard.lua`,
-`src/HomeGarden.lua`, `src/HomeWorks.lua`). The rules of
+`src/HomeGarden.lua`, `src/HomeWorks.lua`) and PR 8 its pen
+(`src/HomePen.lua`, `src/PenVisitors.lua`, `src/PenArt.lua`,
+`src/PenPage.lua`). The rules of
 [plan.md](plan.md) apply here too. Kanto goes to `main`; Johto's house goes to
 the branch `johto`.
 
 **Changed since** (gpicart, 2026-12-29): Johto's house goes on ROUTE 40, on the
 line of its fence, with its door at 19,3, and not in Olivine City; and the way
-from a yard into the house is two cells wide, as its path.
+from a yard into the house is two cells wide, as its path. After Johto, the
+clerks and a yard go to Hoenn's SECRET BASES too (PR 10).
 
 ## What gpicart picked (2026-12-29)
 
@@ -143,7 +146,10 @@ the door, the beds, the pen and its people in place.
 - The tree inside sells HONEY: rare visitors are twice as likely for the next
   three arrivals.
 - **Each region has its own list**, shown to gpicart before it is coded. The
-  list leaves out what a region keeps for its story.
+  list leaves out what a region keeps for its story. Kanto's is in
+  `src/PenVisitors.lua`, as gpicart approved it.
+- The hour is Advance Day's when that mod is there. More than one visitor may
+  have come between two looks at the clock, but never more than three.
 
 ### What can be improved
 
@@ -213,7 +219,8 @@ while the player is in another region.
 | 7 | this one, `main` | The yard and its garden, the WAILMER PAIL, GARDEN and GARDENER |
 | 8 | this one, `main` | The pen, its sign, the HONEY and PEN 1 to 3 |
 | 9 | this one, `johto` | Olivine's house, its yard and pen, and Goldenrod's counter |
-| 10 | this one, both | Closing: guide, changelog, and a long run with both houses |
+| 10 | this one, `main` | Clerks and a door to one shared yard for Hoenn's SECRET BASES, in pictures first |
+| 11 | this one, both | Closing: guide, changelog, and a long run with both houses |
 
 Each one has a driver that plays it: buying with and without money, placing,
 leaving, coming back, saving and continuing, and each clerk with few and with

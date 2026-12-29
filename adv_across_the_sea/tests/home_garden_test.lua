@@ -59,6 +59,10 @@ local cleared, gardener = works:offered()[1], works:offered()[2]
 for _, work in ipairs(works:offered()) do t.check(works:icon(work), work.name .. " has a picture") end
 works:buy(gardener)
 t.check(works:isDone(gardener) and not works:isDone(cleared), "each one by itself")
+local first, second = works:offered()[3], works:offered()[4]
+t.equal(works:missing(second), first.name, "PEN 2 waits for PEN 1")
+works:buy(first)
+t.check(not works:missing(second) and not works:missing(first), "and no longer")
 engine.Map.current = place.id
 trees.seen = 0
 trees.timeUpdate(nil, 230)
@@ -85,5 +89,5 @@ local events = { MAP_A = { objects = { {}, { berryTreeId = 1, scriptKey = "tree"
   [place.id] = { objects = { { berryTreeId = 90 }, { scriptKey = "own" } } } }
 HomeGarden.bringScript(events, place.id)
 t.equal(events[place.id].objects[1].scriptKey .. events[place.id].objects[2].scriptKey, "treeown", "Hoenn's beds")
-t.equal(#HomeYard.FLAGS, 4, "what a yard keeps")
+t.equal(#HomeYard.FLAGS, 7, "what a yard keeps")
 t.finish()

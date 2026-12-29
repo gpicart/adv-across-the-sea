@@ -6,12 +6,16 @@ local folder = (...):gsub("[^.]+$", "")
 local CeladonHouse = require(folder .. "CeladonHouse")
 local DecorCounter = require(folder .. "DecorCounter")
 local HomeClerks = require(folder .. "HomeClerks")
+local HomePen = require(folder .. "HomePen")
 local HomeYard = require(folder .. "HomeYard")
 local CeladonYard = require(folder .. "PlaceCeladonYard")
 
--- The first number of what the clerks are hidden with, and of the yard's.
-local CLERKS, CELADON_YARD = 16, 8
+-- The first number of what the clerks are hidden with, of the yard's, and of
+-- those that hide the visitors of its pen.
+local CLERKS, CELADON_YARD, CELADON_PEN = 16, 8, 56
 local flags = HomeClerks.addFlags({ [CeladonHouse.SOLD] = 1 }, CeladonHouse.INSIDE, CLERKS)
+HomeYard.addFlags(flags, CeladonYard.yard, CELADON_YARD)
+HomePen.addFlags(flags, CeladonYard.yard, CELADON_PEN)
 
 return {
   id = "homes",
@@ -29,6 +33,5 @@ return {
   files = {},
   places = { require(folder .. "PlaceCeladonHome"), CeladonYard },
   visits = { CeladonHouse.visit, DecorCounter.visit },
-  story = { flags = HomeYard.addFlags(flags, CeladonYard.yard, CELADON_YARD),
-    vars = { CELADON_HOME_PRESENT = 1 } },
+  story = { flags = flags, vars = { CELADON_HOME_PRESENT = 1 } },
 }

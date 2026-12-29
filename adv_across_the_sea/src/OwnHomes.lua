@@ -11,6 +11,7 @@ local HomeClerks = require(folder .. "HomeClerks")
 local HomeDecor = require(folder .. "HomeDecor")
 local HomeGarden = require(folder .. "HomeGarden")
 local HomeLook = require(folder .. "HomeLook")
+local HomePen = require(folder .. "HomePen")
 local HomePc = require(folder .. "HomePc")
 local HomeWorks = require(folder .. "HomeWorks")
 local LentClerks = require(folder .. "LentClerks")
@@ -22,6 +23,9 @@ local OwnScripts = require(folder .. "OwnScripts")
 local OwnVisits = require(folder .. "OwnVisits")
 local PiecePreview = require(folder .. "PiecePreview")
 local PieceSheet = require(folder .. "PieceSheet")
+local PenArt = require(folder .. "PenArt")
+local PenPage = require(folder .. "PenPage")
+local PenVisitors = require(folder .. "PenVisitors")
 local RegionBadges = require(folder .. "RegionBadges")
 local RegionCache = require(folder .. "RegionCache")
 local RegionWarps = require(folder .. "RegionWarps")
@@ -34,10 +38,10 @@ OwnHomes.__index = OwnHomes
 local NOBODY = { exists = function() return false end, read = function() end }
 
 -- `kanto`: its row, for its people and its city; `save`: the mod's own values;
--- `find(id)`: another mod.
-function OwnHomes.new(region, engine, kanto, save, find)
+-- `find(id)`: another mod; `now()`: { year, yday, hour }.
+function OwnHomes.new(region, engine, kanto, save, find, now)
   local self = setmetatable({ region = region, engine = engine, kanto = kanto, save = save, find = find,
-    flags = {}, vars = {}, names = engine.Constants.of(engine.GameVersion.get()) }, OwnHomes)
+    now = now, flags = {}, vars = {}, names = engine.Constants.of(engine.GameVersion.get()) }, OwnHomes)
   for name, id in pairs(region.story.flags) do self.flags[name] = region.flags + id end
   for name, id in pairs(region.story.vars) do self.vars[name] = region.vars + id end
   return self
@@ -45,6 +49,31 @@ end
 
 function OwnHomes:isSet(name)
   return self.engine.Flags.getFlag(self.engine.Space.getStore(), nil, self.flags[name]) == true
+end
+
+-- As a script's own step does: the people of the map come and go with it.
+function OwnHomes:setFlag(name, isOn, adapters)
+  local flag = self.flags[name]
+  self.engine.Flags.setFlag(self.engine.Space.getStore(), nil, flag, isOn)
+  if adapters.onFlagChanged then adapters.onFlagChanged(flag, isOn) end
+end
+
+-- What the player has done in Kanto.
+function OwnHomes:progress()
+  local numbers, store = self.kanto.numbers, self.engine.Space.getStore()
+  local won = numbers:flag(numbers.from.flags.byName.FLAG_SYS_GAME_CLEAR)
+  return { badges = self.badges:countOf(self.kanto, store),
+    league = self.engine.Flags.getFlag(store, nil, won) == true }
+end
+
+-- The pens of the yards: who comes to them and how they look.
+function OwnHomes:openPens()
+  local engine = self.engine
+  self.pen = HomePen.new(engine, { places = self.region.places, save = self.save, now = self.now,
+    species = self.names.species.byName, page = PenPage.new(engine),
+    progress = function() return self:progress() end, isSet = function(name) return self:isSet(name) end,
+    setFlag = function(...) self:setFlag(...) end })
+  PenArt.install(engine, PenVisitors.MOST, function(spot) return self.pen:speciesAt(spot) end, love.timer.getTime)
 end
 
 -- The rooms that can be decorated, by map.
@@ -103,6 +132,7 @@ function OwnHomes:install(things, tiles)
   DecorCounter.raise(engine.Objects)
   self.garden = HomeGarden.new(engine, region.places, function(name) return self:isSet(name) end, self.save)
   self.garden:install()
+  self:openPens()
   self:decorate(PieceSheet.new(engine, engine.Dataset.cache()))
   CeladonHouse.lock(engine.Collision, function() return self:isSet(CeladonHouse.SOLD) end)
 end
@@ -113,12 +143,13 @@ function OwnHomes:words()
   counter.marts[ClerkShop.MART] = ClerkShop.add(self.engine.Marts)
   return { flags = self.flags, vars = self.vars, marts = counter.marts, lists = counter.lists,
     items = names.items.byName, songs = names.songs.byName, specials = names.specials.byName,
-    decorations = names.decorations.byName, own = OwnCalendar.install(self.region, self.engine, { self.garden }) }
+    decorations = names.decorations.byName,
+    own = OwnCalendar.install(self.region, self.engine, { self.garden, self.pen }) }
 end
 
 -- Of Kanto's; what it does not have, as a doll, is Emerald's.
 function OwnHomes:sprite(who)
-  local own = HomeLook.numberOf(who)
+  local own = HomeLook.numberOf(who) or PenArt.numberOf(who)
   if own then return own end
   local region, numbers = self.kanto.region, self.kanto.numbers.from.event_objects.byName
   if numbers[who] then return numbers[who] + region.sprites, region.id end
