@@ -24,6 +24,7 @@ Johto's house goes to the branch `johto`.
    pays only for the comfort.
 9. Olivine's house stands apart from the CAFE. Wall to wall looked crowded.
 10. Both houses have a place to plant BERRIES, and a pen.
+11. The yard is behind the house and is seen so. gpicart finishes its map.
 
 ## The two houses
 
@@ -95,6 +96,11 @@ A back door in the room leads to a map of its own, behind each house: a fenced
 lawn with the garden on one side and the pen on the other. It is modelled on
 Gleaming House's. The yard, eight beds and the pen come with the house.
 Celadon's is closed by hedges and trees; Olivine's looks over the beach.
+
+The yard is behind the house, so on its map the house stands at the south edge,
+in front, and its roof hides the back door: a mat shows where it is. gpicart
+draws the yards in Porymap ([how](porymap.md)), over a first version that has
+the door, the beds, the pen and its people in place.
 
 ### The garden
 
