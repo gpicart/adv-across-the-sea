@@ -4,9 +4,13 @@
 -- the game's own, once its best POKéMON is no stronger than that of the
 -- LEADER who is next.  From the fifth badge on, all of it is Emerald's.
 --
--- Only when it begins is changed.  How often they ask, on the road and in a
--- call, is Emerald's rule, and WALLY, the LEADERS and the ELITE FOUR have
--- theirs.
+-- When it is they who call, it is mostly to ask for a battle, as in the other
+-- regions (src/Rematches.lua): in Emerald nearly all of them only chat.  How
+-- often they ask on the road, or when the player calls, is Emerald's rule, and
+-- WALLY, the LEADERS and the ELITE FOUR have theirs.
+local folder = (...):gsub("[^.]+$", "")
+local BATTLE_CALLS = require(folder .. "Rematches").BATTLE_CALLS
+
 local HoennRematches = {}
 HoennRematches.__index = HoennRematches
 
@@ -17,9 +21,9 @@ local ENOUGH = {}
 for number = 1, FIFTH do ENOUGH[number] = "FLAG_HAS_MATCH_CALL" end
 
 -- `badges()`: how many of Hoenn's; `ace()`: the best level of the LEADER they
--- say is next (src/LevelLimit.lua).
-function HoennRematches.new(engine, badges, ace)
-  return setmetatable({ engine = engine, badges = badges, ace = ace }, HoennRematches)
+-- say is next (src/LevelLimit.lua); `random(count)`, from 1.
+function HoennRematches.new(engine, badges, ace, random)
+  return setmetatable({ engine = engine, badges = badges, ace = ace, random = random }, HoennRematches)
 end
 
 local function strongest(trainer)
@@ -56,6 +60,10 @@ function HoennRematches:installCalls()
   local rematch, calls = self.engine.Rematch, self.engine.MatchCall
   local asks = calls.shouldTrainerRequestBattle
   function calls.shouldTrainerRequestBattle(session, number)
+    if self.asking == number then
+      self.asking = nil
+      return true
+    end
     if not self:isTime(session, number) then return false end
     local badges = rematch.BADGE_FLAGS
     if self.badges() < FIFTH then rematch.BADGE_FLAGS = ENOUGH end
@@ -66,8 +74,39 @@ function HoennRematches:installCalls()
   end
 end
 
+-- The trainers with a number who could ask for a battle: they do not wait for
+-- one already, nor are they on the player's road.
+function HoennRematches:challengers(session)
+  local rematch, calls, out = self.engine.Rematch, self.engine.MatchCall, {}
+  for number = 0, rematch.SPECIAL_TRAINER_START - 1 do
+    if rematch.flag(session, rematch.registeredFlagId(session, number)) and rematch.get(session, number) == 0
+      and self:isTime(session, number) and calls.rematchLocation(session, number) ~= calls.currentMapsec() then
+      out[#out + 1] = number
+    end
+  end
+  return out
+end
+
+-- Emerald has chosen somebody to call; mostly, one who asks for a battle
+-- takes their place.
+function HoennRematches:installCallers()
+  local rematch, calls = self.engine.Rematch, self.engine.MatchCall
+  local choose = calls.selectTrainer
+  function calls.selectTrainer(session, state)
+    self.asking = nil
+    if not choose(session, state) then return false end
+    if self.random(BATTLE_CALLS.outOf) > BATTLE_CALLS.count then return true end
+    local challengers = self:challengers(session)
+    if #challengers == 0 then return true end
+    self.asking = challengers[self.random(#challengers)]
+    state.trainerId = rematch.trainerIds(self.asking)[1]
+    return true
+  end
+end
+
 function HoennRematches:install()
   self:installRoads()
+  self:installCallers()
   self:installCalls()
 end
 
