@@ -127,7 +127,8 @@ end
 local PLACES, byId = {}, {}
 for _, place in ipairs(Johto.places) do PLACES[#PLACES + 1] = place end
 for _, place in ipairs(mod("Homes").places) do
-  if fileOf(place) then PLACES[#PLACES + 1] = place end
+  -- One that is like a map of Emerald has blocks that pokefirered lacks.
+  if fileOf(place) and not (place.like or ""):find("^EM_") then PLACES[#PLACES + 1] = place end
 end
 for _, place in ipairs(PLACES) do byId[place.id] = place end
 
