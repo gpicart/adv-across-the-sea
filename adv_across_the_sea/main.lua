@@ -168,7 +168,7 @@
 --     src/CaveMouth.lua,
 --     src/Picture.lua, src/BlockFiles.lua), with the caves of ice
 --     (src/FrostBlocks.lua), the boulders that fall (src/Boulders.lua) and
---     the currents of the sea (src/Currents.lua), its houses
+--     the currents of the sea (src/Currents.lua, src/CurrentWays.lua), its houses
 --     inside put together with Kanto's furniture (src/RoomBlocks.lua,
 --     src/RoomPainter.lua, src/Furniture.lua, src/TheatreStage.lua,
 --     src/BurnedFloor.lua, src/GhostFloor.lua, src/HoleFloor.lua, src/TowerFloor.lua,
@@ -219,6 +219,7 @@
 --     who waits there (src/SilverPass.lua, src/WestDoor.lua), and where Silver
 --     trains after it in src/SilverWeek.lua; how they all look is in
 --     src/OwnPictures.lua, src/Strides.lua, src/JohtoCast.lua,
+--     src/WhirlpoolArt.lua,
 --     src/JohtoPeople.lua,
 --     src/JohtoPortraits.lua, src/StoryPortraits.lua, src/LeagueCast.lua and
 --     src/LeaguePortraits.lua; who lives next door is in
@@ -1282,7 +1283,7 @@ local function installOwnLooks(m, engine, region, kanto)
   local cache = engine.Dataset.cache()
   local pictures = m.OwnPictures.new(region.drawn, region.sprites, engine.OwExtract,
     function() return cache:read(COMMON_MAN) end)
-  pictures:keepDull(engine.Objects)
+  pictures:keep(engine.Objects, engine.TileAnimation)
   borrowPeople(engine, pictures, kanto)
   local import = m.OwnImport.new(region, m.MapThings,
     m.HostTiles.new(kanto.import, engine.NativePack.decodePalettes), pictures)

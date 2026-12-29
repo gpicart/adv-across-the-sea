@@ -28,7 +28,7 @@ HostTiles.DEEP = 0xD0000 -- trees in a deep forest
 HostTiles.HIGH = 0xE0000 -- on top of a hill: rock where there is grass
 -- The Seafoam Islands', and again with ice where there is floor.
 HostTiles.FROST, HostTiles.ICY = 0xF0000, 0x100000
-HostTiles.RAPID = 0x110000 -- the sea with its currents
+HostTiles.RAPID = 0x110000 -- the sea with its currents, a number of src/CurrentWays.lua each
 -- A rock of the sea, or the front of a pier, beside what ends the sea on its
 -- left or on its right.
 HostTiles.REEF, HostTiles.REEF_RIGHT = 0x120000, 0x130000
@@ -44,8 +44,10 @@ local PAIRS = { [0] = HostTiles.PAIR, "general__cave", "general__viridian_forest
   "general__celadon_city", [HostTiles.FROST / STEP] = "general__seafoam_islands",
   [HostTiles.ICY / STEP] = "general__seafoam_islands", [HostTiles.STONES / STEP] = "general__saffron_city" }
 -- What moves, as FireRed counts it (tileset_anim.lua): each of its files has
--- all its blocks in a frame, and then again in the next.
-HostTiles.MOVING = { "water", "flower" }
+-- all its blocks in a frame, and then again in the next.  And the currents,
+-- drawn by us and faster than the sea under them.
+local HOSTS = { "water", "flower" }
+HostTiles.MOVING = { "water", "flower", "current" }
 
 local SIZE = 256 -- pixels of a block
 local CAVE_FLOOR = 0x281
@@ -87,7 +89,7 @@ end
 
 local function moving(rows)
   local out = {}
-  for _, kind in ipairs(HostTiles.MOVING) do
+  for _, kind in ipairs(HOSTS) do
     local row = { frames = rows[kind].frames, slots = {}, count = #rows[kind].mids }
     for i, block in ipairs(rows[kind].mids) do row.slots[block] = i - 1 end
     out[kind] = row
@@ -105,6 +107,7 @@ end
 -- number there.
 function HostTiles.nameOf(block)
   local own = block % STEP
+  if block - own == HostTiles.RAPID then return HostTiles.PAIR, SEA end
   return PAIRS[math.floor(block / STEP)] or HostTiles.PAIR, block >= HostTiles.SHORE and own % GREEN or own
 end
 
@@ -242,27 +245,29 @@ function HostTiles:block(number, name)
     if from == HostTiles.CAVE then withoutGrass(out, sheet) end
     if from == HostTiles.ICY then frozen(out, sheet) end
     if PAVINGS[from] then self:pave(out, block, PAVINGS[from]) end
-    self.kept[block] = from == HostTiles.RAPID and Currents.over(out, 0) or out
+    self.kept[block] = from == HostTiles.RAPID and Currents.over(out, 0, block - from) or out
   end
   return self.kept[block]
 end
 
--- The number a block moves by, and the set it is of: one with currents moves
--- as the sea it is, a rock by a shore as the rock, and the shore of a city as
--- any other.
+local function isRapid(number) return number >= HostTiles.RAPID and number < HostTiles.REEF end
+
+-- The number a block moves by, and the set it is of: a rock by a
+-- shore moves as the rock, and the shore of a city as any other.
 local function movingAs(number)
   local block = TreeTips.split(number)
   local own = block % STEP
   local from = block - own
   if from == HostTiles.SHORE then return own % GREEN, from end
-  if from == HostTiles.RAPID or from == HostTiles.PAVED or ENDS[from] then return own, from end
+  if from == HostTiles.PAVED or ENDS[from] then return own, from end
   return block, 0
 end
 
--- How a block moves: "water", "flower", or nil.  A cell of a house has none.
+-- How a block moves: one of `MOVING`, or nil.  A cell of a house has none.
 function HostTiles:motion(number)
   if not number then return nil end
   self:load()
+  if isRapid(number) then return "current" end
   local block = movingAs(number)
   for kind, row in pairs(self.moving) do
     if row.slots[block] then return kind end
@@ -271,12 +276,18 @@ end
 
 function HostTiles:frames(kind)
   self:load()
-  return self.moving[kind].frames
+  return kind == "current" and Currents.FRAMES or self.moving[kind].frames
+end
+
+-- The sea under a current moves at its own pace.
+function HostTiles:rapid(number, frame)
+  return Currents.over(self:frame("water", SEA, math.floor(frame / Currents.PACE)), frame, number - HostTiles.RAPID)
 end
 
 -- A block that moves, as it is in a frame.
 function HostTiles:frame(kind, number, frame)
   self:load()
+  if kind == "current" then return self:rapid(number, frame) end
   local row, block, from = self.moving[kind], movingAs(number)
   if ENDS[from] then return reef(block, from, function(each) return self:frame(kind, each, frame) end) end
   if from == HostTiles.SHORE then
@@ -288,7 +299,7 @@ function HostTiles:frame(kind, number, frame)
     out[at] = Picture.color({ row.file:byte(start + at * 4 + 1, start + at * 4 + 3) })
   end
   if from == HostTiles.PAVED then self:pave(out, from + block, PAVING) end
-  return from == HostTiles.RAPID and Currents.over(out, frame) or out
+  return out
 end
 
 return HostTiles

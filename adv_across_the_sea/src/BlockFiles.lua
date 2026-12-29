@@ -10,7 +10,7 @@ local SIZE = 256 -- pixels of a block
 BlockFiles.ACROSS = 16 -- blocks side by side in a sheet
 local LAYERED = 2 -- native_pack.lua, FLAG_LAYERED
 local PERIOD = 16 -- game frames a frame is seen, as in FireRed
-local SWAY = 8 -- and each picture of what sways
+local SWAY = 8 -- and each picture of what sways, or of a current
 
 -- The engine's sixteen palettes of sixteen, the first colour of each unused.
 local PALETTES, COLORS = 16, 15
@@ -67,7 +67,8 @@ function BlockFiles:moving(kind, blocks, tiles, painter)
       out[#out + 1] = self:block(block.cell and painter:paint(block, 0, ground) or ground)
     end
   end
-  return { kind = kind, ids = ids, frames = frames, file = table.concat(out) }
+  return { kind = kind, ids = ids, frames = frames, file = table.concat(out),
+    period = kind == "current" and SWAY or nil }
 end
 
 -- The same for what sways in a layer, "under" or "over" the people.
