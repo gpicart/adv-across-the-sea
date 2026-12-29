@@ -118,7 +118,7 @@ return {
       { "say", "I come for a walk every day, but I\nnever step on the grass.\\p"
         .. "There's always a TRAINER in there who\nwants to battle." },
     } },
-    { "OBJ_EVENT_GFX_MEOWTH", 27, 43, "left", talk = { { "say", "MEOWTH: Fsshaa!" } } },
+    { "OBJ_EVENT_GFX_MEOWTH", 27, 43, "left", talk = { { "cry", "MEOWTH" }, { "say", "MEOWTH: Fsshaa!" } } },
     { "OBJ_EVENT_GFX_ITEM_BALL", 37, 12, "down", name = "ball1", hidden = "PARK_HEAL", found = "ITEM_PARALYZE_HEAL" },
     { "OBJ_EVENT_GFX_ITEM_BALL", 2, 44, "down", name = "ball2", hidden = "PARK_DIG", found = "ITEM_TM28" },
   },

@@ -235,7 +235,7 @@ local function electrode(number, x, y, isMine)
       { "more", "ELECTRODES" },
       { "ifIs", "ELECTRODES", 3, yes = rewarded(12 - y) },
     } },
-  } or { { "say", "LANCE has his eye on this one." } } }
+  } or { { "cry", "ELECTRODE" }, { "say", "LANCE has his eye on this one." } } }
 end
 
 function HideoutBoss.machinePeople(others)

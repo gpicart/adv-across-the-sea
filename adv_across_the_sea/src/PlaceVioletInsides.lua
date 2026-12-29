@@ -116,6 +116,7 @@ return {
         { "say", "This is STRAWBERRY, my PIDGEY!\nAnd at home I have CUSTARD." },
       } },
       { "OBJ_EVENT_GFX_PIDGEY", 6, 5, "left", talk = {
+        { "cry", "PIDGEY" },
         { "say", "STRAWBERRY: Pidgii!" },
       } },
     },

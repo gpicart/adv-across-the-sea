@@ -103,8 +103,10 @@ return {
     },
     people = {
       { "OBJ_EVENT_GFX_OLD_MAN_1", 23, 16, "down", name = "dayCare", talk = keeper },
-      { "OBJ_EVENT_GFX_PSYDUCK", 22, 18, "left", name = "guest1", talk = { { "say", "PSYDUCK: …Psy?" } } },
-      { "OBJ_EVENT_GFX_JIGGLYPUFF", 25, 19, "left", name = "guest2", talk = { { "say", "JIGGLYPUFF: Jiggly!" } } },
+      { "OBJ_EVENT_GFX_PSYDUCK", 22, 18, "left", name = "guest1",
+        talk = { { "cry", "PSYDUCK" }, { "say", "PSYDUCK: …Psy?" } } },
+      { "OBJ_EVENT_GFX_JIGGLYPUFF", 25, 19, "left", name = "guest2",
+        talk = { { "cry", "JIGGLYPUFF" }, { "say", "JIGGLYPUFF: Jiggly!" } } },
       { "OBJ_EVENT_GFX_YOUNGSTER", 21, 7, "left", name = "samuel", trainer = "samuel", sight = 3, talk = {
         { "say", "I'll train twice as hard. One day I'll\nbe a GYM LEADER, you'll see." },
       } },

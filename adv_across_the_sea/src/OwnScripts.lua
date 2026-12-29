@@ -71,7 +71,7 @@
 --             last step, as `go`
 --   theirs    a map across the sea and a number: what that person does by
 --             themselves; the last step, too
---   cry       that of a species
+--   cry       that of a species; "weak" after it, of one that is ill
 --   gates     what closes the ways of the map is put as its flags say now
 --             (src/RoomGates.lua)
 --   stop      ends here
@@ -104,6 +104,7 @@ local STEP, SURPRISE, WAIT = 0x10, 0x62, 0x1C
 local MOVES = { look = 0, run = 0x1D, leap = 0x14, hop = 0x52 }
 local LOST, NO_ROOM = 1, 2
 local NO_WARP = 0xFF
+local CRIES = { plain = 0, weak = 11 } -- CRY_MODE_
 local ALL_MONEY = 999999
 -- The kinds of battle that a script follows: with the song of who meets the
 -- player, and in silence, as the GYMs' LEADERs in the games.
@@ -525,8 +526,8 @@ function STEPS:theirs(step) self:add(ScriptRows.jump(self.names.scriptOf(step[2]
 function STEPS:sound(step) self:add({ op = "playse", [1] = named(self.names.songs, step[2]) }) end
 
 function STEPS:cry(step)
-  self:add({ op = "playmoncry", [1] = named(self.names.species, "SPECIES_" .. step[2]), [2] = 0 },
-    { op = "waitmoncry" })
+  local species, how = named(self.names.species, "SPECIES_" .. step[2]), CRIES[step[3] or "plain"]
+  self:add({ op = "playmoncry", [1] = species, [2] = how }, { op = "waitmoncry" })
 end
 
 -- One of the map's blocks for another: { x, y, number, whether nobody walks it }.

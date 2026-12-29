@@ -103,6 +103,7 @@ local AMPHY = {
     { "cry", "AMPHAROS" },
     { "say", "AMPHY: Palu! Palulu!\\pIts tail shines like a star." },
   }, no = {
+    { "cry", "AMPHAROS", "weak" },
     { "say", "AMPHY: …Pa… paloo…\\pIt breathes with great effort." },
   } },
 }
