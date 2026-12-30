@@ -1,7 +1,8 @@
 -- The tall buildings of a big city, as src/CityThings.lua has them: a tower of
 -- offices, blocks of flats and a house with a terrace on top.  They stand close
 -- together, one before another, so of many only the upper part is seen
--- (`behind`).  The ground floor is the door's: no window comes near it.
+-- (`behind`).  Nobody can go into these, so their front has no door: their way
+-- in is on another side.  What can be entered is in src/CityHomes.lua.
 local folder = (...):gsub("[^.]+$", "")
 local CityParts = require(folder .. "CityParts")
 local Parts = require(folder .. "HouseParts")
@@ -20,8 +21,6 @@ local WOOD = { { 222, 173, 123 }, { 189, 132, 90 }, { 165, 107, 74 }, { 107, 66,
 local SLATE = { { 156, 165, 206 }, { 115, 123, 165 }, { 99, 107, 148 }, { 66, 74, 115 } }
 local TEAL = { { 156, 231, 222 }, { 82, 189, 189 }, { 49, 140, 156 }, { 41, 99, 123 } }
 local GLASS = { { 206, 239, 255 }, { 140, 206, 247 }, { 90, 165, 230 }, { 58, 115, 189 } }
-local RED = { { 255, 165, 132 }, { 231, 90, 74 }, { 181, 49, 58 } }
-local OAK = { { 214, 173, 132 }, { 173, 123, 82 }, { 123, 82, 66 } }
 
 -- A line of glass from post to post, and the slab under it.
 local function ribbon(c, x, y, w)
@@ -40,7 +39,7 @@ local function ribbon(c, x, y, w)
   c:light("wall", x + 1, y + 1, w - 2, 7)
 end
 
--- Offices: floor over floor of glass, the ground floor for the way in.
+-- Offices: floor over floor of glass, the ground floor lower, over plants.
 function Flats.offices()
   local wall = { x = 2, y = 45, w = 74, h = 65, tones = STEEL, pattern = PATTERNS.sheets, foot = SLATE }
   return Picture.draw(80, 112, function(c)
@@ -48,10 +47,10 @@ function Flats.offices()
     CityParts.eaves(c, wall)
     for floor = 0, 2 do ribbon(c, 11, 50 + floor * 12, 55) end
     CityParts.belt(c, wall, 86)
-    CityParts.porch(c, PALE, 31, 93, 16, 109)
-    CityParts.glassDoor(c, 31, 93, 16)
-    CityParts.canopy(c, RED, 25, 87, 28)
-    for _, x in ipairs({ 11, 55 }) do CityParts.window(c, x, 91, 11, 9) end
+    for _, x in ipairs({ 10, 41 }) do
+      CityParts.window(c, x, 91, 26, 9, 2)
+      CityParts.planter(c, SAND, x, 98, 26)
+    end
     CityParts.rooftop(c, { w = 79, deep = 45, rim = STEEL, floor = PALE, tile = 9 })
     CityParts.machine(c, 12, 11)
     CityParts.machine(c, 44, 11)
@@ -80,16 +79,13 @@ function Flats.brick()
       end
     end
     CityParts.belt(c, wall, 88)
-    CityParts.porch(c, SAND, 23, 93, 16, 109)
-    CityParts.woodDoor(c, OAK, 23, 93, 16)
-    CityParts.window(c, 8, 93, 9, 8)
-    CityParts.window(c, 45, 93, 9, 8)
+    for _, x in ipairs({ 9, 25, 41 }) do CityParts.window(c, x, 92, 12, 9) end
     CityParts.rooftop(c, { w = 63, deep = 39, rim = SAND, floor = PALE })
     CityParts.machine(c, 36, 9)
   end)
 end
 
--- A narrow block of pale flats, its last floor only for the door.
+-- A narrow block of pale flats, plants under its last windows.
 local function slim(H)
   local wall = { x = 2, y = 37, w = 42, h = H - 39, tones = CREAM, pattern = PATTERNS.dots, foot = BRICK }
   return Picture.draw(48, H, function(c)
@@ -100,8 +96,8 @@ local function slim(H)
       CityParts.window(c, 26, line, 11, 9)
     end
     CityParts.belt(c, wall, H - 25)
-    CityParts.porch(c, CREAM, 15, H - 19, 16, H - 3)
-    CityParts.woodDoor(c, OAK, 15, H - 19, 16)
+    for _, x in ipairs({ 9, 26 }) do CityParts.window(c, x, H - 21, 11, 9) end
+    CityParts.planter(c, BRICK, 10, H - 13, 26)
     CityParts.rooftop(c, { w = 47, deep = 37, rim = BRICK, floor = SAND })
     CityParts.machine(c, 21, 8)
   end)
@@ -110,7 +106,7 @@ end
 function Flats.slim() return slim(128) end
 function Flats.slimLow() return slim(80) end
 
--- Flats behind a dark front, three storeys over the door's.
+-- Flats behind a dark front, two storeys of them.
 function Flats.wide()
   local wall = { x = 2, y = 45, w = 74, h = 49, tones = SLATE, pattern = PATTERNS.dots, foot = STEEL }
   return Picture.draw(80, 96, function(c)
@@ -118,9 +114,7 @@ function Flats.wide()
     CityParts.eaves(c, wall)
     for _, x in ipairs({ 10, 24, 41, 55 }) do CityParts.window(c, x, 51, 12, 9) end
     CityParts.belt(c, wall, 66)
-    for _, x in ipairs({ 10, 55 }) do CityParts.window(c, x, 74, 12, 9) end
-    CityParts.porch(c, PALE, 31, 76, 16, 93)
-    CityParts.woodDoor(c, OAK, 31, 76, 17)
+    for _, x in ipairs({ 10, 24, 41, 55 }) do CityParts.window(c, x, 73, 12, 9) end
     CityParts.rooftop(c, { w = 79, deep = 46, rim = TEAL, floor = CREAM })
     CityParts.machine(c, 52, 14)
   end)
@@ -133,10 +127,10 @@ function Flats.terrace()
   return Picture.draw(64, 80, function(c)
     CityParts.wall(c, wall)
     CityParts.eaves(c, wall)
-    CityParts.window(c, 34, 52, 19, 11, 2)
-    CityParts.porch(c, CREAM, 12, 59, 16, 77)
-    CityParts.woodDoor(c, TEAL, 12, 59, 18)
-    CityParts.canopy(c, TEAL, 8, 50, 24)
+    for _, x in ipairs({ 9, 33 }) do
+      CityParts.canopy(c, TEAL, x - 1, 47, 22)
+      CityParts.window(c, x, 54, 20, 11, 2)
+    end
     CityParts.rooftop(c, { w = 63, deep = 41, rim = WOOD, floor = CREAM })
     CityParts.stairHead(c, SAND, 36, 7)
     CityParts.planter(c, BRICK, 8, 17, 20)

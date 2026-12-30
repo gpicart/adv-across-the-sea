@@ -142,7 +142,7 @@ function CityParts.glassDoor(c, x, y, h)
   c:door("glass", x + 1, y + 1, 14, h - 2)
 end
 
--- A small roof over a door.
+-- A small roof over a window.
 function CityParts.canopy(c, tones, x, y, w)
   c:box(INK, x, y, w, 6)
   c:box(tones[1], x + 1, y + 1, w - 2, 2)
