@@ -66,7 +66,7 @@ local function checkLance(state, half)
   local mon, best = state.playerParty[half + 1], 0
   for _, foe in ipairs(state.foeParty) do best = math.max(best, foe.level) end
   Kit.check(mon.species == DRAGONITE and mon.level == best + 5, "a DRAGONITE five levels over the best of them")
-  Kit.equal(#state.foeParty, 5, "ARIANA's three and the GRUNT's two")
+  Kit.equal(#state.foeParty, 6, "ARIANA's three and the GRUNT's three")
 end
 
 local function full()

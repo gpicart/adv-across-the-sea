@@ -164,6 +164,8 @@ local function checkBattle(name, pair, isDouble)
   Kit.check(isDouble == (ids[pair[1]] and ids[pair[2]] and state.double == true or false),
     ("%s: %s"):format(name, isDouble and "both fight" or "one fights alone"))
   if isDouble then
+    Kit.check(state.foeHalf * 2 == #state.foeParty,
+      ("%s: %d and %d POKéMON"):format(name, state.foeHalf, #state.foeParty - state.foeHalf))
     for _, person in ipairs({ one, other }) do Kit.check(isBeside(person), name .. ": beside the player") end
     Kit.check(one.cellX ~= other.cellX or one.cellY ~= other.cellY, name .. ": each on a cell of their own")
   end

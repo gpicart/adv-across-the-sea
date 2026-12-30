@@ -2,6 +2,7 @@
 
 Johto is in the code but closed (`open` in `adv_across_the_sea/src/Johto.lua`): no way leads there and nothing of it is added to the game. When it opens, these go into [the changelog](../../CHANGELOG.md), and the README and the guide say so.
 
+- Johto's trainers who battle two at a time bring as many POKéMON each, as in Kanto and Hoenn: LOIS, at the LAKE OF RAGE, has three like AARON. ARIANA's GRUNT, in MAHOGANY's hideout, has three like her.
 - RAIKOU, ENTEI and SUICUNE have new pictures on Johto's map, bigger than the other POKéMON's and drawn from the front, from behind and from the side. Before, they were FireRed's small ones, always seen from the front.
 - In Johto's scenes, whoever comes walks in from off the screen or by a door, and leaves the same way: SILVER in CHERRYGROVE CITY, AZALEA TOWN, OLIVINE CITY, VICTORY ROAD and TEAM ROCKET's hideout, LANCE at the LAKE OF RAGE, ARIANA, FLORIA, CLAIR, the DIRECTOR of the RADIO TOWER, EUSINE below BURNED TOWER and ILEX FOREST's FARFETCH'D. ARCHER and ARIANA, and SILVER in SPROUT TOWER, are gone in the dark, as in Crystal. Before, they came out of nowhere or vanished before your eyes.
 - With Advance Day, a night slept to the next day counts for what comes by days in Johto too: the fruit trees, KURT's work, the haircuts, the shows of the RADIO, the BUG CONTEST and SILVER's week.
