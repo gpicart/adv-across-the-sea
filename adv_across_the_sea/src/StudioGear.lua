@@ -181,45 +181,19 @@ local function stripes(c, x, y, w, h)
   end
 end
 
--- The box where a shutter rolls up, seen from above, from the wall behind it
--- to its front.
-local function shutterTop(c, y, h)
-  c:box(INK, 2, y, 12, h)
-  c:box(STEEL[1], 3, y + 1, 10, h - 1)
-  c:box(STEEL[2], 4, y + 2, 9, h - 2)
-  c:box(STEEL[4], 12, y + 1, 1, h - 1)
-  c:box(INK, 5, y + 3, 6, h - 5)
-  stripes(c, 5, y + 4, 6, h - 7)
-end
-
--- Its front, down to the floor: the end of the box with a red light, the
--- slats between their two rails, and the bar they end in.
-local function shutterFront(c, y, h)
-  local foot = y + h - 1
-  c:box(INK, 1, y, 14, h)
-  c:box(STEEL[2], 2, y + 1, 12, 6)
-  c:box(STEEL[1], 2, y + 1, 12, 1)
-  c:box(STEEL[4], 2, y + 6, 12, 1)
-  c:box(INK, 6, y + 2, 4, 4)
-  c:box(LAMPS[1], 7, y + 3, 2, 2)
-  c:dot(WHITE, 7, y + 3)
-  for line = y + 8, foot - 6 do
-    local at = (line - y) % 4
-    c:box(at == 0 and STEEL[1] or at == 3 and STEEL[5] or STEEL[at + 1], 4, line, 8, 1)
-  end
-  c:box(STEEL[2], 2, y + 8, 1, h - 9)
-  c:box(STEEL[4], 13, y + 8, 1, h - 9)
-  stripes(c, 4, foot - 4, 8, 4)
-end
-
--- The shutter across the way up, seen along it: as high as the wall behind it,
--- from which it comes, and over the three cells to the wall in front.
-local SHUTTER_TOP, SHUTTER_FRONT, SHUTTER_END = 12, 58, 80
+-- The shutter across the way up, seen along it: it comes from the wall behind
+-- and goes on to the one in front.  What opens it is beside it, on the wall.
+local SHUTTER_TOP = 12
 local function shutter()
   return Picture.draw(CELL, CELL * 5, function(c)
+    local long = CELL * 5 - SHUTTER_TOP
     c:box(T.SHADOW, 14, CELL * 2, 2, CELL * 3)
-    shutterTop(c, SHUTTER_TOP, SHUTTER_FRONT - SHUTTER_TOP)
-    shutterFront(c, SHUTTER_FRONT, SHUTTER_END - SHUTTER_FRONT)
+    c:box(INK, 2, SHUTTER_TOP, 12, long)
+    c:box(STEEL[1], 3, SHUTTER_TOP + 1, 10, long - 1)
+    c:box(STEEL[2], 4, SHUTTER_TOP + 2, 9, long - 2)
+    c:box(STEEL[4], 12, SHUTTER_TOP + 1, 1, long - 1)
+    c:box(INK, 5, SHUTTER_TOP + 3, 6, long - 3)
+    stripes(c, 5, SHUTTER_TOP + 4, 6, long - 4)
   end)
 end
 
