@@ -80,7 +80,7 @@ return {
   ]],
   things = {
     { "burnedTower", 10, 13 }, { "bellTower", 43, 15 }, { "redHome", 23, 9 }, { "sagesHall", 23, 19 },
-    { "springWater", 30, 22 }, { "spring", 33, 21 }, { "torii", 23, 43 },
+    { "springRings", 32, 22 }, { "spring", 32, 21 }, { "torii", 23, 43 },
     { "sagesHome", 18, 19 }, { "redHome", 12, 25 }, { "redHome", 20, 25 }, { "theatre", 28, 31 },
     { "mart", 36, 31 }, { "redHome", 12, 31 }, { "gym", 12, 37 }, { "gymSign", 19, 37 }, { "redHome", 20, 37 },
     { "center", 29, 37 }, { "redHome", 36, 37 }, { "sideGate", 1, 27 }, { "sideGate", 43, 37 },

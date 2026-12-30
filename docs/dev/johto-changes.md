@@ -92,6 +92,6 @@ Johto is in the code but closed (`open` in `adv_across_the_sea/src/Johto.lua`): 
 - The stairs of OLIVINE CITY's lighthouse are walked up to the door, and TIN TOWER's double door is two cells wide. A second sage watches it with the first.
 - One comes into OLIVINE CITY's port by a door of glass with an anchor over it, which slides open to the quay. Before, there were stairs on that wall that led nowhere.
 - The hall of the sages in ECRUTEAK CITY is drawn anew: red posts and windows of paper, mats with a cushion for each sage, a bell and two lamps. The stairs that led nowhere are a gate now, open to the way of maples behind it, and its leaves blow in.
-- The spring in ECRUTEAK CITY's pond is drawn anew and its water moves: it comes out between mossy rocks, fills a hollow and falls to the pond in rings, among lilies and two fish.
+- The spring in ECRUTEAK CITY's pond is a small hill with a waterfall, as those of KANTO's routes, whose water moves and leaves rings on the pond.
 - The whirlpools of ROUTE 41, NEW BARK TOWN and the DRAGON'S DEN are drawn anew, and turn. ROUTE 41's currents run along their way to the whirlpool, with foam at their banks.
 - CHUCK does what he says before his battle: he pulls at the boulder by his side until it comes loose and throws it across the GYM, where it breaks to pieces. Before, there were only his words.

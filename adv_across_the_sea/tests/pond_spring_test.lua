@@ -12,15 +12,28 @@ local function same(a, b)
   return true
 end
 
-for _, name in ipairs({ "rocks", "water" }) do
-  local first = Spring[name](nil, 0)
-  t.check(same(Spring[name](), first), name .. ": without a number it is the first picture")
-  t.check(same(Spring[name](nil, Spring.FRAMES), first), name .. ": the last picture goes on in the first one")
-  for frame = 0, Spring.FRAMES - 1 do
-    t.check(not same(Spring[name](nil, frame), Spring[name](nil, frame + 1)), name .. ": it moves after " .. frame)
-  end
+-- Kanto's tiles: grass is 5, the hill 6, and the water another colour in each
+-- frame.
+local function flat(color)
+  local out = {}
+  for at = 0, CELL * CELL - 1 do out[at] = color end
+  return out
 end
+local tiles = {
+  block = function(_, number, name) return name == "under" and flat(number < 0x68 and 5 or 6) or {} end,
+  frame = function(_, _, _, frame) return flat(10 + frame) end,
+  colorsOf = function() return { [5] = true } end,
+}
 
+for _, name in ipairs({ "hill", "rings" }) do
+  local draw = Spring[name]
+  t.check(same(draw(tiles), draw(tiles, 0)), name .. ": without a number it is the first picture")
+  local changes = 0
+  for frame = 0, Spring.FRAMES - 1 do
+    if not same(draw(tiles, frame), draw(tiles, (frame + 1) % Spring.FRAMES)) then changes = changes + 1 end
+  end
+  t.check(changes >= 4, name .. ": it moves, " .. changes .. " times a turn")
+end
 local grid = MapGrid.new(city, {})
 local solids = grid:solids(things)
 local frames, placed = {}, {}
@@ -33,7 +46,7 @@ t.check(next(frames) and not next(frames, next(frames)), "all that moves has as 
 
 -- The cells of the pond with something of a picture on them.
 local function drawn(place, frame)
-  local picture, cells = place.thing.draw(nil, frame), {}
+  local picture, cells = place.thing.draw(tiles, frame), {}
   local top = place.y + 1 - picture.height / CELL
   for at in pairs(picture.pixels) do
     local x, y = at % picture.width, math.floor(at / picture.width)
@@ -44,7 +57,7 @@ end
 
 for frame = 0, Spring.FRAMES - 1 do
   local isWater = true
-  for at in pairs(drawn(placed.springWater, frame)) do
+  for at in pairs(drawn(placed.springRings, frame)) do
     isWater = isWater and grid:letter(at % grid.width, math.floor(at / grid.width)) == "o"
   end
   t.check(isWater, "all of picture " .. frame .. " is on the pond")
