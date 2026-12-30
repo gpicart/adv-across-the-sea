@@ -52,6 +52,8 @@ local SIDE_GATE = { { false, 0x044, 0x045, 0x045, 0x045, 0x045, 0x046, false },
   { 0x138, 0x183, 0x184, 0x184, 0x184, 0x184, 0x185, 0x13C },
   { 0x140, 0x1B6, 0x1B5, 0x1B5, 0x1B5, 0x1B5, 0x1B7, 0x144 },
   { 0x148, 0x064, 0x065, 0x065, 0x065, 0x065, 0x066, 0x14C } }
+-- Its first and last block end the path at that side, unless it goes on there.
+local LIGHT_ENDS = { [1] = -1, [4] = 1 }
 local FOUR_STEPS = { { 0, 0, 0 }, { 1, 0, 0 }, { 2, 0, 0 }, { 3, 0, 0 } }
 
 return YardThings.add(BurnedCellar.add(DragonHall.add(RoadThings.add(LakeThings.add(
@@ -91,10 +93,11 @@ return YardThings.add(BurnedCellar.add(DragonHall.add(RoadThings.add(LakeThings.
   gate = { cells = { 6, 4 }, behind = 2, blocks = { { 0x044, 0x045, 0x045, 0x045, 0x045, 0x046 }, GATE_ROOF, GATE_ROOF,
     { 0x183, 0x184, 0x184, 0x184, 0x184, 0x185 }, { 0x05C, 0x188, 0x189, 0x189, 0x18A, 0x05E },
     { 0x064, 0x190, 0x191, 0x191, 0x192, 0x066 } } },
-  gateLight = { cells = { 4, 1 }, blocks = { { 0x198, 0x199, 0x199, 0x19A } }, steps = FOUR_STEPS },
+  gateLight = { cells = { 4, 1 }, blocks = { { 0x198, 0x199, 0x199, 0x19A } }, steps = FOUR_STEPS, ends = LIGHT_ENDS },
   gateBehind = { cells = { 6, 8 }, blocks = { { 0x044, 0x045, 0x045, 0x045, 0x045, 0x046 }, GATE_ROOF, GATE_ROOF,
     GATE_ROOF, GATE_ROOF, GATE_ROOF, GATE_ROOF, GATE_ROOF } },
-  gateLightBehind = { cells = { 4, 1 }, blocks = { { 0x178, 0x179, 0x179, 0x17A } }, steps = FOUR_STEPS },
+  gateLightBehind = { cells = { 4, 1 }, blocks = { { 0x178, 0x179, 0x179, 0x17A } }, steps = FOUR_STEPS,
+    ends = LIGHT_ENDS },
   -- The same house on a road that goes from side to side.  Its doors are the
   -- first and the last cell of its lowest row but one.
   sideGate = { cells = { 8, 3 }, behind = 2, blocks = SIDE_GATE, onGround = { true, [8] = true } },

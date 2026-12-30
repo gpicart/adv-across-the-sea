@@ -42,14 +42,14 @@ return {
     ttttbbb,oooo,,tttt........tt
     ttttttbbooooggtt,,........tt
     ttttttbbooooggtt,,........tt
-    tttttt^^^^^^ggttf,..,,,,,,tt
+    tttttt^^^^^^ggttf,..,....,tt
     tttttt^^^^^^ggtt,f..,,,,,,tt
     tttt^^^^^^^^ggtt,,..,,,,,,tt
     tttt^^^^^^^^ggttvvVV,,,,,,tt
     ^^^^^^^^^^^^ggtt,,..,,,,,,tt
-    ^^^^^^^^^^^^ggttvvVV,,,,,,tt
-    ^^^^^^^^^^^^ggttf,......,,tt
-    ^^^^^^^^^^^^ggtt,f......,,tt
+    ^^^^^^^^^^^^ggttvvVV,....,tt
+    ^^^^^^^^^^^^ggttf,.......,tt
+    ^^^^^^^^^^^^ggtt,f.......,tt
     ^^^^^^^^^^^^ggtt,,..i,tttttt
     ^^^^^^^^^^^^ggtt,,..,,tttttt
     ^^^^^^^^ttf,,,,,,,..tttttttt

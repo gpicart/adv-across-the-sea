@@ -29,7 +29,7 @@ t.check(not pcall(HostTiles.shore, 0x10D, 0x0DC), "sand that ends nowhere is no 
 -- The picture of sand that ends in both: grass over foam over sand.  Three
 -- pixels of a block are enough.
 local tiles = HostTiles.new({}, nil)
-tiles.sheets[HostTiles.PAIR] = {}
+tiles.sheets[HostTiles.PAIR] = { layer = function() return {} end } -- no lawn
 tiles.kept = { [0x0DC] = { "sand", "sand", "sand" }, [0x0DD] = { "sand", "sand", "grass" },
   [0x10D] = { "sand", "foam", "foam" } }
 tiles.moving = { water = { slots = { [0x10D] = 0 } } }
