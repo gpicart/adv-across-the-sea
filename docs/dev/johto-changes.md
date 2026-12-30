@@ -114,3 +114,4 @@ Johto is in the code but closed (`open` in `adv_across_the_sea/src/Johto.lua`): 
 - The waterfalls of MT. MORTAR, TOHJO FALLS, MT. SILVER and the WHIRL ISLANDS move, as KANTO's do, and so does the one behind CHUCK in the GYM of CIANWOOD CITY. Before, their water stood still.
 - The souvenir shop of MAHOGANY TOWN is a shop inside too, laid out as in CRYSTAL: stands of sweets and keepsakes, a stone entrance, and a counter on the straw floor. The men who took it look like shopkeepers now, and sell their own things until LANCE finds the stairs; when its owner is back, she sells hers.
 - TEAM ROCKET's song sounds when the ROCKETS of ROUTE 43's gate stop you for the toll, until they let you through, as in Crystal.
+- The hidden stairs of MAHOGANY TOWN's shop are seen to go down, into the dark, and TEAM ROCKET's song sounds in the shop from when LANCE waits there until they are gone, as in Crystal.

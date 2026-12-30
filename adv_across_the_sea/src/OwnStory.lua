@@ -141,10 +141,15 @@ function OwnStory:words(key, bundle, out)
   }
 end
 
+function OwnStory:busyNumber(busy)
+  return busy.crystal and self.songs[busy.crystal] or assert(self.songs[busy.song], busy.song)
+end
+
 -- What is done on the way into a place: a Center is where the player wakes up
 -- from then on, and `busySong` = { unless = <flag>, song } is heard instead of
--- the place's own until the flag is set.  `arrives`: the script that goes on
--- after it, if the place has one.
+-- the place's own until the flag is set; with `since`, a list of flags, only
+-- once all of them are.  `crystal` names the song for whoever has Crystal's.
+-- `arrives`: the script that goes on after it, if the place has one.
 function OwnStory:arrival(place, writer, arrives)
   local key, rows = self.region.id .. ":" .. place.id .. ":arrival", {}
   local last = arrives and ScriptRows.jump(arrives) or { op = "end" }
@@ -152,9 +157,13 @@ function OwnStory:arrival(place, writer, arrives)
   local busy = place.busySong
   if busy then
     local after = key .. "After"
-    rows[#rows + 1] = { op = "checkflag", [1] = assert(self.flags[busy.unless], busy.unless) }
-    rows[#rows + 1] = { op = "goto_if", cond = 1, target = after, [1] = 1, [2] = after }
-    rows[#rows + 1] = { op = "savebgm", [1] = assert(self.songs[busy.song], busy.song) }
+    local function skipIf(flag, isSet)
+      rows[#rows + 1] = { op = "checkflag", [1] = assert(self.flags[flag], flag) }
+      rows[#rows + 1] = { op = "goto_if", cond = isSet, target = after, [1] = isSet, [2] = after }
+    end
+    skipIf(busy.unless, 1)
+    for _, flag in ipairs(busy.since or {}) do skipIf(flag, 0) end
+    rows[#rows + 1] = { op = "savebgm", [1] = self:busyNumber(busy) }
     writer.out.scripts[after] = { last }
   end
   if #rows == 0 then return arrives end
