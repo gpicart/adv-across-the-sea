@@ -165,8 +165,8 @@ end
 
 local function switches()
   taken(3)
-  -- Alone against EDDIE's WEEZING, which may blow up with it if it is not beaten first.
-  require("tests.drivers.em_story_util").setLevel(M.Session.party[1], 100)
+  -- EDDIE's GROWLITHE may have FLASH FIRE, and the TYPHLOSION alone would lose.
+  require("tests.drivers.em_story_util").giveMon("SPECIES_METAGROSS", 60)
   look(SWITCHES, { { 14, 4 }, { 5, 4 }, { 10, 8 }, { 20, 12 } }, "switches")
   for _, name in ipairs({ "switch1", "switch2", "switch3" }) do beat(SWITCHES, name) end
   for _, cell in ipairs({ { 3, 3 }, { 11, 2 }, { 17, 1 } }) do
