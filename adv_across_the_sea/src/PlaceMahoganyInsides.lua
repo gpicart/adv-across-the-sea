@@ -11,22 +11,24 @@ local function home(id, town, at, mats, things, people, signs)
     doors = { { 4, 7, "down", to = town, at = at } } }
 end
 
--- LANCE was first, and he asks his way: DRAGONITE throws the clerk back, and
--- he takes the player to the cabinet.
+-- LANCE was first, and he asks his way: DRAGONITE throws the helper back, and
+-- he takes the player to the cabinet, with the one who sells out of the way.
 local STAIRS = {
-  { "walk", "player", "up", "up" },
   { "say", "LANCE: DRAGONITE, HYPER BEAM!" },
   { "cry", "DRAGONITE" },
-  { "walk", "dragonite", "up", "look left", "wait", "run left" },
+  { "walk", "dragonite", "wait", "run left" },
   { "sound", "SE_M_HYPER_BEAM" },
-  { "walk", "clerk", "run left", "look right", "!", "look down", "look left", "look up", "look right" },
+  { "walk", "helper", "run left", "look right", "!", "look down", "look left", "look up", "look right" },
   { "say", "Aaargh! …His DRAGON POKéMON are too\nmuch…" },
-  { "walk", "dragonite", "right", "right", "look left" },
-  { "walk", "lance", "down", "down", "look left" },
-  { "walk", "player", "look right" },
+  { "walk", "dragonite", "look right", "wait" },
+  { "sound", "SE_BALL_OPEN" },
+  { "leave", "dragonite" },
+  { "walk", "lance", "down", "look down" },
   { "say", "LANCE: You took your time, {PLAYER}!\\p"
     .. "It's as I thought. The signal comes\nfrom here.\\pThe stairs are behind a cabinet." },
-  { "follow", "lance", "right", "right", "up", "up", "up" },
+  { "follow", "lance", "up", "up", "up" },
+  { "walk", "clerk", "!", "run left", "look right" },
+  { "follow", "lance", "up", "up", "right", "right", "up" },
   { "say", "LANCE: Here they are!" },
   { "sound", "SE_BREAKABLE_DOOR" },
   { "leave", "cabinetLeft" },
@@ -37,20 +39,55 @@ local STAIRS = {
   { "walk", "lance", "up" },
   { "sound", "SE_EXIT" },
   { "leave", "lance" },
-  { "walk", "dragonite", "up" },
-  { "leave", "dragonite" },
   { "set", "LANCE_OFF_SHOP" },
   { "var", "ROCKETS", 3 },
 }
 
+-- He looks like any other shopkeeper; he is of TEAM ROCKET.
 local CLERK = {
-  { "ifIs", "ROCKETS", 3, yes = {
+  { "ifSet", "CABINET_GONE", yes = {
     { "say", "Ugh… You found the hidden stairs…" },
   }, no = {
-    { "say", "Hey, kid! A RAGECANDYBAR? It's what\npeople eat in MAHOGANY!" },
-    { "shop", "mahogany" },
+    { "say", "Hey, kid! Do you want a souvenir of\nMAHOGANY?\\p"
+      .. "The RAGECANDYBAR is only for show.\nBut look at what else I've got!" },
+    { "shop", "mahoganyRockets" },
   } },
 }
+
+local HELPER = {
+  { "ifSet", "CABINET_GONE", yes = {
+    { "say", "Urgh… That man's DRAGON POKéMON are\ntough…" },
+  }, no = {
+    { "say", "Heh heh! The experiment works like a\ncharm!\\p"
+      .. "A MAGIKARP is worth nothing. But a\nGYARADOS… That's money!" },
+  } },
+}
+
+local GRANNY = {
+  { "say", "Those men took my shop from me. But\nnow I'm back, dear!" },
+  { "shop", "mahogany" },
+}
+
+local RADIO = {
+  { "ifSet", "HIDEOUT_GONE", yes = {
+    { "say", "An old radio. It plays a quiet song." },
+  }, no = {
+    { "say", "The radio is on, but only a strange\nnoise comes out of it…" },
+  } },
+}
+
+local CABINET = { { "say", "A cabinet full of sweets. There's a\ndraft behind it…" } }
+
+-- As Crystal's: stone, two stands of goods, and the straw floor behind them.
+-- Few things and bare walls: the goods are what one looks at.
+local SHOP_THINGS = {
+  { "shopGround", 0, 4 }, { "shopRadio", 0, 0 }, { "paperWindow", 2, 0 }, { "towerDown", 6, 0 },
+  { "shopCushion", 1, 2 }, { "shopCounter", 2, 2 }, { "sweetsStand", 0, 4 }, { "keepsakesStand", 6, 4 },
+  { "shopMat", 3, 7 },
+}
+
+local SWEETS = "RAGECANDYBAR, in red and in blue.\nThey're only for show."
+local KEEPSAKES = "Jars of sweets and MAGIKARP of clay.\n“Greetings from MAHOGANY TOWN!”"
 
 local MAGIKARP = {
   { "ifSet", "HIDEOUT_GONE", yes = {
@@ -95,35 +132,27 @@ return {
     id = "JO_MAHOGANY_SHOP",
     mapType = INSIDE,
     song = "MUS_RG_LAVENDER",
-    room = { walls = "oldDark", width = 10, height = 8 },
-    things = {
-      { "oldBooks", 0, 0 }, { "paperWindow", 2, 0 }, { "towerDown", 6, 0 }, { "oldDrawers", 9, 0 },
-      { "lowTable", 0, 4 }, { "smallPine", 9, 6 }, { "doorstep", 3, 7 },
-    },
+    room = { walls = "oldDark", width = 10, height = 8, mats = { 0, 2, 10, 2 } },
+    things = SHOP_THINGS,
     doors = {
       { 4, 7, "down", to = TOWN, at = 1 },
       { 6, 1, "opening", to = "JO_ROCKET_HIDEOUT_B1F", at = 1 },
       { 7, 1, "opening", to = "JO_ROCKET_HIDEOUT_B1F", at = 1, aside = true },
     },
     people = {
-      { "OBJ_EVENT_GFX_ROCKET_M", 4, 2, "down", name = "clerk", hidden = "HIDEOUT_GONE", talk = CLERK },
-      { "OBJ_EVENT_GFX_SCIENTIST", 8, 4, "left", name = "scientist", hidden = "HIDEOUT_GONE", talk = {
-        { "say", "Heh heh! The experiment works! Who\nwants a MAGIKARP?\\pBut a GYARADOS… That's money!" },
-      } },
-      { "OBJ_EVENT_GFX_OLD_WOMAN", 4, 2, "down", name = "granny", hidden = "GRANNY_AWAY", talk = {
-        { "say", "Those men took my shop from me. But\nnow I'm back, dear!" },
-        { "shop", "mahogany" },
-      } },
-      { "lance", 5, 3, "left", name = "lance", hidden = "LANCE_OFF_SHOP" },
-      { "dragonite", 6, 3, "down", name = "dragonite", hidden = "LANCE_OFF_SHOP" },
-      { "cabinetLeft", 6, 1, "down", name = "cabinetLeft", hidden = "CABINET_GONE", talk = {
-        { "say", "A cabinet full of sweets. There's a\ndraft behind it…" },
-      } },
-      { "cabinetRight", 7, 1, "down", name = "cabinetRight", hidden = "CABINET_GONE", talk = {
-        { "say", "A cabinet full of sweets. There's a\ndraft behind it…" },
-      } },
+      { "OBJ_EVENT_GFX_BALDING_MAN", 4, 3, "down", name = "clerk", hidden = "HIDEOUT_GONE", talk = CLERK },
+      { "OBJ_EVENT_GFX_BLACK_BELT", 1, 6, "right", name = "helper", hidden = "HIDEOUT_GONE", talk = HELPER },
+      { "OBJ_EVENT_GFX_OLD_WOMAN", 1, 2, "right", name = "granny", hidden = "GRANNY_AWAY", talk = GRANNY },
+      { "lance", 4, 5, "left", name = "lance", hidden = "LANCE_OFF_SHOP" },
+      { "dragonite", 3, 6, "left", name = "dragonite", hidden = "LANCE_OFF_SHOP" },
+      { "cabinetLeft", 6, 1, "down", name = "cabinetLeft", hidden = "CABINET_GONE", talk = CABINET },
+      { "cabinetRight", 7, 1, "down", name = "cabinetRight", hidden = "CABINET_GONE", talk = CABINET },
     },
-    signs = { { 0, 1, "“101 ways to eat RAGECANDYBAR.”" } },
+    signs = {
+      { 0, 5, SWEETS }, { 1, 5, SWEETS }, { 2, 5, SWEETS }, { 3, 5, SWEETS },
+      { 6, 5, KEEPSAKES }, { 7, 5, KEEPSAKES }, { 8, 5, KEEPSAKES }, { 9, 5, KEEPSAKES },
+      { 0, 1, RADIO },
+    },
     scenes = { { var = "ROCKETS", is = 2, steps = STAIRS } },
   },
   home("JO_MAHOGANY_NINJA_HOUSE", TOWN, 2, { 0, 4, 6, 3 }, {

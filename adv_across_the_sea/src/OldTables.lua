@@ -18,6 +18,7 @@ local function cushion(c, tones, x, y)
   c:box(Joinery.SHADOW, x + 2, y + 12, 12, 1)
   c:stamp(CUSHION, { k = INK, a = tones[1], b = tones[2], c = tones[3] }, x, y)
 end
+OldTables.cushion = cushion
 
 local TEAPOT = { "...kk.....", "..kaak....", ".kaaabkkk.", "kkaabbbk.k", "kkabbbck.k", ".kbbbcckk.", "..kkkkk..." }
 local CUP = { "kkkkk", "kgGgk", "kwwbk", ".kkk." }
