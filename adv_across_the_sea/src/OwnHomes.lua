@@ -15,6 +15,7 @@ local HouseSale = require(folder .. "HouseSale")
 local HoennBases = require(folder .. "HoennBases")
 local HirePage = require(folder .. "HirePage")
 local HoneyPage = require(folder .. "HoneyPage")
+local HomeBed = require(folder .. "HomeBed")
 local HomeClerks = require(folder .. "HomeClerks")
 local HomeDecor = require(folder .. "HomeDecor")
 local HomeGarden = require(folder .. "HomeGarden")
@@ -220,7 +221,8 @@ function OwnHomes:words()
   return { flags = self.flags, vars = self.vars, marts = counter.marts, lists = counter.lists,
     items = names.items.byName, songs = names.songs.byName, specials = names.specials.byName,
     decorations = names.decorations.byName,
-    own = OwnCalendar.install(self.region, self.engine, { self.garden, self.pen, self.basePc, self.lessons }) }
+    own = OwnCalendar.install(self.region, self.engine, { self.garden, self.pen, self.basePc, self.lessons,
+      HomeBed.new(self.engine) }) }
 end
 
 -- Of Kanto's; what it does not have, as a doll, is Emerald's.

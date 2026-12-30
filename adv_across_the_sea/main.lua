@@ -243,7 +243,8 @@
 --   * a house to buy in Celadon City and one on Route 40 (src/Homes.lua,
 --     src/OwnHomes.lua, src/HouseSale.lua, src/CeladonHouse.lua,
 --     src/PlaceCeladonHome.lua, src/Route40House.lua,
---     src/PlaceRoute40Home.lua, src/HomeTalk.lua), whose rooms are drawn by
+--     src/PlaceRoute40Home.lua, src/HomeTalk.lua, src/HomeBed.lua,
+--     src/BedHeal.lua), whose rooms are drawn by
 --     us (src/HomeRoom.lua, src/BeachRoom.lua, src/HomePieces.lua,
 --     src/HomeCanvas.lua), with their PC (src/RoomPcs.lua) and decorated as
 --     a SECRET BASE is
