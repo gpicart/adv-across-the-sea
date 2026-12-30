@@ -4,15 +4,19 @@
 -- src/ContestSteps.lua, which asks for the specials below.
 --
 -- The player's own balls wait in the mod's part of the save, and come back
--- however the contest ends, also when the player leaves by other means.
+-- however the contest ends, also when the player leaves by other means.  So do
+-- the POKéMON who do not take part (src/ContestTeam.lua).
 local folder = (...):gsub("[^.]+$", "")
+local ContestLineUp = require(folder .. "ContestLineUp")
 local ContestScore = require(folder .. "ContestScore")
+local ContestTeam = require(folder .. "ContestTeam")
 local OwnCalendar = require(folder .. "OwnCalendar")
 
 local BugContest = {}
 BugContest.__index = BugContest
 
 BugContest.PARK = "JO_NATIONAL_PARK_CONTEST"
+local OFFICERS = 2 -- of the judges' gate, in its list before the contestants
 local GATES = { JO_NATIONAL_PARK_GATE = true, JO_ROUTE_36_GATE = true }
 local KEY = "bug_contest"
 local BALL, BALLS, MINUTES = 5, 20, 20 -- the Safari Zone's, under another name
@@ -25,6 +29,8 @@ local ARGUMENT = 0x8004
 local OPEN, DONE_TODAY = 1, 2
 local ALONE, WITH_OTHERS, CANNOT_FIGHT, NO_ROOM = 1, 2, 3, 4
 local IN_PARTY, IN_BOX = 1, 2
+local FIELD_POISON = 202 -- the special of Emerald's that tells who fainted on the way
+local NOBODY_LEFT = 1
 
 -- `save`: the mod's own values, with get and set.
 function BugContest.new(region, engine, save)
@@ -72,10 +78,29 @@ function BugContest:start()
   self.save:set(KEY, { balls = takeBalls(engine, session.bag), entrant = session.party[1].personality,
     ends = seconds(session) + MINUTES * 60, rivals = rivals })
   self.lost, self.pending = nil, nil
+  self:setAside()
   engine.Bag.add(session.bag, BALL, BALLS)
   self:showRivals(rivals)
   self:var("CONTEST", RUNNING)
   self:var("CONTEST_DAY", OwnCalendar.today(OwnCalendar.now))
+end
+
+-- The others wait with the officer.  A contest of an earlier version of the mod
+-- may be going on with all of them.
+function BugContest:setAside()
+  local state = self:state()
+  state.others = ContestTeam.setAside(self.engine.Runtime.getSession().party, self:entrant())
+  self.save:set(KEY, state)
+end
+
+function BugContest:toBox(mon) return self.engine.Storage.depositCaught(self.engine.Runtime.getSession(), mon) end
+
+-- A POKéMON joins the player, in the party or in a BOX.
+function BugContest:hand(mon)
+  local party = self.engine.Runtime.getSession().party
+  if #party >= PARTY and self:toBox(mon) then return IN_BOX end
+  party[#party + 1] = mon
+  return IN_PARTY
 end
 
 -- The end, however it came.
@@ -83,8 +108,19 @@ function BugContest:close()
   local state, bag = self:state(), self.engine.Runtime.getSession().bag
   takeBalls(self.engine, bag)
   for _, slot in ipairs(state.balls) do self.engine.Bag.add(bag, slot.id, slot.qty) end
+  if state.others then
+    ContestTeam.giveBack(self.engine.Runtime.getSession().party, state.others, function(mon) return self:toBox(mon) end)
+  end
   self.save:set(KEY, nil)
   self:var("CONTEST", 0)
+end
+
+-- The player went away without the judges: there is no prize, but what was
+-- caught is theirs.
+function BugContest:abandon()
+  local kept = self:state().kept
+  self:close()
+  if kept then self:hand(kept) end
 end
 
 -- Where the POKéMON that takes part is now.
@@ -116,7 +152,8 @@ function BugContest:poll()
     or engine.Space.vm and engine.Space.vm:isRunning() then return end
   local map = engine.Map.current
   if GATES[map] then return end
-  if map ~= BugContest.PARK then return self:close() end
+  if map ~= BugContest.PARK then return self:abandon() end
+  if not state.others then self:setAside() end
   local news = self:var("CONTEST") == RUNNING and self:news()
   if news then engine.Space.startScript(self.region.id .. ":" .. map .. ":" .. news) end
 end
@@ -136,6 +173,44 @@ function BugContest:wrapBattles()
       if done then return done(result, ...) end
     end
     return startWild(mod, game, encounter, opts)
+  end
+end
+
+-- The one who takes part may faint of its poison between battles.  With the
+-- others away that would be losing, and waking up in a CENTER: here it is the
+-- end of the contest, as in a battle.
+function BugContest:wrapPoison()
+  local natives, flags, space = self.engine.Natives, self.engine.Flags, self.engine.Space
+  natives.ensureBound()
+  local key = "special:" .. FIELD_POISON
+  local tell = natives.ALLOW[key]
+  natives.ALLOW[key] = function(ctx, ...)
+    local waits, value = tell(ctx, ...)
+    if not self:state() then return waits, value end
+    local isTold = ctx.nativePoll
+    function ctx.nativePoll(...)
+      if not isTold(...) then return false end
+      if flags.getVar(space.store, ctx, OwnCalendar.RESULT) == NOBODY_LEFT then
+        flags.setVar(space.store, ctx, OwnCalendar.RESULT, 0)
+        self.engine.Party.healAll(self.engine.Runtime.getSession().party)
+        self.lost = true
+      end
+      return true
+    end
+    return true
+  end
+end
+
+-- Nobody leaves by FLY or TELEPORT: the park says that they can't be used here.
+function BugContest:wrapFlying()
+  local moves = self.engine.FieldMoves
+  local isAway = { [moves.normalizeMoveId("FLY")] = true, [moves.normalizeMoveId("TELEPORT")] = true }
+  local fromMenu = moves.fromMenu
+  function moves.fromMenu(move, ...)
+    if self:state() and isAway[moves.normalizeMoveId(move)] then
+      return { ok = false, text = moves.TEXT.CANT_USE_HERE }
+    end
+    return fromMenu(move, ...)
   end
 end
 
@@ -165,6 +240,8 @@ function BugContest:install()
   function items.description(id) return isPark(id) and BALL_WORDS or description(id) end
   self:wrapBattles()
   self:wrapCatching()
+  self:wrapPoison()
+  self:wrapFlying()
 end
 
 -- Whether the player has already taken part today.
@@ -194,6 +271,17 @@ function SPECIALS:contestLeft(words)
   words[1] = tostring(math.max(1, math.ceil(self:secondsLeft() / 60)))
 end
 
+-- On the way into the judges' gate, before its people are put.
+function SPECIALS:contestLineUp()
+  local story, engine = self.region.story, self.engine
+  local function show(name)
+    local flag = self.region.flags + story.flags[name]
+    engine.Flags.setFlag(engine.Space.store, nil, flag, false)
+    engine.Objects.syncFlagVisibility(flag, false, true)
+  end
+  ContestLineUp.gather(self:state().rivals, OFFICERS, show, engine.Objects.setObjectXY)
+end
+
 function SPECIALS:contestOver() self:var("CONTEST", OVER) end
 
 function BugContest:described(mon) return ("%s, Lv. %d"):format(self.engine.Pokemon.name(mon.species), mon.level) end
@@ -214,7 +302,8 @@ end
 
 function SPECIALS:contestKeep() self:keep(self.offered) end
 
--- From here on it is over, and everybody has a place.
+-- From here on it is over, and everybody has a place.  1 when others of the
+-- player's were waiting.
 function SPECIALS:contestJudge()
   local state, engine = self:state(), self.engine
   local mon, session = state.kept, engine.Runtime.getSession()
@@ -222,6 +311,7 @@ function SPECIALS:contestJudge()
     points = ContestScore.of(mon) } or nil
   self.order, self.bug = ContestScore.order(state.rivals, own, math.random), mon
   self:close()
+  return state.others and #state.others.mons > 0 and 1 or 0
 end
 
 function SPECIALS:contestPlace(words, place)
@@ -240,19 +330,14 @@ end
 
 -- What was caught joins the player: 0 when there is nothing.
 function SPECIALS:contestBug(words)
-  local mon, session = self.bug, self.engine.Runtime.getSession()
+  local mon = self.bug
   self.bug = nil
   if not mon then return 0 end
   words[1] = self.engine.Pokemon.displayName(mon)
-  if #session.party < PARTY then
-    session.party[#session.party + 1] = mon
-    return IN_PARTY
-  end
-  self.engine.Storage.depositCaught(session, mon)
-  return IN_BOX
+  return self:hand(mon)
 end
 
-BugContest.NAMES = { "contestOpen", "contestReady", "contestStart", "contestLeft", "contestOver", "contestCaught",
+BugContest.NAMES = { "contestOpen", "contestReady", "contestStart", "contestLeft", "contestLineUp", "contestOver", "contestCaught",
   "contestKeep", "contestJudge", "contestPlace", "contestPrize", "contestBug" }
 
 function BugContest:handlers()
