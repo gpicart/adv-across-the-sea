@@ -53,7 +53,8 @@ end
 -- And no house has a door that nobody can open: under each that is drawn there
 -- is one of the place, on its row or on the two above.
 local kinds = Kit.module("MapThings")
-local WITH_TILES = { bridge = true, pineIsle = true } -- drawn with the host's tiles, and without doors
+-- Those drawn with the host's tiles are bridges, hills and the like: no doors.
+local function takesTiles(draw) return debug.getinfo(draw, "u").nparams > 0 end
 local function leads(cells, thing, door)
   for x = math.floor(door.x / CELL), math.floor((door.x + door.w - 1) / CELL) do
     for up = 0, 2 do
@@ -67,8 +68,9 @@ local function checkDrawn(place)
   for _, door in ipairs(place.doors or {}) do cells[door[1] .. "," .. door[2]] = true end
   for _, thing in ipairs(place.things or {}) do
     local name, x, y = thing[1], thing[2], thing[3]
-    local draw = not WITH_TILES[name] and kinds[name] and kinds[name].draw
-    for _, door in ipairs(draw and draw().doors or {}) do
+    local draw = kinds[name] and kinds[name].draw
+    local picture = draw and not takesTiles(draw) and draw() or {}
+    for _, door in ipairs(picture.doors or {}) do
       t.check(leads(cells, thing, door), ("%s: the door of %s %d,%d opens"):format(place.id, name, x, y))
     end
   end
