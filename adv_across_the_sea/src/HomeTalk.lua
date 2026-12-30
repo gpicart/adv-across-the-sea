@@ -4,7 +4,7 @@ local HomeTalk = {}
 
 local REST = {
   { "ask", "It's your bed.\nDo you want to rest?", yes = {
-    { "rest" }, { "say", "{PLAYER} and the POKéMON are full of\nenergy!" },
+    { "dark", { "watch", "teamHeals" } }, { "say", "{PLAYER} and the POKéMON are full of\nenergy!" },
   } },
 }
 

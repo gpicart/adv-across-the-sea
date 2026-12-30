@@ -12,6 +12,7 @@ local Homes = require("mods.adv_across_the_sea.src.Homes")
 local CITY, HOME, DOOR, PRICE = CeladonHouse.MAP, CeladonHouse.INSIDE, CeladonHouse.DOOR, CeladonHouse.PRICE
 local SOLD = Homes.flags + Homes.story.flags[CeladonHouse.SOLD]
 local PRESENT = Homes.vars + Homes.story.vars.CELADON_HOME_PRESENT -- home_decor.lua plays the first visit
+local Stack = require("src.ui.game3.stack")
 local MONEY, STILL = 23000, 30
 
 -- Walks that way as far as a cell, one at a time.
@@ -87,13 +88,25 @@ end
 
 local function sleeps()
   visited()
-  M.Party.giveMon(Kit.session(), 25, 30)
+  for i = 0, 5 do
+    M.Party.giveMon(Kit.session(), 25 + i, 30)
+    local last = Kit.session().party[#Kit.session().party]
+    last.hp, last.pokeball = 1, i + 1
+  end
   local mon = Kit.session().party[1]
-  mon.hp = 1
   Kit.go(HOME, 2, 2, "left")
   Kit.tap("a", 120)
   Kit.shot("home-bed")
+  local isHealing = function() return Stack.has("bed_heal") end
+  Kit.check(Kit.press("a", isHealing, 60), "the team's Balls are on the dark screen")
+  for i, frames in ipairs({ 60, 60, 60, 80 }) do
+    U.wait(frames)
+    Kit.shot("home-rest-" .. i)
+  end
+  Kit.check(isHealing() and mon.hp == 1, "not healed until the song is over")
+  Kit.check(Kit.waitFor(function() return not isHealing() end, 900), "and then the light comes back")
   Kit.finish("a")
+  Kit.shot("home-rested")
   said("full of energy", "the bed")
   Kit.check(mon.hp > 1, "heals the team")
 end
