@@ -30,6 +30,7 @@ local ThatchHouses = require(folder .. "ThatchHouses")
 local DragonHall = require(folder .. "DragonHall")
 local RoadThings = require(folder .. "RoadThings")
 local ParkThings = require(folder .. "ParkThings")
+local PondSpring = require(folder .. "PondSpring")
 local SeaThings = require(folder .. "SeaThings")
 local YardThings = require(folder .. "YardThings")
 local CAVE, FROST = HostTiles.CAVE, HostTiles.FROST
@@ -125,7 +126,8 @@ return YardThings.add(BurnedCellar.add(DragonHall.add(RoadThings.add(LakeThings.
   sagesHall = { cells = { 8, 3 }, high = 7, draw = EcruteakHouses.sagesHall },
   torii = { cells = { 6, 1 }, high = 4, draw = EcruteakHouses.torii, seen = overTrees,
     steps = { { 2, 0, 0 }, { 3, 0, 0 } } },
-  spring = { cells = { 2, 1 }, high = 2, draw = EcruteakHouses.spring },
+  spring = { cells = { 5, 2 }, high = 3, draw = PondSpring.hill, frames = PondSpring.FRAMES },
+  springRings = { cells = { 5, 2 }, high = 2, flat = true, draw = PondSpring.rings, frames = PondSpring.FRAMES },
   theatre = { cells = { 7, 4 }, high = 8, draw = EcruteakHouses.theatre },
   bellTower = { cells = { 6, 4 }, high = 15, draw = EcruteakHouses.bellTower },
   burnedTower = { cells = { 7, 4 }, high = 7, draw = EcruteakHouses.burnedTower },

@@ -341,26 +341,4 @@ function EcruteakHouses.torii()
   end)
 end
 
--- A rock in a pond, with the water that comes out of it.
-function EcruteakHouses.spring()
-  return Picture.draw(32, 32, function(c)
-    for line = 0, 17 do
-      local half = 5 + round(math.sqrt(line / 17) * 8)
-      for column = -half, half do
-        local tone = OldParts.BARK[column < -half * 0.3 and 1 or column < half * 0.4 and 2 or 3]
-        if (column * 3 + line * 5) % 11 == 0 then tone = OldParts.BARK[4] end
-        if math.abs(column) == half or line == 0 or line == 17 then tone = INK end
-        c:dot(tone, 16 + column, 3 + line)
-      end
-    end
-    c:box(OldParts.SHINE, 13, 9, 7, 15)
-    c:box(WHITE, 14, 9, 2, 15)
-    c:box(WHITE, 18, 11, 1, 12)
-    c:box(OldParts.SHINE, 8, 23, 17, 3)
-    c:box(WHITE, 10, 22, 13, 2)
-    c:box(WHITE, 6, 26, 4, 1)
-    c:box(WHITE, 23, 26, 4, 1)
-  end)
-end
-
 return EcruteakHouses
