@@ -181,10 +181,10 @@ return {
     doors = {
       { 11, 47, "down", to = HALL, at = 5 },
       { 29, 47, "down", to = HALL, at = 6 },
-      { 5, 39, "ladder", to = HALL, at = 8 },
-      { 33, 41, "ladder", to = HALL, at = 9 },
+      { 5, 38, "ladder", to = HALL, at = 8 },
+      { 33, 40, "ladder", to = HALL, at = 9 },
       { 3, 19, "ladder", to = BOTTOM, at = 1 },
-      { 9, 9, "ladder", to = TOP, at = 2 },
+      { 9, 8, "ladder", to = TOP, at = 2 },
     },
     people = {
       boulder(21, 43),
@@ -305,8 +305,8 @@ return {
     ]],
     things = { { "ladderUp", 3, 2 }, { "ladderUp", 19, 28 } },
     doors = {
-      { 3, 3, "ladder", to = MAZE, at = 5 },
-      { 19, 29, "ladder", to = HALL, at = 7 },
+      { 3, 2, "ladder", to = MAZE, at = 5 },
+      { 19, 28, "ladder", to = HALL, at = 7 },
     },
     people = {
       { "OBJ_EVENT_GFX_BLACK_BELT", 16, 4, "down", name = "kiyo", talk = KIYO },

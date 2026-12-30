@@ -174,7 +174,7 @@ local function deep()
   Kit.tap("a", 60)
   Kit.check(not M.Player.surfing and not Kit.busy(), "nor is asked to")
   climb(DEEP, 9, 14, 12, "well-ladder")
-  J.through(DEEP, 7, 12, "right", WELL, "and up again")
+  J.through(DEEP, 7, 11, "right", WELL, "and up again")
 end
 
 local function silver()

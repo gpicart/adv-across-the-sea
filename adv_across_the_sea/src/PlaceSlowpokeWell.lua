@@ -70,7 +70,7 @@ return {
   ]],
   things = { { "ladderUp", 21, 18 }, { "ladderDown", 11, 15 } },
   doors = {
-    { 21, 19, "ladder", to = TOWN, at = 6 },
+    { 21, 18, "ladder", to = TOWN, at = 6 },
     { 11, 15, "ladder", to = "JO_SLOWPOKE_WELL_B2F", at = 1 },
   },
   people = {

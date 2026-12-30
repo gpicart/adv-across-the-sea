@@ -63,7 +63,7 @@ return {
     doors = {
       { 4, 6, "down", to = "JO_BLACKTHORN_CITY", at = 8 },
       { 4, 4, "ladder", to = CAVE, at = 3 },
-      { 6, 14, "ladder", to = CAVE, at = 2 },
+      { 6, 13, "ladder", to = CAVE, at = 2 },
       { 6, 16, "down", to = LAKE, at = 1 },
     },
     people = {},
