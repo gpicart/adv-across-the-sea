@@ -16,11 +16,16 @@ local WIFE = {
   } } } },
 }
 
+-- EUSINE's song, when he comes in and after his battle.
+local EUSINES = { "song", "MUS_ENCOUNTER_INTENSE" }
+local LEAPS = { "sound", "SE_WARP_OUT" }
+
 local function after()
   return {
+    EUSINES,
     { "say", "EUSINE: You're amazing, {PLAYER}!\nNow I see why POKéMON come to you.\\p"
       .. "I'll go on looking for SUICUNE. I'm\nsure we'll meet again. Farewell!" },
-    { "walk", "eusine", "down", "down", "down", "down" },
+    { "walk", "eusine", "down", "down", "down", "left", "left", "down", "down", "down", "down" },
     { "leave", "eusine" },
     { "set", "EUSINE_OFF_CIANWOOD" },
     { "var", "BEASTS", 3 },
@@ -43,14 +48,21 @@ local SUICUNE = {
   { "cry", "SUICUNE" },
   { "walk", "suicune", "look down", "wait", "wait", "wait" },
   { "walk", "player", "down", "look up" },
-  { "walk", "suicune", "right", "down", "down", "right", "right", "right", "right", "right", "right" },
+  -- Down to the player over the rocks, and past them out to sea.
+  LEAPS,
+  { "walk", "suicune", "leap down", "leap down", "leap right" },
+  { "walk", "player", "look right" },
+  { "walk", "suicune", "look left", "wait", "wait" },
+  LEAPS,
+  { "walk", "suicune", "leap right", "leap up", "leap right", "leap right", "leap right" },
   { "leave", "suicune" },
   { "set", "SUICUNE_OFF_CIANWOOD" },
   { "say", "It ran away over the sea…" },
   { "clear", "EUSINE_OFF_CIANWOOD" },
+  EUSINES,
   { "appear", "eusine" },
-  { "walk", "eusine", "up", "up", "up" },
   { "walk", "player", "look down" },
+  { "walk", "eusine", "up", "up", "up", "up", "right", "right", "up", "up", "up" },
   { "say", "EUSINE: {PLAYER}! Wasn't that\nSUICUNE just now?\\p"
     .. "I only saw it for a second, but it was\nrunning on the waves!\\p"
     .. "So beautiful, so great… And how it\nraces across towns and roads!\\p"
@@ -162,7 +174,8 @@ return {
         .. "They say a creature of the sea lives\nthere. My grandfather saw it!" },
     } },
     { "OBJ_EVENT_GFX_SUICUNE", 10, 14, "down", name = "suicune", hidden = "SUICUNE_OFF_CIANWOOD" },
-    { "eusine", 11, 21, "up", hidden = "EUSINE_OFF_CIANWOOD" },
+    -- Below what is seen from where the scene is, to come in walking.
+    { "eusine", 9, 25, "up", hidden = "EUSINE_OFF_CIANWOOD" },
     rock(9, 16, "rock1"), rock(10, 17, "rock2"), rock(4, 25, "rock3"), rock(5, 29, "rock4"), rock(10, 27, "rock5"),
     rock(4, 19, "rock6"),
   },

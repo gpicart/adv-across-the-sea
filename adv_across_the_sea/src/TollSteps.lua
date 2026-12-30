@@ -15,10 +15,12 @@ local function pay(steps)
   return out
 end
 
--- He puts himself in front of whoever comes by a column, and goes back.
+-- He puts himself in front of whoever comes by a column, and goes back.  The
+-- ROCKETS' song sounds until he is in his place again.
 local function ask(x)
   local cells = HIS_X - x
   return {
+    { "song", "MUS_RG_ENCOUNTER_ROCKET" },
     { "walk", "watcher", "look right", "!" },
     WayLists.step({ "walk", "taker", "look down", "!", "wait" }, WayLists.times(cells, "left"), "look down"),
     { "walk", "player", "look up" },
@@ -28,6 +30,7 @@ local function ask(x)
       { "pay" },
     }) },
     WayLists.step({ "walk", "taker" }, WayLists.times(cells, "right"), "look down"),
+    { "song" },
   }
 end
 

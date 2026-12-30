@@ -21,7 +21,7 @@ local function of(id)
   end
 end
 for _, id in ipairs({ "falkner", "jasmine", "clair", "will", "koga", "bruno", "karen", "lance", "red", "silver2",
-  "silver7", "protonWell", "petrel", "ariana", "helper" }) do
+  "silver7", "protonWell", "petrel", "ariana", "eusine", "helper" }) do
   t.check(of(id).boss and not of(id).untouched, id .. " is a boss")
 end
 t.check(of("silver1").untouched, "SILVER's first battle is left as it is")

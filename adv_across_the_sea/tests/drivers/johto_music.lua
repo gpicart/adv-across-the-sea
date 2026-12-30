@@ -3,7 +3,7 @@
 -- Without an import of Crystal, NONE=1, all of it is as before.
 --
 --   REGION_GAMES="firered crystal" CRYSTAL_ROM=<path> EMERALD_ROM=<path> FIRERED_ROM=<path> \
---     [PART=chiefs] tools/driver.sh adv_across_the_sea/tests/drivers/johto_music.lua
+--     [PART=chiefs|eusine|toll] tools/driver.sh adv_across_the_sea/tests/drivers/johto_music.lua
 local HERE = debug.getinfo(1, "S").source:match("^@(.*/)")
 local J = dofile(HERE .. "johto_kit.lua")
 local Songs = dofile(HERE .. "lib/songs.lua")
@@ -116,6 +116,27 @@ local function chief(row)
   if row.after then hear(row.after, "after " .. row[1]) else Kit.check(Songs.isTheMaps(), "after " .. row[1]) end
 end
 
+-- The two who ask for money on Route 43, by each column, with money and
+-- without.
+local function toll()
+  Kit.setFlag(J.flagId("HIDEOUT_GONE"), false)
+  J.setVar("TOLL", 0)
+  for x, money in pairs({ [3] = 5000, [4] = 5000, [5] = 300 }) do
+    local who = "the toll, column " .. x
+    M.Session.money = money
+    Kit.go("JO_ROUTE_43_GATE", x, 6, "up")
+    Kit.check(Songs.isTheMaps(), who .. ": the gate's song before")
+    Kit.step("up")
+    Kit.waitFor(M.Message.isOpen, 900)
+    hear("LookRocket", who)
+    Kit.press("a", function() return Kit.wasSaid("Come again") end, 100)
+    hear("LookRocket", who .. ", paid")
+    Kit.finish("a")
+    Kit.check(Kit.waitFor(Songs.isTheMaps, 300), who .. ": the gate's song after")
+    Kit.equal(M.Session.money, math.max(money - 1000, 0), who .. ": what is left")
+  end
+end
+
 local function chiefs()
   Kit.setFlag(J.flagId("RADIO_ROCKETS_OFF"), false)
   for _, row in ipairs(CHIEFS) do chief(row) end
@@ -125,6 +146,26 @@ local function chiefs()
   U.wait(60)
   hear("Gym", "a LEADER has none")
   J.win("falkner")
+end
+
+-- From his first words on the beach until he has gone.
+local function eusine()
+  Kit.finish("a")
+  J.setVar("BEASTS", 2)
+  Kit.go("JO_CIANWOOD_CITY", 11, 17, "up")
+  Kit.step("up")
+  Kit.waitFor(M.Message.isOpen, 900)
+  Kit.press("a", function() return Kit.wasSaid("Wasn't that") end, 300)
+  hear("LookMysticalMan", "EUSINE comes in")
+  Kit.press("a", M.Battle.isActive, 600)
+  hear("SuicuneBattle", "his battle")
+  M.Bridge.finishPending("win")
+  Kit.waitFor(function() return not M.Battle.isActive() end, 900)
+  Kit.waitFor(M.Message.isOpen, 900)
+  hear("LookMysticalMan", "after it")
+  Kit.press("a", function() return Kit.flag(J.flagId("EUSINE_OFF_CIANWOOD")) end, 900)
+  U.wait(200) -- his goes down slowly
+  hear("EcruteakCity", "he has gone")
 end
 
 local function jingles()
@@ -166,4 +207,5 @@ local function setUp()
 end
 
 return Kit.run("johto_music", IS_NONE and { setUp, without }
-  or PART == "chiefs" and { setUp, chiefs } or { setUp, places, battles, chiefs, jingles, kanto })
+  or PART == "chiefs" and { setUp, chiefs } or PART == "eusine" and { setUp, eusine }
+  or PART == "toll" and { setUp, toll } or { setUp, places, battles, chiefs, eusine, toll, jingles, kanto })

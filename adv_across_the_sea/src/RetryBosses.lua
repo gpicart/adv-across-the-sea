@@ -16,7 +16,8 @@ local CLASSES = {
   ["AQUA LEADER"] = true, ["AQUA ADMIN"] = true, ["MAGMA LEADER"] = true, ["MAGMA ADMIN"] = true,
 }
 -- These share their class with others.
-local NAMES = { MAY = true, BRENDAN = true, WALLY = true, STEVEN = true, SILVER = true, RED = true, LEAF = true }
+local NAMES = { MAY = true, BRENDAN = true, WALLY = true, STEVEN = true, SILVER = true, RED = true, LEAF = true,
+  EUSINE = true }
 local WAITING = "sea_retry" -- a phase the engine's battle has nothing to do in
 
 -- `gameCopy`: src/GameCopy.lua.

@@ -13,7 +13,9 @@
 --           well; `face` is whose picture of that region it is, by their
 --           name, `seen` the picture that Emerald itself has under that name,
 --           and `league` a battle of the LEAGUE, that begins again
---           from the first when it is lost (src/OwnTrainers.lua):
+--           from the first when it is lost (src/OwnTrainers.lua); `boss`
+--           who is one for the other mods though their kind is not
+--           (src/DrawnRegion.lua):
 --           the order is their number among the region's trainers, so new ones
 --           go last.  `party` is a row { species, level } for each POKéMON;
 --           `starter` is the one that beats the player's first, `grown` so
