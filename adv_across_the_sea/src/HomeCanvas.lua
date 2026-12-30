@@ -2,6 +2,7 @@
 -- src/Pixels.lua that takes a list of boxes, and their colours, from the light
 -- to the shade.
 local folder = (...):gsub("[^.]+$", "")
+local HomeHours = require(folder .. "HomeHours")
 local Picture = require(folder .. "Picture")
 
 local HomeCanvas = {
@@ -23,7 +24,7 @@ local function boxes(canvas, list, left, top)
   end
 end
 
-local SUN, SUN_TOP = { 255, 239, 189 }, HomeCanvas.WALL + 12
+local BEAM_TOP = HomeCanvas.WALL + 12
 
 -- The floor of a room, down to the dark before it: boards of 8 lines; each
 -- row's ends are elsewhere, and some are lighter.
@@ -45,16 +46,33 @@ function HomeCanvas.floor(c, tones)
   c:box(tones[3], 0, HomeCanvas.WALL + 2, c.width, 2)
 end
 
--- What the sun paints on the boards under a window.
-function HomeCanvas.sun(c, x, tones)
+-- What the sun or the moon paints on the boards under a window; `beam`: that
+-- of src/HomeHours.lua.
+function HomeCanvas.beam(c, x, tones, beam)
   for line = 0, 20 do
-    local y = SUN_TOP + line
+    local y = BEAM_TOP + line
     for column = 0, 27 do
       if column ~= 13 and column ~= 14 and line ~= 10 then
-        c:dot(y % 8 == 7 and tones[2] or SUN, x + column + math.floor(line / 2), y)
+        c:dot(y % 8 == 7 and (beam[2] or tones[2]) or beam[1], x + column + math.floor(line / 2), y)
       end
     end
   end
+end
+
+-- Dots at { x, y } from `x`, as stars and the windows of a town.
+function HomeCanvas.dots(c, ink, places, x)
+  for _, at in ipairs(places) do c:dot(ink, x + at[1], at[2]) end
+end
+
+local MOON = { ".aa.", "aaaa", "aaaa", ".aa." }
+
+function HomeCanvas.moon(c, x, y) c:stamp(MOON, { a = HomeHours.MOON }, x, y) end
+
+-- The two panes of a window at `x`, between its curtains: at night they stay
+-- as they are (src/HomeLight.lua).
+function HomeCanvas.panes(c, x, y, high)
+  c:light("light", x + 6, y, 10, high)
+  c:light("light", x + 18, y, 10, high)
 end
 
 -- `draw(canvas)` leaves on it what the picture has.

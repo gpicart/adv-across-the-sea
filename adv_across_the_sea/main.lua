@@ -249,7 +249,8 @@
 --     src/PlaceRoute40Home.lua, src/HomeTalk.lua, src/HomeBed.lua,
 --     src/BedHeal.lua), whose rooms are drawn by
 --     us (src/HomeRoom.lua, src/BeachRoom.lua, src/HomePieces.lua,
---     src/HomeCanvas.lua), with their PC (src/RoomPcs.lua) and decorated as
+--     src/HomeCanvas.lua), by the hour (src/HomeHours.lua,
+--     src/HomeLight.lua), with their PC (src/RoomPcs.lua) and decorated as
 --     a SECRET BASE is
 --     (src/HomeDecor.lua, src/HomePc.lua, src/DecoratedRoom.lua,
 --     src/PieceSheet.lua, src/PiecePreview.lua), with what the DEPT. STORE
@@ -781,6 +782,13 @@ local function installLock(m, engine, list, mod, options, voyage)
   return { limit = limit, foretell = foretell }
 end
 
+-- The part of the day that is seen outside; nil without the day and night mod
+-- or with its COLORS off, when it is always day.
+local function partOf(read)
+  if not read.part or read.option and read.option("colors") == "off" then return nil end
+  return read.part()
+end
+
 -- The day of the week and the time.  The hour is the sky's, when the day and
 -- night mod is there.
 local function clockOf(mod)
@@ -788,7 +796,7 @@ local function clockOf(mod)
   local read = clock and clock.exports or {}
   local now = os.date("*t", read.now and read.now() or os.time())
   return { weekday = now.wday, year = now.year, yday = now.yday, hour = read.hour and read.hour() or now.hour,
-    minute = read.minute and read.minute() or now.min }
+    minute = read.minute and read.minute() or now.min, part = partOf(read) }
 end
 
 -- Whether the player has the RADIO, and giving it.  Its flag is among Johto's
