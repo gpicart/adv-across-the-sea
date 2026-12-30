@@ -5,9 +5,11 @@
 --   day, part   when somebody came last
 --   count       how many have come
 --   honey       for how many more there is HONEY on the tree
+--   rare        which rare group alone it brings (src/PenHoney.lua), if one
 --   visitors    { species, level, ivs, shiny, spot, order } of each one
 local folder = (...):gsub("[^.]+$", "")
 local OwnWilds = require(folder .. "OwnWilds")
+local PenHoney = require(folder .. "PenHoney")
 
 local PenVisitors = {}
 
@@ -92,9 +94,11 @@ end
 -- Those who can come of a kind, without who is there already.
 local function pool(record, list, isRare, part, progress)
   local out, here, wanted = {}, {}, not isRare and part or nil
+  local only = isRare and PenHoney.groupOf(record, list)
   for _, one in ipairs(record.visitors) do here[one.species] = true end
   for _, group in ipairs(list) do
-    for _, species in ipairs(group.part == wanted and PenVisitors.isOpen(group, progress) and group.species or {}) do
+    local comes = group.part == wanted and (not only or group == only) and PenVisitors.isOpen(group, progress)
+    for _, species in ipairs(comes and group.species or {}) do
       if not here[species] then out[#out + 1] = species end
     end
   end

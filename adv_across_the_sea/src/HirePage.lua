@@ -8,9 +8,10 @@ local PadBagView = require(folder .. "PadBagView")
 local PadAnswers = require(folder .. "PadAnswers")
 local PadBagTalk = require(folder .. "PadBagTalk")
 local PadFrame = require(folder .. "PadFrame")
+local PadSaying = require(folder .. "PadSaying")
 local PadShopScreen = require(folder .. "PadShopScreen")
 
-local HirePage = {}
+local HirePage = PadSaying.lend({})
 HirePage.__index = HirePage
 
 local LAYER, FRAME = "across_the_sea_hire", 1 / 60
@@ -50,14 +51,6 @@ end
 function HirePage:sound(name) self.engine.Kit.playSe(name or "SE_SELECT") end
 
 function HirePage:money() return math.max(0, math.floor(tonumber(self.session.money) or 0)) end
-
--- What is said, and what comes after it.
-function HirePage:say(text, after) self.said = { text = text, after = after } end
-
--- `after` is called with the number of the answer; B is the last one.
-function HirePage:ask(text, answers, after)
-  self.said = { text = text, answers = answers, cursor = 1, after = after }
-end
 
 function HirePage:place(clerk)
   self.placing:start(clerk.id, self.session, function() self.frame:open() end)
@@ -127,28 +120,6 @@ function HirePage:choose()
   if clerk.isWork then return self:say(clerk.thanks) end
   if self.clerks:spot(clerk.id) then return self:manage(clerk) end
   self:place(clerk)
-end
-
--- `answer`: which one, or none when it is left with B.
-function HirePage:goOn(answer)
-  local after = self.said.after
-  self.said = nil
-  if after then after(answer) end
-end
-
-function HirePage:hear(input)
-  local said = self.said
-  if input:wasPressed("b") or input:wasPressed("a") then
-    self:sound()
-    return self:goOn(input:wasPressed("a") and said.cursor or nil)
-  end
-  if not said.answers then return end
-  input = PadAnswers.sideways(input)
-  local to = input:wasPressed("up") and 1 or input:wasPressed("down") and 2 or said.cursor
-  if to ~= said.cursor then
-    self:sound()
-    said.cursor = to
-  end
 end
 
 function HirePage:handleInput(input)
