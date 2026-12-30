@@ -117,9 +117,13 @@ t.check(engine.ItemUse.useRareCandy(nil, grown) and not engine.ItemUse.useRareCa
 -- What other mods are told.
 local reference = function() return 77 end
 local levels = { reference = reference }
+function levels.apply(foe, opts)
+  if foe.fails then error("no team") end
+  return levels.reference("party", opts.scaling)
+end
 local foes = Kit.module("LockedFoes").new(engine, limit)
 foes:install(function(id) return id == "adv_scaling" and { exports = { TrainerLevels = levels } } end)
-local scaling = { referenceOf = function(team)
+local scaling = { BOSS_MARGIN = 2, referenceOf = function(team)
   local best = 0
   for _, each in ipairs(team) do best = math.max(best, each.level) end
   return best
@@ -128,6 +132,14 @@ session.party = { BIG, mon(12), EGG }
 t.equal(levels.reference("boxes", scaling), 12, "Advance Scaling looks at who can battle")
 session.party = { FIT }
 t.equal(levels.reference("party", scaling), 15, "and never past the next LEADER")
+local bosses = { isBoss = function(_, id) return id == 1 end }
+local function raised(foe) return levels.apply(foe, { bosses = bosses, scaling = scaling }) end
+t.equal(raised({ trainerId = 1 }) + scaling.BOSS_MARGIN, 20, "a boss keeps up as far as the limit")
+t.equal(raised({ trainerId = 2 }), 15, "and nobody else does")
+t.check(not pcall(raised, { trainerId = 1, fails = true }), "an error is still one")
+t.equal(levels.reference("party", scaling), 15, "and leaves no boss behind")
+session.party = { mon(17) }
+t.equal(raised({ trainerId = 1 }), 17, "a boss is no higher than who comes asks for")
 t.equal(engine.Trainers.foeFromId(1), 0, "a team is trained by the region's badges")
 t.equal(engine.Flags.countBadges(), 11, "everybody else counts all")
 isOn = false

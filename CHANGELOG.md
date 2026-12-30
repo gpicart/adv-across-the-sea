@@ -28,6 +28,7 @@
 - With FRESH START, a jingle sounds when a BADGE raises the maximum level of a region, and when winning its LEAGUE ends it.
 - Fixed: the wind of JESSIE, JAMES and MEOWTH's balloon went on blowing after they were gone. It ends once the three are aboard.
 - Fixed: RETRY BOSSES did not ask after losing to JESSIE and JAMES. It does now, wherever you meet them.
+- With FRESH START and Advance Scaling, LEADERS and other bosses keep up with your team as far as the region's maximum level. Before, they stopped at two levels over their own, and a team at the maximum was three levels over them.
 
 ## 0.11.0 (2026-12-28)
 
