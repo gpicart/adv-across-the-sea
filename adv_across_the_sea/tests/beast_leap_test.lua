@@ -11,7 +11,7 @@ function objects.scriptJump(person, _, distance)
   person.jumpArc = { table = HIGH, shift = distance - 1, frames = distance * 16 }
   return true
 end
-BeastLeap.install(objects, { OBJ_EVENT_GFX_RAIKOU = 1, OBJ_EVENT_GFX_ENTEI = 2, OBJ_EVENT_GFX_SUICUNE = 3 }, FIRST)
+BeastLeap.install(objects, { FIRST + 1, FIRST + 2, FIRST + 3 })
 
 local function leaps(picture, distance)
   local person = { graphicsId = picture }

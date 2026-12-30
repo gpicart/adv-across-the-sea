@@ -173,7 +173,7 @@ return {
       { "say", "Between here and OLIVINE there are a\nfew islands.\\p"
         .. "They say a creature of the sea lives\nthere. My grandfather saw it!" },
     } },
-    { "OBJ_EVENT_GFX_SUICUNE", 10, 14, "down", name = "suicune", hidden = "SUICUNE_OFF_CIANWOOD" },
+    { "suicune", 10, 14, "down", name = "suicune", hidden = "SUICUNE_OFF_CIANWOOD" },
     -- Below what is seen from where the scene is, to come in walking.
     { "eusine", 9, 25, "up", hidden = "EUSINE_OFF_CIANWOOD" },
     rock(9, 16, "rock1"), rock(10, 17, "rock2"), rock(4, 25, "rock3"), rock(5, 29, "rock4"), rock(10, 27, "rock5"),

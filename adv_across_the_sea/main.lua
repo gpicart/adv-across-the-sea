@@ -220,7 +220,7 @@
 --     trains after it in src/SilverWeek.lua; how they all look is in
 --     src/OwnPictures.lua, src/Strides.lua, src/JohtoCast.lua,
 --     src/WhirlpoolArt.lua,
---     src/JohtoPeople.lua,
+--     src/JohtoPeople.lua, src/JohtoBeasts.lua,
 --     src/JohtoPortraits.lua, src/StoryPortraits.lua, src/LeagueCast.lua and
 --     src/LeaguePortraits.lua; who lives next door is in
 --     src/NewBarkFriend.lua; what
@@ -1409,7 +1409,9 @@ local function installOwnRegion(m, engine, region, kanto, mod, scenes, looks)
   local hole = m.HoleDrop.new(engine)
   hole:install()
   local boulder = newBoulderShow(m, engine, kanto)
-  m.BeastLeap.install(engine.Objects, kanto.numbers.from.event_objects.byName, kanto.region.sprites)
+  local beasts = {}
+  for i, name in ipairs({ "raikou", "entei", "suicune" }) do beasts[i] = region.sprites + pictures.numbers[name] end
+  m.BeastLeap.install(engine.Objects, beasts)
   local story = newOwnStory(m, engine, region, pictures, kanto,
     { contest, league, m.OddWilds.new(engine), oddEgg,
       m.BugsysMachine.new(engine, mod.find), m.KenyaLetter.new(engine),
