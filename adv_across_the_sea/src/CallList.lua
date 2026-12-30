@@ -126,22 +126,27 @@ return {
     words = "{PLAYER}, do you know what BROCK's\nBADGE is good for?\\p"
       .. "The MART of PEWTER CITY sells new\nTMs to whoever has it!\\p" .. MORE_TMS },
   { id = "kanto.oak.caves", name = "PROF. OAK", contact = "kanto.professor", region = "kanto", badges = 1, most = 1,
+    without = { "FLAG_WORLD_MAP_CERULEAN_CITY" }, -- it is behind them by then
     words = "{PLAYER}! With BROCK's BADGE, MT.\nMOON is your next stop.\\p"
       .. "It has POKéMON that never come out\ninto the sun.\\pFill a page of your POKéDEX there!" },
   { id = "kanto.oak.flash", soon = true, name = "PROF. OAK", contact = "kanto.professor",
     region = "kanto", badges = 2, most = 4,
-    flags = { "FLAG_GOT_HM01" }, without = { "FLAG_GOT_HM05" }, -- small trees close the way to him
+    flags = { "FLAG_GOT_HM01" }, -- small trees close the way to him
+    without = { "FLAG_GOT_HM05", "FLAG_WORLD_MAP_LAVENDER_TOWN" }, -- and the tunnel ends there
     words = "One of my AIDES is on ROUTE 2, by\nDIGLETT'S CAVE.\\pShow him ten kinds of POKéMON, and\n"
       .. "he'll give you FLASH.\\pYou'll want it in ROCK TUNNEL. It's\nas dark as it gets in there!" },
   { id = "kanto.mom.ship", name = "MOM", contact = "kanto.mom", region = "kanto", badges = 3, most = 3,
     words = "The S.S. ANNE was on TV today!\\pI looked for you on the deck. I\nwaved, just in case.\\p"
-      .. "Did you see me?" },
+      .. "Did you see me?",
+    elsewhere = "The S.S. ANNE was on TV today!\\pI looked for you on the deck, and\nfor {KID}, too.\\p"
+      .. "So many people! Were you there?" },
   { id = "kanto.atlas.pier", soon = true, name = "ATLAS", contact = "atlas",
     region = "kanto", badges = 4, waits = "route12",
     words = "{PLAYER}! It's me, ATLAS! I'm on\nROUTE 12, over the water.\\pMy map needs someone to battle right\n"
       .. "here. I drew a little X.\\pCome and stand on it!" },
   { id = "kanto.mom.rocket", name = "MOM", contact = "kanto.mom", region = "kanto", badges = 4, most = 5,
-    words = "Is there a TEAM ROCKET over there?\nThey were on the news again.\\p"
+    without = { "FLAG_HIDE_SILPH_ROCKETS" },
+    words = "TEAM ROCKET was on the news again!\nAre they anywhere near you?\\p"
       .. "If you meet them, walk away!\\p…You won't, will you? At least eat\nsomething first." },
   { id = "kanto.oak.share", name = "PROF. OAK", contact = "kanto.professor", region = "kanto", badges = 5, most = 7,
     without = { "FLAG_GOT_EXP_SHARE_FROM_OAKS_AIDE" },
@@ -202,7 +207,7 @@ return {
       .. "It moves when there is no wind. A\ntree that hates rain!\\p"
       .. "Ask at the FLOWER SHOP in GOLDENROD\nCITY. They know about watering." },
   { id = "johto.mom.milk", name = "MOM", contact = "johto.mom", region = "johto",
-    badges = 4, most = 5,
+    badges = 4, most = 4,
     words = "There's a farm on ROUTE 39, dear,\nnear OLIVINE CITY.\\p"
       .. "They have the best milk in JOHTO!\\p"
       .. "Drink some. And a MILTANK is not a\nhorse. Please don't ride it." },
@@ -228,7 +233,10 @@ return {
       .. "It's a BALL. I'm not saying which.\nIt's… No, I'm not saying!" },
   { id = "johto.mom.eight", name = "MOM", contact = "johto.mom", region = "johto",
     badges = 8, flags = { "MASTER_BALL_GIVEN" },
-    words = "Eight BADGES, {PLAYER}! I sewed a\npocket for each one.\\p"
-      .. "Then I saw that they were all on\nthe same side.\\p"
-      .. "You'll walk in circles, but you'll\nlook wonderful!" },
+    words = "Eight BADGES, {PLAYER}! I told all\nof NEW BARK TOWN, door by door.\\p"
+      .. "They knew already. I had told them\nabout the other seven, too!\\p"
+      .. "Go and win that LEAGUE! I'll watch\nit on TV, standing up.",
+    elsewhere = "Eight BADGES, {PLAYER}! Wait until\n{KID} hears about this!\\p"
+      .. "I told all of NEW BARK TOWN, door by\ndoor. They all know who you are!\\p"
+      .. "Go and win that LEAGUE! I'll watch\nit on TV, standing up." },
 }
