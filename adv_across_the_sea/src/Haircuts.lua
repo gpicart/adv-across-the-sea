@@ -17,7 +17,8 @@ local BROTHERS = {
 
 -- `now()` and `roll()`, from 0 to 1, as os.time and math.random give them.
 function Haircuts.new(region, engine, now, roll)
-  return setmetatable({ region = region, engine = engine, now = now or os.time, roll = roll or math.random }, Haircuts)
+  return setmetatable({ region = region, engine = engine, now = now or OwnCalendar.now,
+    roll = roll or math.random }, Haircuts)
 end
 
 function Haircuts:get(ctx, var) return self.engine.Flags.getVar(self.engine.Space.store, ctx, var) end

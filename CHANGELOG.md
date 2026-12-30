@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- With Advance Day, sleeping to the next day is a new day here too: what comes once a day comes round again, the day of the week moves on and the trainers of the PHONE may ask for another battle.
 - MOM is yours only in the region where your journey began. In the others the PHONE has the mother of the one you might have been and who is not your rival: RED's MOM in Kanto (LEAF's if you are RED) and BRENDAN's MOM in Hoenn (MAY's if you are a girl). She speaks as a friend would, in her calls and in her house, where you can still rest. If you play that very character, she has another name: RUBY's MOM or SAPPHIRE's MOM.
 - A house for sale in CELADON CITY, to the right of the POKéMON CENTER, for ¥10,000. Its owner is at the door. Inside there are a bed, where your POKéMON rest, and a PC. A game saved where the house stands now goes on beside it.
 - The first time you are in CELADON CITY, ATLAS calls to tell you of that house, unless it is yours already. PROF. OAK does if you have not met ATLAS yet.

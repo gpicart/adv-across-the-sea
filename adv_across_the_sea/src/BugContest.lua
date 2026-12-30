@@ -75,7 +75,7 @@ function BugContest:start()
   engine.Bag.add(session.bag, BALL, BALLS)
   self:showRivals(rivals)
   self:var("CONTEST", RUNNING)
-  self:var("CONTEST_DAY", OwnCalendar.today(os.time))
+  self:var("CONTEST_DAY", OwnCalendar.today(OwnCalendar.now))
 end
 
 -- The end, however it came.
@@ -168,14 +168,14 @@ function BugContest:install()
 end
 
 -- Whether the player has already taken part today.
-function BugContest:isOver() return self:var("CONTEST_DAY") == OwnCalendar.today(os.time) end
+function BugContest:isOver() return self:var("CONTEST_DAY") == OwnCalendar.today(OwnCalendar.now) end
 
 -- What the scripts ask for (src/OwnScripts.lua, `call`): each gives a number,
 -- and may write the texts that {STR_VAR_1} and the others stand for.
 local SPECIALS = {}
 
 function SPECIALS:contestOpen()
-  if not BugContest.DAYS[os.date("*t").wday] then return 0 end
+  if not BugContest.DAYS[os.date("*t", OwnCalendar.now()).wday] then return 0 end
   return self:isOver() and DONE_TODAY or OPEN
 end
 
