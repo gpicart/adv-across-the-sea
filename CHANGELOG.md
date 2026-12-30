@@ -31,6 +31,7 @@
 - The title screen has a new picture, with a pagoda before the sun, a new ship and new letters.
 - With FRESH START, a jingle sounds when a BADGE raises the maximum level of a region, and when winning its LEAGUE ends it.
 - The red GYARADOS of the LAKE OF RAGE shows its whole open mouth, its eyes and its fangs, and never keeps still: it rises and sinks, sways its tail, foams the water and roars. Before, the foam covered its jaw.
+- Fixed: the wind of JESSIE, JAMES and MEOWTH's balloon went on blowing after they were gone. It ends once the three are aboard.
 
 ## 0.11.0 (2026-12-28)
 
