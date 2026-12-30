@@ -55,13 +55,21 @@ end
 
 function MapBlocks:key(x, y) return y * self.grid.width + x end
 
+-- Whether only what stands in a column of a thing is seen there, on the ground
+-- of its cell: always, or where a path goes on past that end of it.
+function MapBlocks:isOnGround(key, kind, column)
+  if kind.onGround and kind.onGround[column] then return true end
+  local way, width = kind.ends and kind.ends[column], self.grid.width
+  return way ~= nil and self.grid:ground(key % width + way, math.floor(key / width)) == "path"
+end
+
 -- Notes what of a thing is on a cell: that in one of its columns and lines,
 -- from 1, of `high`.
 function MapBlocks:put(key, thing, column, line, high)
   local kind = thing.kind
   self.feet[key] = self.feet[key] or line == high and kind.cells[2] > 0
   self.tops[key] = line <= high - kind.cells[2]
-  if kind.blocks and kind.onGround and kind.onGround[column] then
+  if kind.blocks and self:isOnGround(key, kind, column) then
     self.sides[key] = kind.blocks[line][column] or nil
   elseif kind.blocks then
     self.tiles[key] = kind.blocks[line][column]
@@ -114,7 +122,9 @@ function MapBlocks:number(x, y)
   local key = self:key(x, y)
   local ground = self:groundAt(x, y, key)
   local behavior, things = self:cell(x, y).behavior, self.pictured[key]
-  if not things then return self:plainNumber(ground, behavior, self.sides[key]) end
+  if not things then
+    return self:plainNumber(ground, behavior, self.sides[key] or GroundBlocks.ledgeAt(self.grid, x, y))
+  end
   local _, tip = TreeTips.split(GroundBlocks.withTip(self.grid, x, y, 0))
   local side = self.tiles[key]
   if side and lies(things) then

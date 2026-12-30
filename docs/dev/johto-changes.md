@@ -3,6 +3,7 @@
 Johto is in the code but closed (`open` in `adv_across_the_sea/src/Johto.lua`): no way leads there and nothing of it is added to the game. When it opens, these go into [the changelog](../../CHANGELOG.md), and the README and the guide say so.
 
 - With Advance Day, a night slept to the next day counts for what comes by days in Johto too: the fruit trees, KURT's work, the haircuts, the shows of the RADIO, the BUG CONTEST and SILVER's week.
+- The paths of Johto end in grass on every side: where they are narrow, round their signs, by the ledges and at the doors of the gates, as ROUTE 43's. Before, some were cut straight, and strips of grass stood in the sand.
 - The ponds and the sea of Johto's towns and routes have clean edges as well: the shore goes round every corner of the land and around the islets, and has a rim behind the trees, flowers and rocks below the water. Who stands by the water is reflected in it only, and no longer over its shore.
 - The caves of Johto have clean edges by the water: the shore goes round every corner of the land, and boulders beside the water stand behind its rim. In all of them the high floors meet the walls without the thin gaps that were there.
 - The ladders that go up in Johto's caves are taken at their foot, from below and from both sides. Before, only the cell under them led up, and the ladder itself was in the way.

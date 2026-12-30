@@ -30,7 +30,7 @@ return {
     tttttttttttttttttttt..ttttttttttttb,tttttttt,,....tttttttttt
     tttttttttttttttttttt..ttttttttttttb,tttttttt,i....tttttttttt
     tttttttttttttttttttt..,,ggggtttt,,,ftttttttttt....tttttttttt
-    tttttttttttttttttttt..,,ggggtttt,,f,ttttttttttF..Ftttttttttt
+    tttttttttttttttttttt..,,ggggtttt,,f,tttttttttt....tttttttttt
     ttttttttttttttttb,f,............f,tttttttttt,,,,,,,,^^tttttt
     ttttttttttttttttb,,,............,ftttttttttt,,,,,,,,^^tttttt
     ttttttttttttttttb,tttttttttttttttttttttttttt,,,,,,,,^^^^^^tt
