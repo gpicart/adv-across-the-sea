@@ -3,7 +3,7 @@
 -- Without an import of Crystal, NONE=1, all of it is as before.
 --
 --   REGION_GAMES="firered crystal" CRYSTAL_ROM=<path> EMERALD_ROM=<path> FIRERED_ROM=<path> \
---     [PART=chiefs|eusine|toll] tools/driver.sh adv_across_the_sea/tests/drivers/johto_music.lua
+--     [PART=chiefs|eusine|toll|doors] tools/driver.sh adv_across_the_sea/tests/drivers/johto_music.lua
 local HERE = debug.getinfo(1, "S").source:match("^@(.*/)")
 local J = dofile(HERE .. "johto_kit.lua")
 local Songs = dofile(HERE .. "lib/songs.lua")
@@ -137,6 +137,67 @@ local function toll()
   end
 end
 
+-- From one floor to the next the song, as TEAM ROCKET's, goes on: it neither goes
+-- down nor begins again.  { from, x, y, way, to }
+local DOORS = {
+  { "JO_RADIO_TOWER_1F", 17, 2, "right", "JO_RADIO_TOWER_2F" },
+  { "JO_RADIO_TOWER_2F", 2, 2, "left", "JO_RADIO_TOWER_3F" },
+  { "JO_RADIO_TOWER_3F", 10, 2, "right", "JO_RADIO_TOWER_4F" },
+  { "JO_RADIO_TOWER_4F", 2, 2, "left", "JO_RADIO_TOWER_5F" },
+  { "JO_RADIO_TOWER_5F", 12, 2, "left", "JO_RADIO_TOWER_4F" },
+  { "JO_RADIO_TOWER_2F", 17, 2, "right", "JO_RADIO_TOWER_1F" },
+  { "JO_ROCKET_HIDEOUT_B1F", 27, 2, "right", "JO_MAHOGANY_SHOP" },
+  { "JO_MAHOGANY_SHOP", 6, 2, "up", "JO_ROCKET_HIDEOUT_B1F" },
+  { "JO_ROCKET_HIDEOUT_B1F", 2, 21, "left", "JO_ROCKET_HIDEOUT_B2F" },
+  { "JO_ROCKET_HIDEOUT_B2F", 2, 3, "left", "JO_ROCKET_HIDEOUT_B3F" },
+  { "JO_GOLDENROD_UNDERGROUND", 8, 36, "up", "JO_GOLDENROD_SWITCH_ROOM" },
+}
+
+-- Calls `during` and gives how many times a song was started or faded out.
+local function changesOf(during)
+  local count, calls = 0, {}
+  for _, name in ipairs({ "playSong", "fadeOutBgm" }) do
+    calls[name] = Audio[name]
+    Audio[name] = function(...)
+      count = count + 1
+      return calls[name](...)
+    end
+  end
+  during()
+  for name, call in pairs(calls) do Audio[name] = call end
+  return count
+end
+
+local function goesOn(row)
+  local from, x, y, way, to = unpack(row, 1, 5)
+  Kit.go(from, x, y, way)
+  U.wait(60)
+  local song = Songs.current()
+  local changes = changesOf(function()
+    Kit.step(way)
+    if M.Map.current == from and not M.Warp._busy then Kit.step(way) end
+    Kit.waitFor(function() return M.Map.current == to and not M.Warp._busy end, 300)
+    U.wait(60)
+  end)
+  Kit.equal(M.Map.current, to, "from " .. from)
+  Kit.check(changes == 0 and Songs.current() == song, ("%s to %s: song %s goes on, %d changes, now %s"):format(from, to,
+    tostring(song), changes, tostring(Songs.current())))
+end
+
+local function doors()
+  Kit.finish("a")
+  require("src.core.game3.trainer_sight").check = function() return false end
+  Kit.setFlag(J.flagId("RADIO_ROCKETS_OFF"), false)
+  Kit.setFlag(J.flagId("HIDEOUT_GONE"), false)
+  for _, name in ipairs({ "RED_GYARADOS_GONE", "LANCE_OFF_LAKE", "CABINET_GONE" }) do Kit.setFlag(J.flagId(name)) end
+  for _, row in ipairs(DOORS) do goesOn(row) end
+  Kit.go("JO_RADIO_TOWER_2F", 9, 4, "up")
+  hear("RocketTheme", "the taken TOWER")
+  Kit.setFlag(J.flagId("RADIO_ROCKETS_OFF"))
+  Kit.go("JO_RADIO_TOWER_1F", 9, 4, "up")
+  hear("GoldenrodCity", "the TOWER in peace")
+end
+
 local function chiefs()
   Kit.setFlag(J.flagId("RADIO_ROCKETS_OFF"), false)
   for _, row in ipairs(CHIEFS) do chief(row) end
@@ -208,4 +269,5 @@ end
 
 return Kit.run("johto_music", IS_NONE and { setUp, without }
   or PART == "chiefs" and { setUp, chiefs } or PART == "eusine" and { setUp, eusine }
-  or PART == "toll" and { setUp, toll } or { setUp, places, battles, chiefs, eusine, toll, jingles, kanto })
+  or PART == "toll" and { setUp, toll } or PART == "doors" and { setUp, doors }
+  or { setUp, places, battles, chiefs, eusine, toll, doors, jingles, kanto })
