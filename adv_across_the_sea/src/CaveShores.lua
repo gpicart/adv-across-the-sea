@@ -1,6 +1,8 @@
 -- Where the water of a cave ends: which block (src/HostTiles.lua) a cell of it
 -- is seen as, and the rim of rock on what lies below it.
-local HostTiles = require((...):gsub("[^.]+$", "") .. "HostTiles")
+local folder = (...):gsub("[^.]+$", "")
+local HostTiles = require(folder .. "HostTiles")
+local which = require(folder .. "WaterEdges").which
 
 local CaveShores = {}
 
@@ -11,8 +13,6 @@ local WATER = { pool = true, waterfall = true }
 local function isWater(grid, x, y) return WATER[grid:ground(x, y)] == true end
 
 local function side(before, after) return not before and 0 or not after and 2 or 1 end
-
-local function which(left, right) return left and right and "both" or left and "left" or right and "right" end
 
 -- Water with rocks above it and at its sides.  Where there is water above but
 -- not beside that, the corner of the land is seen too.

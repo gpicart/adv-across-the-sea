@@ -7,6 +7,7 @@ local Currents = require(folder .. "Currents")
 local HostSheet = require(folder .. "HostSheet")
 local Picture = require(folder .. "Picture")
 local TreeTips = require(folder .. "TreeTips")
+local WaterEdges = require(folder .. "WaterEdges")
 
 local HostTiles = {}
 HostTiles.__index = HostTiles
@@ -36,6 +37,7 @@ HostTiles.STONES = 0x140000 -- Saffron's, with its stones where there is grass
 -- Sand that ends in foam and in grass: the number of the block with the foam
 -- and, `GREEN` by `GREEN`, which of `GREENS` has the grass.
 HostTiles.SHORE = 0x150000
+HostTiles.NARROW = 0x170000 -- a pond that ends on its right too
 local STEP = 0x10000
 local GREEN = 0x1000
 local GREENS = { [0] = 0x0D3, 0x0D4, 0x0D5, 0x0DB, 0x0DD, 0x0E3, 0x0E4, 0x0E5, 0x102, 0x103, 0x104, 0x105 }
@@ -68,8 +70,10 @@ local CAVE_FLOOR = 0x281
 local ICE = 0x34B
 -- Moss, that is stepped on: none of it goes over the people.
 local FLAT = { [HostTiles.FOREST + 0x281] = true }
--- The sea, and as it is seen where it ends at a side.
-local SEA, ENDS = 0x12B, { [HostTiles.REEF] = 0x12A, [HostTiles.REEF_RIGHT] = 0x12C }
+-- The sea, and as it is seen where it ends at a side.  And a pond's.
+local SEA, POND = 0x12B, 0x1AE
+local ENDS = { [HostTiles.REEF] = 0x12A, [HostTiles.REEF_RIGHT] = 0x12C, [HostTiles.NARROW] = 0x1AF }
+local POND_TOP, POND_CORNER = 0x1A5, 0x1A7 -- where one begins, and its corner on the right
 local FRONTS, FRONT = { [0x1CD] = true, [0x1CE] = true, [0x1CF] = true }, 4 * 16 -- of a pier, and its pixels
 local FENCE, FENCED = 6 * 16, { [0x2B0] = true, [0x2B1] = true, [0x2B2] = true } -- pixels above a roof of Celadon's
 local GRASS = { 0x008, 0x009, 0x010, 0x011 }
@@ -119,7 +123,8 @@ end
 
 -- A block as Kanto's game has it: the pair of tilesets it is in, and its
 -- number there.
-function HostTiles.nameOf(block)
+function HostTiles.nameOf(number)
+  local block = WaterEdges.split(number)
   local own = block % STEP
   if block - own == HostTiles.RAPID then return HostTiles.PAIR, SEA end
   return PAIRS[math.floor(block / STEP)] or HostTiles.PAIR, block >= HostTiles.SHORE and own % GREEN or own
@@ -136,6 +141,12 @@ end
 
 -- The number of a block of a cave with one of `LAPS` over it.
 function HostTiles.lapped(block, lap) return HostTiles.LAPPED + lap * GREEN + block - HostTiles.CAVE end
+
+-- A block of the ground under the people, with an edge of the water on it.
+function HostTiles:edged(number)
+  local block, edge = WaterEdges.split(number)
+  return WaterEdges.over(self:block(block, "under"), block, edge, function(each) return self:block(each, "under") end)
+end
 
 function HostTiles:sheetOf(block)
   local pair, own = HostTiles.nameOf(block)
@@ -214,13 +225,18 @@ local function layer(sheet, own, name, from)
   return leaves and autumn(colors, sheet, own, name, leaves) or colors
 end
 
--- One of those, with the shore or the posts of a pier that end the sea beside
--- it: what the block of that side has and the sea has not.  `seen(block)` gives
+-- One of those, with the shore or the posts of a pier that end the water beside
+-- it: what the block of that side has and the open water has not.  `seen(block)` gives
 -- the colours of a block.
 local function reef(own, from, seen)
-  local out, sea, side = {}, seen(SEA), seen(ENDS[from])
+  local out, isNarrow = {}, from == HostTiles.NARROW
+  local sea = seen(isNarrow and POND or SEA)
+  local side = seen(own == POND_TOP and POND_CORNER or ENDS[from])
   local first = FRONTS[own] and FRONT or 0
-  for at, color in pairs(seen(own)) do out[at] = at >= first and side[at] ~= sea[at] and side[at] or color end
+  for at, color in pairs(seen(own)) do
+    local isSide = at >= first and (not isNarrow or at % 16 >= 8)
+    out[at] = isSide and side[at] ~= sea[at] and side[at] or color
+  end
   return out
 end
 
@@ -258,8 +274,13 @@ end
 -- A block of the ground, "under" the people or "over" them: its colours by
 -- pixel, from 0 to 255, nil where it is see-through.
 function HostTiles:block(number, name)
-  local block, tip = TreeTips.split(number)
-  if tip and name == "over" then return self:withTip(block, tip) end
+  local edged, tip = TreeTips.split(number)
+  if tip and name == "over" then return self:withTip(edged, tip) end
+  local block, edge = WaterEdges.split(edged)
+  if edge and name == "under" then
+    self.kept[edged] = self.kept[edged] or self:edged(edged)
+    return self.kept[edged]
+  end
   local sheet, own = self:sheetOf(block)
   local from = block - block % STEP
   if name == "over" then return FLAT[block] and {} or layer(sheet, own, "top", from) end
@@ -282,12 +303,29 @@ function HostTiles:block(number, name)
   return self.kept[block]
 end
 
+-- What the rocks at the sides of a block hide of a reflection in its water, as
+-- a set of pixels.
+function HostTiles:hides(number)
+  local block, edge = WaterEdges.split((TreeTips.split(number)))
+  local blocks, out = WaterEdges.rocks(block, edge), {}
+  local from = block - block % STEP
+  if from == HostTiles.LAPPED then
+    for _, own in ipairs(LAPS[math.floor(block % STEP / GREEN)]) do blocks[#blocks + 1] = HostTiles.CAVE + own end
+  end
+  blocks[#blocks + 1], blocks[#blocks + 2] = block, ENDS[from]
+  for _, each in ipairs(blocks) do
+    local sheet, own = self:sheetOf(each)
+    for at in pairs(sheet:layer(own, "middle")) do out[at] = true end
+  end
+  return out
+end
+
 local function isRapid(number) return number >= HostTiles.RAPID and number < HostTiles.REEF end
 
 -- The number a block moves by, and the set it is of: a rock by a
 -- shore moves as the rock, and the shore of a city as any other.
 local function movingAs(number)
-  local block = TreeTips.split(number)
+  local block = WaterEdges.split((TreeTips.split(number)))
   local own = block % STEP
   local from = block - own
   if from == HostTiles.SHORE then return own % GREEN, from end
@@ -316,9 +354,19 @@ function HostTiles:rapid(number, frame)
   return Currents.over(self:frame("water", SEA, math.floor(frame / Currents.PACE)), frame, number - HostTiles.RAPID)
 end
 
+-- One that has an edge of the water too.
+function HostTiles:edgedFrame(kind, number, frame)
+  local block, edge = WaterEdges.split(number)
+  return WaterEdges.over(self:frame(kind, block, frame), block, edge, function(each)
+    return self:motion(each) == kind and self:frame(kind, each, frame) or self:block(each, "under")
+  end)
+end
+
 -- A block that moves, as it is in a frame.
 function HostTiles:frame(kind, number, frame)
   self:load()
+  local edged = TreeTips.split(number)
+  if select(2, WaterEdges.split(edged)) then return self:edgedFrame(kind, edged, frame) end
   if kind == "current" then return self:rapid(number, frame) end
   local row, block, from = self.moving[kind], movingAs(number)
   if ENDS[from] then return reef(block, from, function(each) return self:frame(kind, each, frame) end) end

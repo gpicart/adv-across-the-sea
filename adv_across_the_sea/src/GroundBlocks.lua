@@ -10,6 +10,7 @@ local HostTiles = require(folder .. "HostTiles")
 local TreeTips = require(folder .. "TreeTips")
 local PlateauBlocks = require(folder .. "PlateauBlocks")
 local RockBlocks = require(folder .. "RockBlocks")
+local WaterEdges = require(folder .. "WaterEdges")
 local WoodBlocks = require(folder .. "WoodBlocks")
 
 local GroundBlocks = {}
@@ -52,8 +53,6 @@ local SIGN = 0x003
 
 -- The sea and a pond, with rocks where they end: above, and at the sides.
 local WATERS = { sea = 0x122, pond = 0x1A5 }
--- The grass below them, with the rocks on its upper edge.
-local BANK = 0x133
 
 local ROCK, ROCK_TOP = 0x110, 0x108 -- a rock, and one under the rocks of the edge
 local SEA_TIP = 0x10A -- the point of a tree, over the sea
@@ -78,7 +77,8 @@ local function water(grid, x, y, ground)
   if grid:letter(x, y) == "r" then return rock(x, y, column, isTop) end
   local block = WATERS[ground] + (isTop and 0 or ACROSS) + column
   if block == OPEN_SEA and grid:letter(x, y + 1) == "t" then return SEA_TIP + x % 2 end
-  return (ground == "sea" and CityBlocks.isShore(grid, x, y) and HostTiles.PAVED or 0) + block
+  if ground == "pond" then return (on(-1, 0) or on(1, 0)) and block or HostTiles.NARROW + block end
+  return (CityBlocks.isShore(grid, x, y) and HostTiles.PAVED or 0) + block
 end
 
 -- A ledge ends in a point where whoever walks can go round it.  That of a
@@ -129,8 +129,6 @@ end
 local PLANTS = { f = 0x004, i = SIGN, b = 0x005, F = 0x0E7, g = 0x00D, L = 0x08D, J = 0x08E,
   ["["] = 0x0F4, ["]"] = 0x0F5 }
 
-local function isWater(ground) return WATERS[ground] ~= nil end
-
 local function floor(grid, x, y)
   local letter, ground = grid:letter(x, y), grid:ground(x, y)
   local other = FrostBlocks.at(grid, x, y) or RockBlocks.at(grid, x, y) or PlateauBlocks.at(grid, x, y)
@@ -140,9 +138,8 @@ local function floor(grid, x, y)
   if SIDE_LEDGES[letter] then return sideLedge(grid, x, y) end
   if ground == "sand" then return BeachBlocks.at(grid, x, y) end
   if PATHS[ground] then return path(grid, x, y, ground) end
-  if isWater(ground) then return water(grid, x, y, ground) end
+  if WATERS[ground] then return water(grid, x, y, ground) end
   if PLANTS[letter] then return PLANTS[letter] end
-  if isWater(grid:ground(x, y - 1)) then return BANK end
   return grass(x, y)
 end
 
@@ -151,9 +148,9 @@ local function isSeaTip(block) return block == SEA_TIP or block == SEA_TIP + 1 e
 
 function GroundBlocks.at(grid, x, y)
   if grid.blockAt then return grid:blockAt(x, y) end
-  if isTree(grid, x, y) then return tree(grid, x, y) end
+  if isTree(grid, x, y) then return WaterEdges.at(grid, x, y, tree(grid, x, y)) end
   local block = floor(grid, x, y)
-  return isSeaTip(block) and block or GroundBlocks.withTip(grid, x, y, block)
+  return WaterEdges.at(grid, x, y, isSeaTip(block) and block or GroundBlocks.withTip(grid, x, y, block))
 end
 
 -- Any block with the tip of the tree that is before it, if there is one.
