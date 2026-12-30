@@ -61,7 +61,7 @@ For example, you arrive in Hoenn with a level 40 Charizard and no Hoenn badges. 
 - Pokemon stop gaining experience at the maximum, and Rare Candies do not take them past it.
 - It starts with your first boat trip and works in every region, each with its own badges. A region whose League you have won has no maximum.
 - The captain tells you the maximum before you sail, and you can change your team from the boxes when you arrive.
-- With [Advance Scaling](https://github.com/gpicart/adv-challenge/blob/main/adv_scaling/README.md), trainers go by the Pokemon you can use, not by the locked ones.
+- With [Advance Scaling](https://github.com/gpicart/adv-challenge/blob/main/adv_scaling/README.md), trainers go by the Pokemon you can use, not by the locked ones. Leaders and other bosses can go up to the region's maximum level.
 
 It is off by default. Turn it on in OPTIONS, under CHALLENGE.
 
