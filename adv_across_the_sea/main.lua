@@ -466,8 +466,18 @@ local function loadModules(src)
   return m
 end
 
-local function loadEngine()
-  local engine = { isReady = require("src.import.RomImporter").isReady }
+-- The ability a POKéMON has out, by Advance Items; nil without that mod, or
+-- with a version that has no hidden ones.
+local function abilityAsker(mod)
+  return function(mon)
+    local items = mod.find("adv_items")
+    local abilities = items and items.exports and items.exports.abilities
+    return abilities and abilities.of(mon)
+  end
+end
+
+local function loadEngine(mod)
+  local engine = { isReady = require("src.import.RomImporter").isReady, abilityOut = abilityAsker(mod) }
   for name, path in pairs(ENGINE) do engine[name] = require("src." .. path) end
   return engine
 end
@@ -1644,7 +1654,7 @@ end
 return function(mod)
   mod.exports = mod.exports or {}
   local m = loadModules(mod.path:gsub("[/\\]", ".") .. ".src.")
-  local engine = loadEngine()
+  local engine = loadEngine(mod)
   m.OwnCalendar.follow(function()
     local day = mod.find("adv_day")
     local now = day and day.exports and day.exports.now

@@ -61,6 +61,10 @@ t.equal(info.id, "ID 00007", "the trainer's number has five digits")
 t.equal(info.item, nil, "it holds nothing")
 t.equal(facts:info(mon({ item = 200 }), menu).item.name, "ITEM 200", "or an item")
 t.equal(info.ability.words, "ABILITY 66 works.", "its ability")
+engine.abilityOut = function(it) return it.advHidden and 1001 or nil end
+t.equal(facts:info(mon({ ability = 66, advHidden = true }), menu).ability.name, "ABILITY 1001", "or its hidden one")
+t.equal(facts:info(mon({ ability = 66 }), menu).ability.name, "ABILITY 66", "that not every one has out")
+engine.abilityOut = nil
 
 local function met(changes) return facts:met(mon(changes), ash)[1] end
 t.equal(met(), "Met at Lv5, PALLET TOWN.", "where it was met")
