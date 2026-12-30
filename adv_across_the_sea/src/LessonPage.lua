@@ -142,7 +142,7 @@ end
 function LessonPage:card(lesson)
   if not lesson then return { icon = self.engine.BagChrome.returnIconIndex(), text = "Back to the house." } end
   local move = self.facts:move(lesson.move)
-  return { icon = self.discs[move.type] or PLAIN_DISC, name = "PP " .. move.most, move = move, text = move.words,
+  return { icon = self.discs[move.type] or PLAIN_DISC, points = tostring(move.most), move = move, text = move.words,
     label = "CAN LEARN", owned = tostring(self:pupils(lesson)) }
 end
 
