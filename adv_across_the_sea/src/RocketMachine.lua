@@ -1,5 +1,5 @@
 -- What we draw for the hideout of TEAM ROCKET: the great transmitter that
--- drives POKéMON wild, and the statue of a cat with a camera in its eyes.
+-- drives POKéMON wild, its cables, a desk, the stairs and the plate.
 local folder = (...):gsub("[^.]+$", "")
 local Picture = require(folder .. "Picture")
 
@@ -130,8 +130,8 @@ local function cables()
   end)
 end
 
--- A desk two cells wide, with a computer, or with papers alone.
-local function desk(hasComputer)
+-- A desk two cells wide, with papers on it.
+local function paperDesk()
   return Picture.draw(CELL * 2, CELL * 2, function(c)
     c:box(INK, 0, 9, 32, 22)
     c:box(WHITE, 1, 10, 30, 12)
@@ -148,23 +148,10 @@ local function desk(hasComputer)
     c:box(STEEL[4], 3, 12, 9, 8)
     c:box(WHITE, 3, 11, 8, 8)
     for y = 13, 17, 2 do c:box(STEEL[3], 4, y, 6, 1) end
-    if hasComputer then
-      c:box(INK, 14, 1, 15, 14)
-      c:box(STEEL[2], 15, 2, 13, 12)
-      c:box(STEEL[1], 15, 2, 13, 1)
-      c:box(INK, 16, 4, 11, 8)
-      c:box(GLASS[2], 17, 5, 9, 6)
-      c:box(GLASS[3], 18, 6, 5, 1)
-      c:box(GLASS[3], 18, 8, 7, 1)
-      c:box(INK, 13, 16, 17, 5)
-      c:box(STEEL[2], 14, 17, 15, 3)
-      c:box(STEEL[4], 15, 18, 13, 1)
-    else
-      c:box(STEEL[4], 16, 13, 10, 7)
-      c:box(LIGHTS[4], 15, 12, 10, 7)
-      c:box(WHITE, 17, 14, 6, 1)
-      c:box(RED[2], 27, 14, 3, 4)
-    end
+    c:box(STEEL[4], 16, 13, 10, 7)
+    c:box(LIGHTS[4], 15, 12, 10, 7)
+    c:box(WHITE, 17, 14, 6, 1)
+    c:box(RED[2], 27, 14, 3, 4)
   end)
 end
 
@@ -197,39 +184,16 @@ local function warpPlate()
   end)
 end
 
--- A cat that sits up straight, a cell wide.
-local CAT = {
-  "...##......##...", "..#YY#....#Yy#..", "..#YYY####YYy#..", "..#YYYYRRYYYy#..", "..#YYYYRRYYYy#..",
-  "..#YeeYYYYeeo#..",
-  "..#YerYYYYreo#..", "..#YYYYkkYYyo#..", "...#YYYYYYyo#...", "....#oyyyoo#....", ".....#YYyo#.....",
-  "....#YYYyyo#....",
-  "...#YYYYYyyo#...", "...#YYYYYyyo#...", "...#YyYYYyoo#...", "...#YyYYYyoo##..", "...#YyYyYyoo#y#.",
-  "...#YyYyYyoo#Yo#",
-  "...#YyYyYyoo##o#", "...#YYYyYYyo#oo#", "...############.", "..#WWWWWWwwwww#.", "..#sssssssssst#.",
-  "..#sssssssssst#.",
-  "..#ssrrrrrrsst#.", "..#ssssssssstt#.", "..#tttttttttttt#", "..##############",
-}
-
-function RocketMachine.cat()
-  return Picture.draw(16, 32, function(c)
-    c:stamp(CAT, { ["#"] = INK, Y = { 247, 222, 148 }, y = { 214, 173, 99 }, o = { 165, 115, 74 }, R = RED[2],
-      e = { 74, 41, 41 }, r = RED[2], k = { 90, 57, 57 }, W = STEEL[1], w = STEEL[2], s = STEEL[3], t = STEEL[4] },
-      0, 4)
-  end)
-end
-
 -- `pieces`: those of src/Furniture.lua.
 function RocketMachine.add(pieces)
   local machine = { "" }
   for line = 2, 7 do machine[line] = "######" end
   pieces.transmitter = { draw = RocketMachine.transmitter, high = 7, solid = machine }
   pieces.signalCables = { draw = cables, high = 1, flat = true }
-  pieces.rocketDesk = { draw = function() return desk(true) end, high = 2, solid = { "..", "##" } }
-  pieces.paperDesk = { draw = function() return desk(false) end, high = 2, solid = { "..", "##" } }
+  pieces.paperDesk = { draw = paperDesk, high = 2, solid = { "..", "##" } }
   pieces.rocketUp = { draw = function() return steps(true) end, high = 1, flat = true }
   pieces.rocketDown = { draw = function() return steps(false) end, high = 1, flat = true }
   pieces.warpPlate = { draw = warpPlate, high = 1, flat = true }
-  pieces.catStatue = { draw = RocketMachine.cat, high = 2, solid = { ".", "#" } }
   return pieces
 end
 

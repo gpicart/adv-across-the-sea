@@ -77,7 +77,7 @@
 --   dark      the steps after it, while nothing is seen
 --   song      by the engine's name; without one, back to the map's
 --   silence   no song, until the next one
---   sound     by the engine's name
+--   sound     by the engine's name, or one of ours (src/OwnSounds.lua)
 --   ride      the MAGNET TRAIN to a region, by its name (src/TrainRide.lua); the
 --             last step, as `go`
 --   theirs    a map across the sea and a number: what that person does by
@@ -93,6 +93,7 @@
 --
 -- A flag that is not the region's is the engine's, by its name.
 local folder = (...):gsub("[^.]+$", "")
+local OwnSounds = require(folder .. "OwnSounds")
 local RoomGates = require(folder .. "RoomGates")
 local ScriptRows = require(folder .. "ScriptRows")
 local Starters = require(folder .. "Starters")
@@ -594,7 +595,11 @@ end
 
 function STEPS:theirs(step) self:add(ScriptRows.jump(self.names.scriptOf(step[2], step[3]))) end
 
-function STEPS:sound(step) self:add({ op = "playse", [1] = named(self.names.songs, step[2]) }) end
+function STEPS:sound(step)
+  local own = OwnSounds.STEPS[step[2]]
+  if own then return self:add({ op = "special", [1] = named(self.names.own, own) }) end
+  self:add({ op = "playse", [1] = named(self.names.songs, step[2]) })
+end
 
 function STEPS:cry(step)
   local species, how = named(self.names.species, "SPECIES_" .. step[2]), CRIES[step[3] or "plain"]

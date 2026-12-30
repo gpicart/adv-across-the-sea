@@ -80,6 +80,7 @@ local PottedPlants = require(folder .. "PottedPlants")
 local StationThings = require(folder .. "StationThings")
 local StationHall = require(folder .. "StationHall")
 local PortDoor = require(folder .. "PortDoor")
+local PersianStatue = require(folder .. "PersianStatue")
 local RocketMachine = require(folder .. "RocketMachine")
 local RuinPieces = require(folder .. "RuinPieces")
 local SagesHall = require(folder .. "SagesHall")
@@ -258,7 +259,7 @@ Furniture.pieces = {
 }
 for _, more in ipairs({ FarmPieces, HideoutPieces, TowerFloor, LighthouseDecor, LighthouseStairs, LighthouseWindows,
   GreatLamp,
-  IceFloor, RocketMachine, GymPieces,
+  IceFloor, RocketMachine, PersianStatue, GymPieces,
   TowerRails, TowerStairs, DragonFloor, CasinoPieces,
   UndergroundPieces, UndergroundShops, UndergroundStairs, UndergroundThings, StoreCrates,
   LeagueRooms, TinPieces, TinRoof, RuinPieces, SkyGym, GhostFloor,

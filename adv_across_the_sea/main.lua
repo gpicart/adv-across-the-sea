@@ -314,8 +314,8 @@ local MODULES = {
   "RegionMusic", "RegionFloor", "RegionWhiteout", "RegionSaves", "RegionRoamers", "RoamingPack", "JohtoRoamers",
   "OneOfEach", "SecondRegion",
   "RegionOptions", "RegionLevels", "LevelLimit", "RegionLock", "LockedFoes", "LimitNotice",
-  "FreeHm", "RepelAgain", "QuickHeal", "LowHpBeep", "NurseCousins", "FishSeller", "StoneClerk", "BirdShadow",
-  "BigBall", "RunAnywhere", "MapCries",
+  "FreeHm", "RepelAgain", "QuickHeal", "LowHpBeep", "NurseCousins", "FishSeller", "StoneClerk", "OwnSounds",
+  "BirdShadow", "BigBall", "RunAnywhere", "MapCries",
   "DoubleMoney", "HalfPrices", "PremierGift", "ShopGreeting", "GameCopy", "AutoSave",
   "AutoSaveRow",
   "RetryBosses",
@@ -1181,6 +1181,7 @@ local function installMapmaker(m, engine, voyage, starters, mod, hunt, own)
   local refused = m.MapItem.register(mod.content)
   if refused then error("the map is not an item: " .. refused, 0) end
   m.StoneClerk.register(mod.content)
+  m.OwnSounds.register(mod.content, mod.path)
   later:install()
   return scenes, later
 end
@@ -1433,7 +1434,7 @@ local function installOwnRegion(m, engine, region, kanto, mod, scenes, looks)
       ruins, m.LaprasSong.new(region, engine), m.KurtsWork.new(region, engine),
       m.CornerPrizes.new(region, engine, mod.find),
       m.CornerFlip.new(region, engine, scenes), trades, newTrain(m, engine, mod), pass, silver, lucky, buena,
-      gsBall, m.StoreLift.new(region, engine), hole, boulder })
+      gsBall, m.StoreLift.new(region, engine), hole, boulder, m.OwnSounds.new(engine) })
   local music = newGscMusic(m, engine, region, mod, owns)
   if music then story.songs = music:songs(story.songs) end
   story:install({ friend = function() return friend:name() end, peak = function() return pass:name() end })

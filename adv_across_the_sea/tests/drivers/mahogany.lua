@@ -11,6 +11,7 @@ local Songs = dofile(HERE .. "lib/songs.lua")
 local Audio = require("src.core.game3.audio")
 local Kit, beat, flag, var, has = J.Kit, J.beat, J.flag, J.var, J.has
 local U, M = Kit.U, Kit.M
+local Story = require("tests.drivers.em_story_util")
 local ROAD_42, TOWN, ROAD_43, LAKE = "JO_ROUTE_42", "JO_MAHOGANY_TOWN", "JO_ROUTE_43", "JO_LAKE_OF_RAGE"
 local GATE, SHOP, GYM = "JO_ROUTE_43_GATE", "JO_MAHOGANY_SHOP", "JO_MAHOGANY_GYM"
 local FIRST, SECOND, THIRD = "JO_ROCKET_HIDEOUT_B1F", "JO_ROCKET_HIDEOUT_B2F", "JO_ROCKET_HIDEOUT_B3F"
@@ -140,14 +141,43 @@ local function shop()
   hearsRockets(true, "while they are below")
 end
 
--- A camera, seen by a step onto a cell it looks at, and its guard.
+-- How many times our siren was played: there may be nothing to hear it with.
+local sirens = 0
+local function listen()
+  local sound = require("src.core.Sound")
+  local play = sound.play
+  sound.play = function(data, name)
+    local source = play(data, name)
+    if name == "SE_ADV_ALARM" and source then sirens = sirens + 1 end
+    return source
+  end
+end
+
+-- One of the two guards that a camera calls, from his siren to his defeat.
+local function guard(number, which)
+  local name = "camera" .. number .. "-" .. which
+  Kit.check(Kit.press("a", M.Battle.isActive, 400), name .. " comes")
+  Kit.equal(sirens, which, "after a siren of his own")
+  U.wait(200)
+  Kit.shot(name)
+  Story.settle(Kit.game, { limit = 20000, until_ = function() return not M.Battle.isActive() end })
+  M.Party.healAll(M.Session.party)
+end
+
+-- A camera, seen by a step onto a cell it looks at, and its two guards.
 local function alarm(number, x, y, way)
+  sirens = 0
   into(FIRST, x, y, way, "alarm-" .. number)
-  J.win("camera" .. number)
-  Kit.equal(var("CAMERA_" .. number), 1, "its guard goes away")
+  guard(number, 1)
+  Kit.equal(var("CAMERA_" .. number), 0, "another one is on his way")
+  guard(number, 2)
+  Kit.finish("a")
+  Kit.equal(var("CAMERA_" .. number), 1, "and then nobody else")
+  Kit.check(flag("GUARD_" .. number .. "_AWAY"), "both are gone")
 end
 
 local function first()
+  listen()
   look(FIRST, { { 20, 4 }, { 10, 9 }, { 10, 13 }, { 3, 13 }, { 14, 17 } }, "b1f")
   alarm(1, 25, 3, "left")
   alarm(2, 7, 4, "left")
@@ -219,8 +249,13 @@ local function second()
   J.setVar("ROCKETS", 5)
   talkTo(SECOND, 14, 14, "up", "machine-door")
   J.setVar("ROCKETS", 6)
-  talkTo(SECOND, 14, 14, "up")
-  Kit.check(flag("MACHINE_OPEN"), "HAIL GIOVANNI")
+  Kit.go(SECOND, 14, 14, "up")
+  Kit.tap("a", 20)
+  Kit.press("a", function() return Kit.wasSaid("knew the voice") end, 100)
+  Kit.shot("murkrow-opens")
+  Kit.finish("a")
+  Kit.check(flag("MACHINE_OPEN"), "MURKROW says it in GIOVANNI's voice")
+  Kit.check(flag("GUARD_1_AWAY"), "and flies away")
   ambush()
   for i, y in ipairs({ 6, 8, 10 }) do
     Kit.go(SECOND, 8, y, "left")

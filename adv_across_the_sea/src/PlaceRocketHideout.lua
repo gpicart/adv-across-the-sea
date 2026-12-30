@@ -9,7 +9,7 @@ local SHOP, FIRST, SECOND, THIRD = "JO_MAHOGANY_SHOP", "JO_ROCKET_HIDEOUT_B1F", 
   "JO_ROCKET_HIDEOUT_B3F"
 
 local MAN, WOMAN = "OBJ_EVENT_GFX_ROCKET_M", "OBJ_EVENT_GFX_ROCKET_F"
-local CAT = "The statue of a cat. Its eyes have an\nodd shine…"
+local CAT = "A golden statue of PERSIAN. Its eyes\nhave an odd shine…"
 
 local function floor(id, number, row)
   row.id, row.mapType, row.song = id, 8, "MUS_RG_ROCKET_HIDEOUT"
@@ -40,6 +40,15 @@ local function each(name, columns, rows)
   return out
 end
 
+-- A PERSIAN on each cell, and the light in its eyes.
+local function persians(cells)
+  local out = {}
+  for _, cell in ipairs(cells) do
+    for _, name in ipairs({ "persian", "persianEyes" }) do out[#out + 1] = { name, cell[1] - 1, cell[2] - 2 } end
+  end
+  return out
+end
+
 -- Stairs, which are where those of the other floor are: { x, y, "Up" or
 -- "Down", floor, which of its doors }.
 local function stairs(rows, things)
@@ -53,9 +62,9 @@ end
 
 local function first()
   local things, doors = stairs({ { 27, 3, "Up", SHOP, 2 }, { 3, 15, "Down", SECOND, 1 } },
-    with(with(each("catStatue", { 6, 24 }, { 1 }), each("catStatue", { 8, 22 }, { 15 })), {
-      { "catStatue", 24, 5 }, { "vent", 10, 0 }, { "vent", 15, 0 }, { "vent", 20, 0 }, { "wallPhone", 2, 0 },
-      { "rocketDesk", 18, 11 }, { "lowShelf", 20, 11 }, { "stoolLeft", 18, 13 }, { "officePlant", 13, 13 },
+    with(persians({ { 6, 2 }, { 24, 2 }, { 24, 6 }, { 8, 16 }, { 22, 16 } }), {
+      { "vent", 10, 0 }, { "vent", 15, 0 }, { "vent", 20, 0 }, { "wallPhone", 2, 0 },
+      { "hideoutDesk3", 18, 11 }, { "lowShelf", 20, 11 }, { "stoolLeft", 18, 13 }, { "officePlant", 13, 13 },
       { "officePlant", 14, 13 }, { "warpPlate", 5, 16 },
     }))
   with(things, each("crates", { 8, 9, 10, 11, 12, 13 }, { 7 }))
@@ -85,7 +94,7 @@ local function second()
       { 3, 7, "Down", THIRD, 3 }, { 27, 15, "Down", THIRD, 4 } },
     with(with(each("signalCables", { 8, 18 }, { 6, 8, 10 }), { { "transmitter", 12, 4 } }), {
       { "gauges", 24, 7 }, { "monitor", 25, 7 }, { "gauges", 26, 7 }, { "monitor", 27, 7 },
-      { "rocketDesk", 24, 8 }, { "vent", 8, 0 }, { "vent", 14, 0 }, { "vent", 21, 0 }, { "wallPhone", 26, 0 },
+      { "hideoutDesk3", 24, 8 }, { "vent", 8, 0 }, { "vent", 14, 0 }, { "vent", 21, 0 }, { "wallPhone", 26, 0 },
     }))
   return floor(SECOND, 2, {
     things = things,
@@ -117,11 +126,11 @@ local function officeThings()
   return {
     -- The boss's office.
     { "gauges", 8, 1 }, { "monitor", 9, 1 }, { "orangeShelf", 10, 0 }, { "orangeShelf", 12, 0 },
-    { "rocketDesk", 8, 2 }, { "steelTable", 11, 4 }, { "stoolLeft", 11, 3 }, { "stoolLeft", 13, 3 },
+    { "hideoutDesk3", 8, 2 }, { "steelTable", 11, 4 }, { "stoolLeft", 11, 3 }, { "stoolLeft", 13, 3 },
     { "stoolLeft", 11, 6 }, { "stoolLeft", 13, 6 }, { "officePlant", 8, 7 }, { "officePlant", 13, 7 },
     -- The laboratory.
-    { "rocketDesk", 20, 6 }, { "paperDesk", 22, 6 }, { "rocketDesk", 24, 6 },
-    { "rocketDesk", 20, 10 }, { "rocketDesk", 22, 10 }, { "paperDesk", 24, 10 },
+    { "hideoutDesk3", 20, 6 }, { "hideoutDesk1", 22, 6 }, { "hideoutDesk2", 24, 6 },
+    { "hideoutDesk2", 20, 10 }, { "hideoutDesk3", 22, 10 }, { "hideoutDesk1", 24, 10 },
     -- Where they meet.
     { "officePlant", 2, 13 }, { "officePlant", 2, 15 }, { "orangeShelf", 4, 12 }, { "orangeShelf", 6, 12 },
     { "steelTable", 9, 14 }, { "stoolLeft", 9, 13 }, { "stoolLeft", 11, 13 }, { "stoolLeft", 9, 16 },

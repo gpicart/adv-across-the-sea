@@ -8,7 +8,8 @@
 --   still  or only one picture, for what is always seen the same way
 --   dull   it lies in the ice or the water, which doesn't mirror it
 --   turns  it never stops moving: how many pictures it has, all of them drawn
---          by its `draw(pixels)`
+--          by its `draw(pixels)`; with `rests`, the first so many are for when
+--          it is still, and the others for when it goes somewhere
 --   flat   it lies on the ground around its cell, under whoever passes by
 --   wide   the sheet is two cells wide, with the drawing in the middle
 --   dressed  walks as the player does when it is them (src/CharacterWalk.lua)
@@ -18,8 +19,9 @@
 --   colors the letters of this drawing alone, instead of COLORS
 --
 -- The people are in src/JohtoPeople.lua, RAIKOU, ENTEI and SUICUNE in
--- src/JohtoBeasts.lua, KOGA, BRUNO and LANCE in
--- src/LeagueCast.lua, and Ethan and Lyra in src/JohtoHeroes.lua.
+-- src/JohtoBeasts.lua, the ELECTRODE in src/ElectrodeArt.lua,
+-- MURKROW in src/MurkrowArt.lua, KOGA, BRUNO and LANCE in src/LeagueCast.lua,
+-- and Ethan and Lyra in src/JohtoHeroes.lua.
 local folder = (...):gsub("[^.]+$", "")
 local Joinery = require(folder .. "Joinery")
 local WhirlpoolArt = require(folder .. "WhirlpoolArt")
@@ -36,7 +38,7 @@ JohtoCast.COLORS = {
   O = { 255, 115, 74 }, V = { 206, 148, 214 }, v = { 148, 90, 165 }, M = { 66, 148, 74 }, L = { 115, 197, 82 },
   l = { 181, 239, 123 }, x = { 107, 66, 41 }, T = { 74, 173, 198 }, i = { 255, 140, 189 }, I = { 231, 82, 140 },
   q = { 49, 123, 156 }, Q = { 24, 57, 90 }, c = { 140, 214, 222 }, S = { 206, 173, 99 }, U = { 132, 123, 66 },
-  s = { 66, 66, 33 },
+  s = { 66, 66, 33 }, m = { 181, 181, 165 },
 }
 
 JohtoCast.rattata = {
@@ -147,29 +149,23 @@ JohtoCast.umbreon = {
   },
 }
 
+-- The doors of TEAM ROCKET's hideout, as high as its walls (src/ThinWalls.lua),
+-- whose white edge goes on over them.
 JohtoCast.hatchLeft = {
   still = {
-    "################", "#WWWWWWWWWWWWWW#", "#wwwwwwwwwwwwww#", "#wwwwwwwwwwwwww#",
-    "#wwwwwwwwwwwwww#", "#wwkkkkkkkkkkww#", "#wwggggggggggww#", "#wwggggggggggww#",
-    "#wwggggggggggww#", "#wwggggggggggww#", "#wwggggggggggww#", "#wwggggggggggww#",
-    "#wwggggggggggww#", "#wwggggggggggww#", "#wwWWWWWWWWWWww#", "#wwwwwwwwwwwwww#",
-    "#Y###YYY###YYY##", "####YYY###YYY###", "#wwwwwwwwwww####", "#wwWWWWWWWWW#333",
-    "#wwggggggggg#3WW", "#wwwwwwwwwww#3WW", "#wwwwwwwwwww#322", "#wwWWWWWWWWW#322",
-    "#wwggggggggg#322", "#wwwwwwwwwww####", "#wwwwwwwwwwwwww#", "#wwwwwwwwwwwwww#",
-    "#gggggggggggggg#", "#gggggggggggggg#", "#gggggggggggggg#", "################",
+    "mmmmmmmmmmmmmmmm", "WWWWWWWWWWWWWWWW", "WWWWWWWWWWWWWWWW", "WWWWWWWWWWWWWWWW",
+    "################", "#WWWWWWWWWWWWWW#", "#wwkkkkkkkkkkww#", "#wwggggggggggww#",
+    "#wwWWWWWWWWWWww#", "#Y###YYY###YYY##", "####YYY###YYY###", "#wwwwwwwwwwww###",
+    "#wwWWWWWWWWW#333", "#wwggggggggg#3W2", "#gggggggggggg###", "################",
   },
 }
 
 JohtoCast.hatchRight = {
   still = {
-    "################", "#WWWWWWWWWWWWWW#", "#wwwwwwwwwwwwww#", "#wwwwwwwwwwwwww#",
-    "#wwwwwwwwwwwwww#", "#wwkkkkkkkkkkww#", "#wwggggggggggww#", "#wwggggggggggww#",
-    "#wwggggggggggww#", "#wwggggggggggww#", "#wwggggggggggww#", "#wwggggggggggww#",
-    "#wwggggggggggww#", "#wwggggggggggww#", "#wwWWWWWWWWWWww#", "#wwwwwwwwwwwwww#",
-    "#YYY###YYY###YY#", "YYY###YYY###YYY#", "####wwwwwwwwwww#", "333#WWWWWWWWWww#",
-    "222#gggggggggww#", "222#wwwwwwwwwww#", "222#wwwwwwwwwww#", "222#WWWWWWWWWww#",
-    "222#gggggggggww#", "####wwwwwwwwwww#", "#wwwwwwwwwwwwww#", "#wwwwwwwwwwwwww#",
-    "#gggggggggggggg#", "#gggggggggggggg#", "#gggggggggggggg#", "################",
+    "mmmmmmmmmmmmmmmm", "WWWWWWWWWWWWWWWW", "WWWWWWWWWWWWWWWW", "WWWWWWWWWWWWWWWW",
+    "################", "#WWWWWWWWWWWWWW#", "#wwkkkkkkkkkkww#", "#wwggggggggggww#",
+    "#wwWWWWWWWWWWww#", "#YYY###YYY###YY#", "YYY###YYY###YYY#", "###wwwwwwwwwwww#",
+    "333#WWWWWWWWWww#", "222#gggggggggww#", "###gggggggggggg#", "################",
   },
 }
 
@@ -205,15 +201,6 @@ JohtoCast.cabinetRight = {
   },
 }
 
-JohtoCast.electrode = {
-  still = {
-    ".....######.....", "...##WWWWWW##...", "..#WWWWWWWWWw#..", ".#WWWWWWWWWWWw#.",
-    ".#WWWWWWWWWWww#.", "#W##WWWWWW##Wwg#", "#WWW##WW##WWwwg#", "#WW#W#WW#W#Wwwg#",
-    "#34WWWWWWWWww32#", "#33444444433332#", "#3#WWWWWWWW#322#", ".#33#W#W#W#322#.",
-    ".#333####33322#.", "..#2333333221#..", "...##222221##...", ".....######.....",
-  },
-}
-
 -- A boulder that fell on the ice, and stays there.
 JohtoCast.iceStone = {
   dull = true,
@@ -225,18 +212,10 @@ JohtoCast.iceStone = {
   },
 }
 
-JohtoCast.murkrow = {
-  still = {
-    "......##........", "....##kN##......", "...#NkNkN#......", "..#nNkkkN##.....",
-    ".##kNNNNNk##....", "#kkkkkkkkkkk#...", ".####NNNNN###...", "...#N#NNNNN#....",
-    "..###WNNNNN#....", ".#YYY#NNNNkk#...", "#YyyyNNNNkkkk#..", ".####kNNkkeekk#.",
-    "...#kkkkkeeekk#.", "....#kkkkkeek##.", ".....##kkkk#....", "......#y#y#.....",
-  },
-}
-
 JohtoCast.whirlpool, JohtoCast.smallWhirlpool = WhirlpoolArt.whole, WhirlpoolArt.small
 
-for _, file in ipairs({ "JohtoPeople", "JohtoBeasts", "LeagueCast", "RedGyaradosArt" }) do
+for _, file in ipairs({ "JohtoPeople", "JohtoBeasts", "LeagueCast", "RedGyaradosArt", "ElectrodeArt",
+  "MurkrowArt" }) do
   for name, one in pairs(require(folder .. file)) do JohtoCast[name] = one end
 end
 for name in pairs(require(folder .. "JohtoHeroes")) do JohtoCast[name] = { wide = true, dressed = true } end

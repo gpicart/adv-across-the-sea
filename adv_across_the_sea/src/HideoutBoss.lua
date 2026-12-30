@@ -17,11 +17,6 @@ local function hatch(left, y, flag, talk)
   return out
 end
 
--- The last steps of who opens one.
-local function opens(flag)
-  return { "sound", "SE_BREAKABLE_DOOR" }, { "leave", "hatchLeft" }, { "leave", "hatchRight" }, { "set", flag }
-end
-
 -- The third floor.
 
 local ADVICE = {
@@ -59,7 +54,10 @@ local OFFICE_DOOR = {
   { "ifSet", "FIRST_PASSWORD", yes = {
     { "ifSet", "SECOND_PASSWORD", yes = {
       { "say", "It's closed… {PLAYER} said the two\npasswords, and the door opened!" },
-      opens("OFFICE_OPEN"),
+      { "sound", "SE_BREAKABLE_DOOR" },
+      { "leave", "hatchLeft" },
+      { "leave", "hatchRight" },
+      { "set", "OFFICE_OPEN" },
     }, no = { { "say", "It's closed… It asks for one more\npassword." } } },
   }, no = { { "say", "It's closed… It asks for two\npasswords." } } },
 }
@@ -89,7 +87,10 @@ local function petrel(aside)
   { "song" },
   { "cry", "MURKROW" },
   { "say", "MURKROW: The password is…\\p…HAIL GIOVANNI!\\p"
-    .. "That has to be the one for the door\nupstairs!" },
+    .. "It said it in GIOVANNI's own voice!" },
+  { "walk", "murkrow", "down", "down", "right", "right", "right", "down", "down", "down", "down", "down" },
+  { "leave", "murkrow" },
+  { "say", "MURKROW flew out of the room!" },
   { "var", "ROCKETS", 6 },
   }
 end
@@ -100,10 +101,7 @@ function HideoutBoss.officePeople(others)
     { "lance", 25, 15, "right", name = "lance", hidden = "LANCE_OFF_B3F" },
     { "silver", 4, 3, "down", name = "silver", hidden = "SILVER_OFF_B3F" },
     { "petrel", 8, 4, "down", name = "petrel", hidden = "PETREL_GONE" },
-    { "murkrow", 7, 3, "down", name = "murkrow", hidden = "HIDEOUT_GONE", talk = {
-      { "cry", "MURKROW" },
-      { "say", "MURKROW: HAIL GIOVANNI! Caw!" },
-    } },
+    { "murkrow", 7, 3, "down", name = "murkrow", hidden = "PETREL_GONE" },
   }), others)
 end
 
@@ -137,12 +135,28 @@ local function healer(looks, back)
   }
 end
 
+-- What hides MURKROW from this floor: the flag of a guard of the first one,
+-- set but in his own scene, so a save from before it came here has it too.
+local MURKROW_AWAY = "GUARD_1_AWAY"
+
+-- The door only knows GIOVANNI's voice, which MURKROW can do.
 local MACHINE_DOOR = {
   { "ifIs", "ROCKETS", 6, yes = {
-    { "say", "It's closed… {PLAYER} said: HAIL\nGIOVANNI. The door opened!" },
-    opens("MACHINE_OPEN"),
+    { "say", "It's closed… {PLAYER} said: HAIL\nGIOVANNI.\\p…The voice is not the right one." },
+    { "cry", "MURKROW" },
+    { "clear", MURKROW_AWAY },
+    { "appear", "murkrow" },
+    { "walk", "murkrow", "right", "right", "right", "right", "right", "right", "right" },
+    { "say", "MURKROW: …HAIL GIOVANNI!\\pThe door knew the voice, and it\nopened!" },
+    { "sound", "SE_BREAKABLE_DOOR" },
+    { "leave", "hatchLeft" },
+    { "leave", "hatchRight" },
+    { "set", "MACHINE_OPEN" },
+    { "walk", "murkrow", "left", "left", "left", "left", "left", "left", "left" },
+    { "leave", "murkrow" },
+    { "set", MURKROW_AWAY },
   }, no = {
-    { "say", "It's closed… It asks for a password." },
+    { "say", "It's closed… It waits for a password,\nsaid by a voice that it knows." },
   } },
 }
 
@@ -245,6 +259,7 @@ function HideoutBoss.machinePeople(others)
   return with(with(out, {
     { "ariana", 6, 14, "right", name = "ariana", hidden = "ARIANA_GONE" },
     { "OBJ_EVENT_GFX_ROCKET_M", 5, 14, "right", name = "helper", hidden = "ARIANA_GONE" },
+    { "murkrow", 6, 14, "right", name = "murkrow", hidden = MURKROW_AWAY },
     { "lance", 6, 14, "right", name = "lance", hidden = "LANCE_OFF_B2F" },
     { "lance", 5, 14, "down", name = "healer", hidden = "LANCE_OFF_STAIRS" },
     { "dragonite", 9, 14, "left", name = "dragonite", hidden = "LANCE_OFF_STAIRS" },
