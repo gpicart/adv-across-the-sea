@@ -65,6 +65,7 @@ A driver plays the real game headless with the mod installed. It needs the playe
     tools/driver.sh adv_across_the_sea/tests/drivers/padboxes.lua # the BOXES of POKéMON: one, several, items, names and wallpapers
     tools/driver.sh adv_across_the_sea/tests/drivers/boxes.lua  # the paper boxes: talking, menus, money, a battle, CLASSIC
     tools/driver.sh adv_across_the_sea/tests/drivers/calls.lua  # the calls that come in, ours and Emerald's
+    DRIVER_SPEED=2 tools/driver.sh adv_across_the_sea/tests/drivers/homecalls.lua # the calls about the houses for sale: who calls, once, and not to who has bought it
     tools/driver.sh adv_across_the_sea/tests/drivers/shopcalls.lua ../adv-moves/adv_movesets # the professors' call about the new TMs
     tools/driver.sh adv_across_the_sea/tests/drivers/phone.lua  # the POKéPAD's PHONE: contacts of the three regions, calling them
     tools/driver.sh adv_across_the_sea/tests/drivers/devon.lua  # where the POKéNAV went: MR. STONE and the scientist outside, also with MENU on CLASSIC

@@ -27,6 +27,7 @@ local DAYS = { "sunday", "monday", "tuesday", "wednesday", "thursday", "friday",
 -- hour }), region(id), its row of src/RegionRows.lua, contacts
 -- (src/PhoneContacts.lua), mothers (src/Mothers.lua), trainers, by region (src/Rematches.lua),
 -- random(count), from 1, hasSailed(), whether the player has taken the boat,
+-- isSold(flag), whether a house is bought,
 -- radio, when there is one: isHeld() and give(),
 -- and has, by what a row needs of another mod: whether it is on.
 function Calls.new(engine, own)
@@ -75,9 +76,12 @@ function Calls:isKnown(row)
   return not row.contact or contacts:hasNumber(row.contact)
 end
 
+-- What it is in the save.
+local function nameOf(row) return row.tells or row.id end
+
 -- Whether it is its time, and it has not rung already.
 function Calls:isTime(row)
-  local last = (self.own.save:get(KEY, nil) or {})[row.id]
+  local last = (self.own.save:get(KEY, nil) or {})[nameOf(row)]
   if last and not (row.daily and last ~= OwnCalendar.today(os.time)) then return false end
   local clock = self.own.clock()
   if row.days and not isAmong(row.days, DAYS[clock.weekday]) then return false end
@@ -90,15 +94,22 @@ function Calls:isThere(row) return not row.needs or self.own.has[row.needs]() en
 -- Whether the player still has what it tells of to do.
 function Calls:isNews(row)
   if row.radio and (not self.own.radio or self.own.radio.isHeld()) then return false end
+  if row.sells and self.own.isSold(row.sells) then return false end
   return not (row.ashore and self.own.hasSailed())
+end
+
+-- Whether the player is where it rings.
+function Calls:isHere(row, region)
+  local here = self.engine.Map.current
+  if row.map then return here == row.map end
+  return row.anywhere or region.owns(here)
 end
 
 -- `isSoon`: only among those that do not wait.
 function Calls:due(isSoon)
-  local here = self.engine.Map.current
   for _, row in ipairs(self.list) do
     local region = (row.soon or not isSoon) and self.own.region(row.region)
-    if region and (row.anywhere or region.owns(here)) and self:isTime(row) and self:isTold(row, region)
+    if region and self:isHere(row, region) and self:isTime(row) and self:isTold(row, region)
       and self:isKnown(row) and self:isThere(row) and self:isNews(row) then
       return row
     end
@@ -128,7 +139,7 @@ function Calls:remember(row)
   if row.heard then return row.heard() end
   local kept = {}
   for id, day in pairs(self.own.save:get(KEY, nil) or {}) do kept[id] = day end
-  kept[row.id] = OwnCalendar.today(os.time)
+  kept[nameOf(row)] = OwnCalendar.today(os.time)
   self.own.save:set(KEY, kept)
 end
 

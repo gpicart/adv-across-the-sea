@@ -192,7 +192,7 @@ local function story()
   local index = 0
   Kit.go(TOWN, 10, 12)
   for _, row in ipairs(calls.list) do
-    if row.region == "johto" and calls:isThere(row) then
+    if row.region == "johto" and calls:isThere(row) and not row.sells then -- homecalls.lua has those
       index = index + 1
       ringing(row, index)
     end
