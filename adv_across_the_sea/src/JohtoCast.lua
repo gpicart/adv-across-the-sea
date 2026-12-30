@@ -236,7 +236,7 @@ JohtoCast.murkrow = {
 
 JohtoCast.whirlpool, JohtoCast.smallWhirlpool = WhirlpoolArt.whole, WhirlpoolArt.small
 
-for _, file in ipairs({ "JohtoPeople", "JohtoBeasts", "LeagueCast" }) do
+for _, file in ipairs({ "JohtoPeople", "JohtoBeasts", "LeagueCast", "RedGyaradosArt" }) do
   for name, one in pairs(require(folder .. file)) do JohtoCast[name] = one end
 end
 for name in pairs(require(folder .. "JohtoHeroes")) do JohtoCast[name] = { wide = true, dressed = true } end
