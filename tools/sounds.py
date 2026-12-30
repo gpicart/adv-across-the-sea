@@ -3,8 +3,7 @@
 
     tools/sounds.py            writes adv_across_the_sea/art/sounds/*.ogg
 
-Every wave is computed here, as a Game Boy's square channels would play it:
-nothing comes from a game.  It needs ffmpeg.
+Every wave is computed here: nothing comes from a game.  It needs ffmpeg.
 """
 import math
 import pathlib
@@ -16,23 +15,23 @@ RATE = 32000
 OUT = pathlib.Path(__file__).resolve().parent.parent / "adv_across_the_sea" / "art" / "sounds"
 
 
-def square(phase, duty):
-    """A square with its corners rounded, softer to the ear."""
-    turn = phase % 1
-    return math.tanh(6 * math.sin(2 * math.pi * turn) + 6 * (0.5 - duty))
+def soft(phase):
+    """A round tone: a sine with a little of the next two above it."""
+    turn = 2 * math.pi * phase
+    return math.sin(turn) + 0.18 * math.sin(2 * turn) + 0.08 * math.sin(3 * turn)
 
 
 def alarm():
-    """The siren of TEAM ROCKET's hideout: it climbs five times."""
-    times, each, low, high = 5, 0.44, 620, 1240
-    phase, out = 0.0, []
-    for at in range(int(times * each * RATE)):
-        turn = at / RATE % each / each
-        rise = min(1, turn / 0.62)
-        phase += low * (high / low) ** rise / RATE
-        gate = min(1, turn / 0.02) * min(1, (1 - turn) / 0.14)
-        voice = 0.7 * square(phase, 0.5) + 0.3 * square(phase * 1.5, 0.25)
-        out.append(voice * gate * 0.22)
+    """The alarm of TEAM ROCKET's hideout: two low notes in turn, three times."""
+    times, each, notes = 3, 0.3, (587.33, 440.0)
+    out = []
+    for step in range(times * len(notes)):
+        phase, count = 0.0, int(each * RATE)
+        for at in range(count):
+            phase += notes[step % len(notes)] / RATE
+            turn = at / count
+            gate = min(1, turn / 0.06) * min(1, (1 - turn) / 0.35)
+            out.append(soft(phase) * gate * 0.13)
     return out
 
 

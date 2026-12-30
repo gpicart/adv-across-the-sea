@@ -1,11 +1,11 @@
--- The golden PERSIAN of TEAM ROCKET's hideout, on a plinth with their letter:
--- there is a camera behind its eyes, whose light goes by now and then.
+-- The golden PERSIAN of TEAM ROCKET's hideout, as slim as the plinth with their
+-- letter: there is a camera behind its eyes, whose light goes by now and then.
 local Picture = require((...):gsub("[^.]+$", "") .. "Picture")
 
 local PersianStatue = {}
 
 local WIDE, HIGH = 48, 48 -- three cells, of which it stands in the middle one
-local LEFT, TOP = 9, 4
+local LEFT, TOP = 16, 3
 local FRAMES = 16 -- two seconds
 
 local COLORS = {
@@ -16,50 +16,51 @@ local COLORS = {
 }
 
 local STATUE = {
-  "......###.......###.......",
-  ".....#kkk#.....#kkk#......",
-  ".....#kddk#####kddk#......",
-  ".....#kdoyyyyyyyodk#......",
-  "......#oWWYrrrYyyo#.......",
-  "......#WWYrWRrryyo#.......",
-  ".....#WYYYrRRrryyyo#......",
-  ".....#YYYYYrrryyyyo#......",
-  "..##.#YkYYYYyyyykyo#.##...",
-  "..#Yy#YekkYYyykkeoo#yo#...",
-  "...##YYYeekYykeeyyoo##....",
-  ".....#YYYYYYyyyyyoo#......",
-  "...##yYYYYkkkyyyyood##....",
-  "..#Yy#yYYYYkyyyyoo#oo#....",
-  "..##..#yYkkykkyoo#..##....",
-  ".......##yYYyyo##....###..",
-  ".......#dooooood#...#Yyo#.",
-  "......#WYYYYyyyyo#..#o#o#.",
-  "......#WYYYYyyyyoo#..#.o#.",
-  ".....#WYYYYYyyyyyo#...#o#.",
-  ".....#WYYoYYyyoyyoo#.#oo#.",
-  "....#WYYYoYYyyoyyyoo#oo#..",
-  "....#YYYdYYYkyydyyyo#o#...",
-  "....#YYYdYYYkyydyyyoo#....",
-  "....#yYYdYYYkyydyyoo#.....",
-  "....#oyydWYYkyyodyoo#.....",
-  ".....###YkYkkykyo###......",
-  ".....aa##########a........",
-  "....abbbbbbbbbbbbca.......",
-  "....abcccccccccccfa.......",
-  "....aabbbbbbbbbbbaa.......",
-  ".....abfffffffffca........",
-  ".....abaaaaaaaaafa........",
-  ".....ababnnnnbbafa........",
-  ".....ababnbbnbbafa........",
-  ".....ababnnnnbbafa........",
-  ".....ababnbnbbbafa........",
-  ".....ababnbbnbbafa........",
-  ".....abaaaaaaaaafa........",
-  ".....abfffffffffca........",
-  "....aabbbbbbbbbbbaa.......",
-  "....abcccccccccccfa.......",
-  "....afffffffffffffa.......",
-  ".....aaaaaaaaaaaaa........",
+  "..##.......##..",
+  ".#kk#.....#kk#.",
+  ".#dkY#####ykd#.",
+  "..#YWYrrryyo#..",
+  "..#WWrWRrryo#..",
+  "..#WYrRRrryo#..",
+  "..#YYYrrryyo#..",
+  "#.#kkYYyyykk#.#",
+  ".##YeekYkeeo##.",
+  "..#YYeYYyeyo#..",
+  "###YYYkkkyyo###",
+  "..#oYYYkyyyo#..",
+  "...#oYkykyo#...",
+  "....#oyyyo#....",
+  "....#oYyyo#....",
+  "....#WYyyo#....",
+  "...#WYYyyyo#...",
+  "...#WYYyyyo#...",
+  "...#WYYyyyo#...",
+  "..#WYYYyyyyo#..",
+  "..#WYoYyyoyo#..",
+  "..#YYoYyyoyo#..",
+  "..#YYdYkydyo#..",
+  ".#YYYdYkydyyo#.",
+  ".#YYYdYkydyyo#.",
+  ".#yYYdYkydyyoo#",
+  "#oyyYdYkydyoYo#",
+  "#oykYkykykyood#",
+  "###############",
+  "abbbbbbbbbbbbca",
+  "abcccccccccccfa",
+  "aabbbbbbbbbbbaa",
+  ".abfffffffffca.",
+  ".abaaaaaaaaafa.",
+  ".ababnnnnbbafa.",
+  ".ababnbbnbbafa.",
+  ".ababnnnnbbafa.",
+  ".ababnbnbbbafa.",
+  ".ababnbbnbbafa.",
+  ".abaaaaaaaaafa.",
+  ".abfffffffffca.",
+  "aabbbbbbbbbbbaa",
+  "abcccccccccccfa",
+  "afffffffffffffa",
+  ".aaaaaaaaaaaaa.",
 }
 
 -- How the light of the eyes comes and goes, by picture; the rest of the time
