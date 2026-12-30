@@ -79,14 +79,15 @@ local RADIO = {
 local CABINET = { { "say", "A cabinet full of sweets. There's a\ndraft behind it…" } }
 
 -- As Crystal's: stone, two stands of goods, and the straw floor behind them.
+-- Few things and bare walls: the goods are what one looks at.
 local SHOP_THINGS = {
-  { "shopGround", 0, 4 }, { "shopRadio", 0, 0 }, { "paperWindow", 2, 0 }, { "sweetsBanner", 4, 0 },
-  { "towerDown", 6, 0 }, { "chinaCupboard", 8, 0 }, { "shopCushion", 1, 2 }, { "shopCounter", 2, 2 },
-  { "sweetsStand", 0, 3 }, { "keepsakesStand", 6, 3 }, { "shopMat", 3, 7 }, { "smallPine", 9, 6 },
+  { "shopGround", 0, 4 }, { "shopRadio", 0, 0 }, { "paperWindow", 2, 0 }, { "towerDown", 6, 0 },
+  { "shopCushion", 1, 2 }, { "shopCounter", 2, 2 }, { "sweetsStand", 0, 4 }, { "keepsakesStand", 6, 4 },
+  { "shopMat", 3, 7 },
 }
 
 local SWEETS = "RAGECANDYBAR, in red and in blue.\nThey're only for show."
-local KEEPSAKES = "Fans, sweets and MAGIKARP of clay.\n“Greetings from MAHOGANY TOWN!”"
+local KEEPSAKES = "Jars of sweets and MAGIKARP of clay.\n“Greetings from MAHOGANY TOWN!”"
 
 local MAGIKARP = {
   { "ifSet", "HIDEOUT_GONE", yes = {
@@ -150,7 +151,6 @@ return {
     signs = {
       { 0, 5, SWEETS }, { 1, 5, SWEETS }, { 2, 5, SWEETS }, { 3, 5, SWEETS },
       { 6, 5, KEEPSAKES }, { 7, 5, KEEPSAKES }, { 8, 5, KEEPSAKES }, { 9, 5, KEEPSAKES },
-      { 4, 1, "“101 ways to eat RAGECANDYBAR.”" },
       { 0, 1, RADIO },
     },
     scenes = { { var = "ROCKETS", is = 2, steps = STAIRS } },
