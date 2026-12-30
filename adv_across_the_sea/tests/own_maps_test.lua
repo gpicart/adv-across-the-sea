@@ -63,9 +63,9 @@ t.equal(does(8, 3), "7 1 21", "nor on the far one")
 local high = MapGrid.new({ id = "HIGH", border = "#", grid = [[
   ########
   ##OOOO##
-  #cEuuE##
-  #cEuuE##
-  #cEnEE##
+  #cEuuEc#
+  #cEuuEc#
+  #cEnEEc#
   #cccccc#
 ]], things = {}, doors = {} })
 local function goes(x, y)

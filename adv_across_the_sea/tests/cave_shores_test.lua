@@ -37,6 +37,31 @@ t.equal(meets(2, 2), CAVE + 0x299, "the rock of a high floor goes on in the wall
 t.equal(meets(1, 2), CAVE + 0x299, "and the wall in it")
 t.equal(meets(5, 2), CAVE + 0x299, "also on the other side")
 
+-- The rock between a high floor and a wall is that wall.
+local joined = reader([[
+  ##########
+  ##EuuuuE##
+  ##EEEnEE##
+  #cccccccc#
+  #cEuuE####
+  #cEEEE####
+  ##########
+]])
+local cut = reader([[
+  ##########
+  ###uuuu###
+  ###EEnE###
+  #cccccccc#
+  #cEuu#####
+  #cEEE#####
+  ##########
+]])
+for y = 0, 6 do
+  for x = 0, 9 do t.equal(joined(x, y), cut(x, y), ("no strip of floor at %d,%d"):format(x, y)) end
+end
+t.equal(joined(5, 4), HostTiles.lapped(CAVE + 0x288, HostTiles.LIP),
+  "the end of a high floor goes on behind the wall's corner")
+
 local steps = reader([[
   #########
   #ccccccc#
