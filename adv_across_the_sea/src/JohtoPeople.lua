@@ -247,29 +247,29 @@ JohtoPeople.clair = {
 
 JohtoPeople.will = {
   colors = {
-    ["#"] = { 0, 0, 0 }, a = { 66, 41, 99 }, b = { 99, 66, 148 }, c = { 148, 115, 197 }, d = { 189, 160, 232 },
-    e = { 255, 213, 180 }, f = { 213, 148, 115 }, h = { 115, 57, 65 }, g = { 246, 246, 255 },
-    l = { 180, 172, 213 }, r = { 197, 57, 90 }, s = { 131, 33, 66 }, v = { 57, 57, 74 }, w = { 90, 90, 115 },
-    y = { 246, 197, 74 },
+    ["#"] = { 0, 0, 0 }, b = { 84, 58, 128 }, c = { 136, 110, 182 }, d = { 164, 139, 210 },
+    e = { 255, 213, 180 }, f = { 222, 156, 115 }, h = { 123, 65, 65 }, g = { 240, 240, 255 },
+    l = { 200, 197, 222 }, r = { 205, 65, 106 }, s = { 139, 41, 66 }, v = { 65, 65, 82 }, w = { 41, 41, 49 },
+    y = { 238, 189, 82 }, m = { 176, 136, 60 },
   },
   views = {
     {
-      ".....aaaaa.....", "...aaccccbaa...", "..acddcccbcca..", ".acddccccbccca.", ".acdccccbccccb.",
-      "acccccccbccccba", "acccbccbcccbcca", "#ccbccbebccbcb#", "#cbbcbeeebcbcb#", "#cb#########bb#",
-      "#cb##g###g##bb#", ".abh##eee##hba.", ".ab#hfeeefh#ba.", ".#srvwgggwvrs#.", "herrvvglgvvrreh",
-      "hefsvvyvyvvsfeh", ".hh#vwvvvwv#hh.", "...#rrs#srr#...", "...#vv#.#vv#...", "....##...##....",
+      ".....bbbbb.....", "...bbcccccbb...", "..bcddccbcccb..", ".#cddccccbccc#.", "#ccccccccbcccc#",
+      "#cbcbcccccbcbc#", "#bccbcbcbebcbc#", ".#cbcbcfeeebc#.", "#c####fe####bc#", "#c##gc#f#cg##c#",
+      "#b##gb###bg##b#", "#c#hf##e##fh#c#", "##.#hfeeefh#.##", "..#yvhfffhvy#..", ".#rsvvrgrvvsr#.",
+      "hfs#vvlglvv#sfh", "hffs#vybyv#sffh", ".hh#srmmmrs#hh.", "...#ww#.#ww#...", "....##...##....",
     },
     {
-      ".....aaaaa.....", "...aaccccbaa...", "..acddccccbca..", ".acddccccccbba.", ".acdccccccccba.",
-      "accccccccccccba", "accccccccccccba", "#ccccccccccccb#", "#bcccccccccbbb#", "#bbccbccccbbbb#",
-      "#bbbcbbccbbbbb#", ".abbbbbbbbbbba.", ".aabbabbbabbaa.", ".#sraabbbaars#.", "herrvvaaavvrreh",
-      "hefsvvwvwvvsfeh", ".hh#vvv#vvv#hh.", "...#rv###vr#...", "...#vv#.#vv#...", "....##...##....",
+      "......bbbb.....", "....bbccccbb...", "..bcddcccbccb..", ".#cddcccccccc#.", "#ccccccccccccc#",
+      "#bcccccccccccb#", "#bbcccccccccbb#", "wbbbbcccccbbbbw", ".#bbbbbbbbbbb#.", "wb#bbbbbbbbb#bw",
+      "wb##bbbbbbb##bw", "##.w#bbbbb#w.##", "..#yv##b##vy#..", ".#rsvwwwwwvsr#.", "hfs#vwwwwwv#sfh",
+      "hffs#vvvvv#sffh", ".hh##vvwvv##hh.", "...#rsv#vsr#...", "...#ww#.#ww#...", "....##...##....",
     },
     {
-      "....aaaaa....", "..aaccccbaa..", ".acdddcccbba.", ".accddccccbba", "accdcccccbbb#", "acbcccccccbb#",
-      "#bcbccbcccbb#", ".hebccbbccbb#", ".#####bcbcbb#", "h#g##bbcbcbb#", "h##eefbcbcba.", ".heeffbbabba.",
-      "..hhh#rbaba..", "...#gvrrvaa..", "...#gvrrsv#..", "...#vvsef#...", "....#vhhhv#..", "....#rrs##...",
-      "...#vvv#.....", "....###......",
+      ".....bbbbb....", "...bbcccccbb..", ".##bbcddccccb.", "#ccccbcccccccb", "#cccccccccccc#",
+      ".bccccccccccc#", ".#ccbcccccccb#", ".hecbbccbccbb#", ".h####cccbbbb#", ".##cg##cc#bbb#",
+      ".##bg#bcc#bb#.", ".fe###fcc#bb#.", "..heeffb#cb#..", "...hhhfh#b....", "....#rvv##....",
+      "...#gvyrr#....", "...#lsefsv#...", "...#msffsvv#..", "....#wvvw##...", ".....####.....",
     },
   },
 }

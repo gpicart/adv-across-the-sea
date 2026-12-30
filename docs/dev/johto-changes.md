@@ -3,7 +3,7 @@
 Johto is in the code but closed (`open` in `adv_across_the_sea/src/Johto.lua`): no way leads there and nothing of it is added to the game. When it opens, these go into [the changelog](../../CHANGELOG.md), and the README and the guide say so.
 
 - The stairs between floors of TIN TOWER, OLIVINE CITY's lighthouse, the RADIO TOWER, TEAM ROCKET's hideout in MAHOGANY TOWN, and the WAREHOUSE and the CELLAR of GOLDENROD CITY are one kind now, SPROUT TOWER's in the colours of each place: a flight seen from its side that goes up, and a well with steps that go down. One goes in sideways, from the floor before them. Before, each place had its own, from one cell to the whole wall.
-- WILL, of the LEAGUE, has a new picture on the map from the front, from behind and from the side: his mask is a thin black band with both eyes in it, and his suit has HeartGold's colours. Before, the mask was a white stain over his face.
+- WILL, of the LEAGUE, has a new picture on the map from the front, from behind and from the side: his hair, his mask with both eyes in it and his suit follow HeartGold's. Before, the mask was a white stain over his face.
 - BLACKTHORN CITY's GYM has ladders like those of a cave between its two floors.
 - In TIN TOWER a folding screen shuts the stairs until you have the RAINBOW WING, in place of the hatch.
 - When somebody battles at your side, LANCE in MAHOGANY's hideout or JESSIE at the end of the SEA MAP, you choose which three of your POKéMON go, and in what order. Before, it was the first three. With three or fewer who can battle nothing is asked. LANCE and JESSIE bring three POKéMON each, trained as well as the foes' best on any DIFFICULTY; they had one. With FRESH START, those over the maximum level stay out of these battles too.
