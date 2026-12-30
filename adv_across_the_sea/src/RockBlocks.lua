@@ -2,7 +2,9 @@
 -- which block (src/HostTiles.lua) each cell is seen as, by where the rock
 -- around it ends.
 local folder = (...):gsub("[^.]+$", "")
+local CaveShores = require(folder .. "CaveShores")
 local HostTiles = require(folder .. "HostTiles")
+local PlateauBlocks = require(folder .. "PlateauBlocks")
 
 local RockBlocks = {}
 
@@ -24,10 +26,8 @@ local FLOOR = CAVE + 0x281
 local CAVES = { cave = FLOOR, boulder = CAVE + 0x282 }
 
 local PIER, PIER_FOOT = 0x1BD, 0x1CD -- planks, and the water at their end
-local POOL, POOL_BANK = CAVE + 0x1A5, CAVE + 0x133
 
 local FALLS = { CAVE + 0x127, CAVE + 0x12F, CAVE + 0x137 }
-local WATER = { pool = true, waterfall = true }
 
 local function side(before, after) return not before and 0 or not after and 2 or 1 end
 
@@ -73,7 +73,10 @@ end
 
 local function rock(grid, x, y, ground)
   local blocks = ROCKS[ground]
-  local function on(dx, dy) return grid:ground(x + dx, y + dy) == ground end
+  local function on(dx, dy)
+    if grid:ground(x + dx, y + dy) == ground then return true end
+    return ground == "wall" and dy == 0 and PlateauBlocks.meetsWall(grid, x + dx, y, -dx)
+  end
   local column, row = side(on(-1, 0), on(1, 0)), rowOf(ground, on(0, -1), on(0, 1))
   if column == 1 and row == 1 then
     for i, bite in ipairs(BITES) do
@@ -92,12 +95,6 @@ end
 local function waterfall(grid, x, y)
   if grid:ground(x, y - 1) ~= "waterfall" then return FALLS[1] end
   return grid:ground(x, y + 1) == "waterfall" and FALLS[2] or FALLS[3]
-end
-
--- Water in a cave, with rocks above it and at its sides.
-local function pool(grid, x, y)
-  local function on(dx, dy) return WATER[grid:ground(x + dx, y + dy)] end
-  return POOL + (on(0, -1) and ACROSS or 0) + side(on(-1, 0), on(1, 0))
 end
 
 local function pier(grid, x, y)
@@ -127,21 +124,26 @@ local function sideDrop(grid, x, y)
   return SIDE_DROPS[letter][grid:letter(x, y - 1) == letter and 2 or 1]
 end
 
+-- The land of a cave: its floor and what lies there, its walls and ledges.
+local function land(grid, x, y, ground)
+  if ground == "wall" then return rock(grid, x, y, ground) end
+  if ground == "drop" then return drop(grid, x, y) end
+  if SIDE_DROPS[grid:letter(x, y)] then return sideDrop(grid, x, y) end
+  return CAVES[ground]
+end
+
 -- The block of a cell; nil when it is none of these.
 function RockBlocks.at(grid, x, y)
   local ground = grid:ground(x, y)
   if ground == "hill" then return hill(grid, x, y) end
-  if ROCKS[ground] then return rock(grid, x, y, ground) end
-  if ground == "pool" then return pool(grid, x, y) end
+  if ground == "pool" then return CaveShores.pool(grid, x, y) end
   if ground == "waterfall" then return waterfall(grid, x, y) end
-  if ground == "drop" then return drop(grid, x, y) end
-  if SIDE_DROPS[grid:letter(x, y)] then return sideDrop(grid, x, y) end
   if ground == "pier" then return pier(grid, x, y) end
   if grid:ground(x, y - 1) == "pier" and ground == "sea" then
     return pierFoot(grid, x, y)
   end
-  if ground == "cave" and grid:ground(x, y - 1) == "pool" then return POOL_BANK end
-  return CAVES[ground]
+  local block = land(grid, x, y, ground)
+  return block and CaveShores.under(grid, x, y, block)
 end
 
 return RockBlocks

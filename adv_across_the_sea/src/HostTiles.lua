@@ -40,9 +40,21 @@ local STEP = 0x10000
 local GREEN = 0x1000
 local GREENS = { [0] = 0x0D3, 0x0D4, 0x0D5, 0x0DB, 0x0DD, 0x0E3, 0x0E4, 0x0E5, 0x102, 0x103, 0x104, 0x105 }
 local SAND = 0x0DC
+-- A block of a cave by the water: its number and, `GREEN` by `GREEN`, which of
+-- `LAPS` goes over it.  Of each block of a lap only what it has and the plain
+-- one has not is seen, and only where what is below it is plain too.
+HostTiles.LAPPED = 0x160000
+HostTiles.CORNERS = { left = 1, right = 2, both = 3 } -- of the land, over water
+HostTiles.BANKS = { middle = 4, left = 5, right = 6, both = 7 } -- where the water ends, over land
+local OPEN, BARE = 0x1AE, 0x281 -- the water of a cave and its floor
+local LAPS = {
+  { plain = OPEN, 0x1B4 }, { plain = OPEN, 0x1B3 }, { plain = OPEN, 0x1B4, 0x1B3 },
+  { plain = BARE, 0x133 }, { plain = BARE, 0x132 }, { plain = BARE, 0x134 }, { plain = BARE, 0x132, 0x134 },
+}
 local PAIRS = { [0] = HostTiles.PAIR, "general__cave", "general__viridian_forest", "general__saffron_city",
   "general__celadon_city", [HostTiles.FROST / STEP] = "general__seafoam_islands",
-  [HostTiles.ICY / STEP] = "general__seafoam_islands", [HostTiles.STONES / STEP] = "general__saffron_city" }
+  [HostTiles.ICY / STEP] = "general__seafoam_islands", [HostTiles.STONES / STEP] = "general__saffron_city",
+  [HostTiles.LAPPED / STEP] = "general__cave" }
 -- What moves, as FireRed counts it (tileset_anim.lua): each of its files has
 -- all its blocks in a frame, and then again in the next.  And the currents,
 -- drawn by us and faster than the sea under them.
@@ -119,6 +131,9 @@ function HostTiles.shore(foam, grass)
   end
   error(("no sand ends in grass as %03X"):format(grass))
 end
+
+-- The number of a block of a cave with one of `LAPS` over it.
+function HostTiles.lapped(block, lap) return HostTiles.LAPPED + lap * GREEN + block - HostTiles.CAVE end
 
 function HostTiles:sheetOf(block)
   local pair, own = HostTiles.nameOf(block)
@@ -216,6 +231,20 @@ function HostTiles:shoreOver(foam, block)
   return out
 end
 
+-- A block of a cave with what the water beside it changes.
+function HostTiles:lapsOver(block)
+  local own, out = block % STEP, {}
+  local lap = LAPS[math.floor(own / GREEN)]
+  local plain = self:block(HostTiles.CAVE + lap.plain, "under")
+  for at, color in pairs(self:block(HostTiles.CAVE + own % GREEN, "under")) do out[at] = color end
+  for _, number in ipairs(lap) do
+    for at, color in pairs(self:block(HostTiles.CAVE + number, "under")) do
+      if color ~= plain[at] and out[at] == plain[at] then out[at] = color end
+    end
+  end
+  return out
+end
+
 -- What is over the people in a block with the tip of a tree.
 function HostTiles:withTip(block, tip)
   local out = {}
@@ -238,6 +267,7 @@ function HostTiles:block(number, name)
   if from == HostTiles.SHORE and not self.kept[block] then
     self.kept[block] = self:shoreOver(self:block(own, name), block)
   end
+  if from == HostTiles.LAPPED and not self.kept[block] then self.kept[block] = self:lapsOver(block) end
   if not self.kept[block] then
     local out, bottom, middle = {}, layer(sheet, own, "bottom", from), layer(sheet, own, "middle", from)
     for at = 0, SIZE - 1 do out[at] = middle[at] or bottom[at] end
