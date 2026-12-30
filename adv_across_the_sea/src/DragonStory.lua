@@ -1,5 +1,8 @@
 -- What the clan of the dragons wants to know of who beat CLAIR, and how she
 -- has to give the badge after all.
+local folder = (...):gsub("[^.]+$", "")
+local DragonGift = require(folder .. "DragonGift")
+
 local DragonStory = {}
 
 -- Whoever talks to the MASTER from one of his sides goes in front of him.
@@ -57,7 +60,9 @@ local QUESTIONS = {
   { "There are strong ones and weak ones.\nAre the strong worth more?", "no" },
 }
 
+-- He remembers it when he chooses the DRATINI.
 local WRONG = {
+  { "set", "MASTER_DOUBTED" },
   { "say", "Hah? I didn't quite catch that…\\pThink about it calmly, and then come\nand tell me again." },
 }
 
@@ -78,6 +83,8 @@ end
 local GIFT = {
   { "say", "Hm… You come at just the right time.\nI have something for you.\\p"
     .. "Take this DRATINI, as a proof that I\nsee your worth." },
+  { "ifSet", "MASTER_DOUBTED", yes = { { "call", "dragonGift", DragonGift.PLAIN } },
+    no = { { "call", "dragonGift", DragonGift.SWIFT } } },
   { "mon", "DRATINI", 15, yes = {
     { "got", "{PLAYER} received a\nDRATINI!" },
     { "var", "DRAGONS", 4 },
