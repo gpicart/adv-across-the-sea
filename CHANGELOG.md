@@ -26,6 +26,7 @@
 - The title screen has a new picture, with a pagoda before the sun, a new ship and new letters.
 - With the RUNNING SHOES you can run everywhere, in every region: in houses, shops, POKéMON CENTERS and GYMS too, and in long grass.
 - With FRESH START, a jingle sounds when a BADGE raises the maximum level of a region, and when winning its LEAGUE ends it.
+- Fixed: the wind of JESSIE, JAMES and MEOWTH's balloon went on blowing after they were gone. It ends once the three are aboard.
 
 ## 0.11.0 (2026-12-28)
 

@@ -61,6 +61,14 @@ function Balloon:sound(moment, name)
   self.engine.Audio.playSe(self.songs[name])
 end
 
+-- The wind that brought it never ends by itself: it blows until the last of
+-- them is where it was going, in the basket or on the ground.
+function Balloon:calm()
+  if self.played.calm then return end
+  self.played.calm = true
+  self.engine.Audio.stopSe(self.songs.comes)
+end
+
 local function part(time, from, length) return math.max(0, math.min(1, (time - from) / length)) end
 
 -- How far above its rest it is, `time` seconds after the start.
@@ -179,7 +187,8 @@ function Balloon:draw(camX, camY)
   love.graphics.setColor(1, 1, 1, 1)
   if self.burst then return self:drawLeak(camX, camY) end
   local time = self.now() - self.since
-  local _, bang = Balloon.times(#self.people)
+  local aboard, bang = Balloon.times(#self.people)
+  if time >= aboard then self:calm() end
   if time >= bang then
     self:blowUp(bang)
     return self:drawLeak(camX, camY)
