@@ -99,10 +99,10 @@ local second = floor(2, { { 2, "UpLeft", 1 }, { 17, "DownRight", 3 } }, {
   },
 })
 
-local third = floor(3, { { 2, "DownLeft", 1 }, { 10, "UpRightPost", 2 }, { 17, "UpRight", 4 } }, {
-  gates = { { "SHUTTER_OPEN", "goldShutter", 16, 3 } },
-  things = { { "down2Right", 2, 0 }, { "floorBoard", 4, 0 }, { "window2on3", 5, 0 }, { "up4Right", 9, 0 },
-    { "notePoster", 10, 0 }, { "window3on3", 12, 0 }, { "flowerBox", 12, 1 }, { "up4Left", 17, 0 },
+local third = floor(3, { { 2, "DownLeft", 1 }, { 13, "UpRight", 2 }, { 17, "UpRight", 4 } }, {
+  gates = { { "SHUTTER_OPEN", "steelShutter", 16, 2 } },
+  things = { { "down2Right", 2, 0 }, { "floorBoard", 4, 0 }, { "window2on3", 5, 0 }, { "notePoster", 8, 0 },
+    { "window3on3", 9, 0 }, { "flowerBox", 9, 1 }, { "up4Left", 13, 0 }, { "up4Left", 17, 0 },
     { "keySlot", 15, 3 }, { "paperDesk", 4, 3 }, { "tapeDesk", 8, 3 },
     { "blueChair", 4, 5 }, { "blueChair", 8, 5 }, { "screenDesk", 3, 6 }, { "screenDesk", 7, 6 },
     { "screenDesk", 11, 6 }, { "blueChair", 3, 8 }, { "blueChair", 7, 8 }, { "blueChair", 11, 8 },
@@ -123,7 +123,7 @@ local third = floor(3, { { 2, "DownLeft", 1 }, { 10, "UpRightPost", 2 }, { 17, "
   },
   signs = {
     { 4, 1, "3F OFFICES" },
-    { 10, 1, "MUSIC FOR POKéMON\nwith your host, BEN" },
+    { 8, 1, "MUSIC FOR POKéMON\nwith your host, BEN" },
     { 15, 3, S.CARD_SLOT },
   },
 })

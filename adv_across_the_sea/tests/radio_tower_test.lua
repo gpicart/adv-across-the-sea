@@ -83,6 +83,17 @@ for i, cell in ipairs(cells) do
   local under = blocks.list[cell.open].cell
   t.check(under.x == cell[1] and under.y == cell[2], "and that of the floor under it")
 end
+-- The shutter goes from the wall behind to the one in front, with nothing left
+-- to walk by, and its picture ends where the floor does.
+local closed, column = {}, cells[1][1]
+for _, cell in ipairs(cells) do closed[cell[2]] = cell.solid end
+for y = 0, #tower.room.plan - 1 do
+  t.equal(closed[y] or false, blocks:cell(column, y).coll == 0, "the shutter closes the floor of row " .. y)
+end
+local shutter = Kit.module("Furniture").pieces[tower.gates[1][2]].draw()
+t.equal(shutter.height, (cells[#cells][2] - cells[1][2] + 1) * 16, "it is as long as its cells")
+t.check(shutter.pixels[(shutter.height - 1) * shutter.width + 8], "and reaches the wall in front")
+
 for id, place in pairs(places) do
   if place.room then t.check(#Kit.module("RoomBlocks").new(place).list < 1024, id .. " has few enough blocks") end
 end

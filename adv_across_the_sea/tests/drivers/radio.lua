@@ -128,7 +128,7 @@ local function tower()
   beat(floor(3), "marc")
   talkTo(floor(3), 15, 4, "up", "card-slot")
   Kit.check(not flag("SHUTTER_OPEN"), "nobody opens it without the CARD KEY")
-  climb(floor(3), 10, 2, "right", floor(4), "to the fourth")
+  climb(floor(3), 13, 2, "right", floor(4), "to the fourth")
   for _, name in ipairs({ "radio9", "rich" }) do beat(floor(4), name) end
   climb(floor(4), 2, 2, "left", floor(5), "and to the top")
 end

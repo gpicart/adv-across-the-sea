@@ -31,6 +31,15 @@ local function checkPeople(place, thing)
   end
 end
 
+-- In the RADIO TOWER, those that go up end against a wall, never in the open.
+local function checkWall(place, room, thing)
+  local side = thing[1]:match("^studioUp(%a+)$")
+  if not side then return end
+  local x = side == "Left" and thing[2] - 1 or thing[2] + 2
+  t.check(side == "Left" or side == "Right", place.id .. ": its stairs need no post")
+  t.check(room:cell(x, thing[3]).coll ~= 0, ("%s: a wall at %d,%d"):format(place.id, x, thing[3]))
+end
+
 local count = 0
 local function checkDoor(place, room, door)
   local side, what = SIDE[door[3]], ("%s %d,%d"):format(place.id, door[1], door[2])
@@ -50,6 +59,7 @@ for _, place in ipairs(Johto.places) do
   end
   if has then
     local room = RoomBlocks.new(place)
+    for _, thing in ipairs(place.things) do checkWall(place, room, thing) end
     for _, door in ipairs(place.doors) do if SIDE[door[3]] then checkDoor(place, room, door) end end
   end
 end
