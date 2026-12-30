@@ -34,6 +34,7 @@ pictures of the eight rooms approved first.
 | `src/<Room>Wall.lua` and the like | Its wall, and what is around it |
 | `src/FlatFall.lua` | The falls of VIOLET and ECRUTEAK |
 | `src/GhostSteps.lua` | The way of ECRUTEAK that is not seen: its sparks, and the tile that lights up under who walks it |
+| `src/GymGears.lua`, `src/FoundryWorks.lua` | The gears of OLIVINE, and how they turn |
 
 The drawings of what was deep down there are gone (`SkyShaft.lua`,
 `GhostDeep.lua` and the others that `DeepMaps.lua` drew).

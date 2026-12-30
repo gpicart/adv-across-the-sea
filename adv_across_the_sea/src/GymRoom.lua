@@ -11,6 +11,7 @@ GymRoom.__index = GymRoom
 
 local CELL = 16
 GymRoom.SHADE = { 0.8, 0.8, 0.86 }
+GymRoom.DEEP_SHADE = { 0.72, 0.72, 0.76 }
 GymRoom.GOLD = { { 255, 231, 132 }, { 239, 189, 82 }, { 173, 115, 57 } }
 GymRoom.BLACK = { 0, 0, 0 }
 
@@ -77,18 +78,23 @@ function GymRoom:line(rgb, x, y, toX, toY)
   for i = 0, steps do self:dot(rgb, x + (toX - x) * i / steps + 0.5, y + (toY - y) * i / steps + 0.5) end
 end
 
+-- A packed colour (src/Picture.lua) with `much` left of each of its tones.
+function GymRoom.darker(color, much)
+  local out = 0
+  for i, share in ipairs(much) do
+    local tone = math.floor(color / 32 ^ (i - 1)) % 32
+    out = out + math.floor(math.floor(math.floor(tone * 255 / 31) * share) / 8) * 32 ^ (i - 1)
+  end
+  return out
+end
+
 -- What is there already, darker: `much` is left of each of its three tones.
 function GymRoom:shade(x, y, w, h, much)
   much = much or GymRoom.SHADE
   for line = math.max(0, y), math.min(self.height, y + h) - 1 do
     for column = math.max(0, x), math.min(self.width, x + w) - 1 do
       local at = line * self.width + column
-      local color, out = self.pixels[at] or 0, 0
-      for i, share in ipairs(much) do
-        local tone = math.floor(color / 32 ^ (i - 1)) % 32
-        out = out + math.floor(math.floor(math.floor(tone * 255 / 31) * share) / 8) * 32 ^ (i - 1)
-      end
-      self.pixels[at] = out
+      self.pixels[at] = GymRoom.darker(self.pixels[at] or 0, much)
     end
   end
 end

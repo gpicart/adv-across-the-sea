@@ -160,6 +160,22 @@ session.party = { FIT }
 t.check(notice:foretell(kanto):find(W.allThere, 1, true), "and of one of 20")
 kanto.won = true
 t.equal(notice:foretell(kanto), nil, "nothing of a region that was won")
+-- The jingle: only when the limit goes up or ends.
+local function hasJingle(...) return (select(2, Notice.news(...))) end
+t.equal(hasJingle(hoenn, 24, "hoenn:20"), true, "a badge has a jingle")
+t.equal(hasJingle(hoenn, nil, "hoenn:63"), true, "the League too")
+t.equal(hasJingle(hoenn, 20, nil), false, "arriving does not")
+t.equal(hasJingle(hoenn, 24, "kanto:20"), false, "nor does a higher one of another region")
+t.equal(hasJingle(hoenn, nil, "hoenn:free"), false, "nor does what is over")
+kanto.won, kept.limitTold, session.party = false, "hoenn:15", { BIG }
+local _, isUnlocked = notice:due()
+t.equal(isUnlocked, true, "also with somebody locked")
+local played = {}
+session.party = { FIT }
+engine.Audio = { playFanfare = function(name) played[#played + 1] = name end }
+notice:event("up", true).run(function() end)
+notice:event("here", false).run(function() end)
+t.equal(table.concat(played, " "), "MUS_OBTAIN_SYMBOL", "it is played once")
 for name, words in pairs(W) do Kit.fits(t, words:gsub("%%s", "HOENN"), name) end
 
 t.finish()

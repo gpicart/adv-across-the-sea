@@ -346,7 +346,7 @@ local MODULES = {
   "Apricorns", "KurtBalls", "KurtBallPainter", "KurtsWork", "CornerPrizes", "CornerFlip", "JohtoTrades",
   "FruitTrees", "OwnCalendar", "Boulders", "OwnRematches", "NewBarkFriend", "TitleScreen", "TitlePainter",
   "MapLayouts", "RegionRules", "VoxelDiorama", "SuperVoxel", "DeepMaps", "RoomPcs", "KurtsGlow", "FlatFall",
-  "GhostSteps", "HoleDrop", "BoulderShow",
+  "GhostSteps", "FoundryWorks", "HoleDrop", "BoulderShow",
 }
 
 -- The engine's modules the steps below use, by the name they are given.
@@ -1491,6 +1491,7 @@ local function fitMapViewers(m, engine, mod, maps, kanto)
   end
   m.DeepMaps.install(engine, m.Johto.tag, { m.FlatFall.VIOLET, m.FlatFall.ECRUTEAK, m.KurtsGlow })
   m.GhostSteps.install(engine, m.FlatFall.ECRUTEAK.MAP)
+  m.FoundryWorks.install(engine, "JO_OLIVINE_GYM")
   m.RoomPcs.install(engine, m.Johto.places, m.Homes.places)
   if mod.find(m.VoxelDiorama.ID) then
     m.VoxelDiorama.install(engine, m.RegionRules.new(gameOf):answerFamily(engine.Family))
