@@ -1,6 +1,6 @@
 -- RETRY BOSSES with the buttons: loses to a leader of each region, to one of
--- the Elite Four, to two champions and to a rival, whose scene starts with a
--- step.  YES goes back to before the scene, where he can be fought again; NO
+-- the Elite Four, to two champions, to a rival, whose scene starts with a step,
+-- and to JESSIE and JAMES.  YES goes back to before the scene, where he can be fought again; NO
 -- and OFF are the game's loss, and nobody asks after losing to ATLAS, who only
 -- says goodbye.
 --
@@ -190,6 +190,21 @@ local function rival()
   Kit.finish()
 end
 
+-- JESSIE and JAMES, in MT. MOON.
+local function trio()
+  Kit.go("FR_MT_MOON_B2F", 13, 21, "up")
+  return walk("up")
+end
+local function rocket()
+  again(trio, "rocket")
+  check(Kit.wasSaid("JESSIE and JAMES won"), "the game names both")
+  Kit.step("up")
+  check(Kit.press("a", M.Battle.isActive, 300), "and the three are still in the way")
+  M.Bridge.finishPending("win")
+  settled()
+  Kit.finish()
+end
+
 local function mapmaker()
   setOption("on")
   lose(atlas, "ATLAS")
@@ -241,8 +256,8 @@ local function ordinary()
 end
 
 local PARTS = { leaders = leaders, league = league, rival = rival, mapmaker = mapmaker, no = no, off = off,
-  ordinary = ordinary, johto = johto, lance = lance, wallace = wallace, champion = champBlue }
+  ordinary = ordinary, johto = johto, lance = lance, wallace = wallace, champion = champBlue, rocket = rocket }
 local only = PARTS[os.getenv("PART") or ""]
 return Kit.run("retry", only and { begin, only }
   or { begin, no, off, leaders, Kit.inJohto(johto), Kit.inJohto(lance), league,
-    wallace, champBlue, rival, mapmaker, ordinary })
+    wallace, champBlue, rival, rocket, mapmaker, ordinary })

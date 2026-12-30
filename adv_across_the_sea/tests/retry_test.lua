@@ -5,7 +5,7 @@ local t = Kit.new()
 local RetryBosses = Kit.module("RetryBosses")
 
 local LEADER = { trainerClassName = "LEADER", trainerName = "ROXANNE" }
-local isOn, isRunning, asked, said, went = true, false, nil, {}, nil
+local isOn, isRunning, asked, question, said, went = true, false, nil, nil, {}, nil
 local session = { money = 100, playTime = { hours = 3 } }
 local vm = { isRunning = function() return isRunning end }
 local engine
@@ -17,7 +17,7 @@ engine = {
   Battle = { reset = function() end, update = function() end, _st = LEADER },
   BattleBridge = { reset = function() end, start = function() return "started" end },
   BattleUi = { push = function(text) said[#said + 1] = text end, pump = function() return true end,
-    choiceActive = function() return false end, askYesNo = function(_, answer) asked = answer end },
+    choiceActive = function() return false end, askYesNo = function(text, answer) question, asked = text, answer end },
   Fade = { MODE = { TO_BLACK = 1 }, begin = function(_, _, done) done() end },
 }
 function engine.Space.startScript(script) return engine.Vm.start(vm, script) end
@@ -70,6 +70,13 @@ t.equal(went.x, 4, "goes back to the cell before it")
 t.check(not lose({ trainerClassName = "YOUNGSTER", trainerName = "CALVIN" }, {}), "not after anybody else")
 t.equal(said[1], "whited out", "whose battle ends at once")
 t.check(lose({ trainerClassName = "POKéMON TRAINER", trainerName = "WALLY" }, {}), "WALLY is one")
+t.check(question:find("^ROXANNE won"), "it says who won")
+engine.Battle._st = { trainerName = "JESSIE", trainerB = { name = "JAMES" } }
+t.check(lose({ trainerClassName = "TEAM ROCKET", trainerName = "JESSIE" }, { twoOpponents = true }), "JESSIE and JAMES")
+t.check(question:find("^JESSIE and JAMES won"), "both of them")
+engine.Battle._st = LEADER
+t.check(not lose({ trainerClassName = "TEAM ROCKET", trainerName = "GRUNT" }, {}), "but not a GRUNT")
+t.check(not lose({ trainerClassName = "BUG CATCHER", trainerName = "JAMES" }, {}), "nor another JAMES")
 t.check(not lose(LEADER, { noWhiteout = true }), "not where losing costs nothing")
 t.check(not lose(LEADER, { earlyRival = true, rivalFlags = 1 }), "nor in OAK's lab")
 isOn = false
