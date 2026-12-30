@@ -191,7 +191,8 @@
 --     src/TinPieces.lua, src/TinRoof.lua, src/RuinPieces.lua,
 --     src/RuinLetters.lua), with their PCs (src/RoomPcs.lua),
 --     and their doors (src/Doorways.lua, src/OwnDoors.lua); its people, words
---     and battles are in src/OwnStory.lua, src/JohtoStory.lua,
+--     and battles are in src/OwnStory.lua, src/BusySongs.lua,
+--     src/JohtoStory.lua,
 --     src/SeaFights.lua, src/RocketFights.lua, src/RadioFights.lua,
 --     src/DragonFights.lua, src/HillFights.lua,
 --     src/LeagueRoadFights.lua, src/LeagueFights.lua,
@@ -345,7 +346,7 @@ local MODULES = {
   "HeistStory", "HeistScenes", "RocketRematch", "Tumble",
   "MapItem", "PerfectGift", "LegendSpots", "LegendSpotsJohto", "LegendHunt", "MapmakerJohto", "OwnMapPicture",
   "Johto", "JohtoItems", "OwnBadges", "OwnEscapes", "OwnImport", "OwnMaps", "OwnMapRow", "OwnPictures",
-  "OwnStory", "OwnTrainers", "OwnWilds",
+  "OwnStory", "OwnTrainers", "OwnWilds", "BusySongs",
   "MapThings", "HostTiles", "BugContest", "ContestTag", "OddWilds", "OddEgg", "BugsysMachine", "FarfetchdRun",
   "KenyaLetter",
   "RuinSecrets", "LaprasSong", "Haircuts", "StoreLift", "OwnLeague",
@@ -1716,6 +1717,7 @@ return function(mod)
   local air = kantosAir(m, engine, mod, kanto, regions[1].region.sprites)
   local radio, music = newRadio(m, engine, mod, here, pictures, newStations(m, engine, johto, region, air),
     crystalSongs(johto))
+  if johto then m.BusySongs.ofRegion(engine, johto):install(engine.AudioPolicy) end
   if johto then function johto.daily.ruins.isCalling() return music:isCalling(m.RadioSignals.UNOWN) end end
   installPokepad(m, engine, mod, options, { here = here, limit = lock.limit,
     today = newToday(m, engine, mod, johto, here, trainers, air),
