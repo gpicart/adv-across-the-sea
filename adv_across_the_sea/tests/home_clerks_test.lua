@@ -39,9 +39,11 @@ t.equal(#marts._byKey[key].items, 4, "what the engine sells")
 local kept, seen, flags = {}, {}, {}
 local save = { get = function(_, name) return kept[name] end, set = function(_, name, value) kept[name] = value end }
 local none = function() end
+local inRoom = {} -- those the engine made on entering, each with a copy of what the map said
 local engine = { Map = { current = home.id }, Space = { getStore = none },
   Flags = { setFlag = function(_, _, flag, isOn) flags[flag] = isOn end },
-  Objects = { removeObject = function(id) seen[id] = nil end, addObject = none, syncFlagVisibility = none,
+  Objects = { find = function(id) return inRoom[id] end,
+    removeObject = function(id) seen[id] = nil end, addObject = none, syncFlagVisibility = none,
     refreshGraphics = none, copyObjectXYToPerm = none, setObjectXY = function(id, x, y) seen[id] = x .. "," .. y end } }
 local FLAG = 7
 local service = { isOn = function() return true end, missing = function() return 0 end,
@@ -79,6 +81,9 @@ t.equal(offered(), "SHOP ITEMS TMs MOVE TUTOR", "ours, and whose mod is in")
 clerks:hire("items")
 clerks:put("items", 7, 5)
 t.equal(objects[2].scriptKey, "theirs", "does what that mod says")
+inRoom[2] = { def = { scriptKey = "quiet" } }
+clerks:showAll()
+t.equal(inRoom[2].def.scriptKey, "theirs", "also who was there on entering")
 service.missing = function() return 2 end
 clerks:showAll()
 t.check(bundle.text[objects[2].scriptKey]:find("2 BADGES more"), "or says what is missing")

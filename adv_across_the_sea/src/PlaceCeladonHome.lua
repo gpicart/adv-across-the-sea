@@ -34,7 +34,7 @@ return {
   },
   things = { { "homeBed", 0, 1 }, { "homeDesk", 8, 1 } },
   -- To the street, whose `at` is in src/CeladonHouse.lua, and to the yard.
-  doors = { { 6, 9, "down", to = "FR_CELADON_CITY" }, { 6, 1, "opening", to = ID .. "_YARD", at = 1 } },
+  doors = { { 6, 9, "down", to = "FR_CELADON_CITY" }, { 6, 1, "opening", to = ID .. "_YARD", at = 3 } },
   people = HomeClerks.people(ID, 4, 5),
   scenes = { { var = "CELADON_HOME_PRESENT", is = 0, steps = PRESENT } },
   signs = {
