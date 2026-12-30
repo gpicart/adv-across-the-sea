@@ -2,6 +2,7 @@
 
 Johto is in the code but closed (`open` in `adv_across_the_sea/src/Johto.lua`): no way leads there and nothing of it is added to the game. When it opens, these go into [the changelog](../../CHANGELOG.md), and the README and the guide say so.
 
+- In Johto's scenes, whoever comes walks in from off the screen or by a door, and leaves the same way: SILVER in CHERRYGROVE CITY, AZALEA TOWN, OLIVINE CITY, VICTORY ROAD and TEAM ROCKET's hideout, LANCE at the LAKE OF RAGE, ARIANA, FLORIA, CLAIR, the DIRECTOR of the RADIO TOWER, EUSINE below BURNED TOWER and ILEX FOREST's FARFETCH'D. ARCHER and ARIANA, and SILVER in SPROUT TOWER, are gone in the dark, as in Crystal. Before, they came out of nowhere or vanished before your eyes.
 - With Advance Day, a night slept to the next day counts for what comes by days in Johto too: the fruit trees, KURT's work, the haircuts, the shows of the RADIO, the BUG CONTEST and SILVER's week.
 - The paths of Johto end in grass on every side: where they are narrow, round their signs, by the ledges and at the doors of the gates, as ROUTE 43's. Before, some were cut straight, and strips of grass stood in the sand.
 - EUSINE has his own song when he comes in, on CIANWOOD CITY's beach and in TIN TOWER, with the songs of Crystal, Gold or Silver, and SUICUNE's in his battle. On the beach he walks in from down the shore and leaves the same way. Before, he came out of nowhere, a few steps from you.

@@ -68,8 +68,9 @@ return {
         .. "It must be a POKéMON. If somebody\nsoaked it, it would show itself!\\p"
         .. "I know! I'll ask my sister to lend us\nher bottle. See you at the shop!" },
       { "ifFacing", "up", yes = {
-        { "walk", "floria", "left", "down", "down", "left", "left", "left", "left", "left" } },
-        no = { { "walk", "floria", "down", "down", "left", "left", "left", "left", "left", "left" } } },
+        { "walk", "floria", "left", "down", "down", "left", "left", "left", "left", "left", "left", "left", "left" } },
+        no = { { "walk", "floria", "down", "down",
+          "left", "left", "left", "left", "left", "left", "left", "left", "left" } } },
       { "leave", "floria" },
       { "set", "FLORIA_OFF_ROAD" },
       { "clear", "FLORIA_OFF_SHOP" },

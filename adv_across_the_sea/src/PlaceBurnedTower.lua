@@ -109,8 +109,8 @@ local AWAKE = {
 
 -- To the ladder, round whoever stands beside him.
 local function goes(...) return { { "walk", "eusine", ... } } end
-local AWAY = { "ifFacing", "right", yes = goes("down", "left", "left", "down", "down", "left"),
-  no = goes("left", "down", "left", "down", "down", "left") }
+local AWAY = { "ifFacing", "right", yes = goes("down", "left", "left", "down", "left"),
+  no = goes("left", "down", "left", "down", "left") }
 
 local THANKS = {
   { "walk", "eusine", "!" },

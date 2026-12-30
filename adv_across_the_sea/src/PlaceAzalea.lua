@@ -3,7 +3,7 @@
 local times = require((...):gsub("[^.]+$", "") .. "WayLists").times
 
 local WEST = 11 -- the column where Silver catches up with the player
-local COMES_FROM = { x = 17, y = 12 }
+local COMES_FROM = { x = 19, y = 12 } -- out of sight from there
 
 local function walk(who, ...)
   local out = { "walk", who }
