@@ -15,6 +15,7 @@ local BlockPainter = require(folder .. "BlockPainter")
 local GroundBlocks = require(folder .. "GroundBlocks")
 local MapGrid = require(folder .. "MapGrid")
 local TreeTips = require(folder .. "TreeTips")
+local WoodsAround = require(folder .. "WoodsAround")
 
 local MapBlocks = {}
 MapBlocks.__index = MapBlocks
@@ -30,7 +31,8 @@ function MapBlocks.new(grid, things)
   for y = 0, grid.height - 1 do
     for x = 0, grid.width - 1 do self.numbers[#self.numbers + 1] = self:number(x, y) end
   end
-  self.border = self:borderOf(grid.place)
+  self.border, self.borderWidth, self.borderHeight = self:borderOf(grid.place), BORDER, BORDER
+  if grid.place.woods then self:addWoods() end
   return self
 end
 
@@ -92,7 +94,19 @@ function MapBlocks:groundAt(x, y, key)
   return self.feet[key] and GroundBlocks.withTip(self.grid, x, y, tile) or tile
 end
 
--- What is seen past the edges, out of a map of nothing but the place's border.
+-- What is seen past the edges of a place among trees.
+function MapBlocks:addWoods()
+  local grid, pattern, out = self.grid, WoodsAround.pattern(self.grid), {}
+  for row = 0, pattern.height - 1 do
+    for column = 0, pattern.width - 1 do
+      local x, y = pattern.at(column, row)
+      out[#out + 1] = self:plainNumber(GroundBlocks.at(grid, x, y), grid:cell(x, y, {}).behavior)
+    end
+  end
+  self.border, self.borderWidth, self.borderHeight = out, pattern.width, pattern.height
+end
+
+-- And of any other, out of a map of nothing but the place's border.
 function MapBlocks:borderOf(place)
   local row, out = place.border:rep(BORDER), {}
   local grid = MapGrid.new({ id = place.id, cold = place.cold, grid = table.concat({ row, row }, "\n") })
@@ -116,7 +130,7 @@ function MapBlocks:layout()
   end
   return {
     width = grid.width, height = grid.height, trueWidth = grid.width, trueHeight = grid.height,
-    borderWidth = BORDER, borderHeight = BORDER, borderMids = self.border, cells = cells,
+    borderWidth = self.borderWidth, borderHeight = self.borderHeight, borderMids = self.border, cells = cells,
   }
 end
 
