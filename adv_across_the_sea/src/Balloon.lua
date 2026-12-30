@@ -73,6 +73,14 @@ function Balloon:sound(moment, name)
   self.engine.Audio.playSe(self.songs[name])
 end
 
+-- The wind that brought it never ends by itself: it blows until the last of
+-- them is where it was going, in the basket or on the ground.
+function Balloon:calm()
+  if self.played.calm then return end
+  self.played.calm = true
+  self.engine.Audio.stopSe(self.songs.comes)
+end
+
 local function part(time, from, length) return math.max(0, math.min(1, (time - from) / length)) end
 
 -- How far above its rest it is, `time` seconds after the start.  `high`: up
@@ -206,6 +214,7 @@ function Balloon:draw(camX, camY)
   for i = 1, #self.people do
     if time >= COMES + NEXT * (i - 1) then self:sound(i, "hop") end
   end
+  if time >= aboard then self:calm() end
   if self.brings and time >= aboard then self:putDown() end
   if self.brings and time >= bang then
     self.people = nil
