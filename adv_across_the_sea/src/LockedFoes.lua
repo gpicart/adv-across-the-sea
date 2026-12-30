@@ -1,9 +1,8 @@
 -- With FRESH START on, a region is as strong as its game made it.  The mods
 -- that measure the player are given what counts there:
 --
---   * Advance Scaling, only those who can battle, never the BOXES, and never
---     past the best level of the next LEADER, or for a boss, past what takes
---     its team to the limit: it keeps up with the player to the end;
+--   * Advance Scaling, only those who can battle, never the BOXES.  They are
+--     no higher than the limit, and a boss's team ends there too;
 --   * Advance Difficulty, which trains a team by how many badges there are,
 --     the region's alone.
 local LockedFoes = {}
@@ -15,21 +14,15 @@ function LockedFoes.new(engine, limit)
   return setmetatable({ engine = engine, limit = limit, building = 0 }, LockedFoes)
 end
 
--- The most the player's level may count.  Advance Scaling gives a boss's team
--- `bossMargin` levels more, and it ends at the limit.
-function LockedFoes:ceiling(bossMargin)
-  local region = self.limit:region()
-  if self.isBoss then return self.limit:of(region) - bossMargin end
-  return self.limit:ace(region)
-end
-
--- The player's level for Advance Scaling: `average` is its own.
+-- The player's level for Advance Scaling: `average` is its own.  It gives a
+-- boss's team `bossMargin` levels more, which may not pass the limit.
 function LockedFoes:reference(average, bossMargin)
   local team, able = self.engine.Runtime.getSession().party, {}
   for _, mon in ipairs(self.limit:able(team)) do
     if not self.engine.Pokemon.isEgg(mon) then able[#able + 1] = mon end
   end
-  return math.min(average(able), self:ceiling(bossMargin))
+  local level = average(able)
+  return self.isBoss and math.min(level, self.limit:now() - bossMargin) or level
 end
 
 -- `find`: the mod's own.  It is asked by the table for its level, for the
