@@ -149,11 +149,12 @@ return {
     id = SHRINE,
     mapType = 8, -- an inside
     song = "MUS_RG_VICTORY_ROAD",
-    room = { walls = "dojo", width = 10, height = 10 },
-    things = { { "dragonShrine", 0, 0 }, { "gymMat", 4, 9 } },
+    room = { walls = "dojo", width = 11, height = 11 },
+    things = { { "shrineHall", 0, 0 }, { "silverDragon", 2, 0 }, { "silverDragon", 6, 0 },
+      { "shrineLamp", 3, 6 }, { "shrineLamp", 7, 6 }, { "shrineCornerLeft", 0, 8 }, { "shrineCornerRight", 9, 8 },
+      { "shrineMat", 4, 10 } },
     doors = {
-      { 4, 9, "down", to = LAKE, at = 2 },
-      { 5, 9, "down", to = LAKE, at = 2, aside = true },
+      { 5, 10, "down", to = LAKE, at = 2 },
     },
     people = {
       { "dragonMaster", 5, 2, "down", name = "master", talk = DragonStory.MASTER },
@@ -164,11 +165,11 @@ return {
           { "say", "Silence, please. The MASTER is\nmeditating." },
         } },
       } },
-      { "sage", 7, 5, "left", name = "sage2", talk = {
+      { "sage", 8, 5, "left", name = "sage2", talk = {
         { "say", "Do you know young LANCE? He looks just\nlike our MASTER at his age.\\p"
           .. "It runs in the family." },
       } },
-      { "clair", 4, 9, "up", hidden = "CLAIR_OFF_SHRINE" },
+      { "clair", 5, 10, "up", hidden = "CLAIR_OFF_SHRINE" },
     },
     signs = {},
   },
