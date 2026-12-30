@@ -62,7 +62,8 @@ t.check(count <= 240, count .. " colours, of the 240 that a map can have")
 local _, emerald = Kit.constants()
 local out, flags, taken = { scripts = {}, texts = {} }, {}, {}
 for name, number in pairs(Homes.story.flags) do
-  t.check(number > 0 and number < 0x41 and not taken[number], name .. " has a number of its own")
+  t.check(number > 0 and number < 0x80 and not taken[number], name .. " has a number of its own")
+  t.check(number < 48 or number > 79, name .. " is not among those left for other mods")
   flags[name], taken[number] = Homes.flags + number, true
 end
 local writer = OwnScripts.new({ flags = flags, marts = { homeShop = "shop", homeTms = "tms" },

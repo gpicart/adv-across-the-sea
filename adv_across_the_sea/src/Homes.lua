@@ -13,13 +13,14 @@ local CeladonYard = require(folder .. "PlaceCeladonYard")
 local PlaceBaseYard = require(folder .. "PlaceBaseYard")
 
 -- The first number of what the clerks are hidden with, of the yard's, and of
--- those that hide the visitors of its pen.
-local CLERKS, CELADON_YARD, CELADON_PEN = 16, 8, 56
+-- those that hide the visitors of its pen.  From 48 to 79 they are left for
+-- other mods.
+local CLERKS, CELADON_YARD, CELADON_PEN = 16, 8, 92
 local flags = HomeClerks.addFlags({ [CeladonHouse.SOLD] = 1 }, CeladonHouse.INSIDE, CLERKS)
 HomeYard.addFlags(flags, CeladonYard.yard, CELADON_YARD)
 HomePen.addFlags(flags, CeladonYard.yard, CELADON_PEN)
 -- Hoenn's SECRET BASES, that share theirs.
-local BASES = { clerks = 38, works = 44, pen = 51 }
+local BASES = { clerks = 38, works = 80, pen = 87 }
 HomeClerks.addFlags(flags, HoennBases.HOME, BASES.clerks)
 HomeYard.addFlags(flags, PlaceBaseYard.yard, BASES.works)
 HomePen.addFlags(flags, PlaceBaseYard.yard, BASES.pen)
