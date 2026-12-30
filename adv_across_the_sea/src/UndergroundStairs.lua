@@ -1,7 +1,7 @@
 -- The stairs under Goldenrod City, all of them seen from below: those that go
--- up, all of them into a wall, and the wells that go down, with a rail
--- around them.  Of iron where nobody goes, and of stone in the way under the
--- street.
+-- up, all of them into a wall, and the wells between flowers that go down.  Of
+-- iron where nobody goes, and of stone in the way under the street.  Those by
+-- the wall, seen from the side, are src/SideStairs.lua's.
 local folder = (...):gsub("[^.]+$", "")
 local Picture = require(folder .. "Picture")
 local T = require(folder .. "StudioTones")
@@ -84,21 +84,6 @@ local function falling(c, kind, x, y, w, high)
   end
 end
 
-local function down(kind, wide)
-  local w = wide * CELL
-  return Picture.draw(w, CELL * 2, function(c)
-    falling(c, kind, 1, 3, w - 2, 29)
-    c:box(INK, 0, 0, w, 6)
-    c:box(kind.rail[2], 1, 1, w - 2, 3)
-    c:box(kind.rail[1], 1, 1, w - 2, 1)
-    c:box(kind.rail[3], 1, 4, w - 2, 1)
-    rail(c, kind.rail, 1, 4, 26)
-    rail(c, kind.rail, w - 3, 4, 26)
-    post(c, kind.rail, 0, 23)
-    post(c, kind.rail, w - 5, 23)
-  end)
-end
-
 local LEAF = { o = { 49, 90, 78 }, L = { 186, 230, 138 }, m = { 122, 196, 98 }, d = { 74, 152, 86 },
   p = { 238, 118, 146 }, P = { 255, 206, 216 }, y = { 246, 196, 74 }, Y = { 255, 240, 160 } }
 -- Small bushes, one over another, and one in two with flowers.
@@ -147,7 +132,6 @@ function UndergroundStairs.add(pieces)
   pieces.streetUp = { draw = function() return upInWall(STONE, 2, "EXIT") end, high = 4, flat = true,
     solid = { "..", "..", "##" } }
   pieces.ironUp = { draw = function() return upInWall(IRON, 1) end, high = 4, flat = true, solid = { ".", ".", "#" } }
-  pieces.ironDown = { draw = function() return down(IRON, 1) end, high = 2, flat = true, solid = { "#" } }
   pieces.shopsDown = { draw = function() return grandDown(4, 4) end, high = 4, flat = true,
     solid = { "####", "####", "#..#", "#..#" } }
   pieces.shopsDownWide = { draw = function() return grandDown(6, 4) end, high = 4, flat = true,

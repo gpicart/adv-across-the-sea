@@ -32,6 +32,8 @@ local function person(who, x, y, facing, name, talk, hidden)
     talk = type(talk) == "table" and talk or { { "say", talk } } }
 end
 
+local basementStairs, basementDoor = SideStairs.at("iron", "DownRight", 23, 27)
+
 local BOARD = "NO ENTRY BEYOND THIS POINT"
 
 local tunnel = {
@@ -60,7 +62,7 @@ local tunnel = {
     { "lightTube", 6, 32 }, { "streetUp", 8, 32 }, { "cityMap", 10, 32 },
     { "palmWall", 11, 34 },
     -- Behind the iron door.
-    { "fuseBox", 20, 24 }, { "ventGrille", 22, 24 }, { "redDrum", 24, 25 }, { "ironDown", 22, 27 },
+    { "fuseBox", 20, 24 }, { "ventGrille", 22, 24 }, { "redDrum", 19, 25 }, basementStairs,
     { "drainGrate", 19, 27 }, { "smallCrates", 24, 31 }, { "streetMat", 21, 32 },
   },
   doors = {
@@ -69,7 +71,7 @@ local tunnel = {
     { 18, 7, "opening", to = TUNNEL, at = 4 },
     { 21, 32, "down", to = TUNNEL, at = 3 },
     { 22, 32, "down", to = TUNNEL, at = 3, aside = true },
-    { 22, 28, "ladder", to = SWITCHES, at = 1 },
+    { 23, 27, basementDoor, to = SWITCHES, at = 1 },
     { 4, 3, "ladder", to = SWITCHES, at = 7, aside = true },
     { 9, 35, "ladder", to = SWITCHES, at = 4, aside = true },
   },
