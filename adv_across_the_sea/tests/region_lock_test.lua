@@ -131,13 +131,13 @@ end }
 session.party = { BIG, mon(12), EGG }
 t.equal(levels.reference("boxes", scaling), 12, "Advance Scaling looks at who can battle")
 session.party = { FIT }
-t.equal(levels.reference("party", scaling), 15, "and never past the next LEADER")
+t.equal(levels.reference("party", scaling), 20, "all of their level, also past the next LEADER's")
 local bosses = { isBoss = function(_, id) return id == 1 end }
 local function raised(foe) return levels.apply(foe, { bosses = bosses, scaling = scaling }) end
 t.equal(raised({ trainerId = 1 }) + scaling.BOSS_MARGIN, 20, "a boss keeps up as far as the limit")
-t.equal(raised({ trainerId = 2 }), 15, "and nobody else does")
+t.equal(raised({ trainerId = 2 }), 20, "and the others go by all of the player's level")
 t.check(not pcall(raised, { trainerId = 1, fails = true }), "an error is still one")
-t.equal(levels.reference("party", scaling), 15, "and leaves no boss behind")
+t.equal(levels.reference("party", scaling), 20, "and leaves no boss behind")
 session.party = { mon(17) }
 t.equal(raised({ trainerId = 1 }), 17, "a boss is no higher than who comes asks for")
 t.equal(engine.Trainers.foeFromId(1), 0, "a team is trained by the region's badges")

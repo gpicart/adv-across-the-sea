@@ -70,10 +70,11 @@ With the row on the region is as its game made it:
 - LEVELS (by the BADGES of the other regions) does nothing, and is hidden.
 - The first trip does not turn on Advance Scaling.
 - If the player has Advance Scaling on, it looks only at who can battle, never
-  at the BOXES, and never past the next LEADER's level. A boss (LEADERS, rivals,
-  the League...) goes on up to the limit, where the player's own stop: with +2
-  over a level that ended at the LEADER's, a team at the limit was three levels
-  over PRYCE (gpicart, 2026-12-30).
+  at the BOXES. As those stop at the limit, so does everybody else: the trainers
+  stay five levels under the player's own, the wild ones ten, and a boss
+  (LEADERS, rivals, the League...) two over, never past the limit. It used to
+  end at the next LEADER's level: a team at the limit was three levels over
+  PRYCE, and the others fell five more behind (gpicart, 2026-12-30).
 - Advance Difficulty trains a team by the number of BADGES: it gets those of the
   region alone.
   What the team holds goes by all of them (`exports.badges.count()`), as the
