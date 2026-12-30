@@ -31,6 +31,20 @@ for _, place in ipairs(Kit.module("PlaceGoldenrodUnderground")) do
   end
 end
 
+-- A wall between two rooms, one over the other, is as high as any other: two
+-- rows at least.
+for name, plan in pairs(Kit.module("UndergroundPlans")) do
+  for x = 1, #plan[1] do
+    local last
+    for y, row in ipairs(plan) do
+      if row:sub(x, x):find("[^ #]") then
+        t.check(y - (last or y - 1) ~= 2, ("%s: the wall at %d,%d has its height"):format(name, x - 1, y - 2))
+        last = y
+      end
+    end
+  end
+end
+
 local pole, shadow = Furniture.pieces.salonPole, Picture.color(Picture.SHADOW)
 local seen, hasShadow = {}, false
 for frame = 0, pole.frames - 1 do
