@@ -161,9 +161,39 @@ local function draw(c)
   front(c)
 end
 
+local hidden
+
+-- What stands before the waterfall, the same in all its pictures.
+local function before()
+  if hidden then return hidden end
+  local room = GymRoom.new(DojoFloor.FLOOR)
+  rock(room)
+  DojoFall.things(room)
+  hidden = room.pixels
+  return hidden
+end
+
+-- The streams under the waterfall, where its foam leaves them open.
+local function foot(c)
+  local top = DojoFall.BOTTOM
+  for y = top, DojoFall.CELLS * CELL - 1 do
+    for x = DojoFall.LEFT, DojoFall.LEFT + DojoFall.WIDE - 1 do c:dot(water(x, y), x, y) end
+  end
+end
+
+-- The waterfall alone, in one of its pictures.
+local function fall(frame)
+  local room = GymRoom.new(DojoFloor.FLOOR)
+  foot(room)
+  DojoFall.water(room, frame)
+  for at in pairs(before()) do room.pixels[at] = nil end
+  return { width = DojoFloor.FLOOR.wide, height = DojoFall.CELLS * CELL, pixels = room.pixels }
+end
+
 -- `pieces`: those of src/Furniture.lua.
 function DojoFloor.add(pieces)
   pieces.rockDojo = GymRoom.piece(DojoFloor.FLOOR, draw)
+  pieces.dojoFall = { draw = fall, high = DojoFall.CELLS, flat = true, frames = DojoFall.FRAMES }
   return pieces
 end
 

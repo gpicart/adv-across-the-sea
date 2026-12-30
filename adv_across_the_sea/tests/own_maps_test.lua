@@ -160,6 +160,9 @@ t.equal(tiles:block(3, "under")[0], 400, "a block's colour")
 t.equal(tiles:block(3, "over")[0], nil, "and nothing over it")
 t.equal(tiles:motion(299), "water", "the sea moves")
 t.equal(tiles:motion(3), nil, "a sign does not")
+t.equal(tiles:motion(HostTiles.CAVE + 299), "water", "what falls in a cave does")
+t.equal(tiles:frame("water", HostTiles.CAVE + 299, 1)[0], tiles:frame("water", 299, 1)[0], "as anywhere")
+t.equal(tiles:motion(HostTiles.CAVE + 0x281), nil, "the floor of a cave does not")
 t.equal(tiles:frame("water", 299, 1)[0], Picture.color({ 32, 32, 32 }), "its second frame")
 
 -- A rock of the sea by a pier has the posts of the pier too, on its side only.
