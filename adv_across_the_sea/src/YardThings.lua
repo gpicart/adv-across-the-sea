@@ -71,7 +71,7 @@ end
 function Yard.add(all)
   all.beachHouse = { cells = { 4, 4 }, high = 5, draw = HarbourHomes.nest }
   all.beachHouseTop = { cells = { 4, 0 }, high = 1, draw = roofTop }
-  all.nest = { cells = { 4, 5 }, high = 5, draw = HarbourHomes.nest }
+  all.nest = { cells = { 4, 4 }, high = 5, draw = HarbourHomes.nest }
   all.backMat = { cells = { 2, 1 }, high = 1, flat = true, draw = Yard.mat }
   all.bed = { cells = { 1, 1 }, high = 1, flat = true, draw = bed }
   all.rail = { cells = { 1, 1 }, high = 1, draw = across(true, true) }

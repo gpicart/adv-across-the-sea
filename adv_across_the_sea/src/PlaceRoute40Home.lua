@@ -25,7 +25,7 @@ return {
     "fffffk.kfffff",
   },
   things = { { "beachDesk", 0, 1 }, { "beachBed", 11, 1 } },
-  doors = { { 6, 9, "down", to = "JO_ROUTE_40", at = 1 }, { 6, 1, "opening", to = ID .. "_YARD", at = 1 } },
+  doors = { { 6, 9, "down", to = "JO_ROUTE_40", at = 1 }, { 6, 1, "opening", to = ID .. "_YARD", at = 3 } },
   people = HomeClerks.people(ID, 4, 5),
   scenes = HomeTalk.note("ROUTE_40_HOME_PRESENT", NOTE, { "{PLAYER} got a table, a cushion\nand a doll!",
     "DECOR_SMALL_DESK", "DECOR_WATER_CUSHION", "DECOR_MARILL_DOLL" }),

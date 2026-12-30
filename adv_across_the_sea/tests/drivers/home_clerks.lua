@@ -23,6 +23,7 @@ local PRESENT = Homes.vars + Homes.story.vars.CELADON_HOME_PRESENT
 local HIDDEN = Homes.flags + Homes.story.flags[HomeClerks.flag(HOME, "shop")]
 local PRICE, MONEY, DESK = 5000, 12000, 4
 local page
+local opened = {} -- the scripts of the people of the house
 
 -- The page is the mod's own: it is caught when it is opened.
 local open = HirePage.open
@@ -295,7 +296,7 @@ local function hasMovesets() return Kit.game.mods.exports.adv_movesets ~= nil en
 local function machines()
   visited()
   Kit.session().money = MONEY
-  hires(4, 5, hasMovesets() and Kit.game.mods.exports.adv_items and 2 or 1)
+  hires(4, 5, Kit.game.mods.exports.adv_items and 2 or 1)
   local few = sells("tms-few")
   Kit.check(hasMovesets() and few >= 10 or few == 10, "TMs with no badge: " .. few)
   winAll()
@@ -388,7 +389,14 @@ local function staff()
   leave()
 end
 
+-- What is known of them when the game is opened: a new start of this same one
+-- would keep it.
+local function forgets()
+  for _, who in ipairs(M.Space.bundle.events[HOME].objects) do who.scriptKey = opened[who.localId or who.index] end
+end
+
 local function lends()
+  for _, who in ipairs(M.Space.bundle.events[HOME].objects) do opened[who.localId or who.index] = who.scriptKey end
   visited()
   Kit.session().money = 32600
   if not Kit.game.mods.exports.adv_learn then
@@ -410,14 +418,28 @@ local function lends()
     Kit.press("b", function() return not Message.open and not isBusy() end, 40)
     Kit.finish()
   end
+  local function work(when)
+    for _, who in ipairs(LENT) do
+      speak(who)
+      Kit.press("a", isBusy, 30)
+      U.wait(30)
+      Kit.check(isBusy(), who[1] .. " at work " .. when)
+      Kit.shot("clerk-works-" .. who[1])
+      Kit.press("b", function() return not Message.open and not isBusy() end, 60)
+      Kit.finish()
+    end
+  end
   winAll()
   outAndIn()
-  for _, who in ipairs(LENT) do
-    speak(who)
+  work("with the badges just won")
+  for _, number in ipairs({ 1, 4 }) do
+    local who = LENT[number]
+    Kit.go(HOME, who[2], who[3] + 1, "up")
+    forgets()
+    Kit.saveAndContinue()
+    Kit.finish()
     Kit.press("a", isBusy, 30)
-    U.wait(30)
-    Kit.check(isBusy(), who[1] .. " at work")
-    Kit.shot("clerk-works-" .. who[1])
+    Kit.check(isBusy(), who[1] .. " at work in a game just opened, without going out")
     Kit.press("b", function() return not Message.open and not isBusy() end, 60)
     Kit.finish()
   end
