@@ -96,7 +96,7 @@ function engine.Field.setMetatile(x, y, block) put = { x, y, block } end
 local house = HomeDecor.new(engine, { [home.id] = room }, save)
 house:install()
 local list = decor.context({}, true)
-t.equal(#list.items .. " " .. list.size, "16 16", "sixteen pieces")
+t.equal(#list.items .. " " .. list.size, "16 16", "sixteen places to begin with")
 list.items[1], list.pos[1] = 77, 0x45
 t.equal(kept.homeDecor[home.id].items[1], 77, "written in the save")
 engine.Field.setMetatile(4, 5, FIRST + TABLE)
@@ -107,9 +107,9 @@ engine.Field.setMetatile(4, 5, 3)
 t.equal(put[3] .. tostring(room:tileAt(4, 5)), "3nil", "the floor again")
 local inBase, inRoom = decor.inUse({}, 6)
 t.check(inBase[1] and inBase[2] and not inBase[3] and #inRoom == 0, "one in the base, one in the house, one free")
-for i = 1, 14 do list.items[i] = 77 end
-t.check(not decor.canPlace({}, {}, 77) and decor.canPlace({}, {}, 4), "fourteen dolls, and other things")
-for i = 1, 14 do list.items[i] = 0 end
+for i = 1, 16 do list.items[i] = 77 end
+t.check(decor.context({}, true).size > 16 and decor.canPlace({}, {}, 77), "one more doll, however many there are")
+for i = 1, 16 do list.items[i] = 0 end
 local function floor(behavior, who)
   return { isBase = true, behavior = function() return behavior end, objectAt = function() return who end }
 end

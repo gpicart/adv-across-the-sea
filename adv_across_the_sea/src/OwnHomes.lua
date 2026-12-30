@@ -25,7 +25,9 @@ local HomePc = require(folder .. "HomePc")
 local HomeWorks = require(folder .. "HomeWorks")
 local LentClerks = require(folder .. "LentClerks")
 local LessonPage = require(folder .. "LessonPage")
+local MoreDolls = require(folder .. "MoreDolls")
 local MoveCategory = require(folder .. "MoveCategory")
+local NoDecorLimits = require(folder .. "NoDecorLimits")
 local OwnCalendar = require(folder .. "OwnCalendar")
 local OwnEvents = require(folder .. "OwnEvents")
 local OwnImport = require(folder .. "OwnImport")
@@ -147,6 +149,9 @@ end
 
 function OwnHomes:decorate(pieces)
   local engine = self.engine
+  self.bases = HoennBases.new(engine)
+  NoDecorLimits.install(engine)
+  MoreDolls.new(engine):install(function() return self.bases:whose() end)
   self.decor = HomeDecor.new(engine, self:decorated(pieces), self.save)
   self.decor:install()
   self:staff()
@@ -163,7 +168,6 @@ end
 -- The clerks: how they are put in a room, and the page that hires them.
 function OwnHomes:staff()
   local engine, list = self.engine, HomeClerks.listOf(HoennBases.HOME)
-  self.bases = HoennBases.new(engine)
   self.clerks = HomeClerks.new(engine, self.region.places, self.flags, self.save, LentClerks.new(engine, self.find),
     self.bases)
   HomeLook.install(engine, function(who) return self:sprite(who) end)
