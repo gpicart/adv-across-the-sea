@@ -121,10 +121,21 @@ local function balls()
   return table.concat(out, " ")
 end
 
+-- What the tag in the park shows.
+local function tag()
+  local seen = contest:seen()
+  return seen and ("%s %d %d"):format(seen.mon and seen.mon.species or "none", seen.balls, seen.minutes) or nil
+end
+
 t.equal(poll(), nil, "nothing happens on another day")
+t.equal(tag(), nil, "and there is no tag")
 t.equal(engine.FieldMoves.fromMenu("FLY").ok, true, "and one may fly")
 special("contestStart")
 t.equal(balls(), "5x20", "only PARK BALLS")
+t.equal(tag(), "none 20 20", "nothing caught yet")
+engine.Map.current = "JO_NATIONAL_PARK_GATE"
+t.equal(tag(), nil, "the tag is only in the park")
+engine.Map.current = BugContest.PARK
 t.equal(#session.party .. ":" .. session.party[1].personality, "1:11", "and only the first POKéMON")
 t.equal(engine.ItemsData.displayName(5), "PARK BALL", "under their name")
 t.equal(engine.FieldMoves.fromMenu("FLY").text, "not here", "nobody flies away")
@@ -147,6 +158,7 @@ t.equal(answer .. words[1] .. words[2], "1N123, Lv. 14N123, Lv. 14", "the second
 special("contestKeep")
 t.equal(kept.bug_contest.kept.maxHp, 40, "and gets it")
 t.equal(poll(), nil, "then all is quiet")
+t.equal(tag(), "123 20 20", "the tag tells who was kept")
 
 -- Each way it ends.
 session.playTime.minutes = 24
