@@ -131,3 +131,4 @@ Johto is in the code but closed (`open` in `adv_across_the_sea/src/Johto.lua`): 
 - Fixed: who left a house by its back door stood with their feet on the roof. One comes out on the path now, before the mat, and the roof of ROUTE 40's house hides who is behind it.
 - With the music of Crystal, a place's song goes on, softer, while the jingle of an item, a key item or a TM sounds, as in that game. It stopped before, as it does in Kanto and Hoenn.
 - The DRATINI that the MASTER of the DRAGON'S DEN gives has at least three perfect IVs. If you answered all his questions right at the first try it knows EXTREMESPEED too, as in Crystal; with a wrong answer it has its usual moves. A game saved after the questions, or before them, counts as with no wrong answer.
+- On ROUTE 27 the bank goes on under the rocks that stand between the trees by the sea. It was cut at each of them.

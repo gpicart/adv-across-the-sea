@@ -3,6 +3,7 @@
 -- lies below it.  A block with one of them is one number, as one with the tip
 -- of a tree is (src/TreeTips.lua), and src/HostTiles.lua puts them together.
 local folder = (...):gsub("[^.]+$", "")
+local HillShores = require(folder .. "HillShores")
 local Picture = require(folder .. "Picture")
 
 local WaterEdges = {}
@@ -31,7 +32,7 @@ function WaterEdges.which(left, right) return left and right and "both" or left 
 local function corner(grid, x, y, ground)
   local function on(dx, dy)
     local other = grid:ground(x + dx, y + dy)
-    return other == ground or ground == "sea" and (other == "sand" or other == "hill")
+    return other == ground or ground == "sea" and (other == "sand" or HillShores.isOpen(grid, x + dx, y + dy))
   end
   if grid:letter(x, y) == "%" or not on(0, -1) then return nil end
   return CORNERS[WaterEdges.which(on(-1, 0) and not on(-1, -1), on(1, 0) and not on(1, -1))]

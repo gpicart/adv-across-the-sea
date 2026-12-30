@@ -45,6 +45,20 @@ t.equal(sea(5, 1), "12B:0", "but not by a beach, which ends in foam")
 t.equal(sea(0, 2), "1BE:0", "a pier has no rim")
 t.equal(sea(4, 2):match(":(%d)"), "0", "nor has the sand")
 
+local bank = reader([[
+  tt^^tt
+  tt^^tt
+  ~~~~~~
+]])
+t.equal(bank(1, 2) .. " " .. bank(2, 2) .. " " .. bank(3, 2) .. " " .. bank(4, 2), "123:0 123:0 123:0 123:0",
+  "the bank goes on under a rock that stands between trees")
+local cliff = reader([[
+  tt^^~~
+  tt^^~~
+  ~~~~~~
+]])
+t.equal(cliff(2, 2):match("^%x+"), "12B", "a rock with the sea beside it comes down into the water")
+
 local slabs = reader("oooo\nllll")
 t.equal(slabs(1, 1):match(":(%d)"), "0", "the pool of a park has a curb of its own")
 

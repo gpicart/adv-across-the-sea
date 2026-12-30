@@ -3,6 +3,7 @@
 -- around it ends.
 local folder = (...):gsub("[^.]+$", "")
 local CaveShores = require(folder .. "CaveShores")
+local HillShores = require(folder .. "HillShores")
 local HostTiles = require(folder .. "HostTiles")
 local PlateauBlocks = require(folder .. "PlateauBlocks")
 
@@ -56,13 +57,8 @@ end
 local FEET = { sand = HostTiles.SANDY, sea = HostTiles.WET }
 local AROUND = { { 0, 1 }, { -1, 0 }, { 1, 0 }, { 0, -1 }, { -1, 1 }, { 1, 1 }, { -1, -1 }, { 1, -1 } }
 
--- Whether there is grass, or what grows on it, beside a hill.
 local function isOnLand(grid, x, y)
-  for _, dx in ipairs({ -1, 1 }) do
-    local ground = grid:ground(x + dx, y)
-    if ground ~= "hill" and not FEET[ground] and grid:letter(x + dx, y) ~= "V" then return true end
-  end
-  return false
+  return HillShores.isLand(grid, x - 1, y) or HillShores.isLand(grid, x + 1, y) or HillShores.isOnBank(grid, x, y)
 end
 
 local function footOf(grid, x, y)
