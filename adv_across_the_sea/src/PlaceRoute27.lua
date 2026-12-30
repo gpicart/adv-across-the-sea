@@ -23,8 +23,8 @@ local function ashore(x, y)
     { "say", "Hey!" },
     WayLists.step({ "walk", "welcome" }, along, WayLists.times(up, "run up"), "look up"),
     { "walk", "player", "look down" },
-    { "say", "Hey! Do you know what you've just\ndone?\\pYou put a foot in KANTO!\\p"
-      .. "Look at the map in your POKéPAD if\nyou don't believe me." },
+    { "say", "Hey! Do you know where this road\ngoes?\\pTo the POKéMON LEAGUE!\\p"
+      .. "Go through the TOHJO FALLS and then\nnorth. Show them how it's done!" },
     WayLists.step({ "walk", "welcome" }, WayLists.times(up, "down"),
       WayLists.times(#along, (back:gsub("run ", ""))), "look up"),
     { "var", "LEAGUE_ROAD", 1 },
