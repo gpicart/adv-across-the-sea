@@ -64,9 +64,11 @@ function SummaryFacts:typesOf(mon)
   return types
 end
 
+-- With Advance Items it can have its hidden ability out, which that mod keeps
+-- apart from the game's (its exports.abilities).
 function SummaryFacts:abilityOf(mon)
   local engine = self.engine
-  local id = tonumber(mon.ability or mon.abilityId)
+  local id = engine.abilityOut and engine.abilityOut(mon) or tonumber(mon.ability or mon.abilityId)
     or engine.Pokemon.abilityId(engine.Pokemon.speciesOf(mon), mon.personality) or 0
   local name = engine.Pokemon.abilityName(id)
   return { name = name, words = engine.SummaryData.abilityDescription(id, name) }
