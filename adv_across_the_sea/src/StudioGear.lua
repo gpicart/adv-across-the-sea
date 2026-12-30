@@ -172,20 +172,54 @@ local function records(wide)
   end)
 end
 
--- A shutter seen from its side, three cells long, with its post at each end.
-local function shutter()
-  return Picture.draw(CELL, CELL * 4, function(c)
-    c:box(T.SHADOW, 14, 10, 2, 52)
-    c:box(INK, 2, 2, 12, 61)
-    for y = 9, 56, 6 do
-      c:box(STEEL[1], 3, y, 10, 1)
-      c:box(STEEL[2], 3, y + 1, 10, 3)
-      c:box(STEEL[4], 3, y + 4, 10, 1)
-      for x = 0, 9 do if (x + y / 6) % 6 < 3 then c:dot(GOLD[2], 3 + x, y + 2) end end
+-- Lines of warning, aslant.
+local function stripes(c, x, y, w, h)
+  for line = 0, h - 1 do
+    for column = 0, w - 1 do
+      c:dot((column + line) % 8 < 4 and GOLD[2] or NIGHT[2], x + column, y + line)
     end
-    T.round(c, { GOLD[1], GOLD[2], GOLD[3] }, 1, 1, 14, 9)
-    T.round(c, { GOLD[1], GOLD[2], GOLD[3] }, 1, 55, 14, 8)
-    for x = 3, 11, 4 do c:box(NIGHT[1], x, 4, 2, 3) c:box(NIGHT[1], x, 58, 2, 3) end
+  end
+end
+
+-- The box where a shutter rolls up, seen from above, from the wall behind it
+-- to its front.
+local function shutterTop(c, y, h)
+  c:box(INK, 2, y, 12, h)
+  c:box(STEEL[1], 3, y + 1, 10, h - 1)
+  c:box(STEEL[2], 4, y + 2, 9, h - 2)
+  c:box(STEEL[4], 12, y + 1, 1, h - 1)
+  c:box(INK, 5, y + 3, 6, h - 5)
+  stripes(c, 5, y + 4, 6, h - 7)
+end
+
+-- Its front, down to the floor: the end of the box with a red light, the
+-- slats between their two rails, and the bar they end in.
+local function shutterFront(c, y, h)
+  local foot = y + h - 1
+  c:box(INK, 1, y, 14, h)
+  c:box(STEEL[2], 2, y + 1, 12, 6)
+  c:box(STEEL[1], 2, y + 1, 12, 1)
+  c:box(STEEL[4], 2, y + 6, 12, 1)
+  c:box(INK, 6, y + 2, 4, 4)
+  c:box(LAMPS[1], 7, y + 3, 2, 2)
+  c:dot(WHITE, 7, y + 3)
+  for line = y + 8, foot - 6 do
+    local at = (line - y) % 4
+    c:box(at == 0 and STEEL[1] or at == 3 and STEEL[5] or STEEL[at + 1], 4, line, 8, 1)
+  end
+  c:box(STEEL[2], 2, y + 8, 1, h - 9)
+  c:box(STEEL[4], 13, y + 8, 1, h - 9)
+  stripes(c, 4, foot - 4, 8, 4)
+end
+
+-- The shutter across the way up, seen along it: as high as the wall behind it,
+-- from which it comes, and over the three cells to the wall in front.
+local SHUTTER_TOP, SHUTTER_FRONT, SHUTTER_END = 12, 58, 80
+local function shutter()
+  return Picture.draw(CELL, CELL * 5, function(c)
+    c:box(T.SHADOW, 14, CELL * 2, 2, CELL * 3)
+    shutterTop(c, SHUTTER_TOP, SHUTTER_FRONT - SHUTTER_TOP)
+    shutterFront(c, SHUTTER_FRONT, SHUTTER_END - SHUTTER_FRONT)
   end)
 end
 
@@ -218,7 +252,7 @@ function StudioGear.add(pieces)
   pieces.tapeTower = { draw = rack, high = 2, solid = { ".", "#" } }
   pieces.airTable = { draw = studioTable, high = 3, solid = solids(3, 2, "##") }
   pieces.bigSpeaker = { draw = speaker, high = 2, solid = { ".", "#" } }
-  pieces.goldShutter = { draw = shutter, high = 4, solid = solids(4, 2, "#") }
+  pieces.steelShutter = { draw = shutter, high = 5, solid = { ".", ".", "#", "#", "#" } }
   pieces.keySlot = { draw = slot, high = 1, flat = true }
   return pieces
 end
