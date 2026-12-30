@@ -41,6 +41,7 @@
 - With Advance Day, your houses in CELADON CITY and on ROUTE 40 go by the hour inside too: the sky in their windows and the light on the floor change in the morning, in the evening and at night, when the room is dim, the lamp on the desk is on and the moon comes in. Before, it was always day in there. With COLORS on OFF it still is.
 - With Advance Battle, once you have caught 5 species the professor of the region you are in calls to explain critical captures: the BALL with a trail of gold that shakes only once and never fails. It is told once in a save. In Hoenn PROF. BIRCH waits until you have the POKéNAV's calls, and with CRITICAL CATCH on OFF nobody calls. With Advance Battle 1.2.0 or older it is with 18 species, when they begin there.
 - Fixed: in the GYMS of BLACKTHORN CITY and GOLDENROD CITY, whoever stood behind a low wall or a flower bed seemed to float on it.
+- Calls that made no sense say something else. MOM no longer sews pockets for your eight BADGES: she tells all of NEW BARK TOWN. PROF. OAK does not introduce himself about his odd BALL if you know him from Kanto. Nobody sends you to a place you have already left behind: MT. MOON once you are in CERULEAN CITY, FLASH after ROCK TUNNEL, the farm of ROUTE 39 after the fifth BADGE, or TEAM ROCKET in the news once they are out of SILPH CO. And trainers who talk about a POKéMON of theirs call it by what it has evolved into.
 
 ## 0.11.0 (2026-12-28)
 

@@ -261,4 +261,19 @@ for _, row in ipairs(Kit.module("CallList")) do
   Kit.fits(t, row.words, row.id)
 end
 
+-- PROF. OAK's BALL: he only introduces himself to who does not know him.
+local whole = Kit.module("CallList")
+local oak = { hasNumber = function(_, id) return known[id] == true end, whereIsMapmaker = function() end }
+local asking = Calls.new(engine, { list = whole, contacts = oak, box = {},
+  has = setmetatable({ gsBall = function() return true end }, { __index = function() return function() end end }),
+  save = { get = function(_, key) return bucket[key] end }, clock = function() return clock end,
+  region = function(id) return id == "kanto" and kanto or nil end })
+engine.Map.current, bucket.calls = "EM_LITTLEROOT_TOWN", nil
+known["kanto.professor"] = true
+t.equal(asking:due(true).id, "oak.gsBall.known", "PROF. OAK, to whoever has his number")
+known["kanto.professor"] = nil
+t.equal(asking:due(true).id, "oak.gsBall", "and to whoever has not")
+bucket.calls, known["kanto.professor"] = { ["oak.gsBall"] = 1 }, true
+t.equal(asking:due(true), nil, "one of the two, once in a save")
+
 t.finish()

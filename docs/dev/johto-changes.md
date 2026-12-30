@@ -132,3 +132,4 @@ Johto is in the code but closed (`open` in `adv_across_the_sea/src/Johto.lua`): 
 - With the music of Crystal, a place's song goes on, softer, while the jingle of an item, a key item or a TM sounds, as in that game. It stopped before, as it does in Kanto and Hoenn.
 - The DRATINI that the MASTER of the DRAGON'S DEN gives has at least three perfect IVs. If you answered all his questions right at the first try it knows EXTREMESPEED too, as in Crystal; with a wrong answer it has its usual moves. A game saved after the questions, or before them, counts as with no wrong answer.
 - The fisher who runs to you on ROUTE 27 tells you that the road goes to the POKéMON LEAGUE. He sent you to look for KANTO on the map, which has that road in JOHTO.
+- On ROUTE 27 the bank goes on under the rocks that stand between the trees by the sea. It was cut at each of them.
