@@ -3,7 +3,7 @@
 --
 --   P  her platform    F  its front    s  its steps    g  a grating
 --   .  plates    W  the wall (src/FoundryWall.lua)    R  pipes beside the room
---   o  the pit, where gears turn no more
+--   o  the pit, where gears turn (src/FoundryWorks.lua)
 local folder = (...):gsub("[^.]+$", "")
 local FoundryWall = require(folder .. "FoundryWall")
 local GymGears = require(folder .. "GymGears")
@@ -65,7 +65,7 @@ end
 
 -- The edge of the walks, with yellow stripes.
 local function front(c)
-  local plain = c:front({ { STEEL[4], 0, 8 } }, INK, 8, 5, { 0.72, 0.72, 0.76 })
+  local plain = c:front({ { STEEL[4], 0, 8 } }, INK, 8, 5, GymRoom.DEEP_SHADE)
   return function(left, top, isFirst, isLast)
     plain(left, top, isFirst, isLast)
     for line = 0, 2 do
@@ -77,14 +77,30 @@ local function front(c)
   end
 end
 
--- { x, y, half its width, teeth, metal }.
-local GEARS = { { 216, 216, 36, 14, "brass" }, { 72, 190, 40, 16, "steel" }, { 360, 190, 40, 16, "steel" },
-  { 92, 270, 24, 10, "brass" }, { 340, 270, 24, 10, "brass" }, { 82, 122, 20, 9, "copper" },
-  { 350, 122, 20, 9, "green" }, { 62, 316, 24, 10, "green" }, { 370, 316, 24, 10, "copper" } }
+-- Those at one side of the pit, each turned by another; `at(x)` is where a
+-- column of the left side is.
+local function train(at, metals)
+  local great = GymGears.first(at(72), 190, 40, 16, "steel")
+  local low = GymGears.with(great, at(92), 258, 24, 10, "brass")
+  return { great, low, GymGears.with(great, at(82), 123, 21, 9, metals[1]),
+    GymGears.with(low, at(62), 304, 24, 10, metals[2]) }
+end
 
-local function walks(c)
+local PIT_GEARS = { GymGears.first(216, 216, 36, 14, "brass") }
+for _, side in ipairs({ train(function(x) return x end, { "copper", "green" }),
+  train(function(x) return FoundryFloor.FLOOR.wide - x end, { "green", "copper" }) }) do
+  for _, gear in ipairs(side) do PIT_GEARS[#PIT_GEARS + 1] = gear end
+end
+
+-- All the gears of the room.
+FoundryFloor.GEARS = {}
+for _, list in ipairs({ PIT_GEARS, FoundryWall.GEARS }) do
+  for _, gear in ipairs(list) do FoundryFloor.GEARS[#FoundryFloor.GEARS + 1] = gear end
+end
+
+local function walks(c, drawGear)
   c:tiles("WRoPFsg.", pit)
-  for _, gear in ipairs(GEARS) do GymGears.draw(c, unpack(gear)) end
+  for _, gear in ipairs(PIT_GEARS) do drawGear(c, gear) end
   c:tiles(".", plates)
   c:tiles("g", grating)
   c:rims(".gPFs", INK, STEEL[1], front(c))
@@ -148,13 +164,22 @@ local function lamps(c)
   end
 end
 
-local function draw(c)
-  walks(c)
+local function drawRoom(c, drawGear)
+  walks(c, drawGear)
   platform(c)
   steps(c)
   arrows(c)
-  FoundryWall.draw(c)
+  FoundryWall.draw(c, drawGear)
   lamps(c)
+end
+
+local function draw(c) drawRoom(c, GymGears.draw) end
+
+-- The packed colours of the room, with `drawGear(canvas, gear)` for its gears.
+function FoundryFloor.pixels(drawGear)
+  local room = GymRoom.new(FoundryFloor.FLOOR)
+  drawRoom(room, drawGear)
+  return room.pixels
 end
 
 -- `pieces`: those of src/Furniture.lua.

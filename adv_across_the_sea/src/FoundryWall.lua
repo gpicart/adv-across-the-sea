@@ -16,6 +16,10 @@ local STEEL = { { 222, 231, 239 }, { 198, 206, 222 }, { 173, 181, 206 }, { 148, 
 local BRASS = { { 247, 206, 107 }, { 214, 165, 74 }, { 165, 115, 57 } }
 local FIRE = { { 255, 206, 99 }, { 247, 148, 66 }, { 206, 90, 66 } }
 
+local WHEEL = GymGears.first(216, 44, 34, 14, "steel")
+FoundryWall.GEARS = { GymGears.with(WHEEL, 158, 62, 20, 9, "copper"), GymGears.with(WHEEL, 274, 62, 20, 9, "brass"),
+  WHEEL }
+
 local function sheet(c, x, y)
   c:boxes({ { STEEL[5], 0, 0, 32, 32 }, { STEEL[3], 1, 1, 30, 1 }, { STEEL[3], 1, 1, 1, 30 },
     { STEEL[4], 2, 2, 28, 28 },
@@ -54,7 +58,7 @@ local function fire(x, y)
 end
 
 -- The furnace through the arch, its wheels, and the rim.
-local function arch(c)
+local function arch(c, drawGear)
   local left, right = ARCH.x - ARCH.half - 1, ARCH.x + ARCH.half + 1
   local inside = setmetatable({ dot = function(_, rgb, x, y)
     if y >= 0 and y < ARCH.foot and reach(x, y) <= 54 then c:dot(rgb, x, y) end
@@ -66,9 +70,7 @@ local function arch(c)
       if far <= ARCH.half then c:dot(far <= 54 and fire(x, y) or tone, x, y) end
     end
   end
-  GymGears.draw(inside, 160, 62, 20, 10, "copper")
-  GymGears.draw(inside, 274, 62, 20, 10, "brass")
-  GymGears.draw(inside, 216, 44, 34, 14, "steel")
+  for _, gear in ipairs(FoundryWall.GEARS) do drawGear(inside, gear) end
   for i = 0, 8 do
     local angle = math.pi * i / 8
     c:box(STEEL[6], ARCH.x - 1 + math.floor(-57.5 * math.cos(angle)), ARCH.y - 1 - math.ceil(54.8 * math.sin(angle)),
@@ -103,11 +105,12 @@ local function valve(c, x, y)
   c:box(RED, x, y - 6, 1, 12)
 end
 
-function FoundryWall.draw(c)
+-- `drawGear(canvas, gear)` draws each of its gears.
+function FoundryWall.draw(c, drawGear)
   local right = c.width - 32
   plates(c)
-  arch(c)
-  c:shade(32, HIGH, c.width - 64, 6, { 0.72, 0.72, 0.76 })
+  arch(c, drawGear)
+  c:shade(32, HIGH, c.width - 64, 6, GymRoom.DEEP_SHADE)
   c:box(INK, 160, HIGH, 112, 1)
   for _, left in ipairs({ 0, right }) do
     pipes(c, left)
