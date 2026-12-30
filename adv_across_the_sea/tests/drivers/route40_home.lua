@@ -20,6 +20,8 @@ local PenVisitors = require("mods.adv_across_the_sea.src.PenVisitors")
 local Bag, Marts = require("src.core.game3.bag"), require("src.core.game3.marts")
 local PcMenu, Trees = require("src.ui.game3.pc_menu"), require("src.core.game3.rse.berry_trees")
 local shop, Objects = require("src.ui.game3.shop_menu"), require("src.core.game3.objects")
+local Decor = require("src.core.game3.rse.decoration")
+local DECOR = require("src.core.game3.constants").of("emerald").decorations.byName
 local ITEMS = require("src.core.game3.constants").of("emerald").items.byName
 local ROUTE, HOME, YARD, DOOR, PRICE = House.MAP, House.INSIDE, House.YARD, House.DOOR, House.PRICE
 local PLACE = Homes.places[4].yard
@@ -136,6 +138,23 @@ local function lives()
   Kit.finish()
 end
 
+-- On the floor, where a base does not let them be.
+local function dolls()
+  visited()
+  look("r40-empty", HOME, 6, 6, "up")
+  local list = Decor.context(Kit.session(), false)
+  for i, row in ipairs({ { "WATER_CUSHION", 4, 5 }, { "MARILL_DOLL", 8, 5 }, { "LAPRAS_DOLL", 10, 6 },
+    { "PIKA_CUSHION", 2, 7 } }) do
+    list.items[i], list.pos[i] = assert(DECOR["DECOR_" .. row[1]], row[1]), Decor.encodePos(row[2], row[3])
+  end
+  Kit.go(ROUTE, DOOR.x, DOOR.y + 1, "down")
+  look("r40-dolls", HOME, 6, 6, "up")
+  for i = 1, 4 do
+    local who = Objects.at(Decor.decodePos(list.pos[i]))
+    Kit.check(who and not who.hidden, "the one in place " .. i .. " is seen")
+  end
+end
+
 local function shops()
   visited()
   badges(8)
@@ -241,7 +260,7 @@ local function counter()
   Kit.press("b", function() return not Kit.busy() end, 30)
 end
 
-local PARTS = { { street }, { otherSide }, { lives, shops }, { garden }, { visitors }, { around, counter } }
+local PARTS = { { street }, { otherSide }, { lives, shops }, { garden, dolls }, { visitors }, { around, counter } }
 local first, of = (os.getenv("SHARD") or "0/1"):match("(%d+)/(%d+)")
 local parts = {}
 for i, group in ipairs(PARTS) do
