@@ -184,7 +184,7 @@ local function eighth()
   J.begin("JO_VIOLET_CITY", 31, 43)
   badges("ZE HI PL FO ST MI GL")
   J.setVar("DRAGONS", 1)
-  Kit.go("JO_DRAGON_SHRINE", 5, 4, "up")
+  Kit.go("JO_DRAGON_SHRINE", 5, 3, "up")
   Kit.tap("a", 60)
   for _, button in ipairs({ "b", "a", "b", "a", "b" }) do
     Kit.press("a", M.Boxes.isOpen, 60)

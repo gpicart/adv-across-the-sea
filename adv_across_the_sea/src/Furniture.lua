@@ -36,7 +36,6 @@ local folder = (...):gsub("[^.]+$", "")
 local BurnedFloor = require(folder .. "BurnedFloor")
 local BurnedRuins = require(folder .. "BurnedRuins")
 local CasinoPieces = require(folder .. "CasinoPieces")
-local DragonHall = require(folder .. "DragonHall")
 local CraterFloor = require(folder .. "CraterFloor")
 local DojoFloor = require(folder .. "DojoFloor")
 local FoundryFloor = require(folder .. "FoundryFloor")
@@ -87,6 +86,7 @@ local RuinPieces = require(folder .. "RuinPieces")
 local SagesHall = require(folder .. "SagesHall")
 local SagesThings = require(folder .. "SagesThings")
 local StoreCrates = require(folder .. "StoreCrates")
+local ShrineThings = require(folder .. "ShrineThings")
 local SkyGym = require(folder .. "SkyGym")
 local SouvenirShop = require(folder .. "SouvenirShop")
 local SproutPillar = require(folder .. "SproutPillar")
@@ -205,7 +205,6 @@ Furniture.pieces = {
   redBucket = { draw = FlowerStand.red, high = 2, solid = { ".", "#" } },
   yellowBucket = { draw = FlowerStand.yellow, high = 2, solid = { ".", "#" } },
   blueBucket = { draw = FlowerStand.blue, high = 2, solid = { ".", "#" } },
-  dragonShrine = { draw = DragonHall.inside, high = 10, flat = true, solid = DragonHall.SOLID },
   -- On the floor.
   statue = { pair = DOJO, whole = true, solid = { "..", "#.", ".." },
     rows = { { 0x2D6, 0x2C0 }, { 0x2DE, 0x2D0 }, { 0x2D1, 0x2D8 } } },
@@ -272,6 +271,6 @@ for _, more in ipairs({ FarmPieces, HideoutPieces, HideoutDoor, TowerFloor, Ligh
   KurtsWorkshop, OldShelves, OldWallThings, OldHearth, OldTables, OldPharmacy, SouvenirShop, OldFloorThings,
   OldHomeThings, OldStairs, KimonoThings, GuestThings, StudioPlates, StudioDesks, StudioGear, StudioDecor,
   PottedPlants, StationHall, StationThings, SagesThings, TheatreStage,
-  BurnedFloor, BurnedRuins, PortDoor }) do more.add(Furniture.pieces) end
+  BurnedFloor, BurnedRuins, PortDoor, ShrineThings }) do more.add(Furniture.pieces) end
 
 return Furniture

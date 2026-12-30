@@ -116,6 +116,7 @@ Johto is in the code but closed (`open` in `adv_across_the_sea/src/Johto.lua`): 
 - The spring in ECRUTEAK CITY's pond is a small hill with a waterfall, as those of KANTO's routes, whose water moves and leaves rings on the pond.
 - The whirlpools of ROUTE 41, NEW BARK TOWN and the DRAGON'S DEN are drawn anew, and turn. ROUTE 41's currents run along their way to the whirlpool, with foam at their banks.
 - CHUCK does what he says before his battle: he pulls at the boulder by his side until it comes loose and throws it across the GYM, where it breaks to pieces. Before, there were only his words.
+- The shrine of the DRAGON'S DEN is drawn anew inside, after HeartGold and SoulSilver: a blue dragon winds down each side wall, two dragons of silver stand by the MASTER's mat, and two lamps burn on the old boards. The MASTER sits in the middle of the hall, with no table before him.
 - The sages who watch TIN TOWER say what they wait for: the CLEAR BELL, lost long ago.
 - The waterfalls of MT. MORTAR, TOHJO FALLS, MT. SILVER and the WHIRL ISLANDS move, as KANTO's do, and so does the one behind CHUCK in the GYM of CIANWOOD CITY. Before, their water stood still.
 - The souvenir shop of MAHOGANY TOWN is a shop inside too, laid out as in CRYSTAL: stands of sweets and keepsakes, a stone entrance, and a counter on the straw floor. The men who took it look like shopkeepers now, and sell their own things until LANCE finds the stairs; when its owner is back, she sells hers.
