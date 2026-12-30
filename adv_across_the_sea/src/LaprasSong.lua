@@ -11,7 +11,7 @@ local FRIDAY, VAR = 6, "LAPRAS_DAY"
 
 -- `now()`: the time, as os.time gives it.
 function LaprasSong.new(region, engine, now)
-  return setmetatable({ var = region.vars + region.story.vars[VAR], engine = engine, now = now or os.time },
+  return setmetatable({ var = region.vars + region.story.vars[VAR], engine = engine, now = now or OwnCalendar.now },
     LaprasSong)
 end
 
