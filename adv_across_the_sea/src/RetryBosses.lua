@@ -17,6 +17,9 @@ local CLASSES = {
 }
 -- These share their class with others.
 local NAMES = { MAY = true, BRENDAN = true, WALLY = true, STEVEN = true, SILVER = true, RED = true, LEAF = true }
+-- And these their name too: a BUG CATCHER is called JAMES.  JESSIE is always
+-- the first of the two (src/RocketScenes.lua).
+local TITLES = { ["TEAM ROCKET JESSIE"] = true }
 local WAITING = "sea_retry" -- a phase the engine's battle has nothing to do in
 
 -- `gameCopy`: src/GameCopy.lua.
@@ -25,7 +28,8 @@ function RetryBosses.new(engine, gameCopy, isOn)
 end
 
 function RetryBosses.isBoss(foe)
-  return CLASSES[foe.trainerClassName] == true or NAMES[foe.trainerName] == true
+  local class, name = foe.trainerClassName or "", foe.trainerName or ""
+  return CLASSES[class] or NAMES[name] or TITLES[class .. " " .. name] or false
 end
 
 -- What losing costs nothing: Oak's lab, the Frontier, a battle meant to be lost.
@@ -91,6 +95,12 @@ function RetryBosses:answer(isYes)
   for _, text in ipairs(self.held) do ui.push(text) end
 end
 
+-- One name, or both of a battle against two.
+local function winners(state)
+  local second = state.trainerB and state.trainerB.name
+  return second and state.trainerName .. " and " .. second or state.trainerName
+end
+
 -- In place of the engine's steps, once all is said, while the loss waits.
 function RetryBosses:step(game)
   local battle, ui = self.engine.Battle, self.engine.BattleUi
@@ -98,7 +108,7 @@ function RetryBosses:step(game)
   if ui.choiceActive() then return ui.handleInput(game.input) end
   if self.isAsked or not ui.pump() then return end
   self.isAsked = true
-  local question = battle._st.trainerName .. " won this time.\nGo back to before the battle?"
+  local question = winners(battle._st) .. " won this time.\nGo back to before the battle?"
   ui.askYesNo(question, function(isYes) self:answer(isYes) end)
 end
 
