@@ -4,11 +4,14 @@
 -- what stands in it, what of the player's stands somewhere, and that it is
 -- drawn on coming in.  What a house has is kept in this mod's part of the
 -- save, as the game keeps that of a base: Emerald's numbers and their places.
+local NoDecorLimits = require((...):gsub("[^.]+$", "") .. "NoDecorLimits")
+
 local HomeDecor = {}
 HomeDecor.__index = HomeDecor
 
 local KEY = "homeDecor"
-local SPRITES = 14 -- people a map keeps for dolls and cushions
+local PLACES = 16 -- in a list, until it is full
+local SPRITES = 14 -- people a map keeps for dolls and cushions (src/MoreDolls.lua has the rest)
 local ON_STEP = "SECRET_BASE" -- balloons, notes and the rest that is stepped on
 local OFF = "SecretBase_EventScript_PCCancel"
 
@@ -38,7 +41,8 @@ function HomeDecor:list(mapId)
     self.save:set(KEY, all)
   end
   all[mapId] = all[mapId] or { items = {}, pos = {} }
-  local own, size = all[mapId], self.engine.Decorations.MAX_SECRET_BASE
+  local own = all[mapId]
+  local size = NoDecorLimits.placesOf(own.items, PLACES)
   for i = 1, size do own.items[i], own.pos[i] = own.items[i] or 0, own.pos[i] or 0 end
   return { items = own.items, pos = own.pos, size = size, isPlayerRoom = false }
 end
@@ -81,14 +85,6 @@ function HomeDecor:wrapBlocks()
   end
 end
 
-function HomeDecor:countSprites(list)
-  local count = 0
-  for _, decor in ipairs(list.items) do
-    if decor ~= 0 and self.engine.Decorations.isSprite(decor) then count = count + 1 end
-  end
-  return count
-end
-
 -- A base has its dolls and cushions on desks and mats only: in a house they
 -- can be on the floor too, where nobody is and the way is not to be kept free.
 function HomeDecor:fitsOnFloor(grid, place, id)
@@ -125,10 +121,8 @@ function HomeDecor:wrapRules()
   end
   function decor.showOnMap(...) return self:together(showOnMap, ...) end
   function decor.canPlace(grid, place, id)
-    local room = self:here()
-    if not room or not decor.isSprite(id) then return canPlace(grid, place, id) end
-    if self:countSprites(self:list(room.place.id)) >= SPRITES then return false end
-    return canPlace(grid, place, id) or self:fitsOnFloor(grid, place, id)
+    return canPlace(grid, place, id)
+      or self:here() ~= nil and decor.isSprite(id) and self:fitsOnFloor(grid, place, id)
   end
   self:wrapInUse(context)
 end

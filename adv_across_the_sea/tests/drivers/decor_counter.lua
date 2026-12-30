@@ -133,8 +133,8 @@ local function buys()
   for _ = 1, 10 do Box.add(DESK, Kit.session()) end
   opens(1)
   buy()
-  Kit.equal(Kit.session().money, MONEY, "nothing is paid without room")
-  Kit.equal(owned(DESK), 10, "nor given")
+  Kit.check(Kit.session().money < MONEY, "an eleventh table is sold")
+  Kit.equal(owned(DESK), 11, "and there is room for it")
 end
 
 local function classic()
