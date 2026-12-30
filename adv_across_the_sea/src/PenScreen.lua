@@ -1,49 +1,25 @@
 -- The page of a pen's sign, with the look of the POKéPAD: two groups at a
--- time, each POKéMON in its box by the small picture of the team's screen.
--- Who was never seen is a shape, and a group that is still to come is faint.
+-- time, each POKéMON in its box (src/PenBox.lua).
 local folder = (...):gsub("[^.]+$", "")
 local PadFrame = require(folder .. "PadFrame")
 local PadPainter = require(folder .. "PadPainter")
 local PadPieces = require(folder .. "PadPieces")
+local PenBox = require(folder .. "PenBox")
 
 local PenScreen = {}
 PenScreen.__index = PenScreen
 
 PenScreen.SEEN = 2 -- groups in sight
 
-local S, C, ink = PadPainter.SCREEN, PadPainter.COLORS, PadPainter.ink
+local S, ink = PadPainter.SCREEN, PadPainter.ink
 local HEAD, NOTE, RARE = ink("383c54", nil, true), ink("8c8468", nil, true), ink("be2c2c", nil, true)
-local GRID = { x = 16, y = 31, width = 197, pitch = 33, group = 50, box = 32, top = 14 }
+local GRID = { x = 16, y = 31, width = 197, pitch = 33, group = 50, top = 14 }
 local BAR = { x = S.x + S.width - 5, y = 34, height = 90 }
-local FRAMES_A_SECOND = 4
-local SHAPE = [[vec4 effect(vec4 color, Image image, vec2 at, vec2 screen) {
-  return vec4(color.rgb, color.a * Texel(image, at).a);
-}]]
-local GREY, FAINT = { 0.55, 0.53, 0.5, 1 }, { 0.55, 0.53, 0.5, 0.45 }
 
 function PenScreen.new(engine)
   local frame = PadFrame.new(engine.Font, nil, function(share) engine.Renderer.battleDim = share end)
-  return setmetatable({ engine = engine, frame = frame, pieces = PadPieces.new(frame.font) }, PenScreen)
-end
-
-function PenScreen:drawMon(mon, group, x, y, isHeld)
-  if isHeld then
-    self.pieces:drawHeld(x - 1, y - 1, GRID.box + 2, GRID.box + 2)
-  else
-    love.graphics.draw(self.pieces:box(GRID.box, GRID.box, group.isOpen and "ffffff" or C.wave, C.rule, 4), x, y)
-  end
-  local icon = self.engine.Pokemon.icon(mon.species)
-  if not icon then return end
-  local isShape = not (mon.isSeen and group.isOpen)
-  if isShape then
-    self.shape = self.shape or love.graphics.newShader(SHAPE)
-    love.graphics.setShader(self.shape)
-    love.graphics.setColor(group.isOpen and GREY or FAINT)
-  end
-  local frame = isHeld and not isShape and math.floor(self.frame.age * FRAMES_A_SECOND) % icon.frames or 0
-  love.graphics.draw(icon.image, icon.quads[frame], x, y - 3)
-  love.graphics.setShader()
-  love.graphics.setColor(1, 1, 1, 1)
+  local pieces = PadPieces.new(frame.font)
+  return setmetatable({ frame = frame, pieces = pieces, boxes = PenBox.new(engine, pieces) }, PenScreen)
 end
 
 function PenScreen:drawRight(text, x, y, look)
@@ -56,7 +32,8 @@ function PenScreen:drawGroup(group, y, held)
   local note = not group.isOpen and "NOT YET" or group.isRare and "RARE" or "COMMON"
   self:drawRight(note, GRID.x + GRID.width, y, note == "RARE" and RARE or NOTE)
   for slot, mon in ipairs(group.mons) do
-    self:drawMon(mon, group, GRID.x + (slot - 1) * GRID.pitch, y + GRID.top, slot == held)
+    self.boxes:draw(mon, group.isOpen, GRID.x + (slot - 1) * GRID.pitch, y + GRID.top,
+      slot == held and self.frame.age or nil)
   end
 end
 

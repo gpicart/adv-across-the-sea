@@ -70,25 +70,40 @@ local function isFront(grid, x, y)
   return false
 end
 
--- Whether what is seen from the front of the rock below a high floor, or its
--- stairs, goes on in the front of a wall beside it, `x` + `dx`.
-function PlateauBlocks.meetsWall(grid, x, y, dx)
-  if grid.place.cold or not HIGH[grid:ground(x, y - 1)] then return false end
+-- Whether a cell is the front of the rock below a high floor, or its stairs,
+-- with a wall beside it, at `x` + `dx`.
+local function endsInWall(grid, x, y, dx)
   local ground = grid:ground(x, y)
-  return (ground == "edge" or ground == "stairs")
-    and grid:ground(x + dx, y) == "wall" and grid:ground(x + dx, y + 1) ~= "wall"
+  return not grid.place.cold and (ground == "edge" or ground == "stairs")
+    and HIGH[grid:ground(x, y - 1)] and grid:ground(x + dx, y) == "wall"
+end
+
+-- The same, where the front of that wall is in line with it.
+function PlateauBlocks.meetsWall(grid, x, y, dx)
+  return endsInWall(grid, x, y, dx) and grid:ground(x + dx, y + 1) ~= "wall"
 end
 
 local function edgeOn(grid, x, y, dx, dy)
   local ground = grid:ground(x + dx, y + dy)
   if ground == "edge" and dy == 0 then return alongEnd(grid, x, y) or alongEnd(grid, x + dx, y) end
   if ground == "wall" then
-    if dy == 0 then return PlateauBlocks.meetsWall(grid, x, y, dx) end
+    if dy == 0 then return endsInWall(grid, x, y, dx) end
     return dy < 0 and dx == 0
   end
   if dy > 0 and isFront(grid, x, y) then return false end
   if ground == "upper" then return not isTop(grid, x, y) end
   return ground == "edge" or ground == "top" or ground == "stairs"
+end
+
+-- `block`, that of a wall, with the end of the high floor beside it, if it ends
+-- there, on the floor that is seen behind its corner.
+function PlateauBlocks.beside(grid, x, y, block)
+  for dx = -1, 1, 2 do
+    if HIGH[grid:ground(x + dx, y)] and not floorOn(grid, x + dx, y, 0, -1) then
+      return HostTiles.lapped(block, HostTiles.LIP)
+    end
+  end
+  return block
 end
 
 local function side(before, after) return not before and 0 or not after and 2 or 1 end

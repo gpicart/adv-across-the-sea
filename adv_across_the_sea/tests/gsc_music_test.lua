@@ -96,6 +96,10 @@ local chord = { root = 9, third = 3, fifth = 7 }
 t.equal(table.concat(Harmony.keys(chord, 60, 3), " "), "60 64 69", "its notes from a key up")
 t.equal(Harmony.root(chord, 33), 33, "and its root")
 
+-- What is added never plays a note that the song itself does not have.
+local bare = Harmony.find({ { at = 0, length = 96, key = 48 }, { at = 0, length = 96, key = 63 } }, 96, 96)[1]
+t.equal(table.concat(Harmony.keys(bare, 60, 3), " "), "60 63 72", "C and E flat alone get no G")
+
 -- The drums and the band.
 for name, rhythm in pairs(Drums.RHYTHMS) do
   local steps

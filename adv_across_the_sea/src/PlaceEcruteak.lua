@@ -15,8 +15,8 @@ local KEEPER = {
     { "leave", "partner" },
     { "set", "TIN_KEEPER_ASIDE" },
   }, no = {
-    { "say", "Nine roofs, and a bell that has not\nrung for years.\\p"
-      .. "Somebody took it from us. Until it's\nback, the TIN TOWER stays shut." },
+    { "say", "Our top floor had a bell once, the\nCLEAR BELL. It was lost long ago.\\p"
+      .. "Until the CLEAR BELL is back, the\nTIN TOWER stays shut." },
     { "say", "Stay as long as you like, though. The\nleaves never stop falling here." },
   } },
 }

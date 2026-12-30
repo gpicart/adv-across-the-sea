@@ -146,7 +146,7 @@ end
 local NOBODY = { "##", "##", "##" }
 
 local function ownBed(style)
-  return { draw = function() return HomePieces.bed(style) end, high = 3, flat = true, solid = { "..", "##", "##" } }
+  return { draw = function() return HomePieces.bed(style) end, high = 2, flat = true, solid = { "..", "##" } }
 end
 
 local function ownDesk(style)

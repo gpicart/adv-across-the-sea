@@ -77,7 +77,9 @@ local function rock(grid, x, y, ground)
     if grid:ground(x + dx, y + dy) == ground then return true end
     return ground == "wall" and dy == 0 and PlateauBlocks.meetsWall(grid, x + dx, y, -dx)
   end
-  local column, row = side(on(-1, 0), on(1, 0)), rowOf(ground, on(0, -1), on(0, 1))
+  local column = side(on(-1, 0), on(1, 0))
+  local above = on(0, -1) or ground == "wall" and column ~= 1 and grid:ground(x, y - 1) == "edge"
+  local row = rowOf(ground, above, on(0, 1))
   if column == 1 and row == 1 then
     for i, bite in ipairs(BITES) do
       if not on(bite[1], bite[2]) then return blocks.bites[i] end
@@ -126,7 +128,7 @@ end
 
 -- The land of a cave: its floor and what lies there, its walls and ledges.
 local function land(grid, x, y, ground)
-  if ground == "wall" then return rock(grid, x, y, ground) end
+  if ground == "wall" then return PlateauBlocks.beside(grid, x, y, rock(grid, x, y, ground)) end
   if ground == "drop" then return drop(grid, x, y) end
   if SIDE_DROPS[grid:letter(x, y)] then return sideDrop(grid, x, y) end
   return CAVES[ground]
@@ -143,6 +145,7 @@ function RockBlocks.at(grid, x, y)
     return pierFoot(grid, x, y)
   end
   local block = land(grid, x, y, ground)
+  if block and block >= HostTiles.LAPPED then return block end
   return block and CaveShores.under(grid, x, y, block)
 end
 

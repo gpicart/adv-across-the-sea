@@ -47,7 +47,7 @@ t.check(collision.warpAt(DOOR.x, DOOR.y) and collision.canEnter(nil, DOOR.x, DOO
 local blocks = RoomBlocks.new(home)
 local function does(x, y) local cell = blocks:cell(x, y) return ("%d %d"):format(cell.coll, cell.behavior) end
 t.equal(does(8, 2), "7 131", "the PC")
-t.equal(does(9, 2) .. " " .. does(0, 3), "7 0 7 0", "the desk and the bed")
+t.equal(does(9, 2) .. " " .. does(0, 2), "7 0 7 0", "the desk and the bed")
 t.equal(does(8, 3) .. " " .. does(0, 4), "0 0 0 0", "and the floor before them")
 t.equal(does(6, 9), "0 101", "the way out")
 t.equal(does(6, 1), "0 96", "and the way to the yard")

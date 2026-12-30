@@ -17,7 +17,7 @@ return {
     "...ww...ww...",
     "..www.....www",
     "..ffffkf..fff",
-    "..ffffkfkffff",
+    "ffffffkfkffff",
     "fffffffffffff",
     "fffffffffffff",
     "fffffffffffff",

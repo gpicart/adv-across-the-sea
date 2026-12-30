@@ -3,7 +3,8 @@
 --
 -- GscHarmony.find(notes, length, finish) goes by stretches of `length` and
 -- gives a list of { root, third, fifth }, from 0 (C) to 11; `third` is 3 or 4
--- and `fifth` 6, 7 or 8 over the root.
+-- and `fifth` 6, 7 or 8 over the root.  `isOurs` has the ones of the twelve
+-- that the song itself plays around then: what is added never plays another.
 local GscHarmony = {}
 
 local KINDS = {
@@ -14,6 +15,8 @@ local OUTSIDE, SEVENTH = -0.55, 0.1 -- what a note is worth that is not of the c
 local ROOT, THIRD, FIFTH = 1.15, 1, 0.85
 local CHANGE = 0.22 -- how much better the next chord has to be than going on
 local LOW = 0.5 -- the lowest note tells more
+local FOREIGN = 0.3 -- what it costs to have a note that the song does not play
+local NEAR = 4 -- stretches to each side where it is looked for
 
 -- How long each of the twelve sounds in each stretch, and which one is lowest.
 local function weigh(notes, length, count)
@@ -32,9 +35,30 @@ local function weigh(notes, length, count)
   return out
 end
 
-local function worth(row, root, kind)
+-- Which of the twelve are played around each stretch.
+local function around(rows)
+  local out = {}
+  for i = 1, #rows do
+    local isOurs = {}
+    for near = math.max(1, i - NEAR), math.min(#rows, i + NEAR) do
+      for step = 0, 11 do isOurs[step] = isOurs[step] or rows[near][step] ~= nil end
+    end
+    out[i] = isOurs
+  end
+  return out
+end
+
+local function foreign(isOurs, root, kind)
+  local count = 0
+  for _, step in ipairs({ 0, kind.third, kind.fifth }) do
+    if not isOurs[(root + step) % 12] then count = count + 1 end
+  end
+  return count * FOREIGN
+end
+
+local function worth(row, root, kind, isOurs)
   if row.total == 0 then return 0 end
-  local score = -kind.cost
+  local score = -kind.cost - foreign(isOurs, root, kind)
   for step = 0, 11 do
     local time = (row[(root + step) % 12] or 0) / row.total
     local value = step == 0 and ROOT or step == kind.third and THIRD or step == kind.fifth and FIFTH
@@ -50,7 +74,7 @@ for root = 0, 11 do
 end
 
 -- The best way from the first stretch to the last, where changing costs.
-local function path(rows)
+local function path(rows, ours)
   local best, from = {}, {}
   for i, row in ipairs(rows) do
     local previous, top = best, 1
@@ -59,7 +83,8 @@ local function path(rows)
     for c, chord in ipairs(CHORDS) do
       local stays = i == 1 or previous[c] >= previous[top] - CHANGE
       from[i][c] = stays and c or top
-      best[c] = (i == 1 and 0 or stays and previous[c] or previous[top] - CHANGE) + worth(row, chord.root, chord.kind)
+      best[c] = (i == 1 and 0 or stays and previous[c] or previous[top] - CHANGE)
+        + worth(row, chord.root, chord.kind, ours[i])
     end
   end
   return best, from
@@ -67,21 +92,25 @@ end
 
 function GscHarmony.find(notes, length, finish)
   local rows = weigh(notes, length, math.ceil(finish / length))
-  local best, from = path(rows)
+  local ours = around(rows)
+  local best, from = path(rows, ours)
   local at, out = 1, {}
   for c = 2, #CHORDS do if best[c] > best[at] then at = c end end
   for i = #rows, 1, -1 do
     local chord = CHORDS[at]
-    out[i] = { root = chord.root, third = chord.kind.third, fifth = chord.kind.fifth }
+    out[i] = { root = chord.root, third = chord.kind.third, fifth = chord.kind.fifth, isOurs = ours[i] }
     at = from[i][at]
   end
   return out
 end
 
--- Its notes from `floor` up, `count` of them.
+-- Its notes from `floor` up, `count` of them, without the foreign ones.
 function GscHarmony.keys(chord, floor, count)
-  local inside, out, key = {}, {}, floor
-  for _, step in ipairs({ 0, chord.third, chord.fifth }) do inside[(chord.root + step) % 12] = true end
+  local inside, out, key = { [chord.root] = true }, {}, floor
+  for _, step in ipairs({ chord.third, chord.fifth }) do
+    local note = (chord.root + step) % 12
+    inside[note] = not chord.isOurs or chord.isOurs[note]
+  end
   while #out < count do
     if inside[key % 12] then out[#out + 1] = key end
     key = key + 1

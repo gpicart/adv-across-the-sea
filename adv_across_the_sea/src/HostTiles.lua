@@ -46,10 +46,12 @@ local SAND = 0x0DC
 HostTiles.LAPPED = 0x160000
 HostTiles.CORNERS = { left = 1, right = 2, both = 3 } -- of the land, over water
 HostTiles.BANKS = { middle = 4, left = 5, right = 6, both = 7 } -- where the water ends, over land
+HostTiles.LIP = 8 -- the upper end of a high floor, over land beside it
 local OPEN, BARE = 0x1AE, 0x281 -- the water of a cave and its floor
 local LAPS = {
   { plain = OPEN, 0x1B4 }, { plain = OPEN, 0x1B3 }, { plain = OPEN, 0x1B4, 0x1B3 },
   { plain = BARE, 0x133 }, { plain = BARE, 0x132 }, { plain = BARE, 0x134 }, { plain = BARE, 0x132, 0x134 },
+  { plain = BARE, 0x2D1 },
 }
 local PAIRS = { [0] = HostTiles.PAIR, "general__cave", "general__viridian_forest", "general__saffron_city",
   "general__celadon_city", [HostTiles.FROST / STEP] = "general__seafoam_islands",
