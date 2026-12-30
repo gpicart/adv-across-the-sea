@@ -36,7 +36,7 @@ end
 
 -- `now()`: the time, as os.time gives it.
 function FruitTrees.new(region, engine, now)
-  return setmetatable({ region = region, engine = engine, now = now or os.time, berries = {} }, FruitTrees)
+  return setmetatable({ region = region, engine = engine, now = now or OwnCalendar.now, berries = {} }, FruitTrees)
 end
 
 function FruitTrees:isRipe(ctx, id)

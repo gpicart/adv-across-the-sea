@@ -778,8 +778,9 @@ end
 -- The day of the week and the time.  The hour is the sky's, when the day and
 -- night mod is there.
 local function clockOf(mod)
-  local now, clock = os.date("*t"), mod.find("adv_day")
+  local clock = mod.find("adv_day")
   local read = clock and clock.exports or {}
+  local now = os.date("*t", read.now and read.now() or os.time())
   return { weekday = now.wday, year = now.year, yday = now.yday, hour = read.hour and read.hour() or now.hour,
     minute = read.minute and read.minute() or now.min }
 end
@@ -800,7 +801,7 @@ local function newToday(m, engine, mod, johto, here, trainers, air)
   local book = m.TodayBook.new({ weekday = function() return clock().weekday end, region = here })
   local places = m.TodayPlaces.new(mod.save)
   if johto then
-    m.TodayJohto.addTo(book, engine, johto.region, johto.daily, places, os.time)
+    m.TodayJohto.addTo(book, engine, johto.region, johto.daily, places, m.OwnCalendar.now)
     m.TodayBeasts.addTo(book, johto.region.id, johto.daily.pack)
   end
   local radio = heldRadio(m, engine)
@@ -847,7 +848,7 @@ local function installRematches(m, engine, mod, row, johto)
   if johto then trainerOf[johto.region.id] = johto.trainer end
   for id, trainer in pairs(trainerOf) do
     out[id] = m.Rematches.new(engine, { region = id, people = m.PhoneTrainers[id], id = trainer,
-      save = mod.save, random = math.random, today = function() return m.OwnCalendar.today(os.time) end })
+      save = mod.save, random = math.random, today = function() return m.OwnCalendar.today(m.OwnCalendar.now) end })
     out[id]:install()
   end
   return out
@@ -998,7 +999,7 @@ end
 -- What Kanto's stations ask of the game.  `kanto`: its row, of
 -- src/RegionRows.lua; `sprites`: where its numbers of pictures start.
 local function kantosAir(m, engine, mod, kanto, sprites)
-  local days = m.RadioDays.new(os.time, function() return clockOf(mod).hour end)
+  local days = m.RadioDays.new(m.OwnCalendar.now, function() return clockOf(mod).hour end)
   local function isSet(name)
     return engine.Flags.getFlag(engine.Space.store, nil, kanto.flag(name)) == true
   end
@@ -1290,7 +1291,7 @@ end
 
 -- The shows of the RADIO TOWER that give prizes.
 local function newShows(m, engine, mod, region)
-  local days = m.RadioDays.new(os.time, function() return hourOf(mod) end)
+  local days = m.RadioDays.new(m.OwnCalendar.now, function() return hourOf(mod) end)
   return m.LuckyNumber.new(region, engine, days),
     m.BuenaShow.new(region, engine, days, m.JohtoItems.numbers()[m.BuenaShow.CARD])
 end
@@ -1600,6 +1601,11 @@ return function(mod)
   mod.exports = mod.exports or {}
   local m = loadModules(mod.path:gsub("[/\\]", ".") .. ".src.")
   local engine = loadEngine()
+  m.OwnCalendar.follow(function()
+    local day = mod.find("adv_day")
+    local now = day and day.exports and day.exports.now
+    return now and now()
+  end)
   local regions = {}
   for i, region in ipairs(m.Regions) do
     local import = findImport(m, engine, region)
