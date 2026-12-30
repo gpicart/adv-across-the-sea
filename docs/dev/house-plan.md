@@ -231,6 +231,23 @@ while the player is in another region.
   not new; who comes back from the yard has to say so too
   (`HoennBases:keepPc`).
 
+## The poster and the JUKEBOX
+
+Asked for by gpicart on 2026-12-30, for the houses and the bases.
+
+- Both are rows of HIRE (`src/HomeThings.lua`), as the YARD DOOR: paid once for
+  every home, one in each, put with Emerald's screen, moved and put away. The
+  prices are ¥3,000 and ¥10,000.
+- **The poster** is hung where the YARD DOOR could be, and no decoration covers
+  it (`src/WallThings.lua`). It is sold after a first win. The game keeps the
+  last 50 teams of all the regions together and no more;
+  `src/WinLog.lua` adds the region, the time and the day as the Hall of Fame
+  opens. For wins from before, the region is told when only one was won.
+- **The JUKEBOX** has the songs of `src/RadioSongs.lua`. The one picked is kept
+  by home, by its name, and told to the engine as the map's own music
+  (`src/HomeJukebox.lua`), under the RADIO's. Its lights move only while its
+  song is what sounds.
+
 ## How it is built
 
 - The engine is not changed. `Decor.context` is wrapped to give each house its
@@ -269,6 +286,7 @@ while the player is in another region.
 | 10 | this one, `johto` and then `main` | Clerks and a door to one shared yard for Hoenn's SECRET BASES, in pictures first |
 | 11 | this one, both | Closing: guide, changelog, and a long run with both houses |
 | 12 | this one, `main` and then `johto` | TMs and MOVE TUTOR without Advance Movesets |
+| 13 | this one, `johto` and then `main` | The poster of the LEAGUEs and the JUKEBOX |
 
 Each one has a driver that plays it: buying with and without money, placing,
 leaving, coming back, saving and continuing, and each clerk with few and with

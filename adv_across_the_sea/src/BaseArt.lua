@@ -1,12 +1,15 @@
--- What the SECRET BASES' yard and its door have that no game does, seen as
--- people of the map: the door with the light that comes in, the mat that leads
--- back, and the tree of the HONEY (src/HoneyTree.lua).
+-- What the player's homes have that no game does, seen as people of the map:
+-- the door of the SECRET BASES' yard with the light that comes in, the mat that
+-- leads back, the tree of the HONEY (src/HoneyTree.lua), and the poster and the
+-- JUKEBOX (src/ThingArt.lua).
 local folder = (...):gsub("[^.]+$", "")
 local HoneyTree = require(folder .. "HoneyTree")
 local Picture = require(folder .. "Picture")
+local ThingArt = require(folder .. "ThingArt")
 local YardThings = require(folder .. "YardThings")
 
-local BaseArt = { DOOR = "baseDoor", MAT = { "matLeft", "matRight" }, HONEY_TREE = "honeyTree" }
+local BaseArt = { DOOR = "baseDoor", MAT = { "matLeft", "matRight" }, HONEY_TREE = "honeyTree",
+  POSTER = "championPoster", JUKEBOX = "jukebox" }
 
 local FIRST, CELL = 802000, 16 -- our own numbers for pictures, after src/PenArt.lua's
 BaseArt.LIGHT = 5 -- pixels of it on the floor
@@ -55,8 +58,12 @@ local function half(number)
   end
 end
 
+-- `draw(frame)`, from 0, when there are more `frames` than one; `lift`: how much
+-- higher it is seen in a shop, for the room it has over it.
 local DRAWN = { { name = BaseArt.DOOR, draw = door }, { name = BaseArt.MAT[1], draw = half(1) },
-  { name = BaseArt.MAT[2], draw = half(2) }, { name = BaseArt.HONEY_TREE, draw = HoneyTree.draw } }
+  { name = BaseArt.MAT[2], draw = half(2) }, { name = BaseArt.HONEY_TREE, draw = HoneyTree.draw },
+  { name = BaseArt.POSTER, draw = ThingArt.poster },
+  { name = BaseArt.JUKEBOX, draw = ThingArt.jukebox, frames = ThingArt.FRAMES, lift = ThingArt.LIFT } }
 
 -- The number of one of them, by name, or nothing.
 function BaseArt.numberOf(name)
@@ -65,30 +72,39 @@ function BaseArt.numberOf(name)
   end
 end
 
-local function imageOf(picture)
-  local data = love.image.newImageData(picture.width, picture.height)
+local function put(data, picture, left)
   for at, color in pairs(picture.pixels) do
     local r, g, b = Picture.rgb(color)
-    data:setPixel(at % picture.width, math.floor(at / picture.width), r / 255, g / 255, b / 255, 1)
+    data:setPixel(left + at % picture.width, math.floor(at / picture.width), r / 255, g / 255, b / 255, 1)
+  end
+end
+
+-- As the engine has those of the map, with a frame alone: which of ours it is
+-- goes with `moment()`.
+local function spriteOf(row, moment)
+  local first, frames, own = row.draw(0), row.frames or 1, {}
+  local wide, high = first.width, first.height
+  local data = love.image.newImageData(wide * frames, high)
+  for frame = 0, frames - 1 do
+    put(data, frame == 0 and first or row.draw(frame), frame * wide)
+    own[frame] = love.graphics.newQuad(frame * wide, 0, wide, high, wide * frames, high)
   end
   local image = love.graphics.newImage(data)
   image:setFilter("nearest", "nearest")
-  return image
+  local quads = setmetatable({}, { __index = function(_, at)
+    if at == 0 then return own[moment and moment() or 0] end
+  end })
+  return { image = image, quads = quads, width = wide, height = high, frameCount = 1, inanimate = true,
+    lift = row.lift }
 end
 
--- As the engine has those of the map, with a frame alone.
-local function spriteOf(picture)
-  local wide, high = picture.width, picture.height
-  return { image = imageOf(picture), quads = { [0] = love.graphics.newQuad(0, 0, wide, high, wide, high) },
-    width = wide, height = high, frameCount = 1, inanimate = true }
-end
-
--- `engine`: OwSprites and Space.
-function BaseArt.install(engine)
+-- `engine`: OwSprites and Space; `moments`: by name, which frame of theirs is
+-- seen now.
+function BaseArt.install(engine, moments)
   local sprites, space, made = engine.OwSprites, engine.Space, {}
   local function own(id) return DRAWN[(tonumber(id) or 0) - FIRST] end
   local function get(id)
-    made[id] = made[id] or spriteOf(own(id).draw())
+    made[id] = made[id] or spriteOf(own(id), moments[own(id).name])
     return made[id]
   end
   for _, name in ipairs({ "get", "peekDraw", "prefetch" }) do

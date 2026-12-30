@@ -67,7 +67,7 @@ for name, number in pairs(Homes.story.flags) do
   flags[name], taken[number] = Homes.flags + number, true
 end
 local writer = OwnScripts.new({ flags = flags, marts = { homeShop = "shop", homeTms = "tms" },
-  own = { homeLessons = 1, teamHeals = 2, bedAsks = 3 }, vars = Homes.story.vars,
+  own = { homeLessons = 1, teamHeals = 2, bedAsks = 3, homeWins = 4, homeSongs = 5 }, vars = Homes.story.vars,
   items = emerald.items.byName,
   songs = emerald.songs.byName,
   specials = emerald.specials.byName, decorations = emerald.decorations.byName }, out)

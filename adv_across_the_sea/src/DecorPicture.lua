@@ -27,7 +27,8 @@ end
 function DecorPicture:drawSprite(thing, x, y)
   local sprite = self.engine.OwSprites.getDraw(thing.tiles[1])
   local quad = sprite and sprite.quads and sprite.quads[0]
-  if quad then love.graphics.draw(sprite.image, quad, x - sprite.width / 2, y - sprite.height / 2) end
+  if not quad then return end
+  love.graphics.draw(sprite.image, quad, x - sprite.width / 2, y - sprite.height / 2 - (sprite.lift or 0))
 end
 
 -- Anything else is a piece of the room.
