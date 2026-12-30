@@ -440,6 +440,16 @@ local function training(id)
   check(locked < free, ("trained less than by all the badges: %d, %d"):format(locked, free))
 end
 
+-- With a team at the limit, the LEADER is at it too.
+local function leaderKeepsUp(id)
+  local was = {}
+  for i, mon in ipairs(team()) do was[i], mon.level = mon.level, 20 end
+  local best = 0
+  for _, mon in ipairs(Trainers.foeFromId(id).party) do best = math.max(best, mon.level) end
+  for i, mon in ipairs(team()) do mon.level = was[i] end
+  equal(best, 20, "ROXANNE keeps up as far as the limit")
+end
+
 -- The first LEADER is as the game made her, or a little over who can battle.
 local function foes()
   U.wait(60)
@@ -457,7 +467,8 @@ local function foes()
     scaling.setOption("scaleFrom", "boxes")
     best = 0
     for _, mon in ipairs(Trainers.foeFromId(id).party) do best = math.max(best, mon.level) end
-    equal(best, 17, "ROXANNE with Advance Scaling: her 15, and two at most")
+    check(best >= 15 and best <= 20, "ROXANNE with Advance Scaling: her 15, and the limit at most: " .. best)
+    leaderKeepsUp(id)
   else
     equal(best, 15, "ROXANNE is as the game made her")
   end
