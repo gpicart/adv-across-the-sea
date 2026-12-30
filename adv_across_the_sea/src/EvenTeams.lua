@@ -6,7 +6,7 @@
 -- What they bring is written, in the pair's `spare` or in the trainer's row,
 -- or is what others of their class and region have at that level.  It is put in the row while
 -- the engine builds the team, so that the other mods work on it as on the
--- rest; alone, everybody has their own team.
+-- rest, with how many they are in `lent`; alone, everybody has their own team.
 local EvenTeams = {}
 EvenTeams.__index = EvenTeams
 
@@ -147,12 +147,12 @@ function EvenTeams:withMore(number, count, partner)
   return party
 end
 
--- Runs `act` with `party` in the trainer's row.
-local function lending(row, party, act)
+-- Runs `act` with `party`, which has `count` more, in the trainer's row.
+local function lending(row, party, count, act)
   local own = row.party
-  row.party = party
+  row.party, row.lent = party, count
   local ok, one, two = pcall(act)
-  row.party = own
+  row.party, row.lent = own, nil
   if not ok then error(one, 0) end
   return one, two
 end
@@ -169,7 +169,7 @@ function EvenTeams:join(join, foe, other)
   local number, partner = isFirst and one or other, rows[isFirst and other or one]
   for count = 1, MOST do
     if #both.party == 2 * half then break end
-    both, half = lending(rows[number], self:withMore(number, count, partner), function()
+    both, half = lending(rows[number], self:withMore(number, count, partner), count, function()
       return join(isFirst and self.engine.Trainers.foeFromId(one) or foe, other)
     end)
   end

@@ -11,7 +11,9 @@
 --                in the order of the story, and of its champion.  Some leaders
 --                can be fought in another order: a level is never below the one
 --                before it
---   trainer(id)  of one of its own, { boss, untouched }; nil for the rest.
+--   trainer(id)  of one of its own, { boss, untouched, key }; nil for the rest.
+--                `key`: the battle's id, the same in every version, for a mod
+--                that has something for one of them.
 --                Who has `boss` in their row (src/JohtoStory.lua) is one
 --                whatever their kind.  Who fights beside a boss (src/OwnDuos.lua) is one, too
 local DrawnRegion = {}
@@ -68,7 +70,7 @@ function DrawnRegion.new(region, progress, current)
     if not own then return nil end
     local fight = fights[own]
     if not fight then return { boss = false, untouched = false } end
-    return { boss = isBoss(fight) or helpers[fight.id] == true, untouched = fight.id == FIRST }
+    return { boss = isBoss(fight) or helpers[fight.id] == true, untouched = fight.id == FIRST, key = fight.id }
   end
   return out
 end

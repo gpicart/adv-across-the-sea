@@ -27,6 +27,7 @@ end
 t.check(of("silver1").untouched, "SILVER's first battle is left as it is")
 t.check(not of("joey").boss and not of("li").boss and not of("rocket1").boss
   and not of("lanceBeside").boss, "and the others are not")
+t.check(of("guard1").key == "guard1" and region.trainer(FIRST + 1000).key == nil, "each battle by its id")
 t.check(not region.trainer(FIRST + 1000).boss, "nor a stronger team of somebody of the PHONE")
 t.equal(region.trainer(265), nil, "ROXANNE is not from here")
 t.equal(table.concat(region.aces, " "), "14 19 23 28 33 37 40 45 58", "the levels of the leaders, never down")
