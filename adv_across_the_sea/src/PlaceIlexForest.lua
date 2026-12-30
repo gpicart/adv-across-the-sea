@@ -29,7 +29,9 @@ local APPRENTICE = {
         .. "It doesn't obey me, I have no BADGE.\nCould you look for it? Please?" },
       { "var", "DUCK", 1 },
       { "clear", "DUCK_AWAY" },
+      { "place", "duck", 18, 37 },
       { "appear", "duck" },
+      { "walk", "duck", "run up", "run up", "run up", "run up" },
     } },
   } },
 }

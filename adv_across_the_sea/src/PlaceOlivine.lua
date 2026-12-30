@@ -1,16 +1,30 @@
 -- Olivine City, the port of Johto: its lighthouse, a GYM without its LEADER,
 -- and the road to the beach on the west.
 local SILVER_X, SILVER_Y = 10, 12 -- in front of the GYM
-local AWAY = 7 -- steps until he is not seen
+local UNSEEN = 8 -- columns from the player
+local FENCE, ROAD = 21, 19 -- the last column to the right, and the way up beside it
 
 local function add(walk, count, way)
   for _ = 1, count do walk[#walk + 1] = way end
   return walk
 end
 
--- What he says, and he goes away to the right; `down`: whether the player is
--- in his way.  `come`: how he gets to the player, if he was not there.
-local function silver(come, down)
+-- From column `x`, until the player in `playerX` does not see him: to the
+-- right, or up the road where the fence is in the way.  `round`: the player is
+-- in front of him.
+local function goesAway(x, playerX, round)
+  local walk = { "walk", "silver" }
+  if round then
+    for _, way in ipairs({ "down", "right", "right", "up" }) do walk[#walk + 1] = way end
+    x = x + 2
+  end
+  if playerX + UNSEEN <= FENCE then return add(walk, playerX + UNSEEN - x, "right") end
+  return add(add(walk, ROAD - x, "right"), 6, "up")
+end
+
+-- What he says, and he goes away.  `come`: how he gets to the player, if he
+-- was not there.
+local function silver(away, come)
   local steps = {
     { "walk", "silver", "!", "wait" },
     { "song", "MUS_RG_ENCOUNTER_RIVAL" },
@@ -21,7 +35,7 @@ local function silver(come, down)
       .. "A POKéMON that can't battle is of no\nuse. Let it go and be done with it!\\p"
       .. "Go and train in the LIGHTHOUSE. Maybe\nyou'll be a little less weak." },
     { "song", "MUS_RG_RIVAL_EXIT" },
-    add(down and { "walk", "silver", "down" } or { "walk", "silver" }, AWAY, "right"),
+    away,
     { "leave", "silver" },
     { "set", "SILVER_LEFT_OLIVINE" },
     { "var", "OLIVINE", 1 },
@@ -37,9 +51,10 @@ local function meets(x, y)
   local steps, way = math.abs(x - SILVER_X) - (isBeside and 1 or 0), x < SILVER_X and "left" or "right"
   local come = add({ "walk", "silver" }, steps, way)
   if not isBeside then come[#come + 1] = "look down" end
+  local his = isBeside and x + (way == "left" and 1 or -1) or x
   local look = not isBeside and "up" or way == "left" and "right" or "left"
   return { cells = { { x, y } }, var = "OLIVINE", is = 0,
-    steps = silver({ come, { "walk", "player", "look " .. look } }, isBeside and way == "right") }
+    steps = silver(goesAway(his, x, isBeside and way == "right"), { come, { "walk", "player", "look " .. look } }) }
 end
 
 local function meetings()
@@ -126,7 +141,8 @@ return {
   },
   people = {
     { "silver", SILVER_X, SILVER_Y, "down", hidden = "SILVER_LEFT_OLIVINE", talk = {
-      { "ifFacing", "left", yes = silver(nil, true), no = silver() },
+      { "ifFacing", "left", yes = silver(goesAway(SILVER_X, SILVER_X + 1, true)),
+        no = silver(goesAway(SILVER_X, SILVER_X)) },
     } },
     { "OBJ_EVENT_GFX_SAILOR", 26, 29, "right", name = "lookout", talk = {
       { "ifIs", "AMPHY", 2, yes = {

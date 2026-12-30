@@ -15,17 +15,22 @@ local RED_ONE = {
   { "ifIs", "ROCKETS", 0, yes = {
     { "var", "ROCKETS", 1 },
     { "clear", "LANCE_OFF_LAKE" },
+    { "place", "lance", 21, 37 },
     { "appear", "lance" },
+    { "walk", "lance", "up", "up", "up", "up", "up", "up", "up" },
     { "say", "Somebody is watching you from the\nshore…" },
   } },
 }
+
+-- Down to ROUTE 43, until he is not seen.
+local TO_THE_ROAD = { "down", "down", "down", "down", "down", "down", "down", "down" }
 
 local GOES = {
   { "say", "LANCE: Good! Somebody is making the\nMAGIKARP of this LAKE evolve.\\p"
     .. "I think it's a strange signal on the\nradio, and it comes from MAHOGANY.\\p"
     .. "I'll be waiting for you there,\n{PLAYER}. Look for the odd shop!" },
-  { "ifFacing", "up", yes = { { "walk", "lance", "left", "down", "down", "down", "down", "down", "down" } },
-    no = { { "walk", "lance", "down", "down", "down", "down", "down", "down" } } },
+  { "ifFacing", "up", yes = { { "walk", "lance", "left", unpack(TO_THE_ROAD) } },
+    no = { { "walk", "lance", unpack(TO_THE_ROAD) } } },
   { "leave", "lance" },
   { "set", "LANCE_OFF_LAKE" },
   { "clear", "LANCE_OFF_SHOP" },
