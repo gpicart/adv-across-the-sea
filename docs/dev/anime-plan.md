@@ -90,7 +90,7 @@ those would not appear.
 | 5 | The three of Johto, and its small things (done) | `johto` |
 | 6 | The GS BALL and CELEBI (done) | `johto` |
 | 7 | The end, the PHONE and the rematch (done) | `johto` |
-| 8 | Their teams on HARD and ULTRA | `main` of adv-challenge |
+| 8 | Their teams on HARD and ULTRA (done) | `main` of adv-challenge |
 
 Each is played winning, losing and with one POKéMON, with FireRed and with
 LeafGreen. In a save that is past a scene of the story, that scene is not played.

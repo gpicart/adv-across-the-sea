@@ -1,17 +1,19 @@
 -- The two battles of Johto's story against two (src/OwnDuos.lua), fought to
 -- the end: ARIANA and her GRUNT with LANCE beside the player, with a full
--- party, with a single POKéMON and lost; and ARCHER with ARIANA, at once and
+-- party to choose from, with a single POKéMON and lost; and ARCHER with ARIANA, at once and
 -- one after the other.
 --
 --   EMERALD_ROM=<path> FIRERED_ROM=<path> tools/driver.sh adv_across_the_sea/tests/drivers/duos.lua
 --
 -- SHOT_DIR gets pictures of each one.  PART=<name> runs one part alone.
-local J = dofile(debug.getinfo(1, "S").source:match("^@(.*/)") .. "johto_kit.lua")
+local HERE = debug.getinfo(1, "S").source:match("^@(.*/)")
+local J, choose = dofile(HERE .. "johto_kit.lua"), dofile(HERE .. "partner_kit.lua")
 local Kit, var = J.Kit, J.var
 local U, M = Kit.U, Kit.M
 local Story = require("tests.drivers.em_story_util")
 local HIDEOUT, STUDIO, CENTER = "JO_ROCKET_HIDEOUT_B2F", "JO_RADIO_TOWER_5F", "JO_AZALEA_CENTER"
-local DRAGONITE, RAICHU, PIDGEOT, SNORLAX = 149, 26, 18, 143
+local LANCES = { 149, 6, 130 } -- DRAGONITE, CHARIZARD and GYARADOS
+local RAICHU, PIDGEOT, SNORLAX = 26, 18, 143
 local STRONG, LIMIT = 80, 20000
 
 local function party(...)
@@ -62,10 +64,15 @@ end
 local function checkLance(state, half)
   Kit.check(state.double and state.trainerB and state.partner, "two against two")
   Kit.equal(state.playerHalf, half, "who the player brings")
-  Kit.equal(#state.playerParty, half + 1, "and LANCE's one")
-  local mon, best = state.playerParty[half + 1], 0
+  Kit.equal(#state.playerParty, half + #LANCES, "and LANCE's three")
+  local best = 0
   for _, foe in ipairs(state.foeParty) do best = math.max(best, foe.level) end
-  Kit.check(mon.species == DRAGONITE and mon.level == best + 5, "a DRAGONITE five levels over the best of them")
+  for i, species in ipairs(LANCES) do
+    local mon = state.playerParty[half + i]
+    Kit.equal(mon.species, species, "his " .. i)
+    print("[duos]", mon.level, table.concat(mon.moves, " "), mon.maxHp)
+  end
+  Kit.equal(state.playerParty[half + 1].level, best + 5, "DRAGONITE is five levels over the best of them")
   Kit.equal(#state.foeParty, 6, "ARIANA's three and the GRUNT's three")
 end
 
@@ -74,10 +81,15 @@ local function full()
   mine[2].hp = 0
   local order = { unpack(mine) }
   ambush()
-  checkLance(begin("lance"), 3)
+  choose(Kit, "lance", { 6, 3, 1 })
+  local state = begin("lance")
+  checkLance(state, 3)
+  for i, place in ipairs({ 6, 3, 1 }) do
+    Kit.equal(state.playerParty[i].species, order[place].species, "chosen " .. i)
+  end
   finish()
   Kit.equal(var("ROCKETS"), 7, "ARIANA goes")
-  Kit.equal(#M.Session.party, 6, "DRAGONITE goes back to LANCE")
+  Kit.equal(#M.Session.party, 6, "LANCE takes his back")
   for i, mon in ipairs(order) do Kit.check(M.Session.party[i] == mon, "the party is as it was: " .. i) end
   Kit.equal(mine[2].hp, 0, "and who had fainted didn't fight")
 end
@@ -114,7 +126,7 @@ local function lost()
   finish()
   J.rest()
   Kit.equal(M.Map.current, CENTER, "when the player's faint, it is lost")
-  Kit.equal(#M.Session.party, 1, "and DRAGONITE doesn't stay")
+  Kit.equal(#M.Session.party, 1, "and LANCE's don't stay")
   Kit.equal(mine[1].hp, mine[1].maxHp, "the party is healed")
   Kit.equal(var("ROCKETS"), 6, "and ARIANA waits there")
 end

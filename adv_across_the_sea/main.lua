@@ -197,7 +197,8 @@
 --     src/RuinFights.lua, src/MortarFights.lua, src/SilverFights.lua, src/DuoFights.lua,
 --     src/BeachFights.lua, src/CoupleFights.lua,
 --     src/OwnEvents.lua, src/OwnScripts.lua, src/OwnTrainers.lua, src/OwnDuos.lua (two at a time, and
---     LANCE beside the player: src/LanceBack.lua), src/OwnBadges.lua, the
+--     LANCE beside the player: src/BesidePlayer.lua, src/PartnerChoice.lua,
+--     src/LanceBack.lua), src/OwnBadges.lua, the
 --     places' files (src/Place*.lua) and what some of them share
 --     (src/TollSteps.lua, src/HideoutTraps.lua, src/HideoutBoss.lua,
 --     src/OddWilds.lua, src/OddEgg.lua, src/BugsysMachine.lua, src/FarfetchdRun.lua,
@@ -337,7 +338,7 @@ local MODULES = {
   "Shores", "Voyage", "VoyageScenes", "FerryPicture", "FerryHull",
   "Mapmaker", "MapmakerPictures", "MapmakerWeather", "MapmakerTeam", "MapmakerScenes", "MapmakerVoyage",
   "MapmakerSongs", "SongDeck", "GscMusic",
-  "PersonSheets", "RocketTrio", "RocketScenes", "TwoFoes", "BlastOff", "Balloon",
+  "PersonSheets", "RocketTrio", "RocketScenes", "PartnerChoice", "TwoFoes", "BlastOff", "Balloon",
   "HeistStory", "HeistScenes", "RocketRematch", "Tumble",
   "MapItem", "PerfectGift", "LegendSpots", "LegendSpotsJohto", "LegendHunt", "MapmakerJohto", "OwnMapPicture",
   "Johto", "JohtoItems", "OwnBadges", "OwnEscapes", "OwnImport", "OwnMaps", "OwnMapRow", "OwnPictures",
@@ -765,6 +766,7 @@ local function installLock(m, engine, list, mod, options, voyage)
   local limit = m.LevelLimit.new(engine, list, function() return options:get("regionLock") == "on" end,
     function() return voyage:hasSailed() end)
   m.RegionLock.new(engine, limit):install()
+  function m.PartnerChoice.isLocked(mon) return limit:locks(mon) end
   local notice, foes = m.LimitNotice.new(engine, limit, mod.save), m.LockedFoes.new(engine, limit)
   notice:install(mod.hooks)
   mod.events:on("game.ready", function() foes:install(mod.find) end, LAST)
