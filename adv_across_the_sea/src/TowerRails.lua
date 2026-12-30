@@ -1,5 +1,5 @@
 -- What divides the floors of Johto's old towers: logs that stand side by side
--- or lie on the floor, slats over the dark, and steps in a box.
+-- or lie on the floor, and slats over the dark.
 local folder = (...):gsub("[^.]+$", "")
 local Parts = require(folder .. "HouseParts")
 local Picture = require(folder .. "Picture")
@@ -56,28 +56,12 @@ local function slats()
   end)
 end
 
--- Steps into the light, or into the dark.
-local function box(tones)
-  return function()
-    return Picture.draw(CELL, CELL, function(c)
-      c:box(INK, 0, 0, CELL, CELL)
-      c:box(WOOD[4], 1, 1, CELL - 2, CELL - 2)
-      for i = 0, 3 do
-        c:box(tones[i + 1], 2, 2 + i * 3, CELL - 4, 2)
-        c:box(INK, 2, 4 + i * 3, CELL - 4, 1)
-      end
-    end)
-  end
-end
-
 local STANDS, LIES = { ".", "#" }, { "#" }
 
 local PIECES = {
   logsAcross = { draw = across(WOOD), high = 2, solid = STANDS },
   logsDown = { draw = down(WOOD), high = 1, flat = true, solid = LIES },
   slats = { draw = slats, high = 1, flat = true, solid = LIES },
-  boxUp = { draw = box({ WOOD[4], WOOD[3], WOOD[2], WOOD[1] }), high = 1, flat = true },
-  boxDown = { draw = box({ WOOD[2], WOOD[4], DARK[3], DARK[1] }), high = 1, flat = true },
 }
 
 function TowerRails.add(pieces)

@@ -176,7 +176,7 @@ local ARCHER = {
   { "clear", "DIRECTOR_OFF_TOWER" },
   { "appear", "director" },
   { "sound", "SE_EXIT" },
-  { "walk", "director", "down", "down", "right", "right", "right", "right", "down", "down" },
+  { "walk", "director", "right", "down", "right", "right", "right", "right", "down", "down" },
   { "walk", "player", "look up" },
   { "say", "DIRECTOR: {PLAYER}! You did it! The\nTOWER is free, and all of us, too.\\p"
     .. "And the POKéMON of the whole country.\nHow can I thank you?\\p"
@@ -192,7 +192,7 @@ local ARCHER = {
     .. "They say that all kinds of POKéMON\nlived here once. Maybe it has to do\\lwith the TIN TOWER of ECRUTEAK.\\p"
     .. "Ah! I heard them whisper something\nabout that one…\\p"
     .. "I'd go and have a look, if I were you.\nI'll be in my office!" },
-  { "walk", "director", "up", "up", "left", "left", "left", "left", "up", "up" },
+  { "walk", "director", "up", "up", "left", "left", "left", "left", "up", "left" },
   { "sound", "SE_EXIT" },
   { "leave", "director" },
   { "set", "DIRECTOR_OFF_TOWER" },
@@ -234,7 +234,7 @@ function RadioStory.topPeople()
       say("BEN: Do you like our music?"),
     } },
     { "OBJ_EVENT_GFX_GENTLEMAN", 4, 7, "up", name = "directorSeated", hidden = "DIRECTOR_OFF_OFFICE", talk = DIRECTOR },
-    { "OBJ_EVENT_GFX_GENTLEMAN", 13, 1, "down", name = "director", hidden = "DIRECTOR_OFF_TOWER",
+    { "OBJ_EVENT_GFX_GENTLEMAN", 12, 2, "down", name = "director", hidden = "DIRECTOR_OFF_TOWER",
       talk = { say("DIRECTOR: …") } },
     { "OBJ_EVENT_GFX_ITEM_BALL", 9, 6, "down", name = "ball", hidden = "TOWER_ULTRA_BALL", found = "ITEM_ULTRA_BALL" },
   }

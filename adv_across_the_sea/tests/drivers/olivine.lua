@@ -117,7 +117,7 @@ local function town()
   talkTo("JO_OLIVINE_CENTER", 9, 5, "right", "center")
 end
 
--- Onto the steps of a floor, from the cell before them.
+-- Up the stairs of a floor, from their door's cell.
 local function climb(from, x, y, way, to)
   Kit.go(floor(from), x, y, way)
   Kit.step(way)
@@ -140,10 +140,10 @@ local function tower()
   look(floor(4), { { 7, 6 }, { 13, 7 } }, "tower-4")
   look(floor(5), { { 8, 13 }, { 13, 6 } }, "tower-5")
   look(floor(6), { { 7, 9 } }, "tower-6")
-  climb(1, 1, 10, "down", 2) climb(2, 4, 3, "left", 3) climb(3, 11, 4, "up", 4) climb(4, 1, 6, "up", 5)
+  climb(1, 1, 10, "left", 2) climb(2, 3, 2, "left", 3) climb(3, 11, 3, "left", 4) climb(4, 1, 5, "left", 5)
   fall(5, 14, 6, "down")
   Kit.shot("tower-fallen")
-  climb(3, 6, 5, "right", 4) climb(4, 7, 6, "down", 5) climb(5, 7, 14, "down", 6)
+  climb(3, 7, 5, "left", 4) climb(4, 7, 6, "right", 5) climb(5, 8, 14, "right", 6)
   fall(4, 6, 4, "up")
   beat(floor(2), "huey")
   beat(floor(2), "alfred")

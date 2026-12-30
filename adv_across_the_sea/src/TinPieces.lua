@@ -1,6 +1,6 @@
 -- What only the TIN TOWER has: gaps between its boards with a kerb to hop
 -- from, the shaft in the middle, the plates that lead from one place of it to
--- another, the hatch of its stairs, and the edge of a floor over the dark.
+-- another, the folding screen before its stairs, and the edge of a floor over the dark.
 local folder = (...):gsub("[^.]+$", "")
 local Parts = require(folder .. "HouseParts")
 local Picture = require(folder .. "Picture")
@@ -11,6 +11,7 @@ local INK, CELL = Parts.INK, 16
 local WOOD = { { 255, 231, 173 }, { 239, 189, 115 }, { 206, 140, 74 }, { 148, 90, 57 } }
 local GOLD = { { 255, 247, 189 }, { 247, 214, 99 }, { 206, 148, 49 }, { 132, 82, 41 } }
 local RED = { { 255, 148, 123 }, { 222, 66, 57 }, { 165, 33, 49 }, { 107, 24, 41 } }
+local BAMBOO = { { 82, 132, 90 }, { 49, 90, 66 } }
 local DARK = { { 24, 16, 33 }, { 49, 41, 57 }, { 90, 66, 66 } }
 
 -- The dark, with the beams of the floor below.
@@ -125,16 +126,23 @@ local function boards()
   end)
 end
 
-local function hatch()
-  return Picture.draw(CELL, CELL, function(c)
-    c:box(INK, 0, 0, CELL, CELL)
-    c:box(WOOD[4], 1, 1, 14, 14)
-    for y = 2, 13, 4 do
-      c:box(WOOD[2], 2, y, 12, 3)
-      c:box(WOOD[1], 2, y, 12, 1)
-    end
-    c:box(GOLD[3], 6, 6, 4, 4)
-    c:box(INK, 7, 7, 2, 2)
+-- A leaf of the folding screen: golden paper in a red frame, a bamboo on it.
+local function leaf(c, x, y, high, paper)
+  c:box(INK, x, y, 9, high)
+  c:box(RED[2], x + 1, y + 1, 7, high - 2)
+  c:box(RED[1], x + 1, y + 1, 7, 1)
+  c:box(INK, x + 2, y + 3, 5, high - 7)
+  c:box(paper, x + 3, y + 4, 3, high - 9)
+  c:box(RED[2], x + 3, y + 7, 2, 2)
+  c:box(BAMBOO[1], x + 3, y + high - 12, 3, 4)
+  c:box(BAMBOO[2], x + 4, y + high - 10, 2, 3)
+end
+
+local function screen()
+  return Picture.draw(CELL, CELL * 2, function(c)
+    leaf(c, 0, 3, 26, GOLD[1])
+    leaf(c, 7, 5, 24, GOLD[2])
+    c:box(WOOD[3], 0, 29, CELL, 1)
   end)
 end
 
@@ -144,7 +152,8 @@ local PIECES = {
   slatsUnder = flat(under, { "#" }),
   gapLeft = flat(across(9), { "<" }), gapRight = flat(across(0), { ">" }), gapDown = flat(down, { "v" }),
   shaft = { draw = shaft, high = 3, flat = true, solid = { "##", "##", "##" } },
-  redPad = flat(pad), boards = flat(boards), hatch = flat(hatch, { "#" }),
+  redPad = flat(pad), boards = flat(boards),
+  foldingScreen = { draw = screen, high = 2, flat = true, solid = { "#", "#" } },
 }
 
 function TinPieces.add(pieces)

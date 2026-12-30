@@ -47,7 +47,7 @@ return {
     room = { open = HoleFloor.COLOR, width = 26, height = 20 },
     things = {
       { "craterBelow", 0, 0 }, { "dragonStatue", 12, 2 }, { "dragonStatue", 14, 2 }, { "dragonStatue", 11, 15 },
-      { "dragonStatue", 14, 15 }, { "boxUp", 9, 8 }, { "boxUp", 15, 10 }, { "gymMat", 12, 18 },
+      { "dragonStatue", 14, 15 }, { "craterLadderUp", 9, 7 }, { "craterLadderUp", 15, 9 }, { "gymMat", 12, 18 },
     },
     gates = {
       { "GYM_STEP_1", "craterSteps", 16, 3 }, { "GYM_STEP_2", "craterSteps", 10, 5 },
@@ -65,7 +65,7 @@ return {
     },
     people = {
       { "clair", 13, 4, "down", hidden = "CLAIR_OFF_GYM", trainer = "clair", won = WON, talk = CLAIR },
-      clan("OBJ_EVENT_GFX_COOLTRAINER_M", "mike", 14, 7, "down", 3,
+      clan("OBJ_EVENT_GFX_COOLTRAINER_M", "mike", 14, 7, "down", 1,
         "Did I say that my chances of losing\nwere under one percent? How odd."),
       clan("OBJ_EVENT_GFX_COOLTRAINER_M", "paul", 9, 15, "down", 3,
         "LANCE told you that he wants to see\nyou again? That can't be!"),
@@ -90,7 +90,7 @@ return {
     song = "MUS_RG_GYM",
     room = { open = HoleFloor.COLOR, width = 26, height = 21 },
     things = {
-      { "craterAbove", 0, 0 }, { "boxDown", 9, 9 }, { "boxDown", 15, 11 },
+      { "craterAbove", 0, 0 }, { "craterLadderDown", 9, 9 }, { "craterLadderDown", 15, 11 },
     },
     doors = {
       { 9, 9, "ladder", to = ONE, at = 3 },

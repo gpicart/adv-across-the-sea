@@ -5,7 +5,7 @@ local t = Kit.new()
 local Reach = dofile("adv_across_the_sea/tests/reach.lua")
 local plans, TOP = Kit.module("TinPlans"), 2
 local places = Kit.module("PlaceTinTower")
-local WALKED = { U = ".", D = ".", ["@"] = ".", p = ".", o = "#", X = "#", ["="] = "#", ["|"] = "#", S = "#" }
+local WALKED = { ["@"] = ".", p = ".", o = "#", X = "#", ["="] = "#", ["|"] = "#", S = "#" }
 
 local maps = {}
 for i, place in ipairs(places) do
@@ -53,6 +53,6 @@ for id, map in pairs(maps) do
 end
 
 -- Back down: from the roof to the street.
-t.check(explore("JO_TIN_TOWER_9F", 5, 11, {}).JO_TIN_TOWER_1F, "and one can walk back down")
+t.check(explore("JO_TIN_TOWER_9F", 5, 10, {}).JO_TIN_TOWER_1F, "and one can walk back down")
 
 t.finish()

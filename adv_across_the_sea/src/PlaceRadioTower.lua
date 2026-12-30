@@ -6,8 +6,9 @@ local folder = (...):gsub("[^.]+$", "")
 local RadioPlans = require(folder .. "RadioPlans")
 local RadioPrizes = require(folder .. "RadioPrizes")
 local RadioStory = require(folder .. "RadioStory")
+local SideStairs = require(folder .. "SideStairs")
 local TOWN = "JO_GOLDENROD_CITY"
-local UP, DOWN = "studioUp", "studioDown"
+local ROW = 2 -- of all its doors: the first one of floor
 
 local function id(number) return "JO_RADIO_TOWER_" .. number .. "F" end
 
@@ -15,13 +16,14 @@ local LOOK = { "marble", "marble", "carpet", "carpet", "parlor" }
 local ZONES = { [2] = { { 12.4, 4, 6.6, 5, "studio" } }, [4] = { { 13, 4, 6, 5, "studio" } },
   [5] = { { 9, 0, 11, 9, "studio" } } }
 
--- `ways`: its stairs, { column, UP or DOWN, which door of that floor }; those
--- that are walked down to the street come first, in `mats`.
+-- `ways`: its stairs, { column, way (src/SideStairs.lua), which door of that
+-- floor }; those that are walked down to the street come first, in `mats`.
 local function floor(number, ways, row, mats)
   local doors = mats or {}
   for _, way in ipairs(ways) do
-    row.things[#row.things + 1] = { way[2], way[1] - 1, 0 }
-    doors[#doors + 1] = { way[1], 1, "opening", to = id(way[2] == UP and number + 1 or number - 1), at = way[3] }
+    local stairs, kind = SideStairs.at("studio", way[2], way[1], ROW)
+    row.things[#row.things + 1] = stairs
+    doors[#doors + 1] = { way[1], ROW, kind, to = id(way[2]:find("^Up") and number + 1 or number - 1), at = way[3] }
   end
   row.id, row.mapType, row.doors = id(number), 8, doors
   row.song, row.busySong = "MUS_RG_CELADON", { unless = "RADIO_ROCKETS_OFF", song = "MUS_RG_ROCKET_HIDEOUT" }
@@ -38,10 +40,10 @@ end
 local LOOKS = { restless = true }
 local S = RadioStory
 
-local first = floor(1, { { 16, UP, 2 } }, {
+local first = floor(1, { { 17, "UpRight", 2 } }, {
   things = { { "terminal", 1, 0 }, { "microphonePoster", 2, 0 }, { "floorBoard", 4, 0 },
     { "window3on1", 6, 0 }, { "flowerBox", 6, 1 }, { "wallClock", 9, 0 }, { "window3on1", 10, 0 },
-    { "goldBox", 10, 1 }, { "starPoster", 14, 0 }, { "up2Right", 17, 0 }, { "treeWall", 18, 1 },
+    { "goldBox", 10, 1 }, { "starPoster", 14, 0 }, { "up2Left", 17, 0 },
     { "longDesk", 5, 5 }, { "blueChair", 7, 7 }, { "blueChair", 9, 7 }, { "blueChair", 11, 7 },
     { "blueChair", 13, 7 }, { "towerMat", 2, 8 } },
   people = {
@@ -62,7 +64,7 @@ local first = floor(1, { { 16, UP, 2 } }, {
   },
 }, { { 3, 8, "down", to = TOWN, at = 12 }, { 4, 8, "down", to = TOWN, at = 12, aside = true } })
 
-local second = floor(2, { { 1, UP, 1 }, { 16, DOWN, 3 } }, {
+local second = floor(2, { { 2, "UpLeft", 1 }, { 17, "DownRight", 3 } }, {
   things = { { "up3Right", 2, 0 }, { "floorBoard", 4, 0 }, { "ballPoster", 6, 0 }, { "window3on2", 7, 0 },
     { "recordWall3", 10, 0 }, { "microphonePoster", 14, 0 }, { "down1Right", 17, 0 }, { "treePot", 1, 5 },
     { "palmPot", 1, 7 }, { "prizeStand", 5, 4 }, { "bladesPot", 7, 5 }, { "palmPot", 8, 5 },
@@ -72,7 +74,7 @@ local second = floor(2, { { 1, UP, 1 }, { 16, DOWN, 3 } }, {
   people = {
     person("OBJ_EVENT_GFX_POKE_MANIAC", 7, 7, "left",
       "You can hear us anywhere in JOHTO.\nTurn it on, and don't turn it off!"),
-    person("OBJ_EVENT_GFX_WOMAN_1", 18, 3, "down",
+    person("OBJ_EVENT_GFX_WOMAN_1", 15, 3, "down",
       "When there's a lullaby on the radio,\nwild POKéMON fall asleep.", LOOKS),
     S.foe("OBJ_EVENT_GFX_ROCKET_M", "radio2", 2, 5, "right", 3,
       "Three years we waited for this! And\nyou, all alone…"),
@@ -82,8 +84,8 @@ local second = floor(2, { { 1, UP, 1 }, { 16, DOWN, 3 } }, {
       "Our EXECUTIVES have a great plan for\nthis TOWER. I'd like to know which!"),
     S.foe("OBJ_EVENT_GFX_ROCKET_F", "radio5", 11, 6, "left", 3,
       "I was so bored up to now! I won't\nforget you."),
-    person("OBJ_EVENT_GFX_POLICEMAN", 1, 2, "down", S.GUARD, { name = "guard", hidden = "TOWER_GUARD_OFF" }),
-    person("OBJ_EVENT_GFX_POLICEMAN", 2, 2, "down", "Go up if you like! The DIRECTOR is\nhis old self again.",
+    person("OBJ_EVENT_GFX_POLICEMAN", 2, 2, "down", S.GUARD, { name = "guard", hidden = "TOWER_GUARD_OFF" }),
+    person("OBJ_EVENT_GFX_POLICEMAN", 3, 2, "down", "Go up if you like! The DIRECTOR is\nhis old self again.",
       { name = "guardAside", hidden = "TOWER_GUARD_ASIDE_OFF" }),
     person("OBJ_EVENT_GFX_JIGGLYPUFF", 13, 2, "down", { { "cry", "JIGGLYPUFF" }, { "say", "JIGGLYPUFF: Jiggly…" } }),
     person("OBJ_EVENT_GFX_BEAUTY", 15, 6, "down", RadioPrizes.BUENA, { name = "buena" }),
@@ -97,7 +99,7 @@ local second = floor(2, { { 1, UP, 1 }, { 16, DOWN, 3 } }, {
   },
 })
 
-local third = floor(3, { { 1, DOWN, 1 }, { 8, UP, 2 }, { 18, UP, 4 } }, {
+local third = floor(3, { { 2, "DownLeft", 1 }, { 10, "UpRightPost", 2 }, { 17, "UpRight", 4 } }, {
   gates = { { "SHUTTER_OPEN", "goldShutter", 16, 3 } },
   things = { { "down2Right", 2, 0 }, { "floorBoard", 4, 0 }, { "window2on3", 5, 0 }, { "up4Right", 9, 0 },
     { "notePoster", 10, 0 }, { "window3on3", 12, 0 }, { "flowerBox", 12, 1 }, { "up4Left", 17, 0 },
@@ -126,7 +128,7 @@ local third = floor(3, { { 1, DOWN, 1 }, { 8, UP, 2 }, { 18, UP, 4 } }, {
   },
 })
 
-local fourth = floor(4, { { 1, UP, 1 }, { 10, DOWN, 2 }, { 13, UP, 2 }, { 18, DOWN, 3 } }, {
+local fourth = floor(4, { { 2, "UpLeft", 1 }, { 9, "DownRight", 2 }, { 14, "UpLeft", 2 }, { 17, "DownRight", 3 } }, {
   things = { { "up5Right", 2, 0 }, { "window3on4", 4, 0 }, { "goldBox", 4, 1 }, { "floorBoard", 8, 0 },
     { "down3Left", 9, 0 }, { "up5Right", 14, 0 }, { "ballPoster", 16, 0 }, { "down3Left", 17, 0 },
     { "tapeDesk", 6, 3 }, { "blueChair", 6, 5 }, { "paperDesk", 2, 5 },
@@ -149,17 +151,16 @@ local fourth = floor(4, { { 1, UP, 1 }, { 10, DOWN, 2 }, { 13, UP, 2 }, { 18, DO
   signs = { { 8, 1, "4F STUDIOS" }, { 16, 1, "4F STUDIO 2" } },
 })
 
-local fifth = floor(5, { { 1, DOWN, 1 }, { 13, DOWN, 3 } }, {
-  things = { { "down4Right", 2, 0 }, { "floorBoard", 4, 0 }, { "window2on5", 5, 0 }, { "palmWall", 6, 1 },
-    { "treeWall", 9, 1 },
-    { "bladesWall", 10, 1 }, { "notePosterLeft", 12, 0 }, { "down4Right", 14, 0 }, { "starPoster", 16, 0 },
+local fifth = floor(5, { { 5, "DownRight", 1 }, { 12, "DownLeft", 3 } }, {
+  things = { { "floorBoard", 1, 0 }, { "window2on5", 3, 0 }, { "down4Left", 5, 0 }, { "treeWall", 9, 1 },
+    { "bladesWall", 10, 1 }, { "down4Left", 12, 0 }, { "notePosterLeft", 14, 0 }, { "starPoster", 16, 0 },
     { "recordWall2", 17, 0 }, { "paperDesk", 2, 3 },
     { "wineChair", 2, 5 }, { "bossDesk", 4, 4 }, { "wineChair", 5, 7 },
     { "longAirGlass", 9, 4 }, { "bigSpeaker", 9, 4 }, { "tapeTower", 11, 4 }, { "bigSpeaker", 15, 4 },
     { "airTable", 12, 5 }, { "roseChair", 11, 7 }, { "roseChair", 14, 6 }, { "roseChair", 14, 7 } },
   people = S.topPeople(),
   signs = {
-    { 4, 1, "5F DIRECTOR'S OFFICE" }, { 12, 1, "5F STUDIO 1" }, { 16, 1, "5F STUDIO 1\nSilence, please!" },
+    { 1, 1, "5F DIRECTOR'S OFFICE" }, { 14, 1, "5F STUDIO 1" }, { 16, 1, "5F STUDIO 1\nSilence, please!" },
     { 17, 2, S.RECORDS }, { 18, 2, S.RECORDS },
   },
   scenes = S.topScenes(),

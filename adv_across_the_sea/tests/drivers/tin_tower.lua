@@ -59,15 +59,15 @@ local function wing()
   Kit.setFlag(J.flagId("TIN_WISE_OFF"), false)
   J.meets(FIRST, "elder", "elder")
   Kit.equal(J.has("ITEM_RAINBOW_WING"), 0, "nothing for who is no CHAMPION")
-  Kit.go(FIRST, 8, 5, "up")
+  Kit.go(FIRST, 13, 6, "up")
   Kit.step("up")
-  Kit.equal(Kit.where(), FIRST .. " 8,5", "the hatch is shut")
+  Kit.equal(Kit.where(), FIRST .. " 13,6", "the screen is shut")
   Kit.setFlag(J.flagId("CHAMPION"))
   J.meets(FIRST, "elder", "elder-wing")
   Kit.equal(J.has("ITEM_RAINBOW_WING"), 1, "the RAINBOW WING")
   U.wait(STILL)
-  Kit.shot("hatch-open")
-  J.through(FIRST, 8, 5, "up", TOWER .. "2F", "the stairs are open")
+  Kit.shot("screen-open")
+  J.through(FIRST, 13, 5, "right", TOWER .. "2F", "the stairs are open")
 end
 
 -- A hop over each kind of gap, and none back.  A long press may walk one cell
@@ -93,13 +93,12 @@ local function gaps()
   end
 end
 
--- Each way: from which side it is stepped on.
-local WAYS = { { "2F", 8, 15, "down", "3F" }, { "3F", 14, 5, "up", "4F" }, { "4F", 0, 7, "up", "5F" },
-  { "4F", 0, 15, "down", "5F" }, { "4F", 15, 16, "down", "5F" }, { "5F", 8, 17, "right", "6F" },
-  { "6F", 1, 10, "down", "7F" }, { "7F", 8, 16, "down", "8F" }, { "7F", 4, 10, "down", "9F" },
+-- Each plate: from which side it is stepped on.  The stairs are in
+-- tests/drivers/stairs.lua.
+local WAYS = { { "7F", 8, 16, "down", "8F" }, { "7F", 4, 10, "down", "9F" },
   { "7F", 9, 9, "right", "7F" }, { "8F", 0, 8, "up", "7F" }, { "8F", 0, 12, "down", "9F" },
   { "8F", 14, 8, "down", "9F" }, { "8F", 8, 4, "down", "9F" }, { "8F", 12, 16, "down", "9F" },
-  { "8F", 5, 11, "left", "9F" }, { "9F", 5, 10, "down", "ROOF" } }
+  { "8F", 5, 11, "left", "9F" } }
 local function ways()
   for _, way in ipairs(WAYS) do
     if way[1] ~= way[5] then
