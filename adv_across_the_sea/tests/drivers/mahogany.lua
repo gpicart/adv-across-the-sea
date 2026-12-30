@@ -243,6 +243,34 @@ local function ambush()
   Kit.shot("electrodes")
 end
 
+-- LANCE keeps to his side: it is he who stands before its next ELECTRODE.
+local function lanceIsAt(where, what)
+  for _, place in ipairs(require("mods.adv_across_the_sea.src.Johto").places) do
+    for i, row in ipairs(place.id == SECOND and place.people or {}) do
+      if row.name == "lance" then
+        local he = M.Objects.find(i + (place.keep or 0))
+        Kit.equal(he and he.cellX .. "," .. he.cellY, where, what)
+      end
+    end
+  end
+end
+
+local function hisSide()
+  lanceIsAt("21,15", "LANCE goes to his ELECTRODE")
+  for _, y in ipairs({ 17, 7 }) do
+    Kit.go(SECOND, 17, y, "right")
+    U.wait(STILL)
+    Kit.step("right")
+    Kit.waitFor(M.Message.isOpen, 300)
+    Kit.check(Kit.wasSaid("this side to me"), "he takes care of it")
+    U.wait(STILL)
+    Kit.shot("his-side-" .. y)
+    Kit.finish("a")
+    Kit.equal(Kit.where(), SECOND .. " 17," .. y, "and the player steps back")
+    lanceIsAt("21,15", "and he is there for who comes in again")
+  end
+end
+
 local function second()
   Kit.setFlag(J.flagId("LANCE_OFF_STAIRS"))
   look(SECOND, { { 14, 18 }, { 8, 12 }, { 19, 21 }, { 26, 14 } }, "b2f")
@@ -257,10 +285,14 @@ local function second()
   Kit.check(flag("MACHINE_OPEN"), "MURKROW says it in GIOVANNI's voice")
   Kit.check(flag("GUARD_1_AWAY"), "and flies away")
   ambush()
+  hisSide()
   for i, y in ipairs({ 9, 12, 15 }) do
     Kit.go(SECOND, 8, y, "left")
+    U.wait(STILL)
+    Kit.shot("electrode-" .. i)
     Kit.tap("a", 20)
     J.win("electrode" .. i)
+    if i < 3 then lanceIsAt("21," .. 15 - i * 3, "LANCE goes on with the next one") end
   end
   Kit.shot("machine-off")
   Kit.equal(has("ITEM_SEA_CHARM"), 1, "a SEA CHARM")
