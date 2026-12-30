@@ -3,7 +3,8 @@
 
     tools/sounds.py            writes adv_across_the_sea/art/sounds/*.ogg
 
-Every wave is computed here: nothing comes from a game.  It needs ffmpeg.
+Every wave is computed here, as a Game Boy's square channels would play it:
+nothing comes from a game.  It needs ffmpeg.
 """
 import math
 import pathlib
@@ -15,28 +16,24 @@ RATE = 32000
 OUT = pathlib.Path(__file__).resolve().parent.parent / "adv_across_the_sea" / "art" / "sounds"
 
 
-PARTIALS = (1, 0.45, 0.28, 0.16, 0.09, 0.05)
-
-
-def reed(phase):
-    """The tone of a siren: brighter than a sine, without the edge of a square."""
-    turn = 2 * math.pi * phase
-    return sum(loud * math.sin((i + 1) * turn) for i, loud in enumerate(PARTIALS))
-
-
-def rise(low, high, seconds):
-    """One cry of a siren, that climbs from a note to another."""
-    phase, out, count = 0.0, [], int(seconds * RATE)
-    for at in range(count):
-        phase += low * (high / low) ** ((at / count) ** 0.8) / RATE
-        gate = min(1, at / RATE / 0.02, (count - at) / RATE / 0.05)
-        out.append(reed(phase) * gate * 0.127)
-    return out
+def square(phase, duty):
+    """A square with its corners rounded, softer to the ear."""
+    turn = phase % 1
+    return math.tanh(6 * math.sin(2 * math.pi * turn) + 6 * (0.5 - duty))
 
 
 def alarm():
-    """The alarm of TEAM ROCKET's hideout: a siren that climbs, three times."""
-    return (rise(420, 980, 0.5) + [0.0] * int(0.08 * RATE)) * 3
+    """The siren of TEAM ROCKET's hideout: it climbs five times, not loud."""
+    times, each, low, high = 5, 0.44, 620, 1240
+    phase, out = 0.0, []
+    for at in range(int(times * each * RATE)):
+        turn = at / RATE % each / each
+        rise = min(1, turn / 0.62)
+        phase += low * (high / low) ** rise / RATE
+        gate = min(1, turn / 0.02) * min(1, (1 - turn) / 0.14)
+        voice = 0.7 * square(phase, 0.5) + 0.3 * square(phase * 1.5, 0.25)
+        out.append(voice * gate * 0.1)
+    return out
 
 
 def write(name, samples):
