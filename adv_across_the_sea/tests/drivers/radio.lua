@@ -198,7 +198,7 @@ local function warehouse()
   for _, name in ipairs({ "store1", "store2", "store3" }) do beat(WAREHOUSE, name) end
   meets(WAREHOUSE, "director", "director")
   Kit.check(var("RADIO") == 4 and has("ITEM_CARD_KEY") == 1, "the CARD KEY")
-  climb(WAREHOUSE, 17, 4, "up", CELLAR, "to the cellar")
+  climb(WAREHOUSE, 17, 3, "right", CELLAR, "to the cellar")
   look(CELLAR, { { 16, 9 }, { 8, 9 }, { 9, 8 }, { 5, 13 } }, "cellar")
   through(CELLAR, 9, 8, "up", LIFT, "to the lift")
   rides("up", STORE)

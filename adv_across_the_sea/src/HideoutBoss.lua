@@ -101,7 +101,7 @@ end
 
 function HideoutBoss.officePeople(others)
   return with({
-    { "lance", 25, 20, "right", name = "lance", hidden = "LANCE_OFF_B3F" },
+    { "lance", 25, 21, "right", name = "lance", hidden = "LANCE_OFF_B3F" },
     { "silver", 4, 3, "down", name = "silver", hidden = "SILVER_OFF_B3F" },
     { "petrel", 8, 4, "down", name = "petrel", hidden = "PETREL_GONE" },
     { "murkrow", 7, 3, "down", name = "murkrow", hidden = "PETREL_GONE" },
@@ -116,7 +116,7 @@ end
 
 function HideoutBoss.officeScenes()
   return {
-    { cells = { { 26, 20 }, { 27, 21 }, { 28, 20 } }, var = "ROCKETS", is = 3, steps = ADVICE },
+    { cells = { { 27, 21 }, { 28, 20 } }, var = "ROCKETS", is = 3, steps = ADVICE },
     { cells = { { 8, 13 } }, var = "ROCKETS", is = 4, steps = rival(10) },
     { cells = { { 8, 14 } }, var = "ROCKETS", is = 4, steps = rival(11) },
     { cells = { { 10, 10 } }, var = "ROCKETS", is = 5, steps = petrel(0) },

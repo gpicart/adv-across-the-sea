@@ -1,5 +1,5 @@
 -- What we draw for the hideout of TEAM ROCKET: the great transmitter that
--- drives POKéMON wild, its cables, a desk, the stairs and the plate.
+-- drives POKéMON wild, its cables, a desk and the plate.
 local folder = (...):gsub("[^.]+$", "")
 local Picture = require(folder .. "Picture")
 
@@ -158,22 +158,6 @@ local function paperDesk()
   end)
 end
 
-local TREADS = { { 231, 206, 255 }, { 189, 156, 222 }, { 140, 107, 181 }, { 82, 66, 115 } }
-
--- Steps in the floor, up into the light or down into the dark.
-local function steps(isUp)
-  return Picture.draw(CELL, CELL, function(c)
-    c:box(INK, 0, 0, CELL, CELL)
-    c:box(STEEL[2], 1, 1, CELL - 2, CELL - 2)
-    c:box(INK, 2, 2, CELL - 4, CELL - 3)
-    for i = 0, 3 do
-      local inset = isUp and 0 or i
-      c:box(TREADS[isUp and 4 - i or i + 1], 2 + inset, 2 + i * 3, CELL - 4 - inset * 2, 3)
-      c:box(INK, 2 + inset, 4 + i * 3, CELL - 4 - inset * 2, 1)
-    end
-  end)
-end
-
 -- A plate that sends who steps on it somewhere else.
 local function warpPlate()
   return Picture.draw(CELL, CELL, function(c)
@@ -194,8 +178,6 @@ function RocketMachine.add(pieces)
   pieces.transmitter = { draw = RocketMachine.transmitter, high = 8, solid = machine }
   pieces.signalCables = { draw = cables, high = 1, flat = true }
   pieces.paperDesk = { draw = paperDesk, high = 2, solid = { "..", "##" } }
-  pieces.rocketUp = { draw = function() return steps(true) end, high = 1, flat = true }
-  pieces.rocketDown = { draw = function() return steps(false) end, high = 1, flat = true }
   pieces.warpPlate = { draw = warpPlate, high = 1, flat = true }
   return pieces
 end
