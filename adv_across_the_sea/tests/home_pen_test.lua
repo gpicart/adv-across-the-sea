@@ -8,6 +8,7 @@ local OwnEvents, OwnScripts = Kit.module("OwnEvents"), Kit.module("OwnScripts")
 local MapGrid, PenArt = Kit.module("MapGrid"), Kit.module("PenArt")
 local OwnCalendar, PenPage = Kit.module("OwnCalendar"), Kit.module("PenPage")
 local PenVisitors = Kit.module("PenVisitors")
+local HoneyPage, PenHoney = Kit.module("HoneyPage"), Kit.module("PenHoney")
 local place = Homes.places[2]
 local yard, species, list = place.yard, emerald.species.byName, PenVisitors.LISTS.kanto
 
@@ -42,11 +43,11 @@ t.equal(after(at(9, 20), at(9, 5)), "1 1", "a sky that goes faster than the days
 
 -- Who comes: thousands of them, by the rules.
 math.randomseed(7)
-local function many(level, progress, honey)
+local function many(level, progress, honey, rare)
   local out = { rare = 0, shiny = 0, perfect = 6, low = 100, high = 0, groups = {} }
   local record = PenVisitors.fresh()
   for i = 1, 4000 do
-    record.honey = honey
+    record.honey, record.rare = honey, rare
     PenVisitors.update(record, { part = i % 3 + 1, day = 1 }, { list = list, level = level, badges = progress.badges,
       league = progress.league, random = math.random })
     local one, perfect = record.visitors[#record.visitors], 0
@@ -74,6 +75,10 @@ t.check(best.rare > 1050 and best.rare < 1350, "PEN 3: " .. best.rare)
 t.check(best.shiny > 550 and best.shiny < 800, "one in six of other colours: " .. best.shiny)
 local sweet = many(0, { badges = 0, league = false }, 1)
 t.check(sweet.rare > 700 and sweet.rare < 900, "HONEY doubles it: " .. sweet.rare)
+local wild = many(0, { badges = 8, league = true }, 1, 3)
+t.check(wild.groups["8 BADGES"] and wild.groups.DAY and not wild.groups.BABIES and not wild.groups.LEAGUE,
+  "one of a kind brings that kind alone")
+t.check(wild.rare > 700 and wild.rare < 900, "as often: " .. wild.rare)
 t.equal(PenVisitors.chance(3, 1), 60, "as in PEN 3")
 
 -- Their places.
@@ -97,19 +102,21 @@ t.check(not PenArt.numberOf("OBJ_EVENT_GFX_CLERK"), "and for nobody else")
 local kept, set, vars, pushed = {}, {}, {}, nil
 local wilds = { setWildBattle = function(who, level) kept.wild = { species = who, level = level } end }
 setmetatable(wilds, { __index = function() return kept.wild end })
+local player = { trainerId = 5, money = 1200 }
 local engine = { Map = { current = place.id }, Space = {}, Encounters = wilds,
   Natives = { B_OUTCOME = { WON = 1, CAUGHT = 7, MON_FLED = 6, MON_TELEPORTED = 10 },
     yieldHost = function(_, _, open) open(function() kept.done = true end) return true end },
   Dex = { isSeen = function(_, who) return who == species.SPECIES_PIKACHU end },
-  Runtime = { getSession = function() return { trainerId = 5 } end },
+  Runtime = { getSession = function() return player end },
   Pokemon = { playerSecretId = function() return 9 end, name = function(who) return "N" .. who end },
   Flags = { setVar = function(_, _, var, value) vars[var] = value end,
     getVar = function(_, _, var) return vars[var] end },
   Kit = { playSe = function() end }, Font = {}, Renderer = {},
   Stack = { push = function(_, layer) pushed = layer end, pop = function() pushed = nil end } }
 local now = { year = 2026, yday = 9, hour = 5 }
-local page = PenPage.new(engine)
-local pen = HomePen.new(engine, { places = Homes.places, species = species, page = page,
+engine.RomText = { plain = function(key, more) return key .. (more and more.stringVars[1] or "") end }
+local page, honeys = PenPage.new(engine), HoneyPage.new(engine)
+local pen = HomePen.new(engine, { places = Homes.places, species = species, page = page, honeys = honeys,
   now = function() return now end,
   save = { get = function(_, key) return kept[key] end, set = function(_, key, value) kept[key] = value end },
   isSet = function(name) return set[name] == true end, setFlag = function(name, isOn) set[name] = isOn end,
@@ -141,9 +148,6 @@ engine.Map.current = "FR_CELADON_HOME"
 pen:pass()
 t.equal(#pen:record(yard).visitors, 1, "but while they are away")
 engine.Map.current = place.id
-t.equal(ask("penHoney"), 0, "no HONEY yet")
-ask("penSpread")
-t.equal(ask("penHoney"), 3, "for three")
 set.CELADON_YARD_PEN2 = true
 t.equal(pen:level(yard), 0, "PEN 2 alone is nothing")
 set.CELADON_YARD_PEN1 = true
@@ -155,7 +159,7 @@ local function press(button)
   pushed.handleInput({ wasPressed = function(_, key) return key == button end, isDown = function() return false end })
 end
 local view = page:view()
-t.equal(view.chance .. " " .. #view.groups .. " " .. view.word, "40 7 ?????", "who was never seen has no name")
+t.equal(view.chance .. " " .. #view.groups .. " " .. view.word, "20 7 ?????", "who was never seen has no name")
 press("right") press("right")
 t.equal(page:view().word, "N" .. species.SPECIES_PIKACHU, "and who was, does")
 press("left") press("left") press("left")
@@ -165,6 +169,38 @@ t.equal(page:view().group .. " " .. page:view().slot, "4 5", "down to a shorter 
 t.check(view.groups[5].isOpen and not view.groups[6].isOpen and not view.groups[7].isOpen, "what is open")
 press("b")
 t.check(kept.done and not pushed, "and it is left")
+
+-- The page of its tree.
+kept.done = nil
+asks.penHoney({}, {})
+local function row(i) return honeys:view().rows[i].name .. honeys:view().rows[i].price end
+t.equal(#honeys:view().rows .. " " .. row(1) .. " " .. row(5), "5 SWEETgText_PokedollarVar1300 ROYALNOT YET",
+  "each with its price, and one that waits")
+press("up") press("a")
+t.check(honeys:view().said.text:find("yet") and player.money == 1200, "for the LEAGUE")
+player.money = 900
+press("a") press("up") press("up") press("a")
+t.check(honeys:view().said.text:find("money"), "too dear")
+player.money = 1200
+press("a") press("a")
+t.check(honeys:view().said.text:find("Spread MEADOW") and not honeys:view().said.text:find("gone"), "it asks")
+press("right") press("a")
+t.equal(player.money .. " " .. pen:record(yard).honey, "1200 0", "NO")
+press("a") press("a") press("a")
+t.equal(player.money .. " " .. pen:record(yard).honey .. tostring(kept.done) .. tostring(pushed), "200 3truenil",
+  "paid, for three, and it is left")
+t.equal(PenHoney.groupOf(pen:record(yard), list).name, "4 BADGES", "of that group alone")
+asks.penHoney({}, {})
+t.equal(row(3) .. honeys:view().cursor, "MEADOW3 LEFT3", "the one on it is under the cursor")
+press("a")
+t.check(honeys:view().said.text:find("already"), "it is covered")
+press("a") press("up") press("up")
+player.money = 300
+press("a")
+t.check(honeys:view().said.text:find("MEADOW HONEY on it will be gone"), "another takes its place")
+press("a")
+t.check(player.money == 0 and not PenHoney.groupOf(pen:record(yard), list), "and any comes again")
+press("b")
 
 -- What is said.
 local own, flags, out = {}, {}, { scripts = {}, texts = {} }

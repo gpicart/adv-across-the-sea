@@ -231,7 +231,8 @@
 --     src/FruitTrees.lua; its own KEY ITEMS are
 --     in src/JohtoItems.lua, KURT's BALLS in src/KurtBalls.lua and
 --     src/KurtBallPainter.lua (drawn in src/KurtBallArt.lua), with their
---     APRICORNS in src/Apricorns.lua and his days in src/KurtsWork.lua,
+--     APRICORNS in src/Apricorns.lua, those planted in
+--     src/ApricornBeds.lua, and his days in src/KurtsWork.lua,
 --     what the GAME CORNER gives for coins in src/CornerPrizes.lua, its
 --     VOLTORB FLIP in src/CornerFlip.lua, src/VoltorbFlip.lua,
 --     src/VoltorbFlipScreen.lua and src/VoltorbFlipPicture.lua, those
@@ -256,8 +257,9 @@
 --     src/HomeYard.lua, src/YardThings.lua, src/RowHomes.lua,
 --     src/HoneyTree.lua) with its garden
 --     (src/HomeGarden.lua), its pen (src/HomePen.lua, src/PenVisitors.lua,
---     src/PenArt.lua, src/PenPage.lua, src/PenScreen.lua), and what is
---     improved in it (src/HomeWorks.lua);
+--     src/PenArt.lua, src/PenPage.lua, src/PenScreen.lua) with the HONEY
+--     of its tree (src/PenHoney.lua, src/HoneyPage.lua,
+--     src/HoneyScreen.lua), and what is improved in it (src/HomeWorks.lua);
 --   * Hoenn's SECRET BASES as one more house (src/HoennBases.lua): HIRE in
 --     their PC (src/BasePc.lua), and a door for their wall (src/BaseDoor.lua,
 --     src/BaseArt.lua) to the yard they share (src/PlaceBaseYard.lua,
@@ -343,7 +345,7 @@ local MODULES = {
   "RuinSecrets", "LaprasSong", "Haircuts", "StoreLift", "OwnLeague",
   "SilverPass", "GsBall", "CelebiVisit", "SilverWeek", "DrawnRegion", "NightLights", "SaffronStation", "TrainRide",
   "Homes", "HomeDecor", "OwnHomes",
-  "Apricorns", "KurtBalls", "KurtBallPainter", "KurtsWork", "CornerPrizes", "CornerFlip", "JohtoTrades",
+  "Apricorns", "ApricornBeds", "KurtBalls", "KurtBallPainter", "KurtsWork", "CornerPrizes", "CornerFlip", "JohtoTrades",
   "FruitTrees", "OwnCalendar", "Boulders", "OwnRematches", "NewBarkFriend", "TitleScreen", "TitlePainter",
   "MapLayouts", "RegionRules", "VoxelDiorama", "SuperVoxel", "DeepMaps", "RoomPcs", "KurtsGlow", "FlatFall",
   "GhostSteps", "FoundryWorks", "HoleDrop", "BoulderShow",
@@ -353,7 +355,7 @@ local MODULES = {
 local ENGINE = {
   DayCare = "core.game3.daycare", DayCareNatives = "core.game3.scripting.natives_daycare",
   Breeding = "core.game3.breeding",
-  BerryTrees = "core.game3.rse.berry_trees",
+  BerryTrees = "core.game3.rse.berry_trees", NativesBerry = "core.game3.scripting.natives_berry",
   CacheFs = "import.CacheFs", GameVersion = "core.GameVersion", Versions = "import.gba.versions",
   Collision = "core.game3.collision", ScriptCollision = "core.game3.scripting.collision",
   MapCatalog = "import.gba.map_catalog", Audio = "core.game3.audio", M4aPlayer = "core.game3.m4a_player",
@@ -1202,6 +1204,12 @@ local function installJohtoItems(m, engine, mod)
   if refused then error("an item of Johto is not one: " .. refused, 0) end
   m.JohtoItems.install(engine)
   m.Apricorns.install(engine)
+  m.ApricornBeds.new(engine, function()
+    for _, place in ipairs(m.Homes.places) do
+      if place.id == engine.Map.current then return place.yard ~= nil end
+    end
+    return false
+  end):install()
   m.KurtBalls.new(engine):install(mod.events)
   m.KurtBallPainter.install(engine)
 end

@@ -39,7 +39,7 @@ end
 local room = RoomBlocks.new(home)
 local function does(x, y) local cell = room:cell(x, y) return ("%d %d"):format(cell.coll, cell.behavior) end
 t.equal(does(0, 2) .. " " .. does(1, 2), "7 131 7 0", "the PC and its desk")
-t.equal(does(11, 2) .. " " .. does(12, 3), "7 0 7 0", "the bed")
+t.equal(does(11, 2) .. " " .. does(12, 2), "7 0 7 0", "the bed")
 t.equal(does(6, 9) .. " " .. does(6, 1), "0 101 0 96", "the way out and the way to the yard")
 t.equal(#home.people, #HomeClerks.LIST, "whom the player can hire")
 for line, row in ipairs(home.decor) do t.equal(#row, home.room.width, "what goes on line " .. line) end

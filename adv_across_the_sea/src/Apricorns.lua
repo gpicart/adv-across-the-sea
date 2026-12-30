@@ -52,10 +52,11 @@ local TRUNK = {
   "......gbBdg.....", ".......bBd......", ".......bBd......", "......bbBdd.....", "....sbbbBddds...",
   "...ssbdsbdsbds..", "...sssssssssss..", ".....sssssss....",
 }
-local TREE_COLORS = {
+Apricorns.TREE_COLORS = {
   g = { 33, 99, 57 }, l = { 140, 222, 99 }, L = { 206, 247, 148 }, m = { 74, 173, 82 },
   b = { 173, 115, 66 }, B = { 140, 90, 58 }, d = { 99, 58, 41 }, s = { 58, 58, 25 },
 }
+local TREE_COLORS = Apricorns.TREE_COLORS
 local HANGING, HANGING_AT = { ".oo.", "ohmo", "omdo", ".oo." }, { { 2, 13 }, { 9, 10 }, { 8, 16 } }
 local INK = { 49, 41, 41 }
 
@@ -80,27 +81,37 @@ function Apricorns.tree(item)
   end
 end
 
+-- A grown tree with its ground at `top` + 30, its crown `low` pixels lower:
+-- with `thing` { rows, colors } where its fruit hangs, or bare.
+function Apricorns.paintTree(pixels, top, low, thing)
+  pixels:stamp(TRUNK, TREE_COLORS, 0, top + 22)
+  pixels:stamp(CROWN, TREE_COLORS, 0, top + 5 + low)
+  for _, at in ipairs(thing and HANGING_AT or {}) do pixels:stamp(thing[1], thing[2], at[1], top + at[2] + low) end
+end
+
+function Apricorns.fruit(apricorn) return { HANGING, colorsOf(apricorn, { o = INK }) } end
+
 -- The four frames of a tree, one over the other: bare and with fruit, each
 -- standing and with its crown a pixel lower.
 function Apricorns.paint(apricorn, pixels)
   for frame = 0, FRAMES - 1 do
-    local top, low = frame * HEIGHT, frame % 2
-    pixels:stamp(TRUNK, TREE_COLORS, 0, top + 22)
-    pixels:stamp(CROWN, TREE_COLORS, 0, top + 5 + low)
-    for _, at in ipairs(frame >= 2 and HANGING_AT or {}) do
-      pixels:stamp(HANGING, colorsOf(apricorn, { o = INK }), at[1], top + at[2] + low)
-    end
+    Apricorns.paintTree(pixels, frame * HEIGHT, frame % 2, frame >= 2 and Apricorns.fruit(apricorn))
   end
 end
 
--- Its picture as the engine reads those of its own trees.
-function Apricorns.bytes(apricorn)
+-- What `paint(pixels)` draws, 16 wide and `high`, as the engine reads the
+-- pictures of its own trees.
+function Apricorns.painted(high, paint)
   local cells = {}
-  for i = 1, WIDTH * HEIGHT * FRAMES do cells[i] = "\0\0\0\0" end
-  Apricorns.paint(apricorn, Pixels.new(WIDTH, HEIGHT * FRAMES, function(x, y, rgb)
+  for i = 1, WIDTH * high do cells[i] = "\0\0\0\0" end
+  paint(Pixels.new(WIDTH, high, function(x, y, rgb)
     cells[y * WIDTH + x + 1] = string.char(rgb[1], rgb[2], rgb[3], 255)
   end))
   return table.concat(cells)
+end
+
+function Apricorns.bytes(apricorn)
+  return Apricorns.painted(HEIGHT * FRAMES, function(pixels) Apricorns.paint(apricorn, pixels) end)
 end
 
 -- What the engine has to know of a tree.  `like`: one of its own.
@@ -118,35 +129,43 @@ function Apricorns.entry(number, like)
   return entry
 end
 
--- `cache`, one of the engine's, has their pictures too from now on.
-local function lendPictures(cache)
-  local read = cache.read
-  function cache:read(path)
-    local number = path:match(PATH .. "(%d+)%.rgba$")
-    if number then return Apricorns.bytes(Apricorns.LIST[tonumber(number)]) end
-    return read(self, path)
-  end
-end
-
--- What draws the map may read from a cache of its own.
-local function addTrees(engine)
+-- What draws the map may read from a cache of its own: any of the engine's
+-- gives the pictures too, `picture(path, read)`, and `add(trees)` puts what is
+-- known of each beside its own trees.
+function Apricorns.lend(engine, picture, add)
   local manifest, lent = engine.FieldEffects.berryManifest, setmetatable({}, { __mode = "k" })
+  local function open(cache)
+    local read = cache.read
+    function cache:read(path)
+      return picture(path, function(own) return read(self, own) end) or read(self, path)
+    end
+    lent[cache] = true
+  end
   function engine.FieldEffects.berryManifest()
     local all, cache = manifest(), engine.FieldSheets._cache or engine.Dataset.cache()
     if all and not lent[cache] then
-      lendPictures(cache)
-      lent[cache] = true
-      for i in ipairs(Apricorns.LIST) do all.trees[FIRST_TREE + i] = Apricorns.entry(i, all.trees[1]) end
+      open(cache)
+      add(all.trees)
     end
     return all
   end
+end
+
+-- Those that grow wild.
+local function picture(path)
+  local number = path:match(PATH .. "(%d+)%.rgba$")
+  return number and Apricorns.bytes(Apricorns.LIST[tonumber(number)])
+end
+
+local function add(trees)
+  for i in ipairs(Apricorns.LIST) do trees[FIRST_TREE + i] = Apricorns.entry(i, trees[1]) end
 end
 
 function Apricorns.install(engine)
   for _, row in ipairs(Apricorns.LIST) do
     ItemPicture.wrap(engine, row.number, FRUIT, colorsOf(row, FRUIT_COLORS))
   end
-  addTrees(engine)
+  Apricorns.lend(engine, picture, add)
 end
 
 return Apricorns
