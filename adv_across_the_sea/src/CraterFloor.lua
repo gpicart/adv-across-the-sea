@@ -176,23 +176,23 @@ local function holes(c)
   end)
 end
 
--- A block stands a little higher than the floor; those together are one.
+-- A block, its top and its face; those together are one.  It stays in its own
+-- cell: drawn over the one behind, who stands there would seem to be on it.
 local function block(c, x, y, left, top)
   local isLeft, isRight = c:is("B", x - 1, y), c:is("B", x + 1, y)
-  local isLow = not c:is("B", x, y + 1)
-  c:box(BLOCK[2], left, top - 5, CELL, isLow and 16 or 21)
-  if not c:is("B", x, y - 1) then c:boxes({ { BLOCK[1], 0, -5, CELL, 1 }, { INK, 0, -6, CELL, 1 } }, left, top) end
-  c:box(BLOCK[3], left + 4, top + 2, 7, 1)
-  if isLow then
-    c:boxes({ { SLAB[3], 0, 7, CELL, 8 }, { SLAB[4], 0, 12, CELL, 3 }, { INK, 0, 6, CELL, 1 }, { INK, 0, 15, CELL, 1 },
-      { INK, 7, 7, 1, 8 } }, left, top)
+  c:box(BLOCK[2], left, top, CELL, CELL)
+  if not c:is("B", x, y - 1) then c:boxes({ { INK, 0, 0, CELL, 1 }, { BLOCK[1], 0, 1, CELL, 1 } }, left, top) end
+  c:box(BLOCK[3], left + 4, top + 4, 7, 1)
+  if c:is("B", x, y + 1) then
+    c:box(BLOCK[3], left + 4, top + 12, 7, 1)
   else
-    c:box(BLOCK[3], left + 4, top + 10, 7, 1)
+    c:boxes({ { INK, 0, 8, CELL, 1 }, { SLAB[3], 0, 9, CELL, 6 }, { SLAB[4], 0, 13, CELL, 2 }, { INK, 0, 15, CELL, 1 },
+      { INK, 7, 9, 1, 6 } }, left, top)
   end
-  if not isLeft then c:box(INK, left, top - 6, 1, isLow and 22 or 17) end
+  if not isLeft then c:box(INK, left, top, 1, CELL) end
   if not isRight then
-    c:box(INK, left + 15, top - 6, 1, isLow and 22 or 17)
-    c:shade(left + CELL, top - 1, 3, CELL)
+    c:box(INK, left + 15, top, 1, CELL)
+    c:shade(left + CELL, top + 2, 3, CELL - 2)
   end
 end
 
