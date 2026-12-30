@@ -118,7 +118,7 @@ local third = floor(3, { { 2, "DownLeft", 1 }, { 13, "UpRight", 2 }, { 17, "UpRi
       "I can't stand losing! And I can't\nstand POKéMON that lose!"),
     S.foe("OBJ_EVENT_GFX_ROCKET_M", "radio8", 17, 7, "up", 3,
       "You came through the UNDERGROUND, with\nall of ours down there? How?"),
-    S.foe("OBJ_EVENT_GFX_SCIENTIST", "marc", 10, 7, "right", 3,
+    S.foe("OBJ_EVENT_GFX_SCIENTIST", "marc", 10, 5, "down", 3,
       "Hee hee hee! From here I can make the\nsignal as strong as I want."),
   },
   signs = {
@@ -143,7 +143,7 @@ local fourth = floor(4, { { 2, "UpLeft", 1 }, { 9, "DownRight", 2 }, { 14, "UpLe
     S.foe("OBJ_EVENT_GFX_ROCKET_M", "radio9", 6, 7, "up", 3,
       "They call me the wall of TEAM ROCKET.\nThe wall came down."),
     S.proton(15, 2),
-    S.foe("OBJ_EVENT_GFX_ROCKET_F", "radio10", 13, 5, "up", 2,
+    S.foe("OBJ_EVENT_GFX_ROCKET_F", "radio10", 16, 2, "down", 2,
       "Poor me! With this lovely face, and\nto lose!"),
     S.foe("OBJ_EVENT_GFX_SCIENTIST", "rich", 5, 3, "down", 2,
       "Good, very good. With this TOWER our\ngreat plan will be complete."),

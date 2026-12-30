@@ -122,6 +122,25 @@ for id, place in pairs(places) do
   if place.room then t.check(#Kit.module("RoomBlocks").new(place).list < 1024, id .. " has few enough blocks") end
 end
 
+-- The way up behind the shutter: nobody gets past those who guard it, not even
+-- by a turn round them, and beaten where they stand they leave it free.
+local Reach = dofile("adv_across_the_sea/tests/reach.lua")
+local function guards(id, from, to, names)
+  local place = places[id]
+  local walk, people = Reach.floorOf(place, Kit.module("RoomBlocks")), {}
+  for _, who in ipairs(place.people) do people[who[2] .. "," .. who[3]] = true end
+  t.check(Reach.among(walk, people, from[1], from[2])[to], id .. ": there is a way to " .. to)
+  for _, who in ipairs(place.people) do
+    if names[who.name] then
+      local seen = setmetatable({}, { __index = people })
+      for steps = 1, who.sight do seen[who[2] .. "," .. who[3] + steps] = true end
+      t.check(not Reach.among(walk, seen, from[1], from[2])[to], id .. ": " .. who.name .. " sees who goes by")
+    end
+  end
+end
+guards("JO_RADIO_TOWER_4F", { 17, 2 }, "14,2", { radio10 = true, proton = true })
+guards("JO_RADIO_TOWER_3F", { 2, 2 }, "13,2", { marc = true })
+
 -- Who stands before a counter has the head on the cell of it: nothing we draw
 -- is over the people where nobody walks.
 local RoomPainter, Furniture = Kit.module("RoomPainter"), Kit.module("Furniture")

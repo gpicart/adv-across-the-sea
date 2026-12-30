@@ -236,9 +236,35 @@ local function shutter()
   Kit.equal(Kit.where(), floor(3) .. " 17,5", "one walks through")
   beat(floor(3), "radio8")
   climb(floor(3), 17, 2, "right", floor(4), "up behind it")
-  beat(floor(4), "proton")
   beat(floor(4), "radio10")
+  beat(floor(4), "proton")
   climb(floor(4), 14, 2, "left", floor(5), "to the studio")
+end
+
+-- A step that somebody who guards the way sees, and their battle.
+local function seenBy(name, ...)
+  for _, way in ipairs({ ... }) do Kit.step(way) end
+  Kit.press("a", M.Battle.isActive, 60)
+  Kit.shot("guard-" .. name)
+  Kit.check(M.Battle.isActive(), name .. " sees who goes by")
+  J.win("guard-" .. name)
+  Kit.check(Kit.flag(M.Flags.trainerFlagId(J.trainerId(name))), name .. " is beaten")
+  Kit.shot("guard-" .. name .. "-after")
+end
+
+-- Those who cannot be passed by, walking the way there is.
+local function guards()
+  taken(4)
+  Kit.go(floor(4), 17, 2, "left")
+  U.wait(40)
+  Kit.shot("guards")
+  seenBy("radio10", "down", "left")
+  seenBy("proton", "left")
+  for _, way in ipairs({ "left", "up", "left" }) do Kit.step(way) end
+  Kit.waitFor(function() return M.Map.current == floor(5) end, 400)
+  Kit.equal(M.Map.current, floor(5), "and the stairs are free")
+  Kit.go(floor(3), 9, 6, "right")
+  seenBy("marc", "right")
 end
 
 local function archer()
@@ -269,7 +295,9 @@ local function peace()
 end
 
 local PARTS = { before = before, shops = shops, news = news, city = city, tower = tower, top = top, down = down,
-  silver = silver, switches = switches, warehouse = warehouse, shutter = shutter, archer = archer, peace = peace }
+  silver = silver, switches = switches, warehouse = warehouse, shutter = shutter,
+  guards = guards, archer = archer, peace = peace }
 local only = PARTS[os.getenv("PART") or ""]
 return Kit.run("radio", only and { setUp, only }
-  or { setUp, before, shops, news, city, tower, top, down, silver, switches, warehouse, shutter, archer, peace })
+  or { setUp, before, shops, news, city, tower, top, down, silver, switches, warehouse, shutter,
+    guards, archer, peace })
