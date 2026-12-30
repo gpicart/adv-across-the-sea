@@ -401,7 +401,7 @@ local function lends()
   Kit.session().money = 32600
   if not Kit.game.mods.exports.adv_learn then
     openPc("hire")
-    Kit.equal(#page.list, 3 + #HomeWorks.LIST, "SHOP, TMs and MOVE TUTOR, and the works of the yard")
+    Kit.equal(#page.list, 5 + #HomeWorks.LIST, "SHOP, TMs and MOVE TUTOR, and the things and the works of the yard")
     return leave()
   end
   local Choice, Message = require("src.ui.game3.choice"), require("src.ui.game3.message")

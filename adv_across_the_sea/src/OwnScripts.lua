@@ -12,6 +12,7 @@
 --   call      one of the region's own specials by its name, and a number for
 --             it; then `cases`, the steps of each answer from 1 on, or `no`
 --   screen    as `call`, for one that opens a screen of its own
+--   await     as `call`, for one that takes its time
 --   set       a flag           clear    a flag           var  one, its value
 --   more      a variable: one more than it was
 --   walk      who ("player", or a person of the map), and then, one by one:
@@ -444,6 +445,12 @@ function STEPS:screen(step)
   self:add({ op = "closemessage" }, { op = "fadescreen", [1] = TO_BLACK },
     { op = "setvar", [1] = ARGUMENT, [2] = step[3] }, { op = "special", [1] = named(self.names.own, step[2]) },
     { op = "waitstate" })
+  self:steps(choose(step.cases or {}, step.no, 1))
+end
+
+function STEPS:await(step)
+  self:add({ op = "closemessage" }, { op = "setvar", [1] = ARGUMENT, [2] = step[3] },
+    { op = "special", [1] = named(self.names.own, step[2]) }, { op = "waitstate" })
   self:steps(choose(step.cases or {}, step.no, 1))
 end
 

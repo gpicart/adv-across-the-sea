@@ -79,9 +79,13 @@ ATLAS, or the professor of the region, calls about each house the first time you
 | MOVE TUTOR | the 30 moves of Emerald's tutors, for nothing, more with three, five and eight BADGES | ¥7,500 |
 | ITEMS | items to hold; needs Advance Items | ¥7,500 |
 | TRAINER | EVs, IVs and natures; needs Advance Learning | ¥10,000 |
+| WIN POSTER | every LEAGUE you win, with its team; goes on a wall, once you have won one | ¥3,000 |
+| JUKEBOX | the song of the room, among those of both regions | ¥10,000 |
 | GARDEN | twelve beds in the yard, in place of eight | ¥5,000 |
 | GARDENER | waters, picks and plants again; talk to them to get the BERRIES | ¥5,000 |
 | PEN 1, 2 and 3 | more rare POKéMON, with better IVs and more of other colours | ¥10,000, ¥15,000, ¥20,000 |
+
+**The WIN POSTER** has your last 50 wins, of both regions: the region, how long you had played, the day and the team. A shows the game's picture of that team. Of the wins from before it only the team is sure to be known. **The JUKEBOX** keeps a song for each home, which plays each time you come in; A on the one that plays gives the room its own music back. While the RADIO is on it is heard instead, and picking a song puts it out.
 
 **The yard** is behind the back door, or the YARD DOOR. Its beds are Hoenn's: plant a BERRY, water it with the WAILMER PAIL (there is one in the yard if you have none) and it grows wherever you are. In **the pen** a wild POKéMON of the region comes each morning, each day and each night, and up to three stay. Talk to one to battle it: it leaves if you catch or beat it. The sign says who may come, and HONEY on the tree brings the rare ones twice as often for three visits: SWEET any of them, for ¥300, and BABY, MEADOW, WILD and ROYAL those of one group alone, for more.
 

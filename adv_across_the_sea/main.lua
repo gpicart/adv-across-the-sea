@@ -217,7 +217,12 @@
 --     of that city sells for it (src/DecorCounter.lua), and the clerks who
 --     are hired for it (src/HomeClerks.lua, src/HirePage.lua,
 --     src/ClerkPlacing.lua, src/ClerkShop.lua, src/ClerkTms.lua,
---     src/ClerkLessons.lua, src/LessonPage.lua); behind it, a yard
+--     src/ClerkLessons.lua, src/LessonPage.lua), and what else HIRE has for
+--     it (src/HomeThings.lua, src/ThingArt.lua, src/WallThings.lua,
+--     src/HomePages.lua): the poster of every LEAGUE won (src/WinLog.lua,
+--     src/WinsPage.lua, src/WinsScreen.lua) and the JUKEBOX
+--     (src/HomeJukebox.lua, src/JukeboxPage.lua, src/JukeboxScreen.lua);
+--     behind it, a yard
 --     (src/PlaceCeladonYard.lua, src/HomeYard.lua, src/YardThings.lua,
 --     src/RowHomes.lua, src/HoneyTree.lua) with its garden
 --     (src/HomeGarden.lua), its pen (src/HomePen.lua, src/PenVisitors.lua,
@@ -296,7 +301,7 @@ local MODULES = {
   "Johto", "JohtoItems", "OwnBadges", "OwnImport", "OwnMaps", "OwnMapRow", "OwnPictures",
   "OwnStory", "OwnTrainers", "OwnWilds",
   "MapThings", "HostTiles", "BugContest", "OddWilds", "RuinSecrets", "LaprasSong", "Haircuts", "OwnLeague",
-  "SaffronStation", "TrainRide", "Homes", "HomeDecor", "OwnHomes",
+  "SaffronStation", "TrainRide", "Homes", "HomeDecor", "OwnHomes", "WinLog",
   "Apricorns", "KurtBalls", "KurtBallPainter", "KurtsWork", "CornerPrizes", "CornerFlip", "JohtoTrades",
   "FruitTrees", "OwnCalendar", "Boulders", "OwnRematches", "NewBarkFriend", "TitleScreen", "TitlePainter",
   "MapLayouts", "RegionRules", "VoxelDiorama", "SuperVoxel",
@@ -376,7 +381,8 @@ local ENGINE = {
   Adapters = "core.game3.scripting.adapters", Deoxys = "core.game3.deoxys", Ops = "core.game3.scripting.ops_a",
   SongIds = "core.game3.song_ids", Task = "core.game3.task", Tower = "core.game3.trainer_tower",
   MoveLearn = "core.game3.move_learn", Relearner = "ui.game3.rse.move_relearner",
-  HallOfFame = "ui.game3.hall_of_fame", Credits = "ui.game3.credits", PlayerPc = "ui.game3.rse.player_pc",
+  HallOfFame = "ui.game3.hall_of_fame", HallOfFamePc = "ui.game3.hall_of_fame_pc",
+  Credits = "ui.game3.credits", PlayerPc = "ui.game3.rse.player_pc",
   ShopMenu = "ui.game3.shop_menu", ShopSkin = "ui.game3.rse.shop_menu",
   Decorations = "core.game3.rse.decoration", DecorBox = "core.game3.rse.decoration_inventory",
   DecorScreen = "ui.game3.rse.decoration", SecretBase = "core.game3.rse.secret_base", Behaviors = "core.game3.mb",
@@ -1432,7 +1438,11 @@ return function(mod)
       if row.owns(mapId) then return row.region.id end
     end
   end
-  local homes = m.OwnHomes.new(m.Homes, engine, regions[1], mod.save, mod.find, function() return clockOf(mod) end)
+  local function here() return regionOf(engine.Map.current) or m.Starters.HOST.id end
+  local wins = m.WinLog.new(engine, here, mod.save)
+  wins:install()
+  local homes = m.OwnHomes.new(m.Homes, engine, { kanto = regions[1], save = mod.save, find = mod.find, wins = wins,
+    now = function() return clockOf(mod) end })
   homes:install(m.MapThings, m.HostTiles.new(regions[1].import, engine.NativePack.decodePalettes))
   mod.events:on("map.entered", function() homes:entered() end)
   local cast = installCharacters(m, engine, regions, mod)
@@ -1460,7 +1470,6 @@ return function(mod)
   installHoennRematches(m, engine, region(m.Starters.HOST.id), lock.limit)
   local together = installPairs(m, engine, mod, kanto)
   local wayOut = installWayOut(m, engine, mod)
-  local function here() return regionOf(engine.Map.current) or m.Starters.HOST.id end
   local mothers = installMothers(m, engine, cast.characters, voyage)
   local contacts
   local dayCares = installDayCares(m, engine, mod, here, region, function(id) return contacts:isOn(id) end)
@@ -1474,6 +1483,7 @@ return function(mod)
   local stations = { kanto = m.RadioKanto.stations(air),
     [m.Starters.HOST.id] = m.RadioHoenn.stations(hoennsAir(m, engine, region(m.Starters.HOST.id))) }
   local radio = newRadio(m, engine, mod, here, pictures, stations)
+  homes.jukebox.radio = radio
   installPokepad(m, engine, mod, options, { here = here, limit = lock.limit,
     today = newToday(m, engine, mod, johto, here, trainers, air), radio = radio,
     phone = newPhone(m, engine, { contacts = contacts, here = here, pictures = pictures,

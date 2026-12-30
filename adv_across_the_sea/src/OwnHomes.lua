@@ -17,11 +17,14 @@ local HoneyPage = require(folder .. "HoneyPage")
 local HomeBed = require(folder .. "HomeBed")
 local HomeClerks = require(folder .. "HomeClerks")
 local HomeDecor = require(folder .. "HomeDecor")
+local HomeJukebox = require(folder .. "HomeJukebox")
+local HomePages = require(folder .. "HomePages")
 local HomeGarden = require(folder .. "HomeGarden")
 local HomeLook = require(folder .. "HomeLook")
 local HomePen = require(folder .. "HomePen")
 local HomePc = require(folder .. "HomePc")
 local HomeWorks = require(folder .. "HomeWorks")
+local JukeboxPage = require(folder .. "JukeboxPage")
 local LentClerks = require(folder .. "LentClerks")
 local LessonPage = require(folder .. "LessonPage")
 local MoreDolls = require(folder .. "MoreDolls")
@@ -43,6 +46,8 @@ local RegionCache = require(folder .. "RegionCache")
 local RegionTutors = require(folder .. "RegionTutors")
 local RegionWarps = require(folder .. "RegionWarps")
 local RoomPcs = require(folder .. "RoomPcs")
+local ThingArt = require(folder .. "ThingArt")
+local WinsPage = require(folder .. "WinsPage")
 
 local HOENNS = "^EM_"
 
@@ -52,15 +57,17 @@ OwnHomes.__index = OwnHomes
 -- The first list of a base's PC, far from those of the boats
 -- (src/VoyageScenes.lua).
 local BASE_PC = 900
+local TURNS = 5 -- of the lights of the JUKEBOX, frames a second
 -- Nobody is drawn for them.
 local NOBODY = { exists = function() return false end, read = function() end }
 
--- `kanto`: its row, for its people and its city; `save`: the mod's own values;
--- `find(id)`: another mod; `now()`: { year, yday, hour, part },
--- the last nil when it is always day.
-function OwnHomes.new(region, engine, kanto, save, find, now)
-  local self = setmetatable({ region = region, engine = engine, kanto = kanto, save = save, find = find,
-    now = now, flags = {}, vars = {}, names = engine.Constants.of(engine.GameVersion.get()) }, OwnHomes)
+-- `world`: { kanto: its row, for its people and its city; save: the mod's own
+-- values; find(id): another mod; now(): { year, yday, hour, part } }, the
+-- last nil when it is always day; wins: src/WinLog.lua.
+function OwnHomes.new(region, engine, world)
+  local self = setmetatable({ region = region, engine = engine, kanto = world.kanto,
+    save = world.save, find = world.find, now = world.now, wins = world.wins,
+    flags = {}, vars = {}, names = engine.Constants.of(engine.GameVersion.get()) }, OwnHomes)
   for name, id in pairs(region.story.flags) do self.flags[name] = region.flags + id end
   for name, id in pairs(region.story.vars) do self.vars[name] = region.vars + id end
   return self
@@ -171,11 +178,29 @@ function OwnHomes:staff()
   placing:install()
   self.works = HomeWorks.new(engine, self.region.places, self.flags, self.names.items.byName,
     function() return self.bases:home() end)
-  self.hiring = HirePage.new(engine, self.clerks, placing, self.works)
+  self.hiring = HirePage.new(engine, self.clerks, placing, self.works,
+    function() return self.wins.hasWon(engine.Runtime.getSession()) end)
   self.badges = RegionBadges.new(engine, { self.kanto })
   self.decor.words = placing.words
   self.decor.shown = function() self:showStaff() end
   self:openBases(placing)
+  self:openThings()
+end
+
+-- The poster and the JUKEBOX that any home can have.
+function OwnHomes:openThings()
+  local engine = self.engine
+  self.jukebox = HomeJukebox.new(engine, { save = self.save, clerks = self.clerks, bases = self.bases,
+    songs = self.names.songs.byName })
+  self.jukebox:install(engine.AudioPolicy)
+  self.pages = HomePages.new(engine, { homeWins = WinsPage.new(engine, self.wins),
+    homeSongs = JukeboxPage.new(engine, self.jukebox) })
+end
+
+-- Which frame of the JUKEBOX is seen: the first one while it is not heard.
+function OwnHomes:jukeboxFrame()
+  if not self.jukebox:isHeard() then return 0 end
+  return 1 + math.floor(love.timer.getTime() * TURNS) % (ThingArt.FRAMES - 1)
 end
 
 function OwnHomes:showStaff()
@@ -192,7 +217,7 @@ function OwnHomes:openBases(placing)
   for _, place in ipairs(self.region.places) do
     if place.id == HoennBases.YARD then yard = place end
   end
-  BaseArt.install(engine)
+  BaseArt.install(engine, { [BaseArt.JUKEBOX] = function() return self:jukeboxFrame() end })
   self.bases:install(function() self:showStaff() end, function() self.clerks:leaveBase() end)
   self.basePc = BasePc.new(engine, function(...) self.hiring:open(...) end)
   BaseDoor.new(engine, self.bases, self.clerks, yard):install(function(id) return id == placing:number("door") end)
@@ -223,7 +248,7 @@ function OwnHomes:words()
   return { flags = self.flags, vars = self.vars, marts = counter.marts, lists = counter.lists,
     items = names.items.byName, songs = names.songs.byName, specials = names.specials.byName,
     decorations = names.decorations.byName,
-    own = OwnCalendar.install(self.region, self.engine, { self.garden, self.pen, self.basePc, self.lessons,
+    own = OwnCalendar.install(self.region, self.engine, { self.garden, self.pen, self.basePc, self.lessons, self.pages,
       HomeBed.new(self.engine, self.find) }) }
 end
 

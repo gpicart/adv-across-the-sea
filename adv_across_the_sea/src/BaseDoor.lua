@@ -2,10 +2,13 @@
 -- where they like, as a poster (src/ClerkPlacing.lua), and walks into.  It
 -- leads to the yard, and the mat of the yard back to it.  Nothing can be hung
 -- over it, nor stand before it.
+local folder = (...):gsub("[^.]+$", "")
+local WallThings = require(folder .. "WallThings")
+
 local BaseDoor = {}
 BaseDoor.__index = BaseDoor
 
-local WALL, STOPS = "SECRET_BASE_NORTH_WALL", "SECRET_BASE_IMPASSABLE"
+local STOPS = "SECRET_BASE_IMPASSABLE"
 
 -- `engine`: Collision, Decorations, Map, Runtime and Warp; `bases`:
 -- src/HoennBases.lua; `clerks`: src/HomeClerks.lua, that keeps its place;
@@ -74,13 +77,6 @@ function BaseDoor:wrapWalking()
   end
 end
 
--- On a free piece of the wall, that can be reached from below.
-function BaseDoor:fits(grid, x, y)
-  local isTaken = grid.objectAt(x, y + 1) or 0 -- the player is 0
-  return self.engine.Decorations.isBeh(grid.behavior(x, y), WALL) and grid.metatile(x, y) == grid.original(x, y)
-    and self.engine.Collision.isWalkable(x, y + 1) and isTaken == 0
-end
-
 -- A mat can lie before it; anything that stops who walks cannot.
 local function isInTheWay(decor, thing, tile)
   if thing.permission ~= decor.PERM.PASS_FLOOR then return true end
@@ -92,9 +88,8 @@ function BaseDoor:isCovered(place, id)
   local x, y = self:cell()
   if not x then return false end
   local decor = self.engine.Decorations
-  local wide, high = decor.dims(id)
-  local column, line = x - place.x, high - 1 - (place.y - y) -- of the door in it, from 0
-  if column < 0 or column >= wide then return false end
+  local column, line, high = WallThings.pieceOver(decor, place, id, x, y)
+  if not column then return false end
   if line >= 0 and line < high then return true end
   if line ~= -1 then return false end
   local thing = decor.info(id)
@@ -107,7 +102,7 @@ function BaseDoor:wrapRules(isDoor)
   local decor = self.engine.Decorations
   local canPlace = decor.canPlace
   function decor.canPlace(grid, place, id)
-    if isDoor(id) then return self:fits(grid, place.x, place.y) end
+    if isDoor(id) then return WallThings.fits(self.engine, grid, place.x, place.y) end
     return not self:isCovered(place, id) and canPlace(grid, place, id)
   end
 end

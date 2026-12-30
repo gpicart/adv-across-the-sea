@@ -32,15 +32,16 @@ function HoennBases.new(engine) return setmetatable({ engine = engine }, HoennBa
 function HoennBases:whose() return self.engine.Rse.var(WHOSE, self.engine.Runtime.getSession()) end
 
 -- The home a map is: itself, or the one that all the bases are.
-function HoennBases:home()
-  local map = self.engine.Map.current
-  return map and map:find(IS_BASE) and HoennBases.HOME or map
-end
+function HoennBases.homeOf(map) return map and map:find(IS_BASE) and HoennBases.HOME or map end
+
+function HoennBases:home() return HoennBases.homeOf(self.engine.Map.current) end
+
+-- Whether the base that the player is in, or is going into, is theirs.
+function HoennBases:isOwn() return self:whose() == OWN end
 
 -- Whether the player is in their own; those of others are in the save too.
 function HoennBases:isHere()
-  return self:home() == HoennBases.HOME
-    and self:whose() == OWN
+  return self:home() == HoennBases.HOME and self:isOwn()
 end
 
 -- The game's scripts for going in tell the base that it is not new; with no
