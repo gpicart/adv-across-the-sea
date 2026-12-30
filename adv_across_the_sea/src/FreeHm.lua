@@ -33,9 +33,10 @@ FreeHm.HM_OF = {
 local NOBODY = 6 -- checkpartymove's answer when no one knows the move
 local VAR_SPECIES = 0x8004 -- where it leaves the species of the one who does
 
--- `isOn()`: the option of OPTIONS.
-function FreeHm.new(engine, isOn)
-  return setmetatable({ engine = engine, isOn = isOn }, FreeHm)
+-- `isOn()`: the option of OPTIONS.  `mapFlies()`: whether the player has the
+-- POKéPAD, whose MAP flies (src/MapFlight.lua).
+function FreeHm.new(engine, isOn, mapFlies)
+  return setmetatable({ engine = engine, isOn = isOn, mapFlies = mapFlies }, FreeHm)
 end
 
 -- Whether the option is on and the HM of `move` (a number) is in the bag.
@@ -51,13 +52,17 @@ function FreeHm:hasMove(name)
   return self:hasHm(moves.normalizeMoveId(name)) and moves.hasBadge({ store = self.engine.Space.store }, name)
 end
 
+function FreeHm:canLearn(mon, move)
+  return self.engine.Pokemon.canLearnTmItem(mon.species, FreeHm.HM_OF[move])
+end
+
 -- Who is shown using it: the first who could learn it, or else the first who
 -- is no Egg.  Its place in the party, nil when there is nobody.
 function FreeHm:slotOf(party, move)
   local first
   for slot, mon in ipairs(party or {}) do
     if not (mon.isEgg or mon.egg) then
-      if self.engine.Pokemon.canLearnTmItem(mon.species, FreeHm.HM_OF[move]) then return slot end
+      if self:canLearn(mon, move) then return slot end
       first = first or slot
     end
   end
@@ -69,6 +74,31 @@ function FreeHm:userOf(party, move)
   move = self.engine.FieldMoves.normalizeMoveId(move)
   if not self:hasHm(move) then return nil end
   return party[self:slotOf(party, move) or 0]
+end
+
+-- Whether FLASH would do something here: a dark cave not lit yet, or the
+-- chamber that asks for it.
+function FreeHm:isDark(mon)
+  local engine = self.engine
+  local session, map = engine.Runtime.getSession(), engine.Map.currentDef()
+  local answer = engine.FieldMoves.fromMenu("FLASH", { party = session.party, mon = mon, session = session,
+    store = engine.Space.store, isCave = map ~= nil and (tonumber(map.cave) or 0) ~= 0 })
+  return answer ~= nil and answer.ok == true
+end
+
+-- Whether the menu of the team that is open gets a row for the move `name`,
+-- FLY or FLASH: only where it is of use, and on who could learn it (or the
+-- one slotOf picks, when nobody could).  Who it is comes from the menu: the
+-- hook hands a view of the Pokemon, with its species by name.
+function FreeHm:hasRow(name)
+  local menu = self.engine.PartyMenu
+  local party, slot = menu._party or {}, menu.cursor
+  local mon = party[slot]
+  if not mon or not self:hasMove(name) then return false end
+  if name == "FLY" and self.mapFlies() then return false end
+  if name == "FLASH" and not self:isDark(mon) then return false end
+  local move = self.engine.FieldMoves.normalizeMoveId(name)
+  return self:canLearn(mon, move) or self:slotOf(party, move) == slot
 end
 
 -- After a script asked for `move` and nobody knew it.
@@ -106,7 +136,7 @@ function FreeHm:install(hooks)
     return next(move, context) or self:userOf(context.party, move)
   end)
   hooks:wrap("ui.party.submenu", function(next, game, rows, mon, context)
-    return FreeHmRows.add(next(game, rows, mon, context), mon, context, function(name) return self:hasMove(name) end)
+    return FreeHmRows.add(next(game, rows, mon, context), mon, context, function(name) return self:hasRow(name) end)
   end)
   self:answerScripts()
   self:letForget()
