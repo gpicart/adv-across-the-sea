@@ -1323,7 +1323,7 @@ local function installComforts(m, engine, mod, options, homes)
   local function isOn(key)
     return function() return options:get(key) == "on" end
   end
-  m.FreeHm.new(engine, isOn("freeHm")):install(mod.hooks)
+  m.FreeHm.new(engine, isOn("freeHm"), function() return options:get("menu") == "pokepad" end):install(mod.hooks)
   m.RepelAgain.new(engine, mod.save, isOn("repelAgain")):install()
   m.LowHpBeep.new(function() return options:get("lowHpBeep") end, love.timer.getTime):install(mod.hooks)
   m.DoubleMoney.install(engine.Prize, isOn("doubleMoney"))

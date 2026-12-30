@@ -42,8 +42,11 @@ A save where nobody touched a row takes its default, whatever it was before.
 - No Pokemon has to be able to learn it. The one shown is the first of the
   party that could learn it, or else the first that is no Egg.
 - A on a tree, a rock, a boulder, the water or a waterfall asks as always.
-  FLY and FLASH show in every Pokemon's menu, and A on a visited city of the
-  POKéPAD's MAP flies.
+  A on a visited city of the POKéPAD's MAP flies.
+- FLY and FLASH show in the menu of whoever could learn them, or of the first
+  that is no Egg when nobody could (gpicart, 2026-12-30; before, in every
+  Pokemon's). FLY only with MENU on CLASSIC, whose map does not fly; FLASH
+  only where it is dark, for the menu is the one place to use it.
 - An HM move can be forgotten like any other, with the row ON or OFF and with
   or without the HM (gpicart, 2026-12-28; before, only with ON and the HM in
   the bag). Nobody gets stuck: an HM never leaves the bag and can teach its
