@@ -1,20 +1,20 @@
 -- The SHOP clerk of a house of the player's: the everyday items of a MART, a
--- few more with each badge of the region the house is in.  None comes before
--- a shop of the region has it.
+-- few more with each badge of the region the house is in.  They come when the
+-- shops of the towns one is in by then have them.
 local ClerkShop = { MART = "homeShop" }
 
 local KEY = "homes:mart:shop"
 
 -- What there is with no badge, and what each one adds.
 ClerkShop.STOCK = { [0] = { "POKE_BALL", "POTION", "ANTIDOTE", "PARALYZE_HEAL" },
-  { "AWAKENING", "BURN_HEAL", "REPEL", "ESCAPE_ROPE" },
-  { "GREAT_BALL", "SUPER_POTION", "ICE_HEAL" },
+  { "AWAKENING", "BURN_HEAL", "REPEL", "ESCAPE_ROPE", "SUPER_POTION" }, -- Cerulean, Azalea, Slateport
+  { "GREAT_BALL", "ICE_HEAL" },
   { "REVIVE", "SUPER_REPEL" },
   { "FRESH_WATER", "SODA_POP", "LEMONADE" },
-  { "ULTRA_BALL", "FULL_HEAL" },
+  { "ULTRA_BALL", "FULL_HEAL", "HYPER_POTION" }, -- Saffron, Olivine, Fortree
   { "MAX_REPEL" },
-  { "HYPER_POTION" },
-  { "MAX_POTION", "FULL_RESTORE" },
+  { "MAX_POTION" }, -- Blackthorn, Sootopolis
+  { "FULL_RESTORE" },
 }
 -- As the bag has them: Balls, what heals, and what is for the road.
 local ORDER = { "POKE_BALL", "GREAT_BALL", "ULTRA_BALL", "POTION", "SUPER_POTION", "HYPER_POTION", "MAX_POTION",
