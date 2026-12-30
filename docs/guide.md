@@ -16,7 +16,7 @@ A region's trainers and wild POKéMON are stronger the more badges you bring fro
 
 **FRESH START**, in CHALLENGE too, starts on OFF. It gives each region a maximum level, so that you need a new team when you get to one. A POKéMON over it cannot battle in that region. For example, with no BADGES of Hoenn the maximum there is Lv. 20: a CHARIZARD of Lv. 33 can come with you, but it does not battle until Hoenn's maximum goes up to 33 or more.
 
-It begins with your first trip by boat, and from then on every region has its maximum, the first one too. Each BADGE you win in a region raises it there, and winning its LEAGUE ends it. It is five levels more than the strongest POKéMON of the next LEADER, or of the CHAMPION once you have the eight:
+It begins with your first trip by boat, and from then on every region has its maximum, the first one too. Each BADGE you win in a region raises it there, and winning its LEAGUE ends it; a jingle tells you both times. It is five levels more than the strongest POKéMON of the next LEADER, or of the CHAMPION once you have the eight:
 
 | BADGES of the region | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
 |---|---|---|---|---|---|---|---|---|---|

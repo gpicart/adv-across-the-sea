@@ -57,7 +57,8 @@ half locked when it comes back.
   sails; the player can stay.
 - On arriving, however it was (boat, FLY, turning the row on), the game says it
   again once and offers the BOXES if somebody is locked. It also says when a
-  BADGE raises it and when the League ends it.
+  BADGE raises it and when the League ends it, these two with a jingle, the
+  one of a SYMBOL in Emerald.
 - The team on the POKéPAD has the limit on its title bar; a locked one has a
   padlock with its level, and a padlock over its picture. The BOXES mark them
   too. On the classic screen each one has the padlock.
