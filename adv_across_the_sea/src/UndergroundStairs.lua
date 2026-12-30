@@ -1,5 +1,5 @@
 -- The stairs under Goldenrod City, all of them seen from below: those that go
--- up, into the wall or to the roof, and the wells that go down, with a rail
+-- up, all of them into a wall, and the wells that go down, with a rail
 -- around them.  Of iron where nobody goes, and of stone in the way under the
 -- street.
 local folder = (...):gsub("[^.]+$", "")
@@ -69,14 +69,6 @@ local function upInWall(kind, wide, word)
     c:box(INK, 0, 3, wide * CELL, 10)
     rising(c, kind, wide, 12, 52)
     if wide > 1 then plate(c, 1, 3, wide * CELL - 2, word, true) else plate(c, 2, 3, 12, nil, true) end
-  end)
-end
-
--- Up to the roof, in the middle of a floor.
-local function upInFloor(kind, wide, word)
-  return Picture.draw(wide * CELL, CELL * 2, function(c)
-    rising(c, kind, wide, 6, 26)
-    plate(c, 0, 0, wide * CELL, word, true)
   end)
 end
 
@@ -154,8 +146,6 @@ end
 function UndergroundStairs.add(pieces)
   pieces.streetUp = { draw = function() return upInWall(STONE, 2, "EXIT") end, high = 4, flat = true,
     solid = { "..", "..", "##" } }
-  pieces.streetUpFloor = { draw = function() return upInFloor(STONE, 2, "EXIT") end, high = 2, flat = true,
-    solid = { "##" } }
   pieces.ironUp = { draw = function() return upInWall(IRON, 1) end, high = 4, flat = true, solid = { ".", ".", "#" } }
   pieces.ironDown = { draw = function() return down(IRON, 1) end, high = 2, flat = true, solid = { "#" } }
   pieces.shopsDown = { draw = function() return grandDown(4, 4) end, high = 4, flat = true,

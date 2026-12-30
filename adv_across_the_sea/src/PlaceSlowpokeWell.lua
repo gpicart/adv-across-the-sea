@@ -47,10 +47,10 @@ return {
     ############################
     ############################
     ############################
-    ######ccccccEuuuuuuE########
-    ######cc*cccEuuuuuuE########
-    ######c*ccccEuuuuuuE########
-    ######c*ccccEEEnEEnE########
+    ######ccccccEuuuuuu#########
+    ######cc*cccEuuuuuu#########
+    ######c*ccccEuuuuuu#########
+    ######c*ccccEEEnEEn#########
     ######cc*ccccccc*ccc########
     ######*c**********cc########
     ######cc****EuuuuEcc########

@@ -21,12 +21,12 @@ return {
   grid = [[
     ####################
     ####################
-    ##EuuuuEOOOOOO######
-    ##EuuuuEOOOOOO######
-    ##EuuuuEEuuuuuuuuE##
-    ##EuuuuEEuuuuuuuuE##
-    ##EuuuuEEuuuuuuuuE##
-    ##EEEnEEEEEnEEEEEE##
+    ###uuuu##OOOOO######
+    ###uuuu##OOOOO######
+    ###uuuu##uuuuuuuu###
+    ###uuuu##uuuuuuuu###
+    ###uuuu##uuuuuuuu###
+    ###EEnE##EEnEEEEE###
     ##OOOc****ccOOOOOO##
     ##OOOO****OOOOOOOO##
     ##OOOOEuuuuEOOOOOO##

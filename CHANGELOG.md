@@ -63,6 +63,7 @@
 - Fixed: a trainer who has lost no longer shuts you in. On 4F of POKéMON TOWER, two who battle together could leave you between them with no way out. Now whoever closes a way after a battle goes back to their place, in every region, and so in a game that was saved there.
 - A game saved where a building stands now, as in the streets of ECRUTEAK CITY, goes on in the nearest free place, on any map. The player was inside the building, with no way out.
 - The DANCE THEATER of ECRUTEAK CITY is drawn anew: a stage with a screen of gold, curtains, lanterns and a big drum, and mats for those who watch. Each KIMONO GIRL wears her own kimono on the map, the one you see in the workshop; before, the five were in red.
+- The caves of Johto have clean edges by the water: the shore goes round every corner of the land, and boulders beside the water stand behind its rim. In the SLOWPOKE WELL the high floors meet the walls without the thin gaps that were there.
 
 ## 0.10.1 (2026-12-27)
 
