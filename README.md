@@ -52,7 +52,7 @@ With it on, each region has a maximum level. A Pokemon above it cannot battle th
 | Badges in the region | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | Kanto | 19 | 26 | 29 | 34 | 48 | 48 | 52 | 55 | 68 |
-| Johto | 14 | 21 | 25 | 30 | 35 | 40 | 40 | 45 | 55 |
+| Johto | 19 | 24 | 28 | 33 | 38 | 42 | 45 | 50 | 63 |
 | Hoenn | 20 | 24 | 29 | 34 | 36 | 38 | 47 | 51 | 63 |
 
 For example, you arrive in Hoenn with a level 40 Charizard and no Hoenn badges. The maximum is 20, so Charizard cannot battle and you need other Pokemon. With your sixth Hoenn badge the maximum is 47, and Charizard can battle again.

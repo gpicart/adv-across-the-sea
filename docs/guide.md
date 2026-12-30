@@ -21,7 +21,7 @@ It begins with your first trip by boat, and from then on every region has its ma
 | BADGES of the region | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
 |---|---|---|---|---|---|---|---|---|---|
 | Kanto | 19 | 26 | 29 | 34 | 48 | 48 | 52 | 55 | 68 |
-| Johto | 14 | 21 | 25 | 30 | 35 | 40 | 40 | 45 | 55 |
+| Johto | 19 | 24 | 28 | 33 | 38 | 42 | 45 | 50 | 63 |
 | Hoenn | 20 | 24 | 29 | 34 | 36 | 38 | 47 | 51 | 63 |
 
 Your team's screen shows the maximum on top, and a padlock on each POKéMON over it. Those can still use CUT, SURF, FLY and the like. Nobody gains levels past it, by EXP. or by RARE CANDY. If your whole team is over it, the game offers to open the BOXES, and until you change your team no wild POKéMON appear and no trainer stops you. LEVELS is not on the list while FRESH START is on.
