@@ -10,6 +10,16 @@ local WHO, COLUMN, ROW = 0x8004, 0x8005, 0x8006 -- what `ifAt` asks about
 local FIRST = 900 -- after the specials of the region's battles
 OwnCalendar.NAMES = { "weekday", "fondness", "standsAt" }
 
+local clock
+
+-- Whose date it is: `now()` of the day and night mod (gpicart/adv-day), which
+-- counts the nights slept to the next day; nil, or nil from it, for the
+-- computer's.
+function OwnCalendar.follow(now) clock = now end
+
+-- The date and time for what happens once a day, as os.time gives it.
+function OwnCalendar.now() return clock and clock() or os.time() end
+
 -- Days counted from the first of a year, never 0: what has not happened yet
 -- says 0.
 function OwnCalendar.today(now) return os.date("*t", now()).yday + os.date("*t", now()).year % 30 * 400 + 1 end
@@ -44,7 +54,7 @@ function OwnCalendar.install(region, engine, others, now)
       engine.Natives.ALLOW["special:" .. last] = handlers[name]
     end
   end
-  add(OwnCalendar.NAMES, OwnCalendar.handlers(engine, now or os.time))
+  add(OwnCalendar.NAMES, OwnCalendar.handlers(engine, now or OwnCalendar.now))
   for _, other in ipairs(others or {}) do add(other.NAMES, other:handlers()) end
   return out
 end

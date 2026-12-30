@@ -25,7 +25,7 @@ KurtsWork.IDLE, KurtsWork.ASKED, KurtsWork.WORKS, KurtsWork.READY = 0, 1, 2, 3
 -- `now()`: the time, as os.time gives it.
 function KurtsWork.new(region, engine, now)
   local vars = region.story.vars
-  return setmetatable({ engine = engine, now = now or os.time, job = region.vars + vars.KURT_JOB,
+  return setmetatable({ engine = engine, now = now or OwnCalendar.now, job = region.vars + vars.KURT_JOB,
     day = region.vars + vars.KURT_DAY, list = region.lists + OwnScripts.MENU }, KurtsWork)
 end
 

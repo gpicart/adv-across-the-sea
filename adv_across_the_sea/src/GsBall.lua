@@ -24,7 +24,7 @@ GsBall.LEVELS = { { level = 30 }, { from = 12, level = 40 }, { from = 16, level 
 -- `regions`: { league(), badges() } of each; `now()`: as os.time gives it.
 function GsBall.new(region, engine, regions, now)
   local vars = region.story.vars
-  return setmetatable({ engine = engine, regions = regions, now = now or os.time,
+  return setmetatable({ engine = engine, regions = regions, now = now or OwnCalendar.now,
     state = region.vars + vars.GS_BALL, day = region.vars + vars.GS_DAY }, GsBall)
 end
 
