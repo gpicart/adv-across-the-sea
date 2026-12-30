@@ -135,6 +135,20 @@ for landing = 3, 6 do
 end
 t.check(not reached(west, {}, door(west, 1))[door(west, 2)], "without the boulders nobody gets across")
 
+-- As in Crystal one gets on a ladder up from behind too: over the ice above the
+-- one that leads out, two slides down are enough.
+local Ladders = dofile("adv_across_the_sea/tests/ladders.lua")
+for _, place in ipairs(Cave) do
+  local walk = Reach.floorOf(place, RoomBlocks)
+  Ladders.each(place, function(x, y)
+    t.check(walk(x, y - 1, { 0, 1 }), ("%s: behind the ladder at %d,%d"):format(place.id, x, y))
+  end)
+end
+local out = Cave[4]
+local x, y = slide(MapGrid.new(out), {}, 5, 13, { 0, 1 })
+t.equal(at(x, y), at(5, 16), "one stops behind the ladder")
+t.equal(at(slide(MapGrid.new(out), {}, x, y, { 0, 1 })), door(out, 1), "and goes on to it")
+
 -- Any boulder shows the one that waits below its hole.
 local fell = {}
 local field = { onBoulderMoved = function(_, boulder) fell[#fell + 1] = boulder.trainerType or 0 end }
