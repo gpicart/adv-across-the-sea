@@ -185,6 +185,16 @@ local function goesOn(row)
     tostring(song), changes, tostring(Songs.current())))
 end
 
+-- And by a way that fades the song, as the stairs do in later engines.
+local function goesOnAnyway()
+  Kit.go("JO_RADIO_TOWER_1F", 9, 4, "up")
+  U.wait(60)
+  Kit.equal(changesOf(function()
+    Kit.go("JO_RADIO_TOWER_2F", 9, 4, "up")
+    U.wait(60)
+  end), 0, "nor by a way that fades")
+end
+
 local function doors()
   Kit.finish("a")
   require("src.core.game3.trainer_sight").check = function() return false end
@@ -192,6 +202,7 @@ local function doors()
   Kit.setFlag(J.flagId("HIDEOUT_GONE"), false)
   for _, name in ipairs({ "RED_GYARADOS_GONE", "LANCE_OFF_LAKE", "CABINET_GONE" }) do Kit.setFlag(J.flagId(name)) end
   for _, row in ipairs(DOORS) do goesOn(row) end
+  goesOnAnyway()
   Kit.go("JO_RADIO_TOWER_2F", 9, 4, "up")
   hear("RocketTheme", "the taken TOWER")
   Kit.setFlag(J.flagId("RADIO_ROCKETS_OFF"))
