@@ -24,7 +24,7 @@ local function ashore(x, y)
     WayLists.step({ "walk", "welcome" }, along, WayLists.times(up, "run up"), "look up"),
     { "walk", "player", "look down" },
     { "say", "Hey! Do you know what you've just\ndone?\\pYou put a foot in KANTO!\\p"
-      .. "Look at the map in your POKéPAD if\nyou don't believe me." },
+      .. "Your map has this road in JOHTO,\nbut the ground is KANTO's." },
     WayLists.step({ "walk", "welcome" }, WayLists.times(up, "down"),
       WayLists.times(#along, (back:gsub("run ", ""))), "look up"),
     { "var", "LEAGUE_ROAD", 1 },
