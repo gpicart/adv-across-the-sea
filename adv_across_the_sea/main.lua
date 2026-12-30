@@ -241,7 +241,8 @@
 --     who trade a POKéMON in src/JohtoTrades.lua, the GS BALL in
 --     src/GsBall.lua, src/GsBallStory.lua and src/CelebiVisit.lua, and
 --     the BUG-CATCHING CONTEST in src/BugContest.lua, src/ContestScore.lua,
---     src/ContestTeam.lua, src/ContestLineUp.lua and src/ContestSteps.lua;
+--     src/ContestTeam.lua, src/ContestLineUp.lua, src/ContestTag.lua and
+--     src/ContestSteps.lua;
 --   * a house to buy in Celadon City and one on Route 40 (src/Homes.lua,
 --     src/OwnHomes.lua, src/HouseSale.lua, src/CeladonHouse.lua,
 --     src/PlaceCeladonHome.lua, src/Route40House.lua,
@@ -344,7 +345,8 @@ local MODULES = {
   "MapItem", "PerfectGift", "LegendSpots", "LegendSpotsJohto", "LegendHunt", "MapmakerJohto", "OwnMapPicture",
   "Johto", "JohtoItems", "OwnBadges", "OwnEscapes", "OwnImport", "OwnMaps", "OwnMapRow", "OwnPictures",
   "OwnStory", "OwnTrainers", "OwnWilds",
-  "MapThings", "HostTiles", "BugContest", "OddWilds", "OddEgg", "BugsysMachine", "FarfetchdRun", "KenyaLetter",
+  "MapThings", "HostTiles", "BugContest", "ContestTag", "OddWilds", "OddEgg", "BugsysMachine", "FarfetchdRun",
+  "KenyaLetter",
   "RuinSecrets", "LaprasSong", "Haircuts", "StoreLift", "OwnLeague",
   "SilverPass", "GsBall", "CelebiVisit", "SilverWeek", "DrawnRegion", "NightLights", "SaffronStation", "TrainRide",
   "Homes", "HomeDecor", "OwnHomes",
@@ -451,7 +453,7 @@ local ENGINE = {
   DexGfx = "ui.game3.rse.pokedex_gfx",
   DexList = "ui.game3.rse.pokedex_list", DexArea = "ui.game3.rse.pokedex_area",
   Family = "import.gba.family", MapTree = "import.gba.map_tree", Json = "link.Json",
-  FieldView = "core.game3.field_view",
+  FieldView = "core.game3.field_view", UiPass = "ui.game3.ui_pass",
   Trainers = "core.game3.scripting.trainers", TrainerSight = "core.game3.trainer_sight",
 }
 
@@ -1407,6 +1409,7 @@ local function installOwnRegion(m, engine, region, kanto, mod, scenes, looks)
   m.OwnEscapes.install(region, engine, mod.events)
   local contest = m.BugContest.new(region, engine, mod.save)
   contest:install()
+  m.ContestTag.new(engine, contest):install()
   local ruins = m.RuinSecrets.new(region, engine, scenes)
   ruins:install(mod.hooks)
   local trades = m.JohtoTrades.new(engine)

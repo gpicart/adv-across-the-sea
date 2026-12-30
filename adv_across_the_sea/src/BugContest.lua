@@ -54,6 +54,17 @@ function BugContest:secondsLeft()
   return self:state().ends - seconds(self.engine.Runtime.getSession())
 end
 
+function BugContest:minutesLeft() return math.max(1, math.ceil(self:secondsLeft() / 60)) end
+
+-- What the tag in the park shows (src/ContestTag.lua), or nil when the contest
+-- does not run there.
+function BugContest:seen()
+  local state = self:state()
+  if not state or self.engine.Map.current ~= BugContest.PARK or self:var("CONTEST") ~= RUNNING then return nil end
+  return { mon = state.kept, minutes = self:minutesLeft(),
+    balls = self.engine.Bag.get(self.engine.Runtime.getSession().bag, BALL) }
+end
+
 -- Takes the player's own balls away; what is given back.
 local function takeBalls(engine, bag)
   local own = {}
@@ -268,7 +279,7 @@ end
 function SPECIALS:contestStart() self:start() end
 
 function SPECIALS:contestLeft(words)
-  words[1] = tostring(math.max(1, math.ceil(self:secondsLeft() / 60)))
+  words[1] = tostring(self:minutesLeft())
 end
 
 -- On the way into the judges' gate, before its people are put.
