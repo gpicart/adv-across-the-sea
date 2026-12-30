@@ -23,7 +23,8 @@ local decor = { PRIMARY = FIRST, MAX_SECRET_BASE = 16,
   inUse = function() return { true }, {} end,
 }
 local pair = Homes.tag .. home.id
-local engine = { Behaviors = Behaviors, Decorations = decor, Map = { current = home.id }, Tiles = { _pairs = {} },
+local engine = { Behaviors = Behaviors, Decorations = decor, Map = { current = home.id }, Tiles = { _pairs = {},
+    get = function(name) return "picture of " .. name end, prefetch = function() end },
   Interactions = { behaviors = {}, layers = { [pair] = {} } },
   Field = {}, SecretBase = { fieldGrid = function() return { metatile = function() return 7 end,
     behavior = function(x) return x == 1 and 0 or 9 end } end,
@@ -72,6 +73,15 @@ engine.Tiles._pairs[pair] = "old"
 room:refresh()
 room:refresh()
 t.equal(forgotten .. tostring(engine.Tiles._pairs[pair]), "1nil", "painted again, once")
+local part
+room.partOf = function() return part end
+room:watch()
+t.equal(forgotten, 1, "always day without the day and night mod")
+part, engine.Tiles._pairs[pair] = "night", "old"
+room:watch()
+room:watch()
+t.equal(forgotten .. tostring(engine.Tiles._pairs[pair]) .. blocks.part, "2nilnight", "painted again once at night")
+t.check(not room.room, "with the light of the hour")
 room:clear(4, 5)
 t.check(not room:tileAt(4, 5), "put away")
 t.equal(room:put(1, 7, TABLE), number, "its number is for the next one")
@@ -115,6 +125,14 @@ t.equal(decor.context({}, true) .. " " .. decor.context({}, false), "bedroom bas
 engine.Field.setMetatile(4, 5, FIRST + TABLE)
 t.equal(put[3], FIRST + TABLE, "nor a block")
 engine.Map.current = home.id
+
+-- The hour changes with the player inside.
+part = "morning"
+t.equal(engine.Tiles.get("other") .. " " .. blocks.part, "picture of other night", "another map's pictures")
+t.equal(engine.Tiles.get(pair) .. " " .. blocks.part, "picture of " .. pair .. " morning", "and the room's")
+part = nil
+engine.Tiles.prefetch(pair)
+t.equal(blocks.part, nil, "asked for beforehand too")
 
 -- Dolls.
 local events = { objects = { { localId = 1 } } }

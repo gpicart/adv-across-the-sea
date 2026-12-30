@@ -73,6 +73,7 @@ A driver plays the real game headless with the mod installed. It needs the playe
     tools/driver.sh adv_across_the_sea/tests/drivers/stones.lua # LILYCOVE's clerk of the stones; also beside ../adv-dex/adv_evos
     DRIVER_SHARDS=4 DRIVER_SPEED=2 tools/driver.sh adv_across_the_sea/tests/drivers/home.lua # CELADON CITY's house for sale: locked, bought, its bed and its PC, saved in
     DRIVER_SHARDS=5 DRIVER_SPEED=2 tools/driver.sh adv_across_the_sea/tests/drivers/home_decor.lua # that house decorated: the present, each kind of piece, dolls on the floor, what is stepped on, saved with it
+    DRIVER_SPEED=2 tools/driver.sh adv_across_the_sea/tests/drivers/home_hours.lua ../adv-day/adv_day # that house in the morning, by day, in the evening and at night, full of decorations; without adv_day, always day
     DRIVER_SHARDS=5 DRIVER_SPEED=2 tools/driver.sh adv_across_the_sea/tests/drivers/decor_counter.lua # the decorations of CELADON CITY's DEPT. STORE: each list, buying, HALF PRICES, also with MENU on CLASSIC
     DRIVER_SHARDS=8 DRIVER_SPEED=2 tools/driver.sh adv_across_the_sea/tests/drivers/home_clerks.lua ../adv-moves/adv_items ../adv-moves/adv_movesets ../adv-moves/adv_learn # the clerks of that house: hired, put, moved and sent away, what SHOP sells, CHEAP IMPROVEMENTS, saved with them; also without the other mods
     DRIVER_SPEED=4 tools/driver.sh adv_across_the_sea/tests/drivers/lent_clerks.lua ../adv-moves/adv_items ../adv-moves/adv_learn # the ITEMS clerk and the TRAINER of a SECRET BASE, in a game just opened
