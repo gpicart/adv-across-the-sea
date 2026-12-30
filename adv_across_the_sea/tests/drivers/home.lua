@@ -90,7 +90,7 @@ local function sleeps()
   M.Party.giveMon(Kit.session(), 25, 30)
   local mon = Kit.session().party[1]
   mon.hp = 1
-  Kit.go(HOME, 2, 3, "left")
+  Kit.go(HOME, 2, 2, "left")
   Kit.tap("a", 120)
   Kit.shot("home-bed")
   Kit.finish("a")
