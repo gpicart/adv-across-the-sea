@@ -207,9 +207,10 @@
 --     the BUG-CATCHING CONTEST in src/BugContest.lua, src/ContestScore.lua
 --     and src/ContestSteps.lua;
 --   * a house to buy in Celadon City (src/Homes.lua, src/OwnHomes.lua,
---     src/CeladonHouse.lua, src/PlaceCeladonHome.lua), whose room is drawn
---     by us (src/HomeRoom.lua, src/HomePieces.lua, src/HomeCanvas.lua), with
---     its PC (src/RoomPcs.lua) and decorated as a SECRET BASE is
+--     src/CeladonHouse.lua, src/PlaceCeladonHome.lua, src/HomeBed.lua,
+--     src/BedHeal.lua), whose room is drawn by us (src/HomeRoom.lua,
+--     src/HomePieces.lua, src/HomeCanvas.lua), with its PC
+--     (src/RoomPcs.lua) and decorated as a SECRET BASE is
 --     (src/HomeDecor.lua, src/HomePc.lua, src/DecoratedRoom.lua,
 --     src/PieceSheet.lua, src/PiecePreview.lua), with what the DEPT. STORE
 --     of that city sells for it (src/DecorCounter.lua), and the clerks who

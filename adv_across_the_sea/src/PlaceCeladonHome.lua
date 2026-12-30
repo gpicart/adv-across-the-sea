@@ -6,7 +6,7 @@ local HomeClerks = require((...):gsub("[^.]+$", "") .. "HomeClerks")
 local ID = "FR_CELADON_HOME"
 local REST = {
   { "ask", "It's your bed.\nDo you want to rest?", yes = {
-    { "rest" }, { "say", "{PLAYER} and the POKéMON are full of\nenergy!" },
+    { "dark", { "watch", "teamHeals" } }, { "say", "{PLAYER} and the POKéMON are full of\nenergy!" },
   } },
 }
 
