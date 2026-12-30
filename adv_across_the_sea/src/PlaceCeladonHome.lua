@@ -1,14 +1,11 @@
 -- The player's house in Celadon City (src/CeladonHouse.lua), inside: a room
 -- with a bed, a PC and a back door.  The middle is free for the decorations
 -- and for the clerks who are hired (src/HomeClerks.lua).
-local HomeClerks = require((...):gsub("[^.]+$", "") .. "HomeClerks")
+local folder = (...):gsub("[^.]+$", "")
+local HomeBed = require(folder .. "HomeBed")
+local HomeClerks = require(folder .. "HomeClerks")
 
 local ID = "FR_CELADON_HOME"
-local REST = {
-  { "ask", "It's your bed.\nDo you want to rest?", yes = {
-    { "dark", { "watch", "teamHeals" } }, { "say", "{PLAYER} and the POKéMON are full of\nenergy!" },
-  } },
-}
 
 -- What who sold it left for the first visit.
 local PRESENT = {
@@ -41,6 +38,6 @@ return {
   people = HomeClerks.people(ID, 4, 5),
   scenes = { { var = "CELADON_HOME_PRESENT", is = 0, steps = PRESENT } },
   signs = {
-    { 0, 2, REST }, { 1, 2, REST },
+    { 0, 2, HomeBed.STEPS }, { 1, 2, HomeBed.STEPS },
   },
 }

@@ -49,10 +49,29 @@ local healed, waits
 engine.Party = { healAll = function(party) healed = #party end }
 engine.Runtime = { getSession = function() return { party = { { ball = 1 }, { ball = 2 } } } end }
 engine.Natives = { awaitState = function(_, isOver) waits = isOver end }
-HomeBed.new(engine):handlers().teamHeals({})
+HomeBed.new(engine, function() end):handlers().teamHeals({})
 run(BedHeal.shineAt(2) + 60)
 check(not waits() and not healed, "the script waits for the song")
 song = false
 run(600)
 check(waits() and healed == 2, "and goes on with the team healed")
+
+-- With Advance Day it asks until when to sleep.
+local result, wakes
+engine.Space, engine.Flags = {}, { setVar = function(_, _, _, value) result = value end }
+local function asks(exports)
+  waits = nil
+  HomeBed.new(engine, function(id) return id == "adv_day" and exports and { exports = exports } or nil end)
+    :handlers().bedAsks({})
+end
+asks(nil)
+check(result == 0 and waits(), "without that mod, the bed's own question")
+asks({ now = os.time })
+check(result == 0 and waits(), "nor with one from before it could ask")
+asks({ askBed = function() return false end })
+check(result == 0 and waits(), "nor with its hour on REAL")
+asks({ askBed = function(done) wakes = done return true end })
+check(result == 1 and not waits(), "it asks, and the script waits")
+wakes(true)
+check(waits(), "until one wakes up")
 t.finish()

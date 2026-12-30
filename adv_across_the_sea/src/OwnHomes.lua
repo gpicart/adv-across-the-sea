@@ -219,7 +219,7 @@ function OwnHomes:words()
     items = names.items.byName, songs = names.songs.byName, specials = names.specials.byName,
     decorations = names.decorations.byName,
     own = OwnCalendar.install(self.region, self.engine, { self.garden, self.pen, self.basePc, self.lessons,
-      HomeBed.new(self.engine) }) }
+      HomeBed.new(self.engine, self.find) }) }
 end
 
 -- Of Kanto's; what it does not have, as a doll, is Emerald's.
