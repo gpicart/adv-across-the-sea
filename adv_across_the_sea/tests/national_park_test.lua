@@ -26,7 +26,7 @@ t.equal(pictures[0].width, kind.cells[1] * 16, "as wide as its cells")
 t.check(pictures[0].height <= kind.high * 16, "and not higher than it says")
 
 -- Kanto's tiles, all of one colour.
-local tiles = { MOVING = {}, block = function(_, _, name)
+local tiles = { MOVING = {}, hides = function() return {} end, block = function(_, _, name)
   local out = {}
   if name == "under" then for at = 0, SIZE - 1 do out[at] = 5 end end
   return out

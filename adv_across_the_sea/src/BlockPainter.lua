@@ -89,4 +89,14 @@ function BlockPainter:paint(block, frame, moved)
   return under, over
 end
 
+-- What of a block hides a reflection in its water: the rocks around it and what
+-- stands there.  `under`: what `paint` gives.
+function BlockPainter:cover(block, under)
+  local ground, rocks, out = self.tiles:block(block.ground, "under"), self.tiles:hides(block.ground), {}
+  for at, color in pairs(under) do
+    if rocks[at] or color ~= ground[at] then out[at] = color end
+  end
+  return out
+end
+
 return BlockPainter

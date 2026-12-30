@@ -72,7 +72,7 @@ function OwnImport:forget(mapId)
   end
 end
 
-local FILES = { ["mids.idx"] = true, ["mids_over.idx"] = true, ["palettes.bin"] = true,
+local FILES = { ["mids.idx"] = true, ["mids_over.idx"] = true, ["mids_mid.idx"] = true, ["palettes.bin"] = true,
   ["anim_manifest.lua"] = true, ["anim_water.idx"] = true, ["anim_flower.idx"] = true,
   ["anim_current.idx"] = true, ["anim_sway_under.idx"] = true, ["anim_sway_over.idx"] = true }
 

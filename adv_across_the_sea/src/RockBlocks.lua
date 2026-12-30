@@ -56,7 +56,17 @@ end
 local FEET = { sand = HostTiles.SANDY, sea = HostTiles.WET }
 local AROUND = { { 0, 1 }, { -1, 0 }, { 1, 0 }, { 0, -1 }, { -1, 1 }, { 1, 1 }, { -1, -1 }, { 1, -1 } }
 
+-- Whether there is grass, or what grows on it, beside a hill.
+local function isOnLand(grid, x, y)
+  for _, dx in ipairs({ -1, 1 }) do
+    local ground = grid:ground(x + dx, y)
+    if ground ~= "hill" and not FEET[ground] and grid:letter(x + dx, y) ~= "V" then return true end
+  end
+  return false
+end
+
 local function footOf(grid, x, y)
+  if isOnLand(grid, x, y) then return 0 end
   for _, way in ipairs(AROUND) do
     local ground = grid:ground(x + way[1], y + way[2])
     if ground == "sea" and way[1] ~= 0 and grid:ground(x, y - 1) == "sand" then ground = "sand" end

@@ -1,5 +1,6 @@
 -- A painted map of ours as the files the engine reads a tileset from:
 -- palettes.bin, mids.idx (under the people), mids_over.idx (over them),
+-- mids_mid.idx (what of the first hides a reflection in the water),
 -- anim_manifest.lua and an anim_<name>.idx for each kind of block that moves,
 -- two of them for what is drawn by us and sways (src/RoomPainter.lua,
 -- src/BlockPainter.lua).
@@ -124,10 +125,11 @@ function BlockFiles.of(blocks, tiles, pictures)
   local self = BlockFiles.new(blocks.grid.place.id)
   local painter = blocks:painter(tiles, pictures)
   local empty = self:block({})
-  local under, over = { [0] = empty }, { [0] = empty }
+  local under, over, middle = { [0] = empty }, { [0] = empty }, { [0] = empty }
   for id, block in ipairs(blocks.list) do
     local low, high = painter:paint(block)
     under[id], over[id] = self:block(low), self:block(high)
+    middle[id] = painter.cover and self:block(painter:cover(block, low)) or empty
   end
   local files, rows = {}, {}
   for i, kind in ipairs(tiles.MOVING) do
@@ -137,6 +139,7 @@ function BlockFiles.of(blocks, tiles, pictures)
   rows[#rows + 1] = self:swaying(blocks, painter, "over")
   for _, row in ipairs(rows) do files["anim_" .. row.kind .. ".idx"] = row.file end
   files["mids.idx"], files["mids_over.idx"] = sheet(under, #blocks.list + 1), sheet(over, #blocks.list + 1)
+  files["mids_mid.idx"] = sheet(middle, #blocks.list + 1)
   files["anim_manifest.lua"], files["palettes.bin"] = manifest(rows), self:paletteFile()
   return files
 end
