@@ -106,4 +106,7 @@ JohtoMusic.JINGLES = {
   REGISTER_MATCH_CALL = "Sfx_RegisterPhoneNumber", CAUGHT_INTRO = "Sfx_CaughtMon",
 }
 
+-- Those that sound over the place's song (src/SongUnder.lua).
+JohtoMusic.OVER = { Sfx_Item = true, Sfx_KeyItem = true, Sfx_GetTm = true }
+
 return JohtoMusic

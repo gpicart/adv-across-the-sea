@@ -11,6 +11,7 @@ local JohtoMusic = require(folder .. "JohtoMusic")
 local RegionRanges = require(folder .. "RegionRanges")
 local SongDeck = require(folder .. "SongDeck")
 local SongJingles = require(folder .. "SongJingles")
+local SongUnder = require(folder .. "SongUnder")
 
 local GscMusic = { GAMES = GscAudio.GAMES }
 GscMusic.__index = GscMusic
@@ -123,10 +124,20 @@ function GscMusic:wrapMoments()
   end
 end
 
+-- The jingles that sound over a song: the game's, and ours in their place.
+function GscMusic:softJingles(jingles)
+  local soft = {}
+  for id, number in pairs(jingles) do
+    if JohtoMusic.OVER[self.names[number - FIRST]] then soft[id], soft[number] = true, true end
+  end
+  return soft
+end
+
 function GscMusic:install()
+  local audio, jingles = self.engine.Audio, self:byNumber(JohtoMusic.JINGLES)
   self.deck:install()
-  SongJingles.new(self.engine.Audio, self.engine.M4aPlayer, self.deck, self:byNumber(JohtoMusic.JINGLES), self.here)
-    :install()
+  SongJingles.new(audio, self.engine.M4aPlayer, self.deck, jingles, self.here):install()
+  SongUnder.new(audio, self:softJingles(jingles), self.here):install()
   self:wrapMoments()
   self:wrapBattles()
   self:wrapMeetings()

@@ -21,6 +21,7 @@ Johto sounds with the songs of Crystal, arranged for this console: Emerald's ins
 | Its bytes, and the engine playing them | `src/SongBytes.lua`, `src/SongDeck.lua` |
 | Which song is whose: places, battles, whoever sees you, jingles | `src/JohtoMusic.lua` |
 | The game asking for them | `src/GscMusic.lua`, `src/SongJingles.lua` |
+| The song that goes on, softer, under the jingle of an item | `src/SongUnder.lua` |
 
 A song is arranged the first time it is asked for, which takes less than 20 ms. A jingle is recorded a piece a frame as the engine records its own; until it is ready, the game's is heard.
 

@@ -3,7 +3,7 @@
 -- Without an import of Crystal, NONE=1, all of it is as before.
 --
 --   REGION_GAMES="firered crystal" CRYSTAL_ROM=<path> EMERALD_ROM=<path> FIRERED_ROM=<path> \
---     [PART=chiefs|eusine|toll|doors] tools/driver.sh adv_across_the_sea/tests/drivers/johto_music.lua
+--     [PART=chiefs|eusine|toll|doors|jingles] tools/driver.sh adv_across_the_sea/tests/drivers/johto_music.lua
 local HERE = debug.getinfo(1, "S").source:match("^@(.*/)")
 local J = dofile(HERE .. "johto_kit.lua")
 local Songs = dofile(HERE .. "lib/songs.lua")
@@ -257,12 +257,32 @@ local function jingles()
   hear("SuccessfulCapture", "after the one of a catch")
 end
 
+-- The song goes on under the jingle of an item, softer, and not under others.
+local function under()
+  Kit.go("JO_VIOLET_CITY", 24, 27, "up")
+  U.wait(60)
+  Audio.playFanfare("MUS_OBTAIN_ITEM")
+  U.wait(60)
+  Kit.check(Audio._fanfareActive and not Audio._bgmPaused and Audio._duck <= 0.5,
+    "under an item's the song goes on, softer")
+  Kit.waitFor(function() return not Audio._fanfareActive end, 900)
+  U.wait(120)
+  Kit.check(Audio._duck == 1, "and it is itself again")
+  hear("VioletCity", "after it")
+  Audio.playFanfare("MUS_OBTAIN_BADGE")
+  U.wait(30)
+  Kit.check(Audio._bgmPaused, "a BADGE's stops it")
+  Kit.waitFor(function() return not Audio._fanfareActive end, 900)
+end
+
 -- Nothing of Johto's goes with the player to Kanto.
 local function kanto()
   Kit.go("FR_VERMILION_CITY", 20, 20, "up")
   Kit.check(Songs.current() < 0x3C00, "Kanto keeps its songs")
   Audio.playSong("MUS_VICTORY_WILD")
   Kit.check(Songs.current() < 0x3C00, "and its victories")
+  Audio.playFanfare("MUS_OBTAIN_ITEM")
+  Kit.check(Audio._bgmPaused, "and its jingles stop them")
 end
 
 local function without()
@@ -282,4 +302,5 @@ end
 return Kit.run("johto_music", IS_NONE and { setUp, without }
   or PART == "chiefs" and { setUp, chiefs } or PART == "eusine" and { setUp, eusine }
   or PART == "toll" and { setUp, toll } or PART == "doors" and { setUp, doors }
-  or { setUp, places, battles, chiefs, eusine, toll, doors, jingles, kanto })
+  or PART == "jingles" and { setUp, jingles, under, kanto }
+  or { setUp, places, battles, chiefs, eusine, toll, doors, jingles, under, kanto })
