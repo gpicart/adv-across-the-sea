@@ -58,7 +58,7 @@ local function ambush()
   Kit.setFlag(J.flagId("LANCE_OFF_STAIRS"))
   for _, name in ipairs({ "LANCE_OFF_B2F", "ARIANA_GONE", "MACHINE_OPEN" }) do Kit.setFlag(J.flagId(name)) end
   J.setVar("ROCKETS", 6)
-  J.into(HIDEOUT, 15, 13, "up", "ariana")
+  J.into(HIDEOUT, 15, 19, "up", "ariana")
 end
 
 local function checkLance(state, half)

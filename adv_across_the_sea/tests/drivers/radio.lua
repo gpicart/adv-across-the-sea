@@ -165,6 +165,8 @@ end
 
 local function switches()
   taken(3)
+  -- EDDIE's GROWLITHE may have FLASH FIRE, and the TYPHLOSION alone would lose.
+  require("tests.drivers.em_story_util").giveMon("SPECIES_METAGROSS", 60)
   look(SWITCHES, { { 14, 4 }, { 5, 4 }, { 10, 8 }, { 20, 12 } }, "switches")
   for _, name in ipairs({ "switch1", "switch2", "switch3" }) do beat(SWITCHES, name) end
   for _, cell in ipairs({ { 3, 3 }, { 11, 2 }, { 17, 1 } }) do
@@ -192,13 +194,13 @@ end
 
 local function warehouse()
   taken(3)
-  look(WAREHOUSE, { { 3, 9 }, { 12, 13 }, { 15, 3 } }, "warehouse")
+  look(WAREHOUSE, { { 3, 9 }, { 12, 16 }, { 15, 3 } }, "warehouse")
   for _, name in ipairs({ "store1", "store2", "store3" }) do beat(WAREHOUSE, name) end
   meets(WAREHOUSE, "director", "director")
   Kit.check(var("RADIO") == 4 and has("ITEM_CARD_KEY") == 1, "the CARD KEY")
   climb(WAREHOUSE, 17, 4, "up", CELLAR, "to the cellar")
-  look(CELLAR, { { 16, 7 }, { 8, 8 }, { 9, 6 }, { 5, 11 } }, "cellar")
-  through(CELLAR, 9, 6, "up", LIFT, "to the lift")
+  look(CELLAR, { { 16, 9 }, { 8, 9 }, { 9, 8 }, { 5, 13 } }, "cellar")
+  through(CELLAR, 9, 8, "up", LIFT, "to the lift")
   rides("up", STORE)
   climb(STORE, 6, 2, "up", LIFT, "and into it again")
   rides("down", CELLAR)

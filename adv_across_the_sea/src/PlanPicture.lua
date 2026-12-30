@@ -7,8 +7,8 @@
 --            two cells it is high, from below its top
 --   top      the first lines of all of them: a tone by its y, or nil
 --   rim      a wall seen from above, from the dark to the room: six tones
---   thin     the paint of the walls one cell thick (src/ThinWalls.lua), if
---            there are any
+--   edge     that of the walls inside of a room (src/ThinWalls.lua), if there
+--            are any
 --
 -- A room says `floor`, the finish of all of it, and `zones`, { x, y, width,
 -- height, finish } in cells, for those that differ.  A wall has the finish of
@@ -86,6 +86,7 @@ local function floorCell(c, room, floors, x, y)
   end
 end
 
+-- One of the two rows of a face, of the room's walls or of those inside of it.
 local function wallCell(c, room, finishes, x, y, isHigh)
   local paint = finishes.walls[finishAt(room, x, y + (isHigh and 2 or 1))]
   for line = 0, CELL - 1 do
@@ -97,7 +98,8 @@ local function wallCell(c, room, finishes, x, y, isHigh)
 end
 
 local function cell(c, room, finishes, walls, x, y)
-  local kind = walls:kind(x, y)
+  local inner = PlanWalls.inner(room.plan, x, y)
+  local kind = inner ~= "top" and inner or walls:kind(x, y)
   if kind == "floor" or kind == "last" then return floorCell(c, room, finishes.floors, x, y) end
   if kind then return wallCell(c, room, finishes, x, y, kind == "high") end
   rims(c, walls, finishes.rim, x, y)
@@ -115,10 +117,19 @@ function PlanPicture.draw(room, finishes)
       end
     end
   end)
-  if finishes.thin then
-    for at, color in pairs(ThinWalls.draw(plan, finishes.thin).pixels) do picture.pixels[at] = color end
+  if finishes.edge then
+    for at, color in pairs(ThinWalls.tops(plan, finishes.edge).pixels) do picture.pixels[at] = color end
   end
   return picture
+end
+
+-- What is drawn over who walks behind a wall.
+function PlanPicture.over(room, finishes)
+  local walls = PlanWalls.new(room.plan, {})
+  local function isWall(x, y)
+    return PlanWalls.inner(room.plan, x, y) ~= nil or walls:kind(x, y) == "high"
+  end
+  return ThinWalls.behind(room.plan, isWall, finishes.edge)
 end
 
 return PlanPicture

@@ -75,7 +75,7 @@ return {
   -- TEAM ROCKET's hideout.
   grunt("guard1", { { "RATICATE", 29 }, { "RATICATE", 29 }, { "RATICATE", 29 }, { "RATICATE", 29 } }, "",
     "I missed you!", nil, "Out! And don't\ncome back!"),
-  grunt("guard2", { { "GOLBAT", 30 } }, "", "Again?!", nil, "I told you!\nThere's no way out!"),
+  grunt("guard2", { { "GOLBAT", 30 } }, "", "Both of us?!", nil, "I told you!\nThere's no way out!"),
   fight("jed", "SCIENTIST", { { "MAGNETON", 31 }, { "MAGNETON", 31 }, { "MAGNETON", 31 } },
     "This was a house of NINJA once. It's\nfull of tricks for people like you!", "I see…"),
   grunt("trapper", { { "VENONAT", 30 }, { "VENONAT", 30 } },

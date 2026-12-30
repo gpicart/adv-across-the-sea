@@ -1,4 +1,4 @@
--- The first floor of TEAM ROCKET's hideout: five cameras that call a guard
+-- The first floor of TEAM ROCKET's hideout: five cameras that call two guards
 -- each, until a secret switch is turned off, a floor full of traps that let a
 -- wild POKéMON out, and a plate that leads out of it.
 local HideoutTraps = {}
@@ -9,13 +9,17 @@ local function add(list, word, times)
   for _ = 1, times do list[#list + 1] = word end
 end
 
--- What the two guards say: whoever comes is one of them.
-local WORDS = { "ALARM! ALARM!\nAn intruder!", "You again! There's no way out!" }
+-- What each of the two guards says when he comes, and once beaten.
+local WORDS = {
+  { "ALARM! ALARM!\nAn intruder!", "Ugh! But I'm not the only one here!" },
+  { "It's my turn! There's no way out!", "The cameras in the statues see you.\\p"
+    .. "We'll keep coming, unless somebody\nfinds the secret switch!" },
+}
 
--- Each statue looks at two cells of a column, or at the only one there is:
+-- Each statue looks at the cells of a column that are below it:
 -- { column, rows, the column its guard comes from }.
 local CAMERAS = {
-  { 24, { 3, 4 }, 16 }, { 6, { 3, 4 }, 14 }, { 24, { 7, 8 }, 16 }, { 22, { 17 }, 14 }, { 8, { 17 }, 16 },
+  { 24, { 3, 4 }, 16 }, { 6, { 3, 4 }, 14 }, { 24, { 8, 9, 10 }, 16 }, { 22, { 23 }, 14 }, { 8, { 23 }, 16 },
 }
 
 -- The way of a guard up to the player's side, and back.
@@ -31,24 +35,38 @@ local function run(index, camera, y)
   return come, leave, "look " .. back
 end
 
-local function alarm(index, camera, y)
-  local guard, flag, who = "guard" .. index, "GUARD_" .. index .. "_AWAY", (index - 1) % 2 + 1
+-- The siren, alone, until the player knows what it is.
+local function siren()
+  return { { "silence" }, { "sound", "ALARM" },
+    { "walk", "player", "!", "wait", "wait", "wait", "wait", "wait", "wait" } }
+end
+
+-- One of the two guards, from the siren until he is gone.
+local function comes(who, index, camera, y)
+  local guard, flag = "guard" .. index, "GUARD_" .. index .. "_AWAY"
   local come, leave, looks = run(index, camera, y)
-  return { cells = { { camera[1], y } }, var = "CAMERA_" .. index, is = 0, steps = {
-    { "sound", "SE_FAILURE" },
-    { "walk", "player", "!", "wait" },
+  local steps = siren()
+  for _, step in ipairs({
+    { "song", "MUS_RG_ENCOUNTER_ROCKET" },
     { "clear", flag },
     { "appear", guard },
     come,
     { "walk", "player", looks },
-    { "say", WORDS[who] },
-    { "fight", "guard" .. who, won = { { "say", "Ugh! But there are more of us.\\p"
-      .. "The cameras in the statues see you,\nand we'll keep coming!" } } },
+    { "say", WORDS[who][1] },
+    { "fight", "guard" .. who, won = { { "say", WORDS[who][2] } } },
     leave,
     { "leave", guard },
     { "set", flag },
-    { "var", "CAMERA_" .. index, 1 },
-  } }
+  }) do steps[#steps + 1] = step end
+  return steps
+end
+
+-- Both come, one after the other, and then that camera is quiet.
+local function alarm(index, camera, y)
+  local steps = comes(1, index, camera, y)
+  for _, step in ipairs(comes(2, index, camera, y)) do steps[#steps + 1] = step end
+  steps[#steps + 1] = { "var", "CAMERA_" .. index, 1 }
+  return { cells = { { camera[1], y } }, var = "CAMERA_" .. index, is = 0, steps = steps }
 end
 
 function HideoutTraps.guards()
@@ -77,7 +95,7 @@ HideoutTraps.SWITCH = {
 
 -- Row by row, { columns, the POKéMON that comes out, its level }: each row
 -- goes off once, and there is always a way between them.
-local FIRST_ROW = 8
+local ROWS = { 10, 11, 13, 14, 16, 17, 19 }
 local TRAPS = {
   { { 2, 3, 4 }, "VOLTORB", 30 }, { { 1, 3, 5 }, "KOFFING", 30 }, { { 3, 4 }, "GEODUDE", 30 },
   { { 1, 2, 3, 5 }, "VOLTORB", 30 }, { { 2, 4 }, "GEODUDE", 30 }, { { 1, 2, 4, 5 }, "KOFFING", 30 },
@@ -86,7 +104,7 @@ local TRAPS = {
 
 local function trap(index, row)
   local name, cells = "TRAP_" .. index, {}
-  for i, x in ipairs(row[1]) do cells[i] = { x, FIRST_ROW + index - 1 } end
+  for i, x in ipairs(row[1]) do cells[i] = { x, ROWS[index] } end
   return { cells = cells, var = name, is = 0, steps = {
     { "sound", "SE_M_EXPLOSION" },
     { "walk", "player", "!" },
@@ -105,7 +123,7 @@ local function plate(floor, x, y, out)
 end
 
 function HideoutTraps.scenes(floor)
-  local out = { plate(floor, 5, 16, { 25, 3 }) }
+  local out = { plate(floor, 5, 22, { 25, 3 }) }
   for index, camera in ipairs(CAMERAS) do
     for _, y in ipairs(camera[2]) do out[#out + 1] = alarm(index, camera, y) end
   end

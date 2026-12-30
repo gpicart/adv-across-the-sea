@@ -1,8 +1,10 @@
 -- An inside with more than one room, written with letters: "." is floor, ":"
--- a darker one, "x" floor under a thing and "#" a thin wall that stands on it
--- (src/ThinWalls.lua); anything else is outside.  Each wall is drawn as in Kanto's hideouts, by
--- what is around it: two rows of it above a floor, and its white edge at the
--- sides.  A floor's lowest row is only half a row in some styles.
+-- a darker one, "x" floor under a thing and "#" a wall inside of the room,
+-- seen from above unless there is floor below it (src/ThinWalls.lua); anything
+-- else is outside.  Each wall is drawn as in Kanto's hideouts, by what is
+-- around it: two rows of it above a floor, and its white edge at the sides.
+-- So a "#" along a row needs another above it.  The row of floor behind a
+-- wall, and a floor's lowest one in some styles, is only seen by half.
 --
 -- `style`, in src/Furniture.lua:
 --
@@ -30,6 +32,16 @@ function PlanWalls.isFloor(plan, x, y) return letter(plan, x, y):find(WALKED) ~=
 
 -- Or has something on it.
 function PlanWalls.isInside(plan, x, y) return letter(plan, x, y):find(INSIDE) ~= nil end
+
+-- What a wall inside of the room is there: "low" and "high", the two rows of
+-- its face, or "top" where it is seen from above.  Nil if there is none.
+function PlanWalls.inner(plan, x, y)
+  if letter(plan, x, y) ~= "#" then return nil end
+  local function isLow(row)
+    return letter(plan, x, row) == "#" and letter(plan, x, row + 1):find("[.:x]") ~= nil
+  end
+  return isLow(y) and "low" or isLow(y + 1) and "high" or "top"
+end
 
 -- What a cell is: "floor", "last", "low", "high", or nil for the dark.
 function PlanWalls:kind(x, y)
@@ -62,7 +74,8 @@ end
 
 -- The number of the block of a cell, nil where it is dark.
 function PlanWalls:block(x, y)
-  local kind = self:kind(x, y)
+  local kind, inner = self:kind(x, y), PlanWalls.inner(self.plan, x, y)
+  if inner == "low" or inner == "high" then return self.style[inner] end
   if kind == "floor" or kind == "last" then return self:floorBlock(x, y, kind) end
   if kind then return self.style[kind] end
   return self:edgeBlock(x, y)

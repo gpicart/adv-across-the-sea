@@ -83,8 +83,8 @@ end
 local CHIEFS = {
   { "PROTON in the well", "JO_SLOWPOKE_WELL_B1F", 9, 7, "up" },
   { "PROTON in the TOWER", "JO_RADIO_TOWER_4F", trainer = "proton", after = "RocketTheme" },
-  { "PETREL in his office", "JO_ROCKET_HIDEOUT_B3F", 11, 10, "up", vars = { ROCKETS = 5 }, steps = true },
-  { "ARIANA", "JO_ROCKET_HIDEOUT_B2F", 15, 13, "up", vars = { ROCKETS = 6 }, steps = true },
+  { "PETREL in his office", "JO_ROCKET_HIDEOUT_B3F", 11, 11, "up", vars = { ROCKETS = 5 }, steps = true },
+  { "ARIANA", "JO_ROCKET_HIDEOUT_B2F", 15, 19, "up", vars = { ROCKETS = 6 }, steps = true },
   { "PETREL in the TOWER", "JO_RADIO_TOWER_5F", 1, 3, "down", vars = { RADIO = 1 }, steps = true,
     says = "Remember me", after = "RocketTheme" },
   { "ARCHER", "JO_RADIO_TOWER_5F", 17, 5, "down", vars = { RADIO = 4 }, steps = true, isDuo = true },

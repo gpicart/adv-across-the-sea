@@ -138,10 +138,11 @@ end
 local function top(y) return ({ [0] = INK, STEEL[1], STEEL[1], STEEL[2], STEEL[3], INK })[y] end
 
 local RIM = { INK, STEEL[1], STEEL[1], STEEL[2], STEEL[3], INK }
-local THIN = { face = SHEET[2], line = SLATE[1], edge = STEEL[1] }
-local FINISHES = { floors = FLOORS, walls = WALLS, top = top, rim = RIM, thin = THIN }
+local FINISHES = { floors = FLOORS, walls = WALLS, top = top, rim = RIM, edge = STEEL[1] }
 
 -- A picture of the whole room.
 function UndergroundWalls.draw(room) return PlanPicture.draw(room, FINISHES) end
+
+function UndergroundWalls.over(room) return PlanPicture.over(room, FINISHES) end
 
 return UndergroundWalls

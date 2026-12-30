@@ -11,6 +11,7 @@ local Songs = dofile(HERE .. "lib/songs.lua")
 local Audio = require("src.core.game3.audio")
 local Kit, beat, flag, var, has = J.Kit, J.beat, J.flag, J.var, J.has
 local U, M = Kit.U, Kit.M
+local Story = require("tests.drivers.em_story_util")
 local ROAD_42, TOWN, ROAD_43, LAKE = "JO_ROUTE_42", "JO_MAHOGANY_TOWN", "JO_ROUTE_43", "JO_LAKE_OF_RAGE"
 local GATE, SHOP, GYM = "JO_ROUTE_43_GATE", "JO_MAHOGANY_SHOP", "JO_MAHOGANY_GYM"
 local FIRST, SECOND, THIRD = "JO_ROCKET_HIDEOUT_B1F", "JO_ROCKET_HIDEOUT_B2F", "JO_ROCKET_HIDEOUT_B3F"
@@ -140,44 +141,73 @@ local function shop()
   hearsRockets(true, "while they are below")
 end
 
--- A camera, seen by a step onto a cell it looks at, and its guard.
+-- How many times our siren was played: there may be nothing to hear it with.
+local sirens = 0
+local function listen()
+  local sound = require("src.core.Sound")
+  local play = sound.play
+  sound.play = function(data, name)
+    local source = play(data, name)
+    if name == "SE_ADV_ALARM" and source then sirens = sirens + 1 end
+    return source
+  end
+end
+
+-- One of the two guards that a camera calls, from his siren to his defeat.
+local function guard(number, which)
+  local name = "camera" .. number .. "-" .. which
+  Kit.check(Kit.press("a", M.Battle.isActive, 400), name .. " comes")
+  Kit.equal(sirens, which, "after a siren of his own")
+  U.wait(200)
+  Kit.shot(name)
+  Story.settle(Kit.game, { limit = 20000, until_ = function() return not M.Battle.isActive() end })
+  M.Party.healAll(M.Session.party)
+end
+
+-- A camera, seen by a step onto a cell it looks at, and its two guards.
 local function alarm(number, x, y, way)
+  sirens = 0
   into(FIRST, x, y, way, "alarm-" .. number)
-  J.win("camera" .. number)
-  Kit.equal(var("CAMERA_" .. number), 1, "its guard goes away")
+  guard(number, 1)
+  Kit.equal(var("CAMERA_" .. number), 0, "another one is on his way")
+  guard(number, 2)
+  Kit.finish("a")
+  Kit.equal(var("CAMERA_" .. number), 1, "and then nobody else")
+  Kit.check(flag("GUARD_" .. number .. "_AWAY"), "both are gone")
 end
 
 local function first()
-  look(FIRST, { { 20, 4 }, { 10, 9 }, { 10, 13 }, { 3, 13 }, { 14, 17 } }, "b1f")
+  listen()
+  look(FIRST, { { 20, 4 }, { 10, 10 }, { 10, 18 }, { 3, 18 }, { 14, 22 } }, "b1f")
   alarm(1, 25, 3, "left")
   alarm(2, 7, 4, "left")
-  alarm(3, 23, 7, "right")
-  alarm(4, 23, 17, "left")
-  talkTo(FIRST, 19, 13, "up", "switch")
+  alarm(3, 23, 8, "right")
+  alarm(4, 23, 23, "left")
+  talkTo(FIRST, 19, 18, "up", "switch")
   Kit.equal(var("CAMERA_5"), 9, "the cameras are off")
   beat(FIRST, "jed")
 end
 
 -- What a row of traps lets out, and the plate and the stairs of each floor.
 local function ways()
-  into(FIRST, 4, 9, "down", "trap")
+  into(FIRST, 4, 12, "down", "trap")
   J.win("trap")
   Kit.equal(var("TRAP_3"), 1, "it goes off once")
-  Kit.go(FIRST, 5, 17, "up")
+  Kit.go(FIRST, 5, 23, "up")
   Kit.step("up")
   Kit.waitFor(function() return Kit.where() == FIRST .. " 25,3" and not M.Warp._busy end, 300)
   Kit.equal(Kit.where(), FIRST .. " 25,3", "the plate leads to the stairs")
-  climb(FIRST, 3, 16, "up", SECOND, "down to the second floor")
-  climb(SECOND, 27, 16, "up", THIRD, "and to the third")
+  climb(FIRST, 3, 22, "up", SECOND, "down to the second floor")
+  climb(SECOND, 27, 23, "up", THIRD, "and to the third")
   climb(THIRD, 27, 4, "up", SECOND, "up by the other side")
   climb(SECOND, 3, 4, "up", THIRD, "and to the boss's door")
-  climb(THIRD, 3, 8, "up", SECOND, "a room with a ball")
-  climb(SECOND, 3, 16, "up", FIRST, "and up")
+  climb(THIRD, 3, 9, "up", SECOND, "a room with a ball")
+  climb(SECOND, 3, 23, "up", FIRST, "and up")
 end
 
 local function rest()
   M.Session.party[1].hp = 1
-  into(SECOND, 4, 15, "right", "lance-heals")
+  into(SECOND, 4, 22, "right", "lance-heals")
   Kit.finish("a")
   Kit.check(M.Session.party[1].hp > 1, "LANCE looks after the POKéMON")
   Kit.check(var("STAIRS_REST") == 1 and flag("LANCE_OFF_STAIRS"), "and goes ahead")
@@ -185,27 +215,27 @@ end
 
 local function third()
   J.setVar("ROCKETS", 3)
-  look(THIRD, { { 11, 9 }, { 22, 9 }, { 7, 16 }, { 20, 3 } }, "b3f")
-  into(THIRD, 27, 15, "left", "lance-advice")
+  look(THIRD, { { 11, 9 }, { 22, 10 }, { 7, 21 }, { 20, 3 } }, "b3f")
+  into(THIRD, 27, 20, "left", "lance-advice")
   Kit.finish("a")
   Kit.equal(var("ROCKETS"), 4, "LANCE goes")
-  into(THIRD, 7, 11, "right", "silver")
+  into(THIRD, 7, 13, "right", "silver")
   Kit.finish("a")
   Kit.equal(var("ROCKETS"), 5, "and Silver")
-  talkTo(THIRD, 10, 11, "up", "office-door")
+  talkTo(THIRD, 10, 13, "up", "office-door")
   Kit.check(not flag("OFFICE_OPEN"), "shut without the passwords")
   beat(THIRD, "keeper1")
   beat(THIRD, "keeper2")
-  talkTo(THIRD, 10, 11, "up")
+  talkTo(THIRD, 10, 13, "up")
   Kit.check(flag("OFFICE_OPEN"), "and open with them")
-  into(THIRD, 11, 10, "up", "petrel")
+  into(THIRD, 11, 11, "up", "petrel")
   J.win("petrel")
   Kit.equal(var("ROCKETS"), 6, "MURKROW says the password")
   Kit.shot("murkrow")
 end
 
 local function ambush()
-  into(SECOND, 15, 13, "up", "ariana-stops")
+  into(SECOND, 15, 19, "up", "ariana-stops")
   Kit.press("a", function() return Kit.wasSaid("Share the") end, 100)
   Kit.shot("lance-helps")
   J.win("ariana")
@@ -215,14 +245,19 @@ end
 
 local function second()
   Kit.setFlag(J.flagId("LANCE_OFF_STAIRS"))
-  look(SECOND, { { 14, 12 }, { 8, 8 }, { 19, 14 }, { 26, 10 } }, "b2f")
+  look(SECOND, { { 14, 18 }, { 8, 12 }, { 19, 21 }, { 26, 14 } }, "b2f")
   J.setVar("ROCKETS", 5)
-  talkTo(SECOND, 14, 14, "up", "machine-door")
+  talkTo(SECOND, 14, 21, "up", "machine-door")
   J.setVar("ROCKETS", 6)
-  talkTo(SECOND, 14, 14, "up")
-  Kit.check(flag("MACHINE_OPEN"), "HAIL GIOVANNI")
+  Kit.go(SECOND, 14, 21, "up")
+  Kit.tap("a", 20)
+  Kit.press("a", function() return Kit.wasSaid("knew the voice") end, 100)
+  Kit.shot("murkrow-opens")
+  Kit.finish("a")
+  Kit.check(flag("MACHINE_OPEN"), "MURKROW says it in GIOVANNI's voice")
+  Kit.check(flag("GUARD_1_AWAY"), "and flies away")
   ambush()
-  for i, y in ipairs({ 6, 8, 10 }) do
+  for i, y in ipairs({ 9, 12, 15 }) do
     Kit.go(SECOND, 8, y, "left")
     Kit.tap("a", 20)
     J.win("electrode" .. i)
@@ -230,7 +265,7 @@ local function second()
   Kit.shot("machine-off")
   Kit.equal(has("ITEM_SEA_CHARM"), 1, "a SEA CHARM")
   Kit.check(var("ROCKETS") == 8 and flag("HIDEOUT_GONE"), "nobody is left")
-  Kit.go(SECOND, 14, 12, "up")
+  Kit.go(SECOND, 14, 18, "up")
   U.wait(STILL)
   Kit.shot("empty")
 end

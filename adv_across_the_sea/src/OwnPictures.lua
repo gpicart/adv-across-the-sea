@@ -14,6 +14,7 @@ local EMPTY = "\0\0\0\0"
 local FRONT_VIEW, SIDE_VIEW = 1, 3
 local TICKS = 5 -- how long each picture of what turns is seen
 local APART = 3 -- pictures that one is ahead of another in the row above it
+local LANDS = 12 -- ticks until who went somewhere is at rest
 local LOWER, UNDER = 8, 255 -- for what lies flat: to the middle of its cell, and behind everybody
 
 local function paint(width, height, draw)
@@ -99,11 +100,21 @@ function OwnPictures:meta(number)
   return self.owExtract.encodeMeta(sheet)
 end
 
+-- Which of its pictures is seen of who never stops moving.
+local function turnOf(object, who, ticks)
+  local at, rests = math.floor(ticks / TICKS), who.rests or who.turns
+  if object.moving then object.wentAt = ticks end
+  if rests < who.turns and object.wentAt and ticks - object.wentAt < LANDS then
+    return rests + at % (who.turns - rests)
+  end
+  return (at + APART * (object.cellY or 0)) % rests
+end
+
 -- What someone on the map does by what they are: ice and water mirror whoever
 -- stands there, but not what lies in them.
 local function settle(object, who, ticks)
   if who.dull then object.hideReflection = true end
-  if who.turns then object.customFrame = (math.floor(ticks / TICKS) + APART * (object.cellY or 0)) % who.turns end
+  if who.turns then object.customFrame = turnOf(object, who, ticks) end
   if who.flat then object.raiseY, object.fixedPriority, object.subpriority = LOWER, true, UNDER end
 end
 

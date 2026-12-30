@@ -33,6 +33,7 @@
 - The red GYARADOS of the LAKE OF RAGE shows its whole open mouth, its eyes and its fangs, and never keeps still: it rises and sinks, sways its tail, foams the water and roars. Before, the foam covered its jaw.
 - Fixed: the wind of JESSIE, JAMES and MEOWTH's balloon went on blowing after they were gone. It ends once the three are aboard.
 - Fixed: RETRY BOSSES did not ask after losing to JESSIE and JAMES. It does now, wherever you meet them.
+- In TEAM ROCKET's hideout in MAHOGANY TOWN an alarm sounds when a camera sees you, and two GRUNTS come, one after the other, as in Crystal. The PERSIAN statues that hide the cameras are new, golden and with red eyes that glow; the desks with computers are FireRed's, and so are the walls inside of it, two squares high and with their black top over the floor behind, with a red sliding door where a password is asked. The WAREHOUSE under GOLDENROD CITY, the cellar of the DEPT. STORE and the switch room have such walls too. The ELECTRODE that feed the transmitter no longer smile: they rock and scowl, and shake and throw sparks each time it drains them. The door of the machine only opens to GIOVANNI's voice: PETREL's MURKROW, which can do it, flies there and says the password for you.
 
 ## 0.11.0 (2026-12-28)
 
