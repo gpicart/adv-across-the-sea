@@ -73,7 +73,8 @@ local function cellsOf(place, grid)
     for x = 0, grid.width - 1 do
       local own = ground[y * grid.width + x]
       local cell = grid:cell(x, y, { [y * grid.width + x] = own and true or nil })
-      cells[#cells + 1] = { own or GroundBlocks.at(grid, x, y), cell.coll, cell.elev, cell.behavior }
+      local block = own or GroundBlocks.ledgeAt(grid, x, y) or GroundBlocks.at(grid, x, y)
+      cells[#cells + 1] = { block, cell.coll, cell.elev, cell.behavior }
     end
   end
   return cells, loose
