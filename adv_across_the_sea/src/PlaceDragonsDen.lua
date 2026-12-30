@@ -150,7 +150,7 @@ return {
     mapType = 8, -- an inside
     song = "MUS_RG_VICTORY_ROAD",
     room = { walls = "dojo", width = 10, height = 10 },
-    things = { { "dragonShrine", 0, 0 }, { "gymMat", 4, 9 } },
+    things = { { "dragonShrine", 0, 0 }, { "dragonAltar", 3, 2 }, { "gymMat", 4, 9 } },
     doors = {
       { 4, 9, "down", to = LAKE, at = 2 },
       { 5, 9, "down", to = LAKE, at = 2, aside = true },

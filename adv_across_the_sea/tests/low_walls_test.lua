@@ -28,4 +28,15 @@ end
 
 check("Blackthorn", Crater.ABOVE, Crater.add({}).craterAbove.draw(), "B", { 49, 41, 66 })
 check("Goldenrod", Greenhouse.FLOOR, Greenhouse.add({}).greenhouse.draw(), "F", { 57, 82, 74 })
+
+-- The table of the DRAGON'S DEN is over the MASTER, who sits behind it.
+local place
+for _, one in ipairs(Kit.module("Johto").places) do if one.id == "JO_DRAGON_SHRINE" then place = one end end
+local blocks = Kit.module("RoomBlocks").new(place)
+local painter = Kit.module("RoomPainter").new({ grid = { width = 10, height = 10 },
+  place = { room = { open = {} }, things = { place.things[1], place.things[2] } } })
+local master = place.people[1]
+t.check(blocks:cell(master[2], master[3] + 1).coll ~= 0, "nobody walks over the table")
+local line = (master[3] * CELL + CELL - 3) * painter.width + master[2] * CELL
+for column = 0, CELL / 2 do t.check(painter.over[line + column], "the table hides his robe at " .. column) end
 t.finish()

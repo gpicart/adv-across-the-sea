@@ -205,6 +205,7 @@ Furniture.pieces = {
   redBucket = { draw = FlowerStand.red, high = 2, solid = { ".", "#" } },
   yellowBucket = { draw = FlowerStand.yellow, high = 2, solid = { ".", "#" } },
   blueBucket = { draw = FlowerStand.blue, high = 2, solid = { ".", "#" } },
+  dragonAltar = { draw = DragonHall.altar, high = 2, solid = DragonHall.ALTAR_SOLID },
   dragonShrine = { draw = DragonHall.inside, high = 10, flat = true, solid = DragonHall.SOLID },
   -- On the floor.
   statue = { pair = DOJO, whole = true, solid = { "..", "#.", ".." },

@@ -167,26 +167,29 @@ local function face(c, x, y)
   c:stamp(FACE, { ["#"] = INK, G = GOLD[1], a = SCALE[1], A = SCALE[2], b = SCALE[3], r = RED[3], W = WHITE }, x - 8, y)
 end
 
--- A low table with offerings: BERRIES, a dragon's fang and incense.
-local function altar(c)
-  c:box(INK, 60, 44, 40, 20)
-  c:box(TIMBER[1], 61, 45, 38, 6)
-  c:box({ 206, 165, 115 }, 61, 45, 38, 1)
-  c:box(TIMBER[2], 61, 51, 38, 8)
-  c:box(TIMBER[3], 61, 59, 38, 4)
-  for x = 66, 92, 13 do
-    c:box(GOLD[2], x, 53, 4, 4)
-    c:box(GOLD[1], x, 53, 4, 1)
-  end
-  for _, x in ipairs({ 64, 90 }) do
-    c:box(INK, x, 39, 6, 9)
-    c:box(GOLD[2], x + 1, 42, 4, 5)
-    c:box(GOLD[1], x + 1, 42, 1, 5)
-    c:box(RED[1], x + 2, 40, 2, 2)
-  end
-  c:box(INK, 75, 41, 10, 6)
-  c:box({ 247, 247, 231 }, 76, 42, 8, 3)
-  c:box({ 206, 206, 189 }, 76, 45, 8, 1)
+-- A low table with offerings: BERRIES, a dragon's fang and incense.  It is a
+-- piece of its own, so that the upper part of it is over who sits behind.
+function DragonHall.altar()
+  return Picture.draw(64, 32, function(c)
+    c:box(INK, 12, 12, 40, 20)
+    c:box(TIMBER[1], 13, 13, 38, 6)
+    c:box({ 206, 165, 115 }, 13, 13, 38, 1)
+    c:box(TIMBER[2], 13, 19, 38, 8)
+    c:box(TIMBER[3], 13, 27, 38, 4)
+    for x = 18, 44, 13 do
+      c:box(GOLD[2], x, 21, 4, 4)
+      c:box(GOLD[1], x, 21, 4, 1)
+    end
+    for _, x in ipairs({ 14, 44 }) do
+      c:box(INK, x, 7, 6, 9)
+      c:box(GOLD[2], x + 1, 10, 4, 5)
+      c:box(GOLD[1], x + 1, 10, 1, 5)
+      c:box(RED[1], x + 2, 8, 2, 2)
+    end
+    c:box(INK, 22, 9, 10, 6)
+    c:box({ 247, 247, 231 }, 23, 10, 8, 3)
+    c:box({ 206, 206, 189 }, 23, 13, 8, 1)
+  end)
 end
 
 -- A round cushion for who sits there all day.
@@ -213,15 +216,15 @@ function DragonHall.inside()
     face(c, 143, 40)
     face(c, 48, 9)
     face(c, 112, 9)
-    altar(c)
     cushion(c, 40, 88)
     cushion(c, 120, 88)
   end)
 end
 
--- What each cell of it does: walls, what is on them, and the table.
-DragonHall.SOLID = { "##########", "##########", "##......##", "##.#cc#.##", "##......##", "##......##", "##......##",
+-- What each cell of it does: walls and what is on them; then the table's.
+DragonHall.SOLID = { "##########", "##########", "##......##", "##......##", "##......##", "##......##", "##......##",
   "##......##", "##......##", "##......##" }
+DragonHall.ALTAR_SOLID = { "....", "#cc#" }
 
 -- `things`: those of src/MapThings.lua.
 function DragonHall.add(things)
