@@ -127,6 +127,8 @@ return {
     wwwwwwwwwwwwwwwwwwww
     wwwwwwwwwwwwwwwwwwww
   ]],
+  -- The mountain beside this road has its own edge, over the trees and the sea.
+  past = {},
   connections = { { map = "JO_ROUTE_27", dir = "west", offset = 88 } },
   things = { { "gate", 5, 5 }, { "mountainHome", 13, 56 }, { "mountainHome", 4, 71 } },
   doors = {

@@ -32,7 +32,7 @@ function MapBlocks.new(grid, things)
     for x = 0, grid.width - 1 do self.numbers[#self.numbers + 1] = self:number(x, y) end
   end
   self.border, self.borderWidth, self.borderHeight = self:borderOf(grid.place), BORDER, BORDER
-  if grid.place.woods then self:addWoods() end
+  if grid.place.woods or grid.place.past then self:addAround() end
   self.gates = self:gatesOf(grid.place)
   return self
 end
@@ -143,13 +143,24 @@ function MapBlocks:groundAt(x, y, key)
   return self.feet[key] and GroundBlocks.withTip(self.grid, x, y, tile) or tile
 end
 
--- What is seen past the edges of a place among trees.
-function MapBlocks:addWoods()
-  local grid, pattern, out = self.grid, WoodsAround.pattern(self.grid), {}
+-- Whether a cell of the pattern around a place with `past` is never seen: it is
+-- the place's own, or of the map next to it.
+local function isHidden(grid, x, y)
+  if not grid.place.past then return false end
+  local isInside = x >= 0 and y >= 0 and x < grid.width and y < grid.height
+  return isInside or grid.edges ~= nil and grid.edges:nearLetter(x, y) ~= nil
+end
+
+-- What is seen past the edges of a place that has its own for each cell: one
+-- among trees, or with `past` (src/MapEdges.lua).
+function MapBlocks:addAround()
+  local grid, border, out = self.grid.around or self.grid, self.border, {}
+  local pattern = WoodsAround.pattern(grid)
   for row = 0, pattern.height - 1 do
     for column = 0, pattern.width - 1 do
       local x, y = pattern.at(column, row)
-      out[#out + 1] = self:plainNumber(GroundBlocks.at(grid, x, y), grid:cell(x, y, {}).behavior)
+      out[#out + 1] = isHidden(grid, x, y) and border[y % BORDER * BORDER + x % BORDER + 1]
+        or self:plainNumber(GroundBlocks.at(grid, x, y), grid:cell(x, y, {}).behavior)
     end
   end
   self.border, self.borderWidth, self.borderHeight = out, pattern.width, pattern.height

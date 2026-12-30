@@ -50,6 +50,8 @@ return {
     ttttttttttttttttttttttttttttttttbb,f,f,btttt^^^^^^^^^^^^^^^^^^^^^^^^^^
     ttttttttttttttttttttttttttttttttbb,,,,,btttt^^^^^^^^^^^^^^^^^^^^^^^^^^
   ]],
+  -- The mountain of MAHOGANY TOWN goes on around this end, among the trees.
+  past = { { "^", 58, 22, 24, 12 }, { "^", 58, -12, 24, 12 } },
   connections = {
     { map = "JO_MAHOGANY_TOWN", dir = "east", offset = -2 },
   },

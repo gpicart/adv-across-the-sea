@@ -34,7 +34,8 @@
 -- One with a `painted` ground (src/PaintedGrid.lua) is seen as that says, and
 -- not as its letters do; with `woods` (src/WoodsAround.lua) there are trees past
 -- its edges.
--- `border` is the letter of what is seen past its edges, and a thing is
+-- `border` is the letter of what is seen past its edges, but where `past`
+-- (src/MapEdges.lua) says another, and a thing is
 -- { "<name in src/MapThings.lua>", x, y }: the cell its lower left corner
 -- stands on, counted from 0.  src/Doorways.lua says what a door is,
 -- src/OwnEvents.lua how its people and signs are written, and
@@ -150,9 +151,18 @@ local function mouthsOf(place, rows, width)
   return out
 end
 
+-- A painted place; what its `past` says is seen around it is in letters.
+local function painted(place, places)
+  local grid = PaintedGrid.new(place)
+  if place.past then
+    grid.around = MapGrid.new(setmetatable({ painted = false }, { __index = place }), places)
+  end
+  return grid
+end
+
 -- `places`, by id, are those that may be seen past its edges.
 function MapGrid.new(place, places)
-  if place.painted then return PaintedGrid.new(place) end
+  if place.painted then return painted(place, places) end
   local rows = rowsOf(place.grid)
   local width = check(place, rows)
   if not place.cold then rows = joinWalls(rows) end

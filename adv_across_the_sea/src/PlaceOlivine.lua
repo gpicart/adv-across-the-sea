@@ -112,6 +112,8 @@ return {
     wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww
     wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww
   ]],
+  -- The woods go on to the north, at both sides of ROUTE 39.
+  past = { { "t", -12, -12, 56, 12 } },
   connections = {
     { map = "JO_ROUTE_39", dir = "north", offset = 6 },
     { map = "JO_ROUTE_40", dir = "west", offset = 20 },

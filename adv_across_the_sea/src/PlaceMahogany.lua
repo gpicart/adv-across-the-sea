@@ -59,6 +59,8 @@ return {
     ^^^^^^^^^^^^^^^^^^^^^^
     ^^^^^^^^^^^^^^^^^^^^^^
   ]],
+  -- The trees behind the gate go on to the north, up to ROUTE 43.
+  past = { { "t", 8, -12, 8, 12 } },
   connections = {
     { map = "JO_ROUTE_42", dir = "west", offset = 2 },
     { map = "JO_ROUTE_44", dir = "east", offset = 6 },
