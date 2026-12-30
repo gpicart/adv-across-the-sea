@@ -133,4 +133,20 @@ t.equal(answer("haircutReady"), 1, "his brother is another matter")
 vars[0x8004], clock = 2, clock + 24 * 60 * 60
 t.equal(answer("haircutReady"), 1, "and tomorrow he is free again")
 
+-- The brothers take turns, as they always did: never both, and nobody on Mondays.
+local TURNS = { 2, 0, 1, 2, 1, 2, 1 }
+local sunday = os.time({ year = 2026, month = 5, day = 3, hour = 12 })
+for day, who in ipairs(TURNS) do
+  clock = sunday + (day - 1) * 24 * 60 * 60
+  t.equal(answer("whoseTurn"), who, "whose turn it is, day " .. day)
+end
+local tunnel, off = places.JO_GOLDENROD_UNDERGROUND, {}
+for _, person in ipairs(tunnel.people) do off[person.name] = person.hidden end
+t.check(tunnel.arrives == Haircuts.ARRIVES, "it is settled on the way in")
+local cases = Haircuts.ARRIVES[3].cases
+t.equal(cases[1][1][2], off.older, "the first to be seen is the older one")
+t.equal(cases[2][1][2], off.younger, "and the second, the younger one")
+t.equal(Haircuts.ARRIVES[1][2], off.older, "neither of them is there before: the older one")
+t.equal(Haircuts.ARRIVES[2][2], off.younger, "nor the younger one")
+
 t.finish()

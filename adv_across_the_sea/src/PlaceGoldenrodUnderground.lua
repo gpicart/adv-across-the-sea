@@ -2,6 +2,7 @@
 -- switch room, the warehouse where the DIRECTOR is kept, and the cellar of
 -- the DEPT. STORE.
 local folder = (...):gsub("[^.]+$", "")
+local Haircuts = require(folder .. "Haircuts")
 local Plans = require(folder .. "UndergroundPlans")
 local Story = require(folder .. "UndergroundStory")
 local SwitchDoors = require(folder .. "SwitchDoors")
@@ -25,8 +26,9 @@ local function ball(name, x, y, flag, item)
   return { BALL, x, y, "down", name = name, hidden = flag, found = item }
 end
 
-local function person(who, x, y, facing, name, talk)
-  return { who, x, y, facing, name = name, talk = type(talk) == "table" and talk or { { "say", talk } } }
+local function person(who, x, y, facing, name, talk, hidden)
+  return { who, x, y, facing, name = name, hidden = hidden,
+    talk = type(talk) == "table" and talk or { { "say", talk } } }
 end
 
 local BOARD = "NO ENTRY BEYOND THIS POINT"
@@ -35,6 +37,7 @@ local tunnel = {
   id = TUNNEL,
   mapType = 8,
   song = "MUS_RG_GAME_CORNER",
+  arrives = Haircuts.ARRIVES,
   room = { walls = "underground", plan = Plans.tunnel, floor = "arcade",
     zones = { { 17, 24, 9, 9, "works" }, { 6, 11, 2, 3, "boards" }, { 6, 15, 2, 3, "salon" },
       { 6, 21, 2, 4, "straw" } } },
@@ -52,20 +55,22 @@ local tunnel = {
     { "salonPole", 7, 17 }, { "herbCabinet", 7, 19 }, { "herbCounter", 6, 21 }, { "greenStool", 5, 21 },
     { "greenStool", 5, 22 }, { "sprouts", 7, 24 },
     { "tealSeat", 5, 29 }, { "tealSeat", 5, 30 }, { "tealSeat", 5, 31 }, { "tealSeat", 5, 32 },
-    { "streetUpFloor", 3, 34 },
+    -- The hall of the southern stairs.
+    { "lightTube", 6, 32 }, { "streetUp", 8, 32 }, { "cityMap", 10, 32 },
+    { "palmWall", 11, 34 },
     -- Behind the iron door.
     { "fuseBox", 20, 24 }, { "ventGrille", 22, 24 }, { "redDrum", 24, 25 }, { "ironDown", 22, 27 },
     { "drainGrate", 19, 27 }, { "smallCrates", 24, 31 }, { "streetMat", 21, 32 },
   },
   doors = {
     { 3, 3, "ladder", to = SWITCHES, at = 7 },
-    { 3, 35, "ladder", to = SWITCHES, at = 4 },
+    { 8, 35, "ladder", to = SWITCHES, at = 4 },
     { 18, 7, "opening", to = TUNNEL, at = 4 },
     { 21, 32, "down", to = TUNNEL, at = 3 },
     { 22, 32, "down", to = TUNNEL, at = 3, aside = true },
     { 22, 28, "ladder", to = SWITCHES, at = 1 },
     { 4, 3, "ladder", to = SWITCHES, at = 7, aside = true },
-    { 4, 35, "ladder", to = SWITCHES, at = 4, aside = true },
+    { 9, 35, "ladder", to = SWITCHES, at = 4, aside = true },
   },
   people = {
     foe("OBJ_EVENT_GFX_POKE_MANIAC", "eric", 5, 32, "left", 3,
@@ -78,8 +83,8 @@ local tunnel = {
       "Are you filling your POKéDEX? Talk to\nthe HIKERS. They see everything."),
     ball("coinCase", 7, 26, "UNDERGROUND_COIN_CASE", "ITEM_COIN_CASE"),
     person("OBJ_EVENT_GFX_BALDING_MAN", 7, 12, "left", "bargain", Story.BARGAIN),
-    person("OBJ_EVENT_GFX_ROCKER", 7, 15, "left", "older", Story.OLDER),
-    person("OBJ_EVENT_GFX_ROCKER", 7, 16, "left", "younger", Story.YOUNGER),
+    person("OBJ_EVENT_GFX_ROCKER", 7, 15, "left", "older", Story.OLDER, "OLDER_BARBER_OFF"),
+    person("OBJ_EVENT_GFX_ROCKER", 7, 16, "left", "younger", Story.YOUNGER, "YOUNGER_BARBER_OFF"),
     person("OBJ_EVENT_GFX_OLD_WOMAN", 7, 22, "left", "herbs", { { "shop", "herbs" } }),
   },
   buried = { { 6, 14, "ITEM_PARALYZE_HEAL", hidden = "UNDERGROUND_HIDDEN_HEAL" },
