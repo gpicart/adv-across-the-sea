@@ -113,7 +113,8 @@ function PlanPicture.draw(room, finishes)
     end
     for y = 0, #plan - 2 do
       for x = 0, #plan[1] - 1 do
-        if walls:kind(x, y) == "last" then sill(c, walls, finishes.rim, x, y) end
+        local endsInFace = walls:kind(x, y + 1) == "high" and finishes.top(0) -- that has a top of its own
+        if walls:kind(x, y) == "last" and not endsInFace then sill(c, walls, finishes.rim, x, y) end
       end
     end
   end)

@@ -63,7 +63,7 @@ for _, place in ipairs(Johto.places) do
     for _, door in ipairs(place.doors) do if SIDE[door[3]] then checkDoor(place, room, door) end end
   end
 end
-t.equal(count, 57, "those of the towers, the hideout and what is under Goldenrod")
+t.equal(count, 58, "those of the towers, the hideout and what is under Goldenrod")
 
 local row, kind = SideStairs.at("tin", "UpLeftPost", 5, 10)
 t.equal(table.concat(row, " ") .. " " .. kind, "tinUpLeftPost 4 9 stairsLeft", "a cell up and to the left")

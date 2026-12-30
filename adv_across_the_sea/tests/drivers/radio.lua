@@ -152,7 +152,8 @@ local function down()
   Kit.check(flag("BASEMENT_OPEN"), "the BASEMENT KEY opens it")
   Kit.shot("iron-door-open")
   through(TUNNEL, 18, 8, "up", TUNNEL, "through the iron door")
-  through(TUNNEL, 22, 29, "up", SWITCHES, "down to the switches")
+  look(TUNNEL, { { 22, 29 }, { 23, 27 } }, "basement")
+  climb(TUNNEL, 23, 27, "right", SWITCHES, "down to the switches")
 end
 
 local function silver()

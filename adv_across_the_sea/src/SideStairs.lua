@@ -40,7 +40,7 @@ SideStairs.DYES = {
     ball = { { 255, 231, 148 }, { 236, 193, 86 } },
     dark = { { 66, 70, 99 }, { 46, 49, 74 }, { 26, 28, 46 } },
     shadow = { 115, 120, 144 },
-  }, -- of the WAREHOUSE and the CELLAR
+  }, -- under Goldenrod City, behind the iron door
 }
 
 -- What a door does (src/Doorways.lua), by where its stairs go.

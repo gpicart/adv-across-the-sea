@@ -32,6 +32,8 @@ local function person(who, x, y, facing, name, talk, hidden)
     talk = type(talk) == "table" and talk or { { "say", talk } } }
 end
 
+local basementStairs, basementDoor = SideStairs.at("iron", "DownRight", 23, 27)
+
 local BOARD = "NO ENTRY BEYOND THIS POINT"
 
 local tunnel = {
@@ -40,7 +42,7 @@ local tunnel = {
   song = "MUS_RG_GAME_CORNER",
   arrives = Haircuts.ARRIVES,
   room = { walls = "underground", plan = Plans.tunnel, floor = "arcade",
-    zones = { { 17, 24, 9, 9, "works" }, { 6, 11, 2, 3, "boards" }, { 6, 15, 2, 3, "salon" },
+    zones = { { 17, 24, 9, 10, "works" }, { 6, 11, 2, 3, "boards" }, { 6, 15, 2, 3, "salon" },
       { 6, 21, 2, 4, "straw" } } },
   gates = { { "BASEMENT_OPEN", "ironDoor", 18, 6 } },
   things = {
@@ -60,16 +62,16 @@ local tunnel = {
     { "lightTube", 6, 32 }, { "streetUp", 8, 32 }, { "cityMap", 10, 32 },
     { "palmWall", 11, 34 },
     -- Behind the iron door.
-    { "fuseBox", 20, 24 }, { "ventGrille", 22, 24 }, { "redDrum", 24, 25 }, { "ironDown", 22, 27 },
-    { "drainGrate", 19, 27 }, { "smallCrates", 24, 31 }, { "streetMat", 21, 32 },
+    { "fuseBox", 20, 24 }, { "ventGrille", 22, 24 }, { "redDrum", 19, 25 }, basementStairs,
+    { "drainGrate", 19, 27 }, { "smallCrates", 24, 32 }, { "streetMat", 21, 33 },
   },
   doors = {
     { 3, 3, "ladder", to = SWITCHES, at = 7 },
     { 8, 35, "ladder", to = SWITCHES, at = 4 },
     { 18, 7, "opening", to = TUNNEL, at = 4 },
-    { 21, 32, "down", to = TUNNEL, at = 3 },
-    { 22, 32, "down", to = TUNNEL, at = 3, aside = true },
-    { 22, 28, "ladder", to = SWITCHES, at = 1 },
+    { 21, 33, "down", to = TUNNEL, at = 3 },
+    { 22, 33, "down", to = TUNNEL, at = 3, aside = true },
+    { 23, 27, basementDoor, to = SWITCHES, at = 1 },
     { 4, 3, "ladder", to = SWITCHES, at = 7, aside = true },
     { 9, 35, "ladder", to = SWITCHES, at = 4, aside = true },
   },
