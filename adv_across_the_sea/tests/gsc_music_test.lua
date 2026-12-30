@@ -439,6 +439,7 @@ t.equal(JohtoMusic.ofBattle(245, nil, true), "SuicuneBattle", "SUICUNE")
 t.equal(JohtoMusic.ofBattle(nil, "LEADER"), "JohtoGymBattle", "a leader")
 t.equal(JohtoMusic.ofBattle(nil, "MYSTIC"), "SuicuneBattle", "EUSINE")
 t.equal(JohtoMusic.ofBattle(nil, "HIKER"), "JohtoTrainerBattle", "anybody")
+t.equal(JohtoMusic.ofMeeting("BURGLAR"), "LookPokemaniac", "a thief is not of TEAM ROCKET")
 for _, fight in ipairs(Johto.story.fights) do
   local kind = fight.title or fight.like or "TRAINER"
   t.check(Songs.byName[JohtoMusic.ofBattle(nil, kind)] and Songs.byName[JohtoMusic.ofMeeting(kind)], kind)

@@ -103,9 +103,8 @@ local switches = {
   room = { walls = "underground", plan = Plans.switches, floor = "works", zones = { { 0, 18, 27, 13, "arcade" } } },
   gates = SwitchDoors.gates(),
   things = {
-    { "ironUp", 24, 0 }, { "switch1", 17, 0 }, { "switch2", 11, 0 }, { "switch3", 3, 0 }, { "switchSOS", 21, 10 },
-    { "darkWay", 23, 9 }, { "darkWay", 24, 9 }, { "fuseBox", 22, 0 }, { "ventGrille", 15, 0 }, { "fuseBox", 1, 0 },
-    { "ventGrille", 9, 0 }, { "redDrum", 6, 1 }, { "redDrum", 1, 11 }, { "trafficCone", 26, 2 },
+    { "ironUp", 24, 0 }, { "darkWay", 23, 9 }, { "darkWay", 24, 9 }, { "fuseBox", 22, 0 }, { "ventGrille", 15, 0 },
+    { "fuseBox", 1, 0 }, { "ventGrille", 9, 0 }, { "redDrum", 6, 1 }, { "redDrum", 1, 11 }, { "trafficCone", 26, 2 },
     { "puddle", 13, 4 }, { "puddle", 8, 13 }, { "drainGrate", 4, 8 }, { "drainGrate", 15, 13 },
     -- The hall of the southern stairs, and that of the northern ones.
     { "lightTube", 2, 20 }, { "coinsAdvert", 4, 20 }, { "cityMap", 7, 20 }, { "palmWall", 1, 21 },
@@ -150,6 +149,7 @@ local switches = {
     { 21, 11, SwitchDoors.emergency() } },
   scenes = Story.silverScenes(),
 }
+for _, thing in ipairs(SwitchDoors.things()) do table.insert(switches.things, thing) end
 
 local storeStairs, storeDoor = SideStairs.at("iron", "UpRight", 17, 3)
 local cellarStairs, cellarDoor = SideStairs.at("iron", "DownRight", 17, 2)

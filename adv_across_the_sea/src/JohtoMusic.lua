@@ -67,12 +67,13 @@ local BATTLES = {
   MYSTIC = "SuicuneBattle", -- in Crystal, that of anybody: gpicart wanted one for EUSINE
 }
 local MEETINGS = {
-  ["TEAM ROCKET"] = "LookRocket", EXECUTIVE = "LookRocket", SCIENTIST = "LookRocket", BURGLAR = "LookRocket",
+  ["TEAM ROCKET"] = "LookRocket", EXECUTIVE = "LookRocket", SCIENTIST = "LookRocket",
   TRAINER = "LookRival", ["COOLTRAINER"] = "LookOfficer", LASS = "LookLass", PICNICKER = "LookLass",
   TWINS = "LookLass", BEAUTY = "LookBeauty", ["SWIMMER♀"] = "LookBeauty", HIKER = "LookHiker", FISHERMAN = "LookHiker",
   SAILOR = "LookHiker", FIREBREATHER = "LookHiker", ["POKéMANIAC"] = "LookPokemaniac", ["POKéFAN"] = "LookPokemaniac",
-  JUGGLER = "LookPokemaniac", GENTLEMAN = "LookOfficer", SAGE = "LookSage", ELDER = "LookSage", MEDIUM = "LookSage",
-  PSYCHIC = "LookSage", ["KIMONO GIRL"] = "LookKimonoGirl", MYSTIC = "LookMysticalMan",
+  BURGLAR = "LookPokemaniac", JUGGLER = "LookPokemaniac", GENTLEMAN = "LookOfficer", SAGE = "LookSage",
+  ELDER = "LookSage", MEDIUM = "LookSage", PSYCHIC = "LookSage", ["KIMONO GIRL"] = "LookKimonoGirl",
+  MYSTIC = "LookMysticalMan",
 }
 local LEGENDS = { [243] = true, [244] = true, [245] = true, [249] = true, [250] = true }
 

@@ -76,6 +76,7 @@ local function battles()
   end
   local Sight = require("src.core.game3.trainer_sight")
   Kit.equal(Sight.encounterMusic(trainer("daniel")), own.LookHiker, "who sees the player")
+  Kit.equal(Sight.encounterMusic(trainer("duncan")), own.LookPokemaniac, "a thief of the UNDERGROUND")
 end
 
 -- What is on while each of TEAM ROCKET's chiefs talks to the player, and that
@@ -142,7 +143,7 @@ end
 local DOORS = {
   { "JO_RADIO_TOWER_1F", 17, 2, "right", "JO_RADIO_TOWER_2F" },
   { "JO_RADIO_TOWER_2F", 2, 2, "left", "JO_RADIO_TOWER_3F" },
-  { "JO_RADIO_TOWER_3F", 10, 2, "right", "JO_RADIO_TOWER_4F" },
+  { "JO_RADIO_TOWER_3F", 13, 2, "right", "JO_RADIO_TOWER_4F" },
   { "JO_RADIO_TOWER_4F", 2, 2, "left", "JO_RADIO_TOWER_5F" },
   { "JO_RADIO_TOWER_5F", 12, 2, "left", "JO_RADIO_TOWER_4F" },
   { "JO_RADIO_TOWER_2F", 17, 2, "right", "JO_RADIO_TOWER_1F" },
