@@ -70,7 +70,7 @@ return {
       "Lost? Look up at the sky.\nIt's so big that you forget!"),
     hunter("OBJ_EVENT_GFX_POKE_MANIAC", "shane", 55, 12, "left", 4,
       "A POKéDEX? Then you've seen really\nrare ones! Show me. Please?"),
-    { "OBJ_EVENT_GFX_SUICUNE", 34, 20, "left", name = "suicune", hidden = "SUICUNE_OFF_ROUTE_42" },
+    { "suicune", 34, 20, "left", name = "suicune", hidden = "SUICUNE_OFF_ROUTE_42" },
     tree(35, 20, "TREE_ROUTE_42_A", "ITEM_PINK_APRICORN"),
     tree(36, 20, "TREE_ROUTE_42_B", "ITEM_GREEN_APRICORN"),
     tree(37, 20, "TREE_ROUTE_42_C", "ITEM_YELLOW_APRICORN"),
