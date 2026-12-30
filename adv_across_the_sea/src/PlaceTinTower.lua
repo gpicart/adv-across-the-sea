@@ -172,9 +172,9 @@ return {
     doors = { { 7, 17, "down", to = TOWN, at = 12 }, { 8, 17, "down", to = TOWN, at = 12, aside = true } },
     gates = { { "RAINBOW_WING_GIVEN", "hatch", 8, 4 } },
     people = {
-      { "OBJ_EVENT_GFX_RAIKOU", 5, 13, "down", name = "raikou", hidden = "RAIKOU_OFF_TIN" },
-      { "OBJ_EVENT_GFX_SUICUNE", 7, 13, "down", name = "suicune", hidden = "SUICUNE_OFF_TIN" },
-      { "OBJ_EVENT_GFX_ENTEI", 10, 13, "down", name = "entei", hidden = "ENTEI_OFF_TIN" },
+      { "raikou", 5, 13, "down", name = "raikou", hidden = "RAIKOU_OFF_TIN" },
+      { "suicune", 7, 13, "down", name = "suicune", hidden = "SUICUNE_OFF_TIN" },
+      { "entei", 10, 13, "down", name = "entei", hidden = "ENTEI_OFF_TIN" },
       { "eusine", 8, 17, "up", name = "eusine", hidden = "EUSINE_OFF_TIN" },
       sage(3, 11, "down", "watcher1", "TIN_WATCHERS_OFF", "That bell… They heard it, all three!"),
       sage(12, 13, "left", "watcher2", "TIN_WATCHERS_OFF",

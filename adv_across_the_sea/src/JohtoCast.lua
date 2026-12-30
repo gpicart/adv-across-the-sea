@@ -17,7 +17,8 @@
 --   dyes   the clothes of who is `lent`, in other colours: { from, to } each
 --   colors the letters of this drawing alone, instead of COLORS
 --
--- The people are in src/JohtoPeople.lua, KOGA, BRUNO and LANCE in
+-- The people are in src/JohtoPeople.lua, RAIKOU, ENTEI and SUICUNE in
+-- src/JohtoBeasts.lua, KOGA, BRUNO and LANCE in
 -- src/LeagueCast.lua, and Ethan and Lyra in src/JohtoHeroes.lua.
 local folder = (...):gsub("[^.]+$", "")
 local Joinery = require(folder .. "Joinery")
@@ -235,7 +236,7 @@ JohtoCast.murkrow = {
 
 JohtoCast.whirlpool, JohtoCast.smallWhirlpool = WhirlpoolArt.whole, WhirlpoolArt.small
 
-for _, file in ipairs({ "JohtoPeople", "LeagueCast", "RedGyaradosArt" }) do
+for _, file in ipairs({ "JohtoPeople", "JohtoBeasts", "LeagueCast", "RedGyaradosArt" }) do
   for name, one in pairs(require(folder .. file)) do JohtoCast[name] = one end
 end
 for name in pairs(require(folder .. "JohtoHeroes")) do JohtoCast[name] = { wide = true, dressed = true } end
