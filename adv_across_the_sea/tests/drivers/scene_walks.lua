@@ -66,6 +66,12 @@ local WALKS = {
     flags = { LANCE_OFF_LAKE = false } },
   { "clair", "JO_DRAGON_SHRINE", 5, 4, "up", who = "master", steps = 4, far = true, talks = true,
     vars = { DRAGONS = 1 }, answers = { "no", "yes", "no", "yes", "no" } },
+  { "eusine-beach", "JO_CIANWOOD_CITY", 11, 17, "up", who = "eusine", steps = 16, gone = true, vars = { BEASTS = 2 },
+    flags = { EUSINE_OFF_CIANWOOD = true } },
+  { "suicune-42", "JO_ROUTE_42", 32, 19, "up", who = "suicune", steps = 6, far = true, gone = true,
+    vars = { BEASTS = 3 }, flags = { SUICUNE_OFF_ROUTE_42 = false } },
+  { "tin-left", "JO_TIN_TOWER_1F", 7, 17, "up", who = "eusine", steps = 2, gone = true, vars = { TIN_TOWER = 0 } },
+  { "tin-right", "JO_TIN_TOWER_1F", 8, 17, "up", who = "eusine", steps = 2, gone = true, vars = { TIN_TOWER = 0 } },
   { "champion", "JO_LANCES_ROOM", 5, 6, "up", who = "mary", steps = 6,
     helper = "SPECIES_METAGROSS", vars = { LEAGUE_ROOM = 5 } },
 }

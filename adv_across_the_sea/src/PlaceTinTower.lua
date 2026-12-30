@@ -13,24 +13,30 @@ local RAN = 4 -- what GetBattleOutcome says of who left the battle
 
 local function id(number) return ("JO_TIN_TOWER_%dF"):format(number) end
 
+local LEAPS, DOOR = { "sound", "SE_WARP_OUT" }, { "sound", "SE_EXIT" }
+
 local function say(words) return { "say", words } end
 
--- The bell brought EUSINE, too.
+-- The bell brought EUSINE, too: he comes in by the door.
+local EUSINES = { "song", "MUS_ENCOUNTER_INTENSE" }
 local function eusineComes(words)
   return {
     { "var", "TIN_TOWER", 1 },
     { "set", "TIN_WATCHERS_OFF" },
     { "clear", "TIN_WISE_OFF" },
     { "clear", "EUSINE_OFF_TIN" },
-    { "sound", "SE_EXIT" },
+    { "walk", "player", "look down" },
+    EUSINES,
+    DOOR,
     { "appear", "eusine" },
     { "walk", "eusine", "up", "look left", "!" },
     { "walk", "player", "look right" },
     words,
     say("I'll write it all down, every step.\nThank you, {PLAYER}. Farewell!"),
     { "walk", "eusine", "down" },
-    { "sound", "SE_EXIT" },
+    DOOR,
     { "leave", "eusine" },
+    { "song" },
   }
 end
 
@@ -44,12 +50,15 @@ local ALREADY = say("EUSINE: {PLAYER}! I heard the bell!\nWhere is it? Where's S
   .. "Ha ha ha! Ten years looking here, and\nit was travelling with you!")
 
 local SUICUNE = {
-  { "walk", "suicune", "look down", "wait", "wait" },
+  { "walk", "player", "look up" },
+  LEAPS,
+  { "walk", "suicune", "leap down", "wait", "wait" },
   say("SUICUNE looks at you.\nIt isn't going to run this time!"),
   { "cry", "SUICUNE" },
   { "wild", "SUICUNE", 40 },
   { "outcome" },
-  { "ifAnswer", RAN, yes = { say("SUICUNE doesn't take its eyes off you.") },
+  { "ifAnswer", RAN, yes = { say("SUICUNE doesn't take its eyes off you."),
+    LEAPS, { "walk", "suicune", "leap up", "look down" } },
     no = { { "leave", "suicune" }, unpack(eusineComes(FOUGHT)) } },
 }
 
@@ -58,15 +67,25 @@ local SUICUNE = {
 local BEASTS = {
   { "walk", "player", "look up", "!" },
   { "ifSet", "RAIKOU_OFF_TIN", yes = {}, no = {
+    LEAPS,
+    { "walk", "raikou", "run right", "leap down" },
+    { "walk", "player", "look left" },
     { "cry", "RAIKOU" },
-    { "walk", "raikou", "look down", "wait", "wait" },
-    { "walk", "raikou", "left", "left", "left", "up", "up" },
+    { "walk", "raikou", "look right", "wait", "wait" },
+    LEAPS,
+    { "walk", "raikou", "leap down", "leap right" },
+    DOOR,
     { "leave", "raikou" },
   } },
   { "ifSet", "ENTEI_OFF_TIN", yes = {}, no = {
+    LEAPS,
+    { "walk", "entei", "run left", "leap down" },
+    { "walk", "player", "look right" },
     { "cry", "ENTEI" },
-    { "walk", "entei", "look down", "wait", "wait" },
-    { "walk", "entei", "right", "right", "right", "up", "up" },
+    { "walk", "entei", "look left", "wait", "wait" },
+    LEAPS,
+    { "walk", "entei", "leap down", "leap left" },
+    DOOR,
     { "leave", "entei" },
   } },
   { "ifSet", "SUICUNE_CAUGHT", yes = eusineComes(ALREADY), no = SUICUNE },
@@ -156,7 +175,7 @@ return {
       { "OBJ_EVENT_GFX_RAIKOU", 5, 13, "down", name = "raikou", hidden = "RAIKOU_OFF_TIN" },
       { "OBJ_EVENT_GFX_SUICUNE", 7, 13, "down", name = "suicune", hidden = "SUICUNE_OFF_TIN" },
       { "OBJ_EVENT_GFX_ENTEI", 10, 13, "down", name = "entei", hidden = "ENTEI_OFF_TIN" },
-      { "eusine", 9, 17, "up", name = "eusine", hidden = "EUSINE_OFF_TIN" },
+      { "eusine", 8, 17, "up", name = "eusine", hidden = "EUSINE_OFF_TIN" },
       sage(3, 11, "down", "watcher1", "TIN_WATCHERS_OFF", "That bell… They heard it, all three!"),
       sage(12, 13, "left", "watcher2", "TIN_WATCHERS_OFF",
         "I've swept this floor for forty years.\nI never thought I'd see them."),
@@ -167,7 +186,8 @@ return {
       sage(12, 4, "left", "wise2", "TIN_WISE_OFF", SHADOW),
     },
     arrives = { { "ifSet", "SUICUNE_CAUGHT", yes = { { "set", "SUICUNE_OFF_TIN" } }, no = {} } },
-    scenes = { { cells = { { 7, 16 }, { 8, 16 } }, var = "TIN_TOWER", is = 0, steps = BEASTS } },
+    scenes = { { cells = { { 7, 16 } }, var = "TIN_TOWER", is = 0, steps = BEASTS },
+      { cells = { { 8, 16 } }, var = "TIN_TOWER", is = 0, steps = { { "walk", "player", "left" }, unpack(BEASTS) } } },
   }),
   floor(2, { { 8, 16, 3, 1 }, { 8, 4, 1, 3 } }, {}),
   floor(3, { { 8, 16, 2, 1 }, { 14, 4, 4, 2 } }, { people = { ball(1, 16, "TIN_FULL_HEAL", "ITEM_FULL_HEAL") } }),

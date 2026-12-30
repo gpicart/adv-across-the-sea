@@ -12,7 +12,8 @@
 --                can be fought in another order: a level is never below the one
 --                before it
 --   trainer(id)  of one of its own, { boss, untouched }; nil for the rest.
---                Who fights beside a boss (src/OwnDuos.lua) is one, too
+--                Who has `boss` in their row (src/JohtoStory.lua) is one
+--                whatever their kind.  Who fights beside a boss (src/OwnDuos.lua) is one, too
 local DrawnRegion = {}
 
 local LEADERS = { "falkner", "bugsy", "whitney", "morty", "chuck", "jasmine", "pryce", "clair", "lance" }
@@ -23,7 +24,7 @@ local FIRST = "silver1"
 local PROFESSOR = { name = "ELM", map = "JO_ELMS_LAB", person = "elm" }
 
 local function isBoss(fight)
-  return BOSSES[fight.like] == true or fight.title == EXECUTIVE or fight.class == RIVAL
+  return fight.boss == true or BOSSES[fight.like] == true or fight.title == EXECUTIVE or fight.class == RIVAL
 end
 
 local function strongest(party)

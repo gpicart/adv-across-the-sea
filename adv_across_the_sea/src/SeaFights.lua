@@ -29,7 +29,7 @@ local JASMINE = {
 }
 
 local EUSINE = {
-  id = "eusine", name = "EUSINE", like = "PSYCHIC", title = "MYSTIC", front = "eusine", clever = true,
+  id = "eusine", name = "EUSINE", like = "PSYCHIC", title = "MYSTIC", front = "eusine", clever = true, boss = true,
   party = { { "HYPNO", 28 }, { "HAUNTER", 28 }, { "ELECTRODE", 30 } },
   texts = { defeat = "I hate to say it,\nbut you win.", victory = "SUICUNE must have\nseen that!" },
 }
