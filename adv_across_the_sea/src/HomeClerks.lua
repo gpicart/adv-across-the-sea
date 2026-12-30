@@ -179,11 +179,16 @@ function HomeClerks:hide(id)
   engine.Flags.setFlag(engine.Space.getStore(), nil, flag, true)
 end
 
--- What who comes from another mod does today.
+-- What who comes from another mod does today.  Whoever was in the room when it
+-- was entered has a copy of what the map says of them, made before this.
 function HomeClerks:brief(id)
   if not BY_ID[id].lent then return end
-  local map = self.engine.Map.current
-  self.engine.Space.bundle.events[map].objects[self:here()[id]].scriptKey = self.lent:script(BY_ID[id], map)
+  local engine, number = self.engine, self:here()[id]
+  local map = engine.Map.current
+  local key = self.lent:script(BY_ID[id], map)
+  engine.Space.bundle.events[map].objects[number].scriptKey = key
+  local who = engine.Objects.find(number)
+  if who and who.def then who.def.scriptKey = key end
 end
 
 -- In their place, if they have one.
