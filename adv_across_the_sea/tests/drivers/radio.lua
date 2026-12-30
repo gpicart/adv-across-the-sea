@@ -164,6 +164,23 @@ local function silver()
   Kit.shot("silver-gone")
 end
 
+-- It opens all the shutters, shuts them, and holds the others while it is on.
+local function emergency()
+  local function opened()
+    local count = 0
+    for i = 1, 11 do count = count + (flag("DOOR_" .. i) and 1 or 0) end
+    return count
+  end
+  talkTo(SWITCHES, 21, 12, "up", "emergency-on")
+  Kit.equal(opened(), 11, "the EMERGENCY switch opens all the shutters")
+  look(SWITCHES, { { 17, 4 }, { 11, 4 }, { 4, 4 }, { 10, 9 }, { 18, 12 }, { 21, 12 } }, "all-open")
+  talkTo(SWITCHES, 17, 2, "up", "switch-1-held")
+  Kit.check(flag("SWITCH_1") and opened() == 11, "switch 1 is held")
+  talkTo(SWITCHES, 21, 12, "up", "emergency-off")
+  Kit.equal(opened(), 0, "off, it shuts them")
+  look(SWITCHES, { { 17, 4 }, { 21, 12 } }, "all-shut")
+end
+
 local function switches()
   taken(3)
   -- EDDIE's GROWLITHE may have FLASH FIRE, and the TYPHLOSION alone would lose.
@@ -180,6 +197,7 @@ local function switches()
   for _ = 1, 3 do Kit.step("down") end
   Kit.check(Kit.where():find(SWITCHES .. " 3,[89]$"), "through the third shutter")
   for _, name in ipairs({ "duncan", "switch4" }) do beat(SWITCHES, name) end
+  emergency()
   through(SWITCHES, 23, 11, "up", WAREHOUSE, "into the WAREHOUSE")
 end
 

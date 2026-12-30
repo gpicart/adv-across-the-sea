@@ -171,8 +171,26 @@ local function mat()
   end)
 end
 
+-- What tells a switch that is on from one that is off: the handle is up, over
+-- a slot that glows, and its lamp is green instead of red.
+local LEVER_ON = { handle = 18, slot = { 90, 214, 132 }, lamp = { { 222, 255, 214 }, { 74, 206, 107 } } }
+local LEVER_OFF = { handle = 22, slot = NIGHT[1], lamp = { { 239, 115, 107 }, { 156, 41, 57 } } }
+
+local function lever(c, tones, state)
+  c:box(INK, 3, 17, 6, 10)
+  c:box(state.slot, 4, 18, 4, 8)
+  c:box(INK, 3, state.handle - 1, 6, 6)
+  c:box(tones[2], 3, state.handle, 6, 4)
+  c:box(tones[1], 3, state.handle, 6, 1)
+  c:box(tones[3], 3, state.handle + 3, 6, 1)
+  c:box(INK, 10, 18, 4, 5)
+  c:box(state.lamp[2], 11, 19, 2, 3)
+  c:box(state.lamp[1], 11, 19, 1, 1)
+  c:box(STEEL[4], 10, 24, 4, 1)
+end
+
 -- One of the switches, with its number; without it, the one for an EMERGENCY.
-local function switch(number)
+local function switch(number, isOn)
   return function()
     return Picture.draw(CELL, CELL * 2, function(c)
       local tones = number and { GOLD[1], GOLD[2], GOLD[3] } or RED
@@ -180,11 +198,16 @@ local function switch(number)
       T.round(c, STEEL, 0, 7, 15, 20)
       c:box(tones[2], 1, 8, 13, 7) c:box(tones[1], 1, 8, 13, 1) c:box(INK, 1, 15, 13, 1)
       T.write(c, number and tostring(number) or "SOS", number and INK or WHITE, number and 6 or 2, 9)
-      c:box(INK, 3, 17, 5, 9) c:box(NIGHT[1], 4, 18, 3, 7)
-      c:box(tones[3], 3, 18, 5, 4) c:box(tones[1], 3, 18, 5, 1) c:box(tones[2], 3, 19, 5, 2)
-      T.disc(c, { WHITE, LAMPS[number and 3 or 1] }, 11, 20, 1, 1, INK)
-      c:box(STEEL[4], 10, 24, 3, 1)
+      lever(c, tones, isOn and LEVER_ON or LEVER_OFF)
     end)
+  end
+end
+
+-- Each of them off, as it stands in the room, and on, as a gate over it.
+local function addSwitches(pieces)
+  for name, number in pairs({ switch1 = 1, switch2 = 2, switch3 = 3, switchSOS = false }) do
+    pieces[name] = { draw = switch(number), high = 2, flat = true }
+    pieces[name .. "On"] = { draw = switch(number, true), high = 2, flat = true, solid = { ".", "." } }
   end
 end
 
@@ -252,11 +275,10 @@ end
 function UndergroundThings.add(pieces)
   for name, row in pairs({ lightTube = { tube, 1 }, ventGrille = { vent, 1 }, cityMap = { cityMap, 2 },
     storeAdvert = { storeAdvert, 2 }, coinsAdvert = { cornerAdvert, 2 }, fuseBox = { fuses, 2 },
-    drainGrate = { grate, 1 }, puddle = { puddle, 1 }, streetMat = { mat, 1 }, tealSeat = { wallSeat, 1 },
-    switchSOS = { switch(), 2 }, switch1 = { switch(1), 2 }, switch2 = { switch(2), 2 },
-    switch3 = { switch(3), 2 } }) do
+    drainGrate = { grate, 1 }, puddle = { puddle, 1 }, streetMat = { mat, 1 }, tealSeat = { wallSeat, 1 } }) do
     pieces[name] = { draw = row[1], high = row[2], flat = true }
   end
+  addSwitches(pieces)
   pieces.wallBench = { draw = bench, high = 2, solid = { "#", "#" }, flat = true }
   pieces.drinksMachine = { draw = drinks, high = 3, solid = { ".", "#", "#" } }
   pieces.capsules = { draw = capsules, high = 2, solid = { "#", "#" }, flat = true }

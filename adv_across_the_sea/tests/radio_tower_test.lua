@@ -56,6 +56,30 @@ t.check(passes(after(3, 2, 1)), "3, 2 and 1 open it")
 t.check(not passes(after(1, 2, 3)), "and the other way round they don't")
 t.check(passes(after(4)), "the EMERGENCY switch does, too")
 t.check(not passes(after(4, 4)), "until it is turned off")
+local function opened(flags)
+  local count = 0
+  for i = 1, 11 do count = count + (flags["DOOR_" .. i] and 1 or 0) end
+  return count
+end
+t.equal(opened(after(4)), 11, "it opens every shutter")
+t.equal(opened(after(4, 1, 2)), 11, "and the others move none while it is on")
+t.check(after(4, 1).SWITCH_1, "nor do they move themselves")
+t.equal(opened(after(4, 4)), 0, "off, it shuts them all")
+local old = { EMERGENCY = true, SWITCH_1 = true, DOOR_3 = true }
+run(old, SwitchDoors.switch(1))
+t.equal(opened(old), 11, "a game saved with it on, and shutters down, has them open")
+
+-- Each switch is drawn off, and on over it.
+local isDrawn = {}
+for _, gate in ipairs(ROOM.gates) do if gate.after then isDrawn[gate[1]] = gate end end
+for _, flag in ipairs({ "SWITCH_1", "SWITCH_2", "SWITCH_3", "EMERGENCY" }) do
+  t.check(isDrawn[flag], flag .. " is seen when it is on")
+  local gate, isThere = isDrawn[flag], false
+  for _, thing in ipairs(ROOM.things) do
+    isThere = isThere or thing[1] .. "On" == gate[2] and thing[2] == gate[3] and thing[3] == gate[4]
+  end
+  t.check(isThere, flag .. " is seen in the same place when it is off")
+end
 
 local every = {}
 for _, gate in ipairs(ROOM.gates) do every[gate[1]] = true end
