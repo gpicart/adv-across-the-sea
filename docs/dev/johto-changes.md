@@ -3,6 +3,7 @@
 Johto is in the code but closed (`open` in `adv_across_the_sea/src/Johto.lua`): no way leads there and nothing of it is added to the game. When it opens, these go into [the changelog](../../CHANGELOG.md), and the README and the guide say so.
 
 - A second house for sale, on ROUTE 40, by OLIVINE CITY, for ¥10,000. A sailor sells it. It has all that CELADON CITY's has: a bed, a PC with DECORATE and HIRE, clerks, a yard with beds for BERRIES, and a pen. Its room is white and blue, with the sea in its windows. The clerks and the improvements you paid for in one house are there in the other too.
+- The first time you are on ROUTE 40, ATLAS calls to tell you of that house, unless it is yours already. PROF. ELM does if you have not met ATLAS yet.
 - Wild POKéMON of Johto visit the pen of that house: 40 of them, none of which goes to CELADON CITY's. Johto's BADGES and LEAGUE count there, and for what its SHOP sells.
 - GOLDENROD CITY's DEPT. STORE has a counter of decorations on 4F, with the same four lists as CELADON CITY's.
 - The woods between OLIVINE CITY and ROUTE 40 go on to the west. Before, the trees ended at once in open sea.

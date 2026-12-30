@@ -884,12 +884,13 @@ local function hasNewTMs(mod)
 end
 
 -- The calls that come in.  `region(id)`: its row; `known`: contacts, trainers,
--- voyage, and gsBall and heist, nil without Johto.
+-- voyage, homes, and gsBall and heist, nil without Johto.
 local function installCalls(m, engine, mod, region, known)
   local calls = m.Calls.new(engine, { box = m.CallBox.new(engine), list = m.CallList, save = mod.save, region = region,
     contacts = known.contacts, mothers = known.mothers,
     trainers = known.trainers, random = math.random,
     radio = heldRadio(m, engine), hasSailed = function() return known.voyage:hasSailed() end,
+    isSold = function(name) return known.homes:isSet(name) end,
     clock = function() return clockOf(mod) end, has = {
       newTMs = function() return hasNewTMs(mod) end,
       gsBall = function() return known.gsBall ~= nil and known.gsBall:isWaiting() end,
@@ -1662,7 +1663,7 @@ return function(mod)
     { trainers = trainers, mapmaker = function() return later:news() end, dayCares = dayCares, mothers = mothers,
       rocket = rematch and function() return rematch:news() end })
   local calls = installCalls(m, engine, mod, region, { contacts = contacts, mothers = mothers,
-    trainers = trainers, voyage = voyage,
+    trainers = trainers, voyage = voyage, homes = homes,
     gsBall = johto and johto.daily.gsBall, heist = heist })
   local pictures = newPictures(m, engine, regions[1])
   local air = kantosAir(m, engine, mod, kanto, regions[1].region.sprites)

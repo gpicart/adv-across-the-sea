@@ -16,6 +16,11 @@
 --   days      of the week, as { "tuesday" }
 --   hours     from one to the one before the other, as { 6, 18 }; { 20, 4 }
 --             goes past midnight
+--   map       only on this one
+--   sells     the house that it tells of, by the flag that says it is bought:
+--             it rings only until then (src/OwnHomes.lua)
+--   tells     what it tells, when somebody else may call to say the same: only
+--             the first one does
 --   daily     it may ring again on another day; without it, once in a save
 --   contact   who it is in the PHONE (src/PhoneContacts.lua): it rings only
 --             when the player has the number
@@ -75,6 +80,29 @@ return {
     words = "{PLAYER}! MR. STONE, of DEVON. We've\nmade a RADIO for your POKéPAD!\\p"
       .. "I'm sending it to you. There! Do you\nsee it?\\p"
       .. "Each region has its own stations.\nTurn it on, and see what's on!" },
+  -- The houses for sale (src/Homes.lua), the first time the player is there.
+  { id = "kanto.atlas.house", tells = "kanto.house", soon = true, name = "ATLAS", contact = "atlas",
+    region = "kanto", map = "FR_CELADON_CITY", sells = "CELADON_HOUSE",
+    words = "{PLAYER}! It's me, ATLAS! I was\ndrawing CELADON CITY, and look!\\p"
+      .. "The house beside the POKéMON CENTER\nhas nobody in it. It's for sale!\\p"
+      .. "The owner is at the door, and asks\nfor ¥10,000.\\p"
+      .. "Buy it, and I'll write your name on\nthat little square!" },
+  { id = "kanto.oak.house", tells = "kanto.house", soon = true, name = "PROF. OAK", contact = "kanto.professor",
+    region = "kanto", map = "FR_CELADON_CITY", sells = "CELADON_HOUSE", met = false,
+    words = "{PLAYER}! You're in CELADON CITY,\naren't you?\\p"
+      .. "The house beside the POKéMON CENTER\nis for sale, for ¥10,000.\\p"
+      .. "The owner is at the door. A TRAINER\nneeds somewhere to rest, too!" },
+  { id = "johto.atlas.house", tells = "johto.house", soon = true, name = "ATLAS", contact = "atlas",
+    region = "johto", map = "JO_ROUTE_40", sells = "ROUTE_40_HOUSE",
+    words = "{PLAYER}! It's me, ATLAS! Are you on\nROUTE 40?\\p"
+      .. "There's a house there, by the sea. I\nput it on my map, and it's for sale!\\p"
+      .. "The sailor at the door sells it, for\n¥10,000.\\p"
+      .. "Buy it, and I'll write your name on\nit. In blue, like the sea!" },
+  { id = "johto.elm.house", tells = "johto.house", soon = true, name = "PROF. ELM", contact = "johto.professor",
+    region = "johto", map = "JO_ROUTE_40", sells = "ROUTE_40_HOUSE", met = false,
+    words = "{PLAYER}? It's ELM! Is that the sea\nthat I hear?\\p"
+      .. "There's a house for sale there, on\nROUTE 40. A sailor asks ¥10,000.\\p"
+      .. "You could look at the POKéMON of the\nsea all day! …I would, at least." },
   -- He is not in the PHONE this early: he has the player's number, and gives
   -- his own on ROUTE 110.
   { id = "hoenn.birch.shops", soon = true, name = "PROF. BIRCH", region = "hoenn", badges = 1, needs = "newTMs",

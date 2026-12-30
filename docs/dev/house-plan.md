@@ -92,6 +92,7 @@ it is coded.
 It is Emerald's own screen: choose a piece, move it over the room, put it
 down, put it away.
 
+- Dolls and cushions can be on the floor too, which Emerald's bases do not let.
 - 16 pieces a house, of which up to 14 dolls and cushions. These are the
   engine's limits.
 - **One collection for every region.** What was bought in Hoenn can go in

@@ -13,7 +13,7 @@ local ON_STEP = "SECRET_BASE" -- balloons, notes and the rest that is stepped on
 local OFF = "SecretBase_EventScript_PCCancel"
 
 -- `rooms`: a src/DecoratedRoom.lua by map; `save`: the mod's own values.
--- `engine`: Ctx, DecorBox, DecorScreen, Decorations, Field, Map and SecretBase.
+-- `engine`: Behaviors, Ctx, DecorBox, DecorScreen, Decorations, Field, Map and SecretBase.
 function HomeDecor.new(engine, rooms, save)
   return setmetatable({ engine = engine, rooms = rooms, save = save }, HomeDecor)
 end
@@ -88,6 +88,33 @@ function HomeDecor:countSprites(list)
   return count
 end
 
+-- A base has its dolls and cushions on desks and mats only: in a house they
+-- can be on the floor too, where nobody is and the way is not to be kept free.
+function HomeDecor:fitsOnFloor(grid, place, id)
+  for x = place.x, place.x + self.engine.Decorations.dims(id) - 1 do
+    if not self.engine.Decorations.isBeh(grid.behavior(x, place.y), "NORMAL")
+      or grid.objectAt(x, place.y) ~= nil then return false end
+  end
+  return true
+end
+
+-- The engine shows those that are on something alone: here, all.
+function HomeDecor:wrapDolls()
+  local base, decor, behaviors = self.engine.SecretBase, self.engine.Decorations, self.engine.Behaviors
+  local init = base.initDecorationSprites
+  function base.initDecorationSprites(counter, session, grid, ...)
+    if self:here() then
+      grid = grid or base.fieldGrid()
+      local behavior = grid.behavior
+      function grid.behavior(x, y)
+        local found = behavior(x, y)
+        return decor.isBeh(found, "NORMAL") and behaviors.id("HOLDS_LARGE_DECORATION") or found
+      end
+    end
+    return init(counter, session, grid, ...)
+  end
+end
+
 function HomeDecor:wrapRules()
   local decor = self.engine.Decorations
   local context, showOnMap, canPlace = decor.context, decor.showOnMap, decor.canPlace
@@ -98,8 +125,9 @@ function HomeDecor:wrapRules()
   function decor.showOnMap(...) return self:together(showOnMap, ...) end
   function decor.canPlace(grid, place, id)
     local room = self:here()
-    if room and decor.isSprite(id) and self:countSprites(self:list(room.place.id)) >= SPRITES then return false end
-    return canPlace(grid, place, id)
+    if not room or not decor.isSprite(id) then return canPlace(grid, place, id) end
+    if self:countSprites(self:list(room.place.id)) >= SPRITES then return false end
+    return canPlace(grid, place, id) or self:fitsOnFloor(grid, place, id)
   end
   self:wrapInUse(context)
 end
@@ -197,6 +225,7 @@ end
 function HomeDecor:install()
   self:wrapBlocks()
   self:wrapRules()
+  self:wrapDolls()
   self:wrapEntrance()
   self:wrapExit()
 end

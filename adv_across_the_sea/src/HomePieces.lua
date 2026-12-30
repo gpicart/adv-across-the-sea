@@ -8,34 +8,65 @@ local BOARD, OAK, GOLD, QUILT = HomeCanvas.BOARD, HomeCanvas.OAK, HomeCanvas.GOL
 local GLASS, SCREEN, LIGHT = { 66, 123, 156 }, { 140, 222, 222 }, { 99, 214, 115 }
 local CASE = { { 239, 239, 247 }, { 198, 198, 214 }, { 148, 148, 173 } }
 
--- The wood and the quilt of each house.  A quilt has flowers, or stripes.
+-- The seam of a pillow, softer than INK, and the leaves of the city's quilt.
+local SEAM, LEAF = { 140, 148, 181 }, { ".a", "a." }
+
+-- The wood and the quilt of each house, which has leaves or stripes.
 local STYLES = {
-  city = { wood = OAK, quilt = QUILT, mark = { ".a.", "aba", ".b." } },
+  city = { wood = OAK, quilt = QUILT, dots = { { 6, 28 }, { 14, 28 }, { 22, 28 }, { 10, 32 }, { 18, 32 }, { 6, 36 },
+    { 14, 36 }, { 22, 36 } } },
   beach = { wood = HomeCanvas.PAINT, quilt = HomeCanvas.SEA, isStriped = true },
 }
 
-local function stripes(c, quilt)
-  for y = 28, 40, 4 do c:boxes({ { WHITE, 2, y, 27, 1 }, { quilt[1], 2, y + 1, 27, 1 } }) end
-end
-
-local function flowers(c, style)
-  local quilt = style.quilt
-  for row = 0, 2 do
-    for column = 0, 3 - row % 2 do
-      c:stamp(style.mark, { a = quilt[1], b = quilt[3] }, 4 + column * 7 + row % 2 * 3, 27 + row * 5)
-    end
+-- A line of a shape with round corners: `corner` lists how much shorter the
+-- first lines are at each side; the last ones too, unless it is `open` below.
+local function rounded(c, tone, box, corner, isOpen)
+  local x, y, wide, high = unpack(box)
+  for line = 0, high - 1 do
+    local cut = corner[line + 1] or not isOpen and corner[high - line] or 0
+    c:box(tone, x + cut, y + line, wide - cut * 2, 1)
   end
 end
 
+-- The board at the head, with a panel, seen from the front.
+local function headboard(c, wood)
+  rounded(c, INK, { 3, 3, 26, 19 }, { 4, 2, 1, 1 }, true)
+  rounded(c, wood[2], { 4, 4, 24, 18 }, { 4, 2, 1 }, true)
+  rounded(c, wood[1], { 5, 4, 22, 2 }, { 3, 2 }, true)
+  rounded(c, wood[3], { 7, 7, 18, 11 }, { 2, 1 }, true)
+  rounded(c, wood[2], { 8, 8, 16, 10 }, { 2, 1 }, true)
+end
+
+-- Puffed, on the sheet.
+local function pillow(c)
+  c:boxes({ { INK, 3, 17, 26, 6 }, { WHITE, 4, 17, 24, 6 }, { LINEN, 24, 17, 4, 6 } })
+  rounded(c, SEAM, { 7, 10, 18, 11 }, { 2, 1 })
+  rounded(c, LINEN, { 8, 11, 16, 9 }, { 2, 1 })
+  rounded(c, WHITE, { 8, 11, 14, 6 }, { 2, 1 })
+end
+
+-- Over the sides of the mattress: the light comes from the left, and it hangs
+-- at the feet.  Its upper edge is turned back.
+local function cover(c, style)
+  local quilt = style.quilt
+  rounded(c, INK, { 2, 21, 28, 23 }, { 1 })
+  rounded(c, quilt[2], { 3, 22, 26, 21 }, { 1 })
+  c:boxes({ { WHITE, 4, 22, 24, 3 }, { LINEN, 25, 22, 3, 3 }, { LINEN, 3, 24, 26, 1 }, { quilt[3], 3, 25, 26, 1 } })
+  for _, dot in ipairs(style.dots or {}) do c:stamp(LEAF, { a = quilt[1] }, dot[1], dot[2]) end
+  if style.isStriped then c:boxes({ { WHITE, 3, 29, 26, 1 }, { quilt[1], 3, 31, 26, 2 }, { WHITE, 3, 34, 26, 1 } }) end
+  c:boxes({ { quilt[1], 3, 26, 1, 14 }, { quilt[3], 26, 26, 3, 16 }, { quilt[3], 4, 40, 24, 3 },
+    { quilt[2], 4, 40, 21, 1 } })
+  if style.isStriped then c:boxes({ { LINEN, 26, 29, 3, 1 }, { quilt[2], 26, 31, 3, 2 }, { LINEN, 26, 34, 3, 1 } }) end
+end
+
 local function bed(c, style)
-  local wood, quilt = style.wood, style.quilt
-  c:box(BOARD[4], 2, 47, 30, 2)
-  c:boxes({ { INK, 0, 0, 32, 48 }, { wood[1], 1, 1, 30, 2 }, { wood[2], 1, 3, 30, 7 }, { wood[3], 1, 9, 30, 1 },
-    { WHITE, 2, 10, 28, 32 }, { LINEN, 2, 19, 28, 2 }, { INK, 5, 9, 22, 10 }, { WHITE, 6, 10, 20, 8 },
-    { LINEN, 6, 16, 20, 2 }, { quilt[1], 2, 21, 28, 4 }, { quilt[3], 2, 25, 28, 1 },
-    { quilt[2], 2, 26, 28, 15 }, { wood[1], 1, 41, 30, 1 }, { wood[2], 1, 42, 30, 5 } })
-  if style.isStriped then stripes(c, quilt) else flowers(c, style) end
-  c:box(quilt[3], 29, 26, 1, 15)
+  local wood = style.wood
+  c:boxes({ { BOARD[4], 3, 47, 27, 2 }, { BOARD[4], 30, 27, 1, 20 } })
+  headboard(c, wood)
+  pillow(c)
+  for _, x in ipairs({ 4, 24 }) do c:boxes({ { INK, x, 42, 4, 6 }, { wood[2], x + 1, 43, 2, 4 } }) end
+  c:boxes({ { INK, 3, 42, 26, 4 }, { wood[2], 4, 43, 24, 2 } })
+  cover(c, style)
 end
 
 -- A desk of two cells: the PC, a lamp and a book.

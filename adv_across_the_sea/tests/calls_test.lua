@@ -168,6 +168,15 @@ t.equal(only({ ashore = true }), 1, "about the boat, to who has not taken it")
 hasSailed = true
 t.equal(only({ ashore = true }), 0, "and to nobody else")
 t.equal(only({ radio = true }), 0, "no RADIO to give")
+local isSold = false
+function calls.own.isSold(name) return name == "HOUSE" and isSold end
+local function forSale(map) return { map = map, sells = "HOUSE" } end
+t.equal(only(forSale("FR_CELADON_CITY")) .. only(forSale("FR_PALLET_TOWN")), "01", "for sale, on its street alone")
+isSold = true
+t.equal(only(forSale("FR_PALLET_TOWN")), 0, "and not to who has bought it")
+only({ id = "one", tells = "news" })
+list[1] = { id = "other", tells = "news", region = "kanto", words = "Hi!", name = "OAK" }
+t.equal(walk(Calls.GAP * 2), 0, "nobody tells what somebody else has told")
 local hasRadio = false
 calls.own.radio = { isHeld = function() return hasRadio end, give = function() hasRadio = true end }
 t.equal(only({ radio = true }), 1, "the call of the RADIO")
@@ -230,6 +239,11 @@ local function isFlag(region, name)
   if region == "johto" then return story.flags[name] ~= nil end
   return (region == "hoenn" and emerald or firered):flag(name) ~= nil
 end
+local homes = {}
+for _, name in ipairs({ "CeladonHouse", "Route40House" }) do
+  local house = Kit.module(name)
+  homes[house.SOLD] = house.MAP
+end
 local ids, people = {}, { atlas = true }
 for _, rows in pairs(Kit.module("PhoneContacts").PEOPLE) do
   for _, person in ipairs(rows) do people[person.id] = true end
@@ -243,6 +257,7 @@ for _, row in ipairs(Kit.module("CallList")) do
   for _, names in ipairs({ row.flags or {}, row.without or {} }) do
     for _, name in ipairs(names) do t.check(isFlag(row.region, name), row.id .. " asks for " .. name) end
   end
+  if row.sells then t.equal(homes[row.sells], row.map, row.id .. " is of a house of that street") end
   Kit.fits(t, row.words, row.id)
 end
 
