@@ -9,7 +9,9 @@
 --   things  what stands on it, in place of those of the map's own file
 --
 -- It answers what a map of letters does, but for the letters themselves.
-local StandingThings = require((...):gsub("[^.]+$", "") .. "StandingThings")
+local folder = (...):gsub("[^.]+$", "")
+local StandingThings = require(folder .. "StandingThings")
+local WoodsAround = require(folder .. "WoodsAround")
 
 local PaintedGrid = {}
 PaintedGrid.__index = PaintedGrid
@@ -43,7 +45,12 @@ function PaintedGrid:kind(x, y)
   return self.cells[y * self.width + x + 1]
 end
 
-function PaintedGrid:blockAt(x, y) return self:kind(x, y)[1] end
+function PaintedGrid:isInside(x, y) return x >= 0 and y >= 0 and x < self.width and y < self.height end
+
+function PaintedGrid:blockAt(x, y)
+  local woods = not self:isInside(x, y) and WoodsAround.at(self, x, y)
+  return woods or WoodsAround.joined(self, x, y, self:kind(x, y)[1])
+end
 
 function PaintedGrid:isOpen(x, y)
   local coll = self:kind(x, y)[2]
