@@ -37,6 +37,7 @@ local function bosses()
   local list, Trainers = other("adv_difficulty").bosses(), M.Trainers or require("src.core.game3.scripting.trainers")
   local johto = require("mods.adv_across_the_sea.src.Johto")
   local wanted = { falkner = true, clair = true, will = true, lance = true, silver2 = true, petrel = true,
+    eusine = true,
     silver1 = false, joey = false, li = false }
   for i, fight in ipairs(johto.story.fights) do
     if wanted[fight.id] ~= nil then

@@ -348,7 +348,7 @@ local MODULES = {
   "Apricorns", "ApricornBeds", "KurtBalls", "KurtBallPainter", "KurtsWork", "CornerPrizes", "CornerFlip", "JohtoTrades",
   "FruitTrees", "OwnCalendar", "Boulders", "OwnRematches", "NewBarkFriend", "TitleScreen", "TitlePainter",
   "MapLayouts", "RegionRules", "VoxelDiorama", "SuperVoxel", "DeepMaps", "RoomPcs", "KurtsGlow", "FlatFall",
-  "GhostSteps", "FoundryWorks", "HoleDrop", "BoulderShow",
+  "GhostSteps", "FoundryWorks", "HoleDrop", "BoulderShow", "BeastLeap",
 }
 
 -- The engine's modules the steps below use, by the name they are given.
@@ -1408,6 +1408,7 @@ local function installOwnRegion(m, engine, region, kanto, mod, scenes, looks)
   local hole = m.HoleDrop.new(engine)
   hole:install()
   local boulder = newBoulderShow(m, engine, kanto)
+  m.BeastLeap.install(engine.Objects, kanto.numbers.from.event_objects.byName, kanto.region.sprites)
   local story = newOwnStory(m, engine, region, pictures, kanto,
     { contest, league, m.OddWilds.new(engine), oddEgg,
       m.BugsysMachine.new(engine, mod.find), m.KenyaLetter.new(engine),
