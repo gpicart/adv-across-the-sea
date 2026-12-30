@@ -671,30 +671,6 @@ JohtoPeople.dratini = {
   },
 }
 
-JohtoPeople.redGyarados = {
-  dull = true,
-  wide = true,
-  colors = {
-    ["#"] = { 0, 0, 0 }, a = { 82, 16, 16 }, b = { 140, 33, 24 }, d = { 198, 49, 33 }, o = { 247, 107, 49 },
-    l = { 239, 198, 99 }, y = { 181, 132, 49 }, g = { 107, 66, 33 }, m = { 74, 8, 24 }, p = { 231, 99, 140 },
-    i = { 173, 49, 90 }, w = { 255, 255, 255 }, s = { 206, 165, 181 }, c = { 140, 214, 222 },
-    q = { 66, 140, 181 },
-  },
-  still = {
-    "...........##...................", "...........#d#.....##...........", "...........#od##.#bs#...........",
-    ".........##aoo#d##bs#...........", "........#d#osd#oo#bs#a..##.##...", ".......#dd#bsb#dod#boa..#o#bd#..",
-    ".......#dddds#oddd#bo#..#o##d#..", "......#ddd####ddddd#b#..#od#d#..", "......#ddoood#dddd#yb#..#od#d#..",
-    "......##dooood##dd#yo#...#odb#..", "......#dooo#oodd#b#yd#....#db#..", "......#ddd#d#dddd##yyd#..#dbb#..",
-    ".....##ddd#d#dddb#yyyg#..#bbb#..", "..#####ddd#d#ddd#####yd#.#dbb#..", "..#bb#d##d#d#d##d#bb#yd#.#dbs#..",
-    "..##bbdw##odo##wdbb##yd#.#dbs#..", "..#s#bbdoodddoodbb#s#yd#.#dbb#..", "..#s#bbdoo#d#oodbb#s#gd#.#dss#..",
-    "..#sb#blllllllllb#bs#gdb#dbsb#..", "...##b#lwmmmmmwl#b##ggdb#ddbb#..", "...#ss#lwmmmmmwl#ss#gydbgddbb#..",
-    "....###lmmmmmmml###gyydbbddb#...", "......#ymmpppmmy#gyysdbbgddb#...", "......#ympppppmy#gyysbbgddbb#...",
-    "...cc..#yppippy#yygsbddgbb#cc...", ".ccwwcc#ywiiiwy##yygbddbb#wwwcc.", "cwwwwwwc#yyyyy##yygbdbb#cwwwwwwc",
-    "cwwcccwww#####wwwwwwwwwwwwcccwwc", "qcwwcccwwwwwwwwwwwwwwwwwwcccwwcq", ".qqccwwwwwccwwwwwwwwccwwwwwccqq.",
-    "...qqqcccccccccccccccccccqqq....", ".......qqq..qqqqqqqq..qqq.......",
-  },
-}
-
 -- The five sisters, each in the kimono of hers that src/KimonoThings.lua shows:
 -- its cloth and its shade, and the sash and its shade.
 local ROBES = {

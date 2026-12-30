@@ -60,11 +60,16 @@ local function check(name, leader)
 end
 for _, name in ipairs(NAMES) do check(name, People[name]) end
 
-for _, name in ipairs({ "redGyarados", "ampharos", "dratini" }) do
+for _, name in ipairs({ "ampharos", "dratini" }) do
   local one = Kit.module("JohtoCast")[name]
   t.check(count(one.colors) <= COLORS, name .. " has at most fifteen colours")
   checkRows(one.still, one.colors, widthOf(one), name)
 end
+local red = Kit.module("JohtoCast").redGyarados
+local moving, frame = pictures:walk("redGyarados"), WIDE * HEIGHT * 4
+t.check(count(red.colors) <= COLORS, "the red GYARADOS has at most fifteen colours")
+t.equal(#moving, frame * red.turns, "and a picture for each of its turns")
+t.check(moving:sub(1, frame) ~= moving:sub(frame * 30 + 1, frame * 31), "it opens its mouth")
 local dragonite = pictures:walk("dragonite")
 local view = #dragonite / FRAMES
 t.equal(dragonite:sub(view + 1, view * 2), dragonite:sub(1, view),

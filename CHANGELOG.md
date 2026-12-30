@@ -29,7 +29,7 @@
 - With the next Advance Dex, Johto's eight LEADERS give the NOTEBOOK and the DARK CASE for the new POKéDEX, and PROF. ELM keeps them when the BAG is full. Before, the POKéDEX sent you to PROF. BIRCH in Hoenn.
 - The title screen has a new picture, with a pagoda before the sun, a new ship and new letters.
 - With FRESH START, a jingle sounds when a BADGE raises the maximum level of a region, and when winning its LEAGUE ends it.
-- The red GYARADOS of the LAKE OF RAGE shows its whole open mouth, its eyes and its fangs, and foams the water around it. The foam covered its jaw before.
+- The red GYARADOS of the LAKE OF RAGE shows its whole open mouth, its eyes and its fangs, and never keeps still: it rises and sinks, sways its tail, foams the water and roars. Before, the foam covered its jaw.
 
 ## 0.11.0 (2026-12-28)
 
