@@ -8,7 +8,12 @@ return {
     party = { { "GOLBAT", 33 }, { "HOUNDOOM", 33 }, { "RATICATE", 33 } },
     texts = { defeat = "Sorry, boss! There\nwere two of them!", victory = "Two against two,\nand we won!" },
   },
-  -- LANCE, on the player's side: his level is that of the battle.
+  -- LANCE, on the player's side.  Their levels go up with those of the battle.
   { id = "lanceBeside", name = "LANCE", like = "COOLTRAINER", title = "POKéMON TRAINER", clever = true,
-    party = { { "DRAGONITE", 38 } }, texts = {} },
+    party = {
+      { "DRAGONITE", 38, moves = { "DRAGON_CLAW", "AERIAL_ACE", "SLAM", "THUNDER_WAVE" } },
+      { "CHARIZARD", 36, moves = { "FLAMETHROWER", "WING_ATTACK", "SLASH", "SCARY_FACE" } },
+      { "GYARADOS", 35, moves = { "SURF", "BITE", "DRAGON_RAGE", "THUNDER_WAVE" } },
+    },
+    texts = {} },
 }

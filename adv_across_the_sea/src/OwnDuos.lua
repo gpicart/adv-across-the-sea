@@ -1,8 +1,10 @@
 -- Two of a story written here against the player (src/JohtoStory.lua, a
--- battle's `beside`), who may have somebody on their side (`ally`, with the
--- first of his party: src/BesidePlayer.lua).  Without an ally, who has a
--- single POKéMON left fights the two one after the other.
-local BesidePlayer = require((...):gsub("[^.]+$", "") .. "BesidePlayer")
+-- battle's `beside`), who may have somebody on their side (`ally`, with his
+-- party: src/BesidePlayer.lua).  Without an ally, who has a single POKéMON
+-- left fights the two one after the other.
+local folder = (...):gsub("[^.]+$", "")
+local BesidePlayer = require(folder .. "BesidePlayer")
+local PartnerChoice = require(folder .. "PartnerChoice")
 
 local OwnDuos = {}
 OwnDuos.__index = OwnDuos
@@ -18,16 +20,16 @@ end
 function OwnDuos:begin(one, other, ally, options)
   local engine, trainers = self.engine, self.trainers
   local runtime = engine.Runtime
-  local foe, second = engine.Trainers.foeFromId(one), engine.Trainers.foeFromId(other)
+  local foe = engine.Trainers.foeFromId(one)
   options.trainerId, options.trainerIdB, options.twoOpponents, options.double = one, other, true, true
-  if ally then
-    local row, index = trainers:named(ally)
-    BesidePlayer.join(engine, { id = row.id, number = trainers:number(index), name = row.name,
-      species = trainers:party(row)[1].species, back = self.backs[row.id] }, { foe, second }, runtime.getSession(),
-      options)
+  local function start()
+    local started = engine.BattleBridge.start(runtime._mod, runtime._game, foe, options)
+    if not started then options.done(LOST) end
   end
-  local started = engine.BattleBridge.start(runtime._mod, runtime._game, foe, options)
-  if not started then options.done(LOST) end
+  if not ally then return start() end
+  local row, index = trainers:named(ally)
+  BesidePlayer.bring(engine, { id = row.id, number = trainers:number(index), name = row.name,
+    party = trainers:party(row), back = self.backs[row.id] }, foe, options, start)
 end
 
 -- One after the other, when the player has a single POKéMON.
@@ -42,7 +44,7 @@ end
 -- `options`: how it is lost; `done(result)`.
 function OwnDuos:fight(fight, adapters, options, done)
   local trainers = self.trainers
-  if not fight.ally and #BesidePlayer.ready(self.engine.Runtime.getSession().party, 2) < 2 then
+  if not fight.ally and #PartnerChoice.ready(self.engine.Runtime.getSession().party, 2) < 2 then
     return self:inTurn(fight, adapters, options, done)
   end
   local second, other = trainers:named(fight.beside)

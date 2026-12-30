@@ -8,7 +8,7 @@
 --             three come down and then the other two stand; `spots`: the cells
 --             that start it, and `falls`, by how far each is from the player,
 --             where the three land; `comes`: how the other two come, from `from`
---   teams     three POKéMON at most, { species, level }; `ally`, JESSIE's one
+--   teams     three POKéMON at most, { species, level }
 local folder = (...):gsub("[^.]+$", "")
 local JessieBack = require(folder .. "JessieBack")
 local RocketArt = require(folder .. "RocketArt")
@@ -73,7 +73,8 @@ HeistStory.teams = {
   butch = { { "MIGHTYENA", 66 }, { "HITMONTOP", 66 }, { "PRIMEAPE", 68 } },
   cassidy = { { "RATICATE", 66 }, { "GRANBULL", 66 }, { "HOUNDOOM", 68 } },
 }
-HeistStory.ally = "ARBOK"
+-- At the player's side; their levels go with those of the battle.
+HeistStory.teams.jessie = { { "ARBOK", 73 }, { "SEVIPER", 71 }, { "LICKITUNG", 71 } }
 
 HeistStory.texts = {
   hello = "JESSIE: Hold it right there!\\p"

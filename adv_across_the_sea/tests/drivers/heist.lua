@@ -6,7 +6,8 @@
 --
 -- With five copies each plays a part.  SHOT_DIR gets a picture of each scene.
 -- PART=<name> runs one part alone.
-local J = dofile(debug.getinfo(1, "S").source:match("^@(.*/)") .. "johto_kit.lua")
+local HERE = debug.getinfo(1, "S").source:match("^@(.*/)")
+local J, choose = dofile(HERE .. "johto_kit.lua"), dofile(HERE .. "partner_kit.lua")
 local Kit = J.Kit
 local M, U, check, equal = Kit.M, Kit.U, Kit.check, Kit.equal
 local SOURCE = "mods.adv_across_the_sea.src."
@@ -115,9 +116,10 @@ local function wins(index, spot, count)
     local port = Story.ports[index]
     team(BLASTOISE, 100, count)
     robbed(port, port.spots[spot], port.id)
+    if count > 3 then choose(Kit, port.id, { 4, 2, 1 }) end
     check(battle(port.id), port.id .. ": it ends")
     check(speaks("Of who"), port.id .. ": won")
-    equal(#Kit.session().party, count, port.id .. ": JESSIE's one is not the player's")
+    equal(#Kit.session().party, count, port.id .. ": JESSIE's are not the player's")
     ends(port.id)
   end
 end
@@ -183,7 +185,7 @@ local function weekly()
   check(M.Objects ~= nil and Trio.PERSON.jessie, "the three")
 end
 
-local PARTS = { vermilion = wins(1, 2, 3), slateport = wins(2, 1, 1), olivine = wins(3, 2, 3), lost = loses,
+local PARTS = { vermilion = wins(1, 2, 3), slateport = wins(2, 1, 1), olivine = wins(3, 2, 5), lost = loses,
   week = weekly, phone = calls }
 local ALL = { PARTS.vermilion, PARTS.slateport, PARTS.olivine, function() loses() weekly() end,
   calls }
