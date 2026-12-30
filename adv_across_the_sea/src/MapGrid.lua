@@ -104,10 +104,29 @@ MapGrid.SURF = SURF -- what only who swims stands on
 
 local BIGGEST = 4000 -- blocks: the engine reads no more than 4096 of a map
 
+-- The height of a floor, also with something on it.
+local function floorOf(kind) return math.max(kind and kind.elev or LAND, LAND) end
+
 local function rowsOf(text)
   local rows = {}
   for row in text:gmatch("%S+") do rows[#rows + 1] = row end
   return rows
+end
+
+-- The rock around a high floor that has a wall on its other side is that wall:
+-- there is no room between the two but for a thin strip of floor.
+local function joinWalls(rows)
+  local function kind(x, y) return KINDS[(rows[y] or ""):sub(x, x)] or {} end
+  local function isHigh(x, y) return floorOf(kind(x, y)) > LAND end
+  local function isWall(x, y) return kind(x, y).ground == "wall" end
+  local function meets(x, y, dx)
+    return isWall(x - dx, y) and (isHigh(x + dx, y) or not isHigh(x, y - 1) and isHigh(x + dx, y - 1))
+  end
+  local out = {}
+  for y, row in ipairs(rows) do
+    out[y] = row:gsub("()E", function(x) return (meets(x, y, 1) or meets(x, y, -1)) and "#" or "E" end)
+  end
+  return out
 end
 
 local function check(place, rows)
@@ -136,6 +155,7 @@ function MapGrid.new(place, places)
   if place.painted then return PaintedGrid.new(place) end
   local rows = rowsOf(place.grid)
   local width = check(place, rows)
+  if not place.cold then rows = joinWalls(rows) end
   return setmetatable({ place = place, rows = rows, width = width, height = #rows,
     mouths = mouthsOf(place, rows, width),
     edges = places and MapEdges.new(place, width, #rows, places) }, MapGrid)
@@ -150,9 +170,6 @@ function MapGrid:letter(x, y)
   y = math.max(0, math.min(self.height - 1, y))
   return self.rows[y + 1]:sub(x + 1, x + 1)
 end
-
--- The height of a floor, also with something on it.
-local function floorOf(kind) return math.max(kind and kind.elev or LAND, LAND) end
 
 -- The height of who or what stands on a cell of a place.
 function MapGrid.heightAt(place, x, y)
