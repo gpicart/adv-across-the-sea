@@ -27,7 +27,7 @@ return {
     "...ww...ww...",
     "..www.....www",
     "..ffffkf..fff",
-    "..ffffkfkffff",
+    "ffffffkfkffff",
     "fffffffffffff",
     "fffffffffffff",
     "fffffffffffff",
@@ -41,6 +41,6 @@ return {
   people = HomeClerks.people(ID, 4, 5),
   scenes = { { var = "CELADON_HOME_PRESENT", is = 0, steps = PRESENT } },
   signs = {
-    { 0, 2, REST }, { 1, 2, REST }, { 0, 3, REST }, { 1, 3, REST },
+    { 0, 2, REST }, { 1, 2, REST },
   },
 }

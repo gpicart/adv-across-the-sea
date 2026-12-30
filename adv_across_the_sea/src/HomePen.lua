@@ -12,22 +12,19 @@ local OddWilds = require(folder .. "OddWilds")
 local OwnCalendar = require(folder .. "OwnCalendar")
 local OwnScripts = require(folder .. "OwnScripts")
 local PenArt = require(folder .. "PenArt")
+local PenHoney = require(folder .. "PenHoney")
 local PenVisitors = require(folder .. "PenVisitors")
 
 --   penArrives  who came since, before the people of the yard are seen
 --   penMet      which species is in a place
 --   penWild     the battle with who is there
 --   penLeft     after it: 1 when they are gone
---   penHoney    for how many more there is HONEY
---   penSpread   puts it
+--   penHoney    which HONEY to spread on the tree, on a page
 --   penSign     who may come, on a page
-local HomePen = { NAMES = { "penArrives", "penMet", "penWild", "penLeft", "penHoney", "penSpread", "penSign" } }
+local HomePen = { NAMES = { "penArrives", "penMet", "penWild", "penLeft", "penHoney", "penSign" } }
 HomePen.__index = HomePen
 
-HomePen.HONEY_PRICE = 300
 local KEY = "homePen"
-local WILL_COME = "HONEY covers the trunk.\nIt will last for %s."
-local LAST = { "one more POKéMON", "two more POKéMON", "three more POKéMON" }
 
 local function away(yard, spot) return yard.key .. "_PEN_AWAY" .. spot end
 
@@ -50,18 +47,7 @@ function HomePen.addPeople(people, yard)
 end
 
 -- What the tree of the HONEY does, for who is not part of the ground there.
-function HomePen.honey()
-  local cases = {}
-  for i, words in ipairs(LAST) do cases[i] = { { "say", WILL_COME:format(words) } } end
-  return { { "call", "penHoney", cases = cases, no = {
-    { "wallet", { "ask", "Honey runs down the hollow trunk.\nA jar hangs by a box for coins.\\p"
-      .. "Spread HONEY on the tree for ¥" .. HomePen.HONEY_PRICE .. "?", yes = {
-      { "ifMoney", HomePen.HONEY_PRICE, yes = { { "pay", HomePen.HONEY_PRICE }, { "call", "penSpread" },
-        { "say", "It smells wonderful! Rare POKéMON\ncome twice as often, three times." } },
-        no = { { "say", "You don't have enough money." } } },
-    } } },
-  } } }
-end
+function HomePen.honey() return { { "call", "penHoney" } } end
 
 -- Its sign and its tree, among those of the yard.
 function HomePen.addSigns(signs, yard)
@@ -73,7 +59,7 @@ end
 
 -- `world`: { places, isSet(flag of the story), setFlag(flag, isOn, adapters), save,
 -- progress(map) as PenVisitors has it, now(), species: the engine's by name,
--- page: src/PenPage.lua }.
+-- page: src/PenPage.lua, honeys: src/HoneyPage.lua }.
 function HomePen.new(engine, world)
   local self = setmetatable({ engine = engine, world = world, yards = {} }, HomePen)
   for _, place in ipairs(world.places) do self.yards[place.id] = place.yard end
@@ -151,19 +137,38 @@ local function isGone(ends, outcome)
   return outcome == ends.WON or outcome == ends.CAUGHT or outcome == ends.MON_FLED or outcome == ends.MON_TELEPORTED
 end
 
+function HomePen:mons(group)
+  local mons, dex = {}, self.engine.Runtime.getSession().dex
+  for slot, name in ipairs(group.species) do
+    local species = self.world.species["SPECIES_" .. name]
+    mons[slot] = { species = species, isSeen = self.engine.Dex.isSeen(dex, species) }
+  end
+  return mons
+end
+
 -- What the page of the sign shows.
 function HomePen:sign(yard)
-  local progress, groups, dex = self.world.progress(yard.home), {}, self.engine.Runtime.getSession().dex
+  local progress, groups = self.world.progress(yard.home), {}
   for i, group in ipairs(listOf(yard)) do
-    local mons = {}
-    for slot, name in ipairs(group.species) do
-      local species = self.world.species["SPECIES_" .. name]
-      mons[slot] = { species = species, isSeen = self.engine.Dex.isSeen(dex, species) }
-    end
     groups[i] = { name = group.name, isRare = not group.part, isOpen = PenVisitors.isOpen(group, progress),
-      mons = mons }
+      mons = self:mons(group) }
   end
   return { groups = groups, chance = PenVisitors.chance(self:level(yard), self:record(yard).honey) }
+end
+
+-- What the page of the tree shows: each HONEY, and who comes for it.
+function HomePen:tree(yard)
+  local record, rows, groups = self:record(yard), {}, PenHoney.groups(listOf(yard))
+  local progress = self.world.progress(yard.home)
+  for i, honey in ipairs(PenHoney.LIST) do
+    local group = groups[honey.rare]
+    rows[i] = { name = honey.name, price = honey.price, color = honey.color, rare = honey.rare,
+      isOn = PenHoney.isOn(record, honey), isOpen = not group or PenVisitors.isOpen(group, progress),
+      waits = group and group.name, mons = group and self:mons(group) }
+  end
+  return { rows = rows, chance = PenVisitors.chance(self:level(yard), 1), left = record.honey,
+    isFull = record.honey == PenVisitors.HONEY,
+    spread = function(row) record.honey, record.rare = PenVisitors.HONEY, row.rare end }
 end
 
 function HomePen:handlers()
@@ -182,8 +187,11 @@ function HomePen:handlers()
       if gone then PenVisitors.leave(self:record(self:here()), spot) end
       answer(ctx, gone and 1 or 0)
     end),
-    penHoney = quick(function(ctx) answer(ctx, self:record(self:here()).honey) end),
-    penSpread = quick(function() self:record(self:here()).honey = PenVisitors.HONEY end),
+    penHoney = function(ctx, adapters)
+      return self.engine.Natives.yieldHost(ctx, adapters, function(done)
+        self.world.honeys:open(self:tree(self:here()), self.engine.Runtime.getSession(), done)
+      end)
+    end,
     penSign = function(ctx, adapters)
       return self.engine.Natives.yieldHost(ctx, adapters, function(done)
         self.world.page:open(self:sign(self:here()), done)

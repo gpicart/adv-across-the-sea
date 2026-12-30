@@ -2,7 +2,7 @@
 -- piece of each kind put from the PC, by the buttons, what is stepped on, and
 -- all of it there after leaving and after going on with a saved game.
 --
---   EMERALD_ROM=<path> FIRERED_ROM=<path> DRIVER_SHARDS=4 DRIVER_SPEED=2 \
+--   EMERALD_ROM=<path> FIRERED_ROM=<path> DRIVER_SHARDS=5 DRIVER_SPEED=2 \
 --     tools/driver.sh adv_across_the_sea/tests/drivers/home_decor.lua
 --
 -- SHOT_DIR gets pictures of all of it.
@@ -174,6 +174,42 @@ local function furnish(rows)
   end
 end
 
+-- Dolls and cushions on the floor, as no base lets them.
+local function onFloor()
+  visited()
+  Kit.go(HOME, 6, 6, "up")
+  furnish({ { "PRETTY_DESK", 2, 7 } })
+  outAndIn()
+  local cushion, doll, big = number("PIKA_CUSHION"), number("PICHU_DOLL"), number("SNORLAX_DOLL")
+  for _, id in ipairs({ cushion, doll, big }) do Box.add(id, Kit.session()) end
+  decorate()
+  Kit.check(put(cushion, 5, 5, "decor-floor"), "a cushion on the floor")
+  Kit.check(put(big, 10, 5), "a big doll too")
+  Kit.check(not put(doll, 5, 5), "nothing on somebody else")
+  Kit.check(not put(doll, 8, 3), "nor before the PC")
+  Kit.check(put(doll, 3, 6), "and on a desk as ever")
+  leave()
+  Kit.shot("decor-floor-all")
+  Kit.equal(dolls(), "10,5 3,6 5,5", "the three are seen")
+  Kit.go(HOME, 5, 4, "down")
+  Kit.step("down")
+  Kit.equal(Kit.where(), HOME .. " 5,4", "nobody walks through a cushion")
+  outAndIn()
+  Kit.equal(dolls() .. " " .. count(), "10,5 3,6 5,5 4", "all there on coming back")
+  Kit.saveAndContinue()
+  U.wait(60)
+  Kit.equal(dolls() .. " " .. count(), "10,5 3,6 5,5 4", "and after going on with the game")
+  Kit.shot("decor-floor-continued")
+  decorate()
+  while Screen.actionCursor ~= 1 do Kit.tap("down", 8) end
+  Kit.tap("a", 5)
+  Kit.waitFor(function() return Screen.state == "putaway" end, 300)
+  moveTo(5, 5)
+  Kit.press("a", function() return Screen.state == "yesno" end, 40)
+  Kit.tap("a", 120)
+  Kit.equal(dolls() .. " " .. count(), "10,5 3,6 3", "and one is put away")
+end
+
 local LIVING = {
   { "TROPICAL_PLANT", 2, 2 }, { "CUTE_TV", 5, 3 }, { "PIKA_POSTER", 3, 0 }, { "BALL_POSTER", 9, 0 },
   { "PRETTY_DESK", 2, 7 }, { "PRETTY_CHAIR", 1, 6 }, { "PRETTY_CHAIR", 5, 6 }, { "PICHU_DOLL", 3, 6 },
@@ -270,7 +306,7 @@ local function oneOfEach()
   Kit.check(PcMenu._rootEntries()[3].id ~= "decorate", "and no other PC decorates")
 end
 
-local PARTS = { present, living, toys, oneOfEach }
+local PARTS = { present, living, toys, oneOfEach, onFloor }
 local first, of = (os.getenv("SHARD") or "0/1"):match("(%d+)/(%d+)")
 local parts = {}
 for i, part in ipairs(PARTS) do

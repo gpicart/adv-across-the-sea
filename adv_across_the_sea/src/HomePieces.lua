@@ -8,18 +8,52 @@ local BOARD, OAK, GOLD, QUILT = HomeCanvas.BOARD, HomeCanvas.OAK, HomeCanvas.GOL
 local GLASS, SCREEN, LIGHT = { 66, 123, 156 }, { 140, 222, 222 }, { 99, 214, 115 }
 local CASE = { { 239, 239, 247 }, { 198, 198, 214 }, { 148, 148, 173 } }
 
+-- The sheet is of a pale tint of the cover, in the light and in the shade.
+local SHEETING = { { 247, 255, 239 }, { 222, 239, 214 }, { 181, 214, 181 } }
+
+-- As large as those of the games: 24 pixels wide.  A board at the head, a
+-- pillow, and a cover that is turned back and falls over the sides.
+local BED = {
+  "...kkkkkkkkkkkkkkkkkk...",
+  "..kwwwwwwwwwwwwwwwwwWk..",
+  ".kwwWWWWWWWWWWWWWWWWWDk.",
+  ".kwWDDDDDDDDDDDDDDDDWDk.",
+  ".kwWDDDDDDDDDDDDDDDDWDk.",
+  ".kwWDkkkkkkkkkkkkkkDWDk.",
+  ".kwWkppppppppppppPPkWDk.",
+  ".kwWkppppppppppppPPkWDk.",
+  ".kwWkpppppppppppPPPkWDk.",
+  ".kwWkPppppppppPPPPPkWDk.",
+  ".kwkkkkkkkkkkkkkkkkkkDk.",
+  "..kqllllllllllllllqqQk..",
+  ".kqlllllllllllllllqqQQk.",
+  "kqqllllllllllllllqqqQQQk",
+  "kqffffffffffffffffssssQk",
+  "kfqqqqqqqqqqqqqqqqQQQQsk",
+  "=",
+  "kfffffffffffffffsssssSSk",
+  "kssssssssssssssssssssSSk",
+  "kSkkkkkkkkkkkkkkkkkkkkSk",
+  ".kkwwwwwwwwwwwwwwwwWWkk.",
+  ".kkkkkkkkkkkkkkkkkkkkkk.",
+  "..kWk..............kWk..",
+  "..kkk..............kkk..",
+}
+local SHEET, SHEETS = "kffffffffffffffffssssSSk", 11 -- where "=" is
+local LEFT = 4 -- in the middle of its two cells
+
 local function bed(c)
-  c:box(BOARD[4], 2, 47, 30, 2)
-  c:boxes({ { INK, 0, 0, 32, 48 }, { OAK[1], 1, 1, 30, 2 }, { OAK[2], 1, 3, 30, 7 }, { OAK[3], 1, 9, 30, 1 },
-    { WHITE, 2, 10, 28, 32 }, { LINEN, 2, 19, 28, 2 }, { INK, 5, 9, 22, 10 }, { WHITE, 6, 10, 20, 8 },
-    { LINEN, 6, 16, 20, 2 }, { QUILT[1], 2, 21, 28, 4 }, { QUILT[3], 2, 25, 28, 1 },
-    { QUILT[2], 2, 26, 28, 15 }, { OAK[1], 1, 41, 30, 1 }, { OAK[2], 1, 42, 30, 5 } })
-  for row = 0, 2 do
-    for column = 0, 3 - row % 2 do
-      c:stamp({ ".a.", "aba", ".b." }, { a = QUILT[1], b = QUILT[3] }, 4 + column * 7 + row % 2 * 3, 27 + row * 5)
+  local wood, quilt, sheet = OAK, QUILT, SHEETING
+  local inks = { k = INK, w = wood[1], W = wood[2], D = wood[3], p = WHITE, P = LINEN, l = quilt[1], q = quilt[2],
+    Q = quilt[3], f = sheet[1], s = sheet[2], S = sheet[3] }
+  c:boxes({ { BOARD[4], LEFT + 24, 16, 2, 17 }, { BOARD[4], LEFT + 3, 32, 20, 2 } })
+  local y = 0
+  for _, row in ipairs(BED) do
+    for _ = 1, row == "=" and SHEETS or 1 do
+      c:stamp({ row == "=" and SHEET or row }, inks, LEFT, y)
+      y = y + 1
     end
   end
-  c:box(QUILT[3], 29, 26, 1, 15)
 end
 
 -- A desk of two cells: the PC, a lamp and a book.
@@ -36,7 +70,7 @@ local function desk(c)
 end
 
 -- As high as they are, and the shadow at their feet.
-function HomePieces.bed() return HomeCanvas.picture(32, 50, bed) end
+function HomePieces.bed() return HomeCanvas.picture(32, 34, bed) end
 function HomePieces.desk() return HomeCanvas.picture(32, 34, desk) end
 
 return HomePieces

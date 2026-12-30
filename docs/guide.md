@@ -66,9 +66,9 @@ Two places can be yours, one in each region. Both have a PC, clerks, a garden an
 | Kanto | CELADON CITY, to the right of the POKéMON CENTER | ¥10,000, to the owner at the door |
 | Hoenn | Any SECRET BASE | the YARD DOOR, for ¥10,000, in its PC |
 
-In a house, the bed heals your team, and the PC has the storage of any other, DECORATE and HIRE. In a SECRET BASE, HIRE is one more line of its PC.
+ATLAS, or the professor of the region, calls about each house the first time you are there. In a house, the bed heals your team, and the PC has the storage of any other, DECORATE and HIRE. In a SECRET BASE, HIRE is one more line of its PC.
 
-**DECORATE** is as in a SECRET BASE: up to 16 pieces in each home. The DEPT. STORE of CELADON CITY sells decorations on 4F. A piece stands in one place at a time.
+**DECORATE** is as in a SECRET BASE: up to 16 pieces in each home. In a house, dolls and cushions can be on the floor too; in a SECRET BASE they go on a table or a mat. The DEPT. STORE of CELADON CITY sells decorations on 4F. A piece stands in one place at a time.
 
 **HIRE** has the clerks and what makes the yard better. You pay once for both homes, and each has them where you put them.
 
@@ -83,7 +83,7 @@ In a house, the bed heals your team, and the PC has the storage of any other, DE
 | GARDENER | waters, picks and plants again; talk to them to get the BERRIES | ¥5,000 |
 | PEN 1, 2 and 3 | more rare POKéMON, with better IVs and more of other colours | ¥10,000, ¥15,000, ¥20,000 |
 
-**The yard** is behind the back door, or the YARD DOOR. Its beds are Hoenn's: plant a BERRY, water it with the WAILMER PAIL (there is one in the yard if you have none) and it grows wherever you are. In **the pen** a wild POKéMON of the region comes each morning, each day and each night, and up to three stay. Talk to one to battle it: it leaves if you catch or beat it. The sign says who may come, and HONEY on the tree, for ¥300, brings the rare ones twice as often for three visits.
+**The yard** is behind the back door, or the YARD DOOR. Its beds are Hoenn's: plant a BERRY, water it with the WAILMER PAIL (there is one in the yard if you have none) and it grows wherever you are. In **the pen** a wild POKéMON of the region comes each morning, each day and each night, and up to three stay. Talk to one to battle it: it leaves if you catch or beat it. The sign says who may come, and HONEY on the tree brings the rare ones twice as often for three visits: SWEET any of them, for ¥300, and BABY, MEADOW, WILD and ROYAL those of one group alone, for more.
 
 For TMs and MOVE TUTOR, the BADGES are those of the region where you have the most. With Advance Movesets they have its new moves too. ITEMS and TRAINER come with [Advance Moves](https://github.com/gpicart/adv-moves).
 

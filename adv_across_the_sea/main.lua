@@ -219,8 +219,9 @@
 --     (src/PlaceCeladonYard.lua, src/HomeYard.lua, src/YardThings.lua,
 --     src/RowHomes.lua, src/HoneyTree.lua) with its garden
 --     (src/HomeGarden.lua), its pen (src/HomePen.lua, src/PenVisitors.lua,
---     src/PenArt.lua, src/PenPage.lua, src/PenScreen.lua), and what is
---     improved in it (src/HomeWorks.lua);
+--     src/PenArt.lua, src/PenPage.lua, src/PenScreen.lua) with the HONEY
+--     of its tree (src/PenHoney.lua, src/HoneyPage.lua,
+--     src/HoneyScreen.lua), and what is improved in it (src/HomeWorks.lua);
 --   * Hoenn's SECRET BASES as one more house (src/HoennBases.lua): HIRE in
 --     their PC (src/BasePc.lua), and a door for their wall (src/BaseDoor.lua,
 --     src/BaseArt.lua) to the yard they share (src/PlaceBaseYard.lua,
@@ -830,13 +831,14 @@ local function hasNewTMs(mod)
   return isOn ~= nil and isOn() == true
 end
 
--- The calls that come in.  `region(id)`: its row; `known`: contacts, trainers
--- and voyage.
+-- The calls that come in.  `region(id)`: its row; `known`: contacts, trainers,
+-- voyage and homes.
 local function installCalls(m, engine, mod, region, known)
   local calls = m.Calls.new(engine, { box = m.CallBox.new(engine), list = m.CallList, save = mod.save, region = region,
     contacts = known.contacts, mothers = known.mothers,
     trainers = known.trainers, random = math.random,
     radio = heldRadio(m, engine), hasSailed = function() return known.voyage:hasSailed() end,
+    isSold = function(name) return known.homes:isSet(name) end,
     clock = function() return clockOf(mod) end, has = { newTMs = function() return hasNewTMs(mod) end } })
   calls:install()
   mod.events:on("save.loading", function() calls:open() end)
@@ -1431,7 +1433,7 @@ return function(mod)
     { trainers = trainers, mapmaker = function() return later:news() end, dayCares = dayCares,
       mothers = mothers })
   local calls = installCalls(m, engine, mod, region, { contacts = contacts, mothers = mothers,
-    trainers = trainers, voyage = voyage })
+    trainers = trainers, voyage = voyage, homes = homes })
   local pictures = newPictures(m, engine, regions[1])
   local air = kantosAir(m, engine, mod, kanto, regions[1].region.sprites)
   local stations = { kanto = m.RadioKanto.stations(air),
