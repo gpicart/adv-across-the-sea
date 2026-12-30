@@ -35,11 +35,10 @@ end
 -- Losing sends nobody away: the team rests, and the story goes on.
 function TwoFoes:fightBeside(one, other, ally, done)
   local engine = self.engine
-  local foe, second = engine.Trainers.foeFromId(one.number), engine.Trainers.foeFromId(other.number)
+  local foe = engine.Trainers.foeFromId(one.number)
   local options = TwoFoes.options(one, other, function(result) done(result == WON) end)
   options.noWhiteout = true
-  BesidePlayer.join(engine, ally, { foe, second }, engine.Runtime.getSession(), options)
-  self:start(foe, options)
+  BesidePlayer.bring(engine, ally, foe, options, function() self:start(foe, options) end)
 end
 
 function TwoFoes.options(one, other, done)

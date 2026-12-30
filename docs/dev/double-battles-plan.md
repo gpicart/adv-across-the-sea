@@ -105,9 +105,11 @@ the first routes, where the player may have one POKéMON; and every LEADER.
    stops the player before him: she joins him. If the player has only one
    POKéMON that can battle, first she fights, and then he does.
 
-With LANCE the player brings the first three that can battle. He brings one
-DRAGONITE, five levels over the foes' best, and plays it by himself. If the
-player's three faint, the battle is lost, as with STEVEN in Hoenn.
+With LANCE the player chooses three of those that can battle, as with STEVEN
+in Hoenn. He brings three too: DRAGONITE, five levels over the foes' best, and
+CHARIZARD and GYARADOS a little below it, and plays them by himself. If the
+player's three faint, the battle is lost. (At first he had DRAGONITE alone,
+and the player brought the first three.)
 His back is a new drawing, of the size and style of STEVEN's.
 
 ### Teams

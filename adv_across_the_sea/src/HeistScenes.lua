@@ -45,7 +45,7 @@ function HeistScenes:addTrainers()
   end
   self.numbers.jessie = self:trainerOf(#PAIR + 1)
   self.trio:addTrainer(self.numbers.jessie, RocketTrio.NAMES.jessie, RocketTrio.PICTURES.jessie.number, true,
-    { { HeistStory.ally, 1 } })
+    HeistStory.teams.jessie)
 end
 
 function HeistScenes:foe(who)
@@ -56,7 +56,7 @@ end
 function HeistScenes:fight(over, ctx)
   local engine = self.engine
   local ally = { id = "jessieBeside", number = self.numbers.jessie, name = RocketTrio.NAMES.jessie,
-    species = self.trio.species["SPECIES_" .. HeistStory.ally], back = HeistStory.BACK }
+    party = self.trio:party(HeistStory.teams.jessie), back = HeistStory.BACK }
   self.trio.foes:fightBeside(self:foe("butch"), self:foe("cassidy"), ally, function(isWon)
     engine.Flags.setVar(engine.Space.store, ctx, RESULT, isWon and WON or LOST)
     over()
