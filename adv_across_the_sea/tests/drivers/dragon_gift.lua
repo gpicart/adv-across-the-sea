@@ -12,7 +12,7 @@ local SWIFT, LEER = 245, 43 -- EXTREMESPEED's number, and LEER's
 local function setUp() J.begin(SHRINE, 5, 5) end
 
 local function talk()
-  Kit.go(SHRINE, 5, 4, "up")
+  Kit.go(SHRINE, 5, 3, "up")
   U.wait(30)
   Kit.tap("a", 60)
 end
