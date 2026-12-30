@@ -68,16 +68,17 @@ local function onArrival(y)
   return { cells = { { GATE, y } }, var = "GUIDE", is = 0, steps = steps }
 end
 
--- Silver, on the way back to Elm: he comes from the east and goes on to the
--- west.
+-- Silver, on the way back to Elm: he comes from the east, where ROUTE 29 is
+-- already, and goes on to the west.
 local function silver(y)
   local aside = y == 10 and "down" or "up"
   local steps = {
     { "song", "MUS_RG_ENCOUNTER_RIVAL" },
     { "clear", "SILVER_OFF_ROAD" },
+    { "place", "silver", 50, 10 },
     { "appear", "silver" },
     { "walk", "player", "look right", "!", "wait" },
-    step({ "walk", "silver", "left", "left" }, rows(10, y), "left"),
+    step({ "walk", "silver" }, times(6, "left"), rows(10, y), "left"),
     { "say", "…You. The one from the laboratory.\\p"
       .. "He gave you a POKéMON? You?\nWhat a waste.\\p"
       .. "Don't you get it? I've got a good\none too. I'll show you!" },
@@ -90,7 +91,7 @@ local function silver(y)
     { "walk", "silver", "look right", "!", "right" },
     { "say", "Hey! Give me that!\\p…You read my name, didn't you?" },
     { "say", "SILVER: I'm going to be the strongest\nTRAINER there is. Remember it." },
-    step({ "walk", "silver" }, times(4, "left"), times(3, "up"), times(3, "left")),
+    step({ "walk", "silver" }, times(4, "left"), times(3, "up"), times(4, "left")),
     { "leave", "silver" },
     { "set", "SILVER_OFF_ROAD" },
     -- The one he took is not on Elm's table any more; he always takes one

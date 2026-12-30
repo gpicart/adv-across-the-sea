@@ -37,8 +37,7 @@ local function silver(x)
     { "say", "SILVER: …Humph!\nHe calls himself ELDER, and he's weak.\\p"
       .. "Of course he is. All that nonsense\nabout being nice to POKéMON!\\p"
       .. "I only want the strong ones. The rest\nare no use to me." },
-    { "sound", "SE_WARP_IN" },
-    { "leave", "silver" },
+    { "dark", { "sound", "SE_WARP_IN" }, { "leave", "silver" } },
     { "set", "SILVER_LEFT_TOWER" },
     { "var", "TOWER", 1 },
     { "song" },

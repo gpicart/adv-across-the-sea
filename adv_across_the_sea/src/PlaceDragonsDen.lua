@@ -119,7 +119,9 @@ return {
     },
     people = {
       ball(35, 16, "ball1", "DEN_FANG", "ITEM_DRAGON_FANG"),
-      { "clair", 14, 30, "right", hidden = "CLAIR_OFF_DEN" },
+      { "clair", 14, 30, "right", hidden = "CLAIR_OFF_DEN", talk = {
+        { "say", "CLAIR: What are you waiting for?\nGo on, to NEW BARK TOWN!" },
+      } },
       { "silver", 20, 23, "right", hidden = "SILVER_OFF_DEN", talk = SilverWeek.IN_THE_DEN },
       trainer("OBJ_EVENT_GFX_COOLTRAINER_M", "darin", 20, 8, "up", 4,
         "The shrine is the home of the MASTER\nof our clan. You can't just go in!"),
@@ -140,7 +142,7 @@ return {
       { 31, 15, "ITEM_MAX_ELIXIR", hidden = "DEN_HIDDEN_ELIXIR" },
     },
     signs = { { 18, 24, "THE SHRINE OF THE DRAGON\nFor the dragons that lived here once" } },
-    arrives = SilverWeek.DEN_ARRIVES,
+    arrives = { SilverWeek.DEN_ARRIVES[1], DragonStory.WAITS[1] },
     scenes = { { var = "DRAGONS", is = 2, steps = DragonStory.SORRY } },
   },
   {
@@ -166,7 +168,7 @@ return {
         { "say", "Do you know young LANCE? He looks just\nlike our MASTER at his age.\\p"
           .. "It runs in the family." },
       } },
-      { "clair", 4, 8, "up", hidden = "CLAIR_OFF_SHRINE" },
+      { "clair", 4, 9, "up", hidden = "CLAIR_OFF_SHRINE" },
     },
     signs = {},
   },

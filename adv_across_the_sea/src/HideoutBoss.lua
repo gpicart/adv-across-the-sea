@@ -42,13 +42,13 @@ local RIVAL = {
   { "clear", "SILVER_OFF_B3F" },
   { "appear", "silver" },
   { "walk", "player", "look left", "!", "wait" },
-  { "walk", "silver", "down", "down", "down", "down", "down", "right", "right", "right" },
+  { "walk", "silver", "down", "down", "down", "down", "down", "down", "down", "down", "right", "right", "right" },
   { "say", "SILVER: …\\pDidn't I tell you I'd finish TEAM\nROCKET?\\p"
     .. "…Tell me. Who's the guy with the cape,\nand the DRAGON POKéMON?\\p"
     .. "Mine couldn't do a thing. That I lost,\nI don't care. I'll get better ones.\\p"
     .. "It's what he said… That I don't love\nmy POKéMON, and don't trust them.\\p"
     .. "And I lost to somebody like that!\\p…Humph! I've no time for you." },
-  { "walk", "silver", "left", "left", "left", "up", "up", "up", "up", "up" },
+  { "walk", "silver", "left", "left", "left", "up", "up", "up", "up", "up", "up", "up", "up" },
   { "leave", "silver" },
   { "set", "SILVER_OFF_B3F" },
   { "var", "ROCKETS", 5 },
@@ -98,7 +98,7 @@ function HideoutBoss.officePeople(others)
   local out = hatch(10, 10, "OFFICE_OPEN", OFFICE_DOOR)
   return with(with(out, {
     { "lance", 25, 15, "right", name = "lance", hidden = "LANCE_OFF_B3F" },
-    { "silver", 4, 6, "down", name = "silver", hidden = "SILVER_OFF_B3F" },
+    { "silver", 4, 3, "down", name = "silver", hidden = "SILVER_OFF_B3F" },
     { "petrel", 8, 4, "down", name = "petrel", hidden = "PETREL_GONE" },
     { "murkrow", 7, 3, "down", name = "murkrow", hidden = "HIDEOUT_GONE", talk = {
       { "cry", "MURKROW" },
@@ -171,9 +171,11 @@ local AMBUSH = {
       .. "…This hideout is finished. But the\ntest was a success, and we have\\lbigger plans.\\p"
       .. "You'll find out what TEAM ROCKET can\ndo. Enjoy yourself while you can!" },
   } },
-  { "walk", "helper", "down", "down", "right", "right", "right", "right", "right" },
-  { "walk", "ariana", "right", "down", "down", "right", "right", "right", "right" },
+  { "walk", "helper", "down", "down", "right", "right", "right", "right", "right", "down", "down", "down",
+    "right", "right" },
   { "leave", "helper" },
+  { "walk", "ariana", "right", "down", "down", "right", "right", "right", "right", "right", "down", "down", "down",
+    "right", "right" },
   { "leave", "ariana" },
   { "set", "ARIANA_GONE" },
   { "song" },

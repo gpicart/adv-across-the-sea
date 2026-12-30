@@ -17,7 +17,7 @@ local PASSED = {
   { "sound", "SE_EXIT" },
   { "clear", "CLAIR_OFF_SHRINE" },
   { "appear", "clair" },
-  { "walk", "clair", "up", "up", "up", "up", "look right" },
+  { "walk", "clair", "up", "up", "up", "up", "up", "look right" },
   { "walk", "player", "look left" },
   { "say", "CLAIR: So how did it go? There's no\npoint in asking, is there?\\pYou failed." },
   { "walk", "clair", "wait", "wait" },
@@ -40,7 +40,7 @@ local PASSED = {
   { "walk", "player", "look up" },
   { "walk", "clair", "look up" },
   { "say", "MASTER: CLAIR… Think about what this\nchild has, and you don't." },
-  { "walk", "clair", "wait", "down", "down", "down", "down" },
+  { "walk", "clair", "wait", "down", "down", "down", "down", "down" },
   { "sound", "SE_EXIT" },
   { "leave", "clair" },
   { "set", "CLAIR_OFF_SHRINE" },
@@ -99,10 +99,10 @@ DragonStory.MASTER = {
   } },
 }
 
--- Outside, when the player comes out with the badge.
+-- Outside, when the player comes out with the badge: she waits there, and
+-- stays by the water until the player is gone.
+DragonStory.WAITS = { { "ifIs", "DRAGONS", 2, yes = { { "clear", "CLAIR_OFF_DEN" } }, no = {} } }
 DragonStory.SORRY = {
-  { "clear", "CLAIR_OFF_DEN" },
-  { "appear", "clair" },
   { "walk", "clair", "right", "right", "right", "right" },
   { "walk", "player", "look left" },
   { "say", "CLAIR: I'm sorry about before.\\pTake this. Let it be my apology." },
@@ -114,7 +114,6 @@ DragonStory.SORRY = {
     .. "And don't you dare lose there! I'd\nfeel even worse about losing to you.\\p"
     .. "Give it all you've got." },
   { "walk", "clair", "left", "left", "left", "left" },
-  { "leave", "clair" },
   { "set", "CLAIR_OFF_DEN" },
   { "clear", "CLAIR_OFF_GYM" },
   { "var", "DRAGONS", 3 },
