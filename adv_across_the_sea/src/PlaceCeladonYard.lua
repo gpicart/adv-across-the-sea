@@ -18,7 +18,9 @@ return {
   id = "FR_CELADON_HOME_YARD", mapType = 3, unnamed = true, song = "MUS_RG_CELADON", border = "x", connections = {},
   woods = { rows = 24 },
   painted = painted, things = painted.things, yard = YARD,
-  doors = { { 11, 14, "down", to = HOME, at = BACK_DOOR }, { 12, 14, "down", to = HOME, at = BACK_DOOR } },
+  -- The mat, and where who comes out is: before it, as on it the roof hides their feet.
+  doors = { { 11, 14, "down", to = HOME, at = BACK_DOOR }, { 12, 14, "down", to = HOME, at = BACK_DOOR },
+    { 11, 13, "landing", to = HOME, at = BACK_DOOR } },
   people = HomePen.addPeople(HomeYard.people(YARD), YARD),
   arrives = HomeYard.arrives(YARD),
   signs = HomePen.addSigns({}, YARD),

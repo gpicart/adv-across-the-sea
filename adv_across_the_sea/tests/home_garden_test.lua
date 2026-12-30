@@ -13,8 +13,10 @@ local yard = place.yard
 -- Its map, as gpicart painted it.
 local grid = MapGrid.new(place, {})
 for _, row in ipairs(place.people) do t.check(grid:isOpen(row[2], row[3]), row.name .. " is on the ground") end
-t.equal(home.doors[2].to .. home.doors[2].at, place.id .. "1", "the back door leads to the mat")
-for _, door in ipairs(place.doors) do t.equal(door.to .. door.at, home.id .. "2", "both cells of it lead back") end
+t.equal(home.doors[2].to .. home.doors[2].at, place.id .. "3", "the back door leads to the yard")
+local mat, out = place.doors[1], place.doors[3]
+t.equal(out[1] .. "," .. out[2] .. out[3], mat[1] .. "," .. (mat[2] - 1) .. "landing", "right before its mat")
+for _, door in ipairs(place.doors) do t.equal(door.to .. door.at, home.id .. "2", "they lead back") end
 t.equal(place.people[1].name .. " " .. place.people[5].name, "bush9 bed1", "who hides a bed is found first")
 local names = {}
 for i, bed in ipairs(yard.beds) do names[bed[1] .. "," .. bed[2]] = i end
