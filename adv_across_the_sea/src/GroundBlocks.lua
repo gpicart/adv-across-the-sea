@@ -34,12 +34,18 @@ local function side(before, after)
   return not before and 0 or not after and 2 or MIDDLE
 end
 
-local function path(grid, x, y, ground)
-  local blocks = PATHS[ground]
-  local function on(dx, dy)
-    local other = grid:ground(x + dx, y + dy)
-    return other == ground or ground == "path" and other == "sand"
+-- What a cell of a path has besides its first block: where it is one cell wide,
+-- the edge on its other side, and else a corner of grass that is not in it.
+local function secondEdge(on, blocks, first)
+  local isThin, isLow = not on(-1, 0) and not on(1, 0), not on(0, -1) and not on(0, 1)
+  if isThin or isLow then return first + (isThin and 2 or 0) + (isLow and 2 * ACROSS or 0) end
+  for i, corner in ipairs(CORNERS) do
+    local isBite = on(corner[1], 0) and on(0, corner[2]) and not on(corner[1], corner[2])
+    if isBite and blocks.bites[i] ~= first then return blocks.bites[i] end
   end
+end
+
+local function firstEdge(on, blocks)
   local column, row = side(on(-1, 0), on(1, 0)), side(on(0, -1), on(0, 1))
   if column == MIDDLE and row == MIDDLE then
     for i, corner in ipairs(CORNERS) do
@@ -47,6 +53,17 @@ local function path(grid, x, y, ground)
     end
   end
   return blocks.first + row * ACROSS + column
+end
+
+local function path(grid, x, y, ground)
+  local blocks = PATHS[ground]
+  local function on(dx, dy)
+    local other = grid:ground(x + dx, y + dy)
+    return other == ground or ground == "path" and other == "sand"
+  end
+  local first = firstEdge(on, blocks)
+  local second = ground == "path" and secondEdge(on, blocks, first)
+  return second and HostTiles.shore(first, second) or first
 end
 
 local SIGN = 0x003
@@ -93,6 +110,16 @@ local function ledge(grid, x, y)
   return grid:isOpen(x + 1, y) and blocks[3] or blocks[2]
 end
 
+-- A ledge across a path, where the path ends beside it: its block has sand from
+-- side to side, so it goes over the edge of the path.  A painted map has it in
+-- its own block.
+function GroundBlocks.ledgeAt(grid, x, y)
+  if grid.blockAt then return nil end
+  if grid:letter(x, y) ~= "V" or ledge(grid, x, y) ~= LEDGES.V[2] then return nil end
+  local isMiddle = grid:ground(x - 1, y) == "path" and grid:ground(x + 1, y) == "path"
+  return not isMiddle and LEDGES.V[2] or nil
+end
+
 -- Those of the sides: where they begin, and further down.
 local SIDE_LEDGES = { ["<"] = { 0x083, 0x085 }, [">"] = { 0x084, 0x086 } }
 
@@ -134,7 +161,7 @@ local function floor(grid, x, y)
   local other = FrostBlocks.at(grid, x, y) or RockBlocks.at(grid, x, y) or PlateauBlocks.at(grid, x, y)
     or WoodBlocks.at(grid, x, y) or CityBlocks.at(grid, x, y) or HedgeBlocks.at(grid, x, y)
   if other then return other end
-  if LEDGES[letter] then return ledge(grid, x, y) end
+  if LEDGES[letter] and not GroundBlocks.ledgeAt(grid, x, y) then return ledge(grid, x, y) end
   if SIDE_LEDGES[letter] then return sideLedge(grid, x, y) end
   if ground == "sand" then return BeachBlocks.at(grid, x, y) end
   if PATHS[ground] then return path(grid, x, y, ground) end

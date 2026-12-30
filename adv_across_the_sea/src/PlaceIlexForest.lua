@@ -63,8 +63,8 @@ return {
     DDDD,,,,,,DDDDDDDD,bDDDDDDv,vvDDDDDDDD
     DDDD,,,,,,DDDD,,,m,bDDDDDD,,,,,,,bDDDD
     DDDD,,,,,,DDDD,,bbbbDDDDDD,,bbbb,,DDDD
-    DDDD,,,,bbbb,,,,DDDDbbDDDD,bDDDDb,DDDD
-    DDDD,m,,,,,,,,m,DDDDb,DDDD,bDDDDb,DDDD
+    DDDD,....bbb,,,,DDDDbbDDDD,bDDDDb,DDDD
+    DDDDm....,,,,,m,DDDDb,DDDD,bDDDDb,DDDD
     DDDDff,,ooooooDDDDDDb,ffbb,bDDDDb,DDDD
     DDDD,,ffooooooDDDDDDbbf,,,,bDDDDb,DDDD
     DDDDDDDDoooooo,,m,,,,,,m,bDDDDDDb,DDDD

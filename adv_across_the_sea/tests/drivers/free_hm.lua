@@ -1,7 +1,8 @@
 -- FREE HM by the buttons: one MAGIKARP that knows none of the moves, with the
 -- eight HMs in the bag.  Trees, rocks, boulders, waterfalls and water in each
 -- region, without the badge, with OFF and with both; DIVE both ways; FLASH
--- and FLY from the party menu, FLY from the POKéPAD's MAP; and an HM's move
+-- from the party menu of a dark cave, FLY from the POKéPAD's MAP and, with
+-- MENU on CLASSIC, from the party menu; and an HM's move
 -- that is forgotten.
 --
 --   EMERALD_ROM=<path> FIRERED_ROM=<path> tools/driver.sh adv_across_the_sea/tests/drivers/free_hm.lua
@@ -9,17 +10,20 @@
 -- SHOT_DIR gets a picture of each scene.  PART=<name> runs one part alone.
 local Kit = dofile(debug.getinfo(1, "S").source:match("^@(.*/)") .. "kit.lua")
 local M, U, check, equal = Kit.M, Kit.U, Kit.check, Kit.equal
-local MAGIKARP, FIRST_HM, LAST_HM, POUND = 129, 339, 346, 1
+local MAGIKARP, PIDGEY, FIRST_HM, LAST_HM, POUND = 129, 16, 339, 346, 1
 local MOVES = { "CUT", "FLY", "SURF", "STRENGTH", "FLASH", "ROCK_SMASH", "WATERFALL", "DIVE" }
 local SIDES = { { 0, 1, "up" }, { 0, -1, "down" }, { 1, 0, "left" }, { -1, 0, "right" } }
 local HOME = { "EM_PETALBURG_CITY", 15, 16 }
 local FieldMoves, options
 
-local function setOption(on)
+-- An option of two values.
+local function choice(key, value)
   for _, row in ipairs(options.ROWS) do
-    if row.key == "freeHm" and (options:get("freeHm") == "on") ~= on then options:step(row, 1) end
+    if row.key == key and options:get(key) ~= value then options:step(row, 1) end
   end
 end
+
+local function setOption(on) choice("freeHm", on and "on" or "off") end
 
 -- Of the region the player is in: each has its own.
 local function setBadges(on)
@@ -229,12 +233,15 @@ local function dive()
   U.wait(60)
 end
 
--- The row of the MAGIKARP's menu, chosen; nil when it is not there.
-local function choose(name)
+-- The row of a menu of the team, chosen; nil when it is not there.  `slot`:
+-- whose, the first's by default.
+local function choose(name, slot)
   local party = require("src.ui.game3.party_menu")
   party.show(Kit.session().party, nil, { session = Kit.session() })
   U.wait(50)
+  for _ = 2, slot or 1 do Kit.tap("down", 10) end
   Kit.tap("a", 30)
+  equal(party.cursor, slot or 1, "the menu is of the one in place")
   for at, action in ipairs(party.ACTIONS or {}) do
     local label = type(action) == "table" and action.label or action
     if label == name then
@@ -259,6 +266,7 @@ local function flash(name, map)
   Kit.tap("a", 60)
   Kit.finish("a")
   check(Kit.flag(lit), name .. " lights the cave")
+  check(not choose("FLASH"), name .. " is no row once it is lit")
   U.wait(120)
   Kit.shot(name)
 end
@@ -336,10 +344,18 @@ local function flights()
   closeMap("from FLY's")
   openMap()
   lands("MAP", "RUSTBORO CITY", "EM_RUSTBORO_CITY")
-  if check(choose("FLY"), "FLY is a row") then
+  check(not choose("FLY"), "with the POKéPAD, FLY is no row")
+  check(not choose("FLASH"), "nor FLASH where nothing is dark")
+  choice("menu", "classic")
+  M.Party.giveMon(Kit.session(), PIDGEY, 12, nil)
+  check(not choose("FLY"), "with CLASSIC, FLY is no row of who cannot learn it")
+  if check(choose("FLY", 2), "and it is one of who can") then
+    Kit.shot("fly-row")
     Kit.tap("a", 30)
     lands("the team", "PETALBURG CITY", HOME[1])
   end
+  choice("menu", "pokepad")
+  table.remove(Kit.session().party)
   Kit.go("EM_GRANITE_CAVE_B1F", 5, 5)
   Kit.finish()
   equal(openMap().mode, "wall", "in a cave MAP is")

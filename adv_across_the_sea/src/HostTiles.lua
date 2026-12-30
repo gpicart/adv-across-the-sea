@@ -242,11 +242,13 @@ local function reef(own, from, seen)
 end
 
 -- The sand of a shore, over what `foam` has: the grass is what the block of
--- its side has and the sand has not.
+-- its side has and the sand has not.  `foam` may be another edge of grass, and
+-- what is grass there stays.
 function HostTiles:shoreOver(foam, block)
   local out, sand = {}, self:block(SAND, "under")
   local grass = self:block(GREENS[math.floor(block % STEP / GREEN)], "under")
-  for at, color in pairs(foam) do out[at] = grass[at] ~= sand[at] and grass[at] or color end
+  local lawn = self:colorsOf(GRASS)
+  for at, color in pairs(foam) do out[at] = not lawn[color] and grass[at] ~= sand[at] and grass[at] or color end
   return out
 end
 

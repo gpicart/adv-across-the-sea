@@ -110,7 +110,8 @@ t.equal(("%X %X %X"):format(GroundBlocks.at(pond, 1, 2), GroundBlocks.at(pond, 2
 t.equal(line(4, 6, 8), "800008 800009 800008", "the grass below it, with the rim of the sea")
 t.equal(line(2, 2, 3) .. " " .. line(3, 2, 3), "008 009 010 011", "the grass repeats two by two")
 t.equal(line(5, 2, 6), "0D3 0D4 0D4 0D4 0D5", "a path's upper side")
-t.equal(line(6, 2, 7), "0E3 0E4 104 0DC 103 0D5", "its lower one, with a bite in each corner")
+t.equal(line(6, 2, 7), "0E3 0E4 104 0DC 15B103 1570D5",
+  "its lower one, with a bite in each corner, and two where the path is narrow after it")
 t.equal(line(6, 8, 8) .. " " .. line(5, 7, 7), "003 004", "a sign and flowers")
 
 -- A big city: paving, its darker stones, and a railing around them.
