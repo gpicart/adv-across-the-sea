@@ -90,6 +90,14 @@ t.equal((fight(1, 2)), "RATTATA20 ZUBAT18 RATTATA18 / MACHOP18 MACHOP19 MACHOP20
 map.current = "FR_CELADON_CITY_GYM"
 t.equal((fight(1, 2)), "RATTATA20 RATTATA18 RATTATA18 / MACHOP18 MACHOP19 MACHOP20", "of their own in a GYM")
 
+-- Another mod knows how many are lent.
+local lent, build = {}, trainers.foeFromId
+trainers.foeFromId = function(id) lent[#lent + 1] = tostring(rows[id].lent) return build(id) end
+fight(1, 2)
+trainers.foeFromId = build
+t.check(table.concat(lent, " "):find("1", 1, true) and table.concat(lent, " "):find("2", 1, true)
+  and rows[1].lent == nil, "how many are lent, only meanwhile: " .. table.concat(lent, " "))
+
 -- What fails does not leave the row changed.
 local own = trainers.foeFromId
 trainers.foeFromId = function(id) if #rows[1].party > 1 then error("no team") end return own(id) end
