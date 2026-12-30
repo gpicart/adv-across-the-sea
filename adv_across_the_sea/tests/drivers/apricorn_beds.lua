@@ -7,7 +7,7 @@
 --
 -- SHOT_DIR gets pictures of all of it.
 local Kit = dofile(debug.getinfo(1, "S").source:match("^@(.*/)") .. "kit.lua")
-local M, U = Kit.M, Kit.U
+local U = Kit.U
 local Apricorns = require("mods.adv_across_the_sea.src.Apricorns")
 local HomeYard = require("mods.adv_across_the_sea.src.HomeYard")
 local Homes = require("mods.adv_across_the_sea.src.Homes")
@@ -105,7 +105,8 @@ local function tended()
   Kit.shot("apri-blossom")
   Trees.timeUpdate(session, DAY + 60)
   local gardener = JOHTOS.gardener
-  Kit.go(JOHTO, gardener[1] + (gardener[3] == "right" and 1 or -1), gardener[2], gardener[3] == "right" and "left" or "right")
+  local side = gardener[3] == "right" and 1 or -1
+  Kit.go(JOHTO, gardener[1] + side, gardener[2], side == 1 and "left" or "right")
   Kit.finish()
   Kit.tap("a", 60)
   Kit.press("a", function() return Kit.wasSaid("That's all for now") end, 400)
