@@ -163,6 +163,8 @@ local function champion()
   Kit.check(Songs.isTheMaps(), "with the song of home")
   Kit.check(flag("CHAMPION"), "CHAMPION of Johto")
   local stamps = M.Session.modData.adv_across_the_sea.leagues or {}
+  local wins = M.Session.modData.adv_across_the_sea.wins or {}
+  Kit.equal(#wins .. " " .. (wins[1] or {}).number .. (wins[1] or {}).region, "1 1johto", "written for the poster")
   Kit.check(stamps.johto and not stamps.hoenn, "with its stamp on the passport")
   Kit.check(not Kit.flag(M.Constants.of("emerald").flags.byName.FLAG_SYS_GAME_CLEAR), "and not of Hoenn")
   Kit.check(not flag("WILL_BEATEN") and flag("WILL_WAITS") and J.var("LEAGUE_ROOM") == 0, "they all wait again")

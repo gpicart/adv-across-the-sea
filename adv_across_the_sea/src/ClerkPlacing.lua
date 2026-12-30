@@ -2,6 +2,9 @@
 -- decoration is, on Emerald's own screen: moved over the room, put down, or
 -- taken away with PUT AWAY.  For its rules a clerk is a doll that stands on
 -- the open floor, with a number no decoration has.
+local folder = (...):gsub("[^.]+$", "")
+local WallThings = require(folder .. "WallThings")
+
 local ClerkPlacing = {}
 ClerkPlacing.__index = ClerkPlacing
 
@@ -16,23 +19,29 @@ local WORDS = {
   gText_ReturnDecorationToPC = "Send the %s away?",
   gText_DecorationReturnedToPC = "The %s is off.\nHIRE calls them back.",
 }
--- And of the door of a SECRET BASE.
-local OF_DOOR = {
+-- And of a thing (src/HomeThings.lua), which says itself where it goes.
+local OF_THING = {
   gText_PlaceItHere = "Put the %s here?",
-  gText_CantBePlacedHere = "It goes on a free wall, with\nroom before it.",
   gText_CancelDecorating = "Leave the %s as before?",
-  gText_ReturnDecorationToPC = "Take the %s down?",
-  gText_DecorationReturnedToPC = "The %s is down.\nHIRE puts it up again.",
+  gText_ReturnDecorationToPC = "Put the %s away?",
+  gText_DecorationReturnedToPC = "The %s was put away.\nHIRE brings it back.",
 }
 
--- `engine`: Decorations, DecorBox, DecorScreen, Fade, Player, RomText and
+local function wordsOf(clerk)
+  if not clerk.isThing then return WORDS end
+  local out = { gText_CantBePlacedHere = clerk.cant }
+  for key, text in pairs(OF_THING) do out[key] = text end
+  return out
+end
+
+-- `engine`: Collision, Decorations, DecorBox, DecorScreen, Fade, Player, RomText and
 -- SecretBase; `clerks`: src/HomeClerks.lua; `list`: its LIST; `sprite(who)`:
 -- the number of a picture.
 function ClerkPlacing.new(engine, clerks, list, sprite)
   local self = setmetatable({ engine = engine, clerks = clerks, pieces = {} }, ClerkPlacing)
   for i, clerk in ipairs(list) do
     self.pieces[FIRST + i] = { id = clerk.id, sprite = sprite(clerk.who), name = clerk.name,
-      title = clerk.title, words = clerk.isDoor and OF_DOOR or WORDS }
+      title = clerk.title, onWall = clerk.onWall, words = wordsOf(clerk) }
   end
   function self.words(...) return self:text(...) end
   return self
@@ -79,12 +88,27 @@ function ClerkPlacing:canStand(grid, place)
     and not (place.x == place.initialX and place.y == place.initialY)
 end
 
+function ClerkPlacing:canGo(piece, grid, place)
+  if piece.onWall then return WallThings.fits(self.engine, grid, place.x, place.y) end
+  return self:canStand(grid, place)
+end
+
+-- Whether a decoration put there would hide what hangs on the wall.
+function ClerkPlacing:hides(place, id)
+  for _, piece in pairs(self.pieces) do
+    local x, y
+    if piece.onWall then x, y = self.clerks:spot(piece.id) end
+    if x and WallThings.isOver(self.engine.Decorations, place, id, x, y) then return true end
+  end
+  return false
+end
+
 function ClerkPlacing:wrapPutting()
   local decor, base = self.engine.Decorations, self.engine.SecretBase
   local canPlace, record, setDecoration = decor.canPlace, decor.record, base.setDecoration
   function decor.canPlace(grid, place, id)
-    if self.pieces[id] then return self:canStand(grid, place) end
-    return canPlace(grid, place, id)
+    if self.pieces[id] then return self:canGo(self.pieces[id], grid, place) end
+    return not self:hides(place, id) and canPlace(grid, place, id)
   end
   function decor.record(list, id, x, y)
     local piece = self.pieces[id]
