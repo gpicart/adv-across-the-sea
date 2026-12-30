@@ -11,7 +11,7 @@ PenScreen.__index = PenScreen
 
 PenScreen.SEEN = 2 -- groups in sight
 
-local S, C, ink = PadPainter.SCREEN, PadPainter.COLORS, PadPainter.ink
+local S, ink = PadPainter.SCREEN, PadPainter.ink
 local HEAD, NOTE, RARE = ink("383c54", nil, true), ink("8c8468", nil, true), ink("be2c2c", nil, true)
 local GRID = { x = 16, y = 31, width = 197, pitch = 33, group = 50, top = 14 }
 local BAR = { x = S.x + S.width - 5, y = 34, height = 90 }

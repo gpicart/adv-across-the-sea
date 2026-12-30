@@ -85,7 +85,7 @@ ATLAS, or the professor of the region, calls about each house the first time you
 | GARDENER | waters, picks and plants again; talk to them to get the BERRIES | ¥5,000 |
 | PEN 1, 2 and 3 | more rare POKéMON, with better IVs and more of other colours | ¥10,000, ¥15,000, ¥20,000 |
 
-**The yard** is behind the back door, or the YARD DOOR. Its beds are Hoenn's: plant a BERRY, water it with the WAILMER PAIL (there is one in the yard if you have none) and it grows wherever you are. In **the pen** a wild POKéMON of the region comes each morning, each day and each night, and up to three stay. Talk to one to battle it: it leaves if you catch or beat it. The sign says who may come, and HONEY on the tree, for ¥300, brings the rare ones twice as often for three visits.
+**The yard** is behind the back door, or the YARD DOOR. Its beds are Hoenn's: plant a BERRY, water it with the WAILMER PAIL (there is one in the yard if you have none) and it grows wherever you are. In **the pen** a wild POKéMON of the region comes each morning, each day and each night, and up to three stay. Talk to one to battle it: it leaves if you catch or beat it. The sign says who may come, and HONEY on the tree brings the rare ones twice as often for three visits: SWEET any of them, for ¥300, and BABY, MEADOW, WILD and ROYAL those of one group alone, for more.
 
 For TMs and MOVE TUTOR, the BADGES are those of the region where you have the most. With Advance Movesets they have its new moves too. ITEMS and TRAINER come with [Advance Moves](https://github.com/gpicart/adv-moves).
 

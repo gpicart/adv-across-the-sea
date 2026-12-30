@@ -15,7 +15,7 @@ local LAYER, FRAME = "across_the_sea_honey", 1 / 60
 local BACK, NEXT = { "B", "Back" }, { { "A", "Next" } }
 local ASK, GONE = "Spread %s HONEY on the tree for %s?", " The %s HONEY on it will be gone."
 local ANY = "It smells wonderful! For the next three visits, rare POKéMON come twice as often."
-local SOME = "It smells wonderful! For the next three visits, rare POKéMON come twice as often, all of them of this kind."
+local SOME = ANY:gsub("%.$", "") .. ", all of them of this kind."
 
 function HoneyPage.new(engine)
   local self = setmetatable({ engine = engine, arrows = HeldArrows.new(), talk = PadBagTalk.new(engine),

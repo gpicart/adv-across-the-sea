@@ -256,8 +256,9 @@
 --     src/HomeYard.lua, src/YardThings.lua, src/RowHomes.lua,
 --     src/HoneyTree.lua) with its garden
 --     (src/HomeGarden.lua), its pen (src/HomePen.lua, src/PenVisitors.lua,
---     src/PenArt.lua, src/PenPage.lua, src/PenScreen.lua), and what is
---     improved in it (src/HomeWorks.lua);
+--     src/PenArt.lua, src/PenPage.lua, src/PenScreen.lua) with the HONEY
+--     of its tree (src/PenHoney.lua, src/HoneyPage.lua,
+--     src/HoneyScreen.lua), and what is improved in it (src/HomeWorks.lua);
 --   * Hoenn's SECRET BASES as one more house (src/HoennBases.lua): HIRE in
 --     their PC (src/BasePc.lua), and a door for their wall (src/BaseDoor.lua,
 --     src/BaseArt.lua) to the yard they share (src/PlaceBaseYard.lua,

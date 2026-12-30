@@ -12,7 +12,7 @@ HoneyScreen.__index = HoneyScreen
 local S, ink = PadPainter.SCREEN, PadPainter.ink
 local RIGHT = S.x + S.width - 6
 local ROW = { x = 17, y = 33, width = 130, height = 20, pitch = 19, jar = 13, name = 30, price = 125, text = 3 }
-local GRID = { x = 156, y = 32, pitch = 33, across = 2 }
+local GRID = { x = 156, y = 31, pitch = 33, across = 2 }
 local CARD = { x = 152, y = 33, width = 71, height = 96, text = 78, pitch = 11 }
 local INK = { word = ink("383c54", nil, true), chosen = ink("be2c2c", nil, true), note = ink("7c7c84", nil, true),
   dear = ink("b8a888", nil, true), on = ink("a06414", nil, true) }

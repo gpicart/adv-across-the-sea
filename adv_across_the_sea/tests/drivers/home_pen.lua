@@ -14,15 +14,17 @@ local HomePen = require("mods.adv_across_the_sea.src.HomePen")
 local HomeYard = require("mods.adv_across_the_sea.src.HomeYard")
 local Homes = require("mods.adv_across_the_sea.src.Homes")
 local PenPage = require("mods.adv_across_the_sea.src.PenPage")
+local HoneyPage = require("mods.adv_across_the_sea.src.HoneyPage")
 local Dex, PcMenu = require("src.core.game3.dex"), require("src.ui.game3.pc_menu")
 local Objects, Pokemon = require("src.core.game3.objects"), require("src.core.game3.pokemon")
 local SPECIES = require("src.core.game3.constants").of("emerald").species.byName
 local BagMenu = require("src.ui.game3.bag_menu")
 local ITEMS = require("src.core.game3.constants").of("emerald").items.byName
+local REGION = require("mods.adv_across_the_sea.src.Regions")[1].flags -- Kanto's
 local BALLS = 2 -- the pocket
 local HOME, YARD, PLACE = CeladonHouse.INSIDE, CeladonHouse.YARD, Homes.places[2].yard
 local SPOTS = PLACE.pen.spots
-local now, pen, hire, sign = { year = 2026, yday = 9, hour = 5 }, nil, nil, nil
+local now, pen, hire, sign, tree = { year = 2026, yday = 9, hour = 5 }, nil, nil, nil, nil
 
 local pass, openHire, openSign = HomePen.pass, HirePage.open, PenPage.open
 function HomePen.pass(self)
@@ -32,6 +34,11 @@ end
 function HirePage.open(self, ...)
   hire = self
   return openHire(self, ...)
+end
+local openTree = HoneyPage.open
+function HoneyPage.open(self, ...)
+  tree = self
+  return openTree(self, ...)
 end
 function PenPage.open(self, ...)
   sign = self
@@ -158,26 +165,66 @@ local function catches()
   Kit.equal(#record().visitors .. " " .. inSight(), "2 2", "and is no longer in the pen")
 end
 
+local function badges(count)
+  local flags = require("src.core.game3.constants").of("firered").flags.byName
+  for i = 1, 8 do Kit.setFlag(REGION + flags[("FLAG_BADGE%02d_GET"):format(i)], i <= count) end
+end
+
+-- To a row of the tree's page.
+local function toHoney(name)
+  while tree:view().rows[tree.cursor].name ~= name do Kit.tap("down", 10) end
+end
+
+local function touches()
+  Kit.tap("a", 60)
+  Kit.check(tree and tree.isOpen, "the tree opens a page")
+end
+
 local function honey()
   visited()
-  Kit.session().money = 500
+  badges(4)
+  for _, name in ipairs({ "PICHU", "CLEFFA", "EEVEE", "CHANSEY", "DITTO" }) do
+    Dex.setSeen(Kit.session().dex, SPECIES["SPECIES_" .. name])
+  end
+  Kit.session().money = 1500
   face(5, 7, "up")
-  Kit.tap("a", 60)
-  Kit.shot("pen-honey-1")
-  Kit.press("a", function() return record().honey == 3 end, 60)
-  Kit.equal(Kit.session().money .. " " .. record().honey, "200 3", "HONEY, for three")
-  U.wait(40)
-  Kit.shot("pen-honey-2")
+  touches()
+  Kit.shot("pen-honey-sweet")
+  toHoney("BABY")
+  Kit.shot("pen-honey-baby")
+  toHoney("WILD")
+  Kit.shot("pen-honey-wild")
+  Kit.tap("a", 20)
+  Kit.shot("pen-honey-not-yet")
+  Kit.tap("a", 20)
+  toHoney("MEADOW")
+  Kit.shot("pen-honey-meadow")
+  Kit.tap("a", 20)
+  Kit.shot("pen-honey-ask")
+  Kit.tap("a", 20)
+  Kit.shot("pen-honey-spread")
+  Kit.equal(Kit.session().money .. " " .. record().honey, "500 3", "HONEY, for three")
+  Kit.tap("a", 40)
+  Kit.check(not tree.isOpen and not Kit.busy(), "and one walks on")
+  Kit.saveAndContinue()
   Kit.finish()
-  Kit.tap("a", 60)
-  Kit.check(Kit.wasSaid("three more POKéMON"), "it says for how many")
-  Kit.shot("pen-honey-3")
-  Kit.finish()
-  record().honey = 0
-  Kit.tap("a", 60)
-  Kit.press("a", function() return Kit.wasSaid("don't have enough") end, 60)
-  Kit.finish()
-  Kit.equal(Kit.session().money .. " " .. record().honey, "200 0", "no money, no HONEY")
+  face(4, 7, "up")
+  touches()
+  Kit.shot("pen-honey-on")
+  Kit.equal(tree:view().rows[3].price, "3 LEFT", "it says for how many, also after CONTINUE")
+  toHoney("SWEET")
+  Kit.tap("a", 20)
+  Kit.shot("pen-honey-instead")
+  Kit.tap("a", 20)
+  Kit.equal(Kit.session().money .. tostring(record().rare), "200nil", "another in its place")
+  Kit.tap("a", 40)
+  touches()
+  toHoney("BABY")
+  Kit.tap("a", 20)
+  Kit.equal(Kit.session().money .. " " .. tree.said.text, "200 You don't have enough money.", "no money, no HONEY")
+  Kit.tap("b", 20)
+  Kit.tap("b", 40)
+  Kit.check(not Kit.busy(), "left with B")
 end
 
 local function reads()
