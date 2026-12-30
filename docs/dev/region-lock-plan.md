@@ -70,7 +70,10 @@ With the row on the region is as its game made it:
 - LEVELS (by the BADGES of the other regions) does nothing, and is hidden.
 - The first trip does not turn on Advance Scaling.
 - If the player has Advance Scaling on, it looks only at who can battle, never
-  at the BOXES, and never past the next LEADER's level.
+  at the BOXES, and never past the next LEADER's level. A boss (LEADERS, rivals,
+  the League...) goes on up to the limit, where the player's own stop: with +2
+  over a level that ended at the LEADER's, a team at the limit was three levels
+  over PRYCE (gpicart, 2026-12-30).
 - Advance Difficulty trains a team by the number of BADGES: it gets those of the
   region alone.
 - ATLAS goes by who can battle too.
