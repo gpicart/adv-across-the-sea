@@ -21,8 +21,9 @@ local BAR = { x = 136, y = 36, height = 90 }
 local CARD = { x = 141, y = 33, width = 82, height = 96, margin = 5 }
 local INSIDE = { x = CARD.x + CARD.margin, right = CARD.x + CARD.width - CARD.margin,
   width = CARD.width - CARD.margin * 2 }
-local HEAD = { y = CARD.y + CARD.margin, icon = 3, beside = INSIDE.x + PadPieces.SLOT + 5, second = 16,
-  mark = INSIDE.right - MoveCategory.WIDTH } -- where a machine's category goes
+local HEAD = { y = CARD.y + CARD.margin, icon = 3, beside = INSIDE.x + PadPieces.SLOT + 3, second = 16,
+  mark = INSIDE.right - MoveCategory.WIDTH, -- where a machine's category goes
+  apart = 1 } -- the PP's number from its label
 local TEXT = { y = 74, pitch = 11, tight = 10, lines = 5, closest = 8 } -- closer together when they fill the card
 local MANY = { label = 73, box = 86, height = 17, total = 104, left = 115 }
 
@@ -75,6 +76,14 @@ function PadShopScreen:drawList(view)
   end
 end
 
+-- A machine's number, or the PP a move of a tutor's has.  A whole space in
+-- "PP 15" would take it under the mark of the category.
+function PadShopScreen:drawName(card, y)
+  if not card.points then return self.font.draw(card.name, HEAD.beside, y, INK.word) end
+  self.font.draw("PP", HEAD.beside, y, INK.note)
+  self.font.draw(card.points, HEAD.beside + self.font.measure("PP", INK.note) + HEAD.apart, y, INK.word)
+end
+
 -- Beside its picture: a machine's number and its type, or how many there are.
 function PadShopScreen:drawHead(card)
   local x, y = INSIDE.x, HEAD.y
@@ -85,7 +94,7 @@ function PadShopScreen:drawHead(card)
     self.pieces:drawItem(card.icon, x + HEAD.icon, y + HEAD.icon)
   end
   if card.move then
-    self.font.draw(card.name, HEAD.beside, y, INK.word)
+    self:drawName(card, y)
     if card.move.category then self.categories:draw(card.move.category, HEAD.mark, y + 2) end
     PadTypes.drawBadge(self.engine, self.frame, card.move.type, HEAD.beside, y + HEAD.second - 1)
   elseif card.owned then
