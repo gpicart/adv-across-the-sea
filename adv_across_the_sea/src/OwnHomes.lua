@@ -13,6 +13,7 @@ local DecorCounter = require(folder .. "DecorCounter")
 local DecoratedRoom = require(folder .. "DecoratedRoom")
 local HoennBases = require(folder .. "HoennBases")
 local HirePage = require(folder .. "HirePage")
+local HoneyPage = require(folder .. "HoneyPage")
 local HomeClerks = require(folder .. "HomeClerks")
 local HomeDecor = require(folder .. "HomeDecor")
 local HomeGarden = require(folder .. "HomeGarden")
@@ -114,7 +115,7 @@ end
 function OwnHomes:openPens()
   local engine = self.engine
   self.pen = HomePen.new(engine, { places = self.region.places, save = self.save, now = self.now,
-    species = self.names.species.byName, page = PenPage.new(engine),
+    species = self.names.species.byName, page = PenPage.new(engine), honeys = HoneyPage.new(engine),
     progress = function(mapId) return self:progress(mapId) end, isSet = function(name) return self:isSet(name) end,
     setFlag = function(...) self:setFlag(...) end })
   PenArt.install(engine, PenVisitors.MOST, function(spot) return self.pen:speciesAt(spot) end, love.timer.getTime)

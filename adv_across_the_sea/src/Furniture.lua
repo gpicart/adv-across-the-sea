@@ -116,7 +116,7 @@ Furniture.pieces = {
   computer = { rows = { { 0x06D, 0x06E }, { 0x075, 0x076 }, { 0x07D, 0x07E } } },
   healer = { pair = "oak_lab", rows = { { 0x2B8, 0x2B9 }, { 0x2C0, 0x2C1 }, { 0x2DC, 0x2DD } }, solid = NOBODY },
   -- Those of a house of the player's; `p` is where the PC is.
-  homeBed = { draw = HomePieces.bed, high = 3, flat = true, solid = { "..", "##", "##" } },
+  homeBed = { draw = HomePieces.bed, high = 2, flat = true, solid = { "..", "##" } },
   homeDesk = { draw = HomePieces.desk, high = 2, flat = true, solid = { "..", "p#" } },
   -- On the wall.
   window = { rows = { { 0x021, 0x022 }, { 0x029, 0x02A } } },

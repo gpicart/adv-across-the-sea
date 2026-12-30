@@ -17,15 +17,17 @@ local decor = { PRIMARY = FIRST, MAX_SECRET_BASE = 16,
     return Behaviors.id(tile == BALLOON and "SECRET_BASE_BALLOON" or "HOLDS_SMALL_DECORATION")
   end,
   isBeh = function(behavior, name) return behavior == Behaviors.id(name) end,
-  isSprite = function(id) return id >= 76 end,
-  canPlace = function() return true end, showOnMap = function() return true end,
+  isSprite = function(id) return id >= 76 end, dims = function() return 1, 1 end,
+  canPlace = function(grid) return not grid.isBase end, showOnMap = function() return true end,
   context = function(_, isRoom) return isRoom and "bedroom" or "base" end,
   inUse = function() return { true }, {} end,
 }
 local pair = Homes.tag .. home.id
 local engine = { Behaviors = Behaviors, Decorations = decor, Map = { current = home.id }, Tiles = { _pairs = {} },
   Interactions = { behaviors = {}, layers = { [pair] = {} } },
-  Field = {}, SecretBase = { fieldGrid = function() return { metatile = function() return 7 end } end,
+  Field = {}, SecretBase = { fieldGrid = function() return { metatile = function() return 7 end,
+    behavior = function(x) return x == 1 and 0 or 9 end } end,
+    initDecorationSprites = function(_, _, grid) return grid.behavior(1, 1) .. " " .. grid.behavior(2, 1) end,
     onMapLoad = function() end, startScript = function(name) return name end },
   DecorBox = { inventories = function() return { [6] = { 77, 77, 77, 80 } } end } }
 
@@ -97,6 +99,16 @@ local inBase, inRoom = decor.inUse({}, 6)
 t.check(inBase[1] and inBase[2] and not inBase[3] and #inRoom == 0, "one in the base, one in the house, one free")
 for i = 1, 14 do list.items[i] = 77 end
 t.check(not decor.canPlace({}, {}, 77) and decor.canPlace({}, {}, 4), "fourteen dolls, and other things")
+for i = 1, 14 do list.items[i] = 0 end
+local function floor(behavior, who)
+  return { isBase = true, behavior = function() return behavior end, objectAt = function() return who end }
+end
+local free, spot = floor(0), { x = 1, y = 1 }
+t.check(decor.canPlace(free, spot, 77) and not decor.canPlace(free, spot, 4), "a doll on the floor, and no poster")
+t.check(not decor.canPlace(floor(0, 3), spot, 77) and not decor.canPlace(floor(0, 0), spot, 77), "but on nobody")
+t.check(not decor.canPlace(floor(Behaviors.id("SECRET_BASE_TRAINER_SPOT")), spot, 77), "nor where the way is kept free")
+t.equal(engine.SecretBase.initDecorationSprites(0, {}), Behaviors.id("HOLDS_LARGE_DECORATION") .. " 9",
+  "and it is shown there")
 t.check(HomeDecor.decorates(Homes, home.id) and not HomeDecor.decorates(Homes, "FR_CELADON_CITY"), "which maps")
 engine.Map.current = "FR_CELADON_CITY"
 t.equal(decor.context({}, true) .. " " .. decor.context({}, false), "bedroom base", "nothing changes anywhere else")

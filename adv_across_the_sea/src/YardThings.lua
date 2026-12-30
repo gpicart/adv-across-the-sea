@@ -49,12 +49,13 @@ local function board()
     c:box(WOOD[4], 4, 5, 8, 1) c:box(WOOD[4], 4, 7, 6, 1)
   end)
 end
--- At the back door, which the roof hides: as wide as the path.
+-- At the back door, which the roof hides: as wide as the path, and up in its
+-- cell, for the roof covers the lower part.
 function Yard.mat()
   return Picture.draw(32, 16, function(c)
-    c:box(INK, 1, 3, 30, 11) c:box({ 90, 148, 206 }, 2, 4, 28, 9) c:box({ 148, 198, 239 }, 3, 5, 26, 7)
-    c:box({ 90, 148, 206 }, 4, 6, 24, 5)
-    for i = 0, 3 do c:box(WHITE, 12 + i, 7 + i, 8 - i * 2, 1) end
+    c:box(INK, 1, 0, 30, 11) c:box({ 90, 148, 206 }, 2, 1, 28, 9) c:box({ 148, 198, 239 }, 3, 2, 26, 7)
+    c:box({ 90, 148, 206 }, 4, 3, 24, 5)
+    for i = 0, 3 do c:box(WHITE, 12 + i, 4 + i, 8 - i * 2, 1) end
   end)
 end
 function Yard.add(all)
