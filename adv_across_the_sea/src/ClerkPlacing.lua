@@ -6,7 +6,7 @@ local ClerkPlacing = {}
 ClerkPlacing.__index = ClerkPlacing
 
 local FIRST = 1000
-local MARKED = 17 -- past the places of the decorations
+local MARKED = 0 -- before the places of the decorations
 local BLACK, CLEAR = "TO_BLACK", "FROM_BLACK"
 -- What Emerald's screen says of a decoration, of a person; %s is their title.
 local WORDS = {

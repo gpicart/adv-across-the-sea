@@ -68,7 +68,7 @@ Two places can be yours, one in each region. Both have a PC, clerks, a garden an
 
 ATLAS, or the professor of the region, calls about each house the first time you are there. In a house, the bed heals your team, and with Advance Day it asks until when to sleep; the PC has the storage of any other, DECORATE and HIRE. With Advance Day, its windows show the hour too, and at night the lamp is on. In a SECRET BASE, HIRE is one more line of its PC.
 
-**DECORATE** is as in a SECRET BASE: up to 16 pieces in each home. In a house, dolls and cushions can be on the floor too; in a SECRET BASE they go on a table or a mat. The DEPT. STORE of CELADON CITY sells decorations on 4F. A piece stands in one place at a time.
+**DECORATE** is as in a SECRET BASE: as many pieces as fit in each home, and as many as you like in the PC. In a house, dolls and cushions can be on the floor too; in a SECRET BASE they go on a table or a mat. The DEPT. STORE of CELADON CITY sells decorations on 4F. A piece stands in one place at a time.
 
 **HIRE** has the clerks and what makes the yard better. You pay once for both homes, and each has them where you put them.
 

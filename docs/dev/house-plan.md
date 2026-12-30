@@ -93,8 +93,9 @@ It is Emerald's own screen: choose a piece, move it over the room, put it
 down, put it away.
 
 - Dolls and cushions can be on the floor too, which Emerald's bases do not let.
-- 16 pieces a house, of which up to 14 dolls and cushions. These are the
-  engine's limits.
+- No limits, asked for later: as many pieces as fit in a house, in a SECRET BASE
+  or in the bedroom, dolls and cushions too, and as many as one likes in the
+  PC. The game had 16, 12 in the bedroom, 14 dolls, and 10 to 40 of a kind.
 - **One collection for every region.** What was bought in Hoenn can go in
   Kanto. A piece stands in one place at a time, be it the bedroom, the secret
   base or either house.
@@ -240,7 +241,10 @@ while the player is in another region.
   block, painted with that cell and the piece without its floor of rock
   (`src/DecoratedRoom.lua`, `src/PieceSheet.lua`), so any floor and wall will
   do. A place's `decor` says where things go. Each room has the 14 hidden dolls
-  the engine needs.
+  the engine needs; those past them are passing people of the engine's
+  (`src/MoreDolls.lua`).
+- The engine's lists of decorations have so many places. One that is full is
+  given eight more (`src/NoDecorLimits.lua`), so nothing finds it full.
 - A clerk is a person of the house's map with a script of their own, hidden by
   a flag until they work there. Only while in hand are they a piece for
   Emerald's screen, with a number over 1000 that nothing keeps.

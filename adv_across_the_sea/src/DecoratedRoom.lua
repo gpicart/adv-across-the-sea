@@ -20,10 +20,10 @@ local WHAT = { f = "NORMAL", w = "SECRET_BASE_NORTH_WALL", k = "SECRET_BASE_TRAI
 -- theirs, ready from the start.
 local CHANGES = { SECRET_BASE_BALLOON = { 1, 2, 3 } }
 
--- Blocks that are there from the start, blank, for what will be put: the 16
--- mats of nine that a home can have, and some more.  SuperVoxel69 keeps paint
--- of its own after a room's last block, and looks for it there later on.
-local SPARE = 160
+-- Blocks that are there from the start, blank, for what will be put: these for
+-- each cell, as a balloon is four.  SuperVoxel69 keeps paint of its own after a
+-- room's last block, and looks for it there later on.
+local SPARE = 2
 
 -- `blocks`: src/RoomBlocks.lua, of `place`; `pair`: its name in the engine;
 -- `pieces`: src/PieceSheet.lua; `engine`: Behaviors, Decorations,
@@ -44,7 +44,8 @@ end
 
 -- The first ones are used first.
 function DecoratedRoom:spare()
-  for id = self.own + SPARE, self.own + 1, -1 do
+  local room = self.place.room
+  for id = self.own + SPARE * room.width * room.height, self.own + 1, -1 do
     self.blocks.list[id] = { behavior = 0, isSpare = true }
     self.free[#self.free + 1] = id
   end
