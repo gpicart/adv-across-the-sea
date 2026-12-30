@@ -5,6 +5,7 @@ local folder = (...):gsub("[^.]+$", "")
 local HideoutBoss = require(folder .. "HideoutBoss")
 local HideoutPlans = require(folder .. "HideoutPlans")
 local HideoutTraps = require(folder .. "HideoutTraps")
+local SideStairs = require(folder .. "SideStairs")
 local SHOP, FIRST, SECOND, THIRD = "JO_MAHOGANY_SHOP", "JO_ROCKET_HIDEOUT_B1F", "JO_ROCKET_HIDEOUT_B2F",
   "JO_ROCKET_HIDEOUT_B3F"
 
@@ -49,19 +50,20 @@ local function persians(cells)
   return out
 end
 
--- Stairs, which are where those of the other floor are: { x, y, "Up" or
--- "Down", floor, which of its doors }.
+-- The stairs of a floor: { x, y, way (src/SideStairs.lua), floor, which of its
+-- doors }.
 local function stairs(rows, things)
   local doors = {}
   for i, row in ipairs(rows) do
-    things[#things + 1] = { "rocket" .. row[3], row[1], row[2] }
-    doors[i] = { row[1], row[2], "ladder", to = row[4], at = row[5] }
+    local flight, kind = SideStairs.at("rocket", row[3], row[1], row[2])
+    things[#things + 1] = flight
+    doors[i] = { row[1], row[2], kind, to = row[4], at = row[5] }
   end
   return things, doors
 end
 
 local function first()
-  local things, doors = stairs({ { 27, 3, "Up", SHOP, 2 }, { 3, 21, "Down", SECOND, 1 } },
+  local things, doors = stairs({ { 27, 2, "UpRight", SHOP, 2 }, { 2, 21, "DownLeft", SECOND, 1 } },
     with(persians({ { 6, 2 }, { 24, 2 }, { 24, 7 }, { 8, 22 }, { 22, 22 } }), {
       { "vent", 10, 0 }, { "vent", 15, 0 }, { "vent", 20, 0 }, { "wallPhone", 2, 0 },
       { "hideoutDesk3", 18, 16 }, { "lowShelf", 20, 16 }, { "stoolLeft", 18, 18 }, { "officePlant", 13, 17 },
@@ -90,8 +92,8 @@ local function first()
 end
 
 local function second()
-  local things, doors = stairs({ { 3, 22, "Up", FIRST, 2 }, { 3, 3, "Down", THIRD, 1 }, { 27, 3, "Down", THIRD, 2 },
-      { 3, 10, "Down", THIRD, 3 }, { 27, 22, "Down", THIRD, 4 } },
+  local things, doors = stairs({ { 2, 22, "UpLeft", FIRST, 2 }, { 2, 3, "DownLeft", THIRD, 1 },
+      { 27, 3, "DownRight", THIRD, 2 }, { 4, 10, "DownRight", THIRD, 3 }, { 27, 22, "DownRight", THIRD, 4 } },
     with(with(each("signalCables", { 8, 18 }, { 9, 12, 15 }), { { "transmitter", 12, 8 } }), {
       { "gauges", 24, 11 }, { "monitor", 25, 11 }, { "gauges", 26, 11 }, { "monitor", 27, 11 },
       { "hideoutDesk3", 24, 12 }, { "vent", 8, 0 }, { "vent", 14, 0 }, { "vent", 21, 0 }, { "wallPhone", 26, 0 },
@@ -144,8 +146,8 @@ local OFFICE_SIGNS = { { 10, 2, BOOKS }, { 11, 2, BOOKS }, { 12, 2, BOOKS }, { 1
   { 5, 18, BOOKS }, { 6, 18, BOOKS }, { 7, 18, BOOKS }, { 22, 8, TEST }, { 24, 13, TEST } }
 
 local function third()
-  local things, doors = stairs({ { 3, 3, "Up", SECOND, 2 }, { 27, 3, "Up", SECOND, 3 }, { 3, 8, "Up", SECOND, 4 },
-    { 27, 20, "Up", SECOND, 5 } }, officeThings())
+  local things, doors = stairs({ { 2, 3, "UpLeft", SECOND, 2 }, { 27, 2, "UpRight", SECOND, 3 },
+    { 2, 8, "UpLeft", SECOND, 4 }, { 27, 20, "UpLeftPost", SECOND, 5 } }, officeThings())
   return floor(THIRD, 3, {
     things = things,
     doors = doors,

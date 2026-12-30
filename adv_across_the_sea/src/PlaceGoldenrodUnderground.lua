@@ -4,6 +4,7 @@
 local folder = (...):gsub("[^.]+$", "")
 local Haircuts = require(folder .. "Haircuts")
 local Plans = require(folder .. "UndergroundPlans")
+local SideStairs = require(folder .. "SideStairs")
 local Story = require(folder .. "UndergroundStory")
 local SwitchDoors = require(folder .. "SwitchDoors")
 
@@ -148,6 +149,9 @@ local switches = {
   scenes = Story.silverScenes(),
 }
 
+local storeStairs, storeDoor = SideStairs.at("iron", "UpRight", 17, 3)
+local cellarStairs, cellarDoor = SideStairs.at("iron", "DownRight", 17, 2)
+
 local warehouse = {
   id = WAREHOUSE,
   mapType = 8,
@@ -156,13 +160,13 @@ local warehouse = {
   things = {
     { "rocketCrate", 2, 3 }, { "cartons", 2, 5 }, { "storeRack", 10, 3 }, { "woodCrate", 10, 9 },
     { "smallCrates", 12, 9 }, { "drums", 10, 11 }, { "drums", 6, 18 }, { "rocketCrate", 12, 18 },
-    { "woodCrate", 14, 18 }, { "cartons", 16, 18 }, { "ironUp", 17, 0 }, { "streetMat", 2, 16 },
+    { "woodCrate", 14, 18 }, { "cartons", 16, 18 }, storeStairs, { "streetMat", 2, 16 },
     { "ventGrille", 5, 0 }, { "ventGrille", 13, 0 }, { "fuseBox", 9, 0 }, { "drainGrate", 8, 16 },
   },
   doors = {
     { 2, 16, "down", to = SWITCHES, at = 2 },
     { 3, 16, "down", to = SWITCHES, at = 3 },
-    { 17, 3, "ladder", to = CELLAR, at = 1 },
+    { 17, 3, storeDoor, to = CELLAR, at = 1 },
   },
   people = {
     rocket(MAN, "store1", 9, 11, "up", 3, "We'll wait for GIOVANNI as long as it\ntakes. And we'll do what it takes!"),
@@ -186,11 +190,11 @@ local cellar = {
     { "CARD_KEY_GIVEN", "woodCrate", 4, 13 }, { "CARD_KEY_GIVEN", "giftBoxes", 10, 17 } },
   things = {
     { "cartons", 4, 3 }, { "giftBoxes", 6, 11 }, { "smallCrates", 6, 13 }, { "storeRack", 14, 11 },
-    { "woodCrate", 16, 20 }, { "ironDown", 17, 2 }, { "liftDoor", 9, 6 }, { "ventGrille", 3, 0 },
+    { "woodCrate", 16, 20 }, cellarStairs, { "liftDoor", 9, 6 }, { "ventGrille", 3, 0 },
     { "fuseBox", 15, 0 }, { "lightTube", 5, 0 }, { "lightTube", 13, 0 },
   },
   doors = {
-    { 17, 3, "ladder", to = WAREHOUSE, at = 3 },
+    { 17, 2, cellarDoor, to = WAREHOUSE, at = 3 },
     { 9, 7, "opening", to = LIFT, at = 1, aside = true },
     { 10, 7, "opening", to = LIFT, at = 1, aside = true },
   },
