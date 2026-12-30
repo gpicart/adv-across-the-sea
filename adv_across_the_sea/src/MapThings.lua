@@ -22,6 +22,7 @@ local CityThings = require(folder .. "CityThings")
 local JohtoHouses = require(folder .. "JohtoHouses")
 local OldHouses = require(folder .. "OldHouses")
 local EcruteakHouses = require(folder .. "EcruteakHouses")
+local FreeLadder = require(folder .. "FreeLadder")
 local ForestShrine = require(folder .. "ForestShrine")
 local HarbourThings = require(folder .. "HarbourThings")
 local HostTiles = require(folder .. "HostTiles")
@@ -84,7 +85,7 @@ return YardThings.add(BurnedCellar.add(DragonHall.add(RoadThings.add(LakeThings.
   ladderDown = { cells = { 1, 1 }, blocks = { { CAVE + 0x285 } } },
   -- The same in a cave of ice, and a hole.
   coldExit = { cells = { 3, 1 }, blocks = { { FROST + 0x2C8, FROST + 0x2C9, FROST + 0x2CA } } },
-  coldUp = { cells = { 1, 2 }, blocks = { { FROST + 0x28E }, { FROST + 0x296 } } },
+  coldUp = { cells = { 1, 1 }, high = 2, draw = FreeLadder.draw },
   coldDown = { cells = { 1, 1 }, blocks = { { FROST + 0x285 } } },
   coldHole = { cells = { 1, 1 }, blocks = { { FROST + 0x286 } } },
   -- The house where a road becomes another one, its door from the second cell

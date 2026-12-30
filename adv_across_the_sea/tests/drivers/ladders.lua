@@ -60,7 +60,7 @@ local function ladders()
     if place.id:find(ONLY, 1, true) then
       Ladders.each(place, function(x, y, door)
         local taken = 0
-        for _, way in ipairs({ "up", "right", "left" }) do
+        for _, way in ipairs({ "up", "right", "left", "down" }) do
           Kit.go(place.id, x, y + 1, "down")
           taken = taken + take(place, x, y, door, way)
         end

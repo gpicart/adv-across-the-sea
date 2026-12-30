@@ -93,7 +93,7 @@ return {
       ##cc*cccccccc*cc*cccc###
       ##cc*ccc*c*cc*cc*ccccc##
       ##cc**ccccccc*ccccc*cc##
-      ###cc***c*ccc**cccccc###
+      ###ccc**c*ccc**cccccc###
       ###ccc*ccccccc*****cc###
       ####cc#####cccccccccc###
       ########################
@@ -140,7 +140,7 @@ return {
     grid = [[
       ########################
       ########################
-      ###cIIIIIIIIIIIIIIc*####
+      ###cIIIIIIIIIIIIIIcc####
       ##ccIIIIIIIIIIIIIIcccc##
       ##ccIIIIIIIIIIIIIIccc*##
       ##ccIIIIIIIIIIIIIIcccc##
@@ -196,7 +196,7 @@ return {
       ##IIIIIIIIII##
       ##IIIIIIIIII##
       ##IIIIIIIIII##
-      ##IIc*IIIIII##
+      ##IIccIIIIII##
       ##IIccIIII*I##
       ##IIIIIIIIc###
       ##I*III##I####
@@ -219,7 +219,7 @@ return {
       ######cccccccc######
       #####cccEuuEcccc####
       ###cccccEuuE*cccc###
-      ##c*ccc*EuuuuEc*cc##
+      ##ccccc*EuuuuEcccc##
       #cccccc*EnEuuEcccc##
       #ccc**c**cEuuEccc###
       ##cc*cccccEEnEcc####
