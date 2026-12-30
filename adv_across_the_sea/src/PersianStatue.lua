@@ -1,5 +1,5 @@
--- The golden PERSIAN of TEAM ROCKET's hideout, as slim as the plinth with their
--- letter: there is a camera behind its eyes, whose light goes by now and then.
+-- The golden PERSIAN of TEAM ROCKET's hideout, seated on a plinth of stone with
+-- their letter and as slim as it: there is a camera behind its eyes, whose light goes by now and then.
 local Picture = require((...):gsub("[^.]+$", "") .. "Picture")
 
 local PersianStatue = {}
@@ -11,61 +11,61 @@ local FRAMES = 16 -- two seconds
 local COLORS = {
   ["#"] = { 66, 41, 41 }, k = { 41, 33, 49 }, -- its edge, and its ears and mouth
   W = { 255, 255, 230 }, Y = { 255, 239, 148 }, y = { 239, 206, 107 }, o = { 206, 156, 66 }, d = { 148, 99, 41 },
-  R = { 255, 99, 82 }, r = { 181, 25, 41 }, e = { 181, 25, 41 }, -- the jewel, and the eyes
+  R = { 255, 99, 82 }, r = { 181, 25, 41 }, e = { 222, 49, 58 }, -- the jewel, and the eyes
   a = { 82, 82, 107 }, b = { 222, 231, 230 }, c = { 181, 181, 165 }, f = { 123, 123, 123 }, n = { 222, 57, 66 },
 }
 
 local STATUE = {
   "..##.......##..",
   ".#kk#.....#kk#.",
-  ".#dkY#####ykd#.",
-  "..#YWYrrryyo#..",
-  "..#WWrWRrryo#..",
-  "..#WYrRRrryo#..",
-  "..#YYYrrryyo#..",
-  "#.#kkYYyyykk#.#",
-  ".##YeekYkeeo##.",
-  "..#YYeYYyeyo#..",
-  "###YYYkkkyyo###",
-  "..#oYYYkyyyo#..",
-  "...#oYkykyo#...",
-  "....#oyyyo#....",
-  "....#oYyyo#....",
-  "....#WYyyo#....",
-  "...#WYYyyyo#...",
-  "...#WYYyyyo#...",
-  "...#WYYyyyo#...",
-  "..#WYYYyyyyo#..",
-  "..#WYoYyyoyo#..",
-  "..#YYoYyyoyo#..",
-  "..#YYdYkydyo#..",
-  ".#YYYdYkydyyo#.",
-  ".#YYYdYkydyyo#.",
-  ".#yYYdYkydyyoo#",
-  "#oyyYdYkydyoYo#",
-  "#oykYkykykyood#",
-  "###############",
-  "abbbbbbbbbbbbca",
+  ".#dkk#####kkd#.",
+  ".#ddkyyyyykdd#.",
+  "..#yYWRrryyo#..",
+  "..#yYYrRryyo#..",
+  "..#yyyrrryyo#..",
+  "..#kkyyyyykk#..",
+  "#.#yekyyykeo#.#",
+  ".##yeryyyreo##.",
+  "..#oyykkkyyo#..",
+  "###oyyydyyyo###",
+  "...#oydydyo#...",
+  "....#ddddd#....",
+  "....#odddo#....",
+  "....#yoooo#....",
+  "...#YYyyyyo#...",
+  "...#YYyyyyo#...",
+  "..#YYyyyyyyo#..",
+  "..#Yyyyyyyyo#..",
+  "..#yyyoyoyyo#..",
+  ".#ydyyoooyydo#.",
+  ".#ydyyydyyydo#.",
+  "#Yyodyydyydooo#",
+  "#yyodyydyydooo#",
+  "#yyodyydyydooo#",
+  "#ooodyydyydooo#",
+  ".#oodyydyydoo#.",
+  "aa##yyo#oyy##aa",
+  "abff#######ffca",
+  "abWWbbbbbbbbbca",
   "abcccccccccccfa",
-  "aabbbbbbbbbbbaa",
-  ".abfffffffffca.",
-  ".abaaaaaaaaafa.",
-  ".ababnnnnbbafa.",
-  ".ababnbbnbbafa.",
-  ".ababnnnnbbafa.",
-  ".ababnbnbbbafa.",
-  ".ababnbbnbbafa.",
-  ".abaaaaaaaaafa.",
-  ".abfffffffffca.",
-  "aabbbbbbbbbbbaa",
-  "abcccccccccccfa",
+  "abfffffffffffaa",
+  "abfffffffffffaa",
+  "aaaaaaaaaaaaaaa",
+  "abffffffffffffa",
+  "abfbbbbbbbbbffa",
+  "abfbbnnnnbbbffa",
+  "abfbbnnbnnbbffa",
+  "abfbbnnnnbbbffa",
+  "abfbbnnbnnbbffa",
+  "abfbbbbbbbbbffa",
+  "abbccccccccccfa",
   "afffffffffffffa",
   ".aaaaaaaaaaaaa.",
 }
 
 -- How the light of the eyes comes and goes, by picture; the rest of the time
 -- they are dark.
-local LIGHT = { [0] = { 222, 49, 58 }, { 255, 90, 74 }, { 255, 173, 132 }, { 255, 90, 74 }, { 222, 49, 58 } }
+local LIGHT = { [0] = { 239, 74, 66 }, { 255, 123, 90 }, { 255, 206, 156 }, { 255, 123, 90 }, { 239, 74, 66 } }
 
 local function statue()
   return Picture.draw(WIDE, HIGH, function(c) c:stamp(STATUE, COLORS, LEFT, TOP) end)

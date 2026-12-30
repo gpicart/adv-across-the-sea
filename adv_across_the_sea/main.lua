@@ -240,8 +240,8 @@
 --     src/VoltorbFlipScreen.lua and src/VoltorbFlipPicture.lua, those
 --     who trade a POKéMON in src/JohtoTrades.lua, the GS BALL in
 --     src/GsBall.lua, src/GsBallStory.lua and src/CelebiVisit.lua, and
---     the BUG-CATCHING CONTEST in src/BugContest.lua, src/ContestScore.lua
---     and src/ContestSteps.lua;
+--     the BUG-CATCHING CONTEST in src/BugContest.lua, src/ContestScore.lua,
+--     src/ContestTeam.lua, src/ContestLineUp.lua and src/ContestSteps.lua;
 --   * a house to buy in Celadon City and one on Route 40 (src/Homes.lua,
 --     src/OwnHomes.lua, src/HouseSale.lua, src/CeladonHouse.lua,
 --     src/PlaceCeladonHome.lua, src/Route40House.lua,
