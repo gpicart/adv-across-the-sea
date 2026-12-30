@@ -50,7 +50,7 @@ for number, floor in ipairs(tower) do
   t.equal(#floor.room.plan, #rows + 3, floor.id .. ": two rows of wall, and one below")
 end
 
-for _, name in ipairs({ "lighthouseUp", "lighthouseDown", "ruinLadder" }) do
+for _, name in ipairs({ "lighthouseUpLeft", "lighthouseDownRight", "ruinLadder" }) do
   t.check(Furniture.pieces[name].flat, name .. " covers no head: it is under who stands on it")
 end
 

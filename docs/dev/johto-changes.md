@@ -2,6 +2,9 @@
 
 Johto is in the code but closed (`open` in `adv_across_the_sea/src/Johto.lua`): no way leads there and nothing of it is added to the game. When it opens, these go into [the changelog](../../CHANGELOG.md), and the README and the guide say so.
 
+- The stairs between floors of TIN TOWER, OLIVINE CITY's lighthouse and the RADIO TOWER are one kind now, SPROUT TOWER's in the colours of each place: a flight seen from its side that goes up, and a well with steps that go down. One goes in sideways, from the floor before them. Before, each place had its own, from one cell to the whole wall.
+- BLACKTHORN CITY's GYM has ladders like those of a cave between its two floors.
+- In TIN TOWER a folding screen shuts the stairs until you have the RAINBOW WING, in place of the hatch.
 - When somebody battles at your side, LANCE in MAHOGANY's hideout or JESSIE at the end of the SEA MAP, you choose which three of your POKéMON go, and in what order. Before, it was the first three. With three or fewer who can battle nothing is asked. LANCE and JESSIE bring three POKéMON each, trained as well as the foes' best on any DIFFICULTY; they had one. With FRESH START, those over the maximum level stay out of these battles too.
 - When JESSIE, JAMES and MEOWTH come down in their balloon at the LAKE OF RAGE, its wind blows until the three have jumped out. Before, it never ended.
 - Johto's trainers who battle two at a time bring as many POKéMON each, as in Kanto and Hoenn: LOIS, at the LAKE OF RAGE, has three like AARON. ARIANA's GRUNT, in MAHOGANY's hideout, has three like her.

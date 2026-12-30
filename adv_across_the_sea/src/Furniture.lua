@@ -59,7 +59,7 @@ local KimonoThings = require(folder .. "KimonoThings")
 local KurtsWorkshop = require(folder .. "KurtsWorkshop")
 local GreatLamp = require(folder .. "GreatLamp")
 local LighthouseDecor = require(folder .. "LighthouseDecor")
-local LighthouseStairs = require(folder .. "LighthouseStairs")
+local LighthouseHoles = require(folder .. "LighthouseHoles")
 local LighthouseWalls = require(folder .. "LighthouseWalls")
 local LighthouseWindows = require(folder .. "LighthouseWindows")
 local LeagueRooms = require(folder .. "LeagueRooms")
@@ -75,7 +75,7 @@ local OldWallThings = require(folder .. "OldWallThings")
 local StudioDecor = require(folder .. "StudioDecor")
 local StudioDesks = require(folder .. "StudioDesks")
 local StudioGear = require(folder .. "StudioGear")
-local StudioStairs = require(folder .. "StudioStairs")
+local StudioPlates = require(folder .. "StudioPlates")
 local StudioWalls = require(folder .. "StudioWalls")
 local PottedPlants = require(folder .. "PottedPlants")
 local StationThings = require(folder .. "StationThings")
@@ -97,6 +97,8 @@ local TinRoof = require(folder .. "TinRoof")
 local TowerFloor = require(folder .. "TowerFloor")
 local TowerRails = require(folder .. "TowerRails")
 local TowerStairs = require(folder .. "TowerStairs")
+local SideStairs = require(folder .. "SideStairs")
+local CraterLadders = require(folder .. "CraterLadders")
 local UndergroundPieces = require(folder .. "UndergroundPieces")
 local UndergroundShops = require(folder .. "UndergroundShops")
 local UndergroundStairs = require(folder .. "UndergroundStairs")
@@ -258,16 +260,16 @@ Furniture.pieces = {
   stairsDown = { whole = true, solid = { "###", "##.", "##." },
     rows = { { 0x015, 0x028, 0x028 }, { 0x005, 0x006, 0x007 }, { 0x00D, 0x00E, 0x00F } } },
 }
-for _, more in ipairs({ FarmPieces, HideoutPieces, HideoutDoor, TowerFloor, LighthouseDecor, LighthouseStairs,
+for _, more in ipairs({ FarmPieces, HideoutPieces, HideoutDoor, TowerFloor, LighthouseDecor, LighthouseHoles,
   LighthouseWindows,
   GreatLamp,
   IceFloor, RocketMachine, PersianStatue, GymPieces,
-  TowerRails, TowerStairs, DragonFloor, CasinoPieces,
+  TowerRails, TowerStairs, SideStairs, CraterLadders, DragonFloor, CasinoPieces,
   UndergroundPieces, UndergroundShops, UndergroundStairs, UndergroundThings, StoreCrates,
   LeagueRooms, TinPieces, TinRoof, RuinPieces, SkyGym, GhostFloor,
   CraterFloor, FrostPieces, TreeFloor, DojoFloor, FoundryFloor, GreenhouseFloor,
   KurtsWorkshop, OldShelves, OldWallThings, OldHearth, OldTables, OldPharmacy, SouvenirShop, OldFloorThings,
-  OldHomeThings, OldStairs, KimonoThings, GuestThings, StudioStairs, StudioDesks, StudioGear, StudioDecor,
+  OldHomeThings, OldStairs, KimonoThings, GuestThings, StudioPlates, StudioDesks, StudioGear, StudioDecor,
   PottedPlants, StationHall, StationThings, SagesThings, TheatreStage,
   BurnedFloor, BurnedRuins, PortDoor }) do more.add(Furniture.pieces) end
 

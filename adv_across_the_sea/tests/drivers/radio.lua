@@ -120,17 +120,17 @@ local function tower()
   through(TOWN, 14, 20, "up", floor(1), "into the TOWER")
   for i = 1, 4 do look(floor(i), { { 9, 3 }, { 15, 3 } }, "floor-" .. i) end
   beat(floor(1), "radio1")
-  climb(floor(1), 16, 2, "up", floor(2), "up to the second floor")
+  climb(floor(1), 17, 2, "right", floor(2), "up to the second floor")
   for i = 2, 5 do beat(floor(2), "radio" .. i) end
-  climb(floor(2), 1, 2, "up", floor(3), "to the third")
+  climb(floor(2), 2, 2, "left", floor(3), "to the third")
   beat(floor(3), "radio6")
   beat(floor(3), "radio7")
   beat(floor(3), "marc")
   talkTo(floor(3), 15, 4, "up", "card-slot")
   Kit.check(not flag("SHUTTER_OPEN"), "nobody opens it without the CARD KEY")
-  climb(floor(3), 8, 2, "up", floor(4), "to the fourth")
+  climb(floor(3), 10, 2, "right", floor(4), "to the fourth")
   for _, name in ipairs({ "radio9", "rich" }) do beat(floor(4), name) end
-  climb(floor(4), 1, 2, "up", floor(5), "and to the top")
+  climb(floor(4), 2, 2, "left", floor(5), "and to the top")
 end
 
 local function top()
@@ -216,10 +216,10 @@ local function shutter()
   for _ = 1, 2 do Kit.step("right") end
   Kit.equal(Kit.where(), floor(3) .. " 17,5", "one walks through")
   beat(floor(3), "radio8")
-  climb(floor(3), 18, 2, "up", floor(4), "up behind it")
+  climb(floor(3), 17, 2, "right", floor(4), "up behind it")
   beat(floor(4), "proton")
   beat(floor(4), "radio10")
-  climb(floor(4), 13, 2, "up", floor(5), "to the studio")
+  climb(floor(4), 14, 2, "left", floor(5), "to the studio")
 end
 
 local function archer()

@@ -2,7 +2,6 @@
 --
 --   =  logs that stand side by side   |  one that lies from here to there
 --   o  slats over the dark, not walked
---   U  steps up, in a box             D  steps down
 --   S  a GYM's or a tower's statue    B  a bag of straw to hit
 --   <  >  v  a gap to hop over, that way only
 --   @  a plate that leads away        p  boards that go away from us
@@ -10,8 +9,8 @@ local RoomLetters = {}
 
 -- The piece of each in src/Furniture.lua, and how many cells it has above.
 local LETTERS = {
-  ["="] = { "logsAcross", 1 }, ["|"] = { "logsDown", 0 }, o = { "slats", 0 }, U = { "boxUp", 0 },
-  D = { "boxDown", 0 }, S = { "lowStatue", 1 }, B = { "strawBag", 1 },
+  ["="] = { "logsAcross", 1 }, ["|"] = { "logsDown", 0 }, o = { "slats", 0 },
+  S = { "lowStatue", 1 }, B = { "strawBag", 1 },
   ["<"] = { "gapLeft", 0 }, [">"] = { "gapRight", 0 }, v = { "gapDown", 0 }, ["@"] = { "redPad", 0 },
   p = { "boards", 0 },
 }
