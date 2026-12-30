@@ -15,6 +15,16 @@ local WAREHOUSE, CELLAR = "JO_GOLDENROD_WAREHOUSE", "JO_GOLDENROD_CELLAR"
 local LIFT = "JO_GOLDENROD_STORE_LIFT"
 local BADGES = { "ZEPHYR_BADGE", "HIVE_BADGE", "PLAIN_BADGE", "FOG_BADGE", "STORM_BADGE", "MINERAL_BADGE" }
 
+local TUESDAY = 3
+-- The day of the week for the mod, or the real one.
+local date, weekday = os.date, nil
+rawset(os, "date", function(format, at)
+  local out = date(format, at)
+  if weekday and type(out) == "table" then out.wday = weekday end
+  return out
+end)
+local function onDay(day) weekday = day end
+
 local function floor(number) return "JO_RADIO_TOWER_" .. number .. "F" end
 
 local function setUp() J.begin(TOWN, 14, 20) end
@@ -48,12 +58,28 @@ local function before()
   look(TOWN, { { 19, 8 }, { 18, 39 } }, "entrance")
   through(TOWN, 19, 8, "up", SWITCHES, "down the northern stairs")
   through(SWITCHES, 22, 26, "up", TUNNEL, "and to the tunnel")
-  through(TUNNEL, 3, 36, "up", SWITCHES, "out by the southern ones")
+  through(TUNNEL, 8, 36, "up", SWITCHES, "out by the southern ones")
   through(SWITCHES, 5, 28, "down", TOWN, "to the street")
 end
 
+-- The brothers of the salon, on each day of a week from Sunday: never both.
+local function salon()
+  local turns = { "younger", false, "older", "younger", "older", "younger", "older" }
+  for day, who in ipairs(turns) do
+    onDay(day)
+    Kit.go(SWITCHES, 22, 27)
+    Kit.go(TUNNEL, 4, 15, "right")
+    for _, name in ipairs({ "older", "younger" }) do
+      Kit.equal(not flag(name:upper() .. "_BARBER_OFF"), name == who, "day " .. day .. ", the " .. name .. " one")
+    end
+    Kit.shot("salon-day-" .. day)
+  end
+end
+
 local function shops()
-  look(TUNNEL, { { 4, 5 }, { 4, 13 }, { 4, 23 }, { 12, 8 }, { 18, 8 } }, "tunnel")
+  salon()
+  onDay(TUESDAY)
+  look(TUNNEL, { { 4, 5 }, { 4, 13 }, { 4, 23 }, { 12, 8 }, { 18, 8 }, { 5, 34 }, { 8, 36 } }, "tunnel")
   M.Session.money = 9000
   local first = M.Session.party[1]
   local fond = first.friendship

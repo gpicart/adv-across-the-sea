@@ -129,7 +129,7 @@ end
 
 local johto = TodayBook.new(clock)
 places = TodayPlaces.new(newSave())
-local cuts = 2
+local cut = {}
 local SilverWeek = Kit.module("SilverWeek")
 local silver = { where = function() return SilverWeek.DAYS[weekday] end, hasFought = function() return over end }
 local lucky, buena = { written = function() return "04217" end }, { points = function() return 7 end }
@@ -138,7 +138,7 @@ function buena.isDone() return over end
 local hasCard = false
 function buena.hasCard() return hasCard end
 TodayJohto.addTo(johto, engine, Johto,
-  { contest = contest, haircuts = { left = function() return cuts end }, silver = silver,
+  { contest = contest, haircuts = { isReady = function(_, _, number) return not cut[number] end }, silver = silver,
     lucky = lucky, buena = buena }, places, now)
 t.equal(#johto:list(3), 0, "nothing of Johto before going there")
 for _, place in ipairs(Johto.places) do places:entered(place.id) end
@@ -147,9 +147,14 @@ t.equal(said(johto:list(3)), "BUG CONTEST, TUSCANY, HAIRCUTS, LUCKY NUMBER, FRUI
 t.equal(statusOf(johto:list(3), "LUCKY NUMBER"), "04217", "the week's number")
 hasCard = true
 t.equal(statusOf(johto:list(3), "BUENA"), "7 points", "BUENA, once there is a BLUE CARD")
-t.equal(statusOf(johto:list(3), "HAIRCUTS"), "2 left", "the two brothers of the salon")
-cuts = 0
-t.equal(statusOf(johto:list(3), "HAIRCUTS"), "Done*", "when both have done it")
+t.equal(statusOf(johto:list(3), "HAIRCUTS"), "Open", "one brother of the salon")
+t.check(rowOf(johto:list(3), "HAIRCUTS").hint:find("older"), "the older one, on a Tuesday")
+t.check(rowOf(johto:list(4), "HAIRCUTS").hint:find("younger"), "and the other on the next day")
+t.check(not rowOf(johto:list(2), "HAIRCUTS"), "nobody on a Monday")
+cut[2] = true
+t.equal(statusOf(johto:list(3), "HAIRCUTS"), "Open", "what his brother did is another matter")
+cut[1] = true
+t.equal(statusOf(johto:list(3), "HAIRCUTS"), "Done*", "when he has done it")
 t.equal(statusOf(johto:list(3), "BUG CONTEST"), "Open", "the contest")
 running = {}
 t.equal(statusOf(johto:list(3), "BUG CONTEST"), "On now", "while the player is in it")
