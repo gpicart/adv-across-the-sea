@@ -1,6 +1,8 @@
 -- Whoever moves in a scene of Johto goes round the walls, the player and those
 -- who are always there: each scene is walked from every cell where it begins,
--- and each talk from every side of who is talked to.
+-- and each talk from every side of who is talked to.  And nobody comes out of
+-- nowhere, or is gone, where the player sees it: they walk in and out of the
+-- screen, or by a door, or it happens in the dark.
 local Kit = dofile("adv_across_the_sea/tests/kit.lua")
 local t = Kit.new()
 local Reach = dofile("adv_across_the_sea/tests/reach.lua")
@@ -10,6 +12,14 @@ local WAYS = { up = { 0, -1 }, down = { 0, 1 }, left = { -1, 0 }, right = { 1, 0
 local SIDES = { up = { 0, 1 }, down = { 0, -1 }, left = { 1, 0 }, right = { -1, 0 } } -- of who the player faces
 local BRANCHES = { "yes", "no", "won", "lost" }
 local SPEEDS = { run = 1, leap = 2 }
+local SEEN = { x = 7, y = 5 } -- cells of the screen to each side of the player
+-- What is not people, or was in a battle, or in a disguise, or leaps away, or
+-- goes back into its BALL.
+local SUDDEN = {}
+for name in ("tree red lapras hoOh lugia suicune grass fire water falseDirector petrel dragonite"):gmatch("%S+") do
+  SUDDEN[name] = true
+end
+local THINGS = { "^electrode", "^hatch", "^whirlpool", "^cabinet" }
 
 local function key(x, y) return x .. "," .. y end
 
@@ -21,14 +31,39 @@ local function isWalked(step, x, y)
   return false
 end
 
+local function sizeOf(place)
+  local rows = {}
+  for row in (place.grid or ""):gmatch("%S+") do rows[#rows + 1] = row end
+  return #(rows[1] or ""), #rows
+end
+
+-- The map beside this one where a cell is, and the cell there.
+local function beside(places, place, x, y)
+  local width, height = sizeOf(place)
+  for _, link in ipairs(place.connections or {}) do
+    local other = places[link.map]
+    if other then
+      local w, h = sizeOf(other)
+      if link.dir == "east" and x >= width then return other, x - width, y - link.offset end
+      if link.dir == "west" and x < 0 then return other, x + w, y - link.offset end
+      if link.dir == "south" and y >= height then return other, x - link.offset, y - height end
+      if link.dir == "north" and y < 0 then return other, x - link.offset, y + h end
+    end
+  end
+end
+
 -- Walls, doors and nobody: what a cell is by itself.
-local function groundOf(place)
+local function groundOf(place, places)
   local step, doors, known = Reach.floorOf(place, RoomBlocks), {}, {}
   if not step then return function() return true end end
   for _, door in ipairs(place.doors or {}) do doors[key(door[1], door[2])] = true end
   return function(x, y)
     local cell = key(x, y)
-    if known[cell] == nil then known[cell] = doors[cell] or isWalked(step, x, y) end
+    if known[cell] == nil then
+      local other, ox, oy = beside(places, place, x, y)
+      local floor = other and Reach.floorOf(other, RoomBlocks) or step
+      known[cell] = doors[cell] or isWalked(floor, ox or x, oy or y)
+    end
     return known[cell]
   end
 end
@@ -86,6 +121,19 @@ function Walk:move(state, who, words, partner)
   end
 end
 
+local function isSudden(name)
+  for _, pattern in ipairs(THINGS) do if name:match(pattern) then return true end end
+  return SUDDEN[name]
+end
+
+function Walk:sees(state, who, words)
+  local cell, player = state.at[who], state.at.player
+  local isSeen = math.abs(cell[1] - player[1]) <= SEEN.x and math.abs(cell[2] - player[2]) <= SEEN.y
+  if isSeen and not self.isDark and not isSudden(who) and not self.doors[key(cell[1], cell[2])] then
+    self:blame(who, words .. " in sight", cell[1], cell[2])
+  end
+end
+
 local ACTS = {}
 function ACTS.walk(walk, state, step) walk:move(state, step[2], { unpack(step, 3) }) end
 function ACTS.together(walk, state, step)
@@ -110,9 +158,13 @@ end
 function ACTS.appear(walk, state, step)
   local cell = state.at[step[2]]
   walk:enters(state, step[2], cell[1], cell[2])
+  walk:sees(state, step[2], "appears")
   cell.isThere = true
 end
-function ACTS.leave(_, state, step) state.at[step[2]].isThere = false end
+function ACTS.leave(walk, state, step)
+  walk:sees(state, step[2], "vanishes")
+  state.at[step[2]].isThere = false
+end
 
 -- The one who runs through the trees of ILEX has a suite of his own
 -- (farfetchd_test.lua): where he stands is in a variable.
@@ -144,10 +196,12 @@ function Walk:steps(steps, states)
     end
     for _, state in ipairs(states) do
       if ACTS[step[1]] then ACTS[step[1]](self, state, step) end
-      local branches = branchesOf(step, state)
+      local branches, wasDark = branchesOf(step, state), self.isDark
+      self.isDark = wasDark or step[1] == "dark"
       for _, branch in ipairs(branches) do
         for _, one in ipairs(self:steps(branch, { copy(state) })) do keep(one) end
       end
+      self.isDark = wasDark
       if #branches == 0 then keep(state) end
     end
     states = after
@@ -162,7 +216,8 @@ local function begin(place, x, y, facing)
 end
 
 local function faultsOf(place, ground, steps, x, y, facing)
-  local walk = setmetatable({ ground = ground, faults = {} }, Walk)
+  local walk = setmetatable({ ground = ground, faults = {}, doors = {} }, Walk)
+  for _, door in ipairs(place.doors or {}) do walk.doors[key(door[1], door[2])] = true end
   walk:steps(steps, { begin(place, x, y, facing) })
   local out = {}
   for fault in pairs(walk.faults) do out[#out + 1] = fault end
@@ -239,8 +294,10 @@ end
 
 local places = Kit.module("Johto").places
 listArrivals(places)
+local byId = {}
+for _, place in ipairs(places) do byId[place.id] = place end
 for _, place in ipairs(places) do
-  local ground = groundOf(place)
+  local ground = groundOf(place, byId)
   for _, scene in ipairs(place.scenes or {}) do
     (scene.cells and checkCells or checkArrival)(place, ground, scene)
   end

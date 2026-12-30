@@ -7,12 +7,12 @@ end
 -- SILVER comes from the right to the cell above the player's, at column `x`.
 local function silver(x)
   local steps = { "walk", "silver" }
-  for _ = 1, 3 do steps[#steps + 1] = "up" end
+  for _ = 1, 6 do steps[#steps + 1] = "up" end
   for _ = x + 1, 20 do steps[#steps + 1] = "left" end
   steps[#steps + 1] = "up"
   local back = { "walk", "silver", "down" }
   for _ = x + 1, 20 do back[#back + 1] = "right" end
-  for _ = 1, 3 do back[#back + 1] = "down" end
+  for _ = 1, 6 do back[#back + 1] = "down" end
   return {
     { "song", "MUS_RG_ENCOUNTER_RIVAL" },
     { "clear", "SILVER_OFF_VICTORY_ROAD" },
@@ -131,7 +131,7 @@ return {
     { 15, 3, "opening", to = "JO_LEAGUE_PLATEAU", at = 1 },
   },
   people = {
-    { "silver", 20, 11, "down", name = "silver", hidden = "SILVER_OFF_VICTORY_ROAD" },
+    { "silver", 20, 14, "up", name = "silver", hidden = "SILVER_OFF_VICTORY_ROAD" },
     { "OBJ_EVENT_GFX_COOLTRAINER_M", 7, 64, "right", name = "max", trainer = "maxzoe", sight = 1, talk = {
       { "say", "MAX: We'll heal and try the LEAGUE\nagain. Third time lucky." },
     } },

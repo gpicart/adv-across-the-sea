@@ -109,8 +109,8 @@ local AWAKE = {
 
 -- To the ladder, round whoever stands beside him.
 local function goes(...) return { { "walk", "eusine", ... } } end
-local AWAY = { "ifFacing", "right", yes = goes("down", "left", "left", "down", "down", "left"),
-  no = goes("left", "down", "left", "down", "down", "left") }
+local AWAY = { "ifFacing", "right", yes = goes("down", "left", "left", "down", "left"),
+  no = goes("left", "down", "left", "down", "left") }
 
 local THANKS = {
   { "walk", "eusine", "!" },
@@ -204,9 +204,9 @@ return {
     later = { { "BEASTS_GONE", { { 11, 17 }, { 11, 18 } } } },
     doors = { { 11, 18, "ladder", to = "JO_BURNED_TOWER_1F", at = 2 } },
     people = {
-      { "OBJ_EVENT_GFX_RAIKOU", 11, 7, "down", name = "raikou", hidden = "BEASTS_GONE" },
-      { "OBJ_EVENT_GFX_SUICUNE", 14, 8, "down", name = "suicune", hidden = "BEASTS_GONE" },
-      { "OBJ_EVENT_GFX_ENTEI", 16, 7, "down", name = "entei", hidden = "BEASTS_GONE" },
+      { "raikou", 11, 7, "down", name = "raikou", hidden = "BEASTS_GONE" },
+      { "suicune", 14, 8, "down", name = "suicune", hidden = "BEASTS_GONE" },
+      { "entei", 16, 7, "down", name = "entei", hidden = "BEASTS_GONE" },
       { "eusine", 14, 16, "up", hidden = "EUSINE_OFF_CELLAR", talk = THANKS },
       { "OBJ_EVENT_GFX_PUSHABLE_BOULDER", 21, 12, "down" },
       { "OBJ_EVENT_GFX_ITEM_BALL", 20, 8, "down", hidden = "BURNED_ETHER", found = "ITEM_MAX_ETHER" },
