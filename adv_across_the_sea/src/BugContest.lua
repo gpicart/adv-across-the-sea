@@ -337,8 +337,8 @@ function SPECIALS:contestBug(words)
   return self:hand(mon)
 end
 
-BugContest.NAMES = { "contestOpen", "contestReady", "contestStart", "contestLeft", "contestLineUp", "contestOver", "contestCaught",
-  "contestKeep", "contestJudge", "contestPlace", "contestPrize", "contestBug" }
+BugContest.NAMES = { "contestOpen", "contestReady", "contestStart", "contestLeft", "contestLineUp", "contestOver",
+  "contestCaught", "contestKeep", "contestJudge", "contestPlace", "contestPrize", "contestBug" }
 
 function BugContest:handlers()
   local out, flags, space = {}, self.engine.Flags, self.engine.Space
