@@ -409,7 +409,7 @@ local function shares()
   Kit.press("b", function() return not PcMenu.open end, 60)
   Kit.finish()
   Kit.equal(Kit.session().money, money, "for nothing")
-  Kit.go(HOUSE_YARD_MAP, 11, 13, "up")
+  Kit.go(HOUSE_YARD_MAP, 11, 14, "up")
   Kit.check(Kit.flag(flag(HomeYard.flag(HOUSE_YARD, "GARDEN"))), "with its beds cleared")
   Kit.shot("base-house-yard")
 end
