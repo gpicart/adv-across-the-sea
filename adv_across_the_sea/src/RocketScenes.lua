@@ -62,21 +62,23 @@ function RocketScenes:party(rows)
   return out
 end
 
--- Somebody of TEAM ROCKET, with `team` as the rows of RocketTrio.lua.
-function RocketScenes:addTrainer(number, name, picture, isWoman, team)
+-- Somebody of TEAM ROCKET, with `team` as the rows of RocketTrio.lua; `spare`:
+-- who else they bring when the other one has more (src/EvenTeams.lua).
+function RocketScenes:addTrainer(number, name, picture, isWoman, team, spare)
   local trainers, party = self.engine.Trainers.pack().trainers, self:party(team)
   local like = trainers[self.region.region.trainers + LIKE]
   trainers[number] = {
     name = name, className = like.className, class = like.class, baseMoney = like.baseMoney,
     encounterMusic = like.encounterMusic, items = {}, gender = isWoman and 1 or 0,
     pic = picture, aiFlags = CLEVER, party = party, partySize = #party, dialogs = {},
+    spare = spare,
   }
 end
 
 function RocketScenes:addTrainers(index, meeting)
   for _, who in ipairs(FIGHTERS) do
     self:addTrainer(self:trainer(index, who), RocketTrio.NAMES[who], RocketTrio.PICTURES[who].number,
-      who == "jessie", meeting.teams[who])
+      who == "jessie", meeting.teams[who], who == "james" and meeting.teams.spare or nil)
   end
 end
 

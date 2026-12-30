@@ -61,6 +61,7 @@ RocketTrio.greetings = {
     .. "JESSIE: Stop asking! They're the\nenemy! …But are you?",
 }
 
+-- `spare`: who else JAMES brings when JESSIE has more (src/EvenTeams.lua).
 RocketTrio.meetings = {
   {
     id = "moon", region = "kanto", map = "FR_MT_MOON_B2F",
@@ -72,6 +73,7 @@ RocketTrio.meetings = {
     teams = {
       jessie = { { "EKANS", 12 }, { "MEOWTH", 12 } },
       james = { { "KOFFING", 13 } },
+      spare = { "BELLSPROUT" },
     },
     texts = {
       hello = "JESSIE: The fossils of this cave\nbelong to TEAM ROCKET!\\p"
@@ -97,6 +99,7 @@ RocketTrio.meetings = {
     teams = {
       jessie = { { "EKANS", 23 }, { "MEOWTH", 23 } },
       james = { { "KOFFING", 23 }, { "WEEPINBELL", 23 } },
+      spare = { "GROWLITHE" },
     },
     texts = {
       hello = "JESSIE: Behind this door is the\nBOSS himself!\\p"
@@ -124,6 +127,7 @@ RocketTrio.meetings = {
     teams = {
       jessie = { { "ARBOK", 26 }, { "MEOWTH", 26 } },
       james = { { "WEEZING", 26 }, { "WEEPINBELL", 26 } },
+      spare = { "GROWLITHE" },
     },
     texts = {
       hello = "JAMES: Shh! Not so loud. This is\na place to be quiet.\\p"
@@ -151,6 +155,7 @@ RocketTrio.meetings = {
     teams = {
       jessie = { { "ARBOK", 32 }, { "LICKITUNG", 32 }, { "MEOWTH", 32 } },
       james = { { "WEEZING", 32 }, { "WEEPINBELL", 32 } },
+      spare = { "GROWLITHE" },
     },
     texts = {
       hello = "JESSIE: The BOSS is in a meeting,\nand we're in charge of the hall!\\p"
@@ -177,6 +182,7 @@ RocketTrio.meetings = {
     teams = {
       jessie = { { "SEVIPER", 14 }, { "MEOWTH", 14 } },
       james = { { "CACNEA", 14 } },
+      spare = { "CHIMECHO" },
     },
     texts = {
       hello = "JESSIE: Out of the way! We're here\nfor the famous talking WINGULL!\\p"
@@ -203,6 +209,7 @@ RocketTrio.meetings = {
     teams = {
       jessie = { { "SEVIPER", 23 }, { "DUSTOX", 23 }, { "MEOWTH", 23 } },
       james = { { "CACNEA", 23 } },
+      spare = { "CHIMECHO", "GYARADOS" },
     },
     texts = {
       hello = "JESSIE: Are they gone? The red\nones? The blue ones? All of them?\\p"
@@ -228,6 +235,7 @@ RocketTrio.meetings = {
     teams = {
       jessie = { { "SEVIPER", 32 }, { "DUSTOX", 32 }, { "MEOWTH", 32 } },
       james = { { "CACNEA", 32 }, { "CHIMECHO", 32 } },
+      spare = { "GYARADOS" },
     },
     texts = {
       hello = "JAMES: ¥500 each! Who pays that\nto walk on grass?\\p"
@@ -255,6 +263,7 @@ RocketTrio.meetings = {
     teams = {
       jessie = { { "EKANS", 14 }, { "MEOWTH", 14 } },
       james = { { "KOFFING", 14 } },
+      spare = { "BELLSPROUT" },
     },
     texts = {
       offer = "MAN: Psst! A SLOWPOKETAIL! Tasty,\nand good for you!\\p"
@@ -287,6 +296,7 @@ RocketTrio.meetings = {
     teams = {
       jessie = { { "ARBOK", 34 }, { "MEOWTH", 34 }, { "WOBBUFFET", 34 } },
       james = { { "WEEZING", 34 }, { "WEEPINBELL", 34 } },
+      spare = { "GROWLITHE" },
     },
     texts = {
       hello = "JESSIE: Is the one with the cape\ngone? And his DRAGONITE?\\p"
@@ -313,6 +323,7 @@ RocketTrio.meetings = {
     teams = {
       jessie = { { "ARBOK", 38 }, { "MEOWTH", 38 }, { "WOBBUFFET", 38 } },
       james = { { "WEEZING", 38 }, { "VICTREEBEL", 38 } },
+      spare = { "GROWLITHE" },
     },
     texts = {
       hello = "JESSIE: Tonight, on every radio of\nJOHTO: me!\\p"

@@ -330,7 +330,7 @@ local MODULES = {
   "Today", "TodayBook", "TodayHoenn", "TodayJohto", "TodayPlaces", "TodayRematches", "TodayBeasts",
   "DayCares", "Mothers", "MotherWords",
   "Phone", "PhoneContacts", "PhoneHoenn", "PhonePictures", "PhoneProgress", "PhoneTrainers", "Rematches",
-  "TrainerPairs", "KantoPairs", "JohtoPairs", "WayOut", "FreeGround", "HoennNumbers", "HoennRematches",
+  "TrainerPairs", "EvenTeams", "KantoPairs", "JohtoPairs", "WayOut", "FreeGround", "HoennNumbers", "HoennRematches",
   "RegionRival", "RegionOpening", "RegionChoice", "ElmOpening", "NewGame",
   "Characters", "CharacterWalk", "CharacterPictures", "CharacterOpening", "CharacterChoice",
   "Starters", "StarterScenes", "ElmsTable",
@@ -860,13 +860,27 @@ local function installHoennRematches(m, engine, hoenn, limit)
   m.HoennRematches.new(engine, hoenn.badges, function() return limit:ace(hoenn) end, math.random):install()
 end
 
+-- Two against the player bring as many POKéMON each.  `everywhere`: the
+-- regions, as src/RegionRows.lua lists them.
+local function newEvenTeams(m, engine, everywhere)
+  local function regionOf(number)
+    for _, row in ipairs(everywhere:list()) do
+      if row.ownTrainer(number) then return row.id end
+    end
+  end
+  return m.EvenTeams.new(engine, regionOf)
+end
+
 -- The trainers of `kanto` (a row of RegionRows) and of `johto`, if it is
 -- open, who fight together.
-local function installPairs(m, engine, mod, kanto, johto)
-  local pairsOf = m.TrainerPairs.new(engine)
-  pairsOf:add(m.KantoPairs, kanto.trainer)
-  if johto then pairsOf:add(m.JohtoPairs, johto.trainer) end
+local function installPairs(m, engine, mod, everywhere, kanto, johto)
+  local pairsOf, even = m.TrainerPairs.new(engine), newEvenTeams(m, engine, everywhere)
+  for _, each in ipairs({ pairsOf, even }) do
+    each:add(m.KantoPairs, kanto.trainer)
+    if johto then each:add(m.JohtoPairs, johto.trainer) end
+  end
   pairsOf:install(mod.hooks)
+  even:install()
   return pairsOf
 end
 
@@ -1669,7 +1683,7 @@ return function(mod)
   local kanto = region(regions[1].region.id)
   local trainers = installRematches(m, engine, mod, kanto, johto)
   installHoennRematches(m, engine, region(m.Starters.HOST.id), lock.limit)
-  local together = installPairs(m, engine, mod, kanto, johto)
+  local together = installPairs(m, engine, mod, everywhere, kanto, johto)
   local wayOut = installWayOut(m, engine, mod)
   local function here() return regionOf(engine.Map.current) or m.Starters.HOST.id end
   local mothers = installMothers(m, engine, cast.characters, voyage)
