@@ -18,6 +18,7 @@ local RED_ONE = {
     { "place", "lance", 21, 37 },
     { "appear", "lance" },
     { "walk", "lance", "up", "up", "up", "up", "up", "up", "up" },
+    { "place", "lance", 21, 30 },
     { "say", "Somebody is watching you from the\nshore…" },
   } },
 }

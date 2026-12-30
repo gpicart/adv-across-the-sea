@@ -32,6 +32,7 @@ local APPRENTICE = {
       { "place", "duck", 18, 37 },
       { "appear", "duck" },
       { "walk", "duck", "run up", "run up", "run up", "run up" },
+      { "place", "duck", 18, 33 },
     } },
   } },
 }

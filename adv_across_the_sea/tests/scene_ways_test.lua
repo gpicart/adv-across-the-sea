@@ -13,12 +13,13 @@ local SIDES = { up = { 0, 1 }, down = { 0, -1 }, left = { 1, 0 }, right = { -1, 
 local BRANCHES = { "yes", "no", "won", "lost" }
 local SPEEDS = { run = 1, leap = 2 }
 local SEEN = { x = 7, y = 5 } -- cells of the screen to each side of the player
--- What is not people, or was in a battle, or in a disguise, or leaps away.
+-- What is not people, or was in a battle, or in a disguise, or leaps away, or
+-- goes back into its BALL.
 local SUDDEN = {}
-for name in ("tree red lapras hoOh lugia suicune grass fire water falseDirector petrel"):gmatch("%S+") do
+for name in ("tree red lapras hoOh lugia suicune grass fire water falseDirector petrel dragonite"):gmatch("%S+") do
   SUDDEN[name] = true
 end
-local THINGS = { "^electrode", "^hatch", "^whirlpool" }
+local THINGS = { "^electrode", "^hatch", "^whirlpool", "^cabinet" }
 
 local function key(x, y) return x .. "," .. y end
 

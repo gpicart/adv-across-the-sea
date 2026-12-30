@@ -95,6 +95,8 @@ local function lake()
   J.win("red-gyarados")
   Kit.equal(has("ITEM_RED_SCALE"), 1, "a RED SCALE")
   Kit.equal(var("ROCKETS"), 1, "and LANCE is there")
+  Kit.press("a", function() return Kit.wasSaid("watching you") end, 100)
+  Kit.press("a", function() return not Kit.busy() end, 100)
   M.Player.surfing = false
   meets(LAKE, "lance", "lance")
   Kit.equal(var("ROCKETS"), 2, "he goes to Mahogany")
