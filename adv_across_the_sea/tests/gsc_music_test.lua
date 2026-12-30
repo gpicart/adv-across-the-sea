@@ -451,7 +451,8 @@ local ids = emerald.songs.byName
 local engine = {
   M4aPlayer = { bakeSong = function() coroutine.yield() return io.stdout end },
   Audio = { songs = function() return ids end, resolveSong = function(id) return ids[id] or id end,
-    install = function() end, pumpBgm = function() end, _bgmEpoch = 0, _fanfareSd = {},
+    install = function() end, pumpBgm = function() end, update = function() end, pauseBgm = function() end,
+    _bgmEpoch = 0, _fanfareSd = {},
     _pack = { voicegroups = setmetatable({}, { __index = function() return {} end }), songCache = {},
       index = { songs = {}, fanfares = {} } },
     playSong = function(id) calls.song = id end, playFanfare = function(id) calls.jingle = id end,

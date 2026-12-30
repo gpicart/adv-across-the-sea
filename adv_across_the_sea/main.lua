@@ -152,7 +152,7 @@
 --     src/GscScore.lua, src/GscVoices.lua, src/GscHarmony.lua,
 --     src/GscDrums.lua, src/GscBand.lua, src/GscArranger.lua,
 --     src/GscSongs.lua, src/GscOctaves.lua, src/GscRoom.lua, src/SongBreath.lua,
---     src/JohtoMusic.lua and src/SongJingles.lua);
+--     src/JohtoMusic.lua, src/SongJingles.lua and src/SongUnder.lua);
 --   * Johto, which no game has for this console (docs/dev/johto-plan.md): its
 --     maps are written with letters and painted when they are walked
 --     (src/Johto.lua, src/OwnImport.lua, src/OwnMaps.lua,
