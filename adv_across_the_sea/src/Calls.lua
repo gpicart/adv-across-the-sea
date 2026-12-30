@@ -82,7 +82,7 @@ local function nameOf(row) return row.tells or row.id end
 -- Whether it is its time, and it has not rung already.
 function Calls:isTime(row)
   local last = (self.own.save:get(KEY, nil) or {})[nameOf(row)]
-  if last and not (row.daily and last ~= OwnCalendar.today(os.time)) then return false end
+  if last and not (row.daily and last ~= OwnCalendar.today(OwnCalendar.now)) then return false end
   local clock = self.own.clock()
   if row.days and not isAmong(row.days, DAYS[clock.weekday]) then return false end
   return not row.hours or isWithin(row.hours, clock.hour)
@@ -139,7 +139,7 @@ function Calls:remember(row)
   if row.heard then return row.heard() end
   local kept = {}
   for id, day in pairs(self.own.save:get(KEY, nil) or {}) do kept[id] = day end
-  kept[nameOf(row)] = OwnCalendar.today(os.time)
+  kept[nameOf(row)] = OwnCalendar.today(OwnCalendar.now)
   self.own.save:set(KEY, kept)
 end
 

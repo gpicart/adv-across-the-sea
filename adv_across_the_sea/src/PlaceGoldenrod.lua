@@ -84,21 +84,21 @@ return {
     { "track", 42, 15 }, { "track", 44, 15 }, { "track", 46, 15 }, { "track", 48, 15 }, { "track", 50, 15 },
     { "track", 52, 15 }, { "track", 54, 15 }, { "crossing", 30, 15 }, { "crossing", 32, 15 },
     -- North of the railway.
-    { "flatsBack", 35, 3 }, { "flats", 14, 5 }, { "brickFlats", 19, 6 }, { "cityHouse", 25, 4 }, { "flats", 47, 5 },
+    { "flatsBack", 35, 3 }, { "flats", 14, 5 }, { "brickFlats", 19, 6 }, { "tileHouse", 25, 4 }, { "flats", 47, 5 },
     { "cityGate", 29, 5 }, { "flowerShop", 42, 6 }, { "cityHouse", 14, 7 }, { "undergroundHut", 18, 7 },
     { "slimHouse", 22, 7 }, { "nameTent", 24, 8 }, { "cityGym", 35, 8 }, { "cityHome", 47, 10 },
     -- Down to the second street.
-    { "station", 18, 17 }, { "radioTower", 11, 19 }, { "cityHouse", 36, 19 }, { "terrace", 40, 19 },
+    { "station", 18, 17 }, { "radioTower", 11, 19 }, { "tileHouse", 36, 19 }, { "terrace", 40, 19 },
     { "offices", 47, 21 },
     -- West: a row of houses hides the lanes behind it.
     { "cityHouse", 14, 26 }, { "terrace", 18, 26 }, { "gameCorner", 22, 26 }, { "houseTop", 24, 31 },
-    { "billsHome", 11, 32 }, { "cityHouse", 17, 32 }, { "slimHouse", 21, 32 }, { "cityCenter", 24, 35 },
+    { "billsHome", 11, 32 }, { "tileHouse", 17, 32 }, { "slimHouse", 21, 32 }, { "cityCenter", 24, 35 },
     { "cityHouse", 11, 38 }, { "undergroundHut", 17, 38 }, { "slimHouse", 21, 38 }, { "flatsWall", 23, 43 },
     { "brickTower", 11, 44 }, { "cityHouse", 15, 44 }, { "terrace", 19, 44 },
     -- East: the BIKE SHOP is at the end of an alley.
     { "flatsBack", 35, 25 }, { "houseBack", 40, 25 }, { "cityHome", 46, 26 }, { "deptStore", 35, 35 },
     { "slimHouse", 44, 32 }, { "slimHouse", 49, 32 }, { "slimFlats", 49, 38 }, { "bikeShop", 44, 37 },
-    { "cityHouse", 35, 44 }, { "flatsWall", 39, 43 }, { "cityHouse", 44, 44 }, { "terrace", 48, 44 },
+    { "cityHouse", 35, 44 }, { "flatsWall", 39, 43 }, { "tileHouse", 44, 44 }, { "terrace", 48, 44 },
     { "citySign", 28, 6 }, { "citySign", 18, 19 }, { "citySign", 23, 9 }, { "citySign", 25, 18 },
     { "citySign", 47, 38 }, { "citySign", 27, 27 }, { "citySign", 34, 35 }, { "citySign", 21, 8 },
     { "citySign", 20, 39 }, { "citySign", 34, 12 }, { "citySign", 46, 7 }, { "cityGymSign", 34, 8 },

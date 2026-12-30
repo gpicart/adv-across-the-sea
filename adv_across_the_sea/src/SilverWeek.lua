@@ -13,7 +13,7 @@ SilverWeek.DAYS = { [2] = SilverWeek.LEAGUE, [3] = SilverWeek.DEN, [4] = SilverW
 
 -- `now()`: the time, as os.time gives it.
 function SilverWeek.new(region, engine, now)
-  return setmetatable({ region = region, engine = engine, now = now or os.time }, SilverWeek)
+  return setmetatable({ region = region, engine = engine, now = now or OwnCalendar.now }, SilverWeek)
 end
 
 function SilverWeek:isSet(name)

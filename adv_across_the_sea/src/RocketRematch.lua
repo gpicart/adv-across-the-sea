@@ -3,6 +3,7 @@
 -- battle the player once a week.  Their number is in the PHONE.
 local folder = (...):gsub("[^.]+$", "")
 local MapmakerPeople = require(folder .. "MapmakerPeople")
+local OwnCalendar = require(folder .. "OwnCalendar")
 local RocketTrio = require(folder .. "RocketTrio")
 local ScriptRows = require(folder .. "ScriptRows")
 
@@ -41,7 +42,7 @@ RocketRematch.VICTORY = { jessie = "Did you see that,\nBOSS? …BOSS?", james = 
 -- `trio`: RocketScenes; `isOn()`: whether their story is over; `now()`: as
 -- os.time gives it.
 function RocketRematch.new(trio, isOn, now)
-  return setmetatable({ trio = trio, engine = trio.engine, isOn = isOn, now = now or os.time }, RocketRematch)
+  return setmetatable({ trio = trio, engine = trio.engine, isOn = isOn, now = now or OwnCalendar.now }, RocketRematch)
 end
 
 -- Weeks begin on Monday, and are never 0.

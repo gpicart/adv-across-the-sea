@@ -69,7 +69,7 @@ local gym = {
   song = "MUS_RG_GYM",
   room = { open = HoleFloor.COLOR, width = 26, height = 27 },
   things = RoomLetters.of(ROWS, TOP, "logs", {
-    { "rockDojo", 0, 0 }, { "gymMat", 12, 25 },
+    { "rockDojo", 0, 0 }, { "dojoFall", 0, 0 }, { "gymMat", 12, 25 },
   }),
   doors = {
     { 12, 25, "down", to = "JO_CIANWOOD_CITY", at = 2 },

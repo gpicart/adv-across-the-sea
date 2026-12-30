@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- With Advance Day, sleeping to the next day is a new day here too: what comes once a day comes round again, the day of the week moves on and the trainers of the PHONE may ask for another battle.
 - A house for sale in CELADON CITY, to the right of the POKéMON CENTER, for ¥10,000. Its owner is at the door. Inside there are a bed, where your POKéMON rest, and a PC. A game saved where the house stands now goes on beside it.
 - The first time you are in CELADON CITY, ATLAS calls to tell you of that house, unless it is yours already. PROF. OAK does if you have not met ATLAS yet.
 - Rest in its bed and your team heals: on the dark screen each POKéMON's own Ball drops in, and they all shine to the song of a POKéMON CENTER.

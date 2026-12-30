@@ -2,7 +2,10 @@
 
 Johto is in the code but closed (`open` in `adv_across_the_sea/src/Johto.lua`): no way leads there and nothing of it is added to the game. When it opens, these go into [the changelog](../../CHANGELOG.md), and the README and the guide say so.
 
+- With Advance Day, a night slept to the next day counts for what comes by days in Johto too: the fruit trees, KURT's work, the haircuts, the shows of the RADIO, the BUG CONTEST and SILVER's week.
+- The ponds and the sea of Johto's towns and routes have clean edges as well: the shore goes round every corner of the land and around the islets, and has a rim behind the trees, flowers and rocks below the water. Who stands by the water is reflected in it only, and no longer over its shore.
 - The caves of Johto have clean edges by the water: the shore goes round every corner of the land, and boulders beside the water stand behind its rim. In all of them the high floors meet the walls without the thin gaps that were there.
+- The ladders that go up in Johto's caves are taken at their foot, from below and from both sides. Before, only the cell under them led up, and the ladder itself was in the way.
 - A second house for sale, on ROUTE 40, by OLIVINE CITY, for ¥10,000. A sailor sells it. It has all that CELADON CITY's has: a bed, a PC with DECORATE and HIRE, clerks, a yard with beds for BERRIES, and a pen. Its room is white and blue, with the sea in its windows. The clerks and the improvements you paid for in one house are there in the other too.
 - The first time you are on ROUTE 40, ATLAS calls to tell you of that house, unless it is yours already. PROF. ELM does if you have not met ATLAS yet.
 - Wild POKéMON of Johto visit the pen of that house: 40 of them, none of which goes to CELADON CITY's. Johto's BADGES and LEAGUE count there, and for what its SHOP sells.
@@ -96,6 +99,8 @@ Johto is in the code but closed (`open` in `adv_across_the_sea/src/Johto.lua`): 
 - The stairs of OLIVINE CITY's lighthouse are walked up to the door, and TIN TOWER's double door is two cells wide. A second sage watches it with the first.
 - One comes into OLIVINE CITY's port by a door of glass with an anchor over it, which slides open to the quay. Before, there were stairs on that wall that led nowhere.
 - The hall of the sages in ECRUTEAK CITY is drawn anew: red posts and windows of paper, mats with a cushion for each sage, a bell and two lamps. The stairs that led nowhere are a gate now, open to the way of maples behind it, and its leaves blow in.
+- The spring in ECRUTEAK CITY's pond is a small hill with a waterfall, as those of KANTO's routes, whose water moves and leaves rings on the pond.
 - The whirlpools of ROUTE 41, NEW BARK TOWN and the DRAGON'S DEN are drawn anew, and turn. ROUTE 41's currents run along their way to the whirlpool, with foam at their banks.
 - CHUCK does what he says before his battle: he pulls at the boulder by his side until it comes loose and throws it across the GYM, where it breaks to pieces. Before, there were only his words.
 - The sages who watch TIN TOWER say what they wait for: the CLEAR BELL, lost long ago.
+- The waterfalls of MT. MORTAR, TOHJO FALLS, MT. SILVER and the WHIRL ISLANDS move, as KANTO's do, and so does the one behind CHUCK in the GYM of CIANWOOD CITY. Before, their water stood still.

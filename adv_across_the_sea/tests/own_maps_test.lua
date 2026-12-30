@@ -107,7 +107,7 @@ t.equal(line(1, 6, 9), "12A 12B 118 130119", "a rock's lower half")
 local pond = MapGrid.new({ id = "X", grid = ",,,,\n,,,,\n,~rr\n,~rr\ntttt\ntttt" })
 t.equal(("%X %X %X"):format(GroundBlocks.at(pond, 1, 2), GroundBlocks.at(pond, 2, 2), GroundBlocks.at(pond, 1, 3)),
   "122 108 F00012A", "the sea begins under rocks, and a tree in front of it is seen over it")
-t.equal(line(4, 6, 8), "133 133 133", "the grass below it")
+t.equal(line(4, 6, 8), "800008 800009 800008", "the grass below it, with the rim of the sea")
 t.equal(line(2, 2, 3) .. " " .. line(3, 2, 3), "008 009 010 011", "the grass repeats two by two")
 t.equal(line(5, 2, 6), "0D3 0D4 0D4 0D4 0D5", "a path's upper side")
 t.equal(line(6, 2, 7), "0E3 0E4 104 0DC 103 0D5", "its lower one, with a bite in each corner")
@@ -160,6 +160,9 @@ t.equal(tiles:block(3, "under")[0], 400, "a block's colour")
 t.equal(tiles:block(3, "over")[0], nil, "and nothing over it")
 t.equal(tiles:motion(299), "water", "the sea moves")
 t.equal(tiles:motion(3), nil, "a sign does not")
+t.equal(tiles:motion(HostTiles.CAVE + 299), "water", "what falls in a cave does")
+t.equal(tiles:frame("water", HostTiles.CAVE + 299, 1)[0], tiles:frame("water", 299, 1)[0], "as anywhere")
+t.equal(tiles:motion(HostTiles.CAVE + 0x281), nil, "the floor of a cave does not")
 t.equal(tiles:frame("water", 299, 1)[0], Picture.color({ 32, 32, 32 }), "its second frame")
 
 -- A rock of the sea by a pier has the posts of the pier too, on its side only.
@@ -295,7 +298,8 @@ local cache = RegionCache.install({ read = function() end, exists = function() r
   write = function() return true end, assetWorkerSpec = function() return "worker" end }, region, import)
 local at = "data/generated/gba/native/johto.JO_TEST/"
 t.check(cache:exists(at .. "mids.idx") and cache:read(at .. "mids.idx") == files["mids.idx"], "found by its path")
-t.check(not cache:exists(at .. "mids_mid.idx"), "a file there is not")
+t.check(cache:exists(at .. "mids_mid.idx"), "and what hides the reflections")
+t.check(not cache:exists(at .. "mids_top.idx"), "a file there is not")
 t.check(not cache:exists("data/generated/gba/native/johto.JO_OTHER/mids.idx"), "a map there is not")
 t.equal(cache:assetWorkerSpec("", "pair", "johto.JO_TEST"), nil, "the engine's worker is not asked")
 
