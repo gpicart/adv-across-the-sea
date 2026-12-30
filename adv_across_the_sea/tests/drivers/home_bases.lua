@@ -10,6 +10,7 @@
 local Kit = dofile(debug.getinfo(1, "S").source:match("^@(.*/)") .. "kit.lua")
 local M, U = Kit.M, Kit.U
 local CeladonHouse = require("mods.adv_across_the_sea.src.CeladonHouse")
+local HoneyPage = require("mods.adv_across_the_sea.src.HoneyPage")
 local HirePage = require("mods.adv_across_the_sea.src.HirePage")
 local HoennBases = require("mods.adv_across_the_sea.src.HoennBases")
 local HomeClerks = require("mods.adv_across_the_sea.src.HomeClerks")
@@ -30,12 +31,17 @@ local NUMBER = { [TREE] = 161, [RED] = 1 }
 local SPECIES = require("src.core.game3.constants").of("emerald").species.byName
 local OUTSIDE, YARD = { "EM_ROUTE119", 7, 20 }, HoennBases.YARD
 local DOOR, MONEY = { x = 6, y = 0 }, 50000
-local hire, sign, labels
+local hire, sign, tree, labels
 
 local open = HirePage.open
 function HirePage.open(self, ...)
   hire = self
   return open(self, ...)
+end
+local openTree = HoneyPage.open
+function HoneyPage.open(self, ...)
+  tree = self
+  return openTree(self, ...)
 end
 local openSign = PenPage.open
 function PenPage.open(self, ...)
@@ -336,7 +342,14 @@ local function yard()
     Kit.finish()
   end
   talk(18, 10, "left", "I water every bed")
-  talk(5, 9, "up", "Honey runs down")
+  local money = Kit.session().money
+  stand(5, 9, "up")
+  Kit.tap("a", 60)
+  Kit.check(tree and tree.isOpen, "the tree takes HONEY")
+  Kit.shot("base-yard-honey")
+  Kit.press("a", function() return not tree.isOpen end, 60)
+  Kit.equal(tree.tree.rows[1].name .. Kit.session().money, "SWEET" .. money - 300, "SWEET, paid")
+  Kit.finish()
   talk(19, 8, "up", "soft")
   stand(11, 14, "up")
   Kit.tap("a", 60)

@@ -121,7 +121,7 @@ local function lives()
   local mon = Kit.session().party[1]
   mon.hp = 1
   look("r40-room", HOME, 6, 4, "up")
-  Kit.go(HOME, 10, 3, "right")
+  Kit.go(HOME, 10, 2, "right")
   Kit.tap("a", 120)
   Kit.finish("a")
   said("full of energy", "the bed")
