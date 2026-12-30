@@ -21,6 +21,15 @@ for badges = 0, 8 do
   all = all + #ClerkShop.STOCK[badges]
 end
 t.equal(before, all, "nothing is left out")
+local function comes(name)
+  for badges = 0, 8 do
+    for _, item in ipairs(ClerkShop.items(badges, ids)) do
+      if item == ids["ITEM_" .. name] then return badges end
+    end
+  end
+end
+t.equal(comes("SUPER_POTION") .. " " .. comes("HYPER_POTION") .. " " .. comes("MAX_POTION"), "1 5 7",
+  "no later than in the shops of the towns")
 local marts = { ensure = function() end, _byKey = {} }
 local key = ClerkShop.add(marts)
 ClerkShop.fill(marts, 0, ids)
