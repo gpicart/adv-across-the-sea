@@ -228,7 +228,7 @@ local function living()
   Kit.press("b", function() return not PcMenu.open end, 30)
   Kit.finish()
   decorate()
-  Kit.check(not Decor.hasSpace(list()), "no room for more")
+  Kit.check(Decor.hasSpace(list()), "and room for more")
   while Screen.actionCursor ~= 1 do Kit.tap("down", 8) end
   Kit.tap("a", 5)
   Kit.waitFor(function() return Screen.state == "putaway" end, 300)

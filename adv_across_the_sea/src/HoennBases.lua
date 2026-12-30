@@ -28,6 +28,9 @@ end
 -- `engine`: Map, Rse, Runtime and SecretBase.
 function HoennBases.new(engine) return setmetatable({ engine = engine }, HoennBases) end
 
+-- The number of the base that the player is in, theirs or somebody else's.
+function HoennBases:whose() return self.engine.Rse.var(WHOSE, self.engine.Runtime.getSession()) end
+
 -- The home a map is: itself, or the one that all the bases are.
 function HoennBases:home()
   local map = self.engine.Map.current
@@ -37,7 +40,7 @@ end
 -- Whether the player is in their own; those of others are in the save too.
 function HoennBases:isHere()
   return self:home() == HoennBases.HOME
-    and self.engine.Rse.var(WHOSE, self.engine.Runtime.getSession()) == OWN
+    and self:whose() == OWN
 end
 
 -- The game's scripts for going in tell the base that it is not new; with no
