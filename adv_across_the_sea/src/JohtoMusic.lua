@@ -64,6 +64,7 @@ local LEADER, ROCKET, RIVAL, CHAMPION = "JohtoGymBattle", "RocketBattle", "Rival
 local BATTLES = {
   LEADER = LEADER, ["ELITE FOUR"] = LEADER, ["TEAM ROCKET"] = ROCKET, EXECUTIVE = ROCKET, TRAINER = RIVAL,
   CHAMPION = CHAMPION, ["POKéMON TRAINER"] = CHAMPION,
+  MYSTIC = "SuicuneBattle", -- in Crystal, that of anybody: gpicart wanted one for EUSINE
 }
 local MEETINGS = {
   ["TEAM ROCKET"] = "LookRocket", EXECUTIVE = "LookRocket", SCIENTIST = "LookRocket", BURGLAR = "LookRocket",
@@ -92,6 +93,7 @@ JohtoMusic.INSTEAD = {
   CAUGHT = "SuccessfulCapture", VICTORY_WILD = "WildPokemonVictory", VICTORY_TRAINER = "TrainerVictory",
   VICTORY_GYM_LEADER = "GymLeaderVictory", VICTORY_LEAGUE = "GymLeaderVictory",
   ENCOUNTER_RIVAL = "LookRival", RIVAL_EXIT = "AfterTheRivalFight", ENCOUNTER_ROCKET = "LookRocket",
+  ENCOUNTER_INTENSE = "LookMysticalMan", -- EUSINE comes in
   FOLLOW_ME = "ShowMeAround", HELP = "Mom",
   ROCKET_HIDEOUT = "RocketTheme", VS_LEGEND = "SuicuneBattle", VS_DEOXYS = "SuicuneBattle",
 }

@@ -3,7 +3,7 @@
 -- Without an import of Crystal, NONE=1, all of it is as before.
 --
 --   REGION_GAMES="firered crystal" CRYSTAL_ROM=<path> EMERALD_ROM=<path> FIRERED_ROM=<path> \
---     [PART=chiefs] tools/driver.sh adv_across_the_sea/tests/drivers/johto_music.lua
+--     [PART=chiefs|eusine] tools/driver.sh adv_across_the_sea/tests/drivers/johto_music.lua
 local HERE = debug.getinfo(1, "S").source:match("^@(.*/)")
 local J = dofile(HERE .. "johto_kit.lua")
 local Songs = dofile(HERE .. "lib/songs.lua")
@@ -127,6 +127,26 @@ local function chiefs()
   J.win("falkner")
 end
 
+-- From his first words on the beach until he has gone.
+local function eusine()
+  Kit.finish("a")
+  J.setVar("BEASTS", 2)
+  Kit.go("JO_CIANWOOD_CITY", 11, 17, "up")
+  Kit.step("up")
+  Kit.waitFor(M.Message.isOpen, 900)
+  Kit.press("a", function() return Kit.wasSaid("Wasn't that") end, 300)
+  hear("LookMysticalMan", "EUSINE comes in")
+  Kit.press("a", M.Battle.isActive, 600)
+  hear("SuicuneBattle", "his battle")
+  M.Bridge.finishPending("win")
+  Kit.waitFor(function() return not M.Battle.isActive() end, 900)
+  Kit.waitFor(M.Message.isOpen, 900)
+  hear("LookMysticalMan", "after it")
+  Kit.press("a", function() return Kit.flag(J.flagId("EUSINE_OFF_CIANWOOD")) end, 900)
+  U.wait(200) -- his goes down slowly
+  hear("EcruteakCity", "he has gone")
+end
+
 local function jingles()
   Kit.go("JO_VIOLET_CENTER", 7, 6, "up")
   U.wait(600)
@@ -166,4 +186,5 @@ local function setUp()
 end
 
 return Kit.run("johto_music", IS_NONE and { setUp, without }
-  or PART == "chiefs" and { setUp, chiefs } or { setUp, places, battles, chiefs, jingles, kanto })
+  or PART == "chiefs" and { setUp, chiefs } or PART == "eusine" and { setUp, eusine }
+  or { setUp, places, battles, chiefs, eusine, jingles, kanto })
