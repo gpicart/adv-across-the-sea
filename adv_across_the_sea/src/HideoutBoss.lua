@@ -207,12 +207,14 @@ local AMBUSH = {
     .. "But this machine… I don't see any\nswitch on it.\\p"
     .. "It takes its power from the ELECTRODE.\nWe'll have to make them faint.\\p"
     .. "It isn't their fault, and I'm sorry\nfor them. You take the left side!" },
-  { "walk", "lance", "right", "right", "right", "right", "right", "right" },
+  { "walk", "lance", "right", "right", "right", "right", "right", "up", "up", "up", "right", "right" },
   { "var", "ROCKETS", 7 },
 }
 
 local REWARD = {
+  { "set", "HIDEOUT_GONE" },
   { "sound", "SE_PC_OFF" },
+  { "gates" },
   { "say", "The machine stopped!" },
   { "say", "LANCE: That signal is gone at last.\nThe LAKE will be calm again.\\p"
     .. "You did it, {PLAYER}! Thank you, in\nthe name of all the POKéMON.\\p"
@@ -224,7 +226,6 @@ local REWARD = {
   { "say", "LANCE: {PLAYER}, the way to be a\nMASTER is long and hard.\\p"
     .. "Knowing that, will you go on?\\p…Of course you will. If you gave up\neasily, you wouldn't be here.\\p"
     .. "I hope to see you again!" },
-  { "set", "HIDEOUT_GONE" },
   { "set", "GYM_GUARD_GONE" },
   { "clear", "GRANNY_AWAY" },
   { "clear", "TOLL_OFFICER_AWAY" },
@@ -232,10 +233,43 @@ local REWARD = {
   { "var", "ROCKETS", 8 },
 }
 
--- Where he went after the battle, also for whoever left the room since then.
-local LANCES_SIDE = { 20, 18 }
+-- LANCE's side: he stands before the first of his ELECTRODE, from below, that
+-- is still awake.  One of them faints with each one of the player's.
+local HIS_COLUMN, HIS = 21, { { "electrode6", "ELECTRODE_6", 15 }, { "electrode5", "ELECTRODE_5", 12 },
+  { "electrode4", "ELECTRODE_4", 9 } }
 
--- The way of LANCE from his side up to the player's, who is `up` rows above
+-- Steps by how many of the player's have fainted; `isSeen`: with the people
+-- of the map there already.
+local function hisSide(isSeen)
+  local out = {}
+  for fainted = 0, 2 do
+    local steps = {}
+    for i = 1, fainted do
+      if isSeen then steps[#steps + 1] = { "leave", HIS[i][1] } end
+      steps[#steps + 1] = { "set", HIS[i][2] }
+    end
+    steps[#steps + 1] = { "place", "lance", HIS_COLUMN, HIS[fainted + 1][3] }
+    out[#out + 1] = { "ifIs", "ELECTRODES", fainted, yes = steps }
+  end
+  return out
+end
+
+-- For whoever left the room, or lost, before it was over.
+HideoutBoss.MACHINE_ARRIVES = { { "ifIs", "ROCKETS", 7, yes = hisSide(false) } }
+
+local LEAVE_IT_TO_ME = {
+  { "walk", "player", "look right" },
+  { "walk", "lance", "look left", "!", "wait" },
+  { "say", "LANCE: {PLAYER}, leave this side to me!\\p"
+    .. "The ELECTRODE on the left are yours." },
+  { "walk", "lance", "look right" },
+  { "walk", "player", "left" },
+}
+
+-- Where he comes from when the machine stops, out of the player's sight.
+local LANCES_WAY = { 20, 18 }
+
+-- The way of LANCE from there up to the player's, who is `up` rows above
 -- him, and out of the room.
 local function rewarded(up)
   local come, leave = { "walk", "lance" }, { "walk", "lance", "right", "right" }
@@ -245,7 +279,7 @@ local function rewarded(up)
   for _ = 1, 6 do leave[#leave + 1] = "right" end
   local out = { { "leave", "electrode4" }, { "leave", "electrode5" }, { "leave", "electrode6" },
     { "set", "ELECTRODE_4" }, { "set", "ELECTRODE_5" }, { "set", "ELECTRODE_6" },
-    { "place", "lance", LANCES_SIDE[1], LANCES_SIDE[2] }, come, { "walk", "player", "look right" } }
+    { "place", "lance", LANCES_WAY[1], LANCES_WAY[2] }, come, { "walk", "player", "look right" } }
   return with(with(out, REWARD), { leave, { "leave", "lance" }, { "set", "LANCE_OFF_B2F" } })
 end
 
@@ -258,7 +292,7 @@ local function electrode(number, x, y, isMine)
       { "set", flag },
       { "leave", name },
       { "more", "ELECTRODES" },
-      { "ifIs", "ELECTRODES", 3, yes = rewarded(LANCES_SIDE[2] - y) },
+      { "ifIs", "ELECTRODES", 3, yes = rewarded(LANCES_WAY[2] - y), no = hisSide(true) },
     } },
   } or { { "cry", "ELECTRODE" }, { "say", "LANCE has his eye on this one." } } }
 end
@@ -284,7 +318,23 @@ local SIGNAL = {
   } },
 }
 
-HideoutBoss.MACHINE_GATES = { { "MACHINE_OPEN", "hideoutDoor", 14, 18 } }
+-- The transmitter and its cables, by the names of their pieces.
+function HideoutBoss.machine(transmitter, left, right)
+  local out = { { transmitter, 12, 8 } }
+  for _, y in ipairs({ 9, 12, 15 }) do
+    out[#out + 1], out[#out + 2] = { left, 8, y }, { right, 18, y }
+  end
+  return out
+end
+
+-- The door, and the machine once nothing on it moves.
+function HideoutBoss.machineGates()
+  local out = { { "MACHINE_OPEN", "hideoutDoor", 14, 18 } }
+  for _, row in ipairs(HideoutBoss.machine("transmitterOff", "leftCableOff", "rightCableOff")) do
+    out[#out + 1] = { "HIDEOUT_GONE", row[1], row[2], row[3], after = true }
+  end
+  return out
+end
 
 function HideoutBoss.machineSigns()
   local out = shut(14, 20, "MACHINE_OPEN", MACHINE_DOOR)
@@ -301,6 +351,8 @@ function HideoutBoss.machineScenes()
     { cells = { { 5, 22 } }, var = "STAIRS_REST", is = 0, steps = healer("look down", "look up") },
     { cells = { { 4, 21 } }, var = "STAIRS_REST", is = 0, steps = healer("look left", "look right") },
     { cells = { { 14, 18 }, { 15, 18 } }, var = "ROCKETS", is = 6, steps = AMBUSH },
+    { cells = { { 18, 6 }, { 18, 7 }, { 18, 8 }, { 18, 16 }, { 18, 17 }, { 18, 18 } }, var = "ROCKETS", is = 7,
+      steps = LEAVE_IT_TO_ME },
   }
 end
 
