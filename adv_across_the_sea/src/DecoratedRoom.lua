@@ -13,6 +13,7 @@ local RoomPainter = require(folder .. "RoomPainter")
 local DecoratedRoom = {}
 DecoratedRoom.__index = DecoratedRoom
 
+local CELL = 16
 local WHAT = { f = "NORMAL", w = "SECRET_BASE_NORTH_WALL", k = "SECRET_BASE_TRAINER_SPOT",
   ["."] = "SECRET_BASE_IMPASSABLE" }
 -- What a balloon, a ball of mud and a door turn into: the pictures after
@@ -27,9 +28,11 @@ local SPARE = 160
 -- `blocks`: src/RoomBlocks.lua, of `place`; `pair`: its name in the engine;
 -- `pieces`: src/PieceSheet.lua; `engine`: Behaviors, Decorations,
 -- Interactions and Tiles; `forget()`: what was painted is painted again.
-function DecoratedRoom.new(place, blocks, pair, pieces, engine, forget)
+-- `partOf()`: the part of the day (src/HomeHours.lua), nil for always day.
+function DecoratedRoom.new(place, blocks, pair, pieces, engine, forget, partOf)
   local self = setmetatable({ place = place, blocks = blocks, pair = pair, pieces = pieces, engine = engine,
-    forget = forget, own = #blocks.list, tiles = {}, numbers = {}, free = {} }, DecoratedRoom)
+    forget = forget, partOf = partOf or function() end, settles = true, own = #blocks.list,
+    tiles = {}, numbers = {}, free = {} }, DecoratedRoom)
   self:mark()
   self:spare()
   function blocks.painter(_, tiles)
@@ -108,6 +111,14 @@ end
 -- What stands there, as the engine counts it.
 function DecoratedRoom:tileAt(x, y) return self.tiles[key(x, y)] end
 
+-- Before its pictures are used: in another part of the day, they are others.
+function DecoratedRoom:watch()
+  local part = self.partOf()
+  if part == self.blocks.part then return end
+  self.blocks.part, self.room, self.isOld = part, nil, true
+  self:refresh()
+end
+
 -- The engine's pictures of the room, when there is something new on them.
 function DecoratedRoom:refresh()
   if not self.isOld then return end
@@ -125,6 +136,11 @@ function DecoratedRoom:paint(block)
   local under, top = self.room:paint(block)
   if block.tile then
     local low, high = self.pieces:layers(block.tile)
+    local lit = self.room.lit
+    if lit then
+      local left, down = block.cell.x * CELL, block.cell.y * CELL
+      low, high = lit:on(low, left, down), lit:on(high, left, down)
+    end
     over(under, low)
     over(top, high)
   end

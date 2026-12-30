@@ -55,7 +55,8 @@ local NOBODY = { exists = function() return false end, read = function() end }
 
 -- `world`: { kanto: its row, for its people and its city; johto: its progress
 -- (src/PhoneProgress.lua), if it is open; save: the mod's own values;
--- find(id): another mod; now(): { year, yday, hour } }.
+-- find(id): another mod; now(): { year, yday, hour, part } }, the
+-- last nil when it is always day.
 function OwnHomes.new(region, engine, world)
   local self = setmetatable({ region = region, engine = engine, kanto = world.kanto, johto = world.johto,
     save = world.save, find = world.find, now = world.now, flags = {}, vars = {},
@@ -138,7 +139,7 @@ function OwnHomes:decorated(pieces)
   for _, place in ipairs(self.region.places) do
     if place.decor then
       out[place.id] = DecoratedRoom.new(place, self.import.blocks[place.id], self.region.tag .. place.id, pieces,
-        engine, function() self.import:forget(place.id) end)
+        engine, function() self.import:forget(place.id) end, function() return self.now().part end)
     end
   end
   return out

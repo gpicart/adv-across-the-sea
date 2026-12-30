@@ -68,7 +68,7 @@ Three places can be yours, one in each region. All of them have a PC, clerks, a 
 | Johto | ROUTE 40, by OLIVINE CITY | ¥10,000, to the sailor at the door |
 | Hoenn | Any SECRET BASE | the YARD DOOR, for ¥10,000, in its PC |
 
-ATLAS, or the professor of the region, calls about each house the first time you are there. In a house, the bed heals your team, and the PC has the storage of any other, DECORATE and HIRE. In a SECRET BASE, HIRE is one more line of its PC.
+ATLAS, or the professor of the region, calls about each house the first time you are there. In a house, the bed heals your team, and the PC has the storage of any other, DECORATE and HIRE. With Advance Day, their windows show the hour, and at night the lamp is on. In a SECRET BASE, HIRE is one more line of its PC.
 
 **DECORATE** is as in a SECRET BASE: up to 16 pieces in each home. In a house, dolls and cushions can be on the floor too; in a SECRET BASE they go on a table or a mat. The DEPT. STOREs of CELADON CITY and GOLDENROD CITY sell decorations on 4F. A piece stands in one place at a time.
 

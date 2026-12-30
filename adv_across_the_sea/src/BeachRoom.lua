@@ -4,6 +4,7 @@
 -- src/HomePieces.lua.
 local folder = (...):gsub("[^.]+$", "")
 local HomeCanvas = require(folder .. "HomeCanvas")
+local HomeHours = require(folder .. "HomeHours")
 local Pixels = require(folder .. "Pixels")
 
 local BeachRoom = {}
@@ -40,18 +41,38 @@ local SAIL = { "...a..", "..aa..", ".aaa.b", "aaaa.b", ".cccc." }
 local STAR = { "..a..", "aaaaa", ".aaa.", ".a.a." }
 local SHELL = { ".aba.", "ababa", ".aaa." }
 
+local STARS = { { 11, 5 }, { 14, 3 }, { 20, 4 }, { 25, 6 }, { 10, 7 } }
+local BOAT = { "...b..", "...c..", "dddddd", ".dddd." }
+local GLINT = { 198, 206, 206 }
+
+-- By night: the moon over the sea, or a boat with its lamp on.
+local function dark(c, x, sail)
+  HomeCanvas.dots(c, HomeHours.STAR, STARS, x)
+  if sail > 15 then
+    HomeCanvas.moon(c, x + 20, 3)
+    c:boxes({ { HomeHours.MOON, 20, 8, 4, 1 }, { GLINT, 19, 9, 5, 1 }, { GLINT, 21, 10, 4, 1 } }, x)
+  else
+    c:stamp(BOAT, { b = HomeHours.LAMP, c = INK, d = { 66, 49, 74 } }, x + sail, 6)
+  end
+end
+
 -- What is seen through a window: the beach, the sea and somebody's sail.
-local function view(c, x, sail)
-  c:boxes({ { SKY[3], 2, 3, 30, 2 }, { SKY[2], 2, 5, 30, 2 }, { SKY[1], 2, 7, 30, 1 }, { SEA[3], 2, 8, 30, 1 },
-    { SEA[2], 2, 9, 30, 2 }, { SEA[1], 2, 11, 30, 1 }, { WHITE, 2, 12, 30, 1 }, { BOARD[1], 2, 13, 30, 1 },
-    { WHITE, 9, 4, 5, 1 }, { WHITE, 8, 5, 8, 1 } }, x)
-  c:stamp(SAIL, { a = WHITE, b = RED, c = OAK[3] }, x + sail, 4)
+local function view(c, x, sail, hour)
+  local sky, sea, foam = hour.sky or SKY, hour.sea or SEA, hour.foam or WHITE
+  c:boxes({ { sky[3], 2, 3, 30, 2 }, { sky[2], 2, 5, 30, 2 }, { sky[1], 2, 7, 30, 1 }, { sea[3], 2, 8, 30, 1 },
+    { sea[2], 2, 9, 30, 2 }, { sea[1], 2, 11, 30, 1 }, { foam, 2, 12, 30, 1 },
+    { hour.sand or BOARD[1], 2, 13, 30, 1 } }, x)
+  if hour.isDark then return dark(c, x, sail) end
+  local cloud = hour.cloud or WHITE
+  c:boxes({ { cloud, 9, 4, 5, 1 }, { cloud, 8, 5, 8, 1 } }, x)
+  c:stamp(SAIL, { a = foam, b = RED, c = OAK[3] }, x + sail, 4)
 end
 
 -- With striped curtains, and what the sea left on its sill.
-local function window(c, x, sail)
+local function window(c, x, sail, hour)
   c:boxes({ { INK, 0, 1, 34, 14 }, { WHITE, 1, 2, 32, 12 } }, x)
-  view(c, x, sail)
+  view(c, x, sail, hour)
+  HomeCanvas.panes(c, x, 3, 11)
   c:box(WHITE, x + 16, 2, 2, 12)
   for line = 0, 11 do
     local wide = line < 3 and 7 - line or line < 8 and 4 or 5
@@ -71,11 +92,13 @@ end
 local PORTHOLE = { "..iiiiii..", ".iggggggi.", "iggssssggi", "igssssssgi", "igssssssgi", "igeeeeeegi", "igeeffeegi",
   "iggffffggi", ".iggggggi.", "..iiiiii.." }
 
-local function backDoor(c, x)
+local function backDoor(c, x, hour)
   c:boxes({ { INK, -3, 3, 22, 29 }, { PAINT[1], -2, 4, 20, 28 }, { PAINT[3], 16, 4, 2, 28 }, { INK, 0, 6, 16, 26 },
     { SEA[2], 1, 7, 14, 25 }, { SEA[1], 1, 7, 1, 25 }, { SEA[3], 5, 7, 1, 25 }, { SEA[3], 10, 7, 1, 25 },
     { SEA[3], 1, 30, 14, 2 }, { GOLD[1], 13, 22, 1, 2 } }, x)
-  c:stamp(PORTHOLE, { i = INK, g = GOLD[2], s = SKY[2], e = GRASS[1], f = GRASS[2] }, x + 3, 9)
+  local grass = hour.grass or GRASS
+  c:stamp(PORTHOLE, { i = INK, g = GOLD[2], s = (hour.sky or SKY)[2], e = grass[1], f = grass[2] }, x + 3, 9)
+  c:light("light", x + 5, 11, 6, 6)
   c:boxes({ { SEA[4], -1, 33, 18, 11 }, { SEA[2], 0, 34, 16, 9 }, { WHITE, 0, 36, 16, 1 }, { WHITE, 0, 40, 16, 1 } }, x)
 end
 
@@ -101,17 +124,19 @@ local function frontMat(c, x, y)
   c:stamp(ANCHOR, { a = WHITE }, x + 12, y + 5)
 end
 
--- As high as the room and one cell more, the dark before it.
-function BeachRoom.draw(room)
+-- As high as the room and one cell more, the dark before it.  `part`: of the
+-- day (src/HomeHours.lua).
+function BeachRoom.draw(room, part)
+  local hour = HomeHours.of(part)
   return HomeCanvas.picture(room.width * CELL, (room.height + 1) * CELL, function(c)
     c:box(BLACK, 0, 0, c.width, c.height)
     HomeCanvas.floor(c, BOARD)
     wall(c)
-    window(c, 6, 21)
-    window(c, 167, 8)
-    HomeCanvas.sun(c, 36, BOARD)
-    HomeCanvas.sun(c, 140, BOARD)
-    backDoor(c, 96)
+    window(c, 6, 21, hour)
+    window(c, 167, 8, hour)
+    HomeCanvas.beam(c, 36, BOARD, hour.beam)
+    HomeCanvas.beam(c, 140, BOARD, hour.beam)
+    backDoor(c, 96, hour)
     frontMat(c, 88, c.height - CELL * 2)
   end)
 end

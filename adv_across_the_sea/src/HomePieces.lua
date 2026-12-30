@@ -61,6 +61,9 @@ local function bed(c, style)
   end
 end
 
+-- The shade of the desk's lamp, that shines at night (src/HomeLight.lua).
+HomePieces.LAMP = { x = 22, y = 3, w = 7, h = 5 }
+
 -- A desk of two cells: the PC, a lamp and a book.
 local function desk(c, style)
   local wood = style.wood

@@ -155,7 +155,8 @@ local function ownBed(style)
 end
 
 local function ownDesk(style)
-  return { draw = function() return HomePieces.desk(style) end, high = 2, flat = true, solid = { "..", "p#" } }
+  return { draw = function() return HomePieces.desk(style) end, high = 2, flat = true, solid = { "..", "p#" },
+    lamp = HomePieces.LAMP }
 end
 
 Furniture.pieces = {
