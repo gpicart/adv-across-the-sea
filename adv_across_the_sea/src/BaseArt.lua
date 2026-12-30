@@ -58,11 +58,12 @@ local function half(number)
   end
 end
 
--- `draw(frame)`, from 0, when there are more `frames` than one.
+-- `draw(frame)`, from 0, when there are more `frames` than one; `lift`: how much
+-- higher it is seen in a shop, for the room it has over it.
 local DRAWN = { { name = BaseArt.DOOR, draw = door }, { name = BaseArt.MAT[1], draw = half(1) },
   { name = BaseArt.MAT[2], draw = half(2) }, { name = BaseArt.HONEY_TREE, draw = HoneyTree.draw },
   { name = BaseArt.POSTER, draw = ThingArt.poster },
-  { name = BaseArt.JUKEBOX, draw = ThingArt.jukebox, frames = ThingArt.FRAMES } }
+  { name = BaseArt.JUKEBOX, draw = ThingArt.jukebox, frames = ThingArt.FRAMES, lift = ThingArt.LIFT } }
 
 -- The number of one of them, by name, or nothing.
 function BaseArt.numberOf(name)
@@ -93,7 +94,8 @@ local function spriteOf(row, moment)
   local quads = setmetatable({}, { __index = function(_, at)
     if at == 0 then return own[moment and moment() or 0] end
   end })
-  return { image = image, quads = quads, width = wide, height = high, frameCount = 1, inanimate = true }
+  return { image = image, quads = quads, width = wide, height = high, frameCount = 1, inanimate = true,
+    lift = row.lift }
 end
 
 -- `engine`: OwSprites and Space; `moments`: by name, which frame of theirs is

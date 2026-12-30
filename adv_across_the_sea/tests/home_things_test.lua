@@ -172,7 +172,8 @@ t.equal(screenless:view().song.name, "PALLET TOWN", "and it is told")
 
 -- What they look like.
 local poster16, off = ThingArt.poster(), ThingArt.jukebox(0)
-t.equal(poster16.width .. "x" .. poster16.height .. " " .. off.width, "16x16 16", "a cell wide")
+t.equal(poster16.width .. "x" .. poster16.height .. " " .. off.width, "16x16 20",
+  "the poster a cell, the JUKEBOX a little more")
 for frame = 1, ThingArt.FRAMES - 1 do t.equal(ThingArt.jukebox(frame).height, off.height, "frame " .. frame) end
 
 t.finish()

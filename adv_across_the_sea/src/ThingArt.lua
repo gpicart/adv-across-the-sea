@@ -5,7 +5,10 @@ local Picture = require(folder .. "Picture")
 
 local ThingArt = { FRAMES = 9 } -- the JUKEBOX off, and then its turn
 
-local CELL, HIGH, TOP = 16, 34, 7 -- of the JUKEBOX: with room for its notes
+local CELL = 16
+-- The JUKEBOX: a little wider than its cell, and with room for its notes.
+local BOX = { wide = 20, high = 32, top = 6 }
+ThingArt.LIFT = BOX.top / 2
 
 local POSTER_INK = { k = { 66, 41, 33 }, F = { 255, 222, 115 }, f = { 206, 148, 57 }, b = { 57, 74, 148 },
   B = { 82, 107, 189 }, y = { 255, 247, 181 }, Y = { 247, 198, 66 }, d = { 181, 115, 41 }, r = { 222, 57, 57 },
@@ -34,62 +37,101 @@ function ThingArt.poster()
   return Picture.draw(CELL, CELL, function(c) c:stamp(POSTER, POSTER_INK, 0, 0) end)
 end
 
-local BOX_INK = { k = { 49, 24, 33 }, w = { 206, 123, 66 }, W = { 239, 173, 99 }, d = { 140, 66, 49 },
-  v = { 41, 41, 57 }, V = { 99, 99, 132 }, r = { 222, 57, 74 }, c = { 255, 239, 181 }, g = { 231, 239, 247 },
-  G = { 140, 156, 181 }, o = { 239, 189, 82 }, O = { 115, 57, 41 }, s = { 66, 99, 165 }, S = { 132, 189, 239 } }
--- 1 to 4: the tubes of light.
-local BOX = {
-  "....kkkkkkkk....",
-  "..kkWWWWWWWwkk..",
-  ".kWw11222233wdk.",
-  ".kw1122223333dk.",
-  "kWw11kkkkkk33wdk",
-  "kW11kSSssssk33dk",
-  "kW1kSSvvvvssk3dk",
-  "kW1kSvVvvvvsk3dk",
-  "kW1ksvvrrvvsk4dk",
-  "kW4ksvvrcvVsk4dk",
-  "kW4kssvvvvssk4dk",
-  "kW4kkkkkkkkkk4dk",
-  "kW4kgggggggGk1dk",
-  "kW4kgrgogSgGk1dk",
-  "kW3kGGGGGGGGk1dk",
-  "kW3kkkkkkkkkk1dk",
-  "kW3koOoOoOoOk2dk",
-  "kW3koOoOoOoOk2dk",
-  "kW2koOoOoOoOk2dk",
-  "kW2koOoOoOoOk2dk",
-  "kW2koOoOoOoOk3dk",
-  "kW2kkkkkkkkkk3dk",
-  "kWwwwwwwwwwwwwdk",
-  "kwdkkkkkkkkkkddk",
-  "kdddddddddddddkk",
-  "kkkkkkkkkkkkkkkk",
-  ".kkk........kkk.",
-}
-local LIT = { { 255, 107, 132 }, { 255, 222, 99 }, { 115, 231, 140 }, { 107, 198, 255 } }
-local DARK = { 123, 90, 107 }
-local NOTE, NOTE_INK = { "..kk.", "..kwk", "..k.k", "kkk..", "kwk..", "kkk.." },
-  { k = { 49, 24, 33 }, w = { 255, 239, 181 } }
-local RISE = 4 -- frames it takes to go up
+local INK = { line = { 74, 57, 82 }, soft = { 123, 66, 74 }, top = { 255, 189, 140 },
+  rim = { 255, 222, 181 }, lid = { 255, 156, 107 },
+  body = { 231, 99, 74 }, side = { 189, 66, 66 }, cream = { 255, 247, 222 }, shade = { 222, 206, 173 },
+  glass = { 156, 206, 239 }, shine = { 231, 247, 255 }, deep = { 107, 156, 206 }, disc = { 82, 82, 115 },
+  groove = { 123, 123, 156 }, label = { 255, 214, 74 }, brass = { 255, 206, 90 }, slot = { 198, 123, 49 } }
+-- The tube of light, by stretches: each colour and its edge.
+local LIT = { { { 255, 239, 132 }, { 247, 198, 57 } }, { { 255, 181, 206 }, { 239, 115, 156 } },
+  { { 173, 239, 181 }, { 90, 206, 140 } } }
+local OFF = { { 222, 206, 214 }, { 181, 156, 173 } }
+local NOTE = { "..kk.", "..kck", "..k.k", "kkk..", "kck..", "kkk.." }
+local RISE, STRETCH = 4, 8 -- frames a note takes to go up; pixels of a colour of the tube
 
--- The lights of a frame: each colour goes on to the next tube.
-local function inkOf(frame)
-  local ink = {}
-  for letter, color in pairs(BOX_INK) do ink[letter] = color end
-  for tube = 1, #LIT do
-    ink[tostring(tube)] = frame == 0 and DARK or LIT[(tube - math.floor((frame - 1) / 2) - 1) % #LIT + 1]
+-- The front is an arch: its middle, how far each part goes from it, and the
+-- lines, from the top of the box, where the glass, the keys and the cloth end.
+local ARCH = { x = 9.5, y = 13, front = 9, tube = 8, inside = 5.6, glass = 4.6 }
+local LINE = { corner = 5, glass = 16, keys = 20, cloth = 27, foot = 31 }
+
+local function far(x, y)
+  local across, up = x - ARCH.x, math.min(0, y - ARCH.y)
+  return math.sqrt(across * across + up * up)
+end
+
+-- Whether the box, its corners cut round, has this pixel.
+local function isBox(x, y)
+  if x < 0 or x >= BOX.wide or y < 0 or y >= BOX.high then return false end
+  local across, up = math.abs(x - ARCH.x) - (ARCH.x - LINE.corner), LINE.corner - y
+  return across <= 0 or up <= 0 or across * across + up * up <= LINE.corner * LINE.corner + 3
+end
+
+local function isEdge(x, y)
+  return not (isBox(x - 1, y) and isBox(x + 1, y) and isBox(x, y - 1) and isBox(x, y + 1))
+end
+
+-- How far along the tube, from its foot at the left.
+local function along(x, y)
+  if y >= ARCH.y then return x < ARCH.x and LINE.foot - y or 40 + y end
+  return 17 + (math.atan2(y - ARCH.y, x - ARCH.x) + math.pi) * 7.3
+end
+
+local function tubeOf(x, y, distance, frame)
+  local shade = distance > (ARCH.tube + ARCH.inside) / 2 and 2 or 1
+  if frame == 0 then return OFF[shade] end
+  return LIT[math.floor((along(x, y) + frame * #LIT * STRETCH / (ThingArt.FRAMES - 1)) / STRETCH) % #LIT + 1][shade]
+end
+
+-- Behind the glass: half a record, with its label.
+local function windowOf(x, y)
+  local across, down = x - ARCH.x, y - 14.5
+  local distance = math.sqrt(across * across + down * down)
+  if distance < 1.3 then return INK.label end
+  if distance < 4.2 then return (across - down) * (across - down) < 1.5 and INK.groove or INK.disc end
+  return x + y < 19 and INK.shine or x + y > 25 and INK.deep or INK.glass
+end
+
+-- The keys, and under them the cloth that the song comes out of.
+local function panelOf(x, y)
+  if y == LINE.glass + 1 or y == LINE.keys + 1 or y == LINE.cloth then return INK.soft end
+  if y <= LINE.keys then
+    if y == LINE.keys then return INK.shade end
+    return y == LINE.glass + 3 and x % 2 == 0 and INK.side or INK.cream
   end
-  return ink
+  return x % 3 == 1 and INK.slot or INK.brass
+end
+
+-- The top of the box, seen from above: lit at the back, in shade by the front.
+local function lidOf(x, y, distance)
+  if not isBox(x, y - 2) then return INK.rim end
+  return (distance < ARCH.front + 1 or x > BOX.wide - 4) and INK.lid or INK.top
+end
+
+local function frontOf(x, y, frame)
+  local distance = far(x, y)
+  if y > LINE.cloth then return y == LINE.cloth + 1 and INK.lid or y == LINE.foot - 1 and INK.side or INK.body end
+  if distance > ARCH.front then return lidOf(x, y, distance) end
+  if distance > ARCH.tube then return x > ARCH.x and INK.side or INK.body end
+  if distance > ARCH.inside then return tubeOf(x, y, distance, frame) end
+  if distance > ARCH.glass then return INK.soft end
+  return y <= LINE.glass and windowOf(x, y) or panelOf(x, y)
+end
+
+local function drawBox(c, frame)
+  for y = 0, BOX.high - 1 do
+    for x = 0, BOX.wide - 1 do
+      if isBox(x, y) then c:dot(isEdge(x, y) and INK.line or frontOf(x, y, frame), x, y + BOX.top) end
+    end
+  end
 end
 
 -- `frame`: 0 when it is off.
 function ThingArt.jukebox(frame)
-  return Picture.draw(CELL, HIGH, function(c)
-    c:stamp(BOX, inkOf(frame), 0, TOP)
+  return Picture.draw(BOX.wide, BOX.top + BOX.high, function(c)
+    drawBox(c, frame)
     if frame == 0 then return end
     local step = (frame - 1) % RISE
-    c:stamp(NOTE, NOTE_INK, frame > RISE and 10 or 1, 5 - step * 2 + (step == 3 and 1 or 0))
+    c:stamp(NOTE, { k = INK.line, c = INK.cream }, frame > RISE and 13 or 2, math.max(0, 5 - step * 2))
   end)
 end
 
