@@ -14,6 +14,9 @@ local KANTO = require("mods.adv_across_the_sea.src.Regions")[1]
 local BLASTOISE, MAGIKARP, SURF = 9, 129, 57
 local HEALED_AT = { "FR_PEWTER_CITY_POKEMON_CENTER_1F", 7, 4 }
 local fights = {}
+local Audio, Sounds = require("src.core.game3.audio"), require("src.core.game3.se_ids")
+local isWindy = false -- the wind that brings the balloon goes round and round until it is stopped
+local function hasWind() return isWindy end
 
 local function team(species, level, count)
   local session = Kit.session()
@@ -24,7 +27,17 @@ local function team(species, level, count)
   end
 end
 
+local function listen(name, blows)
+  local real = Audio[name]
+  Audio[name] = function(id, ...)
+    if Sounds.resolve(id) == Sounds.SE_M_GUST then isWindy = blows end
+    return real(id, ...)
+  end
+end
+
 local function begin()
+  listen("playSe", true)
+  listen("stopSe", false)
   local start = M.Bridge.start
   function M.Bridge.start(mod, game, foe, options)
     fights[#fights + 1] = { foe = foe, options = options }
@@ -88,6 +101,7 @@ local AIR = { 0.6, 1.25, 1.65, 2.3, 3.2, 3.75, 4.2, 4.6, 5.7 } -- with the ballo
 local function leaves(meeting, name, met)
   check(Kit.waitFor(M.Message.isOpen, 900), name .. ": beaten, they speak")
   Kit.press("a", function() return not isThere("jessie") end, 100)
+  if meeting.outside then check(Kit.waitFor(hasWind, 60), name .. ": the wind blows") end
   local start = love.timer.getTime()
   for i, after in ipairs(meeting.outside and AIR or { 0.05, 0.45, 0.8, 1.75 }) do
     while love.timer.getTime() - start < after do coroutine.yield() end
@@ -95,6 +109,7 @@ local function leaves(meeting, name, met)
   end
   while not M.Message.isOpen() and love.timer.getTime() - start < LONG do coroutine.yield() end
   check(M.Message.isOpen(), name .. ": and are heard far away")
+  check(not hasWind(), name .. ": with no wind left")
   Kit.finish("a")
   check(not isThere("jessie") and not isThere("james") and not isThere("meowth"), name .. ": nobody is left")
   equal(var(meeting.var) .. " " .. var(Trio.MET), "1 " .. (met or 0) + 1, name .. ": it is kept")
