@@ -94,7 +94,7 @@ end
 local function second()
   local things, doors = stairs({ { 2, 22, "UpLeft", FIRST, 2 }, { 2, 3, "DownLeft", THIRD, 1 },
       { 27, 3, "DownRight", THIRD, 2 }, { 4, 10, "DownRight", THIRD, 3 }, { 27, 22, "DownRight", THIRD, 4 } },
-    with(with(each("signalCables", { 8, 18 }, { 9, 12, 15 }), { { "transmitter", 12, 8 } }), {
+    with(HideoutBoss.machine("transmitter", "leftCable", "rightCable"), {
       { "gauges", 24, 11 }, { "monitor", 25, 11 }, { "gauges", 26, 11 }, { "monitor", 27, 11 },
       { "hideoutDesk3", 24, 12 }, { "vent", 8, 0 }, { "vent", 14, 0 }, { "vent", 21, 0 }, { "wallPhone", 26, 0 },
     }))
@@ -111,7 +111,8 @@ local function second()
       ball("ball1", 3, 16, "B2F_THIEF", "ITEM_TM46"),
     }),
     buried = { { 26, 12, "ITEM_FULL_HEAL", hidden = "B2F_HIDDEN_HEAL" } },
-    gates = HideoutBoss.MACHINE_GATES,
+    arrives = HideoutBoss.MACHINE_ARRIVES,
+    gates = HideoutBoss.machineGates(),
     signs = HideoutBoss.machineSigns(),
     scenes = HideoutBoss.machineScenes(),
   })

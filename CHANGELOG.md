@@ -34,6 +34,7 @@
 - Fixed: the wind of JESSIE, JAMES and MEOWTH's balloon went on blowing after they were gone. It ends once the three are aboard.
 - Fixed: RETRY BOSSES did not ask after losing to JESSIE and JAMES. It does now, wherever you meet them.
 - In TEAM ROCKET's hideout in MAHOGANY TOWN an alarm sounds when a camera sees you, and two GRUNTS come, one after the other, as in Crystal. The PERSIAN statues that hide the cameras are new, golden and with red eyes that glow; the desks with computers are FireRed's, and so are the walls inside of it, two squares high and with their black top over the floor behind, with a red sliding door where a password is asked. The WAREHOUSE under GOLDENROD CITY, the cellar of the DEPT. STORE and the switch room have such walls too. The ELECTRODE that feed the transmitter no longer smile: they rock and scowl, and shake and throw sparks each time it drains them. The door of the machine only opens to GIOVANNI's voice: PETREL's MURKROW, which can do it, flies there and says the password for you.
+- In the room of the transmitter of TEAM ROCKET's hideout, LANCE walks to his own ELECTRODE and goes on from one to the next as you beat yours, and he tells you to leave that side to him if you come near it, as in Crystal. The transmitter is drawn again, and works in sight: the power of the ELECTRODE runs along the cables and climbs its tubes, the waves cross its screens, its lamps blink and the signal leaves by its antenna. When the last ELECTRODE faints, all of it goes dark.
 
 ## 0.11.0 (2026-12-28)
 
