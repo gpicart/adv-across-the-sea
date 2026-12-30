@@ -14,16 +14,18 @@ JohtoItems.LIST = {
   {
     id = "SQUIRTBOTTLE", number = 951,
     description = "A bottle that looks\nlike SQUIRTLE. It's\nfor watering plants.",
-    colors = { o = { 41, 57, 90 }, b = { 107, 181, 214 }, l = { 173, 222, 247 }, d = { 66, 132, 173 },
-      w = { 255, 255, 255 }, r = { 189, 74, 57 }, y = { 247, 214, 132 }, s = { 206, 148, 74 }, k = { 0, 0, 0 },
-      c = { 140, 206, 255 } },
+    colors = { o = { 24, 57, 82 }, l = { 156, 231, 231 }, b = { 82, 198, 206 }, d = { 33, 140, 165 },
+      D = { 24, 99, 132 }, w = { 255, 255, 255 }, s = { 181, 214, 231 }, h = { 33, 90, 132 }, k = { 16, 24, 33 },
+      r = { 222, 82, 33 }, R = { 255, 148, 82 }, m = { 165, 41, 24 }, M = { 99, 24, 24 }, g = { 214, 214, 231 },
+      G = { 140, 140, 173 }, y = { 231, 198, 123 }, Y = { 173, 132, 66 } },
+    -- A watering can lying down: the head with its rose, the shell open on top, the tail for a handle.
     picture = {
-      "........................", "........................", "..........oooo..........", ".........ollbbo.........",
-      "...c....olllbbbo........", "..c.c...obbkbkbo........", ".c..ooooobbkbkbdo.......", "....orrroobbbbbdo.......",
-      ".c..orrrrobddddo........", "..c.ooooo.oddddo........", ".........oyyyyyso.......", "........oblyyyyysbo.ooo.",
-      ".......oblyyyyyyssbooddo", "......oobolyyyyyssobodbo", ".......o.oyyyyyysso.obdo", ".........osyyyyysso.odo.",
-      ".........oyyyyyysso.odo.", ".........oyyyyyyssoodo..", ".........oysssssssooo...", "........obbosssobbo.....",
-      "........obdo.oo.obdo....", "........oooo....oooo....", "........................", "........................",
+      "........................", "........................", "....oooooo..............", "..oollllbboo......oooo..",
+      ".ollllwwbbbbo....ollbbo.", ".okwllwlbbbbdo..olwlbbdo", "olkklllbbbbbdooooolbbbdo", "olkklbbbbbbbbdoMMMoobbdo",
+      "ollbbbbbkwbbbdorMMoooddo", "olDDDDbbkkbbbdorrMmo.odo", "oDwwwwDbkkbbbdoRrrmo.oDo", "owwhwhwDbbbbddoRRrrmooDo",
+      "owwwwwwwDbbbddoRRrrrmoDo", "owhwhwhwDbbbddoRrrrrmoo.", "oswwwwwsDbbddDorrrrmmgo.", ".oshwhsDdddddoGgrmmmggGo",
+      "..ossssDddddDoGggwwgggGo", "...oDDDddDDDoGGgggwwgGo.", ".....oooooooGGGGggggGGo.", ".....oYyyyyyYYGGGGGGoo..",
+      "......oYYyyyyyyyYYYo....", ".......ooYYYYYYYYoo.....", ".........oooooooo.......", "........................",
     },
   },
   {
