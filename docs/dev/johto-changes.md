@@ -3,6 +3,7 @@
 Johto is in the code but closed (`open` in `adv_across_the_sea/src/Johto.lua`): no way leads there and nothing of it is added to the game. When it opens, these go into [the changelog](../../CHANGELOG.md), and the README and the guide say so.
 
 - The stairs between floors of TIN TOWER, OLIVINE CITY's lighthouse, the RADIO TOWER, TEAM ROCKET's hideout in MAHOGANY TOWN, and the WAREHOUSE and the CELLAR of GOLDENROD CITY are one kind now, SPROUT TOWER's in the colours of each place: a flight seen from its side that goes up, and a well with steps that go down. One goes in sideways, from the floor before them. Before, each place had its own, from one cell to the whole wall.
+- After beating LANCE, MARY comes in with her song, as in Crystal, and from PROF. OAK on the song of the HALL OF FAME plays, in the HALL and while your team is recorded. Before, NEW BARK TOWN's sounded there. You also go out by the door after LANCE, instead of staying against the wall.
 - WILL, of the LEAGUE, has a new picture on the map from the front, from behind and from the side: his hair, his mask with both eyes in it and his suit follow HeartGold's. Before, the mask was a white stain over his face.
 - BLACKTHORN CITY's GYM has ladders like those of a cave between its two floors.
 - In TIN TOWER a folding screen shuts the stairs until you have the RAINBOW WING, in place of the hatch.

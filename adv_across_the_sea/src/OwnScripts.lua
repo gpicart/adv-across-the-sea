@@ -25,7 +25,8 @@
 --             player goes behind them, a step later
 --   together  two people of the map, and the ways that both walk at a time
 --   place     a person of the map, and the cell where they are from now on
---   appear    a person who was hidden by a flag of theirs, and back: leave
+--   appear    a person who was hidden by a flag of theirs, and back: leave;
+--             the player can leave too, by a door before `go`
 --   go        to a map of the region: its name and the cell; the last step,
 --             since what happens there is a scene of its own
 --   drop      to the floor below, by a hole, as `go` (src/HoleDrop.lua)
@@ -310,7 +311,13 @@ function STEPS:place(step)
 end
 
 function STEPS:appear(step) self:add({ op = "addobject", [1] = self:who(step[2]) }) end
-function STEPS:leave(step) self:add({ op = "removeobject", [1] = self:who(step[2]) }) end
+
+-- The player is only out of sight, until the next map.
+function STEPS:leave(step)
+  local id = self:who(step[2])
+  if id ~= PLAYER then return self:add({ op = "removeobject", [1] = id }) end
+  self:add({ op = "hideobjectat", [1] = PLAYER, [2] = 0, [3] = 0 })
+end
 
 function STEPS:enter(step)
   local x, y = step[2], step[3]

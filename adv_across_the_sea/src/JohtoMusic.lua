@@ -32,6 +32,7 @@ local PLACES = {
   { "TinTower", "TIN_TOWER_" },
   { "DragonsDen", "DRAGONS_DEN_", "DRAGON_SHRINE" },
   { "VictoryRoad", "VICTORY_ROAD" },
+  { "HallOfFame", "LEAGUE_HALL" }, -- in Crystal, NEW BARK TOWN's: gpicart wanted that of the end
   { "IndigoPlateau", "LEAGUE_", "BRUNOS_ROOM", "KARENS_ROOM", "KOGAS_ROOM", "LANCES_ROOM", "WILLS_ROOM", "MT_SILVER",
     "ROUTE_28" },
   { "Route26", "ROUTE_26", "ROUTE_27" },
@@ -94,6 +95,7 @@ JohtoMusic.INSTEAD = {
   CAUGHT = "SuccessfulCapture", VICTORY_WILD = "WildPokemonVictory", VICTORY_TRAINER = "TrainerVictory",
   VICTORY_GYM_LEADER = "GymLeaderVictory", VICTORY_LEAGUE = "GymLeaderVictory",
   ENCOUNTER_RIVAL = "LookRival", RIVAL_EXIT = "AfterTheRivalFight", ENCOUNTER_ROCKET = "LookRocket",
+  ENCOUNTER_GIRL = "LookBeauty", -- MARY comes in
   ENCOUNTER_INTENSE = "LookMysticalMan", -- EUSINE comes in
   FOLLOW_ME = "ShowMeAround", HELP = "Mom",
   ROCKET_HIDEOUT = "RocketTheme", VS_LEGEND = "SuicuneBattle", VS_DEOXYS = "SuicuneBattle",
