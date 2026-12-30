@@ -2,7 +2,8 @@
 hold fit in it: those that look the most alike become one.  An inside's walls
 and floor are only there to be seen, so nothing goes back into the mod.
 
-And lets the blocks outside that no map uses any more take no room."""
+And lets the blocks outside that no map uses any more take no room, and those
+that are used do with fewer tiles where they need too many."""
 from collections import Counter
 
 import numpy as np
@@ -69,6 +70,19 @@ def fewer_tiles(drawn, uses, most):
     into = alike([looks([tile]) for tile in tiles], [count[tile] for tile in tiles], most)
     stands = {tile: tiles[i] for tile, i in zip(tiles, into)}
     return [[stands.get(tile, tile) for tile in block] for block in drawn]
+
+
+def upright(tile):
+    """The way to turn a tile that is the same for all its turns, and the tile
+    turned so."""
+    return min(((way, flipped(tile, *way)) for way in FLIPS), key=lambda turned: [c or (-1, -1, -1) for c in turned[1]])
+
+
+def fewer_turned_tiles(drawn, uses, most):
+    """As fewer_tiles, where a tile and its turns count as one."""
+    turned = {tile: upright(tile) for block in drawn for tile in block}
+    plain = fewer_tiles([[turned[tile][1] for tile in block] for block in drawn], uses, most)
+    return [[flipped(new, *turned[old][0]) for old, new in zip(block, news)] for block, news in zip(drawn, plain)]
 
 
 def with_tiles_of(live, block):

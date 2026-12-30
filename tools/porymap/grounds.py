@@ -5,7 +5,7 @@ from collections import Counter, defaultdict
 
 import tileset
 from blocks import GENERAL, BlockSet, read_notes, write_notes
-from joined import with_tiles_of
+from joined import fewer_turned_tiles, with_tiles_of
 
 OUTSIDE, CAVES, SEA = "", "Caves", "Sea"
 NAMES = (OUTSIDE, CAVES, SEA)
@@ -50,17 +50,20 @@ def behaviors_of(rows):
 
 
 def used(rows):
-    return sorted({block for row in rows for block in [cell[0] for cell in row["cells"]] + row["border"]
-                   if block >= GENERAL})
+    """How many cells have each block of Johto's own."""
+    return Counter(block for row in rows for block in [cell[0] for cell in row["cells"]] + row["border"]
+                   if block >= GENERAL)
 
 
-def drawn_blocks(sheet, order, live):
-    """The tiles of each block.  One that no map uses any more keeps its number,
-    since a painted map may have it, but not tiles of its own: there is room
-    for few."""
-    blocks = tileset.tiles_of(sheet)
-    seen = [block for block, number in zip(blocks, order) if number in live]
-    return [block if number in live else with_tiles_of(seen, block) for block, number in zip(blocks, order)]
+def drawn_blocks(sheet, order, uses):
+    """The tiles of each block, those that look alike joined if there are too
+    many.  One that no map uses any more keeps its number, since a painted map
+    may have it, but not tiles of its own: there is room for few."""
+    blocks = dict(zip(order, tileset.tiles_of(sheet)))
+    live = [number for number in order if number in uses]
+    seen = dict(zip(live, fewer_turned_tiles([blocks[number] for number in live], [uses[number] for number in live],
+                                             tileset.MOST_TILES - 1)))
+    return [seen.get(number) or with_tiles_of(list(seen.values()), blocks[number]) for number in order]
 
 
 def write_set(project, name, rows, pixels, block_set):
@@ -70,7 +73,7 @@ def write_set(project, name, rows, pixels, block_set):
     for i in range(len(kept) // size):  # one that no map uses any more keeps its place
         pixels.setdefault(block_set.order[i], kept[i * size:(i + 1) * size])
     live = used(rows)
-    block_set.add(live)
+    block_set.add(sorted(live))
     sheet = b"".join(pixels[block] for block in block_set.order)
     folder = path_of(FOLDER, name)
     tiles, palettes = tileset.write(project / folder, drawn_blocks(sheet, block_set.order, live),
