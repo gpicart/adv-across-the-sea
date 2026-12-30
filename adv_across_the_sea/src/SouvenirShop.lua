@@ -150,6 +150,53 @@ function SouvenirShop.radio()
   end)
 end
 
+-- The steps of the hidden way, from the floor: each is lower than the one
+-- before it, and less light gets there.  Its tread, and its edge.
+local STEPS = {
+  { { 206, 206, 222 }, { 247, 247, 255 } }, { { 165, 165, 189 }, { 206, 206, 222 } },
+  { { 123, 123, 156 }, { 156, 156, 181 } }, { { 82, 82, 115 }, { 107, 107, 140 } },
+  { { 49, 49, 74 }, { 66, 66, 99 } },
+}
+local DARK, DIM = { 16, 16, 33 }, { 57, 49, 74 }
+local FLOOR, NEAR = 12, 30 -- where the hole begins, and its edge in front
+
+-- A niche that the cabinet hid, with a hole for floor.
+local function niche(c)
+  c:box(INK, 0, 0, 32, 32)
+  c:box(BEAM[2], 1, 1, 30, 31)
+  c:box(BEAM[1], 1, 1, 30, 1)
+  c:box(BEAM[1], 1, 1, 1, 31)
+  c:box(INK, 2, 3, 28, 29)
+  c:box(Joinery.shade(PAPER[2], 0.7), 3, 4, 26, FLOOR - 4)
+  c:box(Joinery.shade(PAPER[2], 0.5), 3, 4, 26, 2)
+  c:box(INK, 3, FLOOR - 1, 26, 1)
+  c:box(DIM, 3, FLOOR, 26, NEAR - FLOOR)
+  c:box(CHEST[1], 3, NEAR, 26, 1)
+  c:box(CHEST[3], 3, NEAR + 1, 26, 1)
+end
+
+-- Stairs that go down to the right, into the dark, along their handrail.
+function SouvenirShop.stairs()
+  return Picture.draw(32, 32, function(c)
+    niche(c)
+    for i, step in ipairs(STEPS) do
+      local x, y = i * 5 - 2, FLOOR + i * 3 - 1
+      c:box(DARK, x, FLOOR + i, 29 - x, NEAR - FLOOR - i)
+      c:box(step[1], x, y, 5, NEAR - y)
+      c:box(step[2], x, y, 5, 2)
+      c:box(Joinery.shade(step[1], 0.72), x + 4, y, 1, NEAR - y)
+    end
+    c:box(INK, 3, NEAR - 1, 26, 1)
+    for x = 3, 28 do
+      local y = FLOOR - 4 + math.floor((x - 3) * 0.6)
+      c:box(CHEST[1], x, y, 1, 1)
+      c:box(CHEST[3], x, y + 1, 1, 1)
+      c:box(INK, x, y + 2, 1, 1)
+      if x % 5 == 0 then c:box(CHEST[3], x, y + 2, 1, 4) end
+    end
+  end)
+end
+
 -- `pieces`: those of src/Furniture.lua.
 function SouvenirShop.add(pieces)
   pieces.shopGround = { draw = SouvenirShop.ground, high = 4, flat = true }
@@ -159,6 +206,7 @@ function SouvenirShop.add(pieces)
   pieces.shopCounter = { draw = SouvenirShop.counter, high = 2, solid = { "c", "." }, flat = true }
   pieces.shopCushion = { draw = SouvenirShop.cushion, high = 1, flat = true }
   pieces.shopRadio = { draw = SouvenirShop.radio, high = 3, flat = true }
+  pieces.hiddenStairs = { draw = SouvenirShop.stairs, high = 2, flat = true }
   return pieces
 end
 

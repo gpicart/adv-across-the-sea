@@ -13,7 +13,7 @@ local CELL, TOP = 16, 2 -- pixels, and rows of wall
 local INK = Parts.INK
 local EDGE = { { 247, 247, 255 }, { 165, 165, 198 } } -- of the way in the wall
 local LID = { 173, 181, 206 }
-local DARK = { { 24, 24, 49 }, { 49, 49, 82 } }
+local DARK = { 49, 49, 82 }
 local TREADS = { { 239, 239, 247 }, { 214, 214, 231 }, { 181, 181, 206 }, { 148, 148, 181 }, { 107, 107, 148 },
   { 74, 74, 115 } }
 
@@ -24,21 +24,20 @@ local function steps(up)
     c:box(LID, 1, 1, CELL - 2, CELL - 2)
     for i = 0, 3 do
       c:box(TREADS[up and 4 - i or i * 2 < 5 and i * 2 + 1 or 6], 2, 2 + i * 3, CELL - 4, 2)
-      c:box(DARK[2], 2, 4 + i * 3, CELL - 4, 1)
+      c:box(DARK, 2, 4 + i * 3, CELL - 4, 1)
     end
   end)
 end
 
--- A way in the wall, two cells wide, with steps up or down.
-local function stairs(up)
+-- A way in the wall, two cells wide, with steps up.
+local function stairs()
   return Picture.draw(32, 32, function(c)
     c:box(INK, 1, 3, 30, 29)
-    c:box(DARK[up and 2 or 1], 2, 4, 28, 28)
+    c:box(DARK, 2, 4, 28, 28)
     for i = 0, 5 do
-      local tone = TREADS[up and 6 - i or i + 1]
-      local inset = up and 5 - i or 0
-      c:box(tone, 3 + inset, 6 + i * 4 + 1, 26 - inset * 2, 4)
-      c:box(DARK[2], 3 + inset, 6 + i * 4 + 4, 26 - inset * 2, 1)
+      local inset = 5 - i
+      c:box(TREADS[6 - i], 3 + inset, 6 + i * 4 + 1, 26 - inset * 2, 4)
+      c:box(DARK, 3 + inset, 6 + i * 4 + 4, 26 - inset * 2, 1)
     end
     c:box(EDGE[1], 0, 3, 1, 27)
     c:box(EDGE[2], 31, 3, 1, 27)
@@ -103,8 +102,7 @@ end
 
 -- `pieces`: those of src/Furniture.lua.
 function TowerFloor.add(pieces)
-  pieces.towerUp = { draw = function() return stairs(true) end, high = 2, flat = true }
-  pieces.towerDown = { draw = function() return stairs(false) end, high = 2, flat = true }
+  pieces.towerUp = { draw = stairs, high = 2, flat = true }
   pieces.stoneUp = { draw = function() return steps(true) end, high = 1, flat = true }
   pieces.stoneDown = { draw = function() return steps(false) end, high = 1, flat = true }
   return pieces

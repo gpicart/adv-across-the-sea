@@ -59,12 +59,12 @@ function GscMusic:byNumber(list)
 end
 
 -- Emerald's songs by name, for what is written for Johto: with ours where
--- there is one.
+-- there is one.  A name of Crystal's (src/GscSongs.lua) gives that song.
 function GscMusic:songs(byName)
   local instead = self:byNumber(JohtoMusic.INSTEAD)
   return setmetatable({}, { __index = function(_, name)
     local id = byName[name]
-    return instead[id] or id
+    return id and (instead[id] or id) or self.numbers[name]
   end })
 end
 

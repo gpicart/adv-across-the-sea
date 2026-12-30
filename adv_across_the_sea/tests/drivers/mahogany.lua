@@ -5,7 +5,10 @@
 --   EMERALD_ROM=<path> FIRERED_ROM=<path> tools/driver.sh adv_across_the_sea/tests/drivers/mahogany.lua
 --
 -- SHOT_DIR gets a picture of each scene.  PART=<name> runs one part alone.
-local J = dofile(debug.getinfo(1, "S").source:match("^@(.*/)") .. "johto_kit.lua")
+local HERE = debug.getinfo(1, "S").source:match("^@(.*/)")
+local J = dofile(HERE .. "johto_kit.lua")
+local Songs = dofile(HERE .. "lib/songs.lua")
+local Audio = require("src.core.game3.audio")
 local Kit, beat, flag, var, has = J.Kit, J.beat, J.flag, J.var, J.has
 local U, M = Kit.U, Kit.M
 local ROAD_42, TOWN, ROAD_43, LAKE = "JO_ROUTE_42", "JO_MAHOGANY_TOWN", "JO_ROUTE_43", "JO_LAKE_OF_RAGE"
@@ -105,8 +108,19 @@ local function lake()
   talkTo("JO_LAKE_HIDDEN_HOUSE", 4, 4, "up", "hidden-power")
 end
 
+-- TEAM ROCKET's song sounds in the shop from when LANCE is there until they
+-- are gone; with Crystal's songs, its own.
+local function hearsRockets(isBusy, when)
+  local crystal = os.getenv("CRYSTAL_ROM") and dofile(HERE .. "lib/crystal_songs.lua") or {}
+  local song = crystal.RocketHideout or Audio.resolveSong("MUS_RG_ROCKET_HIDEOUT")
+  Kit.equal(Songs.current() == song, isBusy, "TEAM ROCKET's song " .. when)
+end
+
 local function shop()
+  into(SHOP, 4, 5, "up", "shop-before")
+  hearsRockets(false, "before LANCE")
   J.setVar("ROCKETS", 2)
+  Kit.setFlag(J.flagId("RED_GYARADOS_GONE"))
   Kit.setFlag(J.flagId("LANCE_OFF_SHOP"), false)
   Kit.go(TOWN, 11, 14, "up")
   Kit.step("up")
@@ -114,6 +128,7 @@ local function shop()
   Kit.waitFor(M.Message.isOpen, 900)
   U.wait(STILL)
   Kit.shot("shop-lance")
+  hearsRockets(true, "with LANCE")
   Kit.press("a", function() return Kit.wasSaid("better split") end, 100)
   Kit.shot("shop-stairs")
   Kit.finish("a")
@@ -121,6 +136,8 @@ local function shop()
   through(SHOP, 6, 3, "up", FIRST, "down to the hideout")
   Kit.equal(Kit.where(), FIRST .. " 27,3", "beside its stairs")
   climb(FIRST, 27, 4, "up", SHOP, "and up again")
+  U.wait(STILL)
+  hearsRockets(true, "while they are below")
 end
 
 -- A camera, seen by a step onto a cell it looks at, and its guard.
@@ -224,7 +241,9 @@ local function peace()
   for _, name in ipairs({ "GRANNY_AWAY", "TOLL_OFFICER_AWAY" }) do Kit.setFlag(J.flagId(name), false) end
   talkTo(GATE, 2, 5, "left", "officer")
   Kit.equal(has("ITEM_TM36"), 1, "SLUDGE BOMB")
+  Kit.setFlag(J.flagId("RED_GYARADOS_GONE"))
   sells(3, 2, "left", 7, "granny")
+  hearsRockets(false, "once they are gone")
 end
 
 -- The way over the ice, by where each slide ends.

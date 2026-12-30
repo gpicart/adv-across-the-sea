@@ -81,7 +81,7 @@ local CABINET = { { "say", "A cabinet full of sweets. There's a\ndraft behind it
 -- As Crystal's: stone, two stands of goods, and the straw floor behind them.
 -- Few things and bare walls: the goods are what one looks at.
 local SHOP_THINGS = {
-  { "shopGround", 0, 4 }, { "shopRadio", 0, 0 }, { "paperWindow", 2, 0 }, { "towerDown", 6, 0 },
+  { "shopGround", 0, 4 }, { "shopRadio", 0, 0 }, { "paperWindow", 2, 0 }, { "hiddenStairs", 6, 0 },
   { "shopCushion", 1, 2 }, { "shopCounter", 2, 2 }, { "sweetsStand", 0, 4 }, { "keepsakesStand", 6, 4 },
   { "shopMat", 3, 7 },
 }
@@ -132,6 +132,9 @@ return {
     id = "JO_MAHOGANY_SHOP",
     mapType = INSIDE,
     song = "MUS_RG_LAVENDER",
+    -- From when LANCE waits here until TEAM ROCKET is gone, as in Crystal.
+    busySong = { since = { "RED_GYARADOS_GONE", "LANCE_OFF_LAKE" }, unless = "HIDEOUT_GONE",
+      song = "MUS_RG_ROCKET_HIDEOUT", crystal = "RocketHideout" },
     room = { walls = "oldDark", width = 10, height = 8, mats = { 0, 2, 10, 2 } },
     things = SHOP_THINGS,
     doors = {
