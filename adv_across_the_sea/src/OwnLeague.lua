@@ -64,7 +64,16 @@ function OwnLeague.goesOn(session)
   session.specialSaveWarpFlags = bit.band(flags, bit.bnot(HOME_AT_CONTINUE))
 end
 
--- The script goes on when the Hall of Fame closes.
+-- The Hall of Fame ends in the dark: the room is not seen again before the
+-- next map.
+function OwnLeague:stayDark()
+  local fade = self.engine.Fade
+  fade.begin(fade.MODE.TO_BLACK, 1)
+  fade.tick(1) -- a whole second, more than it lasts
+end
+
+-- The script goes on when the Hall of Fame closes: whoever calls this awaits
+-- it, or the next map would come, with its song, under the record.
 function OwnLeague:enter(ctx)
   local engine, over = self.engine, false
   local session = engine.Runtime.getSession()
@@ -72,6 +81,7 @@ function OwnLeague:enter(ctx)
   engine.Natives.awaitState(ctx, function() return over end)
   engine.HallOfFame.start({ session = session, warp = false, onDone = function()
     OwnLeague.goesOn(session)
+    self:stayDark()
     over = true
   end })
   return false

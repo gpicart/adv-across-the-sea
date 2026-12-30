@@ -5,6 +5,9 @@
 local INSIDE, WIDE = 8, 10
 local EXIT, HALL, HALL_WAY = 4, "JO_LEAGUE_HALL", { 5, 11 } -- the first of the two cells of a way
 local LANCE, LANCES_ROOM = "lance", "JO_LANCES_ROOM"
+-- From PROF. OAK on, the song of the end: it goes on in the HALL and under the
+-- record of the team.
+local FINALE = "MUS_HALL_OF_FAME"
 
 local function repeated(way, times, out)
   for _ = 1, times do out[#out + 1] = way end
@@ -77,9 +80,11 @@ local function meet(column)
       { "var", "LEAGUE_ROOM", 6 },
       { "walk", "lance", "!", "look down", "wait" },
       { "walk", "player", "look down" },
+      { "song", "MUS_RG_ENCOUNTER_GIRL" },
       { "appear", "mary" },
       { "walk", "mary", unpack(repeated("up", 5, {})) },
       { "say", "MARY: Oh, no! It's over already!\nPROF. OAK, if you weren't so slow…" },
+      { "song", FINALE },
       { "appear", "oak" },
       { "walk", "oak", unpack(repeated("up", 5, {})) },
       { "say", "PROF. OAK: Ah, {PLAYER}! It's been a\nwhile. How you've grown!\\p"
@@ -96,6 +101,8 @@ local function meet(column)
       { "sound", "SE_EXIT" },
       { "leave", "lance" },
       { "walk", "player", "up" },
+      { "sound", "SE_EXIT" },
+      { "leave", "player" },
       { "walk", "mary", "!", "run up", "run up", "look right" },
       { "say", "MARY: Oh, wait!\nWe haven't done the interview!" },
       { "go", HALL, unpack(HALL_WAY) },
@@ -142,11 +149,11 @@ local function hall()
     { "walk", "lance", "look up" },
     { "walk", "player", "look up" },
     { "heal" },
-    { "call", "enterHall" },
+    { "await", "enterHall", 0 },
     { "go", "JO_NEW_BARK_TOWN", 30, 12 },
   }
   return {
-    id = HALL, mapType = INSIDE, like = "FR_POKEMON_LEAGUE_HALL_OF_FAME",
+    id = HALL, mapType = INSIDE, song = FINALE, like = "FR_POKEMON_LEAGUE_HALL_OF_FAME",
     doors = { { 5, 12, "landing", to = LANCES_ROOM, at = 3 }, { 5, 12, "landing", to = LANCES_ROOM, at = 4 } },
     people = { { LANCE, 6, 4, "up", name = "lance" } },
     signs = {},

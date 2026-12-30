@@ -40,13 +40,14 @@ function OwnMaps.define(region, place, blocks, engine, songs, section)
 end
 
 -- An inside that is one of another region's, with its tiles: a POKéMON CENTER
--- is the same everywhere.  With a `painted` of its own, only its tiles and its
--- song are the other's (src/HostLayout.lua).
-function OwnMaps.like(region, place, host, section)
+-- is the same everywhere.  With a `painted` of its own, only its tiles are the
+-- other's (src/HostLayout.lua).  The song is, too, unless it has its own.
+function OwnMaps.like(region, place, host, section, songs)
   local def = { midLayout = host.midLayout }
   for key, value in pairs(host) do def[key] = value end
   def.id, def.name, def.region, def.regionMapSectionId = place.id, place.id, region.id, section
   def.warps, def.connections = Doorways.warps(place), {}
+  def.music = songs[place.song] or def.music
   return named(def, place)
 end
 
@@ -75,7 +76,7 @@ function OwnMaps.install(region, import, engine, songs, maps, bundle, sectionOf)
   for _, place in ipairs(region.places) do
     local blocks, section = import.blocks[place.id], sectionOf(place.id)
     if place.like then
-      added[place.id] = OwnMaps.like(region, place, assert(maps[place.like], place.like), section)
+      added[place.id] = OwnMaps.like(region, place, assert(maps[place.like], place.like), section, songs)
       if place.copies then
         local def = added[place.id]
         def.midLayout = CopiedCells.layout(def.midLayout, place.copies, place.id, engine.LayoutNative.fromDecoded)

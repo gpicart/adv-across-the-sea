@@ -5,6 +5,7 @@
 --
 -- SHOT_DIR gets a picture of each scene.  PART=<name> runs one part alone.
 local J = dofile(debug.getinfo(1, "S").source:match("^@(.*/)") .. "johto_kit.lua")
+local Songs = dofile(debug.getinfo(1, "S").source:match("^@(.*/)") .. "lib/songs.lua")
 local Kit, flag, look = J.Kit, J.flag, J.look
 local U, M = Kit.U, Kit.M
 local Story = require("tests.drivers.em_story_util")
@@ -22,6 +23,7 @@ local ROOMS = {
 
 local function setUp()
   J.begin(GATE, 8, 8)
+  Songs.listen()
   for _, badge in ipairs(BADGES) do Kit.setFlag(J.flagId(badge)) end
 end
 
@@ -129,28 +131,36 @@ local function champion()
   Kit.press("a", M.Battle.isActive, 300)
   U.wait(150)
   Kit.shot("lance-battle")
-  local over = false
-  Story.settle(Kit.game, { limit = 20000, until_ = function() return over end,
-    onBattleEnd = function() over = true end })
+  M.Bridge.finishPending("win") -- by the buttons, in `four`
+  Kit.waitFor(function() return not M.Battle.isActive() end, 900)
+  local isGone, finale = false, nil
   for scene = 1, 14 do
     Kit.waitFor(function() return M.Message.isOpen() or M.Map.current ~= LANCES end, 900)
     if M.Map.current ~= LANCES then break end
     U.wait(STILL)
     Kit.shot("witness-" .. scene)
+    if Kit.wasSaid("PROF. OAK: Ah") then finale = finale or Songs.current() end
     Kit.tap("a", 40)
   end
-  Kit.press("a", function() return M.Map.current == HALL end, 400)
+  Kit.press("a", function()
+    isGone = isGone or M.Map.current == LANCES and not M.Player.isVisible()
+    return M.Map.current == HALL
+  end, 400)
   arrives(HALL, "LANCE leads the way")
+  Kit.check(isGone, "and the player goes out after him")
+  Kit.check(M.Player.isVisible() and finale and Songs.current() == finale, "to the song of the end, since PROF. OAK")
   Kit.waitFor(M.Message.isOpen, 1800)
   U.wait(STILL)
   Kit.shot("hall")
   Kit.press("a", M.HallOfFame.isOpen, 400)
   U.wait(400)
   Kit.shot("hall-of-fame")
+  Kit.check(M.Map.current == HALL and Songs.current() == finale, "it goes on under the Hall of Fame")
   Kit.press("a", function() return not M.HallOfFame.isOpen() end, 4000)
   arrives(HOME, "home again")
   Kit.waitFor(function() return not M.Space.vm:isRunning() end, 600)
   Kit.shot("home")
+  Kit.check(Songs.isTheMaps(), "with the song of home")
   Kit.check(flag("CHAMPION"), "CHAMPION of Johto")
   local stamps = M.Session.modData.adv_across_the_sea.leagues or {}
   Kit.check(stamps.johto and not stamps.hoenn, "with its stamp on the passport")
