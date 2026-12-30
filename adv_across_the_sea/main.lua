@@ -841,6 +841,15 @@ local function hasNewTMs(mod)
   return isOn ~= nil and isOn() == true
 end
 
+-- Whether a throw can be one of Advance Battle's critical captures: it is
+-- there, with its CRITICAL CATCH on, and enough species are caught.
+local POKE_BALL, BEST_ODDS = 4, 255
+local function hasCriticals(mod)
+  local other = mod.find("adv_battle")
+  local critical = other and other.exports and other.exports.critical
+  return critical ~= nil and critical:threshold(POKE_BALL, BEST_ODDS) > 0
+end
+
 -- The calls that come in.  `region(id)`: its row; `known`: contacts, trainers,
 -- voyage and homes.
 local function installCalls(m, engine, mod, region, known)
@@ -849,7 +858,8 @@ local function installCalls(m, engine, mod, region, known)
     trainers = known.trainers, random = math.random,
     radio = heldRadio(m, engine), hasSailed = function() return known.voyage:hasSailed() end,
     isSold = function(name) return known.homes:isSet(name) end,
-    clock = function() return clockOf(mod) end, has = { newTMs = function() return hasNewTMs(mod) end } })
+    clock = function() return clockOf(mod) end, has = { newTMs = function() return hasNewTMs(mod) end,
+      criticals = function() return hasCriticals(mod) end } })
   calls:install()
   mod.events:on("save.loading", function() calls:open() end)
   return calls

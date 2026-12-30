@@ -31,6 +31,7 @@
 - Fixed: RETRY BOSSES did not ask after losing to JESSIE and JAMES. It does now, wherever you meet them.
 - With FRESH START and Advance Scaling, LEADERS and other bosses keep up with your team as far as the region's maximum level. Before, they stopped at two levels over their own, and a team at the maximum was three levels over them. The other trainers and, with WILD SCALING, the wild POKéMON keep up with it too: near the maximum they were up to five levels lower than they should be.
 - With Advance Day, your house in CELADON CITY goes by the hour inside too: the sky in its windows and the light on the floor change in the morning, in the evening and at night, when the room is dim, the lamp on the desk is on and the moon comes in. Before, it was always day in there. With COLORS on OFF it still is.
+- With Advance Battle, once you have caught 5 species the professor of the region you are in calls to explain critical captures: the BALL with a trail of gold that shakes only once and never fails. It is told once in a save. In Hoenn PROF. BIRCH waits until you have the POKéNAV's calls, and with CRITICAL CATCH on OFF nobody calls. With Advance Battle 1.2.0 or older it is with 18 species, when they begin there.
 
 ## 0.11.0 (2026-12-28)
 
