@@ -63,6 +63,9 @@
 --   sell      the same, without a word before or after
 --   pokedex   the player has one from now on
 --   rest      the POKéMON are healed in the dark
+--   dark      the steps after it, while nothing is seen
+--   watch     a scene drawn by us, by its special's name, and the people of the
+--             map who are in it
 --   heal      they are, with the machine's song
 --   song      by the engine's name; without one, back to the map's
 --   sound     by the engine's name
@@ -91,7 +94,7 @@ local ITEM, COUNT = 0x8000, 0x8001 -- what the standard script of a found item r
 local AT_LEAST = 4
 local EQUAL, YES = 1, 1
 local PLAYER, STOP = 0xFF, 0xFE
-local TO_BLACK = 1
+local TO_BLACK, FROM_BLACK, REST = 1, 0, 40
 local ARGUMENT = 0x8004 -- what a special is asked about: which tree, or which place
 OwnScripts.ARGUMENT = ARGUMENT
 -- What a special leaves to be given, how many of it, and which of the
@@ -492,6 +495,20 @@ function STEPS:pokedex()
 end
 
 function STEPS:rest() self:add(unpack(ScriptRows.rest(self.names.specials.HealPlayerParty))) end
+
+-- The screen goes dark, its steps are taken, and the light comes back.
+function STEPS:dark(step)
+  self:add({ op = "closemessage" }, { op = "fadescreen", [1] = TO_BLACK })
+  self:steps(step, 2)
+  self:add({ op = "delay", [1] = REST }, { op = "fadescreen", [1] = FROM_BLACK })
+end
+
+-- A scene of our own over the map, that a special plays until it is over.
+function STEPS:watch(step)
+  self:add({ op = "closemessage" })
+  for i = 3, #step do self:add({ op = "setvar", [1] = ARGUMENT + i - 3, [2] = self:who(step[i]) }) end
+  self:add({ op = "special", [1] = named(self.names.own, step[2]) }, { op = "waitstate" })
+end
 
 function STEPS:heal()
   self:add({ op = "closemessage" }, ScriptRows.healed(), { op = "waitfanfare" },
