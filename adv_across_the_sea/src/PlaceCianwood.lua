@@ -141,6 +141,8 @@ return {
     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
   ]],
+  -- The cliff ends in the sea of ROUTE 41.
+  past = { { "w", 18, 58, 24, 12 }, { "w", 30, 56, 12, 2 } },
   connections = {
     { map = "JO_ROUTE_41", dir = "east", offset = 0 },
   },

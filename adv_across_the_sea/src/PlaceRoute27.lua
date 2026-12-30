@@ -71,6 +71,8 @@ return {
     ttttwwwwwwttttttttttwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww
     ttttwwwwwwttttttttttwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww
   ]],
+  -- The woods end where the mountain begins.
+  past = {},
   connections = {
     { map = "JO_NEW_BARK_TOWN", dir = "west", offset = -8 }, { map = "JO_ROUTE_26", dir = "east", offset = -88 },
   },

@@ -59,6 +59,8 @@ return {
     tttt,,,,,,,,tttttttt
     tttt,,,,,,,,tttttttt
   ]],
+  -- The mountains of ROUTE 45, which goes by, are around its upper half.
+  past = { { "^", 0, -12, 20, 12 }, { "^", 20, 18, 12, 10 } },
   connections = { { map = "JO_ROUTE_45", dir = "east", offset = -72 } },
   things = { { "mouth", 14, 5 }, { "gateBehind", 5, 41 }, { "gateLightBehind", 6, 33 } },
   doors = {
