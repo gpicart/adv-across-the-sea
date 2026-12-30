@@ -54,6 +54,13 @@ function Radio:forget()
   self.dial.places = {}
 end
 
+-- Off, on the station it was.
+function Radio:hush()
+  if not self.own.music:isOn() then return end
+  self.own.music:switch()
+  self:keep()
+end
+
 function Radio:resume()
   local kept = self.own.save:get(KEY, nil)
   if not kept then return end

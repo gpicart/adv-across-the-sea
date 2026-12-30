@@ -4,10 +4,10 @@
 -- They are kept by name in this mod's part of the save, and take no place of
 -- the decorations'.
 local folder = (...):gsub("[^.]+$", "")
-local BaseArt = require(folder .. "BaseArt")
 local ClerkLessons = require(folder .. "ClerkLessons")
 local ClerkShop = require(folder .. "ClerkShop")
 local ClerkTms = require(folder .. "ClerkTms")
+local HomeThings = require(folder .. "HomeThings")
 
 local HomeClerks = { BASES = "EM_SECRET_BASE" } -- src/HoennBases.lua
 HomeClerks.__index = HomeClerks
@@ -34,30 +34,34 @@ HomeClerks.LIST = {
     lent = { mod = "adv_learn", as = "coach",
       waits = "Show me what you can do! Win\n%s more in this region." } },
 }
--- What only the SECRET BASES have, put in its place as a clerk is: the way to
--- their yard (src/BaseDoor.lua).  `ask` has room for the price.
-HomeClerks.DOOR = { id = "door", name = "YARD DOOR", title = "YARD DOOR", price = 10000, who = BaseArt.DOOR,
-  isDoor = true, lowered = BaseArt.LIGHT,
-  words = "On a wall of any base. Leads to a yard with a garden and a pen.",
-  ask = "Have a door to a yard of your own made for %s?",
-  thanks = "Done! Now choose the wall it goes on." }
-local BY_ID = { door = HomeClerks.DOOR }
-for _, clerk in ipairs(HomeClerks.LIST) do BY_ID[clerk.id] = clerk end
+local BY_ID = { door = HomeThings.DOOR }
+for _, list in ipairs({ HomeClerks.LIST, HomeThings.EVERYWHERE }) do
+  for _, clerk in ipairs(list) do BY_ID[clerk.id] = clerk end
+end
 -- For whom another mod has not told what to do yet.
 local QUIET = { { "say", "I'm ready to work!" } }
 
 function HomeClerks.flag(mapId, id) return mapId .. "_" .. id:upper() end
 
--- Who can be in a home; the door goes last, for the same reason.
-function HomeClerks.listOf(home)
+-- Who works in a home; the door goes last, for the same reason.
+local function workersOf(home)
   local out = { unpack(HomeClerks.LIST) }
-  if home == HomeClerks.BASES then out[#out + 1] = HomeClerks.DOOR end
+  if home == HomeClerks.BASES then out[#out + 1] = HomeThings.DOOR end
   return out
 end
 
--- What they are hidden with, for a region's story; `first`: the first number.
-function HomeClerks.addFlags(flags, mapId, first)
-  for i, clerk in ipairs(HomeClerks.listOf(mapId)) do flags[HomeClerks.flag(mapId, clerk.id)] = first + i - 1 end
+-- Everybody and everything that can be put in it.
+function HomeClerks.listOf(home)
+  local out = workersOf(home)
+  for _, thing in ipairs(HomeThings.EVERYWHERE) do out[#out + 1] = thing end
+  return out
+end
+
+-- What they are hidden with, for a region's story; `first` and `things`: the
+-- first number of who works there and that of what every home can have.
+function HomeClerks.addFlags(flags, mapId, first, things)
+  for i, clerk in ipairs(workersOf(mapId)) do flags[HomeClerks.flag(mapId, clerk.id)] = first + i - 1 end
+  for i, thing in ipairs(HomeThings.EVERYWHERE) do flags[HomeClerks.flag(mapId, thing.id)] = things + i - 1 end
   return flags
 end
 
@@ -66,7 +70,7 @@ function HomeClerks.people(mapId, x, y)
   local out = {}
   for i, clerk in ipairs(HomeClerks.listOf(mapId)) do
     out[i] = { clerk.who, x, y, "down", name = clerk.id, clerk = clerk.id, hidden = HomeClerks.flag(mapId, clerk.id),
-      lowered = clerk.lowered, talk = clerk.talk or not clerk.isDoor and QUIET or nil }
+      lowered = clerk.lowered, talk = clerk.talk or not clerk.isThing and QUIET or nil }
   end
   return out
 end
@@ -140,16 +144,17 @@ function HomeClerks:hire(id) self:hired()[id] = {} end
 -- Who can be hired today.
 function HomeClerks:offered()
   local out = {}
-  if self:home() == HomeClerks.BASES then out[1] = HomeClerks.DOOR end
+  if self:home() == HomeClerks.BASES then out[1] = HomeThings.DOOR end
   for _, clerk in ipairs(HomeClerks.LIST) do
     if self.lent:canCome(clerk) then out[#out + 1] = clerk end
   end
+  for _, thing in ipairs(HomeThings.EVERYWHERE) do out[#out + 1] = thing end
   return out
 end
 
 -- What a yard waits for to be improved, by its name.
 function HomeClerks:missing()
-  if self:home() == HomeClerks.BASES and not self:isHired("door") then return HomeClerks.DOOR.name end
+  if self:home() == HomeClerks.BASES and not self:isHired("door") then return HomeThings.DOOR.name end
 end
 
 -- The place of one in a map of a home.

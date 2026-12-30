@@ -39,7 +39,7 @@ for _, visit in ipairs(HoennBases.visits()) do maps[visit.id] = #visit.people en
 local count = 0
 for _, people in pairs(maps) do
   count = count + 1
-  t.equal(people, #HomeClerks.LIST + 1, "the clerks and the door in each")
+  t.equal(people, #HomeClerks.LIST + 3, "the clerks, the door, the poster and the JUKEBOX in each")
 end
 t.equal(count, 24, "the 24 bases")
 
@@ -47,7 +47,7 @@ t.equal(count, 24, "the 24 bases")
 local kept = {}
 local save = { get = function(_, name) return kept[name] end, set = function(_, name, value) kept[name] = value end }
 local bases = HoennBases.new(engine)
-local numbers = HomeClerks.addFlags({}, HoennBases.HOME, 100)
+local numbers = HomeClerks.addFlags({}, HoennBases.HOME, 100, 200)
 local clerks = HomeClerks.new(engine, {}, numbers, save, { canCome = function() return true end }, bases)
 local objects = { {}, {}, {} }
 for _, clerk in ipairs(HomeClerks.listOf(HoennBases.HOME)) do
