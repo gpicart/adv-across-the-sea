@@ -5,7 +5,7 @@
 -- they come back with are src/OwnRematches.lua's to make.
 return {
   { trainer = "joey", map = "JO_ROUTE_30", voice = "kid",
-    says = "My RATTATA is different from\nregular RATTATA!\\p"
+    says = "My {MON} is different from\nregular {MON}!\\p"
       .. "It's in the top percentage! I\ncounted all three of them." },
   { trainer = "wade", map = "JO_ROUTE_31", voice = "bug",
     says = "I caught another one! That makes\nforty-one bugs!\\pMOM says that it's them or me." },
@@ -23,7 +23,7 @@ return {
     says = "I dance when my POKéMON dance.\\pPeople throw coins at us. I've got\nenough for a new hat!" },
   { trainer = "irwin", map = "JO_ROUTE_35", voice = "nerd",
     says = "I heard how well you're doing! I\ntold everybody at the circus!\\p"
-      .. "My VOLTORB were so happy that…\\pWell. We need a new circus." },
+      .. "My {MON} got so happy that…\\pWell. We need a new circus." },
   { trainer = "arnie", map = "JO_ROUTE_35", voice = "bug",
     says = "There are so many bugs by the park!\\pI gave them all a name. They all\nanswer to BOB." },
   { trainer = "walt", map = "JO_ROUTE_35", voice = "nerd",
@@ -33,15 +33,16 @@ return {
   { trainer = "krise", map = "JO_NATIONAL_PARK", voice = "lass",
     says = "You looked at me and I looked at\nyou, and we battled!\\pI look at the ground now. It's less\nwork." },
   { trainer = "beverly", map = "JO_NATIONAL_PARK", voice = "rich",
-    says = "My SNUBBULL won a prize for the\nsweetest face!\\pThere was nobody else in the\ncontest. But still!" },
+    says = "My {MON} won a prize\nfor the sweetest face!\\pThere was nobody else in the\ncontest. But still!" },
   { trainer = "alan", map = "JO_ROUTE_36", voice = "kid",
     says = "I did all my homework about\nPOKéMON!\\pI ate it so that nobody could copy\nit." },
   { trainer = "dana", map = "JO_ROUTE_38", voice = "lass",
     says = "Somebody left flowers at my door!\\pIt was GLOOM. I knew it by the\nsmell." },
   { trainer = "chad", map = "JO_ROUTE_38", voice = "nerd",
-    says = "I'm going to be a professor. I\nwatch PROF. OAK every day!\\pHe closed the curtains." },
+    says = "I'm going to be a professor. I hear\nPROF. OAK on the radio every day!\\p"
+      .. "I answer him out loud. He never\nlets me finish." },
   { trainer = "derek", map = "JO_ROUTE_39", voice = "nerd",
-    says = "PIKACHU, PIKACHU, PIKACHU! That's\nall I wanted to say.\\pDo you want to hear it again?" },
+    says = "{MON}, {MON}, {MON}!\nThat's all I wanted to say.\\pDo you want to hear it again?" },
   { trainer = "huey", map = "JO_LIGHTHOUSE_2F", voice = "sailor",
     says = "My name is in the LIGHTHOUSE's log!\\pIt says that I touched the lamp. It\nwas very hot." },
   { trainer = "alfred", map = "JO_LIGHTHOUSE_2F", voice = "rich",
@@ -51,17 +52,17 @@ return {
   { trainer = "brent", map = "JO_ROUTE_43", voice = "nerd",
     says = "LICKITUNG licked my book of rare\nPOKéMON.\\pNow all of them are rare. You can't\nsee any." },
   { trainer = "tiffany", map = "JO_ROUTE_43", voice = "camper",
-    says = "CLEFAIRY and I danced until the\nmoon went home!\\pMy feet went home before that." },
+    says = "{MON} and I danced until\nthe moon went home!\\pMy feet went home before that." },
   { trainer = "wilton", map = "JO_ROUTE_44", voice = "fisher",
     says = "A POLIWAG steals my bait each day.\\p"
       .. "I bring it a second lunch now.\nWe're friends, but don't tell it." },
   { trainer = "vance", map = "JO_ROUTE_44", voice = "bird",
     says = "Did you ever fly on a PIDGEOTTO?\\pI did. Down." },
   { trainer = "erin", map = "JO_ROUTE_46", voice = "camper",
-    says = "PONYTA and I raced to the gate!\\p"
+    says = "{MON} and I raced to\nthe gate!\\p"
       .. "I came in second. Out of two!" },
   { trainer = "parry", map = "JO_ROUTE_45", voice = "hiker",
-    says = "My ONIX fell asleep across the\nroad.\\p"
+    says = "My {MON} fell asleep\nacross the road.\\p"
       .. "Nobody could pass, so we had a\npicnic." },
   { trainer = "kenji", map = "JO_ROUTE_45", voice = "fighter",
     says = "I hit a rock a thousand times!\\p"
