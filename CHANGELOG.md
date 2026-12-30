@@ -24,6 +24,7 @@
 - Fixed: when somebody opened a shop in Kanto or Johto, "How may I serve you?" took the place of their greeting as soon as it was written, as with the farmer who sells MOOMOO MILK. The greeting stays while you choose between BUY, SELL and QUIT.
 - With the next Advance Dex, Johto's eight LEADERS give the NOTEBOOK and the DARK CASE for the new POKéDEX, and PROF. ELM keeps them when the BAG is full. Before, the POKéDEX sent you to PROF. BIRCH in Hoenn.
 - The title screen has a new picture, with a pagoda before the sun, a new ship and new letters.
+- With FRESH START, a jingle sounds when a BADGE raises the maximum level of a region, and when winning its LEAGUE ends it.
 
 ## 0.11.0 (2026-12-28)
 

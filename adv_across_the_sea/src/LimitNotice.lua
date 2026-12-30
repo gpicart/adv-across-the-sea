@@ -1,12 +1,15 @@
 -- FRESH START, told: the limit of a region on arriving, however it was, when a
--- badge raises it and when its League ends it.  With somebody locked it offers
--- the BOXES, so that nobody has to walk without a team.  What was said last is
--- kept in the save.
+-- badge raises it and when its League ends it, these two with a jingle.  With
+-- somebody locked it offers the BOXES, so that nobody has to walk without a
+-- team.  What was said last is kept in the save.
 local LimitNotice = {}
 LimitNotice.__index = LimitNotice
 
 local TOLD, FREE = "limitTold", "free"
 local LEADERS = 8
+-- Emerald's for a SYMBOL: neither the BADGE's nor the TM's, which have just
+-- sounded.
+local JINGLE = "MUS_OBTAIN_SYMBOL"
 local EVERY = 20 -- steps of the game from one look to the next
 LimitNotice.WORDS = {
   arrives = "The maximum level in %s is %d.\nPOKéMON over it can't battle here.",
@@ -34,14 +37,17 @@ end
 function LimitNotice:team() return self.engine.Runtime.getSession().party end
 
 -- The limit's own words: there is a new one, `level`, and `told` is
--- "region:level" of the last that was said.
+-- "region:level" of the last that was said.  And whether it lets more levels in.
 function LimitNotice.news(region, level, told)
   local place, before = (told or ""):match("^(.-):(.*)$")
-  if not level then return place == region.id and before ~= FREE and WORDS.ends:format(region.name) or nil end
+  if not level then
+    if place ~= region.id or before == FREE then return nil, false end
+    return WORDS.ends:format(region.name), true
+  end
   local isHigher = place == region.id and (tonumber(before) or level) < level
-  if isHigher then return WORDS.rises:format(region.name, level) end
+  if isHigher then return WORDS.rises:format(region.name, level), true end
   local untilWhen = region.badges() < LEADERS and WORDS.byBadge or WORDS.byLeague
-  return WORDS.arrives:format(region.name, level) .. "\\p" .. untilWhen
+  return WORDS.arrives:format(region.name, level) .. "\\p" .. untilWhen, false
 end
 
 -- How many of a team are over a level.
@@ -68,7 +74,7 @@ function LimitNotice:locked()
   return count == 1 and WORDS.one or WORDS.some:format(count)
 end
 
--- What there is to say now, or nil.
+-- What there is to say now, or nil, and whether with the jingle.
 function LimitNotice:due()
   local level, region = self.limit:now(), self.limit:region()
   local told = self.save:get(TOLD, nil)
@@ -82,8 +88,9 @@ function LimitNotice:due()
   self.wasAlone = isAlone
   if not isNew then return isLeftAlone and self:locked() or nil end
   self.save:set(TOLD, key)
-  local news, locked = LimitNotice.news(region, level, told), self:locked()
-  return news and locked and news .. "\\p" .. locked or news
+  local news, isUnlocked = LimitNotice.news(region, level, told)
+  local locked = self:locked()
+  return news and locked and news .. "\\p" .. locked or news, isUnlocked
 end
 
 function LimitNotice:answer(isYes, done)
@@ -94,13 +101,14 @@ function LimitNotice:answer(isYes, done)
 end
 
 -- An event of the step, so that nobody walks meanwhile.
-function LimitNotice:event(words)
+function LimitNotice:event(words, hasJingle)
   local message, finish, hasSaid, isAsked = self.engine.Message, nil, false, false
   local asks = self:locked() ~= nil
   return {
     type = "region_limit",
     run = function(done)
       finish = done
+      if hasJingle then self.engine.Audio.playFanfare(JINGLE) end
       message.show(words, { done = asks and function()
         hasSaid = true
         message.showStay(WORDS.ask)
@@ -118,8 +126,8 @@ end
 function LimitNotice:tick(game)
   self.steps = self.steps + 1
   if self.steps % EVERY ~= 0 or not game:quickSaveAllowed() or self.engine.StepEvents.busy() then return end
-  local words = self:due()
-  if words then self.engine.StepEvents.queueEvent(self:event(words)) end
+  local words, hasJingle = self:due()
+  if words then self.engine.StepEvents.queueEvent(self:event(words, hasJingle)) end
 end
 
 function LimitNotice:install(hooks)

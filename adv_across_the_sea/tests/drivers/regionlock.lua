@@ -73,8 +73,29 @@ local function listen()
   end
 end
 
+-- The jingles, by number; one that the game has not would be another's.
+local Audio = require("src.core.game3.audio")
+local JINGLE = Audio.resolveSong("MUS_OBTAIN_SYMBOL")
+local played = {}
+local function hearJingles()
+  local play = Audio.playFanfare
+  function Audio.playFanfare(id, ...)
+    played[#played + 1] = Audio.resolveSong(id) or id
+    return play(id, ...)
+  end
+end
+
+local function jingles()
+  local count = 0
+  for _, id in ipairs(played) do count = count + (id == JINGLE and 1 or 0) end
+  played = {}
+  return count
+end
+
 local function setup()
   listen()
+  hearJingles()
+  check(JINGLE and Audio._pack.index.fanfares[JINGLE], "the game has the jingle")
   Trainers, PartyMenu = require("src.core.game3.scripting.trainers"), require("src.ui.game3.party_menu")
   Boxes = require("src.ui.game3.box_storage_ui")
   for _, row in ipairs(TEAM) do Story.giveMon(row[1], row[2], row[3]) end
@@ -332,10 +353,11 @@ local function nobody()
 end
 
 local function rises()
-  told = {}
+  told, played = {}, {}
   badges("hoenn", 1)
   U.wait(60)
   check(wasTold("in HOENN is 24 now"), "a BADGE raises it")
+  equal(jingles(), 1, "with its jingle")
   Kit.waitFor(M.Message.isWaiting)
   Kit.shot("regionlock-14-rises")
   Kit.finish()
@@ -343,10 +365,11 @@ end
 
 -- Back in Kanto its three BADGES count, and the team fits.
 local function back()
-  told = {}
+  told, played = {}, {}
   Kit.go("FR_VERMILION_CITY", 34, 28)
   U.wait(60)
   check(wasTold("The maximum level in KANTO is 34"), "Kanto has its own")
+  equal(jingles(), 0, "without a jingle")
   check(not wasTold("in your team"), "where all of them fit")
   Kit.finish()
   openTeam()
@@ -359,11 +382,12 @@ local function champion()
   Kit.go("EM_PETALBURG_CITY", 20, 17)
   U.wait(60)
   Kit.finish()
-  told = {}
+  told, played = {}, {}
   badges("hoenn", 8)
   Kit.setFlag(region("hoenn").flag("FLAG_SYS_GAME_CLEAR"))
   U.wait(60)
   check(wasTold("You are the CHAMPION of HOENN"), "the League ends it")
+  equal(jingles(), 1, "with the jingle")
   Kit.finish()
   openTeam()
   Kit.shot("regionlock-16-champion")
@@ -375,6 +399,7 @@ end
 
 -- Johto, read from no game, has its LEADERS' levels too.
 local function johto()
+  played = {}
   local Johto = require("mods.adv_across_the_sea.src.Johto")
   local badge = Johto.flags + Johto.story.flags.ZEPHYR_BADGE
   told = {}
@@ -389,6 +414,7 @@ local function johto()
   Kit.setFlag(badge)
   U.wait(60)
   check(wasTold("in JOHTO is 24 now"), "it rises with the ZEPHYRBADGE")
+  equal(jingles(), 1, "with the jingle, and arriving had none")
   Kit.finish()
   Kit.setFlag(badge, false)
 end
