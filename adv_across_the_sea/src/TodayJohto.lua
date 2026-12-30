@@ -3,6 +3,7 @@
 -- Goldenrod City, Silver and the fruit trees.
 local folder = (...):gsub("[^.]+$", "")
 local BugContest = require(folder .. "BugContest")
+local Haircuts = require(folder .. "Haircuts")
 local OwnCalendar = require(folder .. "OwnCalendar")
 local SilverWeek = require(folder .. "SilverWeek")
 
@@ -84,12 +85,14 @@ local function treesEvent(trees, ripe)
     known = known, state = state }
 end
 
-local function haircutsEvent(haircuts, seen)
-  return { region = "johto", name = "HAIRCUTS", icon = "scissors", hint = "Under GOLDENROD CITY, one a day each.",
-    known = seen,
+-- Of each of the HAIRCUT BROTHERS, on his days, by his number.
+local HAIRCUT_HINTS = { "The older brother, under GOLDENROD.", "The younger one, under GOLDENROD." }
+
+local function haircutEvent(haircuts, seen, number)
+  return { region = "johto", name = "HAIRCUTS", icon = "scissors", hint = HAIRCUT_HINTS[number],
+    days = Haircuts.DAYS[number], known = seen,
     state = function()
-      local left = haircuts:left()
-      return left > 0 and { status = left .. " left" } or { status = "Done", done = true }
+      return haircuts:isReady(nil, number) and { status = "Open" } or { status = "Done", done = true }
     end }
 end
 
@@ -131,7 +134,8 @@ function TodayJohto.addTo(book, engine, region, own, places, now)
   book:add(silverEvent(own.silver, isSet))
   local trees = TodayJohto.trees(region.places)
   for _, tree in ipairs(trees) do tree.seen = places:watch(tree.map) end
-  book:add(haircutsEvent(own.haircuts, places:watch("JO_GOLDENROD_UNDERGROUND")))
+  local inTunnel = places:watch("JO_GOLDENROD_UNDERGROUND")
+  for number in ipairs(Haircuts.DAYS) do book:add(haircutEvent(own.haircuts, inTunnel, number)) end
   book:add(luckyEvent(own.lucky, places:watch("JO_RADIO_TOWER_1F")))
   book:add(buenaEvent(own.buena))
   book:add(treesEvent(trees, ripe))
