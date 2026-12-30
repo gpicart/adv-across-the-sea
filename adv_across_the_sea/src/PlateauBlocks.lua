@@ -3,6 +3,7 @@
 -- lower than the walls of the cave, and the stairs in it.  Which block
 -- (src/HostTiles.lua) each cell is seen as.
 local folder = (...):gsub("[^.]+$", "")
+local CaveShores = require(folder .. "CaveShores")
 local HostTiles = require(folder .. "HostTiles")
 
 local PlateauBlocks = {}
@@ -31,11 +32,24 @@ local function isTop(grid, x, y)
   return false
 end
 
+-- Whether a rock is the side of a high floor, with low ground on its other
+-- side: where another part of that floor begins below it, that one ends there.
+local ROCK = { edge = true, wall = true, stairs = true }
+
+local function isSide(grid, x, y)
+  local left, right = grid:ground(x - 1, y), grid:ground(x + 1, y)
+  if ROCK[left] or ROCK[right] then return false end
+  return (HIGH[left] or false) ~= (HIGH[right] or false)
+end
+
 -- A high floor goes on, without an end of its own, up to the foot of what is
 -- higher.
 local function floorOn(grid, x, y, dx, dy)
   local ground, here = grid:ground(x + dx, y + dy), grid:ground(x, y)
-  if ground == "edge" then return here == "upper" and (dy < 0 or isTop(grid, x + dx, y + dy)) end
+  if ground == "edge" then
+    local isFoot = dy < 0 and not isSide(grid, x + dx, y + dy)
+    return here == "upper" and (isFoot or isTop(grid, x + dx, y + dy))
+  end
   return ground == here or ground == "stairs" or ground == "wall"
 end
 
@@ -56,10 +70,22 @@ local function isFront(grid, x, y)
   return false
 end
 
+-- Whether what is seen from the front of the rock below a high floor, or its
+-- stairs, goes on in the front of a wall beside it, `x` + `dx`.
+function PlateauBlocks.meetsWall(grid, x, y, dx)
+  if grid.place.cold or not HIGH[grid:ground(x, y - 1)] then return false end
+  local ground = grid:ground(x, y)
+  return (ground == "edge" or ground == "stairs")
+    and grid:ground(x + dx, y) == "wall" and grid:ground(x + dx, y + 1) ~= "wall"
+end
+
 local function edgeOn(grid, x, y, dx, dy)
   local ground = grid:ground(x + dx, y + dy)
   if ground == "edge" and dy == 0 then return alongEnd(grid, x, y) or alongEnd(grid, x + dx, y) end
-  if ground == "wall" then return dy < 0 and dx == 0 end
+  if ground == "wall" then
+    if dy == 0 then return PlateauBlocks.meetsWall(grid, x, y, dx) end
+    return dy < 0 and dx == 0
+  end
   if dy > 0 and isFront(grid, x, y) then return false end
   if ground == "upper" then return not isTop(grid, x, y) end
   return ground == "edge" or ground == "top" or ground == "stairs"
@@ -98,7 +124,8 @@ function PlateauBlocks.at(grid, x, y)
   if ground == "stairs" then return set + STAIRS end
   if HIGH[ground] then return set + block(grid, x, y, FLOOR, floorOn) end
   if ground ~= "edge" then return nil end
-  return cold and coldEdge(grid, x, y) or set + block(grid, x, y, EDGE, edgeOn)
+  if cold then return coldEdge(grid, x, y) end
+  return CaveShores.under(grid, x, y, set + block(grid, x, y, EDGE, edgeOn))
 end
 
 return PlateauBlocks
