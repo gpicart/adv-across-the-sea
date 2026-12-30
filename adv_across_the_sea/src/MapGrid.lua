@@ -32,7 +32,8 @@
 -- with `cold = true` is a cave of ice (src/FrostBlocks.lua).
 -- With `dark = true`, little is seen in it without FLASH.
 -- One with a `painted` ground (src/PaintedGrid.lua) is seen as that says, and
--- not as its letters do.
+-- not as its letters do; with `woods` (src/WoodsAround.lua) there are trees past
+-- its edges.
 -- `border` is the letter of what is seen past its edges, and a thing is
 -- { "<name in src/MapThings.lua>", x, y }: the cell its lower left corner
 -- stands on, counted from 0.  src/Doorways.lua says what a door is,

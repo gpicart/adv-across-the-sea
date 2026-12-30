@@ -17,6 +17,7 @@ local YARD = {
 
 return {
   id = HOME .. "_YARD", mapType = 3, unnamed = true, song = "MUS_RG_ROUTE24", border = "w", connections = {},
+  woods = { rows = 19, odd = true },
   painted = painted, things = painted.things, yard = YARD,
   doors = { { 11, 14, "down", to = HOME, at = BACK_DOOR }, { 12, 14, "down", to = HOME, at = BACK_DOOR } },
   people = HomePen.addPeople(HomeYard.people(YARD), YARD),

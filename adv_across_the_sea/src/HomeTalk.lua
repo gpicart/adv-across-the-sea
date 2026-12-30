@@ -8,9 +8,9 @@ local REST = {
   } },
 }
 
--- The signs of a bed of two cells by two, from its upper left one.
+-- The signs of a bed, two cells wide, from the left one.
 function HomeTalk.bed(x, y)
-  return { { x, y, REST }, { x + 1, y, REST }, { x, y + 1, REST }, { x + 1, y + 1, REST } }
+  return { { x, y, REST }, { x + 1, y, REST } }
 end
 
 -- `var` keeps that it was read; `gift` = { words, <decorations> }.

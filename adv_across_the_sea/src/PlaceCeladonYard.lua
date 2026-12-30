@@ -16,6 +16,7 @@ local YARD = {
 
 return {
   id = "FR_CELADON_HOME_YARD", mapType = 3, unnamed = true, song = "MUS_RG_CELADON", border = "x", connections = {},
+  woods = { rows = 24 },
   painted = painted, things = painted.things, yard = YARD,
   doors = { { 11, 14, "down", to = HOME, at = BACK_DOOR }, { 12, 14, "down", to = HOME, at = BACK_DOOR } },
   people = HomePen.addPeople(HomeYard.people(YARD), YARD),
