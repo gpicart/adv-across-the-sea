@@ -48,6 +48,17 @@ local function suicune()
   Kit.equal(var("BEASTS"), 4, "SUICUNE runs on")
 end
 
+-- Who is before the player there opens a shop of so many things.
+local function sells(x, y, way, many, name)
+  local menu = require("src.ui.game3.shop_menu")
+  into(SHOP, x, y, way, name)
+  Kit.press("a", function() return menu.isOpen() end, 60)
+  Kit.equal(menu._items and #menu._items, many, name .. " sells")
+  U.wait(STILL)
+  Kit.shot(name .. "-sells")
+  Kit.finish("b")
+end
+
 local function town()
   look(TOWN, { { 11, 14 }, { 6, 22 }, { 15, 22 }, { 9, 9 } }, "mahogany")
   into(TOWN, 17, 14, "right", "seller")
@@ -56,8 +67,8 @@ local function town()
   meets(TOWN, "guard", "gym-guard")
   talkTo("JO_MAHOGANY_NINJA_HOUSE", 2, 3, "left", "ninja-house")
   talkTo("JO_MAHOGANY_CENTER", 9, 5, "right", "center")
-  talkTo(SHOP, 4, 3, "up", "shop-before")
-  Kit.finish("b") -- out of what it sells
+  talkTo(SHOP, 2, 6, "left", "shop-helper")
+  sells(4, 4, "up", 3, "shop-before")
 end
 
 local function toll()
@@ -211,10 +222,7 @@ local function peace()
   for _, name in ipairs({ "GRANNY_AWAY", "TOLL_OFFICER_AWAY" }) do Kit.setFlag(J.flagId(name), false) end
   talkTo(GATE, 2, 5, "left", "officer")
   Kit.equal(has("ITEM_TM36"), 1, "SLUDGE BOMB")
-  Kit.go(SHOP, 4, 3, "up")
-  Kit.press("a", M.Boxes.isOpen, 20)
-  Kit.shot("granny")
-  Kit.finish("b")
+  sells(3, 2, "left", 7, "granny")
 end
 
 -- The way over the ice, by where each slide ends.
