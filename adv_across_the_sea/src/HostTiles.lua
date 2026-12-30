@@ -66,6 +66,7 @@ local HOSTS = { "water", "flower" }
 HostTiles.MOVING = { "water", "flower", "current" }
 
 local SIZE = 256 -- pixels of a block
+local SHARED = 0x280 -- the blocks before this one are the same in all the sets
 local CAVE_FLOOR = 0x281
 local ICE = 0x34B
 -- Moss, that is stepped on: none of it goes over the people.
@@ -323,13 +324,15 @@ end
 local function isRapid(number) return number >= HostTiles.RAPID and number < HostTiles.REEF end
 
 -- The number a block moves by, and the set it is of: a rock by a
--- shore moves as the rock, and the shore of a city as any other.
+-- shore moves as the rock, and the shore of a city and the waterfall of a cave
+-- as any other.
 local function movingAs(number)
   local block = WaterEdges.split((TreeTips.split(number)))
   local own = block % STEP
   local from = block - own
   if from == HostTiles.SHORE then return own % GREEN, from end
   if from == HostTiles.PAVED or ENDS[from] then return own, from end
+  if from == HostTiles.CAVE and own < SHARED then return own, from end
   return block, 0
 end
 

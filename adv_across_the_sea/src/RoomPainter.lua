@@ -193,7 +193,7 @@ end
 
 -- One that sways, of which nothing stays still: it is kept apart, by picture,
 -- layer and pixel of the room, with the cells it is ever seen in.  Its foot is
--- under the people.
+-- under the people, and so is all of a `flat` one.
 function RoomPainter:sway(piece, left, top)
   local foot = (piece.high - 1) * CELL
   self.poses, self.swept = self.poses or {}, self.swept or { under = {}, over = {} }
@@ -202,7 +202,7 @@ function RoomPainter:sway(piece, left, top)
     self.poses[frame] = pose
     for at, color in pairs(picture.pixels) do
       local x, y = left + at % picture.width, top + math.floor(at / picture.width)
-      local layer = y - top < foot and "over" or "under"
+      local layer = not piece.flat and y - top < foot and "over" or "under"
       if y >= 0 then
         pose[layer][y * self.width + x] = color
         self.swept[layer][math.floor(y / CELL) * self.width / CELL + math.floor(x / CELL)] = true

@@ -6,27 +6,44 @@ local DojoFall = {}
 local INK, WHITE = { 74, 57, 74 }, { 255, 255, 255 }
 local WATER = { { 206, 239, 255 }, { 123, 189, 247 }, { 90, 165, 231 }, { 66, 132, 206 } }
 local FALL = { x = 80, w = 256, h = 112 }
+DojoFall.LEFT, DojoFall.WIDE, DojoFall.BOTTOM = FALL.x, FALL.w, FALL.h
 local PHASE = { 0, 5, 2, 9, 4, 12, 7, 1, 10, 3, 14, 6, 11, 8, 13, 15 } -- of each column of its tile
 local LIT = { [3] = true, [6] = true, [11] = true, [14] = true }
 local FOAM = { "....##....##..", "..######..######", "################", "wwwwwwwwwwwwwwww", "################",
   ".##..####..##.##" }
+local FOAM_AT, SPLASH = 108, { 222, 239, 255 }
+DojoFall.CELLS = 8 -- rows from the top of the room
+DojoFall.FRAMES = 8 -- its pictures, one after another and again
+local DROP = 2 -- pixels it comes down from one to the next
+local TOSS = { 0, 5, 11, 6 } -- how far aside the foam is, two pictures each
 
-function DojoFall.water(c)
+local function falling(c, frame)
   for y = 0, FALL.h - 1 do
     for x = FALL.x, FALL.x + FALL.w - 1 do
       local column = x % 16
-      local down = (y + PHASE[column + 1]) % 16
+      local down = (y - frame * DROP + PHASE[column + 1]) % 16
       local isWhite, isDark = (column == 2 or column == 10) and down < 11, column == 0 or column == 8
       c:dot(WATER[isWhite and 1 or (LIT[column] or down < 3) and 2 or isDark and 4 or 3], x, y)
     end
   end
+end
+
+local function foam(c, frame)
+  local aside = TOSS[math.floor(frame / 2) % #TOSS + 1]
   for x = FALL.x, FALL.x + FALL.w - 1 do
+    local at = (x + aside) % 16 + 1
     for line, row in ipairs(FOAM) do
-      local letter = row:sub(x % 16 + 1, x % 16 + 1)
-      if letter == "#" then c:box(WHITE, x, 106 + line * 2, 1, 2) end
-      if letter == "w" then c:box({ 222, 239, 255 }, x, 106 + line * 2, 1, 2) end
+      local letter = row:sub(at, at)
+      if letter == "#" then c:box(WHITE, x, FOAM_AT + (line - 1) * 2, 1, 2) end
+      if letter == "w" then c:box(SPLASH, x, FOAM_AT + (line - 1) * 2, 1, 2) end
     end
   end
+end
+
+-- `frame`: which of its pictures, from 0.
+function DojoFall.water(c, frame)
+  falling(c, frame or 0)
+  foam(c, frame or 0)
 end
 
 local ROCK = { { 214, 181, 148 }, { 189, 148, 123 }, { 156, 115, 99 }, { 107, 74, 74 } }
