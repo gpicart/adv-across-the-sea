@@ -13,7 +13,8 @@ local ON_STEP = "SECRET_BASE" -- balloons, notes and the rest that is stepped on
 local OFF = "SecretBase_EventScript_PCCancel"
 
 -- `rooms`: a src/DecoratedRoom.lua by map; `save`: the mod's own values.
--- `engine`: Behaviors, Ctx, DecorBox, DecorScreen, Decorations, Field, Map and SecretBase.
+-- `engine`: Behaviors, Ctx, DecorBox, DecorScreen, Decorations, Field, Map, SecretBase
+-- and Tiles.
 function HomeDecor.new(engine, rooms, save)
   return setmetatable({ engine = engine, rooms = rooms, save = save }, HomeDecor)
 end
@@ -222,7 +223,21 @@ function HomeDecor:wrapExit()
   end
 end
 
+-- The windows go with the hour, also with the player inside.
+function HomeDecor:wrapPictures()
+  local tiles, byPair = self.engine.Tiles, {}
+  for _, room in pairs(self.rooms) do byPair[room.pair] = room end
+  for _, name in ipairs({ "get", "prefetch" }) do
+    local ask = tiles[name]
+    tiles[name] = function(pair, ...)
+      if byPair[pair] then byPair[pair]:watch() end
+      return ask(pair, ...)
+    end
+  end
+end
+
 function HomeDecor:install()
+  self:wrapPictures()
   self:wrapBlocks()
   self:wrapRules()
   self:wrapDolls()

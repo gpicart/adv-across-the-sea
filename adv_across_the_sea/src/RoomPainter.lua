@@ -3,6 +3,7 @@
 -- Kanto's (src/Furniture.lua).
 local folder = (...):gsub("[^.]+$", "")
 local Furniture = require(folder .. "Furniture")
+local HomeLight = require(folder .. "HomeLight")
 local Picture = require(folder .. "Picture")
 local PlanWalls = require(folder .. "PlanWalls")
 local ThinWalls = require(folder .. "ThinWalls")
@@ -25,7 +26,7 @@ local TINTS = {
 function RoomPainter.new(blocks, tiles)
   local room = blocks.place.room
   local self = setmetatable({ room = room, tiles = tiles, width = blocks.grid.width * CELL,
-    height = blocks.grid.height * CELL, under = {}, over = {} }, RoomPainter)
+    height = blocks.grid.height * CELL, part = blocks.part, under = {}, over = {} }, RoomPainter)
   if room.open then
     self.around = room.open -- its one piece draws all of the room
   elseif room.plan then
@@ -36,8 +37,20 @@ function RoomPainter.new(blocks, tiles)
   self:furnish(blocks.place.things, true)
   if room.tint then self:tint(assert(TINTS[room.tint], room.tint)) end
   self:furnish(blocks.place.things, false)
+  if self.part then self:light(blocks.place.things) end
   if blocks.place.gates then self:shut(blocks.place.gates) end
   return self
+end
+
+-- That of the hour, in the player's houses; the lamp is that of the desk.
+function RoomPainter:light(things)
+  local lamp
+  for _, row in ipairs(things) do
+    local box = Furniture.pieces[row[1]].lamp
+    if box then lamp = { x = row[2] * CELL + box.x, y = row[3] * CELL + box.y, w = box.w, h = box.h } end
+  end
+  self.lit = HomeLight.new(self.part, self.lights, lamp)
+  if self.lit then self.lit:fall(self.under, self.over, self.width) end
 end
 
 local function copy(layer)
@@ -74,7 +87,11 @@ function RoomPainter:put(into, layer, left, top, wide)
 end
 
 function RoomPainter:walls(style)
-  if style.draw then return self:put(self.under, style.draw(self.room).pixels, 0, 0, self.width) end
+  if style.draw then
+    local picture = style.draw(self.room, self.part)
+    self.lights = picture.lights
+    return self:put(self.under, picture.pixels, 0, 0, self.width)
+  end
   local sheet = self.tiles:sheet(style.pair or Furniture.PAIR)
   for y = 0, self.room.height - 1 do
     for x = 0, self.room.width - 1 do

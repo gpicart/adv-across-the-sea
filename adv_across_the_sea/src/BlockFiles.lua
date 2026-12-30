@@ -20,9 +20,29 @@ function BlockFiles.new(id)
   return setmetatable({ id = id, indices = {}, palettes = {}, used = 0 }, BlockFiles)
 end
 
+local function apart(a, b)
+  local red, green = a % 32 - b % 32, math.floor(a / 32) % 32 - math.floor(b / 32) % 32
+  local blue = math.floor(a / 1024) - math.floor(b / 1024)
+  return red * red + green * green + blue * blue
+end
+
+-- The number of the colour there is that is most like one.
+function BlockFiles:nearest(color)
+  local best, least
+  for known, index in pairs(self.indices) do
+    local far = apart(color, known)
+    if not least or far < least or far == least and index < best then best, least = index, far end
+  end
+  return best
+end
+
 function BlockFiles:index(color)
   if not color then return 0 end
   local index = self.indices[color]
+  if not index and self.settles and self.used == PALETTES * COLORS then
+    index = self:nearest(color)
+    self.indices[color] = index
+  end
   if not index then
     local palette, place = math.floor(self.used / COLORS), self.used % COLORS + 1
     assert(palette < PALETTES, self.id .. " has too many colours")
@@ -124,6 +144,7 @@ end
 function BlockFiles.of(blocks, tiles, pictures)
   local self = BlockFiles.new(blocks.grid.place.id)
   local painter = blocks:painter(tiles, pictures)
+  self.settles = painter.settles -- when there is no room for more colours, takes what is like them
   local empty = self:block({})
   local under, over, middle = { [0] = empty }, { [0] = empty }, { [0] = empty }
   for id, block in ipairs(blocks.list) do
