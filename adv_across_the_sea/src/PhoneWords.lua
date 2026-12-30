@@ -37,7 +37,7 @@ PhoneWords.mother = {
     "Four BADGES! That's half of them!\\pOLIVINE CITY has a GYM, and there's\none over the sea, in CIANWOOD CITY.",
     "Five! Have you seen the LIGHTHOUSE?\\pOLIVINE and CIANWOOD have a GYM\neach. Did you go to both of them?",
     "Six BADGES! Wrap up warm, dear.\\pThe next GYM is in MAHOGANY TOWN,\nand it's all ice inside!",
-    "Seven! The neighbors ask about you.\\pI heard that the road to the east of\nMAHOGANY TOWN is closed. Be careful!",
+    "Seven! The neighbors ask about you.\\pThe last GYM is in BLACKTHORN CITY,\npast the ICE PATH. Take a scarf!",
     "Eight BADGES! I can't believe it!\\pCome and see me before you go on.\nI'll make your favorite!",
     champion = "Is this the CHAMPION of JOHTO?\\pI'm so proud that I told the whole\ntown. Twice!",
   },

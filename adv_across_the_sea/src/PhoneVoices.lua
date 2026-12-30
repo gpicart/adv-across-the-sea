@@ -38,7 +38,7 @@ PhoneVoices.lass = {
   waits = "You said you'd come to\n{PLACE}, {PLAYER}!\\pWell, I said it. It's the same!",
   sees = "Is that you over there? You look\ntired, {PLAYER}!\\pGood. Come here and battle me!",
   talks = { "I brushed my {MON} for an\nhour. It shines!\\pThen it rolled in the mud.",
-    "I'm only calling to talk. What are\nyou wearing? Shoes? Good choice!" },
+    "I'm only calling to talk. What did\nyou have for lunch?\\pMe too! We're so alike!" },
 }
 
 PhoneVoices.camper = {
