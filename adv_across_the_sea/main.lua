@@ -175,7 +175,7 @@
 --     src/TowerRails.lua, src/FoundryFloor.lua, src/IceFloor.lua,
 --     src/GymPieces.lua, src/GreenhouseFloor.lua, src/GymRoom.lua,
 --     src/RoomLetters.lua,
---     src/FarmPieces.lua, src/HideoutPieces.lua, src/RocketMachine.lua,
+--     src/FarmPieces.lua, src/HideoutPieces.lua, src/HideoutDoor.lua, src/RocketMachine.lua,
 --     src/PlanWalls.lua, src/HideoutPlans.lua, src/ThinWalls.lua,
 --     src/RadioPlans.lua, src/UndergroundPlans.lua,
 --     the RADIO TOWER and the stations (src/StudioTones.lua, src/StudioWalls.lua,

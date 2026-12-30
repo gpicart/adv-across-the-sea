@@ -19,7 +19,7 @@ local SUDDEN = {}
 for name in ("tree red lapras hoOh lugia suicune grass fire water falseDirector petrel dragonite"):gmatch("%S+") do
   SUDDEN[name] = true
 end
-local THINGS = { "^electrode", "^hatch", "^whirlpool", "^cabinet" }
+local THINGS = { "^electrode", "^whirlpool", "^cabinet" }
 
 local function key(x, y) return x .. "," .. y end
 

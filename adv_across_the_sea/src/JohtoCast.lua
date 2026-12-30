@@ -149,26 +149,6 @@ JohtoCast.umbreon = {
   },
 }
 
--- The doors of TEAM ROCKET's hideout, as high as its walls (src/ThinWalls.lua),
--- whose white edge goes on over them.
-JohtoCast.hatchLeft = {
-  still = {
-    "mmmmmmmmmmmmmmmm", "WWWWWWWWWWWWWWWW", "WWWWWWWWWWWWWWWW", "WWWWWWWWWWWWWWWW",
-    "################", "#WWWWWWWWWWWWWW#", "#wwkkkkkkkkkkww#", "#wwggggggggggww#",
-    "#wwWWWWWWWWWWww#", "#Y###YYY###YYY##", "####YYY###YYY###", "#wwwwwwwwwwww###",
-    "#wwWWWWWWWWW#333", "#wwggggggggg#3W2", "#gggggggggggg###", "################",
-  },
-}
-
-JohtoCast.hatchRight = {
-  still = {
-    "mmmmmmmmmmmmmmmm", "WWWWWWWWWWWWWWWW", "WWWWWWWWWWWWWWWW", "WWWWWWWWWWWWWWWW",
-    "################", "#WWWWWWWWWWWWWW#", "#wwkkkkkkkkkkww#", "#wwggggggggggww#",
-    "#wwWWWWWWWWWWww#", "#YYY###YYY###YY#", "YYY###YYY###YYY#", "###wwwwwwwwwwww#",
-    "333#WWWWWWWWWww#", "222#gggggggggww#", "###gggggggggggg#", "################",
-  },
-}
-
 -- The wood of Johto's old houses (src/Joinery.lua), over COLORS.
 local CABINET = setmetatable({ ["#"] = Joinery.INK, h = Joinery.CHEST[1], H = Joinery.CHEST[2], x = Joinery.CHEST[3],
   a = Joinery.CHEST[4], Y = Joinery.GOLD[2] }, { __index = JohtoCast.COLORS })

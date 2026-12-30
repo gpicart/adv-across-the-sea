@@ -42,7 +42,7 @@ end
 
 t.equal(at(), 5, "in a save that never used one, the ground floor")
 t.equal(window, "1F", "and a window says so")
-session.dynamicWarp = { map = "JO_GOLDENROD_CELLAR", warpId = 0xFF, x = 9, y = 5 }
+session.dynamicWarp = { map = "JO_GOLDENROD_CELLAR", warpId = 0xFF, x = 9, y = 7 }
 t.equal(at(), 6, "called from the cellar")
 ride(1)
 t.equal(window, nil, "the window goes")

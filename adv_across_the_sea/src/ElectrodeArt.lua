@@ -4,7 +4,7 @@
 local ElectrodeArt = {}
 
 local SIZE, TURNS = 32, 32 -- of a picture, and how many there are
-local LEFT, TOP = 8, 15 -- where the ball begins
+local LEFT, TOP = 8, 8 -- where the ball begins: a wall covers the lower half of its cell
 local FACE = 3 -- where its face does, inside the ball
 local EYES, MOUTH = 5, 10 -- and the lines above them
 local DRAINED, TIRED = 16, 27 -- the first turns of each thing it does; before them, it scowls
@@ -38,9 +38,9 @@ local BREATH = { LIDS, { "....##....", "...#11#...", "....##...." } }
 local BOLT = { "..Y.", ".Yy.", "Yyyo", "..Yo", ".Yo.", ".o.." }
 local LOB = { ".Y..", ".yY.", "oyyY", "oY..", ".oY.", "..o." }
 local SPARKS = {
-  { { 3, 12, BOLT }, { 25, 22, LOB } },
-  { { 25, 11, LOB }, { 3, 23, BOLT } },
-  { { 14, 8, BOLT }, { 2, 18, LOB }, { 26, 17, BOLT } },
+  { { 3, 5, BOLT }, { 25, 15, LOB } },
+  { { 25, 4, LOB }, { 3, 16, BOLT } },
+  { { 14, 1, BOLT }, { 2, 11, LOB }, { 26, 10, BOLT } },
 }
 
 local ROCKING = { 0, 1, 1, 1, 0, -1, -1, -1 } -- how far the face is turned, two turns each

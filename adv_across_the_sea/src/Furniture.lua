@@ -49,6 +49,7 @@ local GhostFloor = require(folder .. "GhostFloor")
 local GreenhouseFloor = require(folder .. "GreenhouseFloor")
 local GymPieces = require(folder .. "GymPieces")
 local GuestThings = require(folder .. "GuestThings")
+local HideoutDoor = require(folder .. "HideoutDoor")
 local HideoutPieces = require(folder .. "HideoutPieces")
 local BeachRoom = require(folder .. "BeachRoom")
 local HomePieces = require(folder .. "HomePieces")
@@ -130,7 +131,7 @@ Furniture.plans = {
     left = { top = 0x288, side = 0x290, last = 0x298, high = 0x2DE, low = 0x2E6, foot = 0x2B4 },
     right = { top = 0x28C, side = 0x294, last = 0x29C, high = 0x2DF, low = 0x2E7, foot = 0x2B3 } },
   studio = { draw = StudioWalls.draw },
-  underground = { draw = UndergroundWalls.draw },
+  underground = { draw = UndergroundWalls.draw, over = UndergroundWalls.over },
   lighthouse = { draw = LighthouseWalls.draw },
 }
 
@@ -257,7 +258,8 @@ Furniture.pieces = {
   stairsDown = { whole = true, solid = { "###", "##.", "##." },
     rows = { { 0x015, 0x028, 0x028 }, { 0x005, 0x006, 0x007 }, { 0x00D, 0x00E, 0x00F } } },
 }
-for _, more in ipairs({ FarmPieces, HideoutPieces, TowerFloor, LighthouseDecor, LighthouseStairs, LighthouseWindows,
+for _, more in ipairs({ FarmPieces, HideoutPieces, HideoutDoor, TowerFloor, LighthouseDecor, LighthouseStairs,
+  LighthouseWindows,
   GreatLamp,
   IceFloor, RocketMachine, PersianStatue, GymPieces,
   TowerRails, TowerStairs, DragonFloor, CasinoPieces,

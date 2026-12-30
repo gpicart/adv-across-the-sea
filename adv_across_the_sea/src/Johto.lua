@@ -133,7 +133,7 @@ return {
     order = { "elm", "silver", "ethan", "lyra", "friend", "rattata", "falkner", "sage",
       "bugsy", "kurt", "farfetchd", "whitney", "sudowoodo",
       "morty", "eusine", "kimono", "chuck", "jasmine", "ampharos", "miltank", "pryce", "ariana",
-      "petrel", "redGyarados", "hatchLeft", "hatchRight", "cabinetLeft", "cabinetRight", "electrode", "murkrow",
+      "petrel", "redGyarados", "cabinetLeft", "cabinetRight", "electrode", "murkrow",
       "dragonite", "archer", "proton", "iceStone",
       "dratini", "whirlpool", "clair", "dragonMaster",
       "will", "karen", "abra", "koga", "bruno", "lance", "elder", "red", "leaf", "peak", "lanceAsRed",

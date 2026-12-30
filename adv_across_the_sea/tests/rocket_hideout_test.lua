@@ -23,7 +23,7 @@ for _, scene in ipairs(Traps.scenes("FLOOR")) do
     t.equal(last[1], "var", "once both are gone")
   end
 end
-t.equal(cameras, 8, "every cell that a camera looks at")
+t.equal(cameras, 9, "every cell that a camera looks at")
 
 local files = {}
 Sounds.register({ sfx = { register = function(_, id, row) files[id] = row.file end } }, "adv_across_the_sea")

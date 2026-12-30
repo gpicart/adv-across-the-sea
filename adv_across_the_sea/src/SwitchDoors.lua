@@ -8,7 +8,7 @@ local FRONT, ACROSS = "frontShutter", "acrossShutter"
 
 -- Each of them, and the cell of its corner.
 local DOORS = {
-  { FRONT, 17, 6 }, { FRONT, 11, 6 }, { FRONT, 3, 6 }, { FRONT, 3, 10 }, { FRONT, 11, 10 }, { FRONT, 17, 10 },
+  { FRONT, 17, 5 }, { FRONT, 11, 5 }, { FRONT, 3, 5 }, { FRONT, 3, 9 }, { FRONT, 11, 9 }, { FRONT, 17, 9 },
   { ACROSS, 13, 7 }, { ACROSS, 7, 7 }, { ACROSS, 13, 11 }, { ACROSS, 7, 11 }, { ACROSS, 19, 11 },
 }
 

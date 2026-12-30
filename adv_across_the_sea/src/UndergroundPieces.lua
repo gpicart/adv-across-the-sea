@@ -6,7 +6,7 @@ local Picture = require(folder .. "Picture")
 local UndergroundPieces = {}
 
 local CELL = 16
-local INK, WHITE, DARK = { 57, 57, 82 }, { 255, 255, 255 }, { 33, 33, 57 }
+local INK, WHITE, DARK, BLACK = { 57, 57, 82 }, { 255, 255, 255 }, { 33, 33, 57 }, { 0, 0, 0 }
 local STEEL = { { 222, 222, 231 }, { 181, 181, 198 }, { 140, 140, 165 }, { 99, 99, 132 }, { 74, 74, 99 } }
 local YELLOW, RED = { { 255, 231, 115 }, { 222, 173, 41 } }, { 222, 66, 74 }
 
@@ -26,18 +26,20 @@ local function stripes(c, x, y, w, h)
   end
 end
 
--- A shutter in a wall, two cells by two, seen from the front.
+-- A shutter in a wall, two cells by two, seen from the front, below the black
+-- top of the wall that is over the row behind it.
 local function frontShutter()
-  return Picture.draw(CELL * 2, CELL * 2, function(c)
-    c:box(INK, 0, 0, 32, 32)
-    c:box(STEEL[3], 1, 1, 30, 5)
-    c:box(STEEL[1], 1, 1, 30, 1)
-    slats(c, 2, 6, 28, 20)
-    c:box(STEEL[4], 1, 6, 1, 25)
-    c:box(STEEL[4], 30, 6, 1, 25)
-    stripes(c, 2, 26, 28, 4)
-    c:box(INK, 2, 25, 28, 1)
-    c:box(INK, 1, 30, 30, 1)
+  return Picture.draw(CELL * 2, CELL * 3, function(c)
+    c:box(BLACK, 0, 8, 32, 8)
+    c:box(INK, 0, 16, 32, 32)
+    c:box(STEEL[3], 1, 17, 30, 5)
+    c:box(STEEL[1], 1, 17, 30, 1)
+    slats(c, 2, 22, 28, 20)
+    c:box(STEEL[4], 1, 22, 1, 25)
+    c:box(STEEL[4], 30, 22, 1, 25)
+    stripes(c, 2, 42, 28, 4)
+    c:box(INK, 2, 41, 28, 1)
+    c:box(INK, 1, 46, 30, 1)
   end)
 end
 
@@ -110,7 +112,7 @@ local function liftDoor()
 end
 
 function UndergroundPieces.add(pieces)
-  pieces.frontShutter = { draw = frontShutter, high = 2, solid = { "##", "##" } }
+  pieces.frontShutter = { draw = frontShutter, high = 3, solid = { "..", "##", "##" } }
   pieces.acrossShutter = { draw = acrossShutter, high = 3, solid = { ".", "#", "#" } }
   pieces.ironDoor = { draw = ironDoor, high = 2, solid = { "#", "#" }, flat = true }
   pieces.darkWay = { draw = darkWay, high = 2, flat = true }

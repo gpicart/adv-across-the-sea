@@ -16,10 +16,10 @@ local WORDS = {
     .. "We'll keep coming, unless somebody\nfinds the secret switch!" },
 }
 
--- Each statue looks at two cells of a column, or at the only one there is:
+-- Each statue looks at the cells of a column that are below it:
 -- { column, rows, the column its guard comes from }.
 local CAMERAS = {
-  { 24, { 3, 4 }, 16 }, { 6, { 3, 4 }, 14 }, { 24, { 7, 8 }, 16 }, { 22, { 17 }, 14 }, { 8, { 17 }, 16 },
+  { 24, { 3, 4 }, 16 }, { 6, { 3, 4 }, 14 }, { 24, { 8, 9, 10 }, 16 }, { 22, { 23 }, 14 }, { 8, { 23 }, 16 },
 }
 
 -- The way of a guard up to the player's side, and back.
@@ -95,7 +95,7 @@ HideoutTraps.SWITCH = {
 
 -- Row by row, { columns, the POKéMON that comes out, its level }: each row
 -- goes off once, and there is always a way between them.
-local FIRST_ROW = 8
+local ROWS = { 10, 11, 13, 14, 16, 17, 19 }
 local TRAPS = {
   { { 2, 3, 4 }, "VOLTORB", 30 }, { { 1, 3, 5 }, "KOFFING", 30 }, { { 3, 4 }, "GEODUDE", 30 },
   { { 1, 2, 3, 5 }, "VOLTORB", 30 }, { { 2, 4 }, "GEODUDE", 30 }, { { 1, 2, 4, 5 }, "KOFFING", 30 },
@@ -104,7 +104,7 @@ local TRAPS = {
 
 local function trap(index, row)
   local name, cells = "TRAP_" .. index, {}
-  for i, x in ipairs(row[1]) do cells[i] = { x, FIRST_ROW + index - 1 } end
+  for i, x in ipairs(row[1]) do cells[i] = { x, ROWS[index] } end
   return { cells = cells, var = name, is = 0, steps = {
     { "sound", "SE_M_EXPLOSION" },
     { "walk", "player", "!" },
@@ -123,7 +123,7 @@ local function plate(floor, x, y, out)
 end
 
 function HideoutTraps.scenes(floor)
-  local out = { plate(floor, 5, 16, { 25, 3 }) }
+  local out = { plate(floor, 5, 22, { 25, 3 }) }
   for index, camera in ipairs(CAMERAS) do
     for _, y in ipairs(camera[2]) do out[#out + 1] = alarm(index, camera, y) end
   end
