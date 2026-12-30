@@ -204,6 +204,7 @@
 --     places' files (src/Place*.lua) and what some of them share
 --     (src/TollSteps.lua, src/HideoutTraps.lua, src/HideoutBoss.lua,
 --     src/OddWilds.lua, src/OddEgg.lua, src/BugsysMachine.lua, src/FarfetchdRun.lua,
+--     src/DragonGift.lua,
 --     src/KenyaLetter.lua,
 --     src/RadioNews.lua, src/RadioStory.lua,
 --     src/RadioPrizes.lua, src/RadioGivers.lua, src/RadioDays.lua,
@@ -348,7 +349,7 @@ local MODULES = {
   "Johto", "JohtoItems", "OwnBadges", "OwnEscapes", "OwnImport", "OwnMaps", "OwnMapRow", "OwnPictures",
   "OwnStory", "OwnTrainers", "OwnWilds", "BusySongs",
   "MapThings", "HostTiles", "BugContest", "ContestTag", "OddWilds", "OddEgg", "BugsysMachine", "FarfetchdRun",
-  "KenyaLetter",
+  "KenyaLetter", "DragonGift",
   "RuinSecrets", "LaprasSong", "Haircuts", "StoreLift", "OwnLeague",
   "SilverPass", "GsBall", "CelebiVisit", "SilverWeek", "DrawnRegion", "NightLights", "SaffronStation", "TrainRide",
   "Homes", "HomeDecor", "OwnHomes",
@@ -1456,6 +1457,8 @@ local function installOwnRegion(m, engine, region, kanto, mod, scenes, looks)
     { league = function() return league:isWon() end, badges = progress.badges })
   local oddEgg = m.OddEgg.new(engine)
   oddEgg:install()
+  local dragonGift = m.DragonGift.new(engine)
+  dragonGift:install()
   local hole = m.HoleDrop.new(engine)
   hole:install()
   local boulder = newBoulderShow(m, engine, kanto)
@@ -1463,7 +1466,7 @@ local function installOwnRegion(m, engine, region, kanto, mod, scenes, looks)
   for i, name in ipairs({ "raikou", "entei", "suicune" }) do beasts[i] = region.sprites + pictures.numbers[name] end
   m.BeastLeap.install(engine.Objects, beasts)
   local story = newOwnStory(m, engine, region, pictures, kanto,
-    { contest, league, m.OddWilds.new(engine), oddEgg,
+    { contest, league, m.OddWilds.new(engine), oddEgg, dragonGift,
       m.BugsysMachine.new(engine, mod.find), m.KenyaLetter.new(engine),
       haircuts, trees, m.ElmsTable.new(region, scenes), friend,
       ruins, m.LaprasSong.new(region, engine), m.KurtsWork.new(region, engine),
