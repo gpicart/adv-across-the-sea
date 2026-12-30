@@ -31,7 +31,7 @@ local function check(blocks, name, x, y)
   t.check(found, name .. ": and later it is a ladder")
 end
 check(RoomBlocks.new(TOWER), "1F", 5, 16)
-check(MapBlocks.new(MapGrid.new(CELLAR), MapThings), "B1F", 11, 19)
+check(MapBlocks.new(MapGrid.new(CELLAR), MapThings), "B1F", 11, 18)
 
 local seen = Reach.among(Reach.stepper(CELLAR), {}, 14, 13)
 t.check(Reach.near(seen, 14, 10), "who falls gets to the three")

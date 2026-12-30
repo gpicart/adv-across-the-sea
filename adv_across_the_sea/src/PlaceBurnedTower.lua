@@ -201,8 +201,8 @@ return {
     ]],
     things = { { "burnedNests", 11, 8 }, { "burnedBoards", 12, 14 }, { "burnedBeams", 8, 14 },
       { "burnedLadder", 11, 18 } },
-    later = { { "BEASTS_GONE", { { 11, 17 }, { 11, 18 }, { 11, 19 } } } },
-    doors = { { 11, 19, "ladder", to = "JO_BURNED_TOWER_1F", at = 2 } },
+    later = { { "BEASTS_GONE", { { 11, 17 }, { 11, 18 } } } },
+    doors = { { 11, 18, "ladder", to = "JO_BURNED_TOWER_1F", at = 2 } },
     people = {
       { "OBJ_EVENT_GFX_RAIKOU", 11, 7, "down", name = "raikou", hidden = "BEASTS_GONE" },
       { "OBJ_EVENT_GFX_SUICUNE", 14, 8, "down", name = "suicune", hidden = "BEASTS_GONE" },

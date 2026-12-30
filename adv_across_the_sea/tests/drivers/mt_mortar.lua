@@ -37,10 +37,10 @@ end
 local WAYS = {
   { HALL, 17, 6, "up", TOP }, { HALL, 11, 22, "up", MAZE }, { HALL, 29, 22, "up", MAZE },
   { HALL, 16, 29, "right", BOTTOM }, { HALL, 8, 13, "left", MAZE }, { HALL, 32, 13, "right", MAZE },
-  { MAZE, 11, 46, "down", HALL }, { MAZE, 29, 46, "down", HALL }, { MAZE, 6, 39, "left", HALL },
-  { MAZE, 32, 41, "right", HALL }, { MAZE, 2, 19, "right", BOTTOM }, { MAZE, 8, 9, "right", TOP },
+  { MAZE, 11, 46, "down", HALL }, { MAZE, 29, 46, "down", HALL }, { MAZE, 6, 38, "left", HALL },
+  { MAZE, 32, 40, "right", HALL }, { MAZE, 2, 19, "right", BOTTOM }, { MAZE, 8, 8, "right", TOP },
   { TOP, 17, 32, "down", HALL }, { TOP, 4, 5, "left", MAZE },
-  { BOTTOM, 4, 3, "left", MAZE }, { BOTTOM, 20, 29, "left", HALL },
+  { BOTTOM, 4, 2, "left", MAZE }, { BOTTOM, 20, 28, "left", HALL },
 }
 local function ways()
   for i, way in ipairs(WAYS) do

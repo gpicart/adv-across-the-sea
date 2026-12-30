@@ -39,7 +39,7 @@ return {
     ####################
   ]],
   things = { { "ladderUp", 8, 11 } },
-  doors = { { 8, 12, "ladder", to = "JO_SLOWPOKE_WELL_B1F", at = 2 } },
+  doors = { { 8, 11, "ladder", to = "JO_SLOWPOKE_WELL_B1F", at = 2 } },
   people = {
     { "OBJ_EVENT_GFX_GYM_GUY", 5, 4, "down", name = "waiter", talk = WAITS },
     { "OBJ_EVENT_GFX_ITEM_BALL", 15, 5, "down", name = "ball1", hidden = "WELL_TM", found = "ITEM_TM18" },
