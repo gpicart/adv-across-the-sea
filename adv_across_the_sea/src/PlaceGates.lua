@@ -1,6 +1,7 @@
 -- The houses that stand across a road.  Inside they are those of the region
 -- across the sea, with other people.
 local folder = (...):gsub("[^.]+$", "")
+local ContestLineUp = require(folder .. "ContestLineUp")
 local ContestSteps = require(folder .. "ContestSteps")
 local TollSteps = require(folder .. "TollSteps")
 
@@ -13,19 +14,23 @@ local function gate(id, south, north, people)
     doors = { out(7), { 7, 1, "opening", to = north[1], at = north[2] }, out(6, true), out(8, true) } }
 end
 
+local parkDesk, parkDoor = ContestSteps.officers({ 1, 5, "right" }, { 3, 2, "down" }, 11, 48)
+local roadDesk, roadDoor = ContestSteps.officers({ 6, 2, "down" }, { 1, 4, "right" }, 38, 19)
+
 -- Those of a city's road, between two counters.  The officers stand behind them.
-local function cityGate(id, south, north, people, scenes)
-  return { id = id, scenes = scenes, mapType = INSIDE, like = "FR_ROUTE_5_SOUTH_ENTRANCE", signs = {}, people = people,
+local function cityGate(id, south, north, people, scenes, arrives)
+  return { id = id, scenes = scenes, arrives = arrives, mapType = INSIDE, like = "FR_ROUTE_5_SOUTH_ENTRANCE",
+    signs = {}, people = people,
     doors = { { 4, 9, "down", to = south[1], at = south[2] }, { 4, 1, "opening", to = north[1], at = north[2] } } }
 end
 
 -- Without a map on one of its sides, that door is shut.
-local function sideGate(id, west, east, people, scenes)
+local function sideGate(id, west, east, people, scenes, arrives)
   local doors = {}
   if west then doors[1] = { 1, 5, "left", to = west[1], at = west[2] } end
   if east then doors[#doors + 1] = { 11, 5, "right", to = east[1], at = east[2] } end
   return { id = id, mapType = INSIDE, like = "FR_ROUTE_7_EAST_ENTRANCE", signs = {}, people = people,
-    doors = doors, scenes = scenes }
+    doors = doors, scenes = scenes, arrives = arrives }
 end
 
 -- The letter of this one, for a friend of his who is always asleep
@@ -96,20 +101,21 @@ return {
     } },
   }),
   cityGate("JO_NATIONAL_PARK_GATE", { "JO_ROUTE_35", 2 }, { "JO_NATIONAL_PARK", 1 }, {
-    { "OBJ_EVENT_GFX_POLICEMAN", 1, 5, "right", name = "officer", talk = ContestSteps.offer(11, 48) },
+    parkDesk,
     { "OBJ_EVENT_GFX_YOUNGSTER", 5, 6, "left", talk = {
       { "say", "The BUG-CATCHING CONTEST is held in\nthe park. Bring your best net!" },
     } },
-  }, ContestSteps.scenes(11, 48)),
+    parkDoor,
+  }, ContestSteps.scenes(11, 48), ContestSteps.ARRIVES),
   sideGate("JO_ROUTE_31_GATE", { "JO_VIOLET_CITY", 8 }, { "JO_ROUTE_31", 1 }, {
     { "OBJ_EVENT_GFX_POLICEMAN", 6, 2, "down", name = "officer", talk = {
       { "say", "Welcome to VIOLET CITY! SPROUT TOWER\nis the first thing to see.\\p"
         .. "The young TRAINERS go there before\nthey try the GYM." },
     } },
   }),
-  sideGate("JO_ROUTE_36_GATE", { "JO_NATIONAL_PARK", 2 }, { "JO_ROUTE_36", 1 }, {
-    { "OBJ_EVENT_GFX_POLICEMAN", 6, 2, "down", name = "officer", talk = ContestSteps.offer(38, 19) },
-  }, ContestSteps.scenes(38, 19)),
+  sideGate("JO_ROUTE_36_GATE", { "JO_NATIONAL_PARK", 2 }, { "JO_ROUTE_36", 1 },
+    { roadDesk, roadDoor, unpack(ContestLineUp.people()) },
+    ContestSteps.judgesScenes(38, 19), ContestSteps.judgesArrive()),
   sideGate("JO_ROUTE_38_GATE", { "JO_ROUTE_38", 1 }, { "JO_ECRUTEAK_CITY", 9 }, {
     { "OBJ_EVENT_GFX_POLICEMAN", 6, 2, "down", name = "officer", talk = {
       { "say", "This way to ROUTE 38 and the MOOMOO\nFARM. After it comes OLIVINE CITY.\\p"
