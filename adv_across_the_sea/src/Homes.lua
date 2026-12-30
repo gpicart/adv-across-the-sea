@@ -16,11 +16,12 @@ local Route40House = require(folder .. "Route40House")
 -- `yard` and `home` are files of places; and the first number of what each
 -- house keeps in the save: `sold`, what its clerks are hidden with, its
 -- yard's, and those that hide the visitors of its pen.  A new house goes last.
+-- From 48 to 79 they are left for other mods.
 local HOUSES = {
   { house = CeladonHouse, home = require(folder .. "PlaceCeladonHome"), yard = require(folder .. "PlaceCeladonYard"),
-    present = "CELADON_HOME_PRESENT", sold = 1, clerks = 16, works = 8, pen = 56, isOpen = true },
+    present = "CELADON_HOME_PRESENT", sold = 1, clerks = 16, works = 8, pen = 92, isOpen = true },
   { house = Route40House, home = require(folder .. "PlaceRoute40Home"), yard = require(folder .. "PlaceRoute40Yard"),
-    present = "ROUTE_40_HOME_PRESENT", sold = 2, clerks = 32, works = 24, pen = 59, isOpen = Johto.open },
+    present = "ROUTE_40_HOME_PRESENT", sold = 2, clerks = 32, works = 24, pen = 95, isOpen = Johto.open },
 }
 
 -- The numbers are the same with Johto closed; its maps are not there.
@@ -39,7 +40,7 @@ for number, row in ipairs(HOUSES) do
   end
 end
 -- Hoenn's SECRET BASES, that share theirs.
-local BASES = { clerks = 38, works = 44, pen = 51 }
+local BASES = { clerks = 38, works = 80, pen = 87 }
 HomeClerks.addFlags(flags, HoennBases.HOME, BASES.clerks)
 HomeYard.addFlags(flags, PlaceBaseYard.yard, BASES.works)
 HomePen.addFlags(flags, PlaceBaseYard.yard, BASES.pen)
