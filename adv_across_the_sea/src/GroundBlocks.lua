@@ -6,6 +6,7 @@ local CityBlocks = require(folder .. "CityBlocks")
 local CurrentWays = require(folder .. "CurrentWays")
 local FrostBlocks = require(folder .. "FrostBlocks")
 local HedgeBlocks = require(folder .. "HedgeBlocks")
+local HillShores = require(folder .. "HillShores")
 local HostTiles = require(folder .. "HostTiles")
 local TreeTips = require(folder .. "TreeTips")
 local PlateauBlocks = require(folder .. "PlateauBlocks")
@@ -81,14 +82,15 @@ local function rock(x, y, column, isTop)
   return reef + (isTop and ROCK_TOP or ROCK + y % 2 * ACROSS) + x % 2
 end
 
--- A beach and a hill come down to the sea without an edge of the sea's.
-local SHORES = { sea = true, sand = true, hill = true }
+-- A beach comes down to the sea without an edge of the sea's, and so does a
+-- hill that is not on the bank.
+local SHORES = { sea = true, sand = true }
 
 local function water(grid, x, y, ground)
   if grid:letter(x, y) == "%" then return HostTiles.RAPID + CurrentWays.at(grid, x, y) end
   local function on(dx, dy)
     local other = grid:ground(x + dx, y + dy)
-    return other == ground or ground == "sea" and SHORES[other]
+    return other == ground or ground == "sea" and (SHORES[other] or HillShores.isOpen(grid, x + dx, y + dy))
   end
   local column, isTop = side(on(-1, 0), on(1, 0)), not on(0, -1)
   if grid:letter(x, y) == "r" then return rock(x, y, column, isTop) end
