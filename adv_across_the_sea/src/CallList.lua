@@ -30,7 +30,8 @@
 --   needs     something of another mod that has to be on: "newTMs", those that
 --             Advance Movesets puts in the MARTS (its src/TmShops.lua); or
 --             "gsBall", that PROF. OAK has it for the player (src/GsBall.lua);
---             or "rocket", that JESSIE has lost her number (src/RocketRematch.lua)
+--             or "rocket", that JESSIE has lost her number (src/RocketRematch.lua);
+--             or "criticals", once Advance Battle's critical captures can come out
 --   radio     the call gives the RADIO, to whoever has none
 --   soon      it rings as soon as the player is outside, without the steps
 --             that the others wait: what a BADGE or a gift just opened
@@ -80,6 +81,25 @@ return {
     words = "{PLAYER}! MR. STONE, of DEVON. We've\nmade a RADIO for your POKéPAD!\\p"
       .. "I'm sending it to you. There! Do you\nsee it?\\p"
       .. "Each region has its own stations.\nTurn it on, and see what's on!" },
+  -- Critical captures, as soon as the player has caught enough for one.
+  { id = "kanto.oak.criticals", tells = "criticals", soon = true, name = "PROF. OAK", contact = "kanto.professor",
+    region = "kanto", needs = "criticals",
+    words = "{PLAYER}! Your POKéDEX is filling\nup, so there's something to know.\\p"
+      .. "Now and then a BALL flies with a\ntrail of gold. Watch it closely!\\p"
+      .. "That's a critical capture! It shakes\nonly once, and it never fails.\\p"
+      .. "The more kinds of POKéMON you catch,\nthe more often you'll see one!" },
+  { id = "hoenn.birch.criticals", tells = "criticals", soon = true, name = "PROF. BIRCH", region = "hoenn",
+    flags = { "FLAG_HAS_MATCH_CALL" }, needs = "criticals",
+    words = "Hello, {PLAYER}? It's PROF. BIRCH!\nI saw it! A critical capture!\\p"
+      .. "I threw a BALL, it left a trail of\ngold, and it shook only once!\\p"
+      .. "A BALL like that never fails. And it\ncan happen to you too, now!\\p"
+      .. "The more kinds of POKéMON you catch,\nthe more often it comes out!" },
+  { id = "johto.elm.criticals", tells = "criticals", soon = true, name = "PROF. ELM", contact = "johto.professor",
+    region = "johto", needs = "criticals",
+    words = "{PLAYER}! I've been studying BALLS,\nand I counted every shake!\\p"
+      .. "Some fly with a trail of gold and\nshake only once. They never fail!\\p"
+      .. "It's called a critical capture. You\nhave caught enough to see one!\\p"
+      .. "And the more kinds of POKéMON you\ncatch, the more often it happens." },
   -- The houses for sale (src/Homes.lua), the first time the player is there.
   { id = "kanto.atlas.house", tells = "kanto.house", soon = true, name = "ATLAS", contact = "atlas",
     region = "kanto", map = "FR_CELADON_CITY", sells = "CELADON_HOUSE",
