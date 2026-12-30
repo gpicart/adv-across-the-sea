@@ -1,16 +1,13 @@
--- What is said in the houses of the player's: their bed, and the note that who
--- sold it leaves for the first visit, with something in the PC.
-local HomeTalk = {}
+-- What is said in the houses of the player's: their bed (src/HomeBed.lua),
+-- and the note that who sold it leaves for the first visit, with something in
+-- the PC.
+local HomeBed = require((...):gsub("[^.]+$", "") .. "HomeBed")
 
-local REST = {
-  { "ask", "It's your bed.\nDo you want to rest?", yes = {
-    { "dark", { "watch", "teamHeals" } }, { "say", "{PLAYER} and the POKéMON are full of\nenergy!" },
-  } },
-}
+local HomeTalk = {}
 
 -- The signs of a bed, two cells wide, from the left one.
 function HomeTalk.bed(x, y)
-  return { { x, y, REST }, { x + 1, y, REST } }
+  return { { x, y, HomeBed.STEPS }, { x + 1, y, HomeBed.STEPS } }
 end
 
 -- `var` keeps that it was read; `gift` = { words, <decorations> }.
