@@ -1,14 +1,33 @@
--- Nobody goes into the tall grass without a POKéMON: she sees to that.
+local WayLists = require((...):gsub("[^.]+$", "") .. "WayLists")
+local step, rows = WayLists.step, WayLists.rows
+local HOME = 13 -- the row where she stands, at the ninth column
+
+-- Nobody goes into the tall grass without a POKéMON: she sees to that, and
+-- walks back with them.
 local function stopped(y, stage)
   return { cells = { { 7, y } }, var = "ELM", is = stage, steps = {
+    { "song", "MUS_HELP" },
     { "walk", "watcher", "look left", "!" },
+    { "say", "Wait! Where are you going?" },
     { "walk", "player", "look right" },
-    { "say", "Wait! Where are you going?\\p"
-      .. "There are wild POKéMON in the grass.\nYou can't go without one of yours!\\p"
-      .. "PROF. ELM was asking for you.\nGo and see him first, dear." },
-    { "walk", "player", "right" },
-    { "walk", "watcher", "look down" },
+    step({ "walk", "watcher", "left" }, rows(HOME, y), "look left"),
+    { "say", "There are wild POKéMON in the grass.\nYou can't go without one of yours!\\p"
+      .. "Come back with me." },
+    { "follow", "watcher", "right", "right", "right" },
+    { "walk", "watcher", "look left" },
+    { "say", "PROF. ELM was asking for you.\nGo and see him first, dear." },
+    { "song" },
+    step({ "walk", "watcher" }, rows(y, HOME), "left", "look down"),
   } }
+end
+
+-- Silver throws whoever talks to him one cell back; `way`: where they stand.
+local function pushes(way, back)
+  return {
+    { "together", "player", "silver", "run " .. way },
+    { "walk", "player", "look " .. back },
+    { "walk", "silver", "wait", back },
+  }
 end
 
 -- Between the rocks of the sea, until the way to the LEAGUE opens.
@@ -92,6 +111,9 @@ return {
       { "say", "…So this is where he keeps them." },
       { "walk", "silver", "wait", "!" },
       { "say", "…What are you staring at?\nMind your own business!" },
+      { "ifFacing", "right", yes = pushes("left", "right"), no = {
+        { "ifFacing", "up", yes = pushes("down", "up"), no = pushes("up", "down") },
+      } },
       { "walk", "silver", "look right" },
     } },
     { "OBJ_EVENT_GFX_FAT_MAN", 21, 16, "down", restless = true, talk = {

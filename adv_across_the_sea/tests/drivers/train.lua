@@ -11,7 +11,7 @@ local SAFFRON, GOLDENROD = "FR_SAFFRON_STATION", "JO_GOLDENROD_STATION"
 local COPYCATS, STILL = "FR_SAFFRON_CITY_COPYCATS_HOUSE_2F", 30
 local PASS = 975
 
-local function setUp() J.begin("JO_GOLDENROD_CITY", 24, 19) end
+local function setUp() J.begin("JO_GOLDENROD_CITY", 22, 19) end
 
 local function talk(name)
   U.wait(STILL)
@@ -61,7 +61,7 @@ local function enter(from, x, y, to, name)
 end
 
 local function building()
-  enter("JO_GOLDENROD_CITY", 24, 17, GOLDENROD, "goldenrod")
+  enter("JO_GOLDENROD_CITY", 22, 18, GOLDENROD, "goldenrod")
   Kit.go("FR_SAFFRON_CITY", 24, 33, "up")
   U.wait(STILL)
   Kit.shot("saffron")
@@ -79,7 +79,7 @@ end
 
 -- Up to the officer, who says yes, and into the train, at an hour of the day.
 local function ride(from, to, name, hour)
-  Kit.go(from, 7, 4, "up")
+  Kit.go(from, 7, 8, "up")
   talk(name .. "-officer")
   local Ride = require("mods.adv_across_the_sea.src.TrainRide")
   local open, riding = Ride.open, false
@@ -97,13 +97,13 @@ local function ride(from, to, name, hour)
   U.wait(60)
   Kit.shot(name .. "-arrives")
   Kit.finish("a")
-  Kit.equal(M.Map.current .. " " .. M.Player.cellX .. "," .. M.Player.cellY, to .. " 7,4", "in the other station")
+  Kit.equal(M.Map.current .. " " .. M.Player.cellX .. "," .. M.Player.cellY, to .. " 7,8", "in the other station")
   Kit.equal(J.var("TRAIN"), 0, "and the ride is over")
 end
 
 local function rides()
   M.Bag.remove(M.Session.bag, PASS, 1)
-  Kit.go(GOLDENROD, 7, 4, "up")
+  Kit.go(GOLDENROD, 7, 8, "up")
   talk("no-pass")
   Kit.finish("a")
   Kit.equal(M.Map.current, GOLDENROD, "nobody rides without a PASS")
@@ -119,7 +119,7 @@ end
 -- Who was never there does not go by train.
 local function unseen()
   M.Flags.setFlag(M.Space.store, nil, J.flagId("SAW_GOLDENROD_STATION"), false)
-  Kit.go(SAFFRON, 7, 4, "up")
+  Kit.go(SAFFRON, 7, 8, "up")
   M.Bag.add(M.Session.bag, PASS, 1)
   talk("unseen")
   Kit.finish("a")
@@ -128,7 +128,7 @@ end
 
 local function night()
   M.Bag.add(M.Session.bag, PASS, 1)
-  Kit.go(GOLDENROD, 7, 6, "up")
+  Kit.go(GOLDENROD, 7, 10, "up")
   ride(GOLDENROD, SAFFRON, "night", 22)
 end
 

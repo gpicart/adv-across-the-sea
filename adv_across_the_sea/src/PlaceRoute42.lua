@@ -13,7 +13,8 @@ local SUICUNE = {
   { "walk", "player", "look right", "!", "wait" },
   { "cry", "SUICUNE" },
   { "walk", "suicune", "look left", "wait", "wait", "wait" },
-  { "walk", "suicune", "up", "up", "up", "up", "up", "right", "right", "right", "right", "right" },
+  { "sound", "SE_WARP_OUT" },
+  { "walk", "suicune", "leap up", "leap up", "leap up", "leap right", "leap right", "leap right" },
   { "leave", "suicune" },
   { "set", "SUICUNE_OFF_ROUTE_42" },
   { "var", "BEASTS", 4 },
@@ -41,7 +42,7 @@ return {
     ,,,,,,,,..........,,,,oooooo^^^^^^^^^^^^,,oooooooo,,,,........i,^^^^^^
     ,,,,,,,,..........,,ffoooooo^^^^^^^^^^^^,,oooooooof,,i........,,^^^^^^
     ,,,,,,,,,,..i.....bboooo^^oo,,f,,,......,foo^^oo,,,,............^^^^^^
-    ,,,,,,,,,,........bboooo^^oo,f,f,,......f,oo^^oo,ff,............^^^^^^
+    bbbbbbbbb,........bboooo^^oo,f,f,,......f,oo^^oo,ff,............^^^^^^
     tttttttttttt....bbtt^^oooooo,,,,,,,,,bttttoooo^^^^^^^^gggggggg^^^^^^^^
     tttttttttttt....bbtt^^oooooo,,bb,bbbbbtttt,,oo^^^^^^^^gggggggg^^^^^^^^
     ttttttttttttttttttttttoooooo^^bb,,,,bbbbtttt^^^^^^^^^^^^^^^^^^^^^^^^^^
@@ -49,6 +50,8 @@ return {
     ttttttttttttttttttttttttttttttttbb,f,f,btttt^^^^^^^^^^^^^^^^^^^^^^^^^^
     ttttttttttttttttttttttttttttttttbb,,,,,btttt^^^^^^^^^^^^^^^^^^^^^^^^^^
   ]],
+  -- The mountain of MAHOGANY TOWN goes on around this end, among the trees.
+  past = { { "^", 58, 22, 24, 12 }, { "^", 58, -12, 24, 12 } },
   connections = {
     { map = "JO_MAHOGANY_TOWN", dir = "east", offset = -2 },
   },
@@ -69,7 +72,7 @@ return {
       "Lost? Look up at the sky.\nIt's so big that you forget!"),
     hunter("OBJ_EVENT_GFX_POKE_MANIAC", "shane", 55, 12, "left", 4,
       "A POKéDEX? Then you've seen really\nrare ones! Show me. Please?"),
-    { "OBJ_EVENT_GFX_SUICUNE", 34, 20, "left", name = "suicune", hidden = "SUICUNE_OFF_ROUTE_42" },
+    { "suicune", 34, 20, "left", name = "suicune", hidden = "SUICUNE_OFF_ROUTE_42" },
     tree(35, 20, "TREE_ROUTE_42_A", "ITEM_PINK_APRICORN"),
     tree(36, 20, "TREE_ROUTE_42_B", "ITEM_GREEN_APRICORN"),
     tree(37, 20, "TREE_ROUTE_42_C", "ITEM_YELLOW_APRICORN"),

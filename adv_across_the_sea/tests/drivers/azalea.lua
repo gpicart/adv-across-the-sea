@@ -4,7 +4,8 @@
 --
 --   EMERALD_ROM=<path> FIRERED_ROM=<path> tools/driver.sh adv_across_the_sea/tests/drivers/azalea.lua
 --
--- SHOT_DIR gets a picture of each scene.  PART=<name> runs one part alone.
+-- SHOT_DIR gets a picture of each scene.  PART=<name> runs one part alone:
+-- `uturn` only so, with <adv_movesets> after the driver.
 local J = dofile(debug.getinfo(1, "S").source:match("^@(.*/)") .. "johto_kit.lua")
 local Kit, beat, cross, flag, var, has = J.Kit, J.beat, J.cross, J.flag, J.var, J.has
 local U, M = Kit.U, Kit.M
@@ -90,11 +91,41 @@ local function well()
   beat(WELL, "rocket1")
   beat(WELL, "rocket2")
   beat(WELL, "rocket3")
-  beat(WELL, "rocket4", KURTS)
+  Kit.go(WELL, 9, 8, "up")
+  U.wait(STILL)
+  Kit.shot("proton-well")
+  beat(WELL, "protonWell", KURTS)
   Kit.shot("kurts-house")
   Kit.equal(has("ITEM_LURE_BALL"), 1, "KURT gives one of his BALLS")
   Kit.equal(var("WELL"), 3, "once")
   Kit.check(not flag("SLOWPOKE_AWAY"), "and the SLOWPOKE are back")
+end
+
+-- KURT comes to whoever beats PROTON, from below him or from his side, and
+-- looks at both SLOWPOKE.
+local function kurtLooks(x, y, way)
+  Kit.setFlag(M.Flags.trainerFlagId(J.trainerId("protonWell")), false)
+  Kit.setFlag(J.flagId("ROCKETS_GONE"), false)
+  Kit.setFlag(J.flagId("KURT_IN_WELL"), false)
+  J.setVar("WELL", 1)
+  Kit.go(WELL, x, y, way)
+  Kit.press("a", M.Battle.isActive, 300)
+  M.Bridge.finishPending("win")
+  for i, words in ipairs({ "We'll be back", "Well done", "is yawning", "my friend", "all thanks to you" }) do
+    Kit.check(Kit.press("a", function() return Kit.wasSaid(words) end, 200), "KURT: " .. words)
+    M.Message.skipReveal()
+    U.wait(STILL)
+    Kit.shot("kurt-looks-" .. way .. "-" .. i)
+    if i == 1 then Kit.said = {} end
+  end
+  Kit.equal(Kit.where(), WELL .. " 9,7", "beside the SLOWPOKE")
+  Kit.finish("a")
+  Kit.equal(M.Map.current, KURTS, "and home")
+end
+
+local function kurt()
+  kurtLooks(9, 7, "up")
+  kurtLooks(8, 6, "right")
 end
 
 -- Up to a row, or down to one.
@@ -143,7 +174,7 @@ local function deep()
   Kit.tap("a", 60)
   Kit.check(not M.Player.surfing and not Kit.busy(), "nor is asked to")
   climb(DEEP, 9, 14, 12, "well-ladder")
-  J.through(DEEP, 7, 12, "right", WELL, "and up again")
+  J.through(DEEP, 7, 11, "right", WELL, "and up again")
 end
 
 local function silver()
@@ -169,6 +200,29 @@ local function gym()
   Kit.equal(has("ITEM_TM43"), 1, "only once")
 end
 
+-- With Advance Movesets beside this mod: U-TURN for who beats BUGSY, and for
+-- who has SECRET POWER since before.
+local U_TURN = 768
+local function machines() return M.Bag.get(M.Session.bag, U_TURN) end
+local function asked(words, shot)
+  J.meet(GYM, "bugsy")
+  Kit.press("a", function() return Kit.wasSaid(words) end, 60)
+  M.Message.skipReveal()
+  Kit.shot(shot)
+  Kit.finish("a")
+end
+
+local function uturn()
+  beat(GYM, "bugsy")
+  Kit.equal(machines(), 1, "BUGSY gives U-TURN")
+  Kit.equal(has("ITEM_TM43"), 0, "and not SECRET POWER")
+  asked("There is so much", "bugsy-after")
+  Kit.equal(machines(), 1, "only once")
+  Kit.setFlag(J.flagId("BUGSY_U_TURN"), false)
+  asked("something new", "bugsy-u-turn")
+  Kit.equal(machines(), 2, "and gives it to who had the other")
+end
+
 local function town()
   Kit.setFlag(J.flagId("SLOWPOKE_AWAY"), false)
   Kit.setFlag(J.flagId("ROCKETS_GONE"))
@@ -180,8 +234,8 @@ local function town()
   Kit.shot("pier")
 end
 
-local PARTS = { guard = guard, road = road, cave = cave, well = well, deep = deep, silver = silver,
-  gym = gym, town = town }
+local PARTS = { guard = guard, road = road, cave = cave, well = well, kurt = kurt, deep = deep, silver = silver,
+  gym = gym, uturn = uturn, town = town }
 local only = PARTS[os.getenv("PART") or ""]
 return Kit.run("azalea", only and { setUp, only }
-  or { setUp, guard, road, cave, well, deep, silver, gym, town })
+  or { setUp, guard, road, cave, well, kurt, deep, silver, gym, town })

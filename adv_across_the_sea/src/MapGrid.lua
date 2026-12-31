@@ -34,15 +34,16 @@
 -- One with a `painted` ground (src/PaintedGrid.lua) is seen as that says, and
 -- not as its letters do; with `woods` (src/WoodsAround.lua) there are trees past
 -- its edges.
--- `border` is the letter of what is seen past its edges, and a thing is
+-- `border` is the letter of what is seen past its edges, but where `past`
+-- (src/MapEdges.lua) says another, and a thing is
 -- { "<name in src/MapThings.lua>", x, y }: the cell its lower left corner
 -- stands on, counted from 0.  src/Doorways.lua says what a door is,
 -- src/OwnEvents.lua how its people and signs are written, and
 -- src/RoomBlocks.lua how an inside is.
 local folder = (...):gsub("[^.]+$", "")
-local Doorways = require(folder .. "Doorways")
 local MapEdges = require(folder .. "MapEdges")
 local PaintedGrid = require(folder .. "PaintedGrid")
+local StandingThings = require(folder .. "StandingThings")
 
 local MapGrid = {}
 MapGrid.__index = MapGrid
@@ -104,10 +105,29 @@ MapGrid.SURF = SURF -- what only who swims stands on
 
 local BIGGEST = 4000 -- blocks: the engine reads no more than 4096 of a map
 
+-- The height of a floor, also with something on it.
+local function floorOf(kind) return math.max(kind and kind.elev or LAND, LAND) end
+
 local function rowsOf(text)
   local rows = {}
   for row in text:gmatch("%S+") do rows[#rows + 1] = row end
   return rows
+end
+
+-- The rock around a high floor that has a wall on its other side is that wall:
+-- there is no room between the two but for a thin strip of floor.
+local function joinWalls(rows)
+  local function kind(x, y) return KINDS[(rows[y] or ""):sub(x, x)] or {} end
+  local function isHigh(x, y) return floorOf(kind(x, y)) > LAND end
+  local function isWall(x, y) return kind(x, y).ground == "wall" end
+  local function meets(x, y, dx)
+    return isWall(x - dx, y) and (isHigh(x + dx, y) or not isHigh(x, y - 1) and isHigh(x + dx, y - 1))
+  end
+  local out = {}
+  for y, row in ipairs(rows) do
+    out[y] = row:gsub("()E", function(x) return (meets(x, y, 1) or meets(x, y, -1)) and "#" or "E" end)
+  end
+  return out
 end
 
 local function check(place, rows)
@@ -121,12 +141,33 @@ local function check(place, rows)
   return width
 end
 
+-- The rock that the ways into another part of a cave are in: that beside them.
+local function mouthsOf(place, rows, width)
+  local out = {}
+  for _, row in ipairs(place.things or {}) do
+    local x, y = row[2], row[3]
+    if row[1] == "caveWay" then out[y * width + x] = KINDS[rows[y + 1]:sub(x, x)].ground end
+  end
+  return out
+end
+
+-- A painted place; what its `past` says is seen around it is in letters.
+local function painted(place, places)
+  local grid = PaintedGrid.new(place)
+  if place.past then
+    grid.around = MapGrid.new(setmetatable({ painted = false }, { __index = place }), places)
+  end
+  return grid
+end
+
 -- `places`, by id, are those that may be seen past its edges.
 function MapGrid.new(place, places)
-  if place.painted then return PaintedGrid.new(place) end
+  if place.painted then return painted(place, places) end
   local rows = rowsOf(place.grid)
   local width = check(place, rows)
+  if not place.cold then rows = joinWalls(rows) end
   return setmetatable({ place = place, rows = rows, width = width, height = #rows,
+    mouths = mouthsOf(place, rows, width),
     edges = places and MapEdges.new(place, width, #rows, places) }, MapGrid)
 end
 
@@ -140,9 +181,6 @@ function MapGrid:letter(x, y)
   return self.rows[y + 1]:sub(x + 1, x + 1)
 end
 
--- The height of a floor, also with something on it.
-local function floorOf(kind) return math.max(kind and kind.elev or LAND, LAND) end
-
 -- The height of who or what stands on a cell of a place.
 function MapGrid.heightAt(place, x, y)
   if place.room or place.painted or not place.grid then return LAND end
@@ -151,7 +189,12 @@ function MapGrid.heightAt(place, x, y)
   return floorOf(kind)
 end
 
-function MapGrid:ground(x, y) return KINDS[self:letter(x, y)].ground end
+-- The ways into another part of a cave are seen in its rock, which goes on
+-- around them, though their letter is that of the floor one walks in from.
+function MapGrid:ground(x, y)
+  if x < 0 or x >= self.width then return KINDS[self:letter(x, y)].ground end
+  return self.mouths[y * self.width + x] or KINDS[self:letter(x, y)].ground
+end
 
 -- Whether the ground of a cell is walked.
 function MapGrid:isOpen(x, y)
@@ -159,22 +202,8 @@ function MapGrid:isOpen(x, y)
   return coll == WALK or coll == TALL
 end
 
--- The cells a thing stands on: true where nobody walks, or what the cell does
--- where its `steps` or a door are.  `things` is src/MapThings.lua.
-function MapGrid:solids(things)
-  local out = {}
-  for _, row in ipairs(self.place.things or {}) do
-    local thing = assert(things[row[1]], row[1])
-    for y = row[3] - thing.cells[2] + 1, row[3] do
-      for x = row[2], row[2] + thing.cells[1] - 1 do out[y * self.width + x] = true end
-    end
-    for _, step in ipairs(thing.steps or {}) do
-      out[(row[3] - step[2]) * self.width + row[2] + step[1]] = step[3]
-    end
-  end
-  Doorways.put(self.place, self.width, out)
-  return out
-end
+-- The cells a thing stands on.  `things` is src/MapThings.lua.
+function MapGrid:solids(things) return StandingThings.solids(self.place, self.width, things) end
 
 -- Nobody goes on a POKéMON's back from a high floor: there would be no way up.
 function MapGrid:isUnderHigh(x, y)

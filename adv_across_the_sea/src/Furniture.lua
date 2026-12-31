@@ -3,12 +3,13 @@
 -- import (src/HostSheet.lua).
 --
 --   walls   by style: the three rows of the wall, the floor, and the floor in
---           the shade of the left side; or `draw`, which gives a picture of
---           all of it, one cell higher than the room
+--           the shade of the left side; or `draw`, which gives the picture of
+--           a whole room (src/OldRoomWalls.lua), which may be one cell higher
 --   plans   those of an inside of several rooms, by style (src/PlanWalls.lua)
 --   pieces  by name: `rows` of blocks, of which only what stands on the floor
 --           is taken; `solid`, a row of letters for each, "#" where nobody
---           walks, "c" where one talks to who is behind it and "p" a PC.  Besides:
+--           walks, "c" where one talks to who is behind it and "p" a PC, which
+--           opens from below.  Besides:
 --             whole  the floor is taken too
 --             cut    { left, top, width, height } in pixels: only that part,
 --                    with everything that is on it, as a rug; `lift` is how
@@ -18,38 +19,91 @@
 --                    and `rim` one more colour that goes with it
 --             dyes   some of its colours, each with the one it has instead
 --             worn   it takes the tint of its room
---             draw   gives its picture, in place of `rows`: its last cell is
---                    under the people and the rest over them, unless it is
---                    `flat`; `high` is how many cells it has downwards
+--             draw   gives its picture, in place of `rows`: its last cell and
+--                    those where nobody walks are under the people, so that
+--                    the head of who stands before it is seen, and the rest
+--                    over them, unless it is `flat`; `high` is how many cells
+--                    it has downwards
+--             opens  it has the leaves of a door (Pixels:door), which opens
+--                    if the room has a `door` there (src/OwnDoors.lua)
+--             frames it sways: how many pictures `draw(frame)` gives, from 0.
+--                    Only what is over the people moves, and nothing else is
+--                    drawn on top of it
 --
 -- Most blocks are the same in all of Kanto's houses; `pair` is the set of
 -- tiles of those that are not.
 local folder = (...):gsub("[^.]+$", "")
 local BurnedFloor = require(folder .. "BurnedFloor")
+local BurnedRuins = require(folder .. "BurnedRuins")
 local CasinoPieces = require(folder .. "CasinoPieces")
-local DragonHall = require(folder .. "DragonHall")
+local CraterFloor = require(folder .. "CraterFloor")
+local DojoFloor = require(folder .. "DojoFloor")
+local FoundryFloor = require(folder .. "FoundryFloor")
 local DragonFloor = require(folder .. "DragonFloor")
 local FarmPieces = require(folder .. "FarmPieces")
 local FlowerStand = require(folder .. "FlowerStand")
+local FrostPieces = require(folder .. "FrostPieces")
+local TreeFloor = require(folder .. "TreeFloor")
 local GhostFloor = require(folder .. "GhostFloor")
+local GreenhouseFloor = require(folder .. "GreenhouseFloor")
 local GymPieces = require(folder .. "GymPieces")
-local HeartPicture = require(folder .. "HeartPicture")
+local GuestThings = require(folder .. "GuestThings")
+local HideoutDoor = require(folder .. "HideoutDoor")
 local HideoutPieces = require(folder .. "HideoutPieces")
+local BeachRoom = require(folder .. "BeachRoom")
 local HomePieces = require(folder .. "HomePieces")
 local HomeRoom = require(folder .. "HomeRoom")
 local IceFloor = require(folder .. "IceFloor")
+local KimonoThings = require(folder .. "KimonoThings")
+local KurtsWorkshop = require(folder .. "KurtsWorkshop")
+local GreatLamp = require(folder .. "GreatLamp")
+local LighthouseDecor = require(folder .. "LighthouseDecor")
+local LighthouseHoles = require(folder .. "LighthouseHoles")
+local LighthouseWalls = require(folder .. "LighthouseWalls")
+local LighthouseWindows = require(folder .. "LighthouseWindows")
 local LeagueRooms = require(folder .. "LeagueRooms")
-local RadioPieces = require(folder .. "RadioPieces")
+local OldFloorThings = require(folder .. "OldFloorThings")
+local OldHearth = require(folder .. "OldHearth")
+local OldHomeThings = require(folder .. "OldHomeThings")
+local OldPharmacy = require(folder .. "OldPharmacy")
+local OldRoomWalls = require(folder .. "OldRoomWalls")
+local OldShelves = require(folder .. "OldShelves")
+local OldStairs = require(folder .. "OldStairs")
+local OldTables = require(folder .. "OldTables")
+local OldWallThings = require(folder .. "OldWallThings")
+local StudioDecor = require(folder .. "StudioDecor")
+local StudioDesks = require(folder .. "StudioDesks")
+local StudioGear = require(folder .. "StudioGear")
+local StudioPlates = require(folder .. "StudioPlates")
+local StudioWalls = require(folder .. "StudioWalls")
+local PottedPlants = require(folder .. "PottedPlants")
+local StationThings = require(folder .. "StationThings")
+local StationHall = require(folder .. "StationHall")
+local PortDoor = require(folder .. "PortDoor")
+local PersianStatue = require(folder .. "PersianStatue")
 local RocketMachine = require(folder .. "RocketMachine")
 local RuinPieces = require(folder .. "RuinPieces")
+local SagesHall = require(folder .. "SagesHall")
+local SagesThings = require(folder .. "SagesThings")
+local StoreCrates = require(folder .. "StoreCrates")
+local ShrineThings = require(folder .. "ShrineThings")
+local SkyGym = require(folder .. "SkyGym")
+local SouvenirShop = require(folder .. "SouvenirShop")
 local SproutPillar = require(folder .. "SproutPillar")
-local SteelFloor = require(folder .. "SteelFloor")
+local TheatreHall = require(folder .. "TheatreHall")
 local TheatreStage = require(folder .. "TheatreStage")
 local TinPieces = require(folder .. "TinPieces")
 local TinRoof = require(folder .. "TinRoof")
 local TowerFloor = require(folder .. "TowerFloor")
 local TowerRails = require(folder .. "TowerRails")
+local TowerStairs = require(folder .. "TowerStairs")
+local SideStairs = require(folder .. "SideStairs")
+local CraterLadders = require(folder .. "CraterLadders")
 local UndergroundPieces = require(folder .. "UndergroundPieces")
+local UndergroundShops = require(folder .. "UndergroundShops")
+local UndergroundStairs = require(folder .. "UndergroundStairs")
+local UndergroundThings = require(folder .. "UndergroundThings")
+local UndergroundWalls = require(folder .. "UndergroundWalls")
 
 local Furniture = { PAIR = "player_house" }
 local DOJO, STORE = "pewter_gym", "building__department_store"
@@ -64,21 +118,23 @@ Furniture.walls = {
   casino = CasinoPieces.wall,
   ruins = { pair = RuinPieces.PAIR, rows = { 0x284, 0x287, 0x2DC }, floor = 0x288, shade = 0x290 },
   ownHouse = { draw = HomeRoom.draw },
+  beachHome = { draw = BeachRoom.draw },
 }
+
+OldRoomWalls.add(Furniture.walls)
+Furniture.walls.station = { draw = StationHall.draw }
+Furniture.walls.burned = { draw = BurnedFloor.draw }
+Furniture.walls.sages = { draw = SagesHall.draw }
+Furniture.walls.theatre = { draw = TheatreHall.draw }
 
 Furniture.plans = {
   hideout = { pair = "building__silph_co", floor = 0x281, shade = 0x282, last = 0x29A, lastShade = 0x299,
     high = 0x289, low = 0x291,
     left = { top = 0x288, side = 0x290, last = 0x298, high = 0x2DE, low = 0x2E6, foot = 0x2B4 },
     right = { top = 0x28C, side = 0x294, last = 0x29C, high = 0x2DF, low = 0x2E7, foot = 0x2B3 } },
-  basement = { pair = "building__silph_co", floor = 0x281, shade = 0x282, last = 0x281, lastShade = 0x282,
-    high = 0x289, low = 0x291,
-    left = { top = 0x288, side = 0x290, last = 0x290, high = 0x2DE, low = 0x2E6, foot = 0x2B4 },
-    right = { top = 0x28C, side = 0x294, last = 0x294, high = 0x2DF, low = 0x2E7, foot = 0x2B3 } },
-  office = { pair = "building__silph_co", floor = 0x334, shade = 0x335, last = 0x334, lastShade = 0x335,
-    high = 0x330, low = 0x338, thin = { face = { 214, 214, 181 }, line = { 181, 107, 165 } },
-    left = { top = 0x288, side = 0x290, last = 0x290, high = 0x33E, low = 0x346, foot = 0x33A },
-    right = { top = 0x28C, side = 0x294, last = 0x294, high = 0x33F, low = 0x347, foot = 0x339 } },
+  studio = { draw = StudioWalls.draw },
+  underground = { draw = UndergroundWalls.draw, over = UndergroundWalls.over },
+  lighthouse = { draw = LighthouseWalls.draw },
 }
 
 -- Mats of straw, as many as are asked for.
@@ -93,6 +149,15 @@ local function tatami(wide, high)
 end
 
 local NOBODY = { "##", "##", "##" }
+
+local function ownBed(style)
+  return { draw = function() return HomePieces.bed(style) end, high = 2, flat = true, solid = { "..", "##" } }
+end
+
+local function ownDesk(style)
+  return { draw = function() return HomePieces.desk(style) end, high = 2, flat = true, solid = { "..", "p#" },
+    lamp = HomePieces.LAMP }
+end
 
 Furniture.pieces = {
   -- Against a wall.
@@ -116,8 +181,8 @@ Furniture.pieces = {
   computer = { rows = { { 0x06D, 0x06E }, { 0x075, 0x076 }, { 0x07D, 0x07E } } },
   healer = { pair = "oak_lab", rows = { { 0x2B8, 0x2B9 }, { 0x2C0, 0x2C1 }, { 0x2DC, 0x2DD } }, solid = NOBODY },
   -- Those of a house of the player's; `p` is where the PC is.
-  homeBed = { draw = HomePieces.bed, high = 2, flat = true, solid = { "..", "##" } },
-  homeDesk = { draw = HomePieces.desk, high = 2, flat = true, solid = { "..", "p#" }, lamp = HomePieces.LAMP },
+  homeBed = ownBed("city"), homeDesk = ownDesk("city"),
+  beachBed = ownBed("beach"), beachDesk = ownDesk("beach"),
   -- On the wall.
   window = { rows = { { 0x021, 0x022 }, { 0x029, 0x02A } } },
   woodenWindow = { rows = { { 0x118, 0x160 }, { 0x120, 0x168 } } },
@@ -135,19 +200,11 @@ Furniture.pieces = {
     { 0x2C5, 0x2C1 }, { 0x2CD, 0x2C9 }, { 0x2CD, 0x2DB }, { 0x2CD, 0x2D0 }, { 0x2D5, 0x2D0 }, { 0x2DD, 0x2D0 } } },
   -- A shop's: glass cases, and Whitney's cushions.
   glassCase = { pair = STORE, solid = { "...", "###" }, rows = { { 0x2F8, 0x2F9, 0x2FA }, { 0x300, 0x301, 0x302 } } },
-  flowerStand = { draw = FlowerStand.stand, high = 3, solid = { "...", "###", "###" } },
+  flowerStand = { draw = FlowerStand.left, high = 3, solid = { "...", "###", "###" } },
+  flowerStandRight = { draw = FlowerStand.right, high = 3, solid = { "...", "###", "###" } },
   redBucket = { draw = FlowerStand.red, high = 2, solid = { ".", "#" } },
   yellowBucket = { draw = FlowerStand.yellow, high = 2, solid = { ".", "#" } },
   blueBucket = { draw = FlowerStand.blue, high = 2, solid = { ".", "#" } },
-  backdrop = { draw = TheatreStage.backdrop, high = 2, flat = true },
-  stage = { draw = TheatreStage.stage, high = 6, flat = true, solid = { "", "", "", "", "", "#####...#####" } },
-  seat = { draw = TheatreStage.seat, high = 1, flat = true },
-  smallPit = { draw = BurnedFloor.smallPit, high = 1, flat = true },
-  ladderHole = { draw = BurnedFloor.ladder, high = 1, flat = true },
-  ghostFloor = { draw = GhostFloor.draw, high = #GhostFloor.ROWS, flat = true },
-  candle = { draw = GhostFloor.candle, high = 2, solid = { ".", "#" } },
-  heartPicture = { draw = HeartPicture.draw, high = 2, flat = true },
-  dragonShrine = { draw = DragonHall.inside, high = 10, flat = true, solid = DragonHall.SOLID },
   -- On the floor.
   statue = { pair = DOJO, whole = true, solid = { "..", "#.", ".." },
     rows = { { 0x2D6, 0x2C0 }, { 0x2DE, 0x2D0 }, { 0x2D1, 0x2D8 } } },
@@ -158,10 +215,12 @@ Furniture.pieces = {
   longMats = { pair = DOJO, whole = true, rows = tatami(3, 7) },
   dojoMat = { pair = DOJO, whole = true, worn = true, rows = { { 0x2E0, 0x2E1, 0x2E2 }, { 0x01A, 0x01B, 0x01C } } },
   nightMat = { pair = DOJO, whole = true, rows = { { 0x2E0, 0x2E1, 0x2E2 }, { 0x01A, 0x01B, 0x01C } } },
-  pillar = { draw = SproutPillar.pillar, high = 11,
-    solid = { "..", "..", "..", "..", "..", "..", "..", "..", "##", "##", "##" } },
+  pillar = { draw = SproutPillar.pillar, high = 11, frames = SproutPillar.FRAMES,
+    solid = { "", "", "", "", "", "", "", "", ".##.", ".##.", ".##." } },
+  pillarHole = { draw = SproutPillar.hole, high = 3, flat = true },
   stepsUp = { draw = SproutPillar.stepsUp, high = 2, flat = true },
-  pillarTop = { draw = SproutPillar.top, high = 5, solid = { "..", "..", "##", "##", "##" } },
+  pillarTop = { draw = SproutPillar.top, high = 5, frames = SproutPillar.FRAMES,
+    solid = { "", "", ".##.", ".##.", ".##." } },
   diningTable = { cut = { 3, 3, 90, 58 }, solid = { "......", "..##..", "..##..", "......" }, rows = {
     { 0x0C3, 0x0C4, 0x0C4, 0x0C4, 0x0C4, 0x0C5 }, { 0x0CB, 0x0C6, 0x0C8, 0x0C9, 0x0C7, 0x0CD },
     { 0x0CB, 0x0C6, 0x0D0, 0x0D1, 0x0C7, 0x0CD }, { 0x0D3, 0x0D4, 0x0D4, 0x0D4, 0x0D4, 0x0D5 },
@@ -201,8 +260,17 @@ Furniture.pieces = {
   stairsDown = { whole = true, solid = { "###", "##.", "##." },
     rows = { { 0x015, 0x028, 0x028 }, { 0x005, 0x006, 0x007 }, { 0x00D, 0x00E, 0x00F } } },
 }
-for _, more in ipairs({ FarmPieces, HideoutPieces, SteelFloor, TowerFloor, IceFloor, RocketMachine, GymPieces,
-  TowerRails, RadioPieces, UndergroundPieces, DragonFloor, CasinoPieces,
-  LeagueRooms, TinPieces, TinRoof, RuinPieces }) do more.add(Furniture.pieces) end
+for _, more in ipairs({ FarmPieces, HideoutPieces, HideoutDoor, TowerFloor, LighthouseDecor, LighthouseHoles,
+  LighthouseWindows,
+  GreatLamp,
+  IceFloor, RocketMachine, PersianStatue, GymPieces,
+  TowerRails, TowerStairs, SideStairs, CraterLadders, DragonFloor, CasinoPieces,
+  UndergroundPieces, UndergroundShops, UndergroundStairs, UndergroundThings, StoreCrates,
+  LeagueRooms, TinPieces, TinRoof, RuinPieces, SkyGym, GhostFloor,
+  CraterFloor, FrostPieces, TreeFloor, DojoFloor, FoundryFloor, GreenhouseFloor,
+  KurtsWorkshop, OldShelves, OldWallThings, OldHearth, OldTables, OldPharmacy, SouvenirShop, OldFloorThings,
+  OldHomeThings, OldStairs, KimonoThings, GuestThings, StudioPlates, StudioDesks, StudioGear, StudioDecor,
+  PottedPlants, StationHall, StationThings, SagesThings, TheatreStage,
+  BurnedFloor, BurnedRuins, PortDoor, ShrineThings }) do more.add(Furniture.pieces) end
 
 return Furniture

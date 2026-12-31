@@ -1,5 +1,6 @@
 -- The DANCE THEATER of Ecruteak: five sisters on the stage, each with what an
--- EEVEE became, and the gentleman who rewards whoever beats them all.
+-- EEVEE became and in the kimono that goes with it, and the gentleman who
+-- rewards whoever beats them all.
 local TOWN = "JO_ECRUTEAK_CITY"
 local SISTERS = {
   { "naoko", 4, 4, "NAOKO: I enjoyed that very much. Do\ncome back to see us dance." },
@@ -14,7 +15,7 @@ local function flagOf(sister) return sister[1]:upper() .. "_DANCED" end
 local function dancers()
   local out = {}
   for i, sister in ipairs(SISTERS) do
-    out[i] = { "kimono", sister[2], sister[3], "down", name = sister[1], trainer = sister[1],
+    out[i] = { sister[1] .. "Kimono", sister[2], sister[3], "down", name = sister[1], trainer = sister[1],
       won = { { "set", flagOf(sister) }, { "say", sister[4] } }, talk = { { "say", sister[4] } } }
   end
   return out
@@ -46,10 +47,10 @@ local GENTLEMAN = {
 
 local people = dancers()
 people[#people + 1] = { "OBJ_EVENT_GFX_GENTLEMAN", 3, 9, "right", name = "gentleman", talk = GENTLEMAN }
-people[#people + 1] = { "OBJ_EVENT_GFX_BALDING_MAN", 14, 9, "left", name = "rider", talk = {
+people[#people + 1] = { "OBJ_EVENT_GFX_BALDING_MAN", 13, 9, "left", name = "rider", talk = {
   { "say", "How does she keep that huge RHYDON so\nquiet while they dance?" },
 } }
-people[#people + 1] = { "OBJ_EVENT_GFX_OLD_WOMAN", 12, 11, "up", name = "granny", talk = {
+people[#people + 1] = { "OBJ_EVENT_GFX_OLD_WOMAN", 11, 11, "up", name = "granny", talk = {
   { "say", "I've seen them dance since they were\nlittle. They never miss a step." },
 } }
 
@@ -57,11 +58,11 @@ return {
   id = "JO_DANCE_THEATER",
   mapType = 8, -- an inside
   song = "MUS_RG_CELADON",
-  room = { walls = "dojo", width = 17, height = 16 },
+  room = { walls = "theatre", width = 17, height = 16 },
   things = {
-    { "backdrop", 2, 0 }, { "stage", 2, 2 }, { "fan", 0, 0 }, { "fan", 15, 0 },
-    { "seat", 4, 9 }, { "seat", 6, 9 }, { "seat", 10, 9 }, { "seat", 12, 9 },
-    { "seat", 4, 11 }, { "seat", 6, 11 }, { "seat", 10, 11 }, { "seat", 12, 11 }, { "dojoMat", 7, 15 },
+    { "stage", 2, 2 }, { "stageDrum", 0, 2 }, { "sagesLamp", 1, 6 }, { "sagesLamp", 15, 6 }, { "entrance", 7, 15 },
+    { "seat", 3, 9 }, { "seat", 5, 9 }, { "seat", 11, 9 }, { "seat", 13, 9 },
+    { "seat", 3, 11 }, { "seat", 5, 11 }, { "seat", 11, 11 }, { "seat", 13, 11 },
   },
   doors = { { 8, 15, "down", to = TOWN, at = 4 } },
   people = people,

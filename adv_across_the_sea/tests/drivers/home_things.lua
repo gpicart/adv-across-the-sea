@@ -16,6 +16,7 @@ local CeladonHouse = require("mods.adv_across_the_sea.src.CeladonHouse")
 local HirePage = require("mods.adv_across_the_sea.src.HirePage")
 local Homes = require("mods.adv_across_the_sea.src.Homes")
 local HomePages = require("mods.adv_across_the_sea.src.HomePages")
+local Route40House = require("mods.adv_across_the_sea.src.Route40House")
 local Decor, Base = require("src.core.game3.rse.decoration"), require("src.core.game3.rse.secret_base")
 local Rse = require("src.core.game3.rse.init")
 local Screen, PcMenu = require("src.ui.game3.rse.decoration"), require("src.ui.game3.pc_menu")
@@ -239,7 +240,6 @@ local function house()
 end
 
 local function beach()
-  local Route40House = require("mods.adv_across_the_sea.src.Route40House")
   own(Route40House, "ROUTE_40_HOME_PRESENT")
   Kit.session().money = MONEY
   openHouse(Route40House.INSIDE, { 0, 3 })

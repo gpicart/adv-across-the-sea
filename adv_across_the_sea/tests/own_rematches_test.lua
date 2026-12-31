@@ -61,13 +61,15 @@ t.equal(again:grown(species.SPECIES_GOLBAT, 30), species.SPECIES_CROBAT, "and fr
 
 local numbers, ids = trainers:numbers(), {}
 local joey = numbers.joey
-for number, wants in pairs({ [0] = joey, [3] = joey, [4] = 1, [5] = 1, [6] = 2, [8] = 3 }) do
+for number, wants in pairs({ [0] = joey, [1] = joey, [2] = 1, [3] = 1, [4] = 2, [5] = 2, [6] = 3, [8] = 4 }) do
   badges = number
   local team = wants == joey and joey or again:stages("joey")[wants].id
   t.equal(seeker.rematchTrainerId(joey), team, "JOEY with badges: " .. number)
 end
-t.equal(rematch.rematchTrainerId({}, joey), again:stages("joey")[3].id, "Emerald's script asks for the same")
+t.equal(rematch.rematchTrainerId({}, joey), again:stages("joey")[4].id, "Emerald's script asks for the same")
 t.equal(rematch.rematchTrainerId({}, 5) .. seeker.rematchTrainerId(8001), "hoenn8002", "the others have their own")
+t.equal(again:stages("joey")[2].id, Johto.trainers + 1000 + select(2, trainers:named("joey")) * 4 + 1,
+  "the team of four badges keeps the number that saves know")
 t.equal(pack[again:stages("joey")[1].id].party[1].species, species.SPECIES_RATICATE, "his RATTATA grew")
 
 for _, person in ipairs(PhoneTrainers.johto) do

@@ -13,4 +13,9 @@ function SongChips.saw()
   return { type = 3, attack = 0, decay = 7, sustain = 12, release = 1, key = 60, wave = wave }
 end
 
+-- A burst of noise: it dies the sooner the smaller `decay` is.
+function SongChips.noise(decay)
+  return { type = 4, wavParam = 0, attack = 0, decay = decay, sustain = 0, release = 0, key = 60 }
+end
+
 return SongChips

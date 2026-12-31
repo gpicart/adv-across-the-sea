@@ -1,8 +1,11 @@
 -- The maps of a region that is read from no game, added to Emerald's.
 local folder = (...):gsub("[^.]+$", "")
+local CopiedCells = require(folder .. "CopiedCells")
 local Doorways = require(folder .. "Doorways")
 local HostLayout = require(folder .. "HostLayout")
+local OwnEscapes = require(folder .. "OwnEscapes")
 local OwnPlaces = require(folder .. "OwnPlaces")
+local WestDoor = require(folder .. "WestDoor")
 
 local OwnMaps = {}
 
@@ -22,7 +25,8 @@ function OwnMaps.define(region, place, blocks, engine, songs, section)
   local def = engine.Dataset.newMapDef(place.id, {
     width = blocks.grid.width, height = blocks.grid.height, warps = Doorways.warps(place),
     mapType = place.mapType, pair = region.tag .. place.id, connections = place.connections,
-    allowRunning = inside and 0 or 1, bikingAllowed = inside and 0 or 1, allowEscaping = 0,
+    allowRunning = inside and 0 or 1, bikingAllowed = inside and 0 or 1,
+    allowEscaping = OwnEscapes.isAllowed(place.id) and 1 or 0,
     weather = place.weather, cave = place.dark and 1 or 0, music = songs[place.song],
     regionMapSectionId = section,
   })
@@ -36,13 +40,14 @@ function OwnMaps.define(region, place, blocks, engine, songs, section)
 end
 
 -- An inside that is one of another region's, with its tiles: a POKéMON CENTER
--- is the same everywhere.  With a `painted` of its own, only its tiles and its
--- song are the other's (src/HostLayout.lua).
-function OwnMaps.like(region, place, host, section)
+-- is the same everywhere.  With a `painted` of its own, only its tiles are the
+-- other's (src/HostLayout.lua).  The song is, too, unless it has its own.
+function OwnMaps.like(region, place, host, section, songs)
   local def = { midLayout = host.midLayout }
   for key, value in pairs(host) do def[key] = value end
   def.id, def.name, def.region, def.regionMapSectionId = place.id, place.id, region.id, section
   def.warps, def.connections = Doorways.warps(place), {}
+  def.music = songs[place.song] or def.music
   return named(def, place)
 end
 
@@ -56,6 +61,13 @@ local function addBlocks(interactions, pair, behaviors)
   interactions.layers[pair] = layers
 end
 
+-- With a door to the west that the other region's does not have.
+local function openWest(def, place, maps, engine)
+  local new = engine.LayoutNative.fromDecoded
+  def.midLayout = WestDoor.layout(def, assert(maps[WestDoor.FROM]), place.west, place.id, new)
+  def.width = def.midLayout.width
+end
+
 -- `import` is src/OwnImport.lua; `songs` are Emerald's by name and `maps` the
 -- game's.  `bundle` has the events of the region's maps already.
 -- `sectionOf(id)` is the number of a map's place (src/PlaceChart.lua).
@@ -64,12 +76,17 @@ function OwnMaps.install(region, import, engine, songs, maps, bundle, sectionOf)
   for _, place in ipairs(region.places) do
     local blocks, section = import.blocks[place.id], sectionOf(place.id)
     if place.like then
-      added[place.id] = OwnMaps.like(region, place, assert(maps[place.like], place.like), section)
+      added[place.id] = OwnMaps.like(region, place, assert(maps[place.like], place.like), section, songs)
+      if place.copies then
+        local def = added[place.id]
+        def.midLayout = CopiedCells.layout(def.midLayout, place.copies, place.id, engine.LayoutNative.fromDecoded)
+      end
       if place.painted then
         local def, painted = added[place.id], place.painted
         def.width, def.height = painted.width, painted.height
         def.midLayout = HostLayout.of(painted, place.id, def.pair, engine.LayoutNative.fromDecoded)
       end
+      if place.west then openWest(added[place.id], place, maps, engine) end
     else
       added[place.id] = OwnMaps.define(region, place, blocks, engine, songs, section)
       addBlocks(engine.Interactions, region.tag .. place.id, blocks:behaviors())

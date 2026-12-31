@@ -96,7 +96,7 @@ RUINS OF ALPH, where it brings the UNOWN that are still missing.
 4. What is said in Kanto.
 5. What is said in Hoenn.
 6. A run through the three regions with it, and the public text (`docs/guide.md`,
-   and the lines of `johto-changes.md`).
+   and the lines of the CHANGELOG).
 
 ## Where things are
 
@@ -116,6 +116,9 @@ order each time round, and when one ends. `src/RadioSongs.lua` has the lists and
 one that touches the engine: it answers for the song of a map in Emerald's rules
 (`audio_policy_rse`), keeps the rides from changing it, and raises or lowers the
 rate of the wild ones. `src/RadioDisc.lua` draws the record.
+Johto's songs are Crystal's (`docs/dev/johto-music.md`), under who speaks and in the
+ruins too; without an import of Crystal, Gold or Silver there is another list,
+of the games' own.
 `src/RadioBackgrounds.lua` has the song under each program of talk (gpicart,
 2026-12-27), which sounds while the RADIO is open. `src/RadioSignals.lua` has the
 two odd signals; the one of the ruins is a song, so it goes on in the hall of

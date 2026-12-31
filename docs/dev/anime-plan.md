@@ -23,8 +23,8 @@ POKéMON left. Who loses finds them waiting there.
 | Hoenn | MT. CHIMNEY, after MAXIE | The METEORITE left there | Nobody |
 | Hoenn | ROUTE 121, near the SAFARI ZONE | To get in without paying | Nobody |
 | Johto | ROUTE 32 | To sell a SLOWPOKETAIL for ¥1,000,000 | The salesman, JAMES in disguise |
-| Johto | LAKE OF RAGE, once LANCE leaves | Another red GYARADOS | Nobody |
-| Johto | GOLDENROD CITY, while the RADIO TOWER is taken | To get into it: the others won't let them | A guard on the street |
+| Johto | LAKE OF RAGE, once LANCE leaves: the balloon brings them | Another red GYARADOS | Nobody |
+| Johto | GOLDENROD CITY, while the RADIO TOWER is taken | To go on air as the stars they think they are: the others won't let them in | Nobody |
 
 The four of Kanto are those of Pokémon Yellow. The level is each place's, and
 EKANS and KOFFING have evolved by POKéMON TOWER, as there.
@@ -33,10 +33,12 @@ EKANS and KOFFING have evolved by POKéMON TOWER, as there.
 | --- | --- | --- |
 | Kanto | EKANS, MEOWTH; LICKITUNG in SILPH CO. | KOFFING; WEEPINBELL from the HIDEOUT on |
 | Hoenn | SEVIPER, MEOWTH; DUSTOX from MT. CHIMNEY on | CACNEA; CHIMECHO on ROUTE 121 |
-| Johto | EKANS, MEOWTH, WOBBUFFET | KOFFING, WEEPINBELL |
+| Johto | EKANS, MEOWTH; ARBOK and WOBBUFFET from the LAKE on | KOFFING; WEEZING and WEEPINBELL from the LAKE on, then VICTREEBEL |
 
 They leave through the roof (`src/BlastOff.lua`) or, outside, in a balloon that
-does not get far (`src/Balloon.lua`). Where they are and what they say is in
+does not get far (`src/Balloon.lua`). Those who are not waiting in sight come in
+as `src/RocketEntrances.lua` says: JAMES out of a disguise, or the three out of the
+balloon. Where they are and what they say is in
 `src/RocketTrio.lua`, and `src/RocketScenes.lua` plays it. Their motto is our own, with none of the anime's words.
 
 ## The end
@@ -68,7 +70,7 @@ those would not appear.
 ## Small things
 
 - **The MAGIKARP salesman.** Besides ROUTE 4's, one in a POKéMON CENTER of Hoenn
-  (`src/FishSeller.lua`) and one in Johto. To who bought one before, he swears
+  and one in OLIVINE CITY's (`src/FishSeller.lua`). To who bought one before, he swears
   that they have never met.
 - **The shadow of HO-OH** (`src/BirdShadow.lua`). Once, leaving the first town
   with a POKéMON, with its cry and not a word; in a save that is past it, on
@@ -85,10 +87,10 @@ those would not appear.
 | 2 | The other three of Kanto (done) | `main` |
 | 3 | The balloon and the three of Hoenn (done) | `main` |
 | 4 | The small things in Kanto and Hoenn (done) | `main` |
-| 5 | The three of Johto, and its small things | `johto` |
-| 6 | The GS BALL and CELEBI | `johto` |
-| 7 | The end, the PHONE and the rematch | `johto` |
-| 8 | Their teams on HARD and ULTRA | `main` of adv-challenge |
+| 5 | The three of Johto, and its small things (done) | `johto` |
+| 6 | The GS BALL and CELEBI (done) | `johto` |
+| 7 | The end, the PHONE and the rematch (done) | `johto` |
+| 8 | Their teams on HARD and ULTRA (done) | `main` of adv-challenge |
 
 Each is played winning, losing and with one POKéMON, with FireRed and with
 LeafGreen. In a save that is past a scene of the story, that scene is not played.

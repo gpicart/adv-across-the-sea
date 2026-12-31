@@ -1,9 +1,12 @@
 -- Route 36, from the National Park to Violet City, with the tree that is not
 -- one where it meets the road to Ecruteak City, and the way down to the RUINS
--- OF ALPH.
+-- OF ALPH.  By the Park's gate a narrow way goes down to Route 35.
+local SHAKES = { "walk", "tree", "hop down", "hop down" }
+
 local FALLS = {
+  SHAKES,
   { "say", "That odd tree doesn't like water at\nall! It comes at you!" },
-  { "wild", "SUDOWOODO", 20 },
+  { "wild", "SUDOWOODO", 23 },
   { "set", "TREE_FELL" },
   { "leave", "tree" },
 }
@@ -18,8 +21,8 @@ return {
     tttttttttttttttttttttttt,,..,i,,tttttttttttttttttttttttttttt
     tttttttttttttttttttttttt,,......tttttttttttttttttttttttttttt
     tttttttttttttttttttttttt,,......tttttttttttttttttttttttttttt
-    tttttttttt,,,,,,,,,,f,tt,,,,tt,,tttttttttttttttttttttttttttt
-    tttttttttt,,,,,,,,,,,,tt,,,,tt,,tttttttttttttttttttttttttttt
+    ttttttttttttttttttttf,tt,,,,tt,,ttttttttgggggg,,bbbbbbtttttt
+    tttttttttttttttttttt,,tt,,,,tt,,ttttttttgggggg,,,,,,,btttttt
     tttttttttt,,,,,,,,,,,,tttt,,,f,,,,tttttt,,ff,,ff,,ff,,,,,,f,
     tttttttttt,,,,,,,,,,,itttt,,f,,,,,tttttt,,f,,,f,,,f,,,,i,,,,
     tttttttttt,,,,,,,,....tttttttttt,bbbbbbb,,..................
@@ -27,19 +30,20 @@ return {
     tttttttttttttttttttt..ttttttttttttb,tttttttt,,....tttttttttt
     tttttttttttttttttttt..ttttttttttttb,tttttttt,i....tttttttttt
     tttttttttttttttttttt..,,ggggtttt,,,ftttttttttt....tttttttttt
-    tttttttttttttttttttt..,,ggggtttt,,f,ttttttttttF..Ftttttttttt
-    tttttttttttttttt,,f,............f,tttttttttt,,,,,,,,^^tttttt
-    tttttttttttttttt,,,,............,ftttttttttt,,,,,,,,^^tttttt
-    tttttttttttttttttttttttttttttttttttttttttttt,,,,,,,,^^^^^^tt
-    tttttttttttttttttttttttttttttttttttttttttttt,,,,,,,,^^^^^^tt
-    tttttttttttttttttttttttttttttttttttttttttttt,,,,,,,,^^^^^^tt
-    tttttttttttttttttttttttttttttttttttttttttttt,,,,,,,,^^^^^^tt
-    tttttttttttttttttttttttttttttttttttttttttttt,,,,,,,,^^^^^^tt
-    tttttttttttttttttttttttttttttttttttttttttttt,,,,,,,,^^^^^^tt
+    tttttttttttttttttttt..,,ggggtttt,,f,tttttttttt....tttttttttt
+    ttttttttttttttttb,f,............f,tttttttttt,,,,,,,,^^tttttt
+    ttttttttttttttttb,,,............,ftttttttttt,,,,,,,,^^tttttt
+    ttttttttttttttttb,tttttttttttttttttttttttttt,,,,,,,,^^^^^^tt
+    ttttttttttttttttb,tttttttttttttttttttttttttt,,,,,,,,^^^^^^tt
+    ttttttttttttttttb,tttttttttttttttttttttttttt,,,,,,,,^^^^^^tt
+    ttttttttttttttttb,tttttttttttttttttttttttttt,,,,,,,,^^^^^^tt
+    ttttttttttttttttb,tttttttttttttttttttttttttt,,,,,,,,^^^^^^tt
+    ttttttttttttttttb,tttttttttttttttttttttttttt,,,,,,,,^^^^^^tt
   ]],
   connections = {
     { map = "JO_VIOLET_CITY", dir = "east", offset = -4 },
     { map = "JO_ROUTE_37", dir = "north", offset = 16 },
+    { map = "JO_ROUTE_35", dir = "south", offset = -2 },
   },
   things = {
     { "sideGate", 11, 9 }, { "gateBehind", 45, 21 }, { "gateLightBehind", 46, 13 },
@@ -54,6 +58,7 @@ return {
       { "ifItem", "ITEM_SQUIRTBOTTLE", yes = {
         { "ask", "It's a tree, but it looks at you.\nUse the SQUIRTBOTTLE?", yes = FALLS },
       }, no = {
+        SHAKES,
         { "say", "It's a very strange tree.\\pDid it just move?" },
       } },
     } },
@@ -62,7 +67,10 @@ return {
         .. "I sprinkled some water on that tree,\nand it jumped!\\p"
         .. "It must be a POKéMON. If somebody\nsoaked it, it would show itself!\\p"
         .. "I know! I'll ask my sister to lend us\nher bottle. See you at the shop!" },
-      { "walk", "floria", "down", "down", "left", "left", "left", "left" },
+      { "ifFacing", "up", yes = {
+        { "walk", "floria", "left", "down", "down", "left", "left", "left", "left", "left", "left", "left", "left" } },
+        no = { { "walk", "floria", "down", "down",
+          "left", "left", "left", "left", "left", "left", "left", "left", "left" } } },
       { "leave", "floria" },
       { "set", "FLORIA_OFF_ROAD" },
       { "clear", "FLORIA_OFF_SHOP" },

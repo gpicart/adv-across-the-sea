@@ -2,14 +2,27 @@
 -- more than sweets, and PRYCE's GYM, where nobody gets in until the LAKE OF
 -- RAGE is calm again.  The road to the east is closed until TEAM ROCKET is
 -- out of the RADIO TOWER.
-local SELLER = {
-  { "walk", "seller", "look left" },
-  { "say", "Whoa there! ROUTE 44 is closed, but\nyou've come to the right place!\\p"
-    .. "RAGECANDYBAR! Everybody who comes to\nMAHOGANY tastes one!\\p"
-    .. "…Only that I've sold them all.\nCome back another day!" },
-  { "walk", "player", "left" },
-}
-local ROAD = { { "ifIs", "RADIO", 5, yes = { { "var", "ROAD_CLOSED", 1 } }, no = SELLER } }
+local HIS_ROW = 14
+
+-- He comes to the player's row and makes them walk back one cell.
+local function seller(y)
+  local isBelow = y > HIS_ROW
+  return {
+    { "walk", "seller", "look left", "!", "wait" },
+    { "walk", "seller", isBelow and "down" or "wait", "look left" },
+    { "together", "player", "seller", "left" },
+    { "walk", "player", "look right" },
+    { "say", "Whoa there! ROUTE 44 is closed, but\nyou've come to the right place!\\p"
+      .. "RAGECANDYBAR! Everybody who comes to\nMAHOGANY tastes one!\\p"
+      .. "…Only that I've sold them all.\nCome back another day!" },
+    { "walk", "seller", "right", isBelow and "up" or "wait", "look left" },
+  }
+end
+
+local function road(y)
+  return { cells = { { 18, y } }, var = "ROAD_CLOSED", is = 0,
+    steps = { { "ifIs", "RADIO", 5, yes = { { "var", "ROAD_CLOSED", 1 } }, no = seller(y) } } }
+end
 
 return {
   id = "JO_MAHOGANY_TOWN",
@@ -24,7 +37,7 @@ return {
     ^^^^^^^^,,,,,,tt^^^^^^
     ^^^^^^^^,,,,,,tt^^^^^^
     ^^^^^^^^,,,,,,tt^^^^^^
-    ^^^^^^^^,,,,,,tt^^^^^^
+    ^^^^^^^^,,,,,btt^^^^^^
     ^^^^^^^^....,,bbtttttt
     ^^^^^^^^....,,bbtttttt
     ,,ff<,....,,,,,,,,,,,,
@@ -46,6 +59,8 @@ return {
     ^^^^^^^^^^^^^^^^^^^^^^
     ^^^^^^^^^^^^^^^^^^^^^^
   ]],
+  -- The trees behind the gate go on to the north, up to ROUTE 43.
+  past = { { "t", 8, -12, 8, 12 } },
   connections = {
     { map = "JO_ROUTE_42", dir = "west", offset = 2 },
     { map = "JO_ROUTE_44", dir = "east", offset = 6 },
@@ -92,11 +107,9 @@ return {
     } },
   },
   signs = {
-    { 1, 11, "MAHOGANY TOWN\nWelcome to the home of the NINJA!" },
+    { 1, 11, "MAHOGANY TOWN\nWhere the NINJA hide in plain sight" },
     { 9, 13, "Did you come to MAHOGANY and leave\nwithout a RAGECANDYBAR? Oh, no!" },
     { 10, 21, "MAHOGANY TOWN POKéMON GYM\nLEADER: PRYCE\\pHe teaches how hard winter is" },
   },
-  scenes = {
-    { cells = { { 18, 14 }, { 18, 15 } }, var = "ROAD_CLOSED", is = 0, steps = ROAD },
-  },
+  scenes = { road(HIS_ROW), road(HIS_ROW + 1) },
 }

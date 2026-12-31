@@ -2,10 +2,11 @@
 -- numbers in the region's game, in the order of the road.  Nobody here has
 -- more than three POKéMON: with two foes, the game takes three of each.
 -- `ending`: what comes after the battle, when each has a scene of their own
--- in the game (src/PairEndings.lua).
+-- in the game (src/PairEndings.lua).  `spare`: who else brings `of`, when the
+-- other has more (src/EvenTeams.lua).
 return {
   { map = "FR_ROUTE_3", 105, 89 }, -- BUG CATCHER COLTON, YOUNGSTER BEN
-  { map = "FR_MT_MOON_1F", 109, 169 }, -- BUG CATCHER ROBBY, SUPER NERD JOVAN
+  { map = "FR_MT_MOON_1F", 109, 169, spare = { of = 169, "KOFFING" } }, -- BUG CATCHER ROBBY, SUPER NERD JOVAN
   { map = "FR_ROUTE_25", 153, 471 }, -- PICNICKER KELSEY, CAMPER FLINT
   { map = "FR_ROUTE_25", 95, 125 }, -- YOUNGSTER CHAD, LASS HALEY
   { map = "FR_SSANNE_1F_ROOM2", 126, 96 }, -- LASS ANN, YOUNGSTER TYLER

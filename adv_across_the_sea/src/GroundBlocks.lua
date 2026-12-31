@@ -1,13 +1,17 @@
 -- Which block of Kanto's towns (src/HostTiles.lua) each letter of a map is
 -- seen as, by what is around it.
 local folder = (...):gsub("[^.]+$", "")
+local BeachBlocks = require(folder .. "BeachBlocks")
 local CityBlocks = require(folder .. "CityBlocks")
+local CurrentWays = require(folder .. "CurrentWays")
 local FrostBlocks = require(folder .. "FrostBlocks")
 local HedgeBlocks = require(folder .. "HedgeBlocks")
+local HillShores = require(folder .. "HillShores")
 local HostTiles = require(folder .. "HostTiles")
 local TreeTips = require(folder .. "TreeTips")
 local PlateauBlocks = require(folder .. "PlateauBlocks")
 local RockBlocks = require(folder .. "RockBlocks")
+local WaterEdges = require(folder .. "WaterEdges")
 local WoodBlocks = require(folder .. "WoodBlocks")
 
 local GroundBlocks = {}
@@ -31,9 +35,18 @@ local function side(before, after)
   return not before and 0 or not after and 2 or MIDDLE
 end
 
-local function path(grid, x, y, ground)
-  local blocks = PATHS[ground]
-  local function on(dx, dy) return grid:ground(x + dx, y + dy) == ground end
+-- What a cell of a path has besides its first block: where it is one cell wide,
+-- the edge on its other side, and else a corner of grass that is not in it.
+local function secondEdge(on, blocks, first)
+  local isThin, isLow = not on(-1, 0) and not on(1, 0), not on(0, -1) and not on(0, 1)
+  if isThin or isLow then return first + (isThin and 2 or 0) + (isLow and 2 * ACROSS or 0) end
+  for i, corner in ipairs(CORNERS) do
+    local isBite = on(corner[1], 0) and on(0, corner[2]) and not on(corner[1], corner[2])
+    if isBite and blocks.bites[i] ~= first then return blocks.bites[i] end
+  end
+end
+
+local function firstEdge(on, blocks)
   local column, row = side(on(-1, 0), on(1, 0)), side(on(0, -1), on(0, 1))
   if column == MIDDLE and row == MIDDLE then
     for i, corner in ipairs(CORNERS) do
@@ -43,71 +56,70 @@ local function path(grid, x, y, ground)
   return blocks.first + row * ACROSS + column
 end
 
-local SIGN = 0x003
-
--- Sand, which ends in grass or, on a beach, in the foam of the sea.
-local SAND = { grass = PATHS.path, foam = { first = 0x10C, bites = { 0x125, 0x126, 0x12D, 0x12E } } }
-
--- A hill comes down to both without an edge of theirs.
-local SHORES = { sand = true, sea = true, hill = true }
-
-local function isShore(ground) return SHORES[ground] end
-
--- Whether a cell of sand has the sea at a side, and nothing else but sand.
-local function isBeach(grid, x, y)
-  if grid:ground(x, y) ~= "sand" then return false end
-  return isShore(grid:ground(x - 1, y)) and isShore(grid:ground(x + 1, y))
-    and isShore(grid:ground(x, y - 1)) and isShore(grid:ground(x, y + 1))
-end
-
-local function sand(grid, x, y)
-  if grid:letter(x, y) == "j" then return HostTiles.SANDY + SIGN end
+local function path(grid, x, y, ground)
+  local blocks = PATHS[ground]
   local function on(dx, dy)
-    local ground = grid:ground(x + dx, y + dy)
-    return ground == "sand" or ground == "hill"
+    local other = grid:ground(x + dx, y + dy)
+    return other == ground or ground == "path" and other == "sand"
   end
-  local column, row = side(on(-1, 0), on(1, 0)), side(on(0, -1), on(0, 1))
-  if column == MIDDLE and row == MIDDLE then
-    for i, corner in ipairs(CORNERS) do
-      local ground = grid:ground(x + corner[1], y + corner[2])
-      if ground ~= "sand" and ground ~= "hill" then return SAND[ground == "sea" and "foam" or "grass"].bites[i] end
-    end
-  end
-  return SAND[isBeach(grid, x, y) and "foam" or "grass"].first + row * ACROSS + column
+  local first = firstEdge(on, blocks)
+  local second = ground == "path" and secondEdge(on, blocks, first)
+  return second and HostTiles.shore(first, second) or first
 end
+
+local SIGN = 0x003
 
 -- The sea and a pond, with rocks where they end: above, and at the sides.
 local WATERS = { sea = 0x122, pond = 0x1A5 }
--- The grass below them, with the rocks on its upper edge.
-local BANK = 0x133
 
 local ROCK, ROCK_TOP = 0x110, 0x108 -- a rock, and one under the rocks of the edge
-local CURRENT = HostTiles.RAPID + 0x12B
 local SEA_TIP = 0x10A -- the point of a tree, over the sea
+local OPEN_SEA = 0x12B
 
-local function rock(grid, x, y)
-  local top = grid:ground(x, y - 1) ~= "sea" and not isBeach(grid, x, y - 1)
-  return (top and ROCK_TOP or ROCK + y % 2 * ACROSS) + x % 2
+-- `column`: on which side the sea ends there, as `side` says it.
+local function rock(x, y, column, isTop)
+  local reef = column == 0 and HostTiles.REEF or column == 2 and HostTiles.REEF_RIGHT or 0
+  return reef + (isTop and ROCK_TOP or ROCK + y % 2 * ACROSS) + x % 2
 end
+
+-- A beach comes down to the sea without an edge of the sea's, and so does a
+-- hill that is not on the bank.
+local SHORES = { sea = true, sand = true }
 
 local function water(grid, x, y, ground)
-  if grid:letter(x, y) == "r" then return rock(grid, x, y) end
-  if grid:letter(x, y) == "%" then return CURRENT end
-  if ground == "sea" and grid:letter(x, y + 1) == "t" then return SEA_TIP + x % 2 end
+  if grid:letter(x, y) == "%" then return HostTiles.RAPID + CurrentWays.at(grid, x, y) end
   local function on(dx, dy)
-    return grid:ground(x + dx, y + dy) == ground or isBeach(grid, x + dx, y + dy)
-      or ground == "sea" and grid:ground(x + dx, y + dy) == "hill"
+    local other = grid:ground(x + dx, y + dy)
+    return other == ground or ground == "sea" and (SHORES[other] or HillShores.isOpen(grid, x + dx, y + dy))
   end
-  return WATERS[ground] + (on(0, -1) and ACROSS or 0) + side(on(-1, 0), on(1, 0))
+  local column, isTop = side(on(-1, 0), on(1, 0)), not on(0, -1)
+  if grid:letter(x, y) == "r" then return rock(x, y, column, isTop) end
+  local block = WATERS[ground] + (isTop and 0 or ACROSS) + column
+  if block == OPEN_SEA and grid:letter(x, y + 1) == "t" then return SEA_TIP + x % 2 end
+  if ground == "pond" then return (on(-1, 0) or on(1, 0)) and block or HostTiles.NARROW + block end
+  return (CityBlocks.isShore(grid, x, y) and HostTiles.PAVED or 0) + block
 end
 
--- A ledge ends in a point where whoever walks can go round it.
+-- A ledge ends in a point where whoever walks can go round it.  That of a
+-- beach has sand all around, and not the grass that a path ends in.
 local LEDGES = { v = { 0x0B0, 0x087, 0x0B1 }, V = { 0x0C0, 0x097, 0x0C1 } }
+local BEACH_LEDGE = { HostTiles.SANDY + 0x0B0, HostTiles.SANDY + 0x087, HostTiles.SANDY + 0x0B1 }
 
 local function ledge(grid, x, y)
-  local blocks = LEDGES[grid:letter(x, y)]
+  local onBeach = grid:letter(x, y) == "V" and grid:ground(x, y + 1) == "sand"
+  local blocks = onBeach and BEACH_LEDGE or LEDGES[grid:letter(x, y)]
   if grid:isOpen(x - 1, y) then return blocks[1] end
   return grid:isOpen(x + 1, y) and blocks[3] or blocks[2]
+end
+
+-- A ledge across a path, where the path ends beside it: its block has sand from
+-- side to side, so it goes over the edge of the path.  A painted map has it in
+-- its own block.
+function GroundBlocks.ledgeAt(grid, x, y)
+  if grid.blockAt then return nil end
+  if grid:letter(x, y) ~= "V" or ledge(grid, x, y) ~= LEDGES.V[2] then return nil end
+  local isMiddle = grid:ground(x - 1, y) == "path" and grid:ground(x + 1, y) == "path"
+  return not isMiddle and LEDGES.V[2] or nil
 end
 
 -- Those of the sides: where they begin, and further down.
@@ -146,28 +158,28 @@ end
 local PLANTS = { f = 0x004, i = SIGN, b = 0x005, F = 0x0E7, g = 0x00D, L = 0x08D, J = 0x08E,
   ["["] = 0x0F4, ["]"] = 0x0F5 }
 
-local function isWater(ground) return WATERS[ground] ~= nil end
-
 local function floor(grid, x, y)
   local letter, ground = grid:letter(x, y), grid:ground(x, y)
   local other = FrostBlocks.at(grid, x, y) or RockBlocks.at(grid, x, y) or PlateauBlocks.at(grid, x, y)
     or WoodBlocks.at(grid, x, y) or CityBlocks.at(grid, x, y) or HedgeBlocks.at(grid, x, y)
   if other then return other end
-  if LEDGES[letter] then return ledge(grid, x, y) end
+  if LEDGES[letter] and not GroundBlocks.ledgeAt(grid, x, y) then return ledge(grid, x, y) end
   if SIDE_LEDGES[letter] then return sideLedge(grid, x, y) end
-  if ground == "sand" then return sand(grid, x, y) end
+  if ground == "sand" then return BeachBlocks.at(grid, x, y) end
   if PATHS[ground] then return path(grid, x, y, ground) end
-  if isWater(ground) then return water(grid, x, y, ground) end
+  if WATERS[ground] then return water(grid, x, y, ground) end
   if PLANTS[letter] then return PLANTS[letter] end
-  if isWater(grid:ground(x, y - 1)) then return BANK end
   return grass(x, y)
 end
 
+-- The sea with the point of a tree on it is a block already.
+local function isSeaTip(block) return block == SEA_TIP or block == SEA_TIP + 1 end
+
 function GroundBlocks.at(grid, x, y)
   if grid.blockAt then return grid:blockAt(x, y) end
-  if isTree(grid, x, y) then return tree(grid, x, y) end
+  if isTree(grid, x, y) then return WaterEdges.at(grid, x, y, tree(grid, x, y)) end
   local block = floor(grid, x, y)
-  return grid:ground(x, y) ~= "sea" and GroundBlocks.withTip(grid, x, y, block) or block
+  return WaterEdges.at(grid, x, y, isSeaTip(block) and block or GroundBlocks.withTip(grid, x, y, block))
 end
 
 -- Any block with the tip of the tree that is before it, if there is one.

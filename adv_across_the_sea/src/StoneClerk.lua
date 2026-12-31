@@ -1,10 +1,11 @@
--- The clerk who sells only the stones of evolution, on 3F of LILYCOVE's
--- DEPT. STORE, between the two of the game.
+-- The clerks who sell only the stones of evolution.  Goldenrod's is with the
+-- rest of its DEPT. STORE (src/PlaceGoldenrodStore.lua); this is the one of
+-- LILYCOVE's, on 3F, between the two of the game.
 local StoneClerk = {}
 
 StoneClerk.MAP = "EM_LILYCOVE_CITY_DEPARTMENT_STORE_3F"
 StoneClerk.KEY = "sea:stoneClerk"
--- Fire, Water, Thunder, Leaf, Sun and Moon Stone.
+-- Fire, Water, Thunder, Leaf, Sun and Moon Stone, as in Goldenrod.
 StoneClerk.ITEMS = { 95, 97, 96, 98, 93, 94 }
 StoneClerk.PERSON = 142
 local BESIDE = { x = 8, y = 2 } -- who sells the vitamins

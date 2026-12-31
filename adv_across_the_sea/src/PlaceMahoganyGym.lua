@@ -1,6 +1,8 @@
--- The GYM of Mahogany Town: its floor is of ice (src/IceFloor.lua).  The
+-- The GYM of Mahogany Town: a frozen lake (src/IceFloor.lua).  The
 -- trainers stop the player as the rocks do, so they never leave their cell.
-local RadioNews = require((...):gsub("[^.]+$", "") .. "RadioNews")
+local folder = (...):gsub("[^.]+$", "")
+local HoleFloor = require(folder .. "HoleFloor")
+local RadioNews = require(folder .. "RadioNews")
 
 local GIVES = {
   { "say", "PRYCE: And this is a present from me." },
@@ -37,33 +39,33 @@ return {
   id = "JO_MAHOGANY_GYM",
   mapType = 8, -- an inside
   song = "MUS_RG_GYM",
-  room = { walls = "laboratory", width = 10, height = 18 },
-  things = { { "iceRoom", 0, 0 }, { "snowFir", 3, 14 }, { "snowFir", 6, 14 }, { "gymMat", 4, 17 } },
+  room = { open = HoleFloor.COLOR, width = 26, height = 20 },
+  things = { { "iceRoom", 0, 0 }, { "snowFir", 10, 14 }, { "snowFir", 13, 14 }, { "gymMat", 12, 18 } },
   doors = {
-    { 4, 17, "down", to = "JO_MAHOGANY_TOWN", at = 4 },
-    { 5, 17, "down", to = "JO_MAHOGANY_TOWN", at = 4, aside = true },
+    { 12, 18, "down", to = "JO_MAHOGANY_TOWN", at = 4 },
+    { 13, 18, "down", to = "JO_MAHOGANY_TOWN", at = 4, aside = true },
   },
   people = {
-    { "pryce", 5, 3, "down", trainer = "pryce", won = WON, talk = {
+    { "pryce", 13, 4, "down", trainer = "pryce", won = WON, talk = {
       { "ifSet", "PRYCE_TM", yes = {
         { "say", "PRYCE: When the snow melts, spring\ncomes.\\p"
           .. "You and your POKéMON have many years\nahead. Look after that time!" },
       }, no = GIVES },
     } },
-    skater("OBJ_EVENT_GFX_COOLTRAINER_F", "roxanne", 4, 6, "down", {
+    skater("OBJ_EVENT_GFX_COOLTRAINER_F", "roxanne", 12, 7, "down", {
       { "say", "If you want to get to PRYCE, think\nfirst, and slide later." },
     }),
-    skater("OBJ_EVENT_GFX_COOLTRAINER_F", "clarissa", 9, 17, "up", {
+    skater("OBJ_EVENT_GFX_COOLTRAINER_F", "clarissa", 17, 18, "up", {
       { "say", "I shouldn't have shown off how well\nI ski…" },
     }),
-    skater("OBJ_EVENT_GFX_COOLTRAINER_M", "ronald", 0, 17, "up", {
+    skater("OBJ_EVENT_GFX_COOLTRAINER_M", "ronald", 8, 18, "up", {
       { "say", "There's a move that POKéMON can use\nwhile they're frozen, I think." },
     }),
-    skater("OBJ_EVENT_GFX_COOLTRAINER_M", "brad", 5, 9, "down", {
+    skater("OBJ_EVENT_GFX_COOLTRAINER_M", "brad", 13, 10, "down", {
       { "say", "This GYM is the best. I love sliding\naround with my POKéMON!" },
     }),
-    skater("OBJ_EVENT_GFX_COOLTRAINER_M", "douglas", 2, 4, "right", SECRET),
-    { "OBJ_EVENT_GFX_GYM_GUY", 7, 15, "down", name = "guide", talk = {
+    skater("OBJ_EVENT_GFX_COOLTRAINER_M", "douglas", 10, 5, "right", SECRET),
+    { "OBJ_EVENT_GFX_GYM_GUY", 15, 16, "down", name = "guide", talk = {
       { "ifSet", "GLACIER_BADGE", yes = {
         { "say", "PRYCE is something else, but you…!\\p"
           .. "That battle was so hot that I forgot\nthe cold!" },

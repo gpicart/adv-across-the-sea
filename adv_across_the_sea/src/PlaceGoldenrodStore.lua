@@ -1,18 +1,22 @@
 -- The DEPT. STORE of Goldenrod City: inside it is the one of the region across
 -- the sea, with other people and other things for sale.
-local JohtoTrades = require((...):gsub("[^.]+$", "") .. "JohtoTrades")
+local folder = (...):gsub("[^.]+$", "")
+local JohtoTrades = require(folder .. "JohtoTrades")
+local StoreLift = require(folder .. "StoreLift")
 local TOWN, INSIDE = "JO_GOLDENROD_CITY", 8
-local LIFT = "The lift is being mended.\nPlease take the stairs."
+local LIFT = "JO_GOLDENROD_STORE_LIFT"
 local ROOF = "FR_CELADON_CITY_DEPARTMENT_STORE_ROOF"
 local CLERK = "OBJ_EVENT_GFX_CLERK"
 
 local function id(floor) return "JO_GOLDENROD_STORE_" .. floor end
 
--- `board`: what the one between the stairs says, and where.
-local function floor(name, doors, people, board)
-  return { id = id(name), mapType = INSIDE, song = "MUS_RG_CELADON", doors = doors, people = people,
+-- The last of its `doors` is the lift's; `board`: what the one between the
+-- stairs says, and where.  `copies`: src/CopiedCells.lua.
+local function floor(name, doors, people, board, copies)
+  doors[#doors + 1] = { 6, 1, "door", to = LIFT, at = 1, aside = true }
+  return { id = id(name), mapType = INSIDE, song = "MUS_RG_CELADON", doors = doors, people = people, copies = copies,
     like = "FR_CELADON_CITY_DEPARTMENT_STORE_" .. name,
-    signs = { { board[1], 1, board[2] }, { 6, 1, LIFT } } }
+    signs = { { board[1], 1, board[2] } } }
 end
 
 local GIFT = {
@@ -30,7 +34,6 @@ return {
     { 2, 14, "down", to = TOWN, at = 8 },
     { 10, 14, "down", to = TOWN, at = 9 },
     { 4, 2, "stairsLeft", to = id("2F"), at = 1 },
-    { 6, 1, "door", to = "JO_GOLDENROD_CELLAR", at = 2 },
   }, {
     { "OBJ_EVENT_GFX_CABLE_CLUB_RECEPTIONIST", 6, 10, "down", talk = {
       { "say", "Welcome to the DEPT. STORE of\nGOLDENROD CITY!" },
@@ -44,7 +47,7 @@ return {
     { "OBJ_EVENT_GFX_LITTLE_BOY", 3, 6, "left", talk = {
       { "say", "Mum always finds it cheaper.\nAlways. It takes all day." },
     } },
-  }, { 8, "1F RECEPTION\n2F FOR TRAINERS\\l3F FOR BATTLES\\l4F MEDICINE\\l5F MACHINES\\lROOF TO REST" }),
+  }, { 8, "1F RECEPTION\n2F FOR TRAINERS\\l3F FOR BATTLES\\l4F STONES, VITAMINS\\l5F MACHINES\\lROOF TO REST" }),
   floor("2F", {
     { 3, 2, "stairsLeft", to = id("1F"), at = 3 },
     { 9, 2, "stairsUp", to = id("3F"), at = 1 },
@@ -63,7 +66,7 @@ return {
     { 9, 2, "stairsUp", to = id("2F"), at = 2 },
     { 3, 2, "stairsLeft", to = id("4F"), at = 1 },
   }, {
-    { CLERK, 10, 10, "down", talk = { { "shop", "storeBattle" } } },
+    { CLERK, 10, 9, "up", talk = { { "shop", "storeBattle" } } },
     { "OBJ_EVENT_GFX_LITTLE_BOY", 4, 9, "up", talk = {
       { "say", "I can't wait, I can't wait!\\pWith X SPEED my POKéMON goes first.\nI can't wait!" },
     } },
@@ -76,14 +79,17 @@ return {
     { 9, 2, "stairsUp", to = id("5F"), at = 1 },
   }, {
     { CLERK, 3, 13, "up", talk = { { "shop", "storeVitamins" } } },
+    { CLERK, 5, 13, "up", name = "stones", talk = { { "shop", "storeStones" } } },
     { "OBJ_EVENT_GFX_COOLTRAINER_M", 6, 6, "right", restless = true, talk = {
-      { "say", "PROTEIN is for ATTACK, and IRON for\nDEFENSE. I give mine both." },
+      { "say", "PROTEIN is for ATTACK, and IRON for\nDEFENSE. I give mine both.\\p"
+        .. "And with a stone from the other clerk,\nsome POKéMON evolve on the spot!" },
     } },
     { "OBJ_EVENT_GFX_BUG_CATCHER", 10, 11, "down", restless = true, talk = {
       { "say", "There are POKéMON that evolve only if\nyou trade them.\\p"
         .. "I know four: MACHOKE, KADABRA,\nHAUNTER and… GRAVELER!" },
     } },
-  }, { 4, "4F  MEDICINE\nFor POKéMON in top form" }),
+  }, { 4, "4F  STONES AND VITAMINS\nFor POKéMON that grow" },
+    { { 3, 11, 5, 11 }, { 3, 12, 5, 12 } }),
   floor("5F", {
     { 9, 2, "stairsUp", to = id("4F"), at = 2 },
     { 3, 2, "stairsLeft", to = id("ROOF"), at = 1 },
@@ -128,5 +134,13 @@ return {
       { 14, 3, "ROOF  TO REST\nPlease don't feed the PIDGEY." },
       { 10, 3, same = { ROOF, 2 } }, { 11, 3, same = { ROOF, 3 } }, { 12, 3, same = { ROOF, 4 } },
     },
+  },
+  {
+    id = LIFT,
+    mapType = INSIDE,
+    like = "FR_CELADON_CITY_DEPARTMENT_STORE_ELEVATOR",
+    doors = { { 2, 5, "down", to = id("1F"), at = 4, lift = true },
+      { 2, 6, "down", to = id("1F"), at = 4, lift = true } },
+    signs = { { 0, 2, StoreLift.steps() } },
   },
 }

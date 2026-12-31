@@ -15,6 +15,16 @@ for index, pair in ipairs(Kit.module("KantoPairs")) do
     seen[id] = true
   end
 end
+local story = {}
+for _, fight in ipairs(Kit.module("JohtoStory").fights) do story[fight.id] = fight end
+for index, pair in ipairs(Kit.module("JohtoPairs")) do
+  t.check(type(pair.map) == "string" and #pair == 2, "Johto's " .. index .. " is two on a map")
+  for _, id in ipairs(pair) do
+    t.check(story[id] and #story[id].party <= 3, id .. " brings all their POKéMON")
+    t.check(not story[id].few and not seen[id], id .. " is in one pair, and no TWIN")
+    seen[id] = true
+  end
+end
 
 -- The way.  A map of letters: # is a wall.
 local function walk(rows, start, player, taken)

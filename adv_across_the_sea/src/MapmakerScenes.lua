@@ -87,9 +87,17 @@ function MapmakerScenes:addPerson(id, place, flag, key)
   objects[#objects + 1] = MapmakerPeople.person(id, place.at, self.sprite, flag, key)
 end
 
-function MapmakerScenes:addMeeting(index, meeting, heal)
+-- A battle's place in the story's list, which is its number.
+function MapmakerScenes:indexOf(meeting)
+  for index, battle in ipairs(self.story.battles) do
+    if battle == meeting then return index end
+  end
+  error("no such battle: " .. meeting.id)
+end
+
+function MapmakerScenes:addMeeting(meeting, heal)
   local key, own, events = "mapmaker:" .. meeting.id .. ":", self.own, self.bundle.events[meeting.map]
-  local specials = { fight = self:addFight(index, meeting), heal = heal }
+  local specials = { fight = self:addFight(self:indexOf(meeting), meeting), heal = heal }
   self:add(MapmakerPeople.meetingScripts(key, meeting, own, specials),
     MapmakerPeople.meetingTexts(key, meeting, self.story))
   self:addPerson(own.person, meeting, MapmakerPeople.hiddenBy(meeting, own))
@@ -116,8 +124,8 @@ function MapmakerScenes:addAll(specials, maps)
   local touched = {}
   self.bundle = self.engine.Space.ensureBundle(nil)
   self.team:install()
-  for i, meeting in ipairs(self.story.meetings) do
-    self:addMeeting(i, meeting, specials.HealPlayerParty)
+  for _, meeting in ipairs(self.story.meetings) do
+    self:addMeeting(meeting, specials.HealPlayerParty)
     touched[meeting.map] = maps[meeting.map]
   end
   for _, landing in ipairs(self.story.landings) do

@@ -71,9 +71,11 @@ return {
     id = "JO_GOLDENROD_NAMES_HOUSE",
     mapType = INSIDE,
     song = "MUS_RG_CELADON",
-    room = { walls = "home", width = 11, height = 8 },
-    things = { { "bookcase", 0, 0 }, { "bookcase", 2, 0 }, { "window", 5, 0 }, { "television", 8, 0 },
-      { "diningTable", 2, 3 }, { "plant", 0, 6 }, { "plant", 10, 6 }, { "mat", 4, 7 } },
+    room = { walls = "oldCity", width = 11, height = 8, mats = { 2, 4, 6, 3 } },
+    things = {
+      { "oldBooks", 0, 0 }, { "oldBooks", 2, 0 }, { "paperWindow", 5, 0 }, { "oldTelevision", 8, 0 },
+      { "letterTable", 3, 4 }, { "smallPine", 0, 6 }, { "smallPine", 10, 6 }, { "entrance", 4, 7 },
+    },
     doors = { { 5, 7, "down", to = TOWN, at = 3 } },
     people = {
       { "OBJ_EVENT_GFX_OLD_MAN_1", 5, 2, "down", name = "rater", same = { "FR_LAVENDER_TOWN_HOUSE2", 1 } },
@@ -90,11 +92,13 @@ return {
     id = "JO_GOLDENROD_FLOWER_SHOP",
     mapType = INSIDE,
     song = "MUS_RG_CELADON",
-    room = { walls = "bright", width = 11, height = 8 },
-    things = { { "flowerStand", 0, 0 }, { "window", 4, 0 }, { "flowerStand", 8, 0 }, { "redBucket", 3, 1 },
+    room = { walls = "oldCity", width = 11, height = 8 },
+    things = {
+      { "flowerStand", 0, 0 }, { "paperWindow", 4, 0 }, { "flowerStandRight", 8, 0 }, { "redBucket", 3, 1 },
       { "blueBucket", 7, 1 }, { "yellowBucket", 0, 3 }, { "redBucket", 0, 4 }, { "blueBucket", 0, 5 },
-      { "blueBucket", 10, 3 }, { "yellowBucket", 10, 4 }, { "redBucket", 10, 5 }, { "showTable", 4, 3 },
-      { "mat", 4, 7 } },
+      { "blueBucket", 10, 3 }, { "yellowBucket", 10, 4 }, { "redBucket", 10, 5 }, { "counter", 4, 3 },
+      { "doorstep", 4, 7 },
+    },
     doors = { { 5, 7, "down", to = TOWN, at = 4 } },
     people = {
       { "OBJ_EVENT_GFX_WOMAN_1", 3, 4, "down", talk = BOTTLE },
@@ -114,7 +118,7 @@ return {
   TrainStation.place({
     id = "JO_GOLDENROD_STATION",
     song = "MUS_RG_VERMILLION",
-    door = { 7, 9, "down", to = TOWN, at = 5 },
+    door = { 7, 13, "down", to = TOWN, at = 5 },
     arrives = { { "set", "SAW_GOLDENROD_STATION" } }, -- from then on the train comes here, too
     to = "SAFFRON", way = "kanto", seen = "SAW_GOLDENROD_STATION",
     noPass = "Do you have a PASS for the MAGNET\nTRAIN?\\p…No? Then I can't let you through.\nI'm sorry.\\p"
@@ -123,12 +127,12 @@ return {
     aside = "The MAGNET TRAIN goes to SAFFRON CITY,\non the other side of the sea.",
     hello = "Welcome to GOLDENROD CITY!\nMind the step.",
     people = {
-      { "OBJ_EVENT_GFX_GENTLEMAN", 10, 7, "left", talk = {
+      { "OBJ_EVENT_GFX_GENTLEMAN", 10, 12, "left", talk = {
         { "say", "I'm the PRESIDENT of all this. I\ndreamt of a train faster than any\\lPOKéMON.\\p"
           .. "And there it is! With it KANTO is just\nnext door." },
       } },
-      { "OBJ_EVENT_GFX_HIKER", 4, 4, "right", restless = true, talk = {
-        { "say", "The train isn't here yet. What if I\ncarry everybody on my back?\\p…No. Better not." },
+      { "OBJ_EVENT_GFX_HIKER", 5, 8, "right", restless = true, talk = {
+        { "say", "And if the train broke down? I could\ncarry everybody on my back!\\p…No. Better not." },
       } },
     },
   }),
@@ -147,9 +151,11 @@ return {
     id = "JO_GOLDENROD_FRIENDS_HOUSE",
     mapType = INSIDE,
     song = "MUS_RG_CELADON",
-    room = { walls = "home", width = 11, height = 8 },
-    things = { { "sink", 0, 0 }, { "fridge", 2, 0 }, { "window", 5, 0 }, { "cupboard", 8, 0 },
-      { "greenTable", 2, 3 }, { "plant", 0, 6 }, { "plant", 10, 6 }, { "mat", 4, 7 } },
+    room = { walls = "oldCity", width = 11, height = 8, mats = { 2, 4, 6, 3 } },
+    things = {
+      { "oldSink", 0, 0 }, { "oldIcebox", 2, 0 }, { "paperWindow", 5, 0 }, { "chinaCupboard", 8, 0 },
+      { "mealTable", 3, 4 }, { "smallPine", 0, 6 }, { "paperLamp", 10, 6 }, { "entrance", 4, 7 },
+    },
     doors = { { 5, 7, "down", to = TOWN, at = 7 } },
     people = {
       { "OBJ_EVENT_GFX_WOMAN_1", 1, 4, "down", name = "friend", talk = FRIEND },
@@ -168,9 +174,11 @@ return {
     id = "JO_GOLDENROD_POINTS_HOUSE",
     mapType = INSIDE,
     song = "MUS_RG_CELADON",
-    room = { walls = "wooden", width = 10, height = 8 },
-    things = { { "woodenBookcase", 0, 0 }, { "woodenWindow", 3, 0 }, { "painting", 6, 0 }, { "woodenSink", 8, 0 },
-      { "woodenTable", 3, 3 }, { "plant", 0, 6 }, { "plant", 9, 6 }, { "mat", 3, 7 } },
+    room = { walls = "oldCity", width = 10, height = 8, mats = { 2, 3, 6, 3 } },
+    things = {
+      { "oldBooks", 0, 0 }, { "roundWindow", 3, 0 }, { "townScroll", 6, 0 }, { "clayStove", 8, 0 },
+      { "gameTable", 3, 3 }, { "smallPine", 0, 6 }, { "paperLamp", 9, 6 }, { "entrance", 3, 7 },
+    },
     doors = { { 4, 7, "down", to = TOWN, at = 11 } },
     people = {
       { "OBJ_EVENT_GFX_COOLTRAINER_M", 2, 4, "right", talk = {

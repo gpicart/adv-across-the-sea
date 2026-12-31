@@ -1,8 +1,11 @@
 """Johto's insides in Porymap's folder and back: a room is its size and its
 furniture (adv_across_the_sea/src/RoomBlocks.lua).  Its walls and floor are
 only there to be seen, in sets of tiles of their own."""
+from collections import Counter
+
 import tileset
-from blocks import GENERAL, corner
+from blocks import GENERAL, MOST, corner
+from joined import fewer_blocks, fewer_tiles
 from painting import Painting
 
 FOLDER = "data/tilesets/secondary/johto_"
@@ -27,14 +30,22 @@ class Numbers:
 BLOCKS = Numbers()
 
 
-def write_tilesets(project, names, folder):
-    for name in names:
+def write_tilesets(project, data, folder):
+    """Writes the set of tiles of each kind of room, and gives the rooms the
+    numbers that their blocks have in it."""
+    for name in data["sets"]:
+        rows = [row for row in data["rooms"] if row["tileset"] == name]
+        uses = Counter(block for row in rows for block in [cell[0] for cell in row["cells"]] + row["border"])
+        drawn, numbers = fewer_blocks(tileset.tiles_of((folder / f"room-{name}.rgba").read_bytes()), uses, MOST)
+        cells = Counter(numbers[block] for block in uses.elements())
+        drawn = fewer_tiles(drawn, cells, tileset.MOST_TILES - 1)
         target = FOLDER + name.lower()
-        drawn = (folder / f"room-{name}.rgba").read_bytes()
-        blocks = len(drawn) // (tileset.BLOCK_BYTES * 2)
-        tiles, palettes = tileset.write(project / target, drawn, [0] * blocks)
+        tiles, palettes = tileset.write(project / target, drawn, [0] * len(drawn))
         tileset.declare(project, name, target)
-        print(f"{name}: {blocks} blocks, {tiles} tiles, {palettes} palettes")
+        for row in rows:
+            row["cells"] = [[numbers[block], *rest] for block, *rest in row["cells"]]
+            row["border"] = [numbers[block] for block in row["border"]]
+        print(f"{name}: {len(drawn)} blocks, {tiles} tiles, {palettes} palettes")
 
 
 class Room(Painting):

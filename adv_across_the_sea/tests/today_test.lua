@@ -129,21 +129,38 @@ end
 
 local johto = TodayBook.new(clock)
 places = TodayPlaces.new(newSave())
-local cuts = 2
-TodayJohto.addTo(johto, engine, Johto, { contest = contest, haircuts = { left = function() return cuts end } }, places,
-  now)
+local cut = {}
+local SilverWeek = Kit.module("SilverWeek")
+local silver = { where = function() return SilverWeek.DAYS[weekday] end, hasFought = function() return over end }
+local lucky, buena = { written = function() return "04217" end }, { points = function() return 7 end }
+function lucky.isDone() return over end
+function buena.isDone() return over end
+local hasCard = false
+function buena.hasCard() return hasCard end
+TodayJohto.addTo(johto, engine, Johto,
+  { contest = contest, haircuts = { isReady = function(_, _, number) return not cut[number] end }, silver = silver,
+    lucky = lucky, buena = buena }, places, now)
 t.equal(#johto:list(3), 0, "nothing of Johto before going there")
 for _, place in ipairs(Johto.places) do places:entered(place.id) end
 weekday = 3
-t.equal(said(johto:list(3)), "BUG CONTEST, TUSCANY, HAIRCUTS, FRUIT TREES", "a Tuesday in Johto")
-t.equal(statusOf(johto:list(3), "HAIRCUTS"), "2 left", "the two brothers of the salon")
-cuts = 0
-t.equal(statusOf(johto:list(3), "HAIRCUTS"), "Done*", "when both have done it")
+t.equal(said(johto:list(3)), "BUG CONTEST, TUSCANY, HAIRCUTS, LUCKY NUMBER, FRUIT TREES", "a Tuesday in Johto")
+t.equal(statusOf(johto:list(3), "LUCKY NUMBER"), "04217", "the week's number")
+hasCard = true
+t.equal(statusOf(johto:list(3), "BUENA"), "7 points", "BUENA, once there is a BLUE CARD")
+t.equal(statusOf(johto:list(3), "HAIRCUTS"), "Open", "one brother of the salon")
+t.check(rowOf(johto:list(3), "HAIRCUTS").hint:find("older"), "the older one, on a Tuesday")
+t.check(rowOf(johto:list(4), "HAIRCUTS").hint:find("younger"), "and the other on the next day")
+t.check(not rowOf(johto:list(2), "HAIRCUTS"), "nobody on a Monday")
+cut[2] = true
+t.equal(statusOf(johto:list(3), "HAIRCUTS"), "Open", "what his brother did is another matter")
+cut[1] = true
+t.equal(statusOf(johto:list(3), "HAIRCUTS"), "Done*", "when he has done it")
 t.equal(statusOf(johto:list(3), "BUG CONTEST"), "Open", "the contest")
 running = {}
 t.equal(statusOf(johto:list(3), "BUG CONTEST"), "On now", "while the player is in it")
 running, over = nil, true
 t.equal(statusOf(johto:list(3), "BUG CONTEST"), "Done*", "and after it")
+t.equal(statusOf(johto:list(3), "LUCKY NUMBER"), "Done*", "the number was looked for")
 for day = 1, 7 do
   t.equal(rowOf(johto:list(day), "BUG CONTEST") ~= nil, BugContest.DAYS[day] == true, "the contest's days: " .. day)
 end
@@ -154,6 +171,15 @@ for _, tree in ipairs(trees) do vars[Johto.vars + Johto.story.vars[tree.var]] = 
 t.equal(statusOf(johto:list(3), "FRUIT TREES"), "Done*", "all of them were")
 flags[Johto.flags + Johto.story.flags.TUSCANY_GAVE] = true
 t.check(not rowOf(johto:list(3), "TUSCANY"), "her present was given")
+t.check(not rowOf(johto:list(3), "SILVER"), "Silver has not said where he trains")
+flags[Johto.flags + Johto.story.flags.SILVER_ANSWERED] = true
+t.equal(statusOf(johto:list(3), "SILVER"), "In the DEN", "on a Tuesday")
+weekday, over = 4, false
+t.equal(statusOf(johto:list(4), "SILVER"), "PLATEAU", "on a Wednesday he waits")
+over = true
+t.equal(statusOf(johto:list(4), "SILVER"), "Done*", "for one battle")
+t.check(not rowOf(johto:list(7), "SILVER"), "and on a Saturday nobody knows")
+weekday = 3
 
 -- Hoenn.
 local on, session, hour, isMirage = {}, { pokeNews = {} }, 4, false

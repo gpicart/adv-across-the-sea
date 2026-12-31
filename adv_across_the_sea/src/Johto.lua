@@ -18,8 +18,9 @@
 --   characters who the player can be from here (src/Characters.lua)
 --   drawn      the people drawn for it, on the map and in battle.  `order` is
 --              their number: new ones go last.  `backs` are
---              how those who are played look from behind.  "friend" is Lyra, or
---              Ethan for whoever plays as her (src/NewBarkFriend.lua)
+--              how those who are played, and LANCE, look from behind.  "friend" is Lyra, or
+--              Ethan for whoever plays as her (src/NewBarkFriend.lua), and
+--              "peak" is RED, or LEAF in the same way (src/SilverPass.lua)
 --
 -- The numbers are never moved: flags, variables and trainers go into the
 -- save.  A trainer's stays under 0x4000, where an operand of a script begins
@@ -28,6 +29,8 @@ local folder = (...):gsub("[^.]+$", "")
 
 local PaintedMaps = require(folder .. "PaintedMaps")
 local Heroes = require(folder .. "JohtoHeroes")
+local HeroPictures = require(folder .. "JohtoHeroPictures")
+local LanceBack = require(folder .. "LanceBack")
 
 local names = {} -- of the paintings, by the letters they are instead of
 
@@ -70,7 +73,8 @@ return {
     pages = { { name = "JOHTO" } }, secrets = {},
     places = require(folder .. "JohtoPlaces"), land = require(folder .. "JohtoLand"),
   },
-  open = false,
+  open = true,
+  dex = 251, dexOrder = require(folder .. "JohtoDex"), dexGiven = 2, dexFirst = 152, dexCover = "gold",
   mapPrefixes = { "JO_" },
   tag = "johto.",
   flags = 0x3000,
@@ -98,7 +102,9 @@ return {
     "BlackthornInsides", "BlackthornGym", "DragonsDen",
     "Route45", "Route46", "DarkCave",
     "Route27", "Route26", "TohjoFalls", "LeagueRoad", "VictoryRoad",
-    "League", "LeagueRooms", "SaffronStation"),
+    "League", "LeagueRooms", "SaffronStation",
+    "Route28", "MtSilver", "SilverCave", "SilverInsides", "BillsFamily",
+    "EcruteakHomes", "OlivineWoods"),
   visits = require(folder .. "TrainVisits"),
   story = require(folder .. "JohtoStory"),
   wilds = require(folder .. "JohtoWilds"),
@@ -120,13 +126,19 @@ return {
   },
   drawn = {
     cast = require(folder .. "JohtoCast"), portraits = require(folder .. "JohtoPortraits"),
-    backs = require(folder .. "JohtoHeroPictures"),
+    backs = {
+      ethan = HeroPictures.ethan, lyra = HeroPictures.lyra,
+      lance = { back = LanceBack.emerald }, lanceAsRed = { back = LanceBack.firered },
+    },
     order = { "elm", "silver", "ethan", "lyra", "friend", "rattata", "falkner", "sage",
       "bugsy", "kurt", "farfetchd", "whitney", "sudowoodo",
       "morty", "eusine", "kimono", "chuck", "jasmine", "ampharos", "miltank", "pryce", "ariana",
-      "petrel", "redGyarados", "hatchLeft", "hatchRight", "cabinetLeft", "cabinetRight", "electrode", "murkrow",
+      "petrel", "redGyarados", "cabinetLeft", "cabinetRight", "electrode", "murkrow",
       "dragonite", "archer", "proton", "iceStone",
       "dratini", "whirlpool", "clair", "dragonMaster",
-      "will", "karen", "abra", "koga", "bruno", "lance", "elder" },
+      "will", "karen", "abra", "koga", "bruno", "lance", "elder", "red", "leaf", "peak", "lanceAsRed",
+      "moveTutor", "espeon", "umbreon",
+      "naokoKimono", "sayoKimono", "zukiKimono", "kuniKimono", "mikiKimono",
+      "smallWhirlpool", "raikou", "entei", "suicune" },
   },
 }

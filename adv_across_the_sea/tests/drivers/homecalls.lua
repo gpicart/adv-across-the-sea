@@ -7,12 +7,15 @@
 local Kit = dofile(debug.getinfo(1, "S").source:match("^@(.*/)") .. "kit.lua")
 local M, U, check, equal = Kit.M, Kit.U, Kit.check, Kit.equal
 local Homes = require("mods.adv_across_the_sea.src.Homes")
+local Johto = require("mods.adv_across_the_sea.src.Johto")
 local Mapmaker = require("mods.adv_across_the_sea.src.Mapmaker")
 local OAKS_LAB, LEFT_WITH_POKEDEX = "VAR_MAP_SCENE_PALLET_TOWN_PROFESSOR_OAKS_LAB", 6
 local STAGE, MOST_PAGES = Mapmaker.OWN.stage, 5
 
 local CELADON = { sold = "CELADON_HOUSE", professor = "PROF. OAK", shot = "homecalls-celadon",
   at = { "FR_CELADON_CITY", 50, 14 }, before = { "FR_PALLET_TOWN", 12, 9 } }
+local ROUTE_40 = { sold = "ROUTE_40_HOUSE", professor = "PROF. ELM", shot = "homecalls-route40",
+  at = { "JO_ROUTE_40", 19, 6 }, before = { "JO_NEW_BARK_TOWN", 13, 12 } }
 local calls
 
 local function call() return require("src.ui.game3.rse.pokenav.call_window").active() end
@@ -83,4 +86,9 @@ local function kanto()
   hear(CELADON)
 end
 
-return Kit.run("homecalls", { setup, kanto })
+local function johto()
+  M.Space.store.vars[Johto.vars + Johto.story.vars.ELM] = 2
+  hear(ROUTE_40)
+end
+
+return Kit.run("homecalls", { setup, kanto, Kit.inJohto(johto) })

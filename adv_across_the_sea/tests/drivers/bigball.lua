@@ -1,12 +1,13 @@
 -- The big Poké Ball before a trainer's battle in a cave (src/BigBall.lua), in
--- Hoenn and in Kanto: whole and in the middle of the screen, once its waves
+-- Hoenn, in Kanto and in Johto: whole and in the middle of the screen, once its waves
 -- are still.  Its pictures are to be looked at: while it comes and when whole.
 --
 --   DRIVER_SPEED=1 tools/driver.sh adv_across_the_sea/tests/drivers/bigball.lua
 local Kit = dofile(debug.getinfo(1, "S").source:match("^@(.*/)") .. "kit.lua")
 local M = Kit.M
 
-local CAVES = { { "hoenn", "EM_GRANITE_CAVE_1F", 30, 12 }, { "kanto", "FR_MT_MOON_1F", 18, 30 } }
+local CAVES = { { "hoenn", "EM_GRANITE_CAVE_1F", 30, 12 }, { "kanto", "FR_MT_MOON_1F", 18, 30 },
+  { "johto", "JO_SLOWPOKE_WELL_B1F", 12, 10 } }
 local TRAINER = 265 -- ROXANNE: any whose POKéMON are stronger than the player's
 
 local function transition() return require("src.core.game3.battle_transition") end
@@ -41,4 +42,4 @@ end
 
 local function giveTeam() M.Party.giveMon(Kit.session(), 25, 5) end
 
-return Kit.run("bigball", { giveTeam, look(CAVES[1]), look(CAVES[2]) })
+return Kit.run("bigball", { giveTeam, look(CAVES[1]), look(CAVES[2]), Kit.inJohto(look(CAVES[3])) })

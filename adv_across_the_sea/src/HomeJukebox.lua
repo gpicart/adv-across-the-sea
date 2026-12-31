@@ -12,8 +12,8 @@ local KEY, ID, FADE = "jukebox", "jukebox", 4
 
 -- In the order they are seen, and where the map of a home begins to say which
 -- region is its own.
-HomeJukebox.REGIONS = { "kanto", "hoenn" }
-local PREFIXES = { FR_ = "kanto", EM_ = "hoenn" }
+HomeJukebox.REGIONS = { "kanto", "johto", "hoenn" }
+local PREFIXES = { FR_ = "kanto", JO_ = "johto", EM_ = "hoenn" }
 
 -- The songs of a region that this game has, each one once: { id, name, song,
 -- isBattle }.
@@ -34,11 +34,17 @@ end
 
 -- `engine`: Audio, Map; `own`: save, the mod's values; clerks
 -- (src/HomeClerks.lua), that knows where it is; bases (src/HoennBases.lua);
--- songs, the engine's numbers by name.
+-- songs, the engine's numbers by name; hasJohto; crystal, those of Johto's
+-- own songs, or nil.
 function HomeJukebox.new(engine, own)
   local self = setmetatable({ engine = engine, own = own, lists = {} }, HomeJukebox)
   for _, region in ipairs(HomeJukebox.REGIONS) do
-    self.lists[#self.lists + 1] = { region = region, songs = heardOf(RadioSongs[region], own.songs) }
+    if region ~= "johto" then
+      self.lists[#self.lists + 1] = { region = region, songs = heardOf(RadioSongs[region], own.songs) }
+    elseif own.hasJohto then
+      local songs = own.crystal and RadioSongs.johto or RadioSongs.johtoLent
+      self.lists[#self.lists + 1] = { region = region, songs = heardOf(songs, own.crystal or own.songs) }
+    end
   end
   return self
 end

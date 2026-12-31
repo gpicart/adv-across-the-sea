@@ -1,5 +1,23 @@
 -- Violet City: SPROUT TOWER at the end of its avenue between two ponds, the
 -- GYM, EARL's academy, and the way south to Route 32.
+local WayLists = require((...):gsub("[^.]+$", "") .. "WayLists")
+local times, step = WayLists.times, WayLists.step
+
+-- EARL goes round on himself.
+local function spin()
+  local ways = { "walk", "earl" }
+  for _, way in ipairs({ "down", "left", "up", "right" }) do step(ways, "look " .. way, "wait") end
+  return ways
+end
+
+-- From where he stands, (13, 32), to the door of his academy, (30, 33), with
+-- the player behind him.  `way`: the one to his place from the player's, who
+-- is not walked through: he goes to the right first when they are below.
+local function toAcademy(way)
+  local aside = way == "left" and 0 or 1
+  return step({ "follow", "earl", way }, times(aside, "right"), "down", "down", times(17 - aside, "right"))
+end
+
 return {
   id = "JO_VIOLET_CITY",
   mapType = 2, -- a city
@@ -60,9 +78,9 @@ return {
     tttttttttttttt,,tttttttttttttttttttttttttttttt
   ]],
   things = {
-    { "tower", 20, 9 }, { "bridge", 22, 17 }, { "stoneIsle", 16, 21 }, { "bridge", 22, 25 },
+    { "tower", 20, 9 }, { "bridge", 22, 17 }, { "stoneIsle", 20, 21 }, { "bridge", 22, 25 },
     { "pineIsle", 30, 24 }, { "stoneLamp", 19, 12 }, { "stoneLamp", 28, 12 }, { "stoneLamp", 21, 26 },
-    { "stoneLamp", 26, 26 }, { "stoneLamp", 21, 19 }, { "stoneLamp", 26, 19 },
+    { "stoneLamp", 26, 26 }, { "isleLamp", 21, 19 }, { "isleLamp", 26, 19 },
     { "gym", 16, 33 }, { "gymSign", 15, 33 }, { "mart", 8, 33 }, { "oldHome", 1, 31 },
     { "academy", 27, 33 }, { "center", 29, 41 }, { "oldHome", 20, 45 }, { "sideGate", 38, 41 },
   },
@@ -75,7 +93,7 @@ return {
     { 2, 31, "door", to = "JO_VIOLET_NAMES_HOUSE", at = 1 },
     { 21, 45, "door", to = "JO_VIOLET_TRADES_HOUSE", at = 1 },
     { 38, 40, "right", to = "JO_ROUTE_31_GATE", at = 1 },
-    { 24, 9, "door", to = "JO_SPROUT_TOWER_1F", at = 1, leaf = "right", aside = true },
+    { 24, 9, "door", to = "JO_SPROUT_TOWER_1F", at = 1, aside = true },
   },
   connections = {
     { map = "JO_ROUTE_32", dir = "south", offset = -4 },
@@ -90,9 +108,21 @@ return {
       }, no = {
         { "say", "No? Then study, you must!\nWonderful at teaching, I am." },
       } },
-      { "say", "To my academy come!\nWaiting there, I will be." },
-      { "walk", "earl", "down", "right", "right", "right", "right", "right", "right" },
+      { "say", "To my academy come!\nBehind me, stay you must." },
+      { "song", "MUS_RG_FOLLOW_ME" },
+      spin(),
+      { "ifFacing", "left", yes = { toAcademy("left") }, no = {
+        { "ifFacing", "up", yes = { toAcademy("up") }, no = {
+          { "ifFacing", "down", yes = { toAcademy("down") }, no = { toAcademy("right") } },
+        } },
+      } },
+      spin(),
+      { "walk", "earl", "look left" },
+      { "say", "My academy, this is! Come in, and\nmuch you will learn." },
+      { "sound", "SE_DOOR" },
+      { "walk", "earl", "up" },
       { "leave", "earl" },
+      { "song" },
       { "set", "EARL_INSIDE" },
       { "clear", "EARL_OUTSIDE" },
     } },

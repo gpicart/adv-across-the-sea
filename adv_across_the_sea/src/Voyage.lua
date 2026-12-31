@@ -225,7 +225,7 @@ end
 
 -- Whether the player is the CHAMPION of a region.
 function Voyage:hasWon(shore)
-  return self:store().flags[self.ids[shore].flag(WON)] == true
+  return self:store().flags[self.ids[shore].flag(shore.won or WON)] == true
 end
 
 return Voyage

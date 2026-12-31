@@ -1,26 +1,33 @@
 -- The RADIO TOWER of Goldenrod City: the entrance, where the shows are sold,
 -- the offices, the studios, and the DIRECTOR on top.  TEAM ROCKET takes it
 -- once the player has seven badges (src/RadioNews.lua), and what happens then
--- is in src/RadioStory.lua.
+-- is in src/RadioStory.lua; the shows with prizes are in src/RadioPrizes.lua.
 local folder = (...):gsub("[^.]+$", "")
 local RadioPlans = require(folder .. "RadioPlans")
+local RadioPrizes = require(folder .. "RadioPrizes")
 local RadioStory = require(folder .. "RadioStory")
+local SideStairs = require(folder .. "SideStairs")
 local TOWN = "JO_GOLDENROD_CITY"
-local UP, DOWN = "officeUp", "officeDown"
+local ROW = 2 -- of all its doors: the first one of floor
 
 local function id(number) return "JO_RADIO_TOWER_" .. number .. "F" end
 
--- `ways`: its stairs, { column, UP or DOWN, which door of that floor }; those
--- that are walked down to the street come first, in `mats`.
+local LOOK = { "marble", "marble", "carpet", "carpet", "parlor" }
+local ZONES = { [2] = { { 12.4, 4, 6.6, 5, "studio" } }, [4] = { { 13, 4, 6, 5, "studio" } },
+  [5] = { { 9, 0, 11, 9, "studio" } } }
+
+-- `ways`: its stairs, { column, way (src/SideStairs.lua), which door of that
+-- floor }; those that are walked down to the street come first, in `mats`.
 local function floor(number, ways, row, mats)
   local doors = mats or {}
   for _, way in ipairs(ways) do
-    row.things[#row.things + 1] = { way[2], way[1], 0 }
-    doors[#doors + 1] = { way[1], 1, "opening", to = id(way[2] == UP and number + 1 or number - 1), at = way[3] }
+    local stairs, kind = SideStairs.at("studio", way[2], way[1], ROW)
+    row.things[#row.things + 1] = stairs
+    doors[#doors + 1] = { way[1], ROW, kind, to = id(way[2]:find("^Up") and number + 1 or number - 1), at = way[3] }
   end
   row.id, row.mapType, row.doors = id(number), 8, doors
   row.song, row.busySong = "MUS_RG_CELADON", { unless = "RADIO_ROCKETS_OFF", song = "MUS_RG_ROCKET_HIDEOUT" }
-  row.room = { walls = "office", plan = RadioPlans[number] }
+  row.room = { walls = "studio", plan = RadioPlans[number], floor = LOOK[number], zones = ZONES[number] }
   return row
 end
 
@@ -33,11 +40,12 @@ end
 local LOOKS = { restless = true }
 local S = RadioStory
 
-local first = floor(1, { { 16, UP, 2 } }, {
-  things = { { "officeMachine", 1, 0 }, { "noticeBoard", 4, 0 }, { "wallPlant", 6, 1 }, { "wallPlant", 7, 1 },
-    { "wallPlant", 8, 1 }, { "wallPlant", 10, 1 }, { "wallPlant", 11, 1 }, { "wallPlant", 12, 1 },
-    { "noticeBoard", 14, 0 }, { "wallPlant", 18, 1 }, { "reception", 5, 5 }, { "officeStool", 7, 7 },
-    { "officeStool", 9, 7 }, { "officeStool", 11, 7 }, { "officeStool", 13, 7 }, { "redMat", 2, 8 } },
+local first = floor(1, { { 17, "UpRight", 2 } }, {
+  things = { { "terminal", 1, 0 }, { "microphonePoster", 2, 0 }, { "floorBoard", 4, 0 },
+    { "window3on1", 6, 0 }, { "flowerBox", 6, 1 }, { "wallClock", 9, 0 }, { "window3on1", 10, 0 },
+    { "goldBox", 10, 1 }, { "starPoster", 14, 0 }, { "up2Left", 17, 0 },
+    { "longDesk", 5, 5 }, { "blueChair", 7, 7 }, { "blueChair", 9, 7 }, { "blueChair", 11, 7 },
+    { "blueChair", 13, 7 }, { "towerMat", 2, 8 } },
   people = {
     person("OBJ_EVENT_GFX_CABLE_CLUB_RECEPTIONIST", 6, 7, "up", S.RECEPTION, { name = "reception" }),
     person("OBJ_EVENT_GFX_LASS", 17, 5, "left",
@@ -47,7 +55,7 @@ local first = floor(1, { { 16, UP, 2 } }, {
         .. "I've never seen her. Only heard her."),
     S.foe("OBJ_EVENT_GFX_ROCKET_M", "radio1", 15, 2, "down", 3,
       "You're too strong… You could ruin it\nall. I have to tell the others!"),
-    person("OBJ_EVENT_GFX_GENTLEMAN", 9, 7, "up", S.LUCKY, { name = "lucky" }),
+    person("OBJ_EVENT_GFX_GENTLEMAN", 9, 7, "up", RadioPrizes.LUCKY, { name = "lucky" }),
     person("OBJ_EVENT_GFX_WOMAN_2", 13, 7, "up", S.QUIZ, { name = "quiz" }),
   },
   signs = {
@@ -56,16 +64,17 @@ local first = floor(1, { { 16, UP, 2 } }, {
   },
 }, { { 3, 8, "down", to = TOWN, at = 12 }, { 4, 8, "down", to = TOWN, at = 12, aside = true } })
 
-local second = floor(2, { { 1, UP, 1 }, { 16, DOWN, 3 } }, {
-  things = { { "noticeBoard", 4, 0 }, { "noticeBoard", 6, 0 }, { "wideLandscape", 7, 0 }, { "records3", 10, 0 },
-    { "noticeBoard", 14, 0 }, { "floorPlant", 1, 5 }, { "floorPlant", 1, 7 }, { "prizeCase", 5, 4 },
-    { "floorPlant", 7, 5 }, { "floorPlant", 8, 5 }, { "officeStool", 5, 7 }, { "roundTable", 6, 7 },
-    { "officeStool", 7, 7 }, { "smallBoards", 13, 5 }, { "studioGlass", 15, 4 }, { "musicRack", 15, 4 },
-    { "studioTable", 16, 5 }, { "officeStool", 15, 7 }, { "officeStool", 18, 6 }, { "officeStool", 18, 7 } },
+local second = floor(2, { { 2, "UpLeft", 1 }, { 17, "DownRight", 3 } }, {
+  things = { { "up3Right", 2, 0 }, { "floorBoard", 4, 0 }, { "ballPoster", 6, 0 }, { "window3on2", 7, 0 },
+    { "recordWall3", 10, 0 }, { "microphonePoster", 14, 0 }, { "down1Right", 17, 0 }, { "treePot", 1, 5 },
+    { "palmPot", 1, 7 }, { "prizeStand", 5, 4 }, { "bladesPot", 7, 5 }, { "palmPot", 8, 5 },
+    { "roseChair", 5, 7 }, { "teaTable", 6, 7 }, { "roseChair", 7, 7 }, { "chestWall", 12, 4 },
+    { "airGlass", 15, 4 }, { "tapeTower", 15, 4 }, { "airTable", 16, 5 }, { "roseChair", 15, 7 },
+    { "roseChair", 18, 6 }, { "roseChair", 18, 7 } },
   people = {
     person("OBJ_EVENT_GFX_POKE_MANIAC", 7, 7, "left",
       "You can hear us anywhere in JOHTO.\nTurn it on, and don't turn it off!"),
-    person("OBJ_EVENT_GFX_WOMAN_1", 18, 3, "down",
+    person("OBJ_EVENT_GFX_WOMAN_1", 15, 3, "down",
       "When there's a lullaby on the radio,\nwild POKéMON fall asleep.", LOOKS),
     S.foe("OBJ_EVENT_GFX_ROCKET_M", "radio2", 2, 5, "right", 3,
       "Three years we waited for this! And\nyou, all alone…"),
@@ -75,13 +84,12 @@ local second = floor(2, { { 1, UP, 1 }, { 16, DOWN, 3 } }, {
       "Our EXECUTIVES have a great plan for\nthis TOWER. I'd like to know which!"),
     S.foe("OBJ_EVENT_GFX_ROCKET_F", "radio5", 11, 6, "left", 3,
       "I was so bored up to now! I won't\nforget you."),
-    person("OBJ_EVENT_GFX_POLICEMAN", 1, 2, "down", S.GUARD, { name = "guard", hidden = "TOWER_GUARD_OFF" }),
-    person("OBJ_EVENT_GFX_POLICEMAN", 2, 2, "down", "Go up if you like! The DIRECTOR is\nhis old self again.",
+    person("OBJ_EVENT_GFX_POLICEMAN", 2, 2, "down", S.GUARD, { name = "guard", hidden = "TOWER_GUARD_OFF" }),
+    person("OBJ_EVENT_GFX_POLICEMAN", 3, 2, "down", "Go up if you like! The DIRECTOR is\nhis old self again.",
       { name = "guardAside", hidden = "TOWER_GUARD_ASIDE_OFF" }),
     person("OBJ_EVENT_GFX_JIGGLYPUFF", 13, 2, "down", { { "cry", "JIGGLYPUFF" }, { "say", "JIGGLYPUFF: Jiggly…" } }),
-    person("OBJ_EVENT_GFX_BEAUTY", 15, 6, "down", S.BUENA, { name = "buena" }),
-    person("OBJ_EVENT_GFX_CABLE_CLUB_RECEPTIONIST", 13, 8, "up",
-      "These are the prizes of BUENA's show.\nEverybody wants them!"),
+    person("OBJ_EVENT_GFX_BEAUTY", 15, 6, "down", RadioPrizes.BUENA, { name = "buena" }),
+    person("OBJ_EVENT_GFX_CABLE_CLUB_RECEPTIONIST", 13, 8, "up", RadioPrizes.DESK, { name = "desk" }),
   },
   signs = {
     { 4, 1, "2F SALES" },
@@ -91,13 +99,14 @@ local second = floor(2, { { 1, UP, 1 }, { 16, DOWN, 3 } }, {
   },
 })
 
-local third = floor(3, { { 1, DOWN, 1 }, { 8, UP, 2 }, { 18, UP, 4 } }, {
-  gates = { { "SHUTTER_OPEN", "sideShutter", 16, 3 } },
-  things = { { "noticeBoard", 4, 0 }, { "noticeBoard", 10, 0 }, { "wallPlant", 12, 1 }, { "wallPlant", 13, 1 },
-    { "wallPlant", 14, 1 }, { "cardSlot", 15, 3 }, { "deskPlain", 4, 3 }, { "deskPlain", 8, 3 },
-    { "officeStool", 4, 5 }, { "officeStool", 8, 5 }, { "deskScreen", 3, 6 }, { "deskScreen", 7, 6 },
-    { "deskScreen", 11, 6 }, { "officeStool", 3, 8 }, { "officeStool", 7, 8 }, { "officeStool", 11, 8 },
-    { "floorPlant", 1, 7 }, { "floorPlant", 14, 7 } },
+local third = floor(3, { { 2, "DownLeft", 1 }, { 13, "UpRight", 2 }, { 17, "UpRight", 4 } }, {
+  gates = { { "SHUTTER_OPEN", "steelShutter", 16, 2 } },
+  things = { { "down2Right", 2, 0 }, { "floorBoard", 4, 0 }, { "window2on3", 5, 0 }, { "notePoster", 8, 0 },
+    { "window3on3", 9, 0 }, { "flowerBox", 9, 1 }, { "up4Left", 13, 0 }, { "up4Left", 17, 0 },
+    { "keySlot", 15, 3 }, { "paperDesk", 4, 3 }, { "tapeDesk", 8, 3 },
+    { "blueChair", 4, 5 }, { "blueChair", 8, 5 }, { "screenDesk", 3, 6 }, { "screenDesk", 7, 6 },
+    { "screenDesk", 11, 6 }, { "blueChair", 3, 8 }, { "blueChair", 7, 8 }, { "blueChair", 11, 8 },
+    { "bladesPot", 1, 7 }, { "treePot", 14, 7 } },
   people = {
     person("OBJ_EVENT_GFX_POKE_MANIAC", 8, 5, "up",
       "We have the cry of every POKéMON that\nanybody ever met. Two hundred kinds!"),
@@ -109,22 +118,23 @@ local third = floor(3, { { 1, DOWN, 1 }, { 8, UP, 2 }, { 18, UP, 4 } }, {
       "I can't stand losing! And I can't\nstand POKéMON that lose!"),
     S.foe("OBJ_EVENT_GFX_ROCKET_M", "radio8", 17, 7, "up", 3,
       "You came through the UNDERGROUND, with\nall of ours down there? How?"),
-    S.foe("OBJ_EVENT_GFX_SCIENTIST", "marc", 10, 7, "right", 3,
+    S.foe("OBJ_EVENT_GFX_SCIENTIST", "marc", 10, 5, "down", 3,
       "Hee hee hee! From here I can make the\nsignal as strong as I want."),
   },
   signs = {
     { 4, 1, "3F OFFICES" },
-    { 10, 1, "MUSIC FOR POKéMON\nwith your host, BEN" },
+    { 8, 1, "MUSIC FOR POKéMON\nwith your host, BEN" },
     { 15, 3, S.CARD_SLOT },
   },
 })
 
-local fourth = floor(4, { { 1, UP, 1 }, { 10, DOWN, 2 }, { 13, UP, 2 }, { 18, DOWN, 3 } }, {
-  things = { { "wallPlant", 4, 1 }, { "wallPlant", 5, 1 }, { "wallPlant", 6, 1 }, { "noticeBoard", 8, 0 },
-    { "noticeBoard", 16, 0 }, { "deskPlain", 6, 3 }, { "officeStool", 6, 5 }, { "deskPlain", 2, 5 },
-    { "officeStool", 2, 7 }, { "deskPlain", 8, 5 }, { "officeStool", 8, 7 }, { "smallBoards", 13, 5 },
-    { "studioGlass", 15, 4 }, { "musicRack", 15, 4 }, { "studioTable", 16, 5 }, { "officeStool", 15, 7 },
-    { "officeStool", 18, 6 }, { "officeStool", 18, 7 } },
+local fourth = floor(4, { { 2, "UpLeft", 1 }, { 9, "DownRight", 2 }, { 14, "UpLeft", 2 }, { 17, "DownRight", 3 } }, {
+  things = { { "up5Right", 2, 0 }, { "window3on4", 4, 0 }, { "goldBox", 4, 1 }, { "floorBoard", 8, 0 },
+    { "down3Left", 9, 0 }, { "up5Right", 14, 0 }, { "ballPoster", 16, 0 }, { "down3Left", 17, 0 },
+    { "tapeDesk", 6, 3 }, { "blueChair", 6, 5 }, { "paperDesk", 2, 5 },
+    { "blueChair", 2, 7 }, { "screenDesk", 8, 5 }, { "blueChair", 8, 7 },
+    { "airGlass", 15, 4 }, { "tapeTower", 15, 4 }, { "airTable", 16, 5 }, { "roseChair", 15, 7 },
+    { "roseChair", 18, 6 }, { "roseChair", 18, 7 } },
   people = {
     person("OBJ_EVENT_GFX_FISHER", 7, 5, "left",
       "I had the radio on in the RUINS OF\nALPH, and there was a strange voice…"),
@@ -133,7 +143,7 @@ local fourth = floor(4, { { 1, UP, 1 }, { 10, DOWN, 2 }, { 13, UP, 2 }, { 18, DO
     S.foe("OBJ_EVENT_GFX_ROCKET_M", "radio9", 6, 7, "up", 3,
       "They call me the wall of TEAM ROCKET.\nThe wall came down."),
     S.proton(15, 2),
-    S.foe("OBJ_EVENT_GFX_ROCKET_F", "radio10", 13, 5, "up", 2,
+    S.foe("OBJ_EVENT_GFX_ROCKET_F", "radio10", 16, 2, "down", 2,
       "Poor me! With this lovely face, and\nto lose!"),
     S.foe("OBJ_EVENT_GFX_SCIENTIST", "rich", 5, 3, "down", 2,
       "Good, very good. With this TOWER our\ngreat plan will be complete."),
@@ -141,15 +151,16 @@ local fourth = floor(4, { { 1, UP, 1 }, { 10, DOWN, 2 }, { 13, UP, 2 }, { 18, DO
   signs = { { 8, 1, "4F STUDIOS" }, { 16, 1, "4F STUDIO 2" } },
 })
 
-local fifth = floor(5, { { 1, DOWN, 1 }, { 13, DOWN, 3 } }, {
-  things = { { "noticeBoard", 4, 0 }, { "wallPlant", 6, 1 }, { "wallPlant", 9, 1 }, { "wallPlant", 10, 1 },
-    { "noticeBoard", 12, 0 }, { "noticeBoard", 16, 0 }, { "records2", 17, 0 }, { "deskPlain", 2, 3 },
-    { "officeStool", 2, 5 }, { "directorDesk", 4, 4 }, { "officeStool", 5, 7 }, { "wideBoards", 9, 5 },
-    { "longGlass", 9, 4 }, { "speaker", 9, 4 }, { "musicRack", 11, 4 }, { "speaker", 15, 4 },
-    { "studioTable", 12, 5 }, { "officeStool", 11, 7 }, { "officeStool", 14, 6 }, { "officeStool", 14, 7 } },
+local fifth = floor(5, { { 5, "DownRight", 1 }, { 12, "DownLeft", 3 } }, {
+  things = { { "floorBoard", 1, 0 }, { "window2on5", 3, 0 }, { "down4Left", 5, 0 }, { "treeWall", 9, 1 },
+    { "bladesWall", 10, 1 }, { "down4Left", 12, 0 }, { "notePosterLeft", 14, 0 }, { "starPoster", 16, 0 },
+    { "recordWall2", 17, 0 }, { "paperDesk", 2, 3 },
+    { "wineChair", 2, 5 }, { "bossDesk", 4, 4 }, { "wineChair", 5, 7 },
+    { "longAirGlass", 9, 4 }, { "bigSpeaker", 9, 4 }, { "tapeTower", 11, 4 }, { "bigSpeaker", 15, 4 },
+    { "airTable", 12, 5 }, { "roseChair", 11, 7 }, { "roseChair", 14, 6 }, { "roseChair", 14, 7 } },
   people = S.topPeople(),
   signs = {
-    { 4, 1, "5F DIRECTOR'S OFFICE" }, { 12, 1, "5F STUDIO 1" }, { 16, 1, "5F STUDIO 1\nSilence, please!" },
+    { 1, 1, "5F DIRECTOR'S OFFICE" }, { 14, 1, "5F STUDIO 1" }, { 16, 1, "5F STUDIO 1\nSilence, please!" },
     { 17, 2, S.RECORDS }, { 18, 2, S.RECORDS },
   },
   scenes = S.topScenes(),

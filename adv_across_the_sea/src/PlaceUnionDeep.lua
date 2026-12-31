@@ -18,7 +18,7 @@ end
 
 local LAPRAS = {
   { "cry", "LAPRAS" },
-  { "wild", "LAPRAS", 20 },
+  { "wild", "LAPRAS", 25 },
   { "leave", "lapras" },
   { "set", "LAPRAS_AWAY" },
   { "call", "laprasMet", 1 },
@@ -74,7 +74,7 @@ return {
       { 3, 3, "down", to = RUINS, at = 10 },
       { 3, 11, "down", to = RUINS, at = 11 },
       { 7, 19, "ladder", to = FIRST, at = 3 },
-      { 3, 33, "ladder", to = FIRST, at = 4 },
+      { 3, 32, "ladder", to = FIRST, at = 4 },
       { 17, 31, "ladder", to = B2F, at = 1 },
     },
     people = {
@@ -132,7 +132,7 @@ return {
       ####################
     ]],
     things = { { "ladderUp", 5, 2 } },
-    doors = { { 5, 3, "ladder", to = B1F, at = 5 } },
+    doors = { { 5, 2, "ladder", to = B1F, at = 5 } },
     arrives = SINGS,
     people = {
       fighter("OBJ_EVENT_GFX_COOLTRAINER_M", "nick", 15, 19, "down",

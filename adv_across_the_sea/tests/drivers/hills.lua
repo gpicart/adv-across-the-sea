@@ -96,7 +96,7 @@ end
 local function cave()
   Kit.setFlag(M.Constants.of("emerald").flags.byName.FLAG_SYS_USE_FLASH)
   look(WEST, { { 3, 14 }, { 7, 12 }, { 17, 4 }, { 26, 5 }, { 34, 10 }, { 35, 21 }, { 35, 31 } }, "dark-cave-west")
-  look(EAST, { { 23, 5 }, { 7, 5 }, { 3, 23 }, { 20, 23 } }, "dark-cave-east")
+  look(EAST, { { 23, 2 }, { 7, 5 }, { 3, 23 }, { 20, 23 } }, "dark-cave-east")
   cross(WEST, "JO_ROUTE_31")
   cross("JO_ROUTE_31", WEST)
   cross(WEST, FOOT)

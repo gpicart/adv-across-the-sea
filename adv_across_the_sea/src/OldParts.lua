@@ -215,7 +215,8 @@ function OldParts.wall(c, x, y, w, h, posts)
 end
 
 -- A window in its red frame, with as many panes as it has room for.
-function OldParts.window(c, x, y, w, h)
+-- `kind`: how it shines at night, if not as one of a house.
+function OldParts.window(c, x, y, w, h, kind)
   c:box(INK, x, y, w, h)
   c:box(FRAME, x + 1, y + 1, w - 2, h - 2)
   local count = math.max(1, math.floor((w - 2) / 7))
@@ -224,6 +225,7 @@ function OldParts.window(c, x, y, w, h)
   for i = 0, count - 1 do
     local left = first + i * (wide + 1)
     c:box(GLASS, left, y + 2, wide, h - 4)
+    c:light(kind or "light", left, y + 2, wide, h - 4)
     for line = 0, h - 5 do
       local shine = math.max(0, math.min(wide, wide - 1 - line))
       c:box(SHINE, left, y + 2 + line, shine, 1)
@@ -239,6 +241,7 @@ function OldParts.door(c, tones, x, y, h)
   c:box(tones[3], x + 1, y + 1, 14, 2)
   c:box(tones[3], x + 1, y + h - 2, 14, 1)
   c:box(tones[3], x + 3, y + math.floor(h / 2), 2, 4)
+  c:door("slide", x + 1, y + 1, 14, h - 2)
 end
 
 -- One of two leaves, with a ring on each.
@@ -253,20 +256,7 @@ function OldParts.doubleDoor(c, tones, x, y, h, w)
   c:box(TIMBER[3], x + half - 1, y + 1, 2, h - 2)
   c:box(INK, x + half - 3, y + math.floor(h / 2), 2, 3)
   c:box(INK, x + half + 1, y + math.floor(h / 2), 2, 3)
-end
-
--- What shows of a side of the roof that comes towards us.
-function OldParts.gable(c, x, y, w, h, tones)
-  local middle = (w - 1) / 2
-  for line = 0, h - 1 do
-    local half = (line / (h - 1)) ^ 1.2 * (w / 2 - 1) + 1
-    for column = 0, w - 1 do
-      local inside = half - math.abs(column - middle)
-      local tone = inside < 1 and INK or inside < 2 and tones[1] or inside < 4 and tones[3] or inside < 5 and INK
-        or PLASTER
-      if inside >= 0 then c:dot(tone, x + column, y + line) end
-    end
-  end
+  c:door("pair", x + 1, y + 1, half * 2 - 2, h - 2)
 end
 
 local RAIL = 5
@@ -279,7 +269,7 @@ function OldParts.storey(c, x, y, w)
   c:box(GRAY, x + 1, y, w - 2, 2)
   local count = math.floor((w - 8) / 12)
   local first = x + math.floor((w - count * 12 + 3) / 2)
-  for i = 0, count - 1 do OldParts.window(c, first + i * 12, y + 3, 9, 6) end
+  for i = 0, count - 1 do OldParts.window(c, first + i * 12, y + 3, 9, 6, "small") end
   c:box(RED[3], x - 3, y + 9, w + 6, 1)
   c:box(RED[2], x - 3, y + 9 + RAIL - 1, w + 6, 1)
   for column = x - 3, x + w + 2, 5 do c:box(RED[2], column, y + 9, 1, RAIL) end

@@ -6,14 +6,27 @@ local Johto, CornerPrizes = Kit.module("Johto"), Kit.module("CornerPrizes")
 local RoomBlocks, OwnScripts = Kit.module("RoomBlocks"), Kit.module("OwnScripts")
 local Corner = Kit.module("PlaceGoldenrodCorner")
 
-local engine = { Multichoice = { LISTS = {} } }
-local handlers = CornerPrizes.new(Johto, engine):handlers()
-for _, name in ipairs(CornerPrizes.NAMES) do
+local vars, learning = {}, nil
+local engine = { Multichoice = { LISTS = {} }, Space = {},
+  Flags = { getVar = function(_, _, var) return vars[var] end,
+    setVar = function(_, _, var, value) vars[var] = value end } }
+local handlers = CornerPrizes.new(Johto, engine, function() return learning end):handlers()
+for name in pairs(CornerPrizes.LISTS) do
   t.equal(handlers[name](), false, name .. " does not wait")
   local labels = engine.Multichoice.LISTS[Johto.lists + OwnScripts.MENU].labels
   t.equal(#labels, #CornerPrizes.LISTS[name] + 1, "a line for each, and one to leave")
   t.equal(labels[#labels], "CANCEL", "which is the last")
 end
+
+local function owns(number)
+  vars[OwnScripts.ARGUMENT] = number
+  handlers.ownsMachine()
+  return vars[Kit.module("OwnCalendar").RESULT]
+end
+t.equal(owns(25), 0, "without Advance Learning a machine is used up")
+learning = { exports = { ownsTm = function(item) return item == 313 end } }
+t.equal(owns(25), 1, "with it, one is enough")
+t.equal(owns(14), 0, "of each")
 
 local room, seats = RoomBlocks.new(Corner), 0
 for _, sign in ipairs(Corner.signs) do

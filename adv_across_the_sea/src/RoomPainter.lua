@@ -4,6 +4,7 @@
 local folder = (...):gsub("[^.]+$", "")
 local Furniture = require(folder .. "Furniture")
 local HomeLight = require(folder .. "HomeLight")
+local Picture = require(folder .. "Picture")
 local PlanWalls = require(folder .. "PlanWalls")
 local ThinWalls = require(folder .. "ThinWalls")
 
@@ -12,14 +13,12 @@ RoomPainter.__index = RoomPainter
 
 local CELL, SIZE = 16, 256
 local BLACK = 0
+local STILL = { under = {}, over = {} } -- where nothing sways
 local WALL = 3 -- rows of cells, the last one walked
 
 -- What becomes of the walls and the floor of a room that has a `tint`: how
 -- much is left of each of their three tones, and what is added, of 31; `keep`: what is black stays so.
 local TINTS = {
-  burnt = { 0.16, 0.24, 0.12, add = { 3, 2, 4 }, even = true },
-  tunnel = { 0.92, 0.9, 1.3, add = { 2, 2, 5 }, keep = true },
-  cellar = { 0.74, 0.84, 1.42, add = { 0, 2, 5 }, keep = true },
   tin = { 1, 0.85, 0.74, add = { 2, 1, 0 }, keep = true },
   night = { 0.42, 0.36, 0.62, add = { 1, 1, 4 } },
 }
@@ -28,7 +27,9 @@ function RoomPainter.new(blocks, tiles)
   local room = blocks.place.room
   local self = setmetatable({ room = room, tiles = tiles, width = blocks.grid.width * CELL,
     height = blocks.grid.height * CELL, part = blocks.part, under = {}, over = {} }, RoomPainter)
-  if room.plan then
+  if room.open then
+    self.around = room.open -- its one piece draws all of the room
+  elseif room.plan then
     self:planned(assert(Furniture.plans[room.walls], room.walls))
   else
     self:walls(assert(Furniture.walls[room.walls], room.walls))
@@ -103,9 +104,15 @@ function RoomPainter:walls(style)
 end
 
 function RoomPainter:planned(style)
-  local sheet, walls = self.tiles:sheet(style.pair), PlanWalls.new(self.room.plan, style)
-  for y = 0, #self.room.plan - 1 do
-    for x = 0, #self.room.plan[1] - 1 do
+  local plan = self.room.plan
+  if style.draw then
+    self:put(self.under, style.draw(self.room).pixels, 0, 0, self.width)
+    if style.over then self:put(self.over, style.over(self.room).pixels, 0, 0, self.width) end
+    return
+  end
+  local sheet, walls = self.tiles:sheet(style.pair), PlanWalls.new(plan, style)
+  for y = 0, #plan - 1 do
+    for x = 0, #plan[1] - 1 do
       local block = walls:block(x, y)
       if block then
         self:put(self.under, sheet:layer(block, "bottom"), x * CELL, y * CELL)
@@ -114,15 +121,17 @@ function RoomPainter:planned(style)
       end
     end
   end
-  for at, color in pairs(ThinWalls.draw(self.room.plan, style.thin).pixels) do self.under[at] = color end
+  self:put(self.under, ThinWalls.tops(plan).pixels, 0, 0, self.width)
+  local function isInner(x, y) return PlanWalls.inner(plan, x, y) ~= nil end
+  self:put(self.over, ThinWalls.behind(plan, isInner).pixels, 0, 0, self.width)
 end
 
 local function tinted(color, tint)
   if tint.keep and color == BLACK then return color end
   local tones = { color % 32, math.floor(color / 32) % 32, math.floor(color / 1024) % 32 }
-  local gray, out, step = tones[1] * tint[1] + tones[2] * tint[2] + tones[3] * tint[3], 0, 1
+  local out, step = 0, 1
   for i, tone in ipairs(tones) do
-    out = out + math.min(31, math.floor((tint.even and gray or tone * tint[i]) + tint.add[i])) * step
+    out = out + math.min(31, math.floor(tone * tint[i] + tint.add[i])) * step
     step = step * 32
   end
   return out
@@ -187,28 +196,75 @@ function RoomPainter:barePiece(piece, sheet, left, top)
   self:put(self.over, rest, left, top)
 end
 
+-- A colour a tone darker.
+local function shaded(color)
+  local out = 0
+  for _, tone in ipairs({ 1, 32, 1024 }) do
+    out = out + math.floor(math.floor(color / tone) % 32 * 0.86) * tone
+  end
+  return out
+end
+
 -- The lines of floor below a piece, a tone darker.
 function RoomPainter:darken(left, top, wide, high)
   for y = top, top + high - 1 do
     for x = left, left + wide - 1 do
       local at = y * self.width + x
-      local color, out = self.under[at] or 0, 0
-      for _, tone in ipairs({ 1, 32, 1024 }) do
-        out = out + math.floor(math.floor(color / tone) % 32 * 0.86) * tone
-      end
-      self.under[at] = out
+      self.under[at] = shaded(self.under[at] or 0)
     end
   end
 end
 
+-- One that sways, of which nothing stays still: it is kept apart, by picture,
+-- layer and pixel of the room, with the cells it is ever seen in.  Its foot is
+-- under the people, and so is all of a `flat` one.
+function RoomPainter:sway(piece, left, top)
+  local foot = (piece.high - 1) * CELL
+  self.poses, self.swept = self.poses or {}, self.swept or { under = {}, over = {} }
+  for frame = 0, piece.frames - 1 do
+    local picture, pose = piece.draw(frame), self.poses[frame] or { under = {}, over = {} }
+    self.poses[frame] = pose
+    for at, color in pairs(picture.pixels) do
+      local x, y = left + at % picture.width, top + math.floor(at / picture.width)
+      local layer = not piece.flat and y - top < foot and "over" or "under"
+      if y >= 0 then
+        pose[layer][y * self.width + x] = color
+        self.swept[layer][math.floor(y / CELL) * self.width / CELL + math.floor(x / CELL)] = true
+      end
+    end
+  end
+end
+
+-- How many pictures the room has of what sways in it, and whether that is
+-- seen in a layer of a block, "under" or "over".
+function RoomPainter:frames() return self.poses and #self.poses + 1 or 0 end
+
+function RoomPainter:sways(block, layer)
+  local cell = not block.shut and block.cell -- what shuts a way stands still, and hides what sways
+  return cell and self.swept and self.swept[layer][cell.y * self.width / CELL + cell.x] or false
+end
+
+-- Whether nobody walks where a pixel of a piece is.
+local function isSolid(piece, x, y)
+  local letters = piece.solid and piece.solid[math.floor(y / CELL) + 1] or ""
+  local letter = letters:sub(math.floor(x / CELL) + 1, math.floor(x / CELL) + 1)
+  return letter == "#" or letter == "c" or letter == "p"
+end
+
 -- A piece of ours.
 function RoomPainter:drawn(piece, left, top)
+  if piece.frames then return self:sway(piece, left, top) end
   local picture = piece.draw()
-  local foot = (piece.high - 1) * CELL
+  local foot, shadow = (piece.high - 1) * CELL, Picture.color(Picture.SHADOW)
   for at, color in pairs(picture.pixels) do
     local x, y = at % picture.width, math.floor(at / picture.width)
-    local into = (y >= foot or piece.flat) and self.under or self.over
-    into[(top + y) * self.width + left + x] = color
+    local isUnder = y >= foot or piece.flat or isSolid(piece, x, y)
+    local into, to = isUnder and self.under or self.over, (top + y) * self.width + left + x
+    if color ~= shadow then
+      into[to] = color
+    elseif self.under[to] and left + x < self.width then
+      self.under[to] = shaded(self.under[to])
+    end
   end
 end
 
@@ -240,17 +296,19 @@ function RoomPainter:piece(piece, x, y)
   end
 end
 
--- The two layers of a block, as src/BlockPainter.lua gives them.
-function RoomPainter:paint(block)
+-- The two layers of a block, as src/BlockPainter.lua gives them; `frame`: in
+-- which picture of what sways, from 0.
+function RoomPainter:paint(block, frame)
   local under, over = {}, {}
+  local pose = not block.shut and self.poses and self.poses[frame or 0] or STILL
   local below, above = block.shut and self.shutUnder or self.under, block.shut and self.shutOver or self.over
   if not block.cell then
-    for at = 0, SIZE - 1 do under[at] = BLACK end
+    for at = 0, SIZE - 1 do under[at] = self.around or BLACK end
     return under, over
   end
   for at = 0, SIZE - 1 do
     local from = (block.cell.y * CELL + math.floor(at / CELL)) * self.width + block.cell.x * CELL + at % CELL
-    under[at], over[at] = below[from] or BLACK, above[from]
+    under[at], over[at] = pose.under[from] or below[from] or BLACK, pose.over[from] or above[from]
   end
   return under, over
 end

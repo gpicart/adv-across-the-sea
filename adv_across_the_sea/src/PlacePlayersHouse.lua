@@ -24,23 +24,33 @@ local waking = {
   { "walk", "mom", "look left" },
 }
 
+local NEWS = { "say", "MOM: PROF. ELM was asking for you,\n{PLAYER}. He sounded excited.\\p"
+  .. "His laboratory is the big house to\nthe west. And comb your hair!" }
+
+-- She comes to the stairs, the first time that the player goes down.
+local GOOD_MORNING = {
+  { "ifIs", "ELM", 0, yes = {
+    { "song", "MUS_HELP" },
+    { "walk", "mom", "look right", "!", "wait" },
+    { "walk", "mom", "up", "right", "look right" },
+    { "walk", "player", "down", "look left" },
+    NEWS,
+    { "walk", "mom", "left", "down", "look left" },
+    { "song" },
+  } },
+  { "var", "MOM_CAME", 1 },
+}
+
 return {
   {
     id = "JO_PLAYERS_HOUSE_1F",
     mapType = 8, -- an inside
     song = "MUS_LITTLEROOT",
-    room = { walls = "home", width = 12, height = 9 },
+    room = { walls = "oldFresh", width = 12, height = 9, mats = { 2, 4, 6, 3 } },
     things = {
-      { "sink", 0, 0 },
-      { "fridge", 2, 0 },
-      { "cupboard", 3, 0 },
-      { "window", 5, 0 },
-      { "television", 7, 0 },
-      { "stairsUp", 9, 1 },
-      { "diningTable", 2, 3 },
-      { "plant", 0, 7 },
-      { "plant", 11, 7 },
-      { "mat", 4, 8 },
+      { "oldSink", 0, 0 }, { "oldIcebox", 2, 0 }, { "chinaCupboard", 3, 0 }, { "paperWindow", 5, 0 },
+      { "oldTelevision", 7, 0 }, { "homeStairsUp", 9, 1 }, { "mealTable", 3, 4 }, { "smallPine", 0, 7 },
+      { "smallPine", 11, 7 }, { "entrance", 4, 8 },
     },
     doors = {
       { 5, 8, "down", to = "JO_NEW_BARK_TOWN", at = 2 },
@@ -49,8 +59,7 @@ return {
     people = {
       { "OBJ_EVENT_GFX_WOMAN_2", 7, 4, "left", name = "mom", talk = {
         { "ifIs", "ELM", 0, yes = {
-          { "say", "MOM: PROF. ELM was asking for you,\n{PLAYER}. He sounded excited.\\p"
-            .. "His laboratory is the big house to\nthe west. And comb your hair!" },
+          NEWS,
         }, no = {
           { "ifIs", "ELM", 1, yes = {
             { "say", "MOM: An errand for PROF. ELM?\nWith a POKéMON of your own?\\p"
@@ -61,6 +70,7 @@ return {
     },
     bed = { heal = 90, x = 7, y = 5, healer = 1, script = "waking" },
     scripts = { waking = waking },
+    scenes = { { var = "MOM_CAME", is = 0, steps = GOOD_MORNING } },
     signs = {
       { 0, 1, SINK },
       { 1, 1, SINK },
@@ -74,17 +84,10 @@ return {
     id = "JO_PLAYERS_HOUSE_2F",
     mapType = 8,
     song = "MUS_LITTLEROOT",
-    room = { walls = "home", width = 11, height = 8 },
+    room = { walls = "oldFresh", width = 11, height = 8, mats = { 3, 4, 5, 3 } },
     things = {
-      { "desk", 0, 0 },
-      { "drawers", 2, 0 },
-      { "bookcase", 3, 0 },
-      { "notes", 5, 0 },
-      { "stairsDown", 8, 1 },
-      { "gameRug", 3, 4 },
-      { "aerial", 5, 3 },
-      { "bed", 0, 4 },
-      { "plant", 10, 6 },
+      { "oldDesk", 0, 0 }, { "oldDrawers", 2, 0 }, { "oldBooks", 3, 0 }, { "oldNote", 5, 0 },
+      { "homeStairsDown", 8, 1 }, { "gameSet", 5, 3 }, { "quilts", 0, 4 }, { "smallPine", 10, 6 },
     },
     doors = { { 10, 2, "stairsDown", to = "JO_PLAYERS_HOUSE_1F", at = 2 } },
     signs = {

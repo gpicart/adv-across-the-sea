@@ -101,25 +101,44 @@ RuinWords.HALL = {
 }
 
 -- Outside, the first time somebody comes out with an UNOWN.
-local MET = {
-  { "sound", "SE_PIN" },
-  { "walk", "scholar", "!" },
-  { "walk", "player", "look right" },
-  say("Wait! That thing with you… It's one of\nthe letters on the walls!\\p"
-    .. "They're POKéMON? All of them? You\nhave to see our center, right now!"),
-  { "set", "RUINS_SCHOLAR_OFF" },
-  { "var", "RUINS", 1 },
-  { "go", "JO_RUINS_RESEARCH_CENTER", 3, 6 },
-}
-RuinWords.MET = { { "call", "unownKinds", 1, cases = { MET, MET } } }
+local function met(way)
+  return {
+    { "sound", "SE_PIN" },
+    { "walk", "scholar", way == "down" and "look up" or "look left", "!" },
+    { "walk", "player", "look " .. way },
+    say("Wait! That thing with you… It's one of\nthe letters on the walls!\\p"
+      .. "They're POKéMON? All of them? You\nhave to see our center, right now!"),
+    { "song", "MUS_RG_FOLLOW_ME" },
+    { "follow", "scholar", way, "right", "right", "right", "up", "up", "up", "right", "right", "right" },
+    { "sound", "SE_DOOR" },
+    { "walk", "scholar", "up" },
+    { "leave", "scholar" },
+    { "set", "RUINS_SCHOLAR_OFF" },
+    { "var", "RUINS", 1 },
+    { "walk", "player", "right", "up" },
+    { "go", "JO_RUINS_RESEARCH_CENTER", 3, 6 },
+  }
+end
+
+-- `way`: where he is from the player.
+function RuinWords.met(way)
+  local steps = met(way)
+  return { { "call", "unownKinds", 1, cases = { steps, steps } } }
+end
 
 -- And in the center, where he took the player.
 RuinWords.CENTER = {
   { "walk", "player", "look right" },
+  { "walk", "counter", "left" },
   say("Everybody, look! This is an UNOWN!\\p"
     .. "There's one for each letter, and it\nseems there are twenty-eight."),
+  { "walk", "reader", "!", "left", "left", "left", "down", "down" },
+  { "walk", "digger", "look right", "!", "down", "look right" },
   say("If the pictures of the chambers wake\nthem up, each one must wake others.\\p"
     .. "Come and see me when you've more of\nthem. I'll keep the count!"),
+  { "walk", "digger", "up", "look down" },
+  { "walk", "reader", "up", "up", "right", "right", "right", "look up" },
+  { "walk", "counter", "right", "look left" },
   { "clear", "RUINS_VISITORS_OFF" },
   { "var", "RUINS", 2 },
 }

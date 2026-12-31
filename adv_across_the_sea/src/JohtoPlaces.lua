@@ -70,4 +70,6 @@ return {
   { name = "DARK CAVE", maps = { "DARK_CAVE" }, under = { 14, 5 } },
   { name = "TOHJO FALLS", maps = { "TOHJO" }, under = { 22, 10 } },
   { name = "VICTORY ROAD", maps = { "VICTORY" }, under = { 24, 6 } },
+  { name = "ROUTE 28", maps = { "ROUTE_28" }, at = { { 22, 6, 2, 1 } } },
+  { name = "MT. SILVER", maps = { "MT_SILVER" }, at = { { 21, 6 } }, town = "MT_SILVER_CENTER" },
 }

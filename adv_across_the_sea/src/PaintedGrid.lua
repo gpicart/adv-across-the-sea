@@ -10,7 +10,7 @@
 --
 -- It answers what a map of letters does, but for the letters themselves.
 local folder = (...):gsub("[^.]+$", "")
-local Doorways = require(folder .. "Doorways")
+local StandingThings = require(folder .. "StandingThings")
 local WoodsAround = require(folder .. "WoodsAround")
 
 local PaintedGrid = {}
@@ -58,21 +58,7 @@ function PaintedGrid:isOpen(x, y)
 end
 
 -- The cells a thing stands on, as src/MapGrid.lua gives them.
-function PaintedGrid:solids(things)
-  local out = {}
-  for _, row in ipairs(self.place.things or {}) do self:stand(out, row, assert(things[row[1]], row[1])) end
-  Doorways.put(self.place, self.width, out)
-  return out
-end
-
-function PaintedGrid:stand(out, row, thing)
-  for y = row[3] - thing.cells[2] + 1, row[3] do
-    for x = row[2], row[2] + thing.cells[1] - 1 do out[y * self.width + x] = true end
-  end
-  for _, step in ipairs(thing.steps or {}) do
-    out[(row[3] - step[2]) * self.width + row[2] + step[1]] = step[3]
-  end
-end
+function PaintedGrid:solids(things) return StandingThings.solids(self.place, self.width, things) end
 
 -- What a cell does: { coll, elev, behavior }.
 function PaintedGrid:cell(x, y, solids)

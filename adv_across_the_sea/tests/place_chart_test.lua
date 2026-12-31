@@ -6,7 +6,7 @@ local OwnMapPicture, OwnMapRow = Kit.module("OwnMapPicture"), Kit.module("OwnMap
 local places = PlaceChart.new(Johto)
 
 -- The numbers go in saves: they never change.
-t.equal(#places.list, 48, "how many places")
+t.equal(#places.list, 50, "how many places")
 t.equal(places.list[1].number .. " " .. places.list[1].name, "1238 NEW BARK TOWN", "the first")
 t.equal(places.list[39].number .. " " .. places.list[39].name, "1276 OLIVINE LIGHTHOUSE", "the last of a lap")
 t.equal(places.list[40].number .. " " .. places.list[40].name, "1494 UNION CAVE", "the first of the next")
@@ -60,7 +60,7 @@ for number, landing in pairs(landings) do
   count = count + 1
   t.equal(places:of(landing.map).number, number, landing.map .. " is the town's")
 end
-t.equal(count, 11, "ten towns and the League")
+t.equal(count, 12, "ten towns, the League and MT. SILVER")
 t.equal(landings[1238].x .. "," .. landings[1238].y, "30,12", "in front of the player's house")
 
 -- What was seen.

@@ -1,11 +1,12 @@
 -- Route 30, north of Cherrygrove City: the house where they give BERRIES, a
 -- pond, and MR. POKéMON's at the end of a path to the right.  Further north
 -- two boys are fighting in the middle of the road until Elm has his EGG.
-local function busy(who, y, facing)
-  return { who, 7, y, facing, name = "road" .. y, hidden = "ROAD_QUIET", talk = {
-    { "say", who == "OBJ_EVENT_GFX_YOUNGSTER" and "What? This is a big fight!\nLeave me alone!"
-      or "It doesn't take its eyes off\nthe other one." },
-  } }
+local function busy(who, y, facing, talk)
+  return { who, 7, y, facing, name = "road" .. y, hidden = "ROAD_QUIET", talk = talk }
+end
+
+local function fights(species)
+  return { { "cry", species }, { "say", "It doesn't take its eyes off\nthe other one." } }
 end
 
 return {
@@ -82,16 +83,16 @@ return {
   },
   people = {
     { "OBJ_EVENT_GFX_CUT_TREE", 10, 6, "down", name = "cut1" },
-    busy("OBJ_EVENT_GFX_YOUNGSTER", 26, "up"),
-    busy("rattata", 25, "up"),
-    busy("OBJ_EVENT_GFX_PIDGEY", 24, "down"),
+    busy("OBJ_EVENT_GFX_YOUNGSTER", 26, "up", { { "say", "What? This is a big fight!\nLeave me alone!" } }),
+    busy("rattata", 25, "up", fights("RATTATA")),
+    busy("OBJ_EVENT_GFX_PIDGEY", 24, "down", fights("PIDGEY")),
     { "OBJ_EVENT_GFX_BOY", 7, 23, "down", name = "mikeyBusy", hidden = "ROAD_QUIET" },
     { "OBJ_EVENT_GFX_YOUNGSTER", 4, 28, "right", name = "joey", hidden = "ROAD_BUSY", trainer = "joey", sight = 3,
       talk = {
         { "say", "Do I need more POKéMON to win?\\p"
           .. "No! My RATTATA is in the top\npercentage of RATTATA!" },
       } },
-    { "OBJ_EVENT_GFX_BOY", 7, 23, "down", name = "mikey", hidden = "ROAD_BUSY", trainer = "mikey", sight = 4,
+    { "OBJ_EVENT_GFX_BOY", 7, 23, "down", name = "mikey", hidden = "ROAD_BUSY", trainer = "mikey", sight = 1,
       talk = {
         { "say", "Being a good TRAINER is hard work.\\p"
           .. "I'll fight everybody who goes by.\nOne of them has to lose!" },

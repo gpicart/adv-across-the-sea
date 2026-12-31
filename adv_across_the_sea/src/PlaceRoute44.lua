@@ -55,7 +55,7 @@ return {
     hunter("OBJ_EVENT_GFX_COOLTRAINER_M", "allen", 41, 15, "left", 5,
       "All those BADGES! Now I see why.\\p"
         .. "MORTY of ECRUTEAK beat me badly.\nIs he still training?"),
-    hunter("OBJ_EVENT_GFX_COOLTRAINER_F", "cybil", 31, 14, "left", 5,
+    hunter("OBJ_EVENT_GFX_COOLTRAINER_F", "cybil", 37, 14, "left", 5,
       "I fought and fought until I became\nwhat I am. It's the only way."),
     { "fruitTree", 9, 5, "down", name = "tree", talk = { { "fruit", "TREE_ROUTE_44", "ITEM_RAWST_BERRY" } } },
     ball(30, 8, "ball1", "ROUTE_44_REVIVE", "ITEM_MAX_REVIVE"),

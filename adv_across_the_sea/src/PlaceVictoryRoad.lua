@@ -7,13 +7,14 @@ end
 -- SILVER comes from the right to the cell above the player's, at column `x`.
 local function silver(x)
   local steps = { "walk", "silver" }
-  for _ = 1, 3 do steps[#steps + 1] = "up" end
+  for _ = 1, 6 do steps[#steps + 1] = "up" end
   for _ = x + 1, 20 do steps[#steps + 1] = "left" end
   steps[#steps + 1] = "up"
   local back = { "walk", "silver", "down" }
   for _ = x + 1, 20 do back[#back + 1] = "right" end
-  for _ = 1, 3 do back[#back + 1] = "down" end
+  for _ = 1, 6 do back[#back + 1] = "down" end
   return {
+    { "song", "MUS_RG_ENCOUNTER_RIVAL" },
     { "clear", "SILVER_OFF_VICTORY_ROAD" },
     { "appear", "silver" },
     { "say", "SILVER: Wait." },
@@ -22,10 +23,10 @@ local function silver(x)
     { "say", "SILVER: So you're going to the LEAGUE.\\pYou? Don't make me laugh.\\p"
       .. "I'm not who I was. I chose the best\nPOKéMON there are, and they do what I\\lsay.\\p"
       .. "Nobody can beat me now. {PLAYER}!\nI'll show you!" },
-    { "fight", "silver5", won = { { "say", "SILVER: I gave it all I had, and I\nstill couldn't…\\p"
+    { "fight", "silver5", won = { { "song", "MUS_RG_RIVAL_EXIT" },
+      { "say", "SILVER: I gave it all I had, and I\nstill couldn't…\\p"
       .. "There's something you have, and I\ndon't.\\p"
-      .. "That man with the dragons told me so.\nI think I begin to see it." } },
-      lost = { { "say", "SILVER: Humph! In the end only the\nstrong count.\\pI don't need anything else." } } },
+      .. "That man with the dragons told me so.\nI think I begin to see it." } } },
     { "say", "SILVER: I'm not giving up. I'll be the\nstrongest of all.\\p"
       .. "I'll find out why I lose, and then\nI'll look for you.\\p"
       .. "Don't you dare lose to anybody else\nuntil then!" },
@@ -33,6 +34,7 @@ local function silver(x)
     { "leave", "silver" },
     { "set", "SILVER_OFF_VICTORY_ROAD" },
     { "var", "VICTORY_ROAD", 1 },
+    { "song" },
   }
 end
 
@@ -114,22 +116,28 @@ return {
   things = {
     { "caveWay", 15, 3 }, { "caveExit", 10, 66 },
     { "ladderUp", 3, 46 }, { "ladderDown", 3, 33 }, { "ladderUp", 15, 28 }, { "ladderDown", 15, 15 },
-    { "ladderUp", 19, 30 }, { "ladderDown", 19, 17 }, { "ladderUp", 2, 24 }, { "ladderDown", 2, 9 },
+    { "ladderUp", 19, 30 }, { "ladderDown", 19, 17 }, { "ladderUp", 2, 25 }, { "ladderDown", 2, 9 },
   },
   doors = {
     { 11, 65, "down", to = "JO_LEAGUE_GATE", at = 2 },
-    { 3, 47, "ladder", to = "JO_VICTORY_ROAD", at = 3 },
+    { 3, 46, "ladder", to = "JO_VICTORY_ROAD", at = 3 },
     { 3, 33, "ladder", to = "JO_VICTORY_ROAD", at = 2 },
-    { 15, 29, "ladder", to = "JO_VICTORY_ROAD", at = 5 },
+    { 15, 28, "ladder", to = "JO_VICTORY_ROAD", at = 5 },
     { 15, 15, "ladder", to = "JO_VICTORY_ROAD", at = 4 },
-    { 19, 31, "ladder", to = "JO_VICTORY_ROAD", at = 7 },
+    { 19, 30, "ladder", to = "JO_VICTORY_ROAD", at = 7 },
     { 19, 17, "ladder", to = "JO_VICTORY_ROAD", at = 6 },
     { 2, 9, "ladder", to = "JO_VICTORY_ROAD", at = 9 },
     { 2, 25, "ladder", to = "JO_VICTORY_ROAD", at = 8 },
     { 15, 3, "opening", to = "JO_LEAGUE_PLATEAU", at = 1 },
   },
   people = {
-    { "silver", 20, 11, "down", name = "silver", hidden = "SILVER_OFF_VICTORY_ROAD" },
+    { "silver", 20, 14, "up", name = "silver", hidden = "SILVER_OFF_VICTORY_ROAD" },
+    { "OBJ_EVENT_GFX_COOLTRAINER_M", 7, 64, "right", name = "max", trainer = "maxzoe", sight = 1, talk = {
+      { "say", "MAX: We'll heal and try the LEAGUE\nagain. Third time lucky." },
+    } },
+    { "OBJ_EVENT_GFX_COOLTRAINER_F", 7, 63, "right", name = "zoe", trainer = "maxzoe", sight = 1, talk = {
+      { "say", "ZOE: They say your rival waits near\nthe exit. Somebody's always waiting." },
+    } },
     ball(5, 26, "ball1", "VICTORY_ROAD_TM", "ITEM_TM27"),
     ball(14, 46, "ball2", "VICTORY_ROAD_MAX_REVIVE", "ITEM_MAX_REVIVE"),
     ball(20, 27, "ball3", "VICTORY_ROAD_FULL_RESTORE", "ITEM_FULL_RESTORE"),

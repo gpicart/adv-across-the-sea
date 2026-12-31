@@ -1,6 +1,7 @@
 -- What is said and done in the RADIO TOWER: on a day like any other, while
 -- TEAM ROCKET has it, and afterwards.  The variable RADIO says how far it is
--- (src/JohtoStory.lua).
+-- (src/JohtoStory.lua).  The shows that give prizes are in
+-- src/RadioPrizes.lua.
 local RadioStory = {}
 
 local OVER = 5 -- of RADIO: the TOWER is free again
@@ -11,6 +12,7 @@ local function say(words) return { "say", words } end
 local function byDay(before, during, after)
   return { { "ifIs", "RADIO", 0, yes = before, no = { { "ifIs", "RADIO", OVER, yes = after, no = during } } } }
 end
+RadioStory.byDay = byDay
 
 function RadioStory.foe(who, name, x, y, facing, sight, says)
   return { who, x, y, facing, name = name, trainer = name, sight = sight, hidden = "RADIO_ROCKETS_OFF",
@@ -23,35 +25,42 @@ RadioStory.RECEPTION = byDay({ say("Welcome! The offices are upstairs,\nbut toda
   { say("Hello. I'm so sorry, but there are no\nvisits today…\\p(Help us!)") },
   { say("Welcome! Thanks to you, all is well\nagain.") })
 
-RadioStory.LUCKY = byDay({ say("Is it for the LUCKY NUMBER SHOW? The\ndrum that gives the number broke.\\p"
-    .. "As soon as it turns again, we begin!") },
-  { say("The LUCKY NUMBER? I don't feel very\nlucky today…") },
-  { say("The drum is broken, still. They sat on\nit, can you believe it?") })
+-- The three questions, and the RADIO for whoever gets them right.
+local GIVEN = {
+  say("Three out of three! For you, our\nprize…"),
+  { "ifSet", "RADIO_GIVEN", yes = {
+    say("Oh! But you have a RADIO already. Then\nit has to be this."),
+    { "item", "ITEM_NUGGET", yes = { { "set", "QUIZ_WON" }, say("We're on the air all day long. Don't\nmiss us!") },
+      no = { say("And no room for it! Come back later.") } },
+  }, no = {
+    { "got", "{PLAYER} received the RADIO!" },
+    { "set", "RADIO_GIVEN" },
+    { "set", "QUIZ_WON" },
+    say("It's in your POKéPAD now. PROF. OAK\ntalks at any hour of the day."),
+  } },
+}
+
+local function wrong(words) return { say(words .. "\nCome and try again!") } end
+
+local QUESTIONS = {
+  { "ask", "The first one! Are there POKéMON that\nonly come out at night?", yes = {
+    { "ask", "Right! Now the second one. Is FALKNER\nthe LEADER of AZALEA TOWN?",
+      yes = wrong("Oh, no! He's in VIOLET CITY."), no = {
+        { "ask", "Very good! And the last one. Does KURT\nmake BALLS by hand?", yes = GIVEN,
+          no = wrong("But he does, one by one!") } } },
+  }, no = wrong("There are! Ever heard a HOOTHOOT?") },
+}
 
 RadioStory.QUIZ = {
   { "ifSet", "RADIO_ROCKETS_OFF", yes = {
-    { "ask", "Welcome! Every day we ask our visitors\nthree questions. Shall we?", yes = {
-      { "ask", "The first one! Are there POKéMON that\nonly come out at night?", yes = {
-        { "ask", "Right! Now the second one. Is FALKNER\nthe LEADER of AZALEA TOWN?", yes = {
-          say("Oh, no! He's in VIOLET CITY. Come and\ntry again!"),
-        }, no = {
-          { "ask", "Very good! And the last one. Does KURT\nmake BALLS by hand?", yes = {
-            say("Three out of three! We'll say your\nname on the air tonight.\\p"
-              .. "What a pity that you can't hear it on\nthe road. We're working on that!"),
-          }, no = { say("But he does, one by one! Come and try\nagain.") } },
-        } },
-      }, no = { say("There are! Haven't you heard HOOTHOOT?\nCome and try again.") } },
-    }, no = { say("Another day, then!") } },
+    { "ifSet", "QUIZ_WON", yes = { say("Do you like our programs? They're on\nthe air all day long!") }, no = {
+      { "ask", "Welcome! Three questions, and a prize\nif you know the answers. Shall we?",
+        yes = QUESTIONS, no = { say("Another day, then!") } } } },
   }, no = { say("No questions today. They're the ones\nwho ask…") } },
 }
 
 RadioStory.GUARD = { say("Only those who work here go beyond\nthis point.\\p"
   .. "It wasn't like this before. Something\nis wrong with the DIRECTOR…") }
-
-RadioStory.BUENA = byDay({ say("BUENA: Hi! I'm BUENA! Every night I\nsay a PASSWORD on the air.\\p"
-    .. "Whoever remembers it wins a prize!") },
-  { say("BUENA: Today's PASSWORD?\nHELP, of course!") },
-  { say("BUENA: You were wonderful! Today's\nPASSWORD is your name!") })
 
 -- The third floor.
 
@@ -113,6 +122,7 @@ local FALSE_DIRECTOR = {
   { "say", "DIRECTOR: Y-you… Did you come to save\nme?" },
   { "walk", "falseDirector", "left", "left", "left", "up", "up" },
   { "walk", "player", "look down" },
+  { "song", "MUS_RG_ENCOUNTER_ROCKET" },
   { "say", "DIRECTOR: …Is that what you thought?\\pWrong! It's me!" },
   { "sound", "SE_M_SELF_DESTRUCT" },
   { "clear", "PETREL_OFF_TOWER" },
@@ -128,6 +138,7 @@ local FALSE_DIRECTOR = {
       .. "The real DIRECTOR is in the WAREHOUSE,\nat the far end of the UNDERGROUND.\\p"
       .. "Here, the key. You won't get that far\nanyway!" },
   } },
+  { "song", "MUS_RG_ROCKET_HIDEOUT" }, -- the TOWER is still theirs
   { "item", "ITEM_BASEMENT_KEY" },
   { "var", "RADIO", 2 },
 }
@@ -138,12 +149,17 @@ local ARCHER = {
   { "walk", "archer", "look right", "!", "wait" },
   { "walk", "archer", "right", "right" },
   { "walk", "player", "look left" },
-  { "walk", "archer", "look right" },
   { "say", "ARCHER: So you got this far. You must\nbe quite a TRAINER.\\p"
     .. "From here we call GIOVANNI, wherever\nhe is. He'll hear us, and come back.\\p"
     .. "And TEAM ROCKET will be again what it\nwas!\\p"
     .. "I won't let you spoil it." },
+  { "walk", "ariana", "!", "left", "down", "down" },
+  { "walk", "player", "look up", "wait" },
+  { "say", "ARIANA: {PLAYER}, isn't it? In the\nhideout I went easy on you.\\p"
+    .. "Not today. ARCHER, this one is for the\ntwo of us!" },
+  { "walk", "player", "look left" },
   { "fight", "archer", won = {
+    { "say", "ARIANA: You'll never understand how\ngreat TEAM ROCKET is. A pity.\\pBecause you are, too." },
     { "say", "ARCHER: So it was only a dream…\\p"
       .. "I wasn't the man for it, after all.\\p"
       .. "As GIOVANNI did three years ago, today\nI put an end to TEAM ROCKET.\\p"
@@ -152,26 +168,32 @@ local ARCHER = {
   { "walk", "player", "wait" },
   { "set", "RADIO_ROCKETS_OFF" },
   { "set", "PETREL_OFF_TOWER" },
-  { "leave", "archer" },
-  { "leave", "ariana" },
+  { "dark", { "leave", "archer" }, { "leave", "ariana" } },
   { "clear", "CITY_AWAY" },
   { "clear", "TOWER_GUARD_ASIDE_OFF" },
   { "var", "RADIO", OVER },
   { "song" },
   { "clear", "DIRECTOR_OFF_TOWER" },
   { "appear", "director" },
-  { "walk", "director", "down", "right", "right", "right", "right", "down", "down" },
+  { "sound", "SE_EXIT" },
+  { "walk", "director", "right", "down", "right", "right", "right", "right", "down", "down" },
   { "walk", "player", "look up" },
   { "say", "DIRECTOR: {PLAYER}! You did it! The\nTOWER is free, and all of us, too.\\p"
     .. "And the POKéMON of the whole country.\nHow can I thank you?\\p"
     .. "This is small, but take it." },
   { "item", "ITEM_CLEAR_BELL" },
+  { "ifSet", "RADIO_GIVEN", no = {
+    say("DIRECTOR: And you don't have a RADIO?\nHow did you know, then? Here!"),
+    { "got", "{PLAYER} received the RADIO!" },
+    { "set", "RADIO_GIVEN" },
+  } },
   { "say", "DIRECTOR: Before this TOWER there was\nan old one here, all creaks.\\p"
     .. "We found that bell when we dug.\\p"
     .. "They say that all kinds of POKéMON\nlived here once. Maybe it has to do\\lwith the TIN TOWER of ECRUTEAK.\\p"
     .. "Ah! I heard them whisper something\nabout that one…\\p"
     .. "I'd go and have a look, if I were you.\nI'll be in my office!" },
-  { "walk", "director", "up", "up", "left", "left", "left", "left", "up" },
+  { "walk", "director", "up", "up", "left", "left", "left", "left", "up", "left" },
+  { "sound", "SE_EXIT" },
   { "leave", "director" },
   { "set", "DIRECTOR_OFF_TOWER" },
   { "clear", "DIRECTOR_OFF_OFFICE" },
@@ -205,15 +227,14 @@ function RadioStory.topPeople()
       say("PETREL: They told me I was born for\nthe stage. And to lose…"),
     } },
     { "archer", 14, 6, "left", name = "archer", hidden = "RADIO_ROCKETS_OFF", talk = { say("ARCHER: …") } },
-    { "ariana", 18, 3, "left", name = "ariana", trainer = "ariana2", sight = 3, hidden = "RADIO_ROCKETS_OFF", talk = {
-      say("ARIANA: {PLAYER}, isn't it?\\p"
-        .. "You'll never understand how great TEAM\nROCKET is. A pity.\\pBecause you are, too."),
+    { "ariana", 18, 3, "left", name = "ariana", hidden = "RADIO_ROCKETS_OFF", talk = {
+      say("ARIANA: ARCHER is waiting for you.\nAnd so am I."),
     } },
     { "OBJ_EVENT_GFX_ROCKER", 14, 7, "left", name = "ben", hidden = "CITY_AWAY", talk = {
       say("BEN: Do you like our music?"),
     } },
     { "OBJ_EVENT_GFX_GENTLEMAN", 4, 7, "up", name = "directorSeated", hidden = "DIRECTOR_OFF_OFFICE", talk = DIRECTOR },
-    { "OBJ_EVENT_GFX_GENTLEMAN", 13, 2, "down", name = "director", hidden = "DIRECTOR_OFF_TOWER",
+    { "OBJ_EVENT_GFX_GENTLEMAN", 12, 2, "down", name = "director", hidden = "DIRECTOR_OFF_TOWER",
       talk = { say("DIRECTOR: …") } },
     { "OBJ_EVENT_GFX_ITEM_BALL", 9, 6, "down", name = "ball", hidden = "TOWER_ULTRA_BALL", found = "ITEM_ULTRA_BALL" },
   }

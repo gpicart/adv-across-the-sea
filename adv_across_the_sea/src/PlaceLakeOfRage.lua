@@ -7,7 +7,7 @@ end
 local RED_ONE = {
   { "cry", "GYARADOS" },
   { "say", "GYARADOS: Gyaaaaaah!" },
-  { "wild", "GYARADOS", 30, shiny = true },
+  { "wild", "GYARADOS", 35, shiny = true },
   { "set", "RED_GYARADOS_GONE" },
   { "leave", "red" },
   { "say", "It left something behind…" },
@@ -15,16 +15,23 @@ local RED_ONE = {
   { "ifIs", "ROCKETS", 0, yes = {
     { "var", "ROCKETS", 1 },
     { "clear", "LANCE_OFF_LAKE" },
+    { "place", "lance", 21, 37 },
     { "appear", "lance" },
+    { "walk", "lance", "up", "up", "up", "up", "up", "up", "up" },
+    { "place", "lance", 21, 30 },
     { "say", "Somebody is watching you from the\nshore…" },
   } },
 }
+
+-- Down to ROUTE 43, until he is not seen.
+local TO_THE_ROAD = { "down", "down", "down", "down", "down", "down", "down", "down" }
 
 local GOES = {
   { "say", "LANCE: Good! Somebody is making the\nMAGIKARP of this LAKE evolve.\\p"
     .. "I think it's a strange signal on the\nradio, and it comes from MAHOGANY.\\p"
     .. "I'll be waiting for you there,\n{PLAYER}. Look for the odd shop!" },
-  { "walk", "lance", "down", "down", "down", "down", "down", "down" },
+  { "ifFacing", "up", yes = { { "walk", "lance", "left", unpack(TO_THE_ROAD) } },
+    no = { { "walk", "lance", unpack(TO_THE_ROAD) } } },
   { "leave", "lance" },
   { "set", "LANCE_OFF_LAKE" },
   { "clear", "LANCE_OFF_SHOP" },
@@ -52,8 +59,8 @@ local WESLEY = {
       { "say", "WESLEY: You found me, so you've met\nmy brothers and sisters.\\p"
         .. "Or were you just lucky?" },
     }, no = {
-      { "say", "WESLEY: How do you do? Today is\nWednesday, so I'm WESLEY of Wednesday.\\p"
-        .. "Pleased to meet you. Please, take\nthis." },
+      { "say", "WESLEY: Good day! If it's Wednesday,\nyou'll find WESLEY here.\\p"
+        .. "I bring something for whoever comes\nthis far." },
       { "item", "ITEM_BLACK_BELT" },
       { "set", "WESLEY_GAVE" },
       { "say", "WESLEY: A BLACK BELT. It makes the\nmoves of FIGHTING POKéMON stronger." },
@@ -99,7 +106,7 @@ return {
     tt,bbbbbtttt,,oooooooooooobb,,,,,b^^^^^^^^^^
     tt,bbbttttttttoooooo,,,,,,,,ff,btt^^^^^^^^^^
     tt,,bbtttttttt,,oooo,i..,,,,,,bbtt^^^^^^^^^^
-    tt,,,,,,bbbbttttb,,,,,..ff,,,,,,tt^^^^^^^^^^
+    tt,,,,,,,,,,ttttb,,,,,..ff,,,,,,tt^^^^^^^^^^
     ttbbvvv,bbbbttttb,..........bb,,tt^^^^^^^^^^
     ttbb,,,,bbttttttb,..........,,,,^^^^^^^^^^^^
     ttbbv,vvbbttttttb,....,,,i,,,,,,^^^^^^^^^^^^
@@ -137,7 +144,8 @@ return {
       { "ifSet", "RED_GYARADOS_GONE", yes = {
         { "say", "You met the red one? Then I didn't\ndream it!" },
       }, no = {
-        { "say", "I saw a red GYARADOS in the LAKE!\\pBut aren't they blue?" },
+        { "say", "Something red jumped out of the LAKE!\nA GYARADOS, as big as a house!\\p"
+          .. "I thought they only came in blue." },
       } },
     } },
     { "OBJ_EVENT_GFX_MAN", 36, 15, "up", name = "reader", talk = {
@@ -147,7 +155,7 @@ return {
       "I'm a great angler and a terrible\nTRAINER…"),
     trainer("OBJ_EVENT_GFX_FISHER", "raymond", 24, 28, "down", 2,
       "Why don't I ever get a good one?"),
-    trainer("OBJ_EVENT_GFX_COOLTRAINER_M", "aaron", 4, 17, "left", 4,
+    trainer("OBJ_EVENT_GFX_COOLTRAINER_M", "aaron", 38, 13, "up", 4,
       "You and your POKéMON grow by\nbattling, over and over."),
     trainer("OBJ_EVENT_GFX_COOLTRAINER_F", "lois", 36, 9, "down", 4,
       "Now that I think of it, I once saw a\npink BUTTERFREE."),

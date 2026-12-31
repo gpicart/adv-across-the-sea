@@ -1,0 +1,98 @@
+-- The wall at the back of the sages' hall (src/SagesHall.lua): plaster and
+-- windows of paper between red posts, and in its middle the gate, open, with
+-- the maples of the way to the TIN TOWER behind it.
+local folder = (...):gsub("[^.]+$", "")
+local GymRoom = require(folder .. "GymRoom")
+local HallWall = require(folder .. "HallWall")
+
+local SagesGate = {}
+
+local WALL = 48
+local INK, RED, PLASTER, GOLD = HallWall.INK, HallWall.RED, HallWall.PLASTER, GymRoom.GOLD
+local post = HallWall.post
+local PAPER = { { 255, 255, 239 }, { 247, 239, 206 } }
+local MAPLE = { { 255, 181, 107 }, { 247, 132, 74 }, { 222, 90, 57 }, { 173, 49, 49 } }
+local AMBER = { { 255, 239, 132 }, { 255, 206, 82 }, { 231, 156, 57 }, { 189, 107, 41 } }
+local GRASS = { { 123, 206, 140 }, { 82, 173, 123 } }
+local SAND = { { 247, 231, 148 }, { 231, 206, 115 } }
+SagesGate.INK, SagesGate.RED, SagesGate.MAPLE, SagesGate.AMBER = INK, RED, MAPLE, AMBER
+SagesGate.LEFT = 99 -- where the way out begins; it ends as far from the other side
+
+local SMALL = { { ".a.a", "aaaa", ".aab", "b..." }, { "aa..", "aaab", ".ab.", "...b" } }
+
+-- A leaf that has come in, lying in one of two ways.
+function SagesGate.leaf(c, x, y, way)
+  local tones = way == 1 and MAPLE or AMBER
+  c:stamp(SMALL[way], { a = tones[2], b = tones[4] }, x, y)
+end
+
+-- A maple: its crown in clumps, each with its light and its edge.
+local function maple(c, x, y, tones)
+  c:box(INK, x - 2, y + 7, 4, 8)
+  c:box({ 148, 90, 74 }, x - 1, y + 7, 2, 8)
+  local crown = { { x, y - 5, 6 }, { x - 5, y + 1, 6 }, { x + 5, y + 1, 6 }, { x, y + 3, 6 } }
+  c:balls({ tones[3], tones[2], tones[1] }, crown, { edge = tones[4], leaves = 0.35, soft = 0 })
+end
+
+-- What is seen out of the gate: the way, that goes off between the trees.
+local function outside(c)
+  local left, right = SagesGate.LEFT, c.width - 1 - SagesGate.LEFT
+  c:box(MAPLE[4], left, 8, right - left + 1, 24)
+  c:box(GRASS[1], left, 30, right - left + 1, WALL - 30)
+  for x = left + 1, right, 7 do c:box(GRASS[2], x, 42 + x % 3, 2, 1) end
+  for y = 30, WALL - 1 do
+    local half = 7 + math.floor((y - 30) * 0.5)
+    c:box(SAND[1], 120 - half, y, half * 2, 1)
+    c:dot(SAND[2], 120 - half, y)
+    c:dot(SAND[2], 119 + half, y)
+    if y % 4 == 0 then c:box(SAND[2], 114 + y % 3 * 5, y, 2, 1) end
+  end
+  maple(c, 112, 19, AMBER)
+  maple(c, 128, 19, AMBER)
+  maple(c, 102, 26, MAPLE)
+  maple(c, 138, 26, MAPLE)
+end
+
+local function window(c, x)
+  c:boxes({ { INK, 0, 12, 35, 20 }, { RED[3], 1, 13, 33, 18 }, { PAPER[1], 2, 14, 31, 16 },
+    { PAPER[2], 2, 14, 31, 2 } }, x)
+  for bar = 7, 27, 5 do c:box(PLASTER[3], x + bar, 14, 1, 16) end
+  c:boxes({ { PLASTER[3], 2, 19, 31, 1 }, { PLASTER[3], 2, 24, 31, 1 }, { RED[3], 17, 13, 1, 18 },
+    { INK, -1, 31, 37, 3 }, { RED[1], 0, 32, 35, 1 } }, x)
+end
+
+local STREAMER = { "kwwk.", "kwwk.", ".kwwk", ".kwwk", "kwwk.", "kwwk.", ".kk.." }
+
+-- The rope of straw that marks the way as sacred, thicker in its middle.
+local function rope(c)
+  local left, right = SagesGate.LEFT, c.width - 1 - SagesGate.LEFT
+  for x = left, right do
+    local far = math.abs(x - 119.5) / (right - 119.5)
+    local top, thick = 9 + math.floor(4 * (1 - far * far) + 0.5), far > 0.6 and 3 or 4
+    c:box(INK, x, top - 1, 1, thick + 2)
+    for line = 0, thick - 1 do c:dot(GOLD[(x + line) % 4 == 0 and 3 or line == 0 and 1 or 2], x, top + line) end
+  end
+  for _, x in ipairs({ 108, 127 }) do
+    c:stamp(STREAMER, { w = PAPER[1], k = INK }, x, 16)
+  end
+end
+
+function SagesGate.draw(c)
+  local wide, left = c.width, SagesGate.LEFT
+  HallWall.plaster(c)
+  outside(c)
+  window(c, 12)
+  window(c, wide - 47)
+  HallWall.beam(c)
+  rope(c)
+  for _, x in ipairs({ 0, 51 }) do
+    post(c, x, 8)
+    post(c, wide - 8 - x, 8)
+  end
+  post(c, left - 11, 11)
+  post(c, wide - left, 11)
+  -- The sill.
+  c:boxes({ { INK, 0, 0, wide - left * 2, 4 }, { PLASTER[2], 0, 1, wide - left * 2, 2 } }, left, WALL - 3)
+end
+
+return SagesGate

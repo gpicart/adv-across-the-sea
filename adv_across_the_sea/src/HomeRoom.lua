@@ -7,7 +7,7 @@ local HomeHours = require(folder .. "HomeHours")
 
 local HomeRoom = {}
 
-local CELL, WALL = 16, HomeCanvas.WALL
+local CELL = 16
 local BLACK = { 0, 0, 0 }
 local INK, WHITE, RED, BOARD, OAK = HomeCanvas.INK, HomeCanvas.WHITE, HomeCanvas.RED, HomeCanvas.BOARD, HomeCanvas.OAK
 local GOLD, QUILT = HomeCanvas.GOLD, HomeCanvas.QUILT
@@ -15,25 +15,6 @@ local PAPER = { { 255, 247, 222 }, { 255, 239, 198 }, { 222, 198, 148 } }
 local PANEL = { { 181, 222, 173 }, { 140, 198, 148 }, { 99, 156, 123 }, { 66, 115, 99 } }
 local SKY = { { 222, 247, 255 }, { 165, 222, 247 }, { 115, 189, 239 } }
 local GRASS = { { 156, 222, 123 }, { 90, 173, 107 } }
-
--- Boards of 8 lines; each row's ends are elsewhere, and some are lighter.
-local function floor(c)
-  for y = WALL, c.height - CELL - 1 do
-    local row, line = math.floor(y / 8), y % 8
-    local shift = row * 29 % 64
-    for x = 0, c.width - 1 do
-      local along = (x + shift) % 64
-      local board = math.floor((x + shift) / 64) + row * 3
-      local tone = board % 4 == 0 and 1 or 2
-      if line == 7 or along == 0 then tone = 3 end
-      if line == 0 and along > 1 then tone = 1 end
-      if line == 4 and board % 3 == 1 and along > 14 and along < 24 + board % 3 * 8 then tone = 3 end
-      c:dot(BOARD[tone], x, y)
-    end
-  end
-  c:box(BOARD[4], 0, WALL, c.width, 2)
-  c:box(BOARD[3], 0, WALL + 2, c.width, 2)
-end
 
 local LEAF = { ".a", "a." }
 
@@ -109,7 +90,7 @@ function HomeRoom.draw(room, part)
   local hour = HomeHours.of(part)
   return HomeCanvas.picture(room.width * CELL, (room.height + 1) * CELL, function(c)
     c:box(BLACK, 0, 0, c.width, c.height)
-    floor(c)
+    HomeCanvas.floor(c, BOARD)
     wall(c)
     window(c, 6, hour)
     window(c, 167, hour, true)

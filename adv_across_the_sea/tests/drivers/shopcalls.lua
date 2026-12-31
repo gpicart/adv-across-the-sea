@@ -22,6 +22,7 @@ end
 local function setup()
   local exports = Kit.game.mods.exports
   calls, hasShops = exports.adv_across_the_sea.tests.calls, exports.adv_movesets ~= nil
+  if calls.own.radio then calls.own.radio.give() end -- nobody calls about it
   print(hasShops and "with Advance Movesets" or "without Advance Movesets")
   if not hasShops then onlyShops() end
 end

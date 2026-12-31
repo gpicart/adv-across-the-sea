@@ -1,5 +1,10 @@
 -- The insides of Azalea Town and the CENTER of Route 32.
-local TownInsides = require((...):gsub("[^.]+$", "") .. "TownInsides")
+local folder = (...):gsub("[^.]+$", "")
+local GsBallStory = require(folder .. "GsBallStory")
+local HoleFloor = require(folder .. "HoleFloor")
+local TownInsides = require(folder .. "TownInsides")
+local WayLists = require(folder .. "WayLists")
+local step, times = WayLists.step, WayLists.times
 local TOWN = "JO_AZALEA_TOWN"
 local INSIDE = 8
 
@@ -31,6 +36,22 @@ local ALWAYS = {
     .. "Each colour makes a different BALL.\nBring me some!" },
 }
 
+-- What he does once the SLOWPOKE are safe.
+local WORK = { { "call", "kurtWork", cases = { ASKS, {
+  { "say", "KURT: I'm at it, I'm at it! Come back\ntomorrow for your {STR_VAR_1}." },
+}, GIVES }, no = ALWAYS } }
+
+-- Out by the door, round whoever stands before him, who sees him go.
+local function toDoor(...)
+  return {
+    step({ "walk", "kurt" }, ...),
+    { "walk", "player", "look down" },
+    { "walk", "kurt", "down" },
+    { "sound", "SE_EXIT" },
+    { "leave", "kurt" },
+  }
+end
+
 local kurt = {
   { "ifIs", "WELL", 0, yes = {
     { "say", "KURT: Hm? And who are you?\\p"
@@ -39,17 +60,12 @@ local kurt = {
       .. "They broke up, that's what everybody\nsaid. But they're in our well!\\p"
       .. "They cut off the SLOWPOKE's tails to\nsell them. I'll give them something!\\p"
       .. "Hold on, SLOWPOKE! KURT is coming!" },
-    { "sound", "SE_EXIT" },
-    { "leave", "kurt" },
+    { "ifFacing", "up", yes = toDoor({ "left" }, times(4, "down"), { "right" }), no = toDoor(times(4, "down")) },
     { "set", "KURT_OUT" },
     { "set", "WELL_OPEN" },
     { "clear", "KURT_IN_WELL" },
     { "var", "WELL", 1 },
-  }, no = {
-    { "call", "kurtWork", cases = { ASKS, {
-      { "say", "KURT: I'm at it, I'm at it! Come back\ntomorrow for your {STR_VAR_1}." },
-    }, GIVES }, no = ALWAYS },
-  } },
+  }, no = GsBallStory.kurt(WORK) },
 }
 
 local HERO = {
@@ -92,6 +108,15 @@ local MASTER = {
   } },
 }
 
+-- What there is to look at in KURT's workshop.
+local HEARTH = "The fire where the metal of the BALLS\nis softened. It never goes out."
+local TOOLS = "Hammers, a saw, chisels… Every handle\nis worn to the shape of one hand."
+local SHELVES = "BALLS that KURT has finished. There\naren't two alike."
+local STRINGS = "APRICORNS, hung up to dry."
+local BOOKS = "Books on wood, on metal, and on what\neach POKéMON is afraid of."
+local TABLE = "An APRICORN, cut, hollowed, painted…\nand at the end, a BALL."
+local BASKETS = "Baskets of APRICORNS, one for each\ncolour."
+
 return {
   TownInsides.center("JO_ROUTE_32_CENTER", "JO_ROUTE_32", 1, 3, {
     { "OBJ_EVENT_GFX_FISHER", 10, 6, "right", name = "angler", talk = {
@@ -120,7 +145,7 @@ return {
     } },
   }),
   TownInsides.mart("JO_AZALEA_MART", TOWN, 3, { { "shop", "azalea" } }, {
-    { "OBJ_EVENT_GFX_COOLTRAINER_M", 7, 5, "down", restless = true, talk = {
+    { "OBJ_EVENT_GFX_COOLTRAINER_M", 6, 5, "right", restless = true, talk = {
       { "say", "GREAT BALLS aren't sold here. I've\nasked. Twice." },
     } },
     { "OBJ_EVENT_GFX_BUG_CATCHER", 9, 3, "up", talk = {
@@ -131,30 +156,27 @@ return {
     id = "JO_KURTS_HOUSE",
     mapType = INSIDE,
     song = "MUS_RG_FUCHSIA",
-    room = { walls = "wooden", width = 13, height = 9 },
-    things = {
-      { "woodenBookcase", 0, 0 },
-      { "woodenWindow", 3, 0 },
-      { "painting", 6, 0 },
-      { "woodenCupboard", 8, 0 },
-      { "woodenSink", 11, 0 },
-      { "woodenTable", 6, 4 },
-      { "plant", 0, 7 },
-      { "plant", 12, 7 },
-      { "mat", 3, 8 },
-    },
+    room = { open = HoleFloor.COLOR, width = 15, height = 9 }, -- drawn by src/KurtsWorkshop.lua
+    things = { { "kurtsWorkshop", 0, 0 }, { "mat", 3, 8 } },
     doors = { { 4, 8, "down", to = TOWN, at = 1 } },
     people = {
       { "kurt", 4, 3, "down", hidden = "KURT_OUT", talk = kurt },
-      { "OBJ_EVENT_GFX_LITTLE_GIRL", 10, 4, "left", talk = GIRL },
-      { "OBJ_EVENT_GFX_SLOWPOKE", 10, 6, "left", hidden = "SLOWPOKE_AWAY", talk = {
+      { "OBJ_EVENT_GFX_LITTLE_GIRL", 11, 4, "left", talk = GIRL },
+      { "OBJ_EVENT_GFX_SLOWPOKE", 11, 6, "left", hidden = "SLOWPOKE_AWAY", talk = {
+        { "cry", "SLOWPOKE" },
         { "say", "SLOWPOKE: … Yawn?" },
       } },
     },
     signs = {
-      { 0, 1, "Books on wood, on metal, and on what\neach POKéMON is afraid of." },
-      { 1, 1, "Books on wood, on metal, and on what\neach POKéMON is afraid of." },
-      { 6, 1, "A photo: a young PROF. OAK with a\nBALL, and KURT not smiling." },
+      { 0, 2, HEARTH }, { 1, 2, HEARTH }, { 2, 2, HEARTH },
+      { 3, 2, TOOLS }, { 5, 2, TOOLS }, { 6, 2, TOOLS }, { 7, 2, TOOLS },
+      { 8, 2, SHELVES }, { 9, 2, SHELVES }, { 10, 2, SHELVES },
+      { 11, 2, STRINGS },
+      { 12, 2, "A photo: a young PROF. OAK with a\nBALL, and KURT not smiling." },
+      { 13, 2, BOOKS }, { 14, 2, BOOKS },
+      { 1, 4, "An anvil. What's on it is still red.\nBetter not touch it." },
+      { 6, 5, TABLE }, { 7, 5, TABLE }, { 8, 5, TABLE }, { 6, 6, TABLE }, { 7, 6, TABLE }, { 8, 6, TABLE },
+      { 0, 5, BASKETS }, { 1, 6, BASKETS }, { 2, 6, BASKETS }, { 2, 7, BASKETS },
     },
     scenes = { { var = "WELL", is = 2, steps = HERO } },
   },
@@ -162,14 +184,16 @@ return {
     id = "JO_CHARCOAL_KILN",
     mapType = INSIDE,
     song = "MUS_RG_FUCHSIA",
-    room = { walls = "wooden", width = 10, height = 8 },
+    room = { walls = "oldClay", width = 10, height = 8 },
     things = {
-      { "stove", 0, 0 },
-      { "woodenWindow", 3, 0 },
-      { "woodenBookcase", 8, 0 },
-      { "woodenTable", 4, 3 },
-      { "plant", 0, 6 },
-      { "mat", 3, 7 },
+      { "clayStove", 0, 0 },
+      { "bales", 2, 0 },
+      { "paperWindow", 5, 0 },
+      { "oldBooks", 8, 0 },
+      { "hearth", 5, 2 },
+      { "bales", 0, 4 },
+      { "smallPine", 9, 6 },
+      { "entrance", 3, 7 },
     },
     doors = { { 4, 7, "down", to = TOWN, at = 5 } },
     people = {

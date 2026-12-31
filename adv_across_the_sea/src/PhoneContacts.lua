@@ -18,6 +18,7 @@ local folder = (...):gsub("[^.]+$", "")
 local Mapmaker = require(folder .. "Mapmaker")
 local MapmakerPictures = require(folder .. "MapmakerPictures")
 local PhoneWords = require(folder .. "PhoneWords")
+local RocketTrio = require(folder .. "RocketTrio")
 
 local PhoneContacts = {}
 PhoneContacts.__index = PhoneContacts
@@ -28,6 +29,10 @@ local HEARD = "phoneHeard" -- in the save: the last thing each one said
 
 local ATLAS = { id = "atlas", name = Mapmaker.NAME, place = "Drawing somewhere", kind = "mapmaker",
   picture = { front = MapmakerPictures.NUMBER } }
+
+-- JESSIE, who leaves her number by accident (src/RocketRematch.lua).
+local ROCKET = { id = "rocket", name = "JESSIE", place = "VIRIDIAN CITY", kind = "rocket",
+  picture = { front = RocketTrio.PICTURES.jessie.number } }
 
 local function dayCare(id, place, home, person, single)
   return { id = id, name = DayCares.NAME, place = place, kind = "dayCare", single = single,
@@ -42,7 +47,7 @@ PhoneContacts.PEOPLE = {
       picture = { home = "FR_PLAYERS_HOUSE_1F", person = 1, facing = "left" } },
     { id = "kanto.professor", name = "PROF. OAK", place = "PALLET TOWN", kind = "professor",
       picture = { file = "oak" } },
-    ATLAS,
+    ATLAS, ROCKET,
     dayCare("kanto.dayCareRoute5", "ROUTE 5", "FR_ROUTE_5_POKEMON_DAY_CARE", 1, true),
     dayCare("kanto.dayCare", "FOUR ISLAND", "FR_FOUR_ISLAND", 1),
   },
@@ -52,14 +57,17 @@ PhoneContacts.PEOPLE = {
       picture = { home = "JO_PLAYERS_HOUSE_1F", person = 1, facing = "down" } },
     { id = "johto.professor", name = "PROF. ELM", place = "NEW BARK TOWN", kind = "professor",
       picture = { home = "JO_ELMS_LAB", person = 1, facing = "down" } },
-    ATLAS,
+    ATLAS, ROCKET,
+    { id = "johto.buena", name = "BUENA", place = "GOLDENROD CITY", kind = "buena",
+      picture = { home = "JO_RADIO_TOWER_2F", person = 10, facing = "down" } },
+    dayCare("johto.dayCare", "ROUTE 34", "JO_ROUTE_34", 1),
   },
 }
 
 -- `own`: progress (src/PhoneProgress.lua, by region), trainers
 -- (src/Rematches.lua, by region; not every one has them), save, dayCares
--- (src/DayCares.lua), mothers (src/Mothers.lua), and mapmaker(), which says how far ATLAS is, or nil
--- before he is met.
+-- (src/DayCares.lua), mothers (src/Mothers.lua), buena (src/BuenaShow.lua), mapmaker(), which says
+-- how far ATLAS is, or nil before he is met, and rocket(), the same for JESSIE.
 function PhoneContacts.new(engine, own)
   return setmetatable({ engine = engine, own = own }, PhoneContacts)
 end
@@ -96,7 +104,20 @@ function SAYS.mapmaker(self)
   return row and { words = row.says, battle = row.battle }
 end
 
+function SAYS.rocket(self)
+  local row = PhoneWords.rocket[self.own.rocket and self.own.rocket()]
+  return row and { words = row.says, battle = row.battle }
+end
+
 function SAYS.dayCare(self, region, _, person) return self.own.dayCares:says(region, person) end
+
+-- Whoever filled her BLUE CARD has her number.
+function SAYS.buena(self)
+  local buena = self.own.buena
+  if not buena:isFriend() then return end
+  local word = buena:password()
+  return { words = PhoneWords.buena[buena:isDone() and "done" or "open"]:gsub("{FIRST}", word:sub(1, 1)) }
+end
 
 function PhoneContacts:heard(id) return (self.own.save:get(HEARD) or {})[id] end
 

@@ -7,10 +7,13 @@
 local J = dofile(debug.getinfo(1, "S").source:match("^@(.*/)") .. "johto_kit.lua")
 local Kit, beat, flag, var, has = J.Kit, J.beat, J.flag, J.var, J.has
 local U, M = Kit.U, Kit.M
+local Shop = require("src.ui.game3.shop_menu")
 local ROAD_38, ROAD_39, SEA_40, SEA_41 = "JO_ROUTE_38", "JO_ROUTE_39", "JO_ROUTE_40", "JO_ROUTE_41"
 local PORT, ISLAND, STEEL, DOJO = "JO_OLIVINE_CITY", "JO_CIANWOOD_CITY", "JO_OLIVINE_GYM", "JO_CIANWOOD_GYM"
+local MEDICINE = "JO_CIANWOOD_PHARMACY"
 local BARN, HOUSE = "JO_MOOMOO_BARN", "JO_MOOMOO_FARMHOUSE"
 local SURF, STRENGTH = 57, 70 -- the numbers of the moves
+local BROKEN = 6 -- the number of the boulder that CHUCK throws
 local STILL = 30 -- frames for a picture to settle
 
 local function floor(number) return "JO_LIGHTHOUSE_" .. number .. "F" end
@@ -83,7 +86,9 @@ local function farm()
   Kit.equal(has("ITEM_ORAN_BERRY") + has("ITEM_SITRUS_BERRY"), 1, "one is left")
   talkTo(BARN, 6, 5, "up")
   Kit.go(HOUSE, 4, 4, "up")
-  Kit.press("a", M.Boxes.isOpen, 20)
+  Kit.press("a", function() return Shop.open end, 40)
+  Kit.equal(Shop._status, "Welcome! What can I get for you?", "the farmer's greeting stays")
+  U.wait(STILL)
   Kit.shot("farmer")
   Kit.finish("b")
   talkTo(HOUSE, 8, 5, "right", "farmer-wife")
@@ -108,11 +113,11 @@ local function town()
   Kit.waitFor(function() return M.Map.current == PORT and not M.Warp._busy end, 300)
   Kit.equal(M.Map.current, PORT, "out of the port")
   Kit.shot("port-out")
-  talkTo("JO_OLIVINE_MART", 7, 6, "up", "mart")
+  talkTo("JO_OLIVINE_MART", 6, 6, "up", "mart")
   talkTo("JO_OLIVINE_CENTER", 9, 5, "right", "center")
 end
 
--- Onto the steps of a floor, from the cell before them.
+-- Up the stairs of a floor, from their door's cell.
 local function climb(from, x, y, way, to)
   Kit.go(floor(from), x, y, way)
   Kit.step(way)
@@ -135,10 +140,10 @@ local function tower()
   look(floor(4), { { 7, 6 }, { 13, 7 } }, "tower-4")
   look(floor(5), { { 8, 13 }, { 13, 6 } }, "tower-5")
   look(floor(6), { { 7, 9 } }, "tower-6")
-  climb(1, 1, 10, "down", 2) climb(2, 4, 3, "left", 3) climb(3, 11, 4, "up", 4) climb(4, 1, 6, "up", 5)
+  climb(1, 1, 10, "left", 2) climb(2, 3, 2, "left", 3) climb(3, 11, 3, "left", 4) climb(4, 1, 5, "left", 5)
   fall(5, 14, 6, "down")
   Kit.shot("tower-fallen")
-  climb(3, 6, 5, "right", 4) climb(4, 7, 6, "down", 5) climb(5, 7, 14, "down", 6)
+  climb(3, 7, 5, "left", 4) climb(4, 7, 6, "right", 5) climb(5, 8, 14, "right", 6)
   fall(4, 6, 4, "up")
   beat(floor(2), "huey")
   beat(floor(2), "alfred")
@@ -146,10 +151,33 @@ local function tower()
   beat(floor(5), "ernest")
 end
 
+-- He sells over his counter.  Whoever saved where it stands now walks out, and
+-- so does whoever goes behind it.
+local function pharmacy()
+  Kit.go(MEDICINE, 4, 5, "up")
+  Kit.tap("a", 60)
+  Kit.check(Kit.wasSaid("What do you need?"), "the PHARMACIST talks over his counter")
+  Kit.press("a", Shop.isOpen, 40)
+  Kit.check(Shop.isOpen(), "and sells")
+  U.wait(STILL)
+  Kit.shot("pharmacy-shop")
+  Kit.press("b", function() return not Shop.isOpen() end, 20)
+  Kit.finish("b")
+  Kit.go(MEDICINE, 4, 5, "up")
+  Kit.check(not Kit.step("up"), "nobody walks through the counter")
+  for _, x in ipairs({ 2, 3, 4, 5, 6 }) do
+    Kit.go(MEDICINE, x, 4, "down")
+    Kit.saveAndContinue()
+    Kit.check(Kit.step("down"), "out of the counter from " .. x .. ",4")
+  end
+  Kit.go(MEDICINE, 6, 3, "right")
+  Kit.check(Kit.step("right"), "and from behind it")
+end
+
 local function amphy()
   talkTo(floor(6), 6, 9, "up", "jasmine-asks")
   Kit.equal(var("AMPHY"), 1, "she asks for the medicine")
-  Kit.go("JO_CIANWOOD_PHARMACY", 4, 4, "up")
+  Kit.go(MEDICINE, 4, 5, "up")
   Kit.shot("pharmacy")
   Kit.tap("a", 60)
   Kit.finish("a")
@@ -163,9 +191,9 @@ local function amphy()
 end
 
 local function gym()
-  Kit.go(STEEL, 6, 14, "up")
+  Kit.go(STEEL, 13, 17, "up")
   Kit.shot("steel-gym")
-  talkTo(STEEL, 7, 14, "right", "steel-guide")
+  talkTo(STEEL, 14, 17, "right", "steel-guide")
   Kit.setFlag(J.flagId("JASMINE_OFF_GYM"), false)
   beat(STEEL, "jasmine")
   Kit.check(flag("MINERAL_BADGE"), "the MINERALBADGE")
@@ -218,7 +246,13 @@ local function island()
 end
 
 local function suicune()
+  J.setVar("BEASTS", 0)
+  Kit.go(ISLAND, 10, 20, "up")
+  Kit.check(flag("SUICUNE_OFF_CIANWOOD"), "nobody there before it wakes up")
   J.setVar("BEASTS", 2)
+  Kit.go(ISLAND, 10, 20, "up")
+  Kit.check(not flag("SUICUNE_OFF_CIANWOOD"), "SUICUNE is seen from the beach")
+  Kit.shot("suicune-waits")
   Kit.go(ISLAND, 11, 17, "up")
   Kit.step("up")
   U.wait(60)
@@ -228,6 +262,7 @@ local function suicune()
   Kit.shot("eusine")
   J.win("eusine")
   Kit.equal(var("BEASTS"), 3, "EUSINE goes on")
+  Kit.go(ISLAND, 10, 20, "up")
   Kit.check(flag("EUSINE_OFF_CIANWOOD") and flag("SUICUNE_OFF_CIANWOOD"), "and nobody stays")
 end
 
@@ -245,14 +280,15 @@ end
 local function boulders()
   knows(STRENGTH)
   Kit.setFlag(J.flagId("PLAIN_BADGE"))
-  Kit.go(DOJO, 5, 12, "up")
+  Kit.go(DOJO, 13, 16, "up")
   Kit.shot("dojo")
   Kit.tap("a", 40)
   Kit.finish("a")
-  walk({ { "up", 5, 11 }, { "down", 5, 12 }, { "left", 3, 12 }, { "up", 3, 11 }, { "right", 4, 11 }, { "up", 4, 10 } })
+  walk({ { "up", 13, 15 }, { "down", 13, 16 }, { "left", 11, 16 }, { "up", 11, 15 }, { "right", 12, 15 },
+    { "up", 12, 14 } })
   U.wait(STILL)
   Kit.shot("boulder-pushed")
-  Kit.equal(Kit.where(), DOJO .. " 4,10", "and the way is open")
+  Kit.equal(Kit.where(), DOJO .. " 12,14", "and the way is open")
 end
 
 local function dojo()
@@ -260,14 +296,17 @@ local function dojo()
   beat(DOJO, "lao")
   beat(DOJO, "nob")
   beat(DOJO, "lung")
+  local boulder = M.Objects.find(BROKEN)
+  Kit.check(not boulder.hidden, "a boulder is by CHUCK's side")
   beat(DOJO, "chuck")
+  Kit.check(M.Objects.find(BROKEN).hidden, "and he broke it (src/BoulderShow.lua)")
   Kit.check(flag("STORM_BADGE"), "the STORMBADGE")
   Kit.equal(has("ITEM_TM01"), 1, "and FOCUS PUNCH")
   boulders()
 end
 
-local PARTS = { roads = roads, farm = farm, town = town, tower = tower, amphy = amphy, gym = gym, sea = sea,
-  swimmers = swimmers, island = island, suicune = suicune, dojo = dojo }
+local PARTS = { roads = roads, farm = farm, town = town, tower = tower, amphy = amphy, pharmacy = pharmacy,
+  gym = gym, sea = sea, swimmers = swimmers, island = island, suicune = suicune, dojo = dojo }
 local only = PARTS[os.getenv("PART") or ""]
 return Kit.run("olivine", only and { setUp, only }
-  or { setUp, roads, farm, town, tower, amphy, gym, sea, swimmers, island, suicune, dojo })
+  or { setUp, roads, farm, town, tower, pharmacy, amphy, gym, sea, swimmers, island, suicune, dojo })

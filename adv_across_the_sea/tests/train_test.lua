@@ -75,6 +75,33 @@ local list = { doors = {}, by_mid = {} }
 SaffronStation.addDoor(list, doors, Johto.places)
 t.equal(list.doors.theirs .. " " .. list.by_mid[at(door.x, door.y).mid].tile, "frames theirs", "the same door")
 
+-- Both stations: who walks in the scenes does it over free cells, and one gets
+-- to the officer from the door, but not past him.
+local TrainStation, RoomBlocks = Kit.module("TrainStation"), Kit.module("RoomBlocks")
+local WAYS = { up = { 0, -1 }, down = { 0, 1 }, left = { -1, 0 }, right = { 1, 0 } }
+local function walk(room, from, steps)
+  local x, y = from[1], from[2]
+  for i = 3, #steps do
+    local way = WAYS[steps[i]]
+    if way then
+      x, y = x + way[1], y + way[2]
+      if room:cell(x, y).coll ~= 0 then return "a wall" end
+    end
+  end
+  return x .. "," .. y
+end
+for _, one in ipairs(Johto.places) do
+  if one.id == SaffronStation.TWIN or one.id == SaffronStation.INSIDE then
+    local room, who, way = RoomBlocks.new(one), one.people[1], one.doors[1]
+    local steps, platform = one.scenes[1].steps, TrainStation.PLATFORM
+    t.equal(walk(room, { who[2], who[3] }, steps[1]), "6,6", one.id .. ": the officer lets one by")
+    t.equal(walk(room, { platform.x, platform.y }, steps[2]), "7,8", "who comes out goes past the gates")
+    t.equal(walk(room, { 6, 6 }, steps[3]), who[2] .. "," .. who[3], "and the officer is back")
+    t.check(room:cell(6, 7).coll > 0 and room:cell(8, 7).coll > 0, "nobody goes round him")
+    for y = 8, way[2] do t.equal(room:cell(way[1], y).coll, 0, "free from the door, row " .. y) end
+  end
+end
+
 -- The ride.
 t.equal(TrainRide.ahead(0) .. " " .. TrainRide.ahead(200) .. " " .. TrainRide.ahead(450), "-260 0 260",
   "it comes in, stays and goes away")

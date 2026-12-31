@@ -101,11 +101,25 @@ local function nationalBook()
   equal(state.dexMode, 1, "it opens on it")
   Kit.shot("dex-5-national")
   turn("r", state)
-  equal(state.dexMode, 0, "and Kanto's comes after it")
-  Kit.shot("dex-6-kanto-national")
+  equal(state.dexMode, 0, "and the regions' come after it")
+  Kit.shot("dex-6-region-national")
   Kit.tap("select", 120)
   Kit.shot("dex-7-search")
   close()
 end
 
-return Kit.run("dex", { kantosBook, hoennsBook, areas, nationalBook })
+-- From Johto, before the NATIONAL DEX.
+local function johtosBook()
+  if not Kit.hasJohto() then return end
+  catch({ 152, 175 })
+  Kit.go("JO_VIOLET_CITY", 31, 43)
+  local state = open()
+  equal(state.list.items[0].dexNum, 152, "CHIKORITA is the first in Johto")
+  Kit.shot("dex-8-johto")
+  turn("r", state)
+  turn("r", state)
+  equal(listed(state), "41: 1-41", "and the others after it")
+  close()
+end
+
+return Kit.run("dex", { kantosBook, hoennsBook, areas, johtosBook, nationalBook })

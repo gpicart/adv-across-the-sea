@@ -1,5 +1,5 @@
 -- The trainer card of the whole adventure: a passport with the badges of the
--- two regions (src/PassPages.lua draws it).  Emerald's screen is still the one
+-- the regions (src/PassPages.lua draws it).  Emerald's screen is still the one
 -- that opens, takes the buttons and turns; another player's card, in a link,
 -- is left as it is.
 local folder = (...):gsub("[^.]+$", "")
@@ -16,7 +16,9 @@ local BADGE_SHEET = "data/generated/gba/trainer_card/badges.rgba"
 local BADGES, BADGE = 8, 16
 local LAST_HOUR = 999
 
--- `own`: log (PassLog.lua), badges (RegionBadges.lua) and dex (RegionDex.lua).
+-- `own`: log (PassLog.lua), badges (RegionBadges.lua), dex (RegionDex.lua)
+-- and, once it is open, johto: its row of PhoneProgress.lua, `chart` of
+-- OwnMapRow.lua and `badgeSheet()`.
 function Passport.new(engine, rows, own, pages)
   return setmetatable({ engine = engine, rows = rows, own = own, Pages = pages }, Passport)
 end
@@ -41,20 +43,35 @@ function Passport:load()
     self.shown[i] = { id = row.region.id, name = row.region.name:upper(), row = row, quads = quads,
       image = BadgePaints.paint(row.region.id, sheetOf(row.import)) }
   end
+  local johto = self.own.johto
+  if johto then
+    self.shown[#self.shown + 1] = { id = johto.row.id, name = johto.row.name, own = johto.row, chart = johto.chart,
+      quads = quads, image = johto.badgeSheet() }
+  end
   self.shown[#self.shown + 1] = { id = PassLog.HOST, name = PassLog.HOST:upper(), quads = quads,
     image = BadgePaints.paint(PassLog.HOST, kit.image(kit.manifest("rse/trainer_card").badges.png)) }
-  self.pages = self.Pages.new(self.engine)
+  self.pages = self.Pages.new(self.engine, #self.shown)
+end
+
+-- The badges of one, by number, and whether its POKéDEX is complete.
+function Passport:earned(region, card, session)
+  local own = self.own
+  if region.own then
+    local held = {}
+    for number = 1, BADGES do held[number] = region.own.hasBadge(number) end
+    return held, own.dex:isComplete(region.chart, session.dex)
+  end
+  local badges = region.row and own.badges:held(region.row, self.engine.Space.store) or card.badges
+  return badges, own.dex:isComplete(region.row, session.dex)
 end
 
 -- `card` is what Emerald gathers for its own.
 function Passport:regions(card, session)
-  local out, own, store = {}, self.own, self.engine.Space.store
+  local out = {}
   for i, region in ipairs(self.shown) do
-    out[i] = {
-      id = region.id, name = region.name, image = region.image, quads = region.quads,
-      badges = region.row and own.badges:held(region.row, store) or card.badges,
-      league = own.log:league(region.id), dex = own.dex:isComplete(region.row, session.dex),
-    }
+    local badges, isComplete = self:earned(region, card, session)
+    out[i] = { id = region.id, name = region.name, image = region.image, quads = region.quads, badges = badges,
+      league = self.own.log:league(region.id), dex = isComplete }
   end
   return out
 end

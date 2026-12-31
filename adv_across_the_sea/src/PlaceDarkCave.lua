@@ -106,9 +106,9 @@ return {
       ##############################
       ##############################
     ]],
-    things = { { "caveExit", 22, 4 }, { "caveExit", 2, 26 } },
+    things = { { "caveWay", 23, 1 }, { "caveExit", 2, 26 } },
     doors = {
-      { 23, 3, "down", to = "JO_ROUTE_45", at = 1 },
+      { 23, 1, "opening", to = "JO_ROUTE_45", at = 1 },
       { 3, 25, "down", to = WEST, at = 2 },
     },
     people = {

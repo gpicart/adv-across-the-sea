@@ -4,7 +4,17 @@ local HideoutPieces = {}
 
 local PAIR = "building__silph_co"
 
+-- The desks of FireRed's own hideouts, from the edge of the table to its feet:
+-- its two cells, each with a computer, a screen or nothing.
+local function desk(left, right)
+  return { rows = { { 0x3E3, 0x3E5 }, { left, right }, { 0x2C0, 0x2C2 } }, cut = { 0, 12, 32, 28 }, lift = 8,
+    solid = { "..", "##" } }
+end
+
 local PIECES = {
+  hideoutDesk1 = desk(0x2C3, 0x2BA),
+  hideoutDesk2 = desk(0x2BB, 0x2C4),
+  hideoutDesk3 = desk(0x2C3, 0x2C4),
   vent = { rows = { { 0x28A }, { 0x292 } } },
   wallPhone = { rows = { { 0x28B }, { 0x293 } } },
   -- Machines whose foot is on the first row of the floor.

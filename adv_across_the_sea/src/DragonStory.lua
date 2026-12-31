@@ -1,32 +1,49 @@
 -- What the clan of the dragons wants to know of who beat CLAIR, and how she
 -- has to give the badge after all.
+local folder = (...):gsub("[^.]+$", "")
+local DragonGift = require(folder .. "DragonGift")
+
 local DragonStory = {}
+
+-- Whoever talks to the MASTER from one of his sides goes in front of him.
+local IN_FRONT = { "ifFacing", "right", yes = {
+  { "walk", "player", "down", "right", "look up" },
+}, no = { { "ifFacing", "left", yes = {
+  { "walk", "player", "down", "left", "look up" },
+} } } }
 
 local PASSED = {
   { "say", "Hm… I see…\\pYou care about POKéMON with all your\nheart. That's worth a lot!\\p"
     .. "{PLAYER}, don't ever lose that. It will\ntake you through the LEAGUE." },
+  IN_FRONT,
+  { "walk", "player", "!", "look down" },
   { "sound", "SE_EXIT" },
   { "clear", "CLAIR_OFF_SHRINE" },
   { "appear", "clair" },
-  { "walk", "clair", "up", "up", "up", "up", "look right" },
+  { "walk", "clair", "up", "left", "up", "up", "up", "up", "up", "up", "look right" },
   { "walk", "player", "look left" },
   { "say", "CLAIR: So how did it go? There's no\npoint in asking, is there?\\pYou failed." },
   { "walk", "clair", "wait", "wait" },
   { "say", "CLAIR: …What? You passed?" },
-  { "walk", "clair", "!", "wait" },
+  { "walk", "clair", "!", "left", "look right" },
   { "say", "CLAIR: That's not true!\\pNot even I have been approved yet!" },
+  { "walk", "master", "left", "down", "look left" },
   { "say", "MASTER: CLAIR!\\p"
     .. "This child has skill, and heart, too.\nThere's nothing to object to!\\p"
     .. "Admit that you lost, and hand over the\nRISINGBADGE!\\p"
     .. "…Or shall I tell LANCE about this?" },
-  { "walk", "clair", "look up", "wait", "look right" },
+  { "walk", "clair", "!", "wait" },
+  { "walk", "master", "up", "right", "look down" },
+  { "walk", "clair", "right" },
   { "say", "CLAIR: I… I understand…\\pHere. This is the RISINGBADGE…\\pCome on! Take it!" },
   { "got", "{PLAYER} received the\nRISINGBADGE!", "MUS_OBTAIN_BADGE" },
   { "set", "RISING_BADGE" },
   { "say", "CLAIR: With it your POKéMON can climb\na WATERFALL.\\p"
     .. "And all of them will know what kind of\nTRAINER you are, and obey you." },
+  { "walk", "player", "look up" },
+  { "walk", "clair", "look up" },
   { "say", "MASTER: CLAIR… Think about what this\nchild has, and you don't." },
-  { "walk", "clair", "wait", "down", "down", "down", "down" },
+  { "walk", "clair", "wait", "down", "down", "down", "down", "down", "down", "right", "down" },
   { "sound", "SE_EXIT" },
   { "leave", "clair" },
   { "set", "CLAIR_OFF_SHRINE" },
@@ -43,7 +60,9 @@ local QUESTIONS = {
   { "There are strong ones and weak ones.\nAre the strong worth more?", "no" },
 }
 
+-- He remembers it when he chooses the DRATINI.
 local WRONG = {
+  { "set", "MASTER_DOUBTED" },
   { "say", "Hah? I didn't quite catch that…\\pThink about it calmly, and then come\nand tell me again." },
 }
 
@@ -64,6 +83,8 @@ end
 local GIFT = {
   { "say", "Hm… You come at just the right time.\nI have something for you.\\p"
     .. "Take this DRATINI, as a proof that I\nsee your worth." },
+  { "ifSet", "MASTER_DOUBTED", yes = { { "call", "dragonGift", DragonGift.PLAIN } },
+    no = { { "call", "dragonGift", DragonGift.SWIFT } } },
   { "mon", "DRATINI", 15, yes = {
     { "got", "{PLAYER} received a\nDRATINI!" },
     { "var", "DRAGONS", 4 },
@@ -85,10 +106,10 @@ DragonStory.MASTER = {
   } },
 }
 
--- Outside, when the player comes out with the badge.
+-- Outside, when the player comes out with the badge: she waits there, and
+-- stays by the water until the player is gone.
+DragonStory.WAITS = { { "ifIs", "DRAGONS", 2, yes = { { "clear", "CLAIR_OFF_DEN" } }, no = {} } }
 DragonStory.SORRY = {
-  { "clear", "CLAIR_OFF_DEN" },
-  { "appear", "clair" },
   { "walk", "clair", "right", "right", "right", "right" },
   { "walk", "player", "look left" },
   { "say", "CLAIR: I'm sorry about before.\\pTake this. Let it be my apology." },
@@ -100,7 +121,6 @@ DragonStory.SORRY = {
     .. "And don't you dare lose there! I'd\nfeel even worse about losing to you.\\p"
     .. "Give it all you've got." },
   { "walk", "clair", "left", "left", "left", "left" },
-  { "leave", "clair" },
   { "set", "CLAIR_OFF_DEN" },
   { "clear", "CLAIR_OFF_GYM" },
   { "var", "DRAGONS", 3 },

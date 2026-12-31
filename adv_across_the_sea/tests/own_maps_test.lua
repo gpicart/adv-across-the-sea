@@ -63,9 +63,9 @@ t.equal(does(8, 3), "7 1 21", "nor on the far one")
 local high = MapGrid.new({ id = "HIGH", border = "#", grid = [[
   ########
   ##OOOO##
-  #cEuuE##
-  #cEuuE##
-  #cEnEE##
+  #cEuuEc#
+  #cEuuEc#
+  #cEnEEc#
   #cccccc#
 ]], things = {}, doors = {} })
 local function goes(x, y)
@@ -102,15 +102,16 @@ local function line(y, from, to)
   return table.concat(out, " ")
 end
 t.equal(line(0, 0, 1) .. " " .. line(1, 0, 1), "01C 01F 024 027", "a tree with nothing to its right or below")
-t.equal(line(0, 6, 9), "122 123 108 109", "the sea begins under the trees of the border, with rocks")
-t.equal(line(1, 6, 9), "12A 12B 118 119", "a rock's lower half")
+t.equal(line(0, 6, 9), "122 123 108 130109", "the sea begins under the trees of the border, with rocks")
+t.equal(line(1, 6, 9), "12A 12B 118 130119", "a rock's lower half")
 local pond = MapGrid.new({ id = "X", grid = ",,,,\n,,,,\n,~rr\n,~rr\ntttt\ntttt" })
 t.equal(("%X %X %X"):format(GroundBlocks.at(pond, 1, 2), GroundBlocks.at(pond, 2, 2), GroundBlocks.at(pond, 1, 3)),
-  "122 108 10B", "the sea begins under rocks, and a tree in front of it is seen over it")
-t.equal(line(4, 6, 8), "133 133 133", "the grass below it")
+  "122 108 F00012A", "the sea begins under rocks, and a tree in front of it is seen over it")
+t.equal(line(4, 6, 8), "800008 800009 800008", "the grass below it, with the rim of the sea")
 t.equal(line(2, 2, 3) .. " " .. line(3, 2, 3), "008 009 010 011", "the grass repeats two by two")
 t.equal(line(5, 2, 6), "0D3 0D4 0D4 0D4 0D5", "a path's upper side")
-t.equal(line(6, 2, 7), "0E3 0E4 104 0DC 103 0D5", "its lower one, with a bite in each corner")
+t.equal(line(6, 2, 7), "0E3 0E4 104 0DC 15B103 1570D5",
+  "its lower one, with a bite in each corner, and two where the path is narrow after it")
 t.equal(line(6, 8, 8) .. " " .. line(5, 7, 7), "003 004", "a sign and flowers")
 
 -- A big city: paving, its darker stones, and a railing around them.
@@ -160,7 +161,33 @@ t.equal(tiles:block(3, "under")[0], 400, "a block's colour")
 t.equal(tiles:block(3, "over")[0], nil, "and nothing over it")
 t.equal(tiles:motion(299), "water", "the sea moves")
 t.equal(tiles:motion(3), nil, "a sign does not")
+t.equal(tiles:motion(HostTiles.CAVE + 299), "water", "what falls in a cave does")
+t.equal(tiles:frame("water", HostTiles.CAVE + 299, 1)[0], tiles:frame("water", 299, 1)[0], "as anywhere")
+t.equal(tiles:motion(HostTiles.CAVE + 0x281), nil, "the floor of a cave does not")
 t.equal(tiles:frame("water", 299, 1)[0], Picture.color({ 32, 32, 32 }), "its second frame")
+
+-- A rock of the sea by a pier has the posts of the pier too, on its side only.
+local function shown(block) return tiles:block(block, "under")[0] end
+t.equal(shown(HostTiles.REEF + 0x110), shown(0x12A), "the posts are seen in front of the rock")
+t.equal(shown(HostTiles.REEF_RIGHT + 0x110), shown(0x12C), "also on the right")
+t.equal(shown(HostTiles.REEF + 0x1CE), shown(0x1CE), "but not over the front of a pier")
+t.equal(tiles:block(HostTiles.REEF + 0x1CE, "under")[255], shown(0x12A), "only below it")
+local quay = MapGrid.new({ id = "Q", grid = "==~~\n==rr\n==rr\n~=~~\n~=~~\ntttt\ntttt", border = "t" })
+local function blockOf(x, y) return GroundBlocks.at(quay, x, y) end
+t.equal(blockOf(2, 1), HostTiles.REEF + 0x118, "the rock beside the pier")
+t.equal(blockOf(3, 1), 0x119, "and its other half, as in the open sea")
+t.equal(blockOf(0, 3), HostTiles.REEF_RIGHT + 0x1CE, "the front of a pier, beside the rest of it")
+t.equal(blockOf(2, 4) % 0x1000000, 0x12A, "the sea by the pier, behind a tree")
+t.check(blockOf(2, 4) > 0x1000000, "with the tree's point over it")
+
+-- A city by the sea: its paving goes on to the rocks of the shore, which move.
+local coast = MapGrid.new({ id = "C", grid = "~~hs\n~~ss\n~~hs\n~~..", border = "s" })
+t.equal(GroundBlocks.at(coast, 1, 0), HostTiles.PAVED + 0x12C, "the shore of a city")
+t.equal(math.floor(GroundBlocks.at(coast, 2, 0) / 0x10000), HostTiles.STONES / 0x10000, "a railing on it")
+t.equal(GroundBlocks.at(coast, 2, 1), HostTiles.SAFFRON + 0x2E9, "its paving, without an edge of grass")
+t.check(GroundBlocks.at(coast, 1, 3) < 0x10000, "a path by the sea keeps its grass")
+t.equal(tiles:motion(HostTiles.PAVED + 299), "water", "the sea of a city moves")
+t.equal(blockOf(3, 4), 0x10B, "which in the open sea is a block of the game's")
 ok, why = pcall(function() HostTiles.new({ ROOT = "", read = function() end }):block(1, "under") end)
 t.check(not ok and why:find("import it again", 1, true), "an old import is told")
 
@@ -176,6 +203,63 @@ t.equal(isleAt(24, 62), first(0x1A6), "with their shade on the water")
 t.equal(isleAt(2, 40), first(0x1AF), "its left side is the lake's right one")
 t.equal(isleAt(45, 36), first(0x1AD), "and its right side the left one")
 t.equal(isleAt(7, 40), first(0x008), "there is grass within")
+
+-- The bridge of the same lake: what is higher than its cells goes over the
+-- people, so there is nothing of it above the two columns that are walked.
+local crossing = Kit.module("LakeThings").add({}).bridge
+local bridge = crossing.draw(tiles)
+local above, inTheWay, boards = bridge.height - crossing.cells[2] * 16, 0, 0
+for y = 0, bridge.height - 1 do
+  for x = 16, 47 do
+    local drawn = bridge.pixels[y * bridge.width + x] ~= nil
+    if drawn and y < above then inTheWay = inTheWay + 1 elseif drawn then boards = boards + 1 end
+  end
+end
+t.check(above > 0 and bridge.pixels[10] ~= nil, "its posts are higher than its boards")
+t.equal(inTheWay, 0, "nobody loses the head on coming onto the bridge")
+t.equal(boards, 32 * 64, "and there are boards under every step")
+
+-- The shrine of ILEX FOREST: read from the front, walked round by its sides
+-- and never from behind, where its roof would hide the player.
+local mapThings, wood = Kit.module("MapThings"), Kit.module("PlaceIlexForest")
+local forest = MapGrid.new(wood)
+local shut = forest:solids(mapThings)
+local function walked(x, y) return shut[y * forest.width + x] ~= true and forest:letter(x, y) ~= "D" end
+local round = {}
+for y = 22, 26 do
+  for x = 11, 15 do round[#round + 1] = walked(x, y) and "." or "#" end
+end
+t.equal(table.concat(round), "###.." .. "###.." .. ".##.." .. "....." .. "...##", "the ways round the shrine")
+local reached, open = { ["12 26"] = true }, { { 12, 26 } }
+while #open > 0 do
+  local at = table.remove(open)
+  for _, step in ipairs({ { 1, 0 }, { -1, 0 }, { 0, 1 }, { 0, -1 } }) do
+    local x, y = at[1] + step[1], at[2] + step[2]
+    local inside = x >= 11 and x <= 17 and y >= 22 and y <= 26
+    if inside and walked(x, y) and not reached[x .. " " .. y] then
+      reached[x .. " " .. y], open[#open + 1] = true, { x, y }
+    end
+  end
+end
+t.check(reached["14 23"], "one gets from the front to the LASS beside it")
+local shrine = mapThings.shrine.draw()
+t.check(shrine.height > 4 * 16 and shrine.height <= mapThings.shrine.high * 16, "its roof goes back over its cells")
+
+-- The torii of Ecruteak City: one walks between its pillars, the trees beside
+-- it stay whole, and it is clear of the home behind it.
+local ecruteak = Kit.module("PlaceEcruteak")
+local town = MapGrid.new(ecruteak)
+local gate
+for _, row in ipairs(ecruteak.things) do
+  if row[1] == "torii" then gate = row end
+end
+local pillars, passage, torii = town:solids(mapThings), {}, mapThings.torii
+for x = gate[2], gate[2] + torii.cells[1] - 1 do
+  passage[#passage + 1] = (pillars[gate[3] * town.width + x] == true or town:letter(x, gate[3]) == "t") and "#" or "."
+end
+t.equal(table.concat(passage), "##..##", "one goes under the torii")
+t.check(not torii.seen(0, 3) and not torii.seen(5, 3) and torii.seen(1, 3), "only its beams are over the trees")
+t.check(gate[3] - torii.high >= 37, "and nothing of it over the street")
 
 -- What is past the edges: the next map where there is one, and the border.
 local yard = { id = "Y", border = "^", grid = ",,\n,,", connections = { { map = "Z", dir = "south", offset = 1 } } }
@@ -215,7 +299,8 @@ local cache = RegionCache.install({ read = function() end, exists = function() r
   write = function() return true end, assetWorkerSpec = function() return "worker" end }, region, import)
 local at = "data/generated/gba/native/johto.JO_TEST/"
 t.check(cache:exists(at .. "mids.idx") and cache:read(at .. "mids.idx") == files["mids.idx"], "found by its path")
-t.check(not cache:exists(at .. "mids_mid.idx"), "a file there is not")
+t.check(cache:exists(at .. "mids_mid.idx"), "and what hides the reflections")
+t.check(not cache:exists(at .. "mids_top.idx"), "a file there is not")
 t.check(not cache:exists("data/generated/gba/native/johto.JO_OTHER/mids.idx"), "a map there is not")
 t.equal(cache:assetWorkerSpec("", "pair", "johto.JO_TEST"), nil, "the engine's worker is not asked")
 

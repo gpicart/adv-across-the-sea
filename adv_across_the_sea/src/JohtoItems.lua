@@ -5,6 +5,7 @@
 local folder = (...):gsub("[^.]+$", "")
 local Apricorns = require(folder .. "Apricorns")
 local ItemPicture = require(folder .. "ItemPicture")
+local KurtBallPainter = require(folder .. "KurtBallPainter")
 local KurtBalls = require(folder .. "KurtBalls")
 
 local JohtoItems = {}
@@ -13,16 +14,18 @@ JohtoItems.LIST = {
   {
     id = "SQUIRTBOTTLE", number = 951,
     description = "A bottle that looks\nlike SQUIRTLE. It's\nfor watering plants.",
-    colors = { o = { 41, 57, 90 }, b = { 107, 181, 214 }, l = { 173, 222, 247 }, d = { 66, 132, 173 },
-      w = { 255, 255, 255 }, r = { 189, 74, 57 }, y = { 247, 214, 132 }, s = { 206, 148, 74 }, k = { 0, 0, 0 },
-      c = { 140, 206, 255 } },
+    colors = { o = { 24, 57, 82 }, l = { 156, 231, 231 }, b = { 82, 198, 206 }, d = { 33, 140, 165 },
+      D = { 24, 99, 132 }, w = { 255, 255, 255 }, s = { 181, 214, 231 }, h = { 33, 90, 132 }, k = { 16, 24, 33 },
+      r = { 222, 82, 33 }, R = { 255, 148, 82 }, m = { 165, 41, 24 }, M = { 99, 24, 24 }, g = { 214, 214, 231 },
+      G = { 140, 140, 173 }, y = { 231, 198, 123 }, Y = { 173, 132, 66 } },
+    -- A watering can lying down: the head with its rose, the shell open on top, the tail for a handle.
     picture = {
-      "........................", "........................", "..........oooo..........", ".........ollbbo.........",
-      "...c....olllbbbo........", "..c.c...obbkbkbo........", ".c..ooooobbkbkbdo.......", "....orrroobbbbbdo.......",
-      ".c..orrrrobddddo........", "..c.ooooo.oddddo........", ".........oyyyyyso.......", "........oblyyyyysbo.ooo.",
-      ".......oblyyyyyyssbooddo", "......oobolyyyyyssobodbo", ".......o.oyyyyyysso.obdo", ".........osyyyyysso.odo.",
-      ".........oyyyyyysso.odo.", ".........oyyyyyyssoodo..", ".........oysssssssooo...", "........obbosssobbo.....",
-      "........obdo.oo.obdo....", "........oooo....oooo....", "........................", "........................",
+      "........................", "........................", "....oooooo..............", "..oollllbboo......oooo..",
+      ".ollllwwbbbbo....ollbbo.", ".okwllwlbbbbdo..olwlbbdo", "olkklllbbbbbdooooolbbbdo", "olkklbbbbbbbbdoMMMoobbdo",
+      "ollbbbbbkwbbbdorMMoooddo", "olDDDDbbkkbbbdorrMmo.odo", "oDwwwwDbkkbbbdoRrrmo.oDo", "owwhwhwDbbbbddoRRrrmooDo",
+      "owwwwwwwDbbbddoRRrrrmoDo", "owhwhwhwDbbbddoRrrrrmoo.", "oswwwwwsDbbddDorrrrmmgo.", ".oshwhsDdddddoGgrmmmggGo",
+      "..ossssDddddDoGggwwgggGo", "...oDDDddDDDoGGgggwwgGo.", ".....oooooooGGGGggggGGo.", ".....oYyyyyyYYGGGGGGoo..",
+      "......oYYyyyyyyyYYYo....", ".......ooYYYYYYYYoo.....", ".........oooooooo.......", "........................",
     },
   },
   {
@@ -171,6 +174,26 @@ JohtoItems.LIST = {
       "........................", "........................", "........................", "........................",
     },
   },
+  {
+    id = "BLUE CARD", number = 976,
+    description = "It holds the points\nof BUENA's PASSWORD.\nThere's room for 30.",
+    colors = { o = { 24, 41, 90 }, b = { 49, 115, 214 }, B = { 107, 173, 247 }, d = { 33, 82, 165 },
+      w = { 255, 255, 255 }, l = { 206, 226, 247 }, p = { 239, 99, 140 }, P = { 255, 173, 198 },
+      y = { 255, 222, 90 } },
+    picture = {
+      "........................", "........................", "........................", "........................",
+      "...oooooooooooooooooo...", "..oBBBBBBBBBBBBBBBBBBo..", "..oBbbbbbbbbbbbbbbbbdo..", "..oBbppbppbbbbbbbbybdo..",
+      "..oBpPpppppbwwwwbyyydo..", "..oBppppppppbbbbbbybdo..", "..oBbppppppbwwwwwwbbdo..", "..oBbbppppbbbbbbbbbbdo..",
+      "..oBbbbppbbbbbbbbbbbdo..", "..olllllllllllllllllllo.", "..owwwwwwwwwwwwwwwwwlo..", "..owppwppwppwllwllwllo..",
+      "..owppwppwppwllwllwllo..", "..owwwwwwwwwwwwwwwwwlo..", "..olllllllllllllllllo...", "...oooooooooooooooooo...",
+      "........................", "........................", "........................", "........................",
+    },
+  },
+  {
+    id = "GS BALL", number = 977,
+    description = "A mysterious BALL that\nnobody can open.",
+    isBall = true, -- drawn in src/KurtBallArt.lua
+  },
 }
 
 -- Their numbers by the name a step gives them.
@@ -192,7 +215,13 @@ function JohtoItems.register(content)
 end
 
 function JohtoItems.install(engine)
-  for _, item in ipairs(JohtoItems.LIST) do ItemPicture.wrap(engine, item.number, item.picture, item.colors) end
+  for _, item in ipairs(JohtoItems.LIST) do
+    if item.isBall then
+      KurtBallPainter.wrapIcon(engine, item)
+    else
+      ItemPicture.wrap(engine, item.number, item.picture, item.colors)
+    end
+  end
 end
 
 return JohtoItems

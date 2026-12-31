@@ -249,7 +249,7 @@ local function isFlag(region, name)
   return (region == "hoenn" and emerald or firered):flag(name) ~= nil
 end
 local homes = {}
-for _, name in ipairs({ "CeladonHouse" }) do
+for _, name in ipairs({ "CeladonHouse", "Route40House" }) do
   local house = Kit.module(name)
   homes[house.SOLD] = house.MAP
 end
@@ -260,13 +260,29 @@ end
 for _, row in ipairs(Kit.module("CallList")) do
   t.check(not ids[row.id], row.id .. " is there once")
   ids[row.id] = true
-  -- Hoenn's contacts are Emerald's.
-  t.check(row.region == "hoenn" or people[row.contact], row.id .. " is of somebody in the PHONE")
+  -- Hoenn's contacts are Emerald's, and who calls from another region may be a
+  -- stranger.
+  t.check(row.region == "hoenn" or row.anywhere or people[row.contact], row.id .. " is of somebody in the PHONE")
   for _, names in ipairs({ row.flags or {}, row.without or {} }) do
     for _, name in ipairs(names) do t.check(isFlag(row.region, name), row.id .. " asks for " .. name) end
   end
   if row.sells then t.equal(homes[row.sells], row.map, row.id .. " is of a house of that street") end
   Kit.fits(t, row.words, row.id)
 end
+
+-- PROF. OAK's BALL: he only introduces himself to who does not know him.
+local whole = Kit.module("CallList")
+local oak = { hasNumber = function(_, id) return known[id] == true end, whereIsMapmaker = function() end }
+local asking = Calls.new(engine, { list = whole, contacts = oak, box = {},
+  has = setmetatable({ gsBall = function() return true end }, { __index = function() return function() end end }),
+  save = { get = function(_, key) return bucket[key] end }, clock = function() return clock end,
+  region = function(id) return id == "kanto" and kanto or nil end })
+engine.Map.current, bucket.calls = "EM_LITTLEROOT_TOWN", nil
+known["kanto.professor"] = true
+t.equal(asking:due(true).id, "oak.gsBall.known", "PROF. OAK, to whoever has his number")
+known["kanto.professor"] = nil
+t.equal(asking:due(true).id, "oak.gsBall", "and to whoever has not")
+bucket.calls, known["kanto.professor"] = { ["oak.gsBall"] = 1 }, true
+t.equal(asking:due(true), nil, "one of the two, once in a save")
 
 t.finish()

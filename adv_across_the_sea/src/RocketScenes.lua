@@ -4,6 +4,7 @@
 -- (BlastOff.lua) or, under the sky, in their balloon (Balloon.lua).
 local folder = (...):gsub("[^.]+$", "")
 local MapmakerPeople = require(folder .. "MapmakerPeople")
+local RocketEntrances = require(folder .. "RocketEntrances")
 local RocketTrio = require(folder .. "RocketTrio")
 local ScriptRows = require(folder .. "ScriptRows")
 
@@ -14,6 +15,7 @@ local say, jump, join = ScriptRows.say, ScriptRows.jump, ScriptRows.join
 local MESSAGE, EQUAL = ScriptRows.MESSAGE, 1
 local steps = MapmakerPeople.steps
 local FIRST = 30701 -- two specials a meeting: the battle and the way out
+local ENTRANCES = 30750 -- and one for whoever comes in with the scene
 local NOTICE = 21 -- SE_PIN
 local SURPRISE, WAIT = 0x62, 0x1C
 local ORDER = { "james", "meowth", "jessie" } -- from left to right
@@ -28,11 +30,23 @@ local AHEAD = { down = "up", up = "down" }
 
 -- `region`: main.lua's row of Kanto, whose game their class and MEOWTH's
 -- picture are of; `foes`: TwoFoes; `blast`:
--- BlastOff; `balloon`: Balloon.
-function RocketScenes.new(engine, region, foes, blast, balloon)
+-- BlastOff; `balloon`: Balloon; `johto(name)`: the number of a flag of
+-- Johto, or nil while it is closed.
+function RocketScenes.new(engine, region, foes, blast, balloon, johto)
   local names = engine.Constants.of(engine.GameVersion.get())
   return setmetatable({ engine = engine, region = region, foes = foes, blast = blast,
-    balloon = balloon, species = names.species.byName }, RocketScenes)
+    balloon = balloon, johto = johto, species = names.species.byName,
+    entrances = RocketEntrances.new(engine, balloon, ORDER) }, RocketScenes)
+end
+
+-- Goes over the meetings of the regions that are open.
+function RocketScenes:meetings()
+  local index = 0
+  return function()
+    repeat index = index + 1
+    until not (RocketTrio.meetings[index] and RocketTrio.meetings[index].region == "johto" and not self.johto)
+    if RocketTrio.meetings[index] then return index, RocketTrio.meetings[index] end
+  end
 end
 
 function RocketScenes:trainer(index, who)
@@ -48,29 +62,36 @@ function RocketScenes:party(rows)
   return out
 end
 
-function RocketScenes:addTrainers(index, meeting)
-  local trainers = self.engine.Trainers.pack().trainers
+-- Somebody of TEAM ROCKET, with `team` as the rows of RocketTrio.lua; `spare`:
+-- who else they bring when the other one has more (src/EvenTeams.lua).
+function RocketScenes:addTrainer(number, name, picture, isWoman, team, spare)
+  local trainers, party = self.engine.Trainers.pack().trainers, self:party(team)
   local like = trainers[self.region.region.trainers + LIKE]
+  trainers[number] = {
+    name = name, className = like.className, class = like.class, baseMoney = like.baseMoney,
+    encounterMusic = like.encounterMusic, items = {}, gender = isWoman and 1 or 0,
+    pic = picture, aiFlags = CLEVER, party = party, partySize = #party, dialogs = {},
+    spare = spare,
+  }
+end
+
+function RocketScenes:addTrainers(index, meeting)
   for _, who in ipairs(FIGHTERS) do
-    local party = self:party(meeting.teams[who])
-    trainers[self:trainer(index, who)] = {
-      name = RocketTrio.NAMES[who], className = like.className, class = like.class, baseMoney = like.baseMoney,
-      encounterMusic = like.encounterMusic, items = {}, gender = who == "jessie" and 1 or 0,
-      pic = RocketTrio.PICTURES[who].number, aiFlags = CLEVER, party = party, partySize = #party, dialogs = {},
-    }
+    self:addTrainer(self:trainer(index, who), RocketTrio.NAMES[who], RocketTrio.PICTURES[who].number,
+      who == "jessie", meeting.teams[who], who == "james" and meeting.teams.spare or nil)
   end
 end
 
 function RocketScenes:text(words) return self.engine.TextIR.fromAscii(words) end
 
--- A script stands still until `over()`.  Who loses is taken to a CENTER, and
--- the engine leaves the script there.
+-- A script stands still until `run(over, ctx)` calls `over()`.  Who loses is
+-- taken to a CENTER, and the engine leaves the script there.
 function RocketScenes:addSpecial(id, run)
   local Natives = self.engine.Natives
   Natives.ALLOW["special:" .. id] = function(ctx)
     local isOver = false
     Natives.awaitState(ctx, function() return isOver end)
-    run(function() isOver = true end)
+    run(function() isOver = true end, ctx)
     return false
   end
 end
@@ -80,15 +101,21 @@ function RocketScenes:foe(index, meeting, who)
     victory = self:text(meeting.texts.victory[who]) }
 end
 
--- They are taken off the map and drawn from where they were: flying or, under
--- the sky, getting into the balloon first.
-function RocketScenes:leave(isOutside, over)
+-- Takes people off the map, by their numbers `ids`, and gives where they were,
+-- to draw them from there.
+function RocketScenes:takeAway(names, ids)
   local people = {}
-  for i, who in ipairs(ORDER) do
-    local person = self.engine.Objects.find(RocketTrio.PERSON[who])
+  for i, who in ipairs(names) do
+    local person = self.engine.Objects.find(ids[who])
     people[i] = { x = person.cellX, y = person.cellY, sprite = person.graphicsId }
   end
-  for _, who in ipairs(ORDER) do self.engine.Objects.removeObject(RocketTrio.PERSON[who]) end
+  for _, who in ipairs(names) do self.engine.Objects.removeObject(ids[who]) end
+  return people
+end
+
+-- Flying or, under the sky, getting into the balloon first.
+function RocketScenes:leave(isOutside, over)
+  local people = self:takeAway(ORDER, RocketTrio.PERSON)
   if not isOutside then return self.blast:start(people, over) end
   self.balloon:start(people, function(flying, far) self.blast:start(flying, over, { balloon = far }) end)
 end
@@ -121,15 +148,20 @@ local function walkOf(meeting)
   return steps.along(way)
 end
 
+function RocketScenes:song()
+  local numbers = self.region.numbers
+  return { op = "playbgm", [1] = numbers:song(numbers.from.songs.byName[SONG]), [2] = 0 }
+end
+
 -- `specials`: the battle and the way out; `ending`: the rows of who was there
 -- in the region's game, after losing.
 function RocketScenes:scripts(key, meeting, specials, ending)
-  local song = self.region.numbers:song(self.region.numbers.from.songs.byName[SONG])
-  local play = { op = "playbgm", [1] = song, [2] = 0 }
+  local play = self:song()
   local starts = join({ op = "lockall" }, { op = "playse", [1] = NOTICE }, play)
+  local look = steps.moves(steps.PLAYER, { steps.LOOK[AHEAD[meeting.facing or "down"]] })
+  local comes = join(all({ SURPRISE, WAIT, WAIT }), all(walkOf(meeting)))
   local out = {
-    [key .. "seen"] = join(starts, steps.moves(steps.PLAYER, { steps.LOOK[AHEAD[meeting.facing or "down"]] }),
-      all({ SURPRISE, WAIT, WAIT }), all(walkOf(meeting)), jump(key .. "talk")),
+    [key .. "seen"] = join(starts, look, comes, jump(key .. "talk")),
     -- From behind, where nobody comes from on foot.
     [key .. "spoken"] = join(starts, { op = "faceplayer" }, jump(key .. "talk")),
     [key .. "scheme"] = join({ say(key .. "hello", MESSAGE) }, { op = "closemessage" },
@@ -140,6 +172,10 @@ function RocketScenes:scripts(key, meeting, specials, ending)
       ending, { op = "fadedefaultbgm" }, { op = "releaseall" }, { op = "end" }),
   }
   greet(key, out)
+  local parts = { look = look, song = play, comes = comes, special = specials.entrance }
+  for name, rows in pairs(meeting.entrance and RocketEntrances.scripts(key, meeting, parts) or {}) do
+    out[name] = rows
+  end
   return out
 end
 
@@ -181,14 +217,24 @@ function RocketScenes.sceneOf(scripts, key)
   error("nobody to beat in " .. key, 0)
 end
 
+-- The picture of somebody of FireRed on the map.
+function RocketScenes:picture(name)
+  return self.region.numbers.from.event_objects.byName[name] + self.region.region.sprites
+end
+
+function RocketScenes:pictures()
+  local out = { meowth = self:picture(RocketTrio.MEOWTH) }
+  for who, picture in pairs(RocketTrio.PICTURES) do out[who] = picture.number end
+  return out
+end
+
 function RocketScenes:addPeople(key, meeting, events)
-  local host = self.region
-  local sprites = { meowth = host.numbers.from.event_objects.byName[RocketTrio.MEOWTH] + host.region.sprites }
-  for who, picture in pairs(RocketTrio.PICTURES) do sprites[who] = picture.number end
+  local sprites = self:pictures()
+  if meeting.disguise then sprites.james = self:picture(meeting.disguise) end
   for _, who in ipairs(ORDER) do
     local at = { x = meeting.at[who].x, y = meeting.at[who].y, facing = meeting.facing or "down" }
     events.objects[#events.objects + 1] = MapmakerPeople.person(RocketTrio.PERSON[who], at,
-      { id = sprites[who], region = host.region.id }, meeting.hidden, key .. "spoken")
+      { id = sprites[who], region = self.region.region.id }, RocketEntrances.flagOf(meeting, who), key .. "spoken")
   end
   events.coordEvents = events.coordEvents or {}
   for _, spot in ipairs(meeting.spots) do
@@ -197,17 +243,29 @@ function RocketScenes:addPeople(key, meeting, events)
   end
 end
 
-function RocketScenes:addMeeting(index, meeting, bundle)
-  local key = "rocket:" .. meeting.id .. ":"
-  local specials = { fight = FIRST + (index - 1) * 2, leave = FIRST + (index - 1) * 2 + 1 }
-  self:addTrainers(index, meeting)
-  self:addSpecial(specials.fight, function(over)
+-- What the engine does in a scene, by number.
+function RocketScenes:addSpecials(index, meeting)
+  local numbers = { fight = FIRST + (index - 1) * 2, leave = FIRST + (index - 1) * 2 + 1 }
+  self:addSpecial(numbers.fight, function(over)
     self.foes:fight(self:foe(index, meeting, "jessie"), self:foe(index, meeting, "james"), over)
   end)
-  self:addSpecial(specials.leave, function(over) self:leave(meeting.outside, over) end)
+  self:addSpecial(numbers.leave, function(over) self:leave(meeting.outside, over) end)
+  if meeting.entrance then
+    numbers.entrance = ENTRANCES + index
+    self:addSpecial(numbers.entrance, function(over) self.entrances:run(meeting, self:pictures(), over) end)
+  end
+  return numbers
+end
+
+function RocketScenes:addMeeting(index, meeting, bundle)
+  local key = "rocket:" .. meeting.id .. ":"
+  self:addTrainers(index, meeting)
+  local specials = self:addSpecials(index, meeting)
   local ending = takeOut(bundle, meeting)
   for name, rows in pairs(self:scripts(key, meeting, specials, ending)) do rawset(bundle.scripts, name, rows) end
-  for _, name in ipairs({ "hello", "won", "away" }) do bundle.text[key .. name] = self:text(meeting.texts[name]) end
+  for name, words in pairs(meeting.texts) do
+    if type(words) == "string" then bundle.text[key .. name] = self:text(words) end
+  end
   self:addPeople(key, meeting, bundle.events[meeting.map])
 end
 
@@ -217,7 +275,7 @@ function RocketScenes:addAll(maps)
   for times, words in ipairs(RocketTrio.greetings) do
     bundle.text[RocketScenes.greeting(times)] = self:text(words)
   end
-  for i, meeting in ipairs(RocketTrio.meetings) do
+  for i, meeting in self:meetings() do
     self:addMeeting(i, meeting, bundle)
     touched[meeting.map] = maps[meeting.map]
   end
@@ -227,6 +285,7 @@ end
 -- Hoenn's are the player's own game, with its numbers as they are.
 function RocketScenes:flagOf(meeting, name)
   local numbers = self.region.numbers
+  if meeting.region == "johto" then return self.johto(name) end
   if meeting.region == "hoenn" then return assert(numbers.to.flags.byName[name], name) end
   return numbers:flag(assert(numbers.from.flags.byName[name], name))
 end
@@ -240,40 +299,60 @@ function RocketScenes:isPast(store, meeting)
   return meeting.instead ~= nil
 end
 
+-- Their moment: each of `since` has happened, and `unless` is not so.
+function RocketScenes:isTime(store, meeting)
+  for _, name in ipairs(meeting.since or {}) do
+    if not store.flags[self:flagOf(meeting, name)] then return false end
+  end
+  return not (meeting.unless and store.flags[self:flagOf(meeting, meeting.unless)])
+end
+
 -- 0 while they wait, 1 once it is over and 2 before it is time.
 function RocketScenes:stateOf(store, meeting)
   if (store.vars[meeting.var] or WAITING) == OVER or self:isPast(store, meeting) then return OVER end
-  local isTime = not meeting.since or store.flags[self:flagOf(meeting, meeting.since)]
-  return isTime and WAITING or EARLY
+  return self:isTime(store, meeting) and WAITING or EARLY
 end
 
 -- A save that has gone by a place does not find them there, nor one that has
 -- not reached their moment.
 function RocketScenes:look(store)
-  for _, meeting in ipairs(RocketTrio.meetings) do
+  for _, meeting in self:meetings() do
     local state = self:stateOf(store, meeting)
     store.vars[meeting.var] = state
     store.flags[meeting.hidden] = state ~= WAITING or nil
   end
+  RocketEntrances.look(store)
+end
+
+-- Whether a flag of the story says when they are in a place.
+function RocketScenes:minds(meeting, flag)
+  if not (meeting.since or meeting.unless) then return false end
+  for _, name in ipairs(meeting.since or {}) do
+    if flag == self:flagOf(meeting, name) then return true end
+  end
+  for _, name in pairs({ meeting.past, meeting.unless }) do
+    if flag == self:flagOf(meeting, name) then return true end
+  end
+  return false
 end
 
 -- A flag of the story has changed: some may be waiting now, on this same map.
 function RocketScenes:changed(flag)
   local flags, store = self.engine.Flags, self.engine.Space.store
-  for _, meeting in ipairs(RocketTrio.meetings) do
-    local isTheirs = meeting.since and (flag == self:flagOf(meeting, meeting.since)
-      or flag == self:flagOf(meeting, meeting.past))
-    if isTheirs then
+  for _, meeting in self:meetings() do
+    if self:minds(meeting, flag) then
       local state = self:stateOf(store, meeting)
       flags.setVar(store, nil, meeting.var, state)
       flags.setFlag(store, nil, meeting.hidden, state ~= WAITING)
-      if state == WAITING and self.engine.Map.current == meeting.map then self:appear() end
+      if state == WAITING and self.engine.Map.current == meeting.map then self:appear(meeting) end
     end
   end
 end
 
-function RocketScenes:appear()
-  for _, who in ipairs(ORDER) do self.engine.Objects.addObject(RocketTrio.PERSON[who]) end
+function RocketScenes:appear(meeting)
+  for _, who in ipairs(ORDER) do
+    if not RocketEntrances.isAway(meeting, who) then self.engine.Objects.addObject(RocketTrio.PERSON[who]) end
+  end
 end
 
 function RocketScenes:install()

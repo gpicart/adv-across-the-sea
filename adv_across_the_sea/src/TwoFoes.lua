@@ -3,6 +3,8 @@
 -- has a single POKéMON left fights them with that one, and the place beside it
 -- is empty, as when the other has fainted.  Losing sends the player back to a
 -- CENTER, as with anybody on the road.
+local BesidePlayer = require((...):gsub("[^.]+$", "") .. "BesidePlayer")
+
 local TwoFoes = {}
 TwoFoes.__index = TwoFoes
 
@@ -24,12 +26,28 @@ end
 -- `one` and `other`: { number, defeat, victory }, the trainer's number and
 -- what they say as it ends; `won()` is called when both have lost.
 function TwoFoes:fight(one, other, won)
-  self:start(self.engine.Trainers.foeFromId(one.number), {
+  self:start(self.engine.Trainers.foeFromId(one.number), TwoFoes.options(one, other, function(result)
+    if result == WON then won() end
+  end))
+end
+
+-- With somebody at the player's side (src/BesidePlayer.lua); `done(won)`.
+-- Losing sends nobody away: the team rests, and the story goes on.
+function TwoFoes:fightBeside(one, other, ally, done)
+  local engine = self.engine
+  local foe = engine.Trainers.foeFromId(one.number)
+  local options = TwoFoes.options(one, other, function(result) done(result == WON) end)
+  options.noWhiteout = true
+  BesidePlayer.bring(engine, ally, foe, options, function() self:start(foe, options) end)
+end
+
+function TwoFoes.options(one, other, done)
+  return {
     wild = false, twoOpponents = true, double = true,
     trainerId = one.number, defeatText = one.defeat, victoryText = one.victory,
     trainerIdB = other.number, defeatTextB = other.defeat, victoryTextB = other.victory,
-    done = function(result) if result == WON then won() end end,
-  })
+    done = done,
+  }
 end
 
 return TwoFoes

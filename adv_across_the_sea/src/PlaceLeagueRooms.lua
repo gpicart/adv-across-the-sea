@@ -5,6 +5,9 @@
 local INSIDE, WIDE = 8, 10
 local EXIT, HALL, HALL_WAY = 4, "JO_LEAGUE_HALL", { 5, 11 } -- the first of the two cells of a way
 local LANCE, LANCES_ROOM = "lance", "JO_LANCES_ROOM"
+-- From PROF. OAK on, the song of the end: it goes on in the HALL and under the
+-- record of the team.
+local FINALE = "MUS_HALL_OF_FAME"
 
 local function repeated(way, times, out)
   for _ = 1, times do out[#out + 1] = way end
@@ -75,19 +78,33 @@ local function meet(column)
         .. "Perhaps because I've seen a new, great\nCHAMPION rise!" },
       { "set", "LANCE_BEATEN" },
       { "var", "LEAGUE_ROOM", 6 },
+      { "walk", "lance", "!", "look down", "wait" },
+      { "walk", "player", "look down" },
+      { "song", "MUS_RG_ENCOUNTER_GIRL" },
       { "appear", "mary" },
       { "walk", "mary", unpack(repeated("up", 5, {})) },
       { "say", "MARY: Oh, no! It's over already!\nPROF. OAK, if you weren't so slow…" },
+      { "song", FINALE },
       { "appear", "oak" },
-      { "walk", "oak", unpack(repeated("up", 4, {})) },
+      { "walk", "oak", unpack(repeated("up", 5, {})) },
       { "say", "PROF. OAK: Ah, {PLAYER}! It's been a\nwhile. How you've grown!\\p"
         .. "You're CHAMPION because you trusted\nyour POKéMON, and they trusted you.\\p"
         .. "You did it together. Congratulations!" },
+      { "walk", "mary", "up", "look right" },
+      { "walk", "player", "look left" },
       { "say", "MARY: Let's have an interview with\nthe brand new CHAMPION!" },
+      { "walk", "player", "look up" },
       { "say", "LANCE: It's getting noisy in here…\n{PLAYER}, come with me." },
       { "sound", "SE_RG_DOOR" },
       { "gates" },
       { "follow", "lance", "up", "up", "up" },
+      { "sound", "SE_EXIT" },
+      { "leave", "lance" },
+      { "walk", "player", "up" },
+      { "sound", "SE_EXIT" },
+      { "leave", "player" },
+      { "walk", "mary", "!", "run up", "run up", "look right" },
+      { "say", "MARY: Oh, wait!\nWe haven't done the interview!" },
       { "go", HALL, unpack(HALL_WAY) },
     } },
   }
@@ -132,11 +149,11 @@ local function hall()
     { "walk", "lance", "look up" },
     { "walk", "player", "look up" },
     { "heal" },
-    { "call", "enterHall" },
+    { "await", "enterHall", 0 },
     { "go", "JO_NEW_BARK_TOWN", 30, 12 },
   }
   return {
-    id = HALL, mapType = INSIDE, like = "FR_POKEMON_LEAGUE_HALL_OF_FAME",
+    id = HALL, mapType = INSIDE, song = FINALE, like = "FR_POKEMON_LEAGUE_HALL_OF_FAME",
     doors = { { 5, 12, "landing", to = LANCES_ROOM, at = 3 }, { 5, 12, "landing", to = LANCES_ROOM, at = 4 } },
     people = { { LANCE, 6, 4, "up", name = "lance" } },
     signs = {},
@@ -190,10 +207,10 @@ local rooms = {
     id = "JO_KARENS_ROOM", name = "KAREN", number = 3, before = "JO_BRUNOS_ROOM", after = LANCES_ROOM, song = ROAD,
     who = "karen",
     hello = "I'm KAREN, of the ELITE FOUR.\\pYou're {PLAYER}? How amusing.\\p"
-      .. "I love DARK POKéMON. They look so wild\nand tough, and they're so strong…\\p"
-      .. "Do you think you're a match for them?\nDo try to entertain me.\\pShall we?",
-    won = "Strong POKéMON. Weak POKéMON.\\pOnly selfish people see them so.\\p"
-      .. "A TRAINER who is truly good wins with\nthe ones they love best.\\p"
+      .. "I love DARK POKéMON. The night suits\nthem, and they never ask permission…\\p"
+      .. "Don't let me get bored. Will you\nmanage?",
+    won = "You didn't bring them because they're\nstrong. It shows.\\p"
+      .. "People who only count wins end up\nalone. You won't.\\p"
       .. "I like your style. You know what\nmatters.\\pGo on. The CHAMPION is waiting.",
     later = "Go on. The CHAMPION is waiting.",
   }),

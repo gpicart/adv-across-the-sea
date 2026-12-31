@@ -6,11 +6,12 @@
 --
 --   PART=maps DRIVER_SHARDS=4 tools/driver.sh adv_across_the_sea/tests/drivers/way_out.lua
 --
--- PART=tower (the default) or PART=maps; MAPS=FR_ (the default) or EM_ for the
--- maps of one region, and it prints each cell where somebody would close the
--- way.
+-- PART=tower (the default), PART=burned (the FIREBREATHERS of Johto's BURNED
+-- TOWER) or PART=maps; MAPS=FR_ (the default), EM_ or JO_ for the maps of one
+-- region, and it prints each cell where somebody would close the way.
 local HERE = debug.getinfo(1, "S").source:match("^@(.*/)")
-local Kit = dofile(HERE .. "kit.lua")
+local J = require("mods.adv_across_the_sea.src.Johto").open and dofile(HERE .. "johto_kit.lua")
+local Kit = J and J.Kit or dofile(HERE .. "kit.lua")
 local M, check, equal = Kit.M, Kit.check, Kit.equal
 local TOWER, X, Y = "FR_POKEMON_TOWER_4F", 13, 13
 -- Who comes from afar and who comes from beside, and where each one stands.
@@ -65,6 +66,64 @@ local function savedGame()
   check(isShut(), "saved between the two")
   Kit.saveAndContinue()
   freed("saved")
+end
+
+local BURNED, NED, DICK = "JO_BURNED_TOWER_1F", 4, 5
+
+local function enterBurned()
+  Kit.setFlag(M.Constants.of("emerald").flags.byName.FLAG_SYS_POKEMON_GET)
+  for _, species in ipairs({ 157, 26 }) do M.Party.giveMon(Kit.session(), species, 70) end
+  J.through("JO_ECRUTEAK_CITY", 13, 14, "up", BURNED, "into BURNED TOWER")
+  Kit.finish("b")
+end
+
+-- As in the report's picture: the player at 13,9.
+local function battleNed()
+  Kit.go(BURNED, 13, 9, "down")
+  Kit.press("a", isFighting, 300)
+  check(M.Battle.isActive(), "NED sees the player")
+  M.Bridge.finishPending("win")
+  Kit.finish("a")
+  Kit.U.wait(5)
+  Kit.shot("way-out-battle")
+end
+
+local function putBoth()
+  for id, name in pairs({ [NED] = "ned", [DICK] = "dick" }) do
+    Kit.setFlag(M.Flags.trainerFlagId(J.trainerId(name)))
+    M.Objects.setObjectXY(id, id == NED and 14 or 13, id == NED and 9 or 10)
+  end
+end
+
+local function afterNed()
+  battleNed()
+  Kit.waitFor(function() return cellOf(NED) == "15,9" and not Kit.busy() end, 300)
+  equal(cellOf(NED), "15,9", "NED is back at his place")
+  Kit.shot("way-out-after")
+  check(Kit.step("right"), "the player walks out")
+  check(Kit.step("down"), "and on")
+end
+
+local function savedBurned()
+  Kit.go("JO_ECRUTEAK_CITY", 13, 16, "up")
+  Kit.go(BURNED, 13, 9, "down")
+  putBoth()
+  equal(cellOf(NED) .. " " .. cellOf(DICK), "14,9 13,10", "saved between the two")
+  Kit.saveAndContinue()
+  Kit.waitFor(function() return cellOf(NED) == "15,9" and not Kit.busy() end, 300)
+  equal(Kit.where(), BURNED .. " 13,9", "the game goes on")
+  equal(cellOf(NED), "15,9", "NED goes away by himself")
+  check(Kit.step("right"), "the player walks out")
+end
+
+-- With the player on NED's place it is the other one who goes.
+local function onHisPlace()
+  Kit.go("JO_ECRUTEAK_CITY", 13, 16, "up")
+  Kit.go(BURNED, 15, 9, "down")
+  putBoth()
+  tests().wayOut.isDue = true
+  Kit.waitFor(function() return cellOf(DICK) == "13,12" and not Kit.busy() end, 300)
+  equal(cellOf(NED) .. " " .. cellOf(DICK), "14,9 13,12", "with the player on NED's place, DICK goes")
 end
 
 -- Who stops where, seeing the player from each cell: `act(cells, x, y)`, with
@@ -151,5 +210,6 @@ local function maps()
   check(seen.all > 0, "trainers were met")
 end
 
-local PARTS = { tower = { prepare, afterBattle, savedGame }, maps = { maps } }
+local PARTS = { tower = { prepare, afterBattle, savedGame }, maps = { maps },
+  burned = { enterBurned, afterNed, savedBurned, onHisPlace } }
 return Kit.run("way_out", PARTS[os.getenv("PART") or "tower"])

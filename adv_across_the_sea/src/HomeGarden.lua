@@ -11,6 +11,7 @@ local HomeGarden = { NAMES = { "gardenBasket", "gardenTaken" } }
 HomeGarden.__index = HomeGarden
 
 local KEY, MOST = "homeGarden", 999 -- of a BERRY in the basket
+local HOENNS = 89 -- trees of its own, the first ones
 
 -- `engine`: BerryTrees, Flags, Map and Space; `places`: those with a `yard`;
 -- `isSet(name)`: a flag of the story; `save`: the mod's own values.
@@ -122,17 +123,23 @@ function HomeGarden:handlers()
   }
 end
 
--- What Hoenn's own beds do when they are spoken to, for these.
-function HomeGarden.bringScript(events, mapId)
-  local key
-  for id, map in pairs(events) do
-    for _, who in ipairs(id ~= mapId and map.objects or {}) do
-      if who.berryTreeId and who.scriptKey then key = who.scriptKey end
+-- What Hoenn's own beds do when they are spoken to: the first one found.  The
+-- fruit trees of a story written here (src/FruitTrees.lua) have the numbers of
+-- its variables, and something else to say.
+local function bedScript(events)
+  for _, map in pairs(events) do
+    for _, who in ipairs(map.objects or {}) do
+      local tree = who.berryTreeId
+      if tree and tree <= HOENNS and who.scriptKey then return who.scriptKey end
     end
-    if key then break end
   end
+  error("no berry trees in Hoenn")
+end
+
+function HomeGarden.bringScript(events, mapId)
+  local key = bedScript(events)
   for _, who in ipairs(events[mapId].objects) do
-    if who.berryTreeId then who.scriptKey = assert(key, "no berry trees in Hoenn") end
+    if who.berryTreeId then who.scriptKey = key end
   end
 end
 

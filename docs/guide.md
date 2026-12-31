@@ -8,11 +8,11 @@ What to know about saves and other mods. What the adventure is about is in [the 
 - **The complete cartridge** (`across_the_sea_complete-<version>.g1rcart`) also installs Advance Dex, Advance Challenge, Advance Moves and Advance Day, and has saves of its own too.
 - **The mod alone** (`adv_across_the_sea-<version>.zip`) plays on your Emerald saves.
 
-A save made in Kanto needs the mod. Without it, it opens with you at home in Hoenn: do not save there, turn the mod on again and you are back in Kanto.
+A save made in Kanto or Johto needs the mod. Without it, it opens with you at home in Hoenn: do not save there, turn the mod on again and you are back where you were.
 
 ## The levels
 
-The other region's trainers and wild POKéMON are stronger the more badges you bring from across the sea, so either order works. OPTIONS has it in CHALLENGE: LEVELS, BY BADGES or ORIGINAL.
+A region's trainers and wild POKéMON are stronger the more badges you bring from the others, so any order works. OPTIONS has it in CHALLENGE: LEVELS, BY BADGES or ORIGINAL.
 
 **FRESH START**, in CHALLENGE too, starts on OFF. It gives each region a maximum level, so that you need a new team when you get to one. A POKéMON over it cannot battle in that region. For example, with no BADGES of Hoenn the maximum there is Lv. 20: a CHARIZARD of Lv. 33 can come with you, but it does not battle until Hoenn's maximum goes up to 33 or more.
 
@@ -21,6 +21,7 @@ It begins with your first trip by boat, and from then on every region has its ma
 | BADGES of the region | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
 |---|---|---|---|---|---|---|---|---|---|
 | Kanto | 19 | 26 | 29 | 34 | 48 | 48 | 52 | 55 | 68 |
+| Johto | 19 | 24 | 28 | 33 | 38 | 42 | 45 | 50 | 63 |
 | Hoenn | 20 | 24 | 29 | 34 | 36 | 38 | 47 | 51 | 63 |
 
 Your team's screen shows the maximum on top, and a padlock on each POKéMON over it. Those can still use CUT, SURF, FLY and the like. Nobody gains levels past it, by EXP. or by RARE CANDY. If your whole team is over it, the game offers to open the BOXES, and until you change your team no wild POKéMON appear and no trainer stops you. LEVELS is not on the list while FRESH START is on.
@@ -37,7 +38,7 @@ In the BOXES of POKéMON, SELECT takes the one under the cursor and A puts it so
 
 MAP shows the whole region, and L and R turn to the others you have been to, once you have won a League. The name at the bottom is of the place under the cursor. The TOWN MAP and the maps on the walls are the same one. So is FLY's, where the cities you have not been to are grey.
 
-The RADIO comes with the story: PROF. OAK gives it with the POKéDEX in Kanto, and MR. STONE with the POKéNAV in Hoenn. One is enough for both regions, and each has its own stations, which L and R turn to. A shows the whole page, or the next one. Some programs tell where wild POKéMON are at that hour, and BILL's has prizes. The music stations go on when you close the page and walk, on the BICYCLE and over the water too: A is for the next song and SELECT turns the music off. A march brings out twice as many wild POKéMON, and a lullaby half as many. In the other region the music stops until you open the RADIO there.
+The RADIO comes with the story: PROF. OAK gives it with the POKéDEX in Kanto, MR. STONE with the POKéNAV in Hoenn, and in Johto it is the prize of the RADIO TOWER's questions. One is enough for the three regions, and each has its own stations, which L and R turn to. A shows the whole page, or the next one. Some programs tell where wild POKéMON are at that hour, some have prizes, and some are only there at certain hours. The music stations go on when you close the page and walk, on the BICYCLE and over the water too: A is for the next song and SELECT turns the music off. A march brings out twice as many wild POKéMON, and a lullaby half as many. In another region the music stops until you open the RADIO there. In a few places of Johto something else covers every station.
 
 In a shop, the card on the right says what each thing does and how many you have, and what you cannot pay is pale. When names are written, L and R turn to capitals, small letters or numbers.
 
@@ -55,22 +56,23 @@ To have the game's own screens back, look in SCREEN:
 
 On the game's own OPTION the three are on the page REGIONS.
 
-TODAY is what there is each day in both regions: Hoenn's lottery, tides, berries and outbreaks, the POKéMON of Kanto's RADIO that has to be guessed, and the trainers of Kanto who want a rematch. Left and right go to another day. Something is on the list once you have been to its place.
+TODAY is what there is each day in every region: Hoenn's lottery, tides, berries and outbreaks; Johto's BUG-CATCHING CONTEST, haircuts, fruit trees, LUCKY NUMBER, PASSWORD and who gives a present that day of the week; the POKéMON of Kanto's RADIO that has to be guessed; and the trainers who want a rematch. Left and right go to another day. Something is on the list once you have been to its place.
 
 ## A house of your own
 
-Two places can be yours, one in each region. Both have a PC, clerks, a garden and a pen.
+Three places can be yours, one in each region. All of them have a PC, clerks, a garden and a pen.
 
 | | Where | How |
 |---|---|---|
 | Kanto | CELADON CITY, to the right of the POKéMON CENTER | ¥10,000, to the owner at the door |
+| Johto | ROUTE 40, by OLIVINE CITY | ¥10,000, to the sailor at the door |
 | Hoenn | Any SECRET BASE | the YARD DOOR, for ¥10,000, in its PC |
 
 ATLAS, or the professor of the region, calls about each house the first time you are there. In a house, the bed heals your team, and with Advance Day it asks until when to sleep; the PC has the storage of any other, DECORATE and HIRE. With Advance Day, its windows show the hour too, and at night the lamp is on. In a SECRET BASE, HIRE is one more line of its PC.
 
-**DECORATE** is as in a SECRET BASE: as many pieces as fit in each home, and as many as you like in the PC. In a house, dolls and cushions can be on the floor too; in a SECRET BASE they go on a table or a mat. The DEPT. STORE of CELADON CITY sells decorations on 4F. A piece stands in one place at a time.
+**DECORATE** is as in a SECRET BASE: as many pieces as fit in each home, and as many as you like in the PC. In a house, dolls and cushions can be on the floor too; in a SECRET BASE they go on a table or a mat. The DEPT. STOREs of CELADON CITY and GOLDENROD CITY sell decorations on 4F. A piece stands in one place at a time.
 
-**HIRE** has the clerks and what makes the yard better. You pay once for both homes, and each has them where you put them.
+**HIRE** has the clerks and what makes the yard better. You pay once for all your homes, and each home has them where you put them.
 
 | | What for | Price |
 |---|---|---|
@@ -80,12 +82,12 @@ ATLAS, or the professor of the region, calls about each house the first time you
 | ITEMS | items to hold; needs Advance Items | ¥7,500 |
 | TRAINER | EVs, IVs and natures; needs Advance Learning | ¥10,000 |
 | WIN POSTER | every LEAGUE you win, with its team; goes on a wall, once you have won one | ¥3,000 |
-| JUKEBOX | the song of the room, among those of both regions | ¥10,000 |
+| JUKEBOX | the song of the room, among those of every region | ¥10,000 |
 | GARDEN | twelve beds in the yard, in place of eight | ¥5,000 |
 | GARDENER | waters, picks and plants again; talk to them to get the BERRIES | ¥5,000 |
 | PEN 1, 2 and 3 | more rare POKéMON, with better IVs and more of other colours | ¥10,000, ¥15,000, ¥20,000 |
 
-**The WIN POSTER** has your last 50 wins, of both regions: the region, how long you had played, the day and the team. A shows the game's picture of that team. Of the wins from before it only the team is sure to be known. **The JUKEBOX** keeps a song for each home, which plays each time you come in; A on the one that plays gives the room its own music back. While the RADIO is on it is heard instead, and picking a song puts it out.
+**The WIN POSTER** has your last 50 wins, of the three regions: the region, how long you had played, the day and the team. A shows the game's picture of that team. Of the wins from before it only the team is sure to be known. **The JUKEBOX** keeps a song for each home, which plays each time you come in; A on the one that plays gives the room its own music back. While the RADIO is on it is heard instead, and picking a song puts it out.
 
 **The yard** is behind the back door, or the YARD DOOR. Its beds are Hoenn's: plant a BERRY, water it with the WAILMER PAIL (there is one in the yard if you have none) and it grows wherever you are. In **the pen** a wild POKéMON of the region comes each morning, each day and each night, and up to three stay. Talk to one to battle it: it leaves if you catch or beat it. The sign says who may come, and HONEY on the tree brings the rare ones twice as often for three visits: SWEET any of them, for ¥300, and BABY, MEADOW, WILD and ROYAL those of one group alone, for more.
 
@@ -97,31 +99,33 @@ With CHEAP IMPROVEMENTS on, in COMFORT, everything in HIRE costs ¥100.
 
 It needs none of them, and it knows what to do when they are installed.
 
-With [Advance Pokedex](https://github.com/gpicart/adv-dex/blob/main/adv_pokedex/README.md), the Pokedex is that one, with a book for each region. Without it, it is Emerald's, with both regions too.
+With [Advance Pokedex](https://github.com/gpicart/adv-dex/blob/main/adv_pokedex/README.md), the Pokedex is that one, with a book for each region. Without it, it is Emerald's, with a book for each region too.
 
-With [Advance Scaling](https://github.com/gpicart/adv-challenge), the levels are that mod's business instead of the badges'. Arriving in the second region for the first time turns on its LEVEL SCALING and WILD SCALING, and both can be changed in OPTIONS, on the CHALLENGE page.
+With [Advance Scaling](https://github.com/gpicart/adv-challenge), the levels are that mod's business instead of the badges'. Arriving in another region for the first time turns on its LEVEL SCALING and WILD SCALING, and both can be changed in OPTIONS, on the CHALLENGE page.
 
-With [Advance DexNav](https://github.com/gpicart/adv-dex/blob/main/adv_dexnav/README.md), the POKéPAD has a DEXNAV tile, in both regions.
+With [Advance DexNav](https://github.com/gpicart/adv-dex/blob/main/adv_dexnav/README.md), the POKéPAD has a DEXNAV tile, in every region.
 
-Advance Wild, Advance DexNav, Advance Evolutions, Advance Difficulty, Advance Exp, Advance Moves and Advance Day work in both regions too; each one's page says how.
+Advance Wild, Advance DexNav, Advance Evolutions, Advance Difficulty, Advance Exp, Advance Moves and Advance Day work in every region too; each one's page says how.
 
 ## In 3D
 
-[Voxel Diorama](https://github.com/Tooandorisu/Voxel-Diorama) and [SuperVoxel69](https://github.com/bryanthaboi/supervoxel69), made by others, show the map in 3D, and work in both regions; use only one of them. Kanto's houses, rocks and signs look as they do in FireRed. SuperVoxel69 prepares every map of the game the first time, and with two regions that takes longer. With Voxel Diorama's DAY/NIGHT on GAME CLOCK, Kanto goes by the clock of your computer, as FireRed does.
+[Voxel Diorama](https://github.com/Tooandorisu/Voxel-Diorama) and [SuperVoxel69](https://github.com/bryanthaboi/supervoxel69), made by others, show the map in 3D, and work in every region; use only one of them. Kanto's houses, rocks and signs look as they do in FireRed, and Johto is built like them. SuperVoxel69 prepares every map of the game the first time, and with three regions that takes longer. With Voxel Diorama's DAY/NIGHT on GAME CLOCK, Kanto goes by the clock of your computer, as FireRed does.
 
 ## For other mods
 
     local sea = mod.find("adv_across_the_sea")
     if sea then
-      sea.exports.regionOf(mapId)   -- "kanto"; nil on Emerald's own maps
+      sea.exports.regionOf(mapId)   -- "kanto" or "johto"; nil on Emerald's own maps
       sea.exports.character()       -- "red", "leaf", "ethan", "lyra", "brendan" or "may"; nil in a save from before the choice
-      sea.exports.trio("kanto")     -- the first POKéMON's generation there, or in "hoenn": "kanto", "johto" or "hoenn"; nil until it is chosen
+      sea.exports.trio("kanto")     -- the first POKéMON's generation there, or in "johto" or "hoenn": "kanto", "johto" or "hoenn"; nil until it is chosen
       sea.exports.pokedexBooks()    -- the regional Pokedexes to show, the player's region first; (true) for all
-      sea.exports.regions()         -- a row for each region, the player's first
+      sea.exports.regions()         -- a row for each region with a game, the player's first
+      sea.exports.drawnRegions()    -- a row for Johto, which is read from no game (src/DrawnRegion.lua)
+      sea.exports.nightLights(pair) -- the lights of one of Johto's maps, for the night (src/NightLights.lua)
       sea.exports.regionMaps()      -- the pages of the map: a picture of each, and the squares of its places (src/MapPictures.lua)
       sea.exports.today.add(event)  -- something of yours in the POKéPAD's TODAY, from "game.ready" on; src/TodayBook.lua says what an event is
     end
 
-A row of `regions()` has `id` ("kanto", "hoenn"), `name`, `game` ("firered", "leafgreen", "emerald"), `family` ("frlg", "rse") and `owns(mapId)`. `flag(name)`, `var(name)`, `trainer(id)`, `trainerClass(name)` and `sprite(id)` turn what the region's own game uses into the number it has here, and `ownTrainer(id)` turns a trainer back (nil for another region's). `badges()`, `hasBadge(n)`, `setBadge(n, on)` and `league()` are about the save being played. Ask for them from `game.ready` on. Nothing here changes when the mod is off: `mod.find` answers nil.
+A row of `regions()` has `id` ("kanto", "hoenn"), `name`, `game` ("firered", "leafgreen", "emerald"), `family` ("frlg", "rse") and `owns(mapId)`. `flag(name)`, `var(name)`, `trainer(id)`, `trainerClass(name)` and `sprite(id)` turn what the region's own game uses into the number it has here, and `ownTrainer(id)` turns a trainer back (nil for another region's). `badges()`, `hasBadge(n)`, `setBadge(n, on)` and `league()` are about the save being played. Johto has no game to take names from, so its row is not there: the one of `drawnRegions()` has `id`, `name`, `owns(mapId)`, `badges()`, `hasBadge(n)`, `league()`, `here()`, `aces`, the level of each LEADER's best POKéMON, and `trainer(id)`, which says whether one of its trainers is a boss. Ask for all of them from `game.ready` on. Nothing here changes when the mod is off: `mod.find` answers nil.
 
 A mod that puts Pokemon on Kanto's maps can export `mapsOf(species)`, a list of map ids; the Pokedex's AREA asks Advance Wild for it.

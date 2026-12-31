@@ -38,7 +38,10 @@ local function sea()
   U.wait(STILL)
   dive("surf")
   Kit.check(M.Player.surfing, "swimming")
-  for _ = 1, 14 do Kit.step("right") end
+  for _ = 1, 20 do
+    if Kit.busy() then Kit.finish("a") end -- PROF. ELM calls about the eighth BADGE
+    if M.Map.current == TOWN then Kit.step("right") end
+  end
   Kit.equal(M.Map.current, SHORE, "over the sea to " .. Kit.where())
 end
 
@@ -112,10 +115,10 @@ local function houses()
   meets("JO_ROUTE_26_HEAL_HOUSE", "host", "host")
   J.through(ROAD, 5, 72, "up", "JO_ROUTE_26_WEEK_HOUSE", "and the second")
   J.talkTo("JO_ROUTE_26_WEEK_HOUSE", 4, 5, "up", "letter")
-  Kit.setFlag(J.flagId(BADGES[1]), false) -- the parts before this one gave them all
-  J.talkTo(GATE, 7, 3, "up", "guard-no")
+  for _, name in ipairs({ "LEAGUE_GATE_OPEN", unpack(BADGES) }) do Kit.setFlag(J.flagId(name), false) end
+  J.talkTo(GATE, 8, 3, "up", "guard-no")
   swimmer()
-  J.talkTo(GATE, 7, 3, "up", "guard-yes")
+  J.talkTo(GATE, 8, 3, "up", "guard-yes")
 end
 
 local function ashore()

@@ -1,31 +1,18 @@
 -- The insides of Violet City, but the tower.
 local folder = (...):gsub("[^.]+$", "")
+local DeepFall = require(folder .. "DeepFall")
+local HoleFloor = require(folder .. "HoleFloor")
 local JohtoTrades = require(folder .. "JohtoTrades")
-local RoomLetters = require(folder .. "RoomLetters")
+local SkyGym = require(folder .. "SkyGym")
 local TownInsides = require(folder .. "TownInsides")
 local TOWN = "JO_VIOLET_CITY"
 
--- The GYM's wind machines and statues (src/RoomLetters.lua).
-local GYM = {
-  "..........",
-  "..WW..WW..",
-  "..........",
-  "..........",
-  "..........",
-  "..........",
-  "..........",
-  "..........",
-  "..........",
-  "..........",
-  "..........",
-  "WW......WW",
-  "...S..S...",
-  "WW......WW",
-}
-
 -- Elm's aide, who comes when FALKNER has been beaten: the EGG has to be
--- carried by somebody.
-local aide = {
+-- carried by somebody.  He goes out by the door, round the player.
+local OUT = { "sound", "SE_EXIT" }
+local GOES = { { "walk", "aide", "down", "down", "down", "down", "right" }, OUT, { "leave", "aide" } }
+local GOES_ROUND = { { "walk", "aide", "right", "down", "down", "down", "down" }, OUT, { "leave", "aide" } }
+local BRINGS = {
   { "say", "{PLAYER}! I was looking for you.\nPROF. ELM sends me.\\p"
     .. "That EGG won't hatch in a drawer. It\nwants to be with other POKéMON!\\p"
     .. "And you're the only one we can ask.\nWould you carry it?" },
@@ -33,10 +20,14 @@ local aide = {
     { "got", "{PLAYER} received the EGG!" },
     { "set", "AIDE_AWAY" },
     { "say", "Keep walking, and it will hatch. The\nprofessor wants to know what it is!" },
+    { "ifFacing", "up", yes = GOES_ROUND, no = GOES },
   }, no = {
     { "say", "Oh, there's no room for it anywhere.\nI'll wait here while you make some." },
   } },
 }
+local aide = { { "ifSet", "AIDE_AWAY", yes = {
+  { "say", "Is the EGG all right? Keep it with you\nand walk a lot!" },
+}, no = BRINGS } }
 
 local BOARD = {
   { "say", "The blackboard is full of notes about\nwhat can happen to a POKéMON." },
@@ -62,7 +53,7 @@ return {
     } },
   }),
   TownInsides.mart("JO_VIOLET_MART", TOWN, 2, { { "shop", "violet" } }, {
-    { "OBJ_EVENT_GFX_OLD_WOMAN", 7, 5, "down", restless = true, talk = {
+    { "OBJ_EVENT_GFX_OLD_WOMAN", 6, 5, "right", restless = true, talk = {
       { "say", "When you've just caught it, it may be\nweak. Give it time, and love!" },
     } },
     { "OBJ_EVENT_GFX_COOLTRAINER_M", 9, 3, "up", talk = {
@@ -103,20 +94,21 @@ return {
     id = "JO_VIOLET_NAMES_HOUSE",
     mapType = 8,
     song = "MUS_RG_CELADON",
-    room = { walls = "wooden", width = 10, height = 8 },
+    room = { walls = "old", width = 10, height = 8, mats = { 2, 3, 6, 3 } },
     things = {
-      { "woodenCupboard", 0, 0 },
-      { "woodenWindow", 3, 0 },
-      { "painting", 6, 0 },
-      { "woodenSink", 8, 0 },
-      { "woodenTable", 3, 3 },
-      { "plant", 0, 6 },
-      { "plant", 9, 6 },
-      { "mat", 3, 7 },
+      { "chinaCupboard", 0, 0 },
+      { "paperWindow", 3, 0 },
+      { "towerScroll", 6, 0 },
+      { "clayStove", 7, 0 },
+      { "waterTub", 9, 0 },
+      { "lowTable", 3, 3 },
+      { "smallPine", 0, 6 },
+      { "paperLamp", 9, 6 },
+      { "entrance", 3, 7 },
     },
     doors = { { 4, 7, "down", to = TOWN, at = 6 } },
     people = {
-      { "OBJ_EVENT_GFX_OLD_MAN_2", 2, 3, "right", talk = {
+      { "OBJ_EVENT_GFX_OLD_MAN_2", 3, 3, "right", talk = {
         { "say", "My daughter calls her PIDGEY after\nwhat she likes to eat.\\p"
           .. "Better not to ask about the others." },
       } },
@@ -124,6 +116,7 @@ return {
         { "say", "This is STRAWBERRY, my PIDGEY!\nAnd at home I have CUSTARD." },
       } },
       { "OBJ_EVENT_GFX_PIDGEY", 6, 5, "left", talk = {
+        { "cry", "PIDGEY" },
         { "say", "STRAWBERRY: Pidgii!" },
       } },
     },
@@ -137,15 +130,10 @@ return {
     id = "JO_VIOLET_TRADES_HOUSE",
     mapType = 8,
     song = "MUS_RG_CELADON",
-    room = { walls = "wooden", width = 10, height = 8 },
+    room = { walls = "old", width = 10, height = 8, mats = { 3, 4, 6, 3 } },
     things = {
-      { "woodenBookcase", 0, 0 },
-      { "map", 3, 0 },
-      { "woodenWindow", 6, 0 },
-      { "stove", 9, 0 },
-      { "woodenTable", 4, 4 },
-      { "plant", 0, 6 },
-      { "mat", 3, 7 },
+      { "oldBooks", 0, 0 }, { "oldMap", 3, 0 }, { "roundWindow", 6, 0 }, { "waterTub", 9, 0 }, { "gameTable", 4, 4 },
+      { "smallPine", 0, 6 }, { "entrance", 3, 7 },
     },
     doors = { { 4, 7, "down", to = TOWN, at = 7 } },
     people = {
@@ -173,17 +161,12 @@ return {
     id = "JO_VIOLET_GYM",
     mapType = 8,
     song = "MUS_RG_GYM",
-    room = { walls = "dojo", width = 10, height = 17 },
-    things = RoomLetters.of(GYM, 2, "logs", {
-      { "fan", 0, 0 }, { "scroll", 3, 0 }, { "scroll", 6, 0 }, { "fan", 8, 0 },
-      { "skyFloor", 0, 2 }, { "gymMat", 4, 16 },
-    }),
-    doors = {
-      { 4, 16, "down", to = TOWN, at = 3 },
-      { 5, 16, "down", to = TOWN, at = 3, aside = true },
-    },
+    room = { open = HoleFloor.COLOR, width = 23, height = 26 },
+    things = { { "skyWalks", 0, 0 }, { "lowStatue", 9, 18 }, { "lowStatue", 13, 18 } },
+    doors = { { 11, 21, "down", to = TOWN, at = 3 } },
+    scenes = { DeepFall.scene(SkyGym.FLOOR, "JO_VIOLET_GYM", 11, 20) },
     people = {
-      { "falkner", 5, 2, "down", trainer = "falkner", won = {
+      { "falkner", 11, 4, "down", trainer = "falkner", won = {
         { "say", "FALKNER: Father's beloved birds…\\p"
           .. "All right. Take this. It's the\nZEPHYRBADGE of the LEAGUE." },
         { "got", "{PLAYER} received the\nZEPHYRBADGE!", "MUS_OBTAIN_BADGE" },
@@ -202,13 +185,13 @@ return {
         { "say", "FALKNER: There are GYMS in other\ncities. Try yourself there!\\p"
           .. "I'll train harder. One day I'll be\nthe greatest master of the birds!" },
       } },
-      { "OBJ_EVENT_GFX_CAMPER", 2, 11, "right", name = "abe", trainer = "abe", sight = 3, talk = {
+      { "OBJ_EVENT_GFX_CAMPER", 8, 16, "right", name = "abe", trainer = "abe", sight = 3, talk = {
         { "say", "Losing to somebody who has just\nstarted… I have to train!" },
       } },
-      { "OBJ_EVENT_GFX_CAMPER", 7, 7, "left", name = "rod", trainer = "rod", sight = 3, talk = {
+      { "OBJ_EVENT_GFX_CAMPER", 14, 10, "left", name = "rod", trainer = "rod", sight = 3, talk = {
         { "say", "FALKNER is the real thing!\nDon't think it's done with me." },
       } },
-      { "OBJ_EVENT_GFX_GYM_GUY", 7, 14, "down", name = "guide", talk = {
+      { "OBJ_EVENT_GFX_GYM_GUY", 13, 20, "left", name = "guide", talk = {
         { "ifSet", "ZEPHYR_BADGE", yes = {
           { "say", "What a battle! Keep it up, and you'll\nbe the CHAMPION in no time.\\p"
             .. "By the way, a man with glasses is\nlooking for you at the CENTER." },
@@ -220,10 +203,9 @@ return {
       } },
     },
     signs = {
-      { 3, 14, "VIOLET CITY POKéMON GYM\nLEADER: FALKNER" },
-      { 6, 14, "VIOLET CITY POKéMON GYM\nLEADER: FALKNER" },
-      { 3, 1, "“The wind has no master.”" },
-      { 6, 1, "“Who looks up falls less.”" },
+      { 9, 19, "VIOLET CITY POKéMON GYM\nLEADER: FALKNER" },
+      { 13, 19, "VIOLET CITY POKéMON GYM\nLEADER: FALKNER" },
+      { 11, 2, "“The wind has no master.”" },
     },
   },
 }

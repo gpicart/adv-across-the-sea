@@ -1,7 +1,8 @@
--- One game with both homes at once: Celadon City's house and a SECRET BASE.  A
--- year goes by in it, with a decoration and the SHOP in each home, a garden and
--- a pen behind each, and the game saved and continued now and then: nothing of
--- one is ever lost or seen in the other.  And battles lost in their yards.
+-- One game with all the homes at once: Celadon City's house, Route 40's with
+-- Johto open, and a SECRET BASE.  A year goes by in it, with a decoration and
+-- the SHOP in each home, a garden and a pen behind each, and the game saved
+-- and continued now and then: nothing of one is ever lost or seen in another.
+-- And battles lost in their yards.
 --
 --   EMERALD_ROM=<path> FIRERED_ROM=<path> DRIVER_SHARDS=2 DRIVER_SPEED=4 \
 --     tools/driver.sh adv_across_the_sea/tests/drivers/home_year.lua
@@ -17,6 +18,7 @@ local HomePen = require("mods.adv_across_the_sea.src.HomePen")
 local HomeYard = require("mods.adv_across_the_sea.src.HomeYard")
 local Homes = require("mods.adv_across_the_sea.src.Homes")
 local PenVisitors = require("mods.adv_across_the_sea.src.PenVisitors")
+local Route40House = require("mods.adv_across_the_sea.src.Route40House")
 local Base, Decor = require("src.core.game3.rse.secret_base"), require("src.core.game3.rse.decoration")
 local Box = require("src.core.game3.rse.decoration_inventory")
 local Choice, Objects = require("src.ui.game3.choice"), require("src.core.game3.objects")
@@ -30,13 +32,20 @@ local HOURS = { 8, 14, 22 }
 
 -- `desk`: its lower left corner; `doll`, on it, and `clerk`: cells of the room.
 -- `at`: before the pen.
-local homes = {
+local HOMES = {
   { room = CeladonHouse.INSIDE, yard = CeladonHouse.YARD, sold = CeladonHouse.SOLD, present = "CELADON_HOME_PRESENT",
     piece = "PIKACHU_DOLL", desk = { 1, 7 }, doll = { 3, 6 }, clerk = { 4, 5 }, at = { 8, 8 },
-    berry = 1 },
+    berry = 1, isOpen = true },
+  { room = Route40House.INSIDE, yard = Route40House.YARD, sold = Route40House.SOLD, present = "ROUTE_40_HOME_PRESENT",
+    piece = "MARILL_DOLL", desk = { 1, 7 }, doll = { 3, 6 }, clerk = { 5, 5 }, at = { 14, 8 },
+    berry = 2, isOpen = Kit.hasJohto() },
   { room = BASE, yard = HoennBases.YARD, piece = "TOGEPI_DOLL", desk = { 3, 5 }, doll = { 5, 4 }, clerk = { 4, 2 },
-    at = { 11, 14 }, berry = 2 },
+    at = { 11, 14 }, berry = 3, isOpen = true },
 }
+local homes = {}
+for _, home in ipairs(HOMES) do
+  if home.isOpen then homes[#homes + 1] = home end
+end
 
 local now, pen, clerks, garden = { year = 2026, yday = 1, hour = HOURS[1] }, nil, nil, nil
 local pass, showAll, looked = HomePen.pass, HomeClerks.showAll, HomeGarden.looked

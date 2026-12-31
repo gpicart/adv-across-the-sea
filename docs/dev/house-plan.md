@@ -25,8 +25,8 @@ each.
 PR 10 is Hoenn's SECRET BASES (`src/HoennBases.lua`, `src/BasePc.lua`,
 `src/BaseDoor.lua`, `src/BaseArt.lua`, `src/PlaceBaseYard.lua`).
 
-PR 11 closes the plan: the guide's page, a year in one game with every
-home (`tests/drivers/home_year.lua`), and the mods that show the map in 3D
+PR 11 closes the plan: the guide's page, a year in one game with the three
+homes (`tests/drivers/home_year.lua`), and the mods that show the map in 3D
 (`MapLayouts.change`). Never tried: LeafGreen in place of FireRed.
 
 **Changed since** (gpicart, 2026-12-29): Johto's house goes on ROUTE 40, on the
@@ -59,10 +59,10 @@ clerks and a yard go to Hoenn's SECRET BASES too (PR 10).
 
 | | Kanto | Johto |
 | --- | --- | --- |
-| Town | Celadon City | Olivine City |
-| Building | A new row house to the right of the POKéMON CENTER, where trees stand today | A new beach house beside the CAFE |
-| Door | 53,11: five cells from the CENTER's | 1,23: thirteen cells from the CENTER's |
-| Made of | The city's own blocks, over cells 52,7 to 55,11 | A small house of our own drawing, four cells wide, with two cells of grass between it and the CAFE |
+| Place | Celadon City | Route 40, beside Olivine City |
+| Building | A new row house to the right of the POKéMON CENTER, where trees stand today | A new beach house on the line of the fence, before the woods |
+| Door | 53,11: five cells from the CENTER's | 19,3 |
+| Made of | The city's own blocks, over cells 52,7 to 55,11 | A small house of our own drawing, four cells wide; the top of its roof is on the woods' map |
 
 - Until it is bought the door is locked, and the seller stands beside it.
   They ask YES or NO, take the money and hand over the key. With too little
@@ -79,7 +79,7 @@ clerks and a yard go to Hoenn's SECRET BASES too (PR 10).
 ## Inside
 
 One room each, drawn for this: wooden floor and warm wallpaper in Celadon,
-pale boards and sea blue in Olivine. A picture of each goes to gpicart before
+pale boards and sea blue on Route 40. A picture of each goes to gpicart before
 it is coded.
 
 - **Fixed**: a bed that heals the party, and a PC. The engine has no beds
