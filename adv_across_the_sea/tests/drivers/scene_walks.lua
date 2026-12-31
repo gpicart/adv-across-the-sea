@@ -51,7 +51,7 @@ local WALKS = {
   { "jasmine", "JO_LIGHTHOUSE_6F", 5, 8, "right", who = "jasmine", steps = 8, talks = true, gone = true,
     items = { "ITEM_SECRETPOTION" } },
   { "jasmine-below", "JO_LIGHTHOUSE_6F", 6, 9, "up", who = "jasmine", steps = 12, talks = true, gone = true,
-    items = { "ITEM_SECRETPOTION" } },
+    items = { "ITEM_SECRETPOTION" }, flags = { JASMINE_OFF_TOWER = false } },
   { "floria", "JO_ROUTE_36", 33, 13, "up", who = "floria", steps = 8, talks = true, gone = true },
   { "tree", "JO_ROUTE_36", 35, 10, "up", who = "tree", steps = 0, talks = true },
   { "mom", "JO_PLAYERS_HOUSE_1F", 10, 2, "left", who = "mom", steps = 4, climbs = "JO_PLAYERS_HOUSE_2F",
