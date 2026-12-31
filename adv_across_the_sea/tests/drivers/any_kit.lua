@@ -29,7 +29,7 @@ function JohtoKit.has(item)
   return M.Bag.get(Kit.session().bag, number)
 end
 
-local function repel(steps) require("src.core.game3.field_semantics").setVar(M.Session, "repelSteps", steps) end
+local function repel(steps) require("src.core.game3.field_semantics").setVar(Kit.session(), "repelSteps", steps) end
 
 -- In `place`, with Elm's errand done and one strong POKéMON.
 function JohtoKit.begin(place, x, y)

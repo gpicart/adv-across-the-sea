@@ -28,8 +28,10 @@ end)
 -- `on`: how far the story is by then.
 local FIGHTS = {
   { id = "silver2", map = "JO_AZALEA_TOWN", at = { 12, 12, "left" }, vars = { AZALEA = 1 } },
-  { id = "silver3", map = "JO_BURNED_TOWER_1F", at = { 10, 10, "left" } },
-  { id = "eusine", map = "JO_CIANWOOD_CITY", at = { 11, 17, "up" }, vars = { BEASTS = 2 } },
+  { id = "silver3", map = "JO_BURNED_TOWER_1F", at = { 10, 10, "left" }, vars = { EUSINE_MET = 1 },
+    falls = "JO_BURNED_TOWER_B1F" }, -- the floor breaks under who wins
+  { id = "eusine", map = "JO_CIANWOOD_CITY", at = { 11, 17, "up" }, vars = { BEASTS = 2 },
+    goesOn = "SUICUNE_OFF_CIANWOOD 0 > 1" }, -- it had run off before the battle
   { id = "guard1", map = "JO_ROCKET_HIDEOUT_B1F", at = { 25, 3, "left" } },
   { id = "petrel", map = "JO_ROCKET_HIDEOUT_B3F", at = { 11, 11, "up" }, vars = { ROCKETS = 5 },
     on = { "OFFICE_OPEN" } },
@@ -109,14 +111,14 @@ local function lose(row)
   Kit.shot(row.id .. "-lost")
   Kit.equal(M.Map.current, row.wakes or CENTER, row.id .. " wins, and the player wakes up")
   Kit.check(M.Session.party[1].hp > 1, "in health")
-  Kit.equal(differences(before, memory()), "", "the story waits")
+  Kit.equal(differences(before, memory()), row.goesOn or "", "the story waits")
   level(STRONG)
   for _ = 1, row.helpers or 0 do M.Party.giveMonToPlayer(M.Session, HELPER, STRONG) end
   start(row)
   Story.settle(Kit.game, { limit = 20000 })
   J.rest()
   Kit.shot(row.id .. "-won")
-  Kit.equal(M.Map.current, row.map, "and then loses")
+  Kit.equal(M.Map.current, row.falls or row.map, "and then loses")
   setUp()
 end
 

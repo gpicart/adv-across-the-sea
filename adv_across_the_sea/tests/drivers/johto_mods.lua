@@ -111,6 +111,9 @@ end
 local function nav()
   J.begin("JO_ROUTE_29", 30, 10)
   openNav("nav")
+  check(Kit.press("b", function() return (M.Stack.top() or {}).id ~= "adv_dexnav" end, 30), "and closes")
+  Kit.tap("b", 30) -- the POKéPAD
+  Kit.finish()
 end
 
 -- How far a way's shares are, at most, from thousands of the engine's own

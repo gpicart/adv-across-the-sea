@@ -307,6 +307,7 @@ end
 local function johtoBadge(game)
   Play.go(game, "JO_ROUTE_29", "JO_CHERRYGROVE_CITY", "JO_ROUTE_30", "JO_ROUTE_31", "JO_ROUTE_31_GATE",
     "JO_VIOLET_CITY", "JO_VIOLET_GYM")
+  warp(game, "JO_VIOLET_GYM", 11, 5) -- walking there, the driver steps off the boards and falls
   Play.talkTo(game, falkner())
   Play.must(M.Space.store.flags[FALKNER], "FALKNER gives the ZEPHYR BADGE")
   d.shot(game, "badge_" .. S.mapNow())
@@ -359,7 +360,7 @@ end
 -- From Johto's landing, where nobody asks for badges.
 local function goOn(game, there)
   sail(game, there, there.landing, "boat_crossing_third_" .. there.name)
-  d.check(var({ vars = 0 }, 0x2FF21) == 2 or Play.wasSaid("I'm ATLAS"), "ATLAS has not met the player yet")
+  d.check(var({ vars = 0 }, 0x2FF21) ~= 2, "ATLAS knows the player from Johto's landing")
   welcome(game, there, THIRD[there])
   sail(game, JOHTO, JOHTO.landing)
 end
