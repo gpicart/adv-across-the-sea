@@ -13,8 +13,6 @@ local INK, GRAY = Parts.INK, Parts.GRAY
 local STEEL = { { 206, 222, 239 }, { 156, 181, 214 }, { 115, 140, 181 }, { 82, 99, 148 } }
 local GLASS = { { 206, 239, 255 }, { 140, 206, 247 }, { 90, 165, 230 }, { 58, 115, 189 } }
 local TEAL = { { 156, 231, 222 }, { 82, 189, 189 }, { 49, 140, 156 }, { 41, 99, 123 } }
-local PINK = { { 255, 214, 239 }, { 239, 148, 206 } }
-local LIME = { { 206, 255, 173 }, { 123, 222, 107 } }
 local GOLD = { { 255, 239, 148 }, { 247, 206, 74 }, { 214, 156, 41 } }
 local STONE = { { 239, 239, 247 }, { 206, 206, 222 }, { 173, 173, 198 }, { 132, 132, 165 } }
 
@@ -25,15 +23,10 @@ local function disc(c, tone, x, y, radius)
   end
 end
 
--- One sheet of glass, with the sky in it.
 local function sheet(c, x, y, w, h, dark)
   c:box(dark and GLASS[4] or GLASS[3], x, y, w, h)
-  for line = 0, h - 1 do
-    local at = w - 2 - math.floor(line * w / (h + 2))
-    c:dot(dark and GLASS[3] or GLASS[1], x + at, y + line)
-    c:dot(dark and GLASS[3] or GLASS[2], x + at - 1, y + line)
-    c:dot(dark and GLASS[3] or GLASS[2], x + at + 1, y + line)
-  end
+  local low = math.max(2, math.floor(h * 0.5))
+  c:box(dark and GLASS[3] or GLASS[2], x, y + h - low, w, low)
 end
 
 -- How much higher the wall ends at a column, where its corners are cut.
@@ -61,18 +54,18 @@ local function wall(c, tier)
 end
 
 local function windows(c, tier)
-  local wide = tier.w - tier.cut * 2
-  local each, high = math.floor(wide / tier.panes), math.floor((tier.h - 14) / tier.rows)
+  local wide, high = tier.w - tier.cut * 2, math.floor((tier.h - 12) / tier.rows)
+  local each = math.floor(wide / tier.panes)
   local first = tier.x + tier.cut + math.floor((wide - each * tier.panes) / 2)
   for row = 0, tier.rows - 1 do
-    local y = tier.y + 4 + row * high
-    c:box(INK, first - 1, y - 1, each * tier.panes + 1, high)
-    for pane = 0, tier.panes - 1 do sheet(c, first + pane * each, y, each - 1, high - 2) end
-    c:light("wall", first, y, each * tier.panes - 1, high - 2)
+    local y = tier.y + 5 + row * high
+    c:box(INK, first - 1, y - 1, each * tier.panes + 1, high - 2)
+    for pane = 0, tier.panes - 1 do sheet(c, first + pane * each, y, each - 1, high - 4) end
+    c:light("wall", first, y, each * tier.panes - 1, high - 4)
     for _, x in ipairs({ tier.x + 3, tier.x + tier.w - tier.cut + 2 }) do
       local up = math.floor(tier.cut * 0.3)
-      c:box(INK, x - 1, y - up - 1, tier.cut - 4, high)
-      sheet(c, x, y - up, tier.cut - 6, high - 2, x > MIDDLE)
+      c:box(INK, x - 1, y - up - 1, tier.cut - 4, high - 2)
+      sheet(c, x, y - up, tier.cut - 6, high - 4, x > MIDDLE)
     end
   end
 end
@@ -89,44 +82,42 @@ local function ledge(c, x, y, w, h)
   c:box(STEEL[2], x + 3, y + 3, w - 6, h - 3)
 end
 
--- A square of light around the terrace, seen from above.
-local function ring(c, tones, x, y, w, h)
+-- The flat roof on top and its rim, seen from above.
+local function deck(c, x, y, w, h)
   c:box(INK, x - 1, y - 1, w + 2, h + 2)
-  c:box(tones[2], x, y, w, h)
-  c:box(tones[1], x, y, w, 1)
-  c:box(tones[1], x, y, 1, h)
+  c:box(STEEL[1], x, y, w, h)
   c:box(INK, x + 3, y + 3, w - 6, h - 6)
-  c:light("wall", x, y, w, 2)
-  c:light("wall", x, y + h - 2, w, 2)
+  c:box(STONE[3], x + 4, y + 4, w - 8, h - 8)
+  c:box(STONE[4], x + 4, y + 4, w - 8, 2)
+  for line = y + 11, y + h - 6, 6 do c:box(STONE[2], x + 4, line, w - 8, 1) end
 end
 
+-- The last storey, under the flat roof.
 local function terrace(c)
-  ring(c, LIME, 21, 46, 70, 46)
-  for x = 25, 81, 8 do sheet(c, x, 74, 7, 14) end
-  c:box(STEEL[4], 25, 50, 62, 23)
-  for y = 51, 70, 5 do
-    sheet(c, 25, y, 6, 4)
-    sheet(c, 81, y, 6, 4, true)
-  end
-  ring(c, PINK, 34, 44, 44, 30)
-  c:box(STONE[3], 38, 48, 36, 22)
-  c:box(STONE[4], 38, 48, 36, 3)
-  c:box(STONE[4], 65, 51, 9, 19)
+  c:box(INK, 20, 74, 72, 19)
+  c:box(STEEL[3], 21, 74, 70, 18)
+  c:box(TEAL[3], 21, 89, 70, 3)
+  c:box(INK, 24, 77, 64, 11)
+  for x = 25, 81, 9 do sheet(c, x, 78, 8, 9) end
+  c:light("wall", 25, 78, 62, 9)
+  deck(c, 18, 42, 76, 31)
 end
 
 local function mast(c)
   for column = 0, 17 do
-    local tone = column < 4 and TEAL[2] or column < 11 and TEAL[3] or TEAL[4]
+    local tone = column < 5 and STEEL[1] or column < 12 and STEEL[2] or STEEL[3]
     c:box(tone, 47 + column, 26, 1, 40 - math.floor(math.abs(column - 8.5) / 3))
   end
   c:box(INK, 46, 26, 1, 38)
   c:box(INK, 65, 26, 1, 38)
+  c:box(INK, 47, 63, 18, 2)
+  c:box(INK, 50, 65, 12, 1)
   disc(c, INK, 55, 25, 9)
   c:box(INK, 46, 24, 20, 4)
   disc(c, STEEL[2], 55, 24, 8)
   disc(c, STEEL[3], 55, 25, 5)
-  c:box(GLASS[1], 47, 35, 18, 3)
-  c:box(GLASS[2], 47, 38, 18, 1)
+  c:box(TEAL[2], 47, 35, 18, 3)
+  c:box(TEAL[3], 47, 38, 18, 1)
   c:light("lamps", 47, 35, 18, 4)
   for line = 1, 25 do
     c:box(INK, 53, line, 5, 1)
@@ -142,7 +133,6 @@ local function dish(c, x, y, right)
   c:box(STONE[4], x + way * 3 - 1, y + 4, 3, 7)
   disc(c, INK, x, y, 8)
   disc(c, STONE[2], x, y, 7)
-  disc(c, STONE[3], x + way, y + 1, 5)
   disc(c, STONE[1], x - way * 2, y - 2, 3)
   c:box(INK, x - way, y, 3, 2)
 end
@@ -161,26 +151,29 @@ local function waves(c, x, y)
   c:box(GOLD[1], x - 2, y - 2, 2, 2)
 end
 
--- The way in, between two tubes of light.
+-- The way in, between two pillars that light up at night.
 local function entrance(c)
   c:box(INK, 38, 134, 36, 88)
   c:box(STEEL[4], 39, 135, 34, 86)
-  c:box(STEEL[2], 34, 128, 44, 8)
-  c:box(STEEL[1], 34, 128, 44, 2)
-  c:box(INK, 33, 127, 46, 1)
+  c:box(STEEL[3], 36, 150, 2, 26)
+  c:box(STEEL[3], 36, 186, 2, 27)
+  c:box(INK, 35, 135, 42, 6)
   c:box(TEAL[3], 36, 136, 40, 4)
+  c:box(TEAL[2], 36, 136, 40, 1)
   c:box(INK, 36, 140, 40, 1)
-  for _, x in ipairs({ 47, 54, 61 }) do sheet(c, x, 146, 5, 16) end
+  c:box(INK, 45, 146, 22, 15)
+  for _, x in ipairs({ 46, 53, 60 }) do sheet(c, x, 147, 6, 13) end
+  c:light("wall", 46, 147, 20, 13)
   waves(c, 56, 183)
   for _, x in ipairs({ 38, 70 }) do
     c:box(INK, x - 1, 141, 6, 82)
-    c:box(PINK[2], x, 141, 4, 81)
-    c:box(PINK[1], x, 141, 2, 81)
+    c:box(STEEL[2], x, 141, 4, 81)
+    c:box(STEEL[1], x, 141, 2, 81)
     c:light("light", x, 141, 4, 81)
   end
-  c:box(LIME[2], 45, 194, 22, 28)
-  c:box(LIME[1], 45, 194, 22, 1)
-  c:box(LIME[1], 45, 194, 1, 28)
+  c:box(STEEL[2], 45, 194, 22, 28)
+  c:box(STEEL[1], 45, 194, 22, 1)
+  c:box(STEEL[1], 45, 194, 1, 28)
   c:box(INK, 48, 197, 16, 25)
   c:box(GLASS[2], 49, 198, 6, 24)
   c:box(GLASS[2], 57, 198, 6, 24)
@@ -196,8 +189,8 @@ return { draw = function()
     storey(c, { x = 14, y = 92, w = 84, h = 46, cut = 10, rows = 2, panes = 8 })
     terrace(c)
     mast(c)
-    dish(c, 42, 62)
-    dish(c, 71, 56, true)
+    dish(c, 32, 56)
+    dish(c, 79, 56, true)
     storey(c, { x = 2, y = 182, w = 108, h = 40, cut = 14, rows = 2, panes = 8 })
     storey(c, { x = 2, y = 146, w = 108, h = 38, cut = 14, rows = 2, panes = 8 })
     dish(c, 11, 128)
