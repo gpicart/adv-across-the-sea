@@ -27,6 +27,7 @@
 --   waits     where ATLAS has to be waiting (MapmakerVoyage:news)
 --   met       whether the player has to know ATLAS, or not to know him yet
 --   ashore    only until the player's first trip on the boat
+--   beyond    only while the LEAGUE of another region is still to be won
 --   needs     something of another mod that has to be on: "newTMs", those that
 --             Advance Movesets puts in the MARTS (its src/TmShops.lua); or
 --             "gsBall", that PROF. OAK has it for the player (src/GsBall.lua);
@@ -81,6 +82,23 @@ return {
     words = "{PLAYER}! MR. STONE, of DEVON. We've\nmade a RADIO for your POKéPAD!\\p"
       .. "I'm sending it to you. There! Do you\nsee it?\\p"
       .. "Each region has its own stations.\nTurn it on, and see what's on!" },
+  -- A LEAGUE was won, and the other regions know: with Advance Difficulty their
+  -- TRAINERS are at their best from the first route.  Each region's own.
+  { id = "kanto.oak.fame", soon = true, name = "PROF. OAK", contact = "kanto.professor", region = "kanto",
+    league = true, beyond = true,
+    words = "{PLAYER}! The CHAMPION of KANTO!\nI'm so proud of you!\\p"
+      .. "Word of it has crossed the sea.\nOver there they all know your name!\\p"
+      .. "So be careful. Their TRAINERS won't\ngive a CHAMPION any quarter!" },
+  { id = "hoenn.birch.fame", soon = true, name = "PROF. BIRCH", region = "hoenn", league = true, beyond = true,
+    flags = { "FLAG_HAS_MATCH_CALL" },
+    words = "Hello, {PLAYER}? It's PROF. BIRCH!\nThe CHAMPION of HOENN! Fantastic!\\p"
+      .. "A sailor told me that they talk of\nyou on the other side of the sea!\\p"
+      .. "The TRAINERS there are waiting for\nyou, and they'll show no mercy!" },
+  { id = "johto.elm.fame", soon = true, name = "PROF. ELM", contact = "johto.professor", region = "johto",
+    league = true, beyond = true,
+    words = "{PLAYER}! The CHAMPION of JOHTO!\nI've been telling everybody!\\p"
+      .. "And they told everybody else. Now\nthey know it across the sea, too!\\p"
+      .. "The TRAINERS there won't go easy on\nyou now. Was that my fault?" },
   -- Critical captures, as soon as the player has caught enough for one.
   { id = "kanto.oak.criticals", tells = "criticals", soon = true, name = "PROF. OAK", contact = "kanto.professor",
     region = "kanto", needs = "criticals",
