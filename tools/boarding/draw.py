@@ -7,11 +7,11 @@
 Three files, each a row of letters the way LOVE's image fonts want them: a
 column of the first pixel's colour between one letter and the next.
 
-    serif_big.png, serif.png   the title's lettering (tools/label/lettering.py)
+    serif_big.png, serif.png   Caladea Bold (tools/label/lettering.py)
     small.png                  Pixelify Sans Medium, by Stefie Justprince
                                (SIL Open Font License 1.1; fonts.google.com)
 
-Needs numpy, Pillow, Caladea Bold (as tools/label does) and that font's file.
+Needs numpy, Pillow, Caladea Bold (Debian: fonts-crosextra-caladea) and that font's file.
 """
 import os
 import sys

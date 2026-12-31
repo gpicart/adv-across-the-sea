@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Draws the packages' icons: the labels' ship, without the lettering.
+"""Draws the packages' icons: the first labels' ship, without the lettering.
 
     python3 tools/exe_icon/draw.py [<folder>]    (default: exe/windows/)
 

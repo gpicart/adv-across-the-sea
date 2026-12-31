@@ -59,7 +59,7 @@
 - When a trainer calls you, two times in three it is to ask for a battle, in the three regions, if any of those in your PHONE has a stronger team. Before, nearly all of them only chatted: in Kanto one in five wanted a battle on a given day, and in Hoenn it was Emerald's rule, which is rarer still. In Hoenn those who ask are the ones whose next team is no stronger than the next LEADER's best POKéMON.
 - Every POKéMON on the maps cries when you talk to it. A few of Kanto's and Hoenn's did not: CERULEAN CITY's SLOWBRO, PEWTER CITY's JIGGLYPUFF, MT. CHIMNEY's POOCHYENA and those in the gardens of the DAY CARES.
 - With the RUNNING SHOES you can run everywhere, in every region: in houses, shops, POKéMON CENTERS and GYMS too, and in long grass.
-- The title screen has a new picture, with a pagoda before the sun, a new ship and new letters.
+- The title screen has a new picture, with a pagoda before the sun, a new ship and new letters. The labels of the two cartridges have it too.
 - With FRESH START, a jingle sounds when a BADGE raises the maximum level of a region, and when winning its LEAGUE ends it.
 - Fixed: RETRY BOSSES did not ask after losing to JESSIE and JAMES. It does now, wherever you meet them.
 - With FRESH START and Advance Scaling, LEADERS and other bosses keep up with your team as far as the region's maximum level. Before, they stopped at two levels over their own, and a team at the maximum was three levels over them. The other trainers and, with WILD SCALING, the wild POKéMON keep up with it too: near the maximum they were up to five levels lower than they should be.
