@@ -58,6 +58,7 @@ OptionWords.HELP = {
   ["adv_battle.catchChance"] = "How likely the BALL is to catch.",
   ["adv_battle.critical"] = "A lucky BALL catches in one shake.",
   ["adv_battle.effectiveness"] = "Says how well each move will hit.",
+  ["adv_battle.idle"] = "POKéMON move while you choose.",
 
   ["adv_challenge.trainerAi"] = "How well trainers choose moves.",
   ["adv_challenge.difficulty"] = "HARD and ULTRA bring better teams.",
