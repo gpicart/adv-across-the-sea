@@ -20,7 +20,7 @@ Calls.SETTLE = 10
 Calls.TRAINERS_GAP = 900
 local EVERY, TRIES, LUCK = 10, 10, 3
 local KEY = "calls" -- in the mod's bucket: the day of the last time, by id
-local DAY_CARES = { "kanto", "hoenn", "johto" }
+local REGIONS = { "kanto", "hoenn", "johto" }
 local DAYS = { "sunday", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday" }
 
 -- `own`: box (src/CallBox.lua), list, save, clock() ({ weekday, 1 is Sunday,
@@ -91,10 +91,20 @@ end
 -- Whether what it tells of is in the game.
 function Calls:isThere(row) return not row.needs or self.own.has[row.needs]() end
 
+-- Whether a region that is not this one has its LEAGUE still to be won.
+function Calls:isLeagueLeft(id)
+  for _, other in ipairs(REGIONS) do
+    local region = other ~= id and self.own.region(other)
+    if region and not region.league() then return true end
+  end
+  return false
+end
+
 -- Whether the player still has what it tells of to do.
 function Calls:isNews(row)
   if row.radio and (not self.own.radio or self.own.radio.isHeld()) then return false end
   if row.sells and self.own.isSold(row.sells) then return false end
+  if row.beyond and not self:isLeagueLeft(row.region) then return false end
   return not (row.ashore and self.own.hasSailed())
 end
 
@@ -129,7 +139,7 @@ end
 
 -- The DAY-CARE of the region the player is in, about an EGG.
 function Calls:egg()
-  for _, id in ipairs(DAY_CARES) do
+  for _, id in ipairs(REGIONS) do
     local region = self.own.region(id)
     if region and region.owns(self.engine.Map.current) then return self.own.contacts:eggCall(id) end
   end

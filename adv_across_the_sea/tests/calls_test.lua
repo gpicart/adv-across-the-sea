@@ -167,6 +167,15 @@ t.equal(only({ needs = "newTMs" }), 1, "and is, whatever the badges since")
 t.equal(only({ ashore = true }), 1, "about the boat, to who has not taken it")
 hasSailed = true
 t.equal(only({ ashore = true }), 0, "and to nobody else")
+t.equal(only({ league = true, beyond = true }), 0, "of the other regions' LEAGUES, when there is no other")
+local isHoennWon, ofKanto = false, calls.own.region
+function calls.own.region(id)
+  return id == "hoenn" and { league = function() return isHoennWon end } or ofKanto(id)
+end
+t.equal(only({ league = true, beyond = true }), 1, "when one is still to be won")
+isHoennWon = true
+t.equal(only({ league = true, beyond = true }), 0, "and not when all are")
+calls.own.region = ofKanto
 t.equal(only({ radio = true }), 0, "no RADIO to give")
 local isSold = false
 function calls.own.isSold(name) return name == "HOUSE" and isSold end
