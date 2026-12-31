@@ -46,6 +46,8 @@ Pokepad.__index = Pokepad
 local ARROWS = { "up", "down", "left", "right" }
 local TURNS = { { "l", -1 }, { "r", 1 } }
 local BACK = { up = true, left = true }
+-- The tiles whose page is one of ours too.
+local PAGES = { bag = true, pokemon = true, option = true }
 
 -- `own`: isOn(), whether the player wants it; hasScreens(), whether the bag, the
 -- team, the summary, OPTIONS, shops and the PC go in it too; facts(), for the top bar; phone
@@ -195,6 +197,26 @@ function Pokepad:take(menu, update)
   end
 end
 
+-- From gen1recomp 0.4.21 on, the engine darkens the screen between its START
+-- menu and what a row opens, and back.  A page of ours is just turned.
+function Pokepad:turnsPage(menu)
+  local entry = menu.ENTRIES and menu.ENTRIES[menu.cursor]
+  return menu.open and self.pages and self:suits(menu) and self.own.hasScreens()
+    and entry and PAGES[entry.id] or false
+end
+
+function Pokepad:installTurns(menu)
+  local fade = self.engine.Fade
+  local begin = fade.begin
+  function fade.begin(mode, speed, done, ...)
+    local leaves = mode == fade.MODE.TO_BLACK and menu._fading
+    local returns = mode == fade.MODE.FROM_BLACK and not done
+    if not ((leaves or returns) and self:turnsPage(menu)) then return begin(mode, speed, done, ...) end
+    fade.clear()
+    if done then done() end
+  end
+end
+
 -- Its functions are changed when it opens, and put back before the next time:
 -- what other mods draw round the list has no place here.
 function Pokepad:install()
@@ -215,6 +237,7 @@ function Pokepad:install()
   self.boxes:install()
   self.nav:install(self.own.hooks)
   local menu = self.engine.StartList
+  self:installTurns(menu)
   local show, reset, plain = menu.show, menu.resetCursor, nil
   function menu.show(...)
     if plain then
