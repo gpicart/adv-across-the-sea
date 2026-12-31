@@ -17,6 +17,7 @@ t.check(RegionRanges.owns(kanto, "sprites", kanto.sprites), "a region's first nu
 t.check(RegionRanges.owns(kanto, "sprites", tostring(kanto.sprites + 9)), "also written in a path")
 t.check(not RegionRanges.owns(kanto, "sprites", Johto.sprites + 1), "Johto's people are not Kanto's")
 t.check(not RegionRanges.owns(kanto, "trainers", Johto.trainers + 1), "nor its trainers")
+t.check(not RegionRanges.owns(Johto, "trainers", Kit.module("Mapmaker").OWN.trainer), "the mapmaker is of no region")
 t.check(not RegionRanges.owns(Johto, "sprites", nil), "no number is nobody's")
 
 -- The doors.
