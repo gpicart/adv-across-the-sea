@@ -36,6 +36,8 @@
 - With Advance Day, your house in CELADON CITY goes by the hour inside too: the sky in its windows and the light on the floor change in the morning, in the evening and at night, when the room is dim, the lamp on the desk is on and the moon comes in. Before, it was always day in there. With COLORS on OFF it still is.
 - With Advance Battle, once you have caught 5 species the professor of the region you are in calls to explain critical captures: the BALL with a trail of gold that shakes only once and never fails. It is told once in a save. In Hoenn PROF. BIRCH waits until you have the POKéNAV's calls, and with CRITICAL CATCH on OFF nobody calls. With Advance Battle 1.2.0 or older it is with 18 species, when they begin there.
 - Calls that made no sense say something else. Nobody sends you to a place you have already left behind: MT. MOON once you are in CERULEAN CITY, FLASH after ROCK TUNNEL, or TEAM ROCKET in the news once they are out of SILPH CO. And trainers who talk about a POKéMON of theirs call it by what it has evolved into.
+- Fixed: with gen1recomp 0.4.21 or later, the screen went black for a moment on opening or closing the POKéPAD's BAG, team and OPTIONS. The page is just turned, as before.
+- The POKéPAD's OPTIONS say what gen1recomp's new COLORS and TAP TO MOVE are for, and have them in SCREEN and BUTTONS.
 
 ## 0.11.0 (2026-12-28)
 

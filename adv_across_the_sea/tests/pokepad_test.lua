@@ -167,7 +167,12 @@ local pokenav = { EXIT = -1, show = function(options)
   return shell
 end, MENU = { MAIN_MENU = "main_menu", MAIN_MENU_CURSOR_ON_RIBBONS = "main_menu_cursor_on_ribbons",
   CONDITION_MENU = "condition_menu", RIBBONS_MON_LIST = "ribbons_mon_list" } }
+local begun, cleared = {}, 0
+local fade = { MODE = { FROM_BLACK = 0, TO_BLACK = 1 }, clear = function() cleared = cleared + 1 end }
+function fade.begin(mode) begun[#begun + 1] = mode end
+local hasScreens = false
 local engine = {
+  Fade = fade,
   Pokenav = pokenav, NavMenu = navMenu,
   NavGfx = { manifest = function()
     return { menus = { [2] = { items = { 1, 2, 3, 4, 5 }, yStart = 42, deltaY = 20 } } }
@@ -182,7 +187,7 @@ local engine = {
   TownMap = { show = function(options) chosen = "map of " .. options.session end },
 }
 Pokepad.new(engine, { isOn = function() return isOn end, facts = function() end,
-  hasScreens = function() return false end,
+  hasScreens = function() return hasScreens end,
   hooks = { wrap = function(_, _, wrapper) hook = wrapper end } }):install()
 local function press(button) menu.handleInput({ wasPressed = function(_, name) return name == button end }) end
 
@@ -191,6 +196,24 @@ t.check(menu.draw ~= ownDraw and menu.handleInput, "the ordinary menu is a POKé
 press("right")
 press("a")
 t.equal(chosen, "pokemon", "A runs the row under the cursor")
+
+-- The engine's own fades round what a row opens (gen1recomp 0.4.21).
+local function leave()
+  local opened = false
+  menu._fading = true
+  fade.begin(fade.MODE.TO_BLACK, 1, function() opened = true end)
+  return opened
+end
+t.check(not leave() and #begun == 1, "the engine's team comes out of the dark")
+hasScreens = true
+t.check(leave() and #begun == 1, "ours opens at once")
+fade.begin(fade.MODE.FROM_BLACK, 1)
+t.check(#begun == 1 and cleared == 2, "and goes back with no fade")
+menu._fading = false
+fade.begin(fade.MODE.TO_BLACK, 1, function() end)
+t.equal(#begun, 2, "a fade of something else is left alone")
+hasScreens = false
+
 press("down")
 press("right")
 press("right")
