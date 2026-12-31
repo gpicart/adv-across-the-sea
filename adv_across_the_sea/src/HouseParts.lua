@@ -24,6 +24,7 @@ function HouseParts.window(c, x, y, panes, w, h)
       c:box(tone, x + 1 + pane * (w + 2), y + 1 + line, wide, 1)
     end
   end
+  c:light("light", x + 1, y + 1, panes * (w + 2) - 1, h - 3)
 end
 
 -- A door of a cell; `glass`: with a window in it.
@@ -43,6 +44,7 @@ function HouseParts.door(c, tones, x, y, h, glass)
   end
   c:box(WHITE, x + 1, y + h - 6, 2, 3)
   c:box(DUSK, x + 3, y + h - 5, 1, 2)
+  c:door("swing", x + 1, y + 1, 14, h - 2)
 end
 
 -- A roof whose ridge comes towards us: a flat middle, `flat` wide, and two

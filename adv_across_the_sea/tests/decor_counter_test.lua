@@ -57,7 +57,7 @@ t.equal(#objects.forDraw() .. " " .. doll.raiseY .. " " .. tostring(clerk.raiseY
 local out = { scripts = {}, texts = {} }
 local writer = OwnScripts.new({ flags = {}, vars = {}, items = {}, songs = {}, specials = emerald.specials.byName,
   marts = names.marts, lists = names.lists }, out)
-local store = OwnEvents.of(Homes, DecorCounter.visit, writer, function() return 1 end)
+local store = OwnEvents.of(Homes, DecorCounter.visit(DecorCounter.CELADON), writer, function() return 1 end)
 for key, words in pairs(out.texts) do Kit.fits(t, words, key) end
 t.equal(store.objects[2].elevation .. " " .. store.objects[2].raised, "13 7", "over the case")
 local targets, shops = {}, 0
@@ -69,5 +69,17 @@ for _, rows in pairs(out.scripts) do
 end
 for key in pairs(targets) do t.check(out.scripts[key], "a script goes on in " .. key) end
 t.equal(shops, 2 * #DecorCounter.LISTS, "each list, from the case and from beside them")
+
+-- In Goldenrod City nobody of the floor's own is in the way.
+local taken = {}
+for _, place in ipairs(Kit.module("Johto").places) do
+  for _, who in ipairs(place.id == DecorCounter.GOLDENROD and place.people or {}) do
+    taken[who[2] .. "," .. who[3]] = true
+  end
+end
+t.check(next(taken), "its floor is there")
+for _, who in ipairs(DecorCounter.visit(DecorCounter.GOLDENROD).people) do
+  t.check(not taken[who[2] .. "," .. who[3]], who[1] .. " has a place")
+end
 
 t.finish()

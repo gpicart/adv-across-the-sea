@@ -1,12 +1,15 @@
 """Johto's own set of tiles for Porymap: the blocks its maps use that are not in
 every set of FireRed's towns, as a secondary tileset of pokefirered."""
 import struct
+from collections import Counter
 
 from PIL import Image
 
+from palettes import distance, nearest, pack, settled
+
 FIRST_TILE = 640
 MOST_TILES = 384
-FIRST_PALETTE, PALETTES, COLORS = 7, 6, 15
+FIRST_PALETTE = 7
 TILE = 8
 BLOCK_BYTES = 16 * 16 * 4
 ACROSS = 16
@@ -38,50 +41,13 @@ def tile_of(layer, column, row):
 
 
 def tiles_of(blocks):
-    """Eight tiles for each block: four under the people and four over them."""
+    """Eight tiles for each block, which is two layers of 16x16 pixels: four
+    under the people and four over them."""
     out = []
     for at in range(0, len(blocks), BLOCK_BYTES * 2):
         layers = blocks[at:at + BLOCK_BYTES], blocks[at + BLOCK_BYTES:at + BLOCK_BYTES * 2]
         out.append([tile_of(layer, c, r) for layer in layers for r in (0, 1) for c in (0, 1)])
     return out
-
-
-def pack(color_sets, shared):
-    """Palettes that hold every set of colours, those of the first set of tiles
-    (`shared`) and up to six more: the largest sets first, each where it adds
-    the fewest colours."""
-    left = [s for s in color_sets if not any(s <= p for p in shared)]
-    palettes = []
-    for colors in sorted(left, key=lambda s: (-len(s), sorted(s))):
-        fits = [p for p in palettes if len(p | colors) <= COLORS]
-        if fits:
-            best = min(fits, key=lambda p: len(colors - p))
-            best |= colors
-        else:
-            palettes.append(set(colors))
-    return palettes
-
-
-def distance(one, other):
-    return sum((a - b) ** 2 for a, b in zip(one, other))
-
-
-def nearest(color, palette):
-    return min(palette, key=lambda other: distance(color, other))
-
-
-def cost(palette, others):
-    """How far its colours would move, each to the nearest of another one."""
-    return min(sum(distance(c, nearest(c, other)) for c in palette) for other in others)
-
-
-def fewer(palettes, shared):
-    """Leaves out the palettes that others stand in for best, down to six."""
-    palettes = list(palettes)
-    while len(palettes) > PALETTES:
-        others = {id(p): [q for q in palettes if q is not p] + shared for p in palettes}
-        palettes.remove(min(palettes, key=lambda p: cost(p, others[id(p)])))
-    return palettes
 
 
 def flipped(tile, across, down):
@@ -142,15 +108,14 @@ def read_jasc(path):
     return [tuple(values[i:i + 3]) for i in range(3, 48, 3)]
 
 
-def write(folder, blocks, behaviors):
-    """`blocks`: two layers of 16x16 pixels for each; `behaviors`: what each
+def write(folder, drawn, behaviors):
+    """`drawn`: the tiles of each block (tiles_of); `behaviors`: what each
     does."""
-    drawn = tiles_of(blocks)
     general = folder.parent.parent / "primary/general/palettes"
     shared = [read_jasc(general / f"{i:02}.pal") for i in range(FIRST_PALETTE)]
-    sets = {frozenset(c for c in tile if c) for block in drawn for tile in block}
-    needed = pack(sets, [set(p) for p in shared])
-    own = [sorted(p) for p in fewer(needed, shared)]
+    drawings = Counter(tile for block in drawn for tile in block if any(tile))
+    needed = pack({frozenset(c for c in tile if c) for tile in drawings}, [set(p) for p in shared])
+    own = settled(needed, shared, [Counter(c for c in tile if c) for tile in drawings])
     tiles = Tiles(dict(enumerate(shared + own)))
     words = [[tiles.entry(tile) for tile in block] for block in drawn]
     (folder / "palettes").mkdir(parents=True, exist_ok=True)

@@ -16,17 +16,29 @@ local WIFE = {
   } } } },
 }
 
+-- EUSINE's song, when he comes in and after his battle.
+local EUSINES = { "song", "MUS_ENCOUNTER_INTENSE" }
+local LEAPS = { "sound", "SE_WARP_OUT" }
+
 local function after()
   return {
+    EUSINES,
     { "say", "EUSINE: You're amazing, {PLAYER}!\nNow I see why POKéMON come to you.\\p"
       .. "I'll go on looking for SUICUNE. I'm\nsure we'll meet again. Farewell!" },
-    { "walk", "eusine", "down", "down", "down", "down" },
+    { "walk", "eusine", "down", "down", "down", "left", "left", "down", "down", "down", "down" },
     { "leave", "eusine" },
     { "set", "EUSINE_OFF_CIANWOOD" },
     { "var", "BEASTS", 3 },
     { "clear", "SUICUNE_OFF_ROUTE_42" },
     { "song" },
   }
+end
+
+-- It stands there from the day it woke up, to be seen from down the beach,
+-- until the player comes close.
+local ARRIVES = {}
+for _, met in ipairs({ 1, 2 }) do
+  table.insert(ARRIVES, { "ifIs", "BEASTS", met, yes = { { "clear", "SUICUNE_OFF_CIANWOOD" } }, no = {} })
 end
 
 local SUICUNE = {
@@ -36,20 +48,27 @@ local SUICUNE = {
   { "cry", "SUICUNE" },
   { "walk", "suicune", "look down", "wait", "wait", "wait" },
   { "walk", "player", "down", "look up" },
-  { "walk", "suicune", "right", "down", "down", "right", "right", "right", "right", "right", "right" },
+  -- Down to the player over the rocks, and past them out to sea.
+  LEAPS,
+  { "walk", "suicune", "leap down", "leap down", "leap right" },
+  { "walk", "player", "look right" },
+  { "walk", "suicune", "look left", "wait", "wait" },
+  LEAPS,
+  { "walk", "suicune", "leap right", "leap up", "leap right", "leap right", "leap right" },
   { "leave", "suicune" },
   { "set", "SUICUNE_OFF_CIANWOOD" },
   { "say", "It ran away over the sea…" },
   { "clear", "EUSINE_OFF_CIANWOOD" },
+  EUSINES,
   { "appear", "eusine" },
-  { "walk", "eusine", "up", "up", "up" },
   { "walk", "player", "look down" },
+  { "walk", "eusine", "up", "up", "up", "up", "right", "right", "up", "up", "up" },
   { "say", "EUSINE: {PLAYER}! Wasn't that\nSUICUNE just now?\\p"
     .. "I only saw it for a second, but it was\nrunning on the waves!\\p"
     .. "So beautiful, so great… And how it\nraces across towns and roads!\\p"
     .. "I want to see it up close. I've made\nup my mind.\\p"
     .. "I'll battle you as a TRAINER, so that\nSUICUNE respects me! Come on!" },
-  { "fight", "eusine", won = after(), lost = after() },
+  { "fight", "eusine", won = after() },
 }
 
 local BAY = { { 11, 16 } }
@@ -61,6 +80,7 @@ return {
   mapType = 2, -- a city
   song = "MUS_RG_CINNABAR",
   border = "^",
+  arrives = ARRIVES,
   grid = [[
     ^^^^^^^^^^^^^^^^wwwwwwwwwwrr~~
     ^^^^^^^^^^^^^^^^wwwwwwwwwwrr~~
@@ -77,42 +97,42 @@ return {
     ^^^^^^^^^^^^^^^^^^wwwwrr~~~~~~
     ^^^^^^^^^^^^^^^^^^wwwwrr~~~~~~
     ^^^^^^^^^^yy^^^^^^wwrrrr~~~~~~
-    ^^^^^^^^^^vy^^^^^^wwrrrr~~~~~~
+    ^^^^^^^^^^Vy^^^^^^wwrrrr~~~~~~
     ^^^^yyyyyyyyyy~~~~rr~~~~~~~~~~
-    ^^^^,,,,,,f,yy~~~~rr~~~~~~~~~~
-    ^^^^....,ff,yy~~~~rr~~~~~~~~~~
-    ^^^^....yyyyyy~~~~rr~~~~~~~~~~
-    ^^^^^^..yyyy~~~~~~rr~~~~~~~~~~
-    ^^^^^^..yyyy~~~~~~rr~~~~~~~~~~
-    ^^^^^^..yy~~~~~~~~rr~~~~~~~~~~
-    ^^^^^^..yy~~~~~~~~rr~~~~~~~~~~
-    ^^^^yy..jy~~~~~~rrrr~~~~~~~~~~
-    ^^^^yy..yy~~~~~~rrrr~~~~~~~~~~
-    ^^^^y,..,yyy~~~~rr~~~~~~~~~~~~
-    ^^^^yf..,yyy~~~~rr~~~~~~~~~~~~
-    ^^^^y,..,yyyy...rr~~~~~~~~~~~~
-    ^^^^y,..,yyyy...rr~~~~~~~~~~~~
-    ^^^^^^..,,,,,...yyyy~~~~~~~~~~
-    ^^^^^^..,,,,,...yyyy~~~~~~~~~~
-    ^^^^^^..........yyyyyyyy~~~~~~
-    ^^^^^^..i.......yyyyyyyy~~~~~~
-    ^^^^^^^^^^yy..,,,,,,jyyyyy~~~~
-    ^^^^^^^^^^y,..,,,,,,,yyyyy~~~~
-    ^^^^^^^^^^y,..,,,,,,,yyyyy~~~~
-    ^^^^^^^^^^y,..,,,,,,,yyyyy~~~~
-    ^^^^^^^^^^,,..........yyyyyy~~
-    ^^^^^^^^^^,,..,,,,,,..yyyyyy~~
-    ^^^^^^^^^^,,..,,,,,,..,,,,,y~~
-    ^^^^^^^^^^,,..,,,,,,..,,,,,y~~
-    ^^^^^^yyyy,,..f,,,,,..,,,,,y~~
-    ^^^^^^yyyy,,..,,,,,,..,,,,,y~~
-    ^^^^^^,,,,,,..........,,,,,y~~
-    ^^^^^^,,,,,,..,,,,,,..,,,,,y~~
-    ^^^^^^,,...................y~~
-    ^^^^^^,,...................y~~
-    ^^^^^^^^,f,,,,,,,,,y^^^^^^^^^^
-    ^^^^^^^^,,f,,,,,,,,i^^^^^^^^^^
-    ^^^^^^^^^^^^,,,,,ffy^^^^^^^^^^
+    ^^^^yyyyy,,,yy~~~~rr~~~~~~~~~~
+    ^^^^yyyyyff,yy~~~~rr~~~~~~~~~~
+    ^^^^yyyyyyyyyy~~~~rr~~~~~~~~~~
+    ^^^^^^yyyyyy~~~~~~rr~~~~~~~~~~
+    ^^^^^^yyyyyy~~~~~~rr~~~~~~~~~~
+    ^^^^^^yyyy~~~~~~~~rr~~~~~~~~~~
+    ^^^^^^yyyy~~~~~~~~rr~~~~~~~~~~
+    ^^^^yyyyjy~~~~~~rrrr~~~~~~~~~~
+    ^^^^yyyyyy~~~~~~rrrr~~~~~~~~~~
+    ^^^^yyyyyyyy~~~~rr~~~~~~~~~~~~
+    ^^^^,fyyyyyy~~~~rr~~~~~~~~~~~~
+    ^^^^f,yyyyyyyyyyrr~~~~~~~~~~~~
+    ^^^^yyyyyyyyyyyyrr~~~~~~~~~~~~
+    ^^^^^^yyyyyyyfyyyyyy~~~~~~~~~~
+    ^^^^^^yyyyyyyfyyyyyy~~~~~~~~~~
+    ^^^^^^yyyyyyyyyyyyyyyyyy~~~~~~
+    ^^^^^^yyjyyyyyyyyyyyyyyy~~~~~~
+    ^^^^^^^^^^yyyyyyyyyyjyyyyy~~~~
+    ^^^^^^^^^^yyyyyyyyyyyyyyyy~~~~
+    ^^^^^^^^^^f,yyyyyyyfyyyyyy~~~~
+    ^^^^^^^^^^,,yyyyyyyfyyyyyy~~~~
+    ^^^^^^^^^^,fyyyyyyyyyyyyyyyy~~
+    ^^^^^^^^^^yyyyyyyyyyyyyyyyyy~~
+    ^^^^^^^^^^yyyyyyyyyyyy,,,,,y~~
+    ^^^^^^^^^^yyyyyyyyyyyy,,,,,y~~
+    ^^^^^^,,,,,,yyfyyyyyyy,,,,,y~~
+    ^^^^^^,,,,,,yyfyyyyyyy,,,,,y~~
+    ^^^^^^,,,,,,yyyyyyyyyy,,,,,y~~
+    ^^^^^^,,,,,,yyyyyyyyyy,,,,,y~~
+    ^^^^^^yyyyyyyyyyyyyyyyyyyyyy~~
+    ^^^^^^yyyyyyyyyyyyyyyyyyyyyy~~
+    ^^^^^^^^yy,f,yyyyyyy^^^^^^^^^^
+    ^^^^^^^^yy,,fyyyyyyj^^^^^^^^^^
+    ^^^^^^^^^^^^yyyyyyyy^^^^^^^^^^
     ^^^^^^^^^^^^yyyyyyyy^^^^^^^^^^
     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
@@ -121,12 +141,14 @@ return {
     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
   ]],
+  -- The cliff ends in the sea of ROUTE 41.
+  past = { { "w", 18, 58, 24, 12 }, { "w", 30, 56, 12, 2 } },
   connections = {
     { map = "JO_ROUTE_41", dir = "east", offset = 0 },
   },
   things = {
     { "islandHome", 4, 17 }, { "islandHome", 8, 31 }, { "islandHome", 14, 37 }, { "gym", 5, 45 },
-    { "gymSign", 12, 45 }, { "islandHome", 15, 43 }, { "center", 22, 45 }, { "islandHome", 14, 49 },
+    { "beachGymSign", 12, 45 }, { "islandHome", 15, 43 }, { "center", 22, 45 }, { "islandHome", 14, 49 },
   },
   doors = {
     { 24, 45, "door", to = "JO_CIANWOOD_CENTER", at = 1 },
@@ -153,21 +175,22 @@ return {
       { "say", "Between here and OLIVINE there are a\nfew islands.\\p"
         .. "They say a creature of the sea lives\nthere. My grandfather saw it!" },
     } },
-    { "OBJ_EVENT_GFX_SUICUNE", 10, 14, "down", name = "suicune", hidden = "SUICUNE_OFF_CIANWOOD" },
-    { "eusine", 11, 21, "up", hidden = "EUSINE_OFF_CIANWOOD" },
+    { "suicune", 10, 14, "down", name = "suicune", hidden = "SUICUNE_OFF_CIANWOOD" },
+    -- Below what is seen from where the scene is, to come in walking.
+    { "eusine", 9, 25, "up", hidden = "EUSINE_OFF_CIANWOOD" },
     rock(9, 16, "rock1"), rock(10, 17, "rock2"), rock(4, 25, "rock3"), rock(5, 29, "rock4"), rock(10, 27, "rock5"),
     rock(4, 19, "rock6"),
   },
   buried = {
-    { 5, 29, "ITEM_REVIVE", hidden = "CIANWOOD_HIDDEN_REVIVE" },
-    { 4, 19, "ITEM_MAX_ETHER", hidden = "CIANWOOD_HIDDEN_ETHER" },
+    { 4, 19, "ITEM_REVIVE", hidden = "CIANWOOD_HIDDEN_REVIVE" },
+    { 5, 29, "ITEM_MAX_ETHER", hidden = "CIANWOOD_HIDDEN_ETHER" },
   },
   signs = {
     { 20, 34, "CIANWOOD CITY\nA port among rough seas" },
     { 12, 45, "CIANWOOD CITY POKéMON GYM\nLEADER: CHUCK\\pHis fists talk for him" },
     { 19, 49, "CIANWOOD PHARMACY\n500 years looking after you" },
     { 8, 33, "PHOTO STUDIO\nA picture to remember!" },
-    { 8, 24, "Here lives the POKé SEER" },
+    { 8, 24, "POKé SEER\nThe house up ahead, to the north" },
   },
   scenes = {
     { cells = BAY, var = "BEASTS", is = 1, steps = SUICUNE },

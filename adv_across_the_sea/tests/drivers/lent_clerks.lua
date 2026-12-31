@@ -1,17 +1,20 @@
 -- The clerks of Advance Items and Learning, spoken to in a game just opened
--- with the player already before them, in a SECRET BASE.  Celadon's are in
--- home_clerks.lua.
+-- with the player already before them: in the house of Route 40 and in a
+-- SECRET BASE.  Celadon's are in home_clerks.lua.
 --
---   EMERALD_ROM=<path> FIRERED_ROM=<path> DRIVER_SPEED=4 \
+--   EMERALD_ROM=<path> FIRERED_ROM=<path> DRIVER_SHARDS=2 DRIVER_SPEED=4 \
 --     tools/driver.sh adv_across_the_sea/tests/drivers/lent_clerks.lua <adv_items> <adv_learn>
 --
 -- SHOT_DIR gets a picture of each at work.
 local Kit = dofile(debug.getinfo(1, "S").source:match("^@(.*/)") .. "kit.lua")
 local M, U = Kit.M, Kit.U
+local Route40House = require("mods.adv_across_the_sea.src.Route40House")
 local HomeClerks = require("mods.adv_across_the_sea.src.HomeClerks")
+local Johto = require("mods.adv_across_the_sea.src.Johto")
+local Regions = require("mods.adv_across_the_sea.src.Regions")
 local Base, Rse = require("src.core.game3.rse.secret_base"), require("src.core.game3.rse.init")
 local Choice, Shop = require("src.ui.game3.choice"), require("src.ui.game3.shop_menu")
-local TREE, TREE_NUMBER = "EM_SECRET_BASE_TREE1", 161
+local HOUSE, TREE, TREE_NUMBER = Route40House.INSIDE, "EM_SECRET_BASE_TREE1", 161
 local clerks
 
 local showAll = HomeClerks.showAll
@@ -20,10 +23,18 @@ function HomeClerks:showAll()
   return showAll(self)
 end
 
--- The TRAINER counts those of the region the base is in.
+-- The TRAINER counts those of the region the house is in.
 local function winAll()
-  local badge = require("src.core.game3.constants").of("emerald").flags.byName.FLAG_BADGE01_GET
-  for i = 0, 7 do Kit.setFlag(badge + i) end
+  local constants = require("src.core.game3.constants")
+  local kanto = Regions[1].flags + constants.of("firered").flags.byName.FLAG_BADGE01_GET
+  local hoenn = constants.of("emerald").flags.byName.FLAG_BADGE01_GET
+  for i = 0, 7 do
+    Kit.setFlag(kanto + i)
+    Kit.setFlag(hoenn + i)
+  end
+  for _, name in ipairs({ "ZEPHYR", "HIVE", "PLAIN", "FOG", "STORM", "MINERAL", "GLACIER", "RISING" }) do
+    Kit.setFlag(Johto.flags + Johto.story.flags[name .. "_BADGE"])
+  end
 end
 
 local function isBusy() return Choice.isOpen() or Shop.isOpen() end
@@ -58,6 +69,12 @@ local function both(x, y)
   tries("trainer", x + 2, y, first)
 end
 
+local function house()
+  Kit.go(HOUSE, 6, 6, "up")
+  Kit.finish()
+  both(4, 5)
+end
+
 local function base()
   Kit.go("EM_ROUTE119", 7, 20)
   U.wait(60)
@@ -70,4 +87,6 @@ local function base()
   both(4, 3)
 end
 
-return Kit.run("lent_clerks", { base })
+local shard = tonumber((os.getenv("SHARD") or "0/1"):match("%d+"))
+local parts = { house, base }
+return Kit.run("lent_clerks", os.getenv("SHARD") and { parts[shard + 1] } or parts)

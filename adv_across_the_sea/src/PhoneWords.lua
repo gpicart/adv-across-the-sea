@@ -10,6 +10,7 @@
 --              caught: the last row whose `from` (a share) is reached
 --   mapmaker   by the meeting he waits at (src/MapmakerRoad.lua), or by how
 --              far his map is; `battle` is where he can be fought
+--   buena      whether her PASSWORD of the day was told
 --   dayCare    whoever has the player's POKéMON: how each has grown, how two of
 --              them get along (the last row whose `from`, a score of the
 --              game's, is reached), and `gives`, with their number
@@ -36,7 +37,7 @@ PhoneWords.mother = {
     "Four BADGES! That's half of them!\\pOLIVINE CITY has a GYM, and there's\none over the sea, in CIANWOOD CITY.",
     "Five! Have you seen the LIGHTHOUSE?\\pOLIVINE and CIANWOOD have a GYM\neach. Did you go to both of them?",
     "Six BADGES! Wrap up warm, dear.\\pThe next GYM is in MAHOGANY TOWN,\nand it's all ice inside!",
-    "Seven! The neighbors ask about you.\\pI heard that the road to the east of\nMAHOGANY TOWN is closed. Be careful!",
+    "Seven! The neighbors ask about you.\\pThe last GYM is in BLACKTHORN CITY,\npast the ICE PATH. Take a scarf!",
     "Eight BADGES! I can't believe it!\\pCome and see me before you go on.\nI'll make your favorite!",
     champion = "Is this the CHAMPION of JOHTO?\\pI'm so proud that I told the whole\ntown. Twice!",
   },
@@ -75,6 +76,14 @@ PhoneWords.professor = {
   { from = 1, says = "It's complete! I have waited all my\nlife to see this. Thank you!" },
 }
 
+-- BUENA: whether the PASSWORD was told already; {FIRST} is its first letter.
+PhoneWords.buena = {
+  open = "BUENA: {PLAYER}! I was just thinking\nof you!\\pI can't tell you the PASSWORD, but…\n"
+    .. "It begins with {FIRST}. Shh!",
+  done = "BUENA: You got it again today! Do you\never sleep?\\p"
+    .. "I'm writing tonight's show. Tune in\nat 18, all right?",
+}
+
 PhoneWords.mapmaker = {
   route12 = { battle = "ROUTE 12", says = "I'm on ROUTE 12, {PLAYER}!\nI'm counting the planks.\\p"
     .. "Come and lose with me. I mean…\nCome and lose TO me!" },
@@ -88,8 +97,25 @@ PhoneWords.mapmaker = {
     .. "I'm still drawing. Win more BADGES,\nand we'll meet on the road!" },
   pier = { battle = "the boat", says = "Two LEAGUES, {PLAYER}! Two!\\p"
     .. "I'm by the boat. There's one spot\nleft on my map. Will you help me?" },
+  route39 = { battle = "ROUTE 39", says = "I'm on ROUTE 39, {PLAYER}!\nI'm counting the MILTANK.\\p"
+    .. "Come and see me. My POKéMON want\nto show you their weather!" },
+  route26 = { battle = "ROUTE 26", says = "I'm on ROUTE 26, {PLAYER},\non the way to the LEAGUE.\\p"
+    .. "Don't go in without a battle!\nI have to measure you first." },
+  threeLeagues = { battle = "the boat", says = "Three LEAGUES, {PLAYER}! Three!\\p"
+    .. "I'm by the boat. There's one spot\nleft on my map. Will you help me?" },
+  more = { says = "{PLAYER}! CHAMPION of JOHTO, too!\\p"
+    .. "Come and see me by the boat. I have\nsomething new to show you!" },
   finished = { battle = "the boat", says = "{PLAYER}! I look at our map\nevery morning.\\p"
     .. "I'm by the boat, if you want a\nbattle. Any day, any weather!" },
+}
+
+-- What JESSIE says, by RocketRematch:news().
+PhoneWords.rocket = {
+  waits = { battle = "VIRIDIAN GYM", says = "JESSIE: TEAM ROCKET, at your…\nOh. It's you, {PLAYER}.\\p"
+    .. "No, we are NOT waiting for the BOSS\nby the door of VIRIDIAN's GYM!\\p"
+    .. "JAMES: We are! We made sandwiches!" },
+  rests = { says = "MEOWTH: Hello? They can't come to\nthe PHONE. They're up in a tree.\\p"
+    .. "Come to VIRIDIAN next week, kid.\nWe'll be down by then." },
 }
 
 PhoneWords.dayCare = {

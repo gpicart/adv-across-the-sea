@@ -10,6 +10,8 @@ local NAMES = { "falkner", "bugsy", "whitney", "morty", "chuck", "jasmine", "pry
   "will", "karen", "archer", "ariana", "petrel", "proton", "eusine", "kimono", "sage", "kurt", "dragonMaster",
   "elm", "silver" }
 local THREE = { "koga", "bruno", "lance" }
+-- Lines that CHUCK's and JASMINE's hair stands over a head of the common height.
+local TUFT = { chuck = 1, jasmine = 2 }
 local COMMON, WIDE, HEIGHT, FRAMES, COLORS = 16, 32, 32, 9, 15
 
 local function widthOf(who) return who.wide and WIDE or COMMON end
@@ -33,7 +35,7 @@ local function checkDrawing(name, one)
   t.equal(#one.views, 3, name .. " has three views")
   for view, rows in ipairs(one.views) do
     checkRows(rows, one.colors, widthOf(one), name .. " view " .. view)
-    t.check(#rows >= 19 and #rows <= 20, name .. " is as tall as FireRed's people")
+    t.check(#rows >= 19 and #rows <= 20 + (TUFT[name] or 0), name .. " is as tall as FireRed's people")
   end
 end
 
@@ -58,11 +60,16 @@ local function check(name, leader)
 end
 for _, name in ipairs(NAMES) do check(name, People[name]) end
 
-for _, name in ipairs({ "redGyarados", "ampharos", "dratini" }) do
-  local one = People[name]
+for _, name in ipairs({ "ampharos", "dratini" }) do
+  local one = Kit.module("JohtoCast")[name]
   t.check(count(one.colors) <= COLORS, name .. " has at most fifteen colours")
   checkRows(one.still, one.colors, widthOf(one), name)
 end
+local red = Kit.module("JohtoCast").redGyarados
+local moving, each = pictures:walk("redGyarados"), WIDE * HEIGHT * 4
+t.check(count(red.colors) <= COLORS, "the red GYARADOS has at most fifteen colours")
+t.equal(#moving, each * red.turns, "and a picture for each of its turns")
+t.check(moving:sub(1, each) ~= moving:sub(each * 30 + 1, each * 31), "it opens its mouth")
 local dragonite = pictures:walk("dragonite")
 local view = #dragonite / FRAMES
 t.equal(dragonite:sub(view + 1, view * 2), dragonite:sub(1, view),
@@ -88,6 +95,17 @@ for _, name in ipairs(THREE) do
 end
 t.equal(pictures:walk("sudowoodo"), STANDING:rep(FRAMES), "the odd tree is as in its game")
 t.equal(asked.OBJ_EVENT_GFX_SUDOWOODO, "emerald", "which is Emerald")
+
+-- Who teaches moves is Emerald's BLACK BELT in other clothes.
+local Cast, WHITE, BODY = Johto.drawn.cast, "\255\255\255\255", BODY_LINE:sub(1, 4)
+local dressed = OwnPictures.new(Johto.drawn, 0)
+dressed:borrow(function() return (WHITE .. BODY .. CLEAR_LINE:sub(9)):rep(HEIGHT * FRAMES) end)
+local tutor = dressed:walk("moveTutor")
+t.equal(Cast.moveTutor.lent, "OBJ_EVENT_GFX_BLACK_BELT", "a tutor is a BLACK BELT")
+t.equal(#tutor, #STANDING * FRAMES, "with nine frames")
+t.equal(tutor:sub(1, 4), string.char(206, 156, 255, 255), "his white is violet")
+t.equal(tutor:sub(5, #BODY_LINE), BODY .. CLEAR_LINE:sub(9), "and what is no cloth stays as it was")
+
 local lance, half = pictures:walk("lance"), COMMON * 4 / 2
 t.equal(lance:sub(1, #STANDING * 3), STANDING:rep(3), "LANCE stands as in FireRed")
 for frame = 4, FRAMES do t.equal(lineOf(lance, frame, 11), CLEAR_LINE, "and goes down a line in step " .. frame) end
@@ -99,13 +117,18 @@ local jasmine, frameSize = pictures:walk("jasmine"), WIDE * HEIGHT * 4
 t.check(jasmine:sub(-frameSize) ~= jasmine:sub(frameSize * 2 + 1, frameSize * 3),
   "JASMINE walks out of the lighthouse")
 
--- Those of the story in battle: whole, and in the colours of a GBA picture.
+-- The leaders and those of the story in battle: whole, and in the colours of a
+-- GBA picture.
 local Story, size = Kit.module("StoryPortraits"), 64
-for name, art in pairs(Story) do
-  t.check(Johto.drawn.portraits[name] == art, name .. " has a picture in battle")
+local function checkPortrait(name, art)
   t.check(count(art.colors) <= COLORS, name .. " has at most fifteen colours")
   checkRows(art.rows, art.colors, size - art.x, name)
   t.check(art.y + #art.rows <= size, name .. " fits the picture")
 end
+for name, art in pairs(Story) do
+  t.check(Johto.drawn.portraits[name] == art, name .. " has a picture in battle")
+  checkPortrait(name, art)
+end
+for i = 1, 8 do checkPortrait(NAMES[i], Johto.drawn.portraits[NAMES[i]]) end
 t.equal(count(Story), 9, "nine of them")
 t.finish()

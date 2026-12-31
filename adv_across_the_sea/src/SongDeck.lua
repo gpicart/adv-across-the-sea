@@ -17,12 +17,21 @@ local REVERB = 178 -- as nearly every song of the game
 local AHEAD = 4 -- pieces that wait for the engine
 local MARKS = 64 -- places to go back to after a pause, one a piece
 
--- `songs`: by number, as in MapmakerSongs.lua.  `player` is the engine's
--- src/core/game3/m4a_player.lua.
+-- `songs`: by number, as in MapmakerSongs.lua; or a function that gives the
+-- song of a number, and its notes, the first time that it is asked for.
+-- `player` is the engine's src/core/game3/m4a_player.lua.
 function SongDeck.new(audio, player, songs)
-  local bytes = {}
-  for number, song in pairs(songs) do bytes[number] = SongBytes.tracks(song) end
-  return setmetatable({ audio = audio, player = player, songs = songs, bytes = bytes }, SongDeck)
+  local self = setmetatable({ audio = audio, player = player, songs = {}, bytes = {} }, SongDeck)
+  if type(songs) == "function" then
+    self.read = songs
+  else
+    for number, song in pairs(songs) do self:add(number, song) end
+  end
+  return self
+end
+
+function SongDeck:add(number, song, notes)
+  self.songs[number], self.bytes[number] = song, SongBytes.tracks(song, notes)
 end
 
 local function instruments(pack, song)
@@ -34,16 +43,28 @@ local function instruments(pack, song)
   return out
 end
 
--- Puts the songs in what the engine has read of the game's.
+-- Puts a song in what the engine has read of the game's.
+function SongDeck:put(number)
+  local pack, song, tracks = self.audio._pack, self.songs[number], self.bytes[number]
+  pack.voicegroups[GROUPS + number] = instruments(pack, song)
+  pack.index.songs[number] = { voicegroupId = GROUPS + number, reverb = REVERB, loop = song.loop ~= nil }
+  pack.songCache[number] = { tracks = #tracks, trackData = tracks, trackEntries = {}, priority = 1, reverb = REVERB }
+end
+
 function SongDeck:fill()
-  local pack = self.audio._pack
-  if not pack then return end
-  for number, song in pairs(self.songs) do
-    local tracks = self.bytes[number]
-    pack.voicegroups[GROUPS + number] = instruments(pack, song)
-    pack.index.songs[number] = { voicegroupId = GROUPS + number, reverb = REVERB, loop = true }
-    pack.songCache[number] = { tracks = #tracks, trackData = tracks, trackEntries = {}, priority = 1, reverb = REVERB }
-  end
+  if not self.audio._pack then return end
+  for number in pairs(self.songs) do self:put(number) end
+end
+
+-- Is this number one of ours?  It is read now, if it had not been.
+function SongDeck:has(number)
+  if self.songs[number] then return true end
+  local song, notes
+  if number and self.read then song, notes = self.read(number) end
+  if not song then return false end
+  self:add(number, song, notes)
+  if self.audio._pack then self:put(number) end
+  return true
 end
 
 -- The engine has just told its thread to play one of ours: the thread is told
@@ -101,10 +122,10 @@ function SongDeck:install()
     return ready, why
   end
   function audio.playSong(id, ...)
-    local before = audio._bgmEpoch
+    local number, before = tonumber(id), audio._bgmEpoch
+    local isOurs = deck:has(number)
     local result = playSong(id, ...)
-    local number = tonumber(id)
-    if deck.songs[number] and audio._bgmEpoch ~= before then deck:start(number) end
+    if isOurs and audio._bgmEpoch ~= before then deck:start(number) end
     return result
   end
   function audio.pumpBgm(...)

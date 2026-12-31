@@ -64,6 +64,23 @@ t.check(facts.regions[2].badges[1] and not facts.regions[2].badges[2] and not fa
 t.equal(facts.journey[1][2] .. facts.journey[2][2] .. facts.journey[3][2] .. facts.journey[4][2], "23W2 L10",
   "crossings, trades, link and Battle Points")
 
+-- Johto, once it is open: read from no game, with a story of its own.
+local JohtoBadges = Kit.module("JohtoBadges")
+passport.shown[3] = { id = "johto", name = "JOHTO", chart = row,
+  own = { dex = 251, hasBadge = function(number) return number == 8 end } }
+kept.leagues.johto = "80:00"
+local third = passport:gather(gathered, session).regions[3]
+t.check(third.badges[8] and not third.badges[1] and third.league == "80:00" and third.dex, "Johto's page")
+passport.shown[3] = nil
+t.equal(#JohtoBadges.LIST, 8, "its badges")
+for _, badge in ipairs(JohtoBadges.LIST) do
+  t.equal(#badge.rows, JohtoBadges.SIZE, badge.name .. " is whole")
+  for y, line in ipairs(badge.rows) do
+    t.equal(#line, JohtoBadges.SIZE, badge.name .. " " .. y)
+    for letter in line:gmatch("[^.k]") do t.check(badge.colors[letter], badge.name .. " has its colour " .. letter) end
+  end
+end
+
 -- Kanto's and Hoenn's: the games' greys, each part in its paint.
 local BadgePaints = Kit.module("BadgePaints")
 local GREYS = { 123 / 255, 181 / 255, 214 / 255, 1 }

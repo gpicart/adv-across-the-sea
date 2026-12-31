@@ -9,6 +9,7 @@ local TURNS, FRAMES, LONGEST = 2, 59.7275, 600 -- of a song; frames a second; se
 
 -- What the engine starts by itself when the player gets on or in.
 local RIDES = { "MUS_SURF", "MUS_CYCLING", "MUS_RG_SURF", "MUS_RG_CYCLING", "MUS_UNDERWATER" }
+local CRYSTAL_RIDES = { "Surf", "Bicycle" } -- what Johto has instead
 
 local function wrapPlaces(policy, songs, music)
   local own = {}
@@ -83,10 +84,11 @@ function RadioWaves.player(engine)
   }
 end
 
--- `songs`: the engine's numbers by name.
-function RadioWaves.install(engine, music, songs)
+-- `songs`: the engine's numbers by name; `crystal`: src/GscMusic.lua's, or nil.
+function RadioWaves.install(engine, music, songs, crystal)
   music.rides = {}
   for _, name in ipairs(RIDES) do music.rides[songs[name] or 0] = true end
+  for _, name in ipairs(crystal and CRYSTAL_RIDES or {}) do music.rides[crystal[name] or 0] = true end
   wrapPlaces(engine.AudioPolicy, songs, music)
   wrapRides(engine.Audio, music)
   local update = engine.Audio.update

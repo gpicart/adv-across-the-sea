@@ -73,7 +73,8 @@ local function cellsOf(place, grid)
     for x = 0, grid.width - 1 do
       local own = ground[y * grid.width + x]
       local cell = grid:cell(x, y, { [y * grid.width + x] = own and true or nil })
-      cells[#cells + 1] = { own or GroundBlocks.at(grid, x, y), cell.coll, cell.elev, cell.behavior }
+      local block = own or GroundBlocks.ledgeAt(grid, x, y) or GroundBlocks.at(grid, x, y)
+      cells[#cells + 1] = { block, cell.coll, cell.elev, cell.behavior }
     end
   end
   return cells, loose
@@ -89,8 +90,10 @@ local function borderOf(place)
 end
 
 -- A fruit tree is told apart by what grows on it: tree_cheri,
--- tree_red_apricorn.
+-- tree_red_apricorn.  A bed of earth, which has what the player plants, is
+-- seen with an ORAN tree.
 local function nameOf(row)
+  if row[1] == "OBJ_EVENT_GFX_BERRY_TREE" and row.tree then return "tree_oran" end
   if row[1] ~= FruitTrees.WHO then return row[1] end
   local _, item = FruitTrees.of(row)
   return "tree_" .. item:match("^ITEM_(.+)$"):gsub("_BERRY$", ""):lower()
@@ -114,15 +117,28 @@ local function events(place)
   return out
 end
 
-local byId = {}
-for _, place in ipairs(Johto.places) do byId[place.id] = place end
+-- The yards of the houses to buy (src/Homes.lua) have no letters: each reads
+-- the file it was painted in by itself, and src/PaintedMaps.lua lists none.
+local function fileOf(place)
+  for name, value in pairs(package.loaded) do
+    if place.painted and value == place.painted then return name:match("[^.]+$") end
+  end
+end
+
+local PLACES, byId = {}, {}
+for _, place in ipairs(Johto.places) do PLACES[#PLACES + 1] = place end
+for _, place in ipairs(mod("Homes").places) do
+  -- One that is like a map of Emerald has blocks that pokefirered lacks.
+  if fileOf(place) and not (place.like or ""):find("^EM_") then PLACES[#PLACES + 1] = place end
+end
+for _, place in ipairs(PLACES) do byId[place.id] = place end
 
 local function mapOf(place)
   local grid = MapGrid.new(place, byId)
   local cells, things = cellsOf(place, grid)
   return { id = place.id, width = grid.width, height = grid.height, mapType = place.mapType,
     border = borderOf(place), cells = cells, things = things, connections = place.connections or {},
-    events = events(place) }
+    events = events(place), file = not place.grid and fileOf(place) or nil }
 end
 
 -- The rows of a picture `width` cells wide and `high` cells high; `at(x, y)`
@@ -168,7 +184,7 @@ local function writeThings()
       local high, width = thing.blocks and #thing.blocks or thing.high, thing.cells[1]
       writeFile("thing-" .. name .. ".rgba",
         pixels(width, high, thing.blocks and ofBlocks(thing) or ofDrawing(thing.draw(tiles), high)))
-      out[#out + 1] = { name = name, width = width, high = high, deep = thing.cells[2] }
+      out[#out + 1] = { name = name, width = width, high = high, deep = thing.cells[2], flat = thing.flat }
     end
   end
   for _, piece in ipairs(rooms:furniture(function(name, width, high, at)
@@ -228,7 +244,7 @@ end
 -- The grown trees with their fruit, one for each kind there is in Johto.
 local function addTrees(people)
   local trees, seen = allTrees(), {}
-  for _, place in ipairs(Johto.places) do
+  for _, place in ipairs(PLACES) do
     for _, who in ipairs(events(place).people) do
       local tree = trees[who.who]
       if tree and not seen[who.who] then
@@ -269,9 +285,10 @@ end
 -- A map with the letters of another one, as the National Park in its contest,
 -- is painted with it.
 local maps, insides, seen = {}, {}, {}
-for _, place in ipairs(Johto.places) do
-  if place.grid and not place.like and not seen[place.grid] then
-    seen[place.grid], maps[#maps + 1] = true, mapOf(place)
+for _, place in ipairs(PLACES) do
+  local ground = place.grid or not place.room and place.painted
+  if ground and not place.like and not seen[ground] then
+    seen[ground], maps[#maps + 1] = true, mapOf(place)
   elseif place.room then
     insides[#insides + 1] = rooms:map(place, events(place))
   end

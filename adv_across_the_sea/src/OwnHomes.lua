@@ -11,6 +11,7 @@ local ClerkShop = require(folder .. "ClerkShop")
 local ClerkTms = require(folder .. "ClerkTms")
 local DecorCounter = require(folder .. "DecorCounter")
 local DecoratedRoom = require(folder .. "DecoratedRoom")
+local HouseSale = require(folder .. "HouseSale")
 local HoennBases = require(folder .. "HoennBases")
 local HirePage = require(folder .. "HirePage")
 local HoneyPage = require(folder .. "HoneyPage")
@@ -46,7 +47,6 @@ local RegionBadges = require(folder .. "RegionBadges")
 local RegionCache = require(folder .. "RegionCache")
 local RegionTutors = require(folder .. "RegionTutors")
 local RegionWarps = require(folder .. "RegionWarps")
-local RoomPcs = require(folder .. "RoomPcs")
 local ThingArt = require(folder .. "ThingArt")
 local WinsPage = require(folder .. "WinsPage")
 
@@ -62,12 +62,14 @@ local TURNS = 5 -- of the lights of the JUKEBOX, frames a second
 -- Nobody is drawn for them.
 local NOBODY = { exists = function() return false end, read = function() end }
 
--- `world`: { kanto: its row, for its people and its city; save: the mod's own
--- values; find(id): another mod; now(): { year, yday, hour, part } }, the
--- last nil when it is always day; wins: src/WinLog.lua.
+-- `world`: { kanto: its row, for its people and its city; johto: its progress
+-- (src/PhoneProgress.lua), if it is open; save: the mod's own values;
+-- find(id): another mod; now(): { year, yday, hour, part } }, the
+-- last nil when it is always day; crystal: the numbers of Johto's own songs, or
+-- nil; wins: src/WinLog.lua.
 function OwnHomes.new(region, engine, world)
-  local self = setmetatable({ region = region, engine = engine, kanto = world.kanto,
-    save = world.save, find = world.find, now = world.now, wins = world.wins,
+  local self = setmetatable({ region = region, engine = engine, kanto = world.kanto, johto = world.johto,
+    save = world.save, find = world.find, now = world.now, crystal = world.crystal, wins = world.wins,
     flags = {}, vars = {}, names = engine.Constants.of(engine.GameVersion.get()) }, OwnHomes)
   for name, id in pairs(region.story.flags) do self.flags[name] = region.flags + id end
   for name, id in pairs(region.story.vars) do self.vars[name] = region.vars + id end
@@ -96,6 +98,8 @@ end
 
 -- What the player has done in the region of a map.
 function OwnHomes:progress(mapId)
+  local johto = self.johto
+  if johto and johto.owns(mapId) then return { badges = johto.badges(), league = johto.isChampion() } end
   if mapId:find(HOENNS) then return self:hoenn() end
   local numbers, store = self.kanto.numbers, self.engine.Space.getStore()
   local won = numbers:flag(numbers.from.flags.byName.FLAG_SYS_GAME_CLEAR)
@@ -193,7 +197,7 @@ end
 function OwnHomes:openThings()
   local engine = self.engine
   self.jukebox = HomeJukebox.new(engine, { save = self.save, clerks = self.clerks, bases = self.bases,
-    songs = self.names.songs.byName })
+    songs = self.names.songs.byName, hasJohto = self.johto ~= nil, crystal = self.crystal })
   self.jukebox:install(engine.AudioPolicy)
   self.pages = HomePages.new(engine, { homeWins = WinsPage.new(engine, self.wins),
     homeSongs = JukeboxPage.new(engine, self.jukebox) })
@@ -231,7 +235,6 @@ function OwnHomes:install(things, tiles)
   self.import = OwnImport.new(region, things, tiles, NOBODY)
   RegionCache.install(engine.Dataset.cache(), region, self.import)
   RegionWarps.install(region, RegionWarps.written(region), engine.MapCatalog)
-  RoomPcs.install(engine, region.places)
   DecorCounter.install(engine.ShopSkin)
   DecorCounter.raise(engine.Objects)
   self.garden = HomeGarden.new(engine, region.places, function(name) return self:isSet(name) end, self.save)
@@ -239,7 +242,7 @@ function OwnHomes:install(things, tiles)
   self:openPens()
   self:openLessons()
   self:decorate(PieceSheet.new(engine, engine.Dataset.cache()))
-  CeladonHouse.lock(engine.Collision, function() return self:isSet(CeladonHouse.SOLD) end)
+  HouseSale.lock(engine.Collision, region.houses, function(house) return self:isSet(house.SOLD) end)
 end
 
 -- What a step can name (src/OwnScripts.lua).
@@ -286,6 +289,7 @@ function OwnHomes:addAll(maps)
   self:writeEvents(bundle)
   OwnMaps.install(self.region, self.import, engine, self.names.songs.byName, maps, bundle, function() end)
   CeladonHouse.build(maps)
+  for _, house in ipairs(self.region.houses) do HouseSale.join(maps, house) end
   local visited = {}
   for _, visit in ipairs(self.region.visits) do visited[visit.id] = maps[visit.id] end
   engine.Space.attachEventsToMaps(visited, bundle)

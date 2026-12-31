@@ -1,6 +1,6 @@
 # Working on this repository
 
-A Tale Across the Sea is developed here: every change is a pull request to `main`, except those of Johto, which go to the branch `johto` until it is finished ([its plan](docs/dev/johto-plan.md)). These are the rules a pull request follows.
+A Tale Across the Sea is developed here: every change is a pull request to `main`. These are the rules a pull request follows.
 
 ## The rules
 
@@ -17,7 +17,7 @@ A Tale Across the Sea is developed here: every change is a pull request to `main
 ## Layout
 
 - `adv_across_the_sea/`: the mod (`manifest.json`, `main.lua`, `src/`, `tests/`). Its tests are `adv_across_the_sea/tests/*_test.lua`; they run on LuaJIT from the repository's root, with gen1recomp's modules taken from `.upstream/`.
-- `tools/`: the engine pin (`upstream.sh`), the game driver (`driver.sh`), the long run through both regions (`journey/`), the Release's zip and cartridges (`release.sh`, `pins.py`), the public and identity checks. `upstream.sh` is shared as it is with gpicart/adv-day and the other Advance mods: a change to one goes to all.
+- `tools/`: the engine pin (`upstream.sh`), the game driver (`driver.sh`), the long run through the regions (`journey/`), the Release's zip and cartridges (`release.sh`, `pins.py`), the public and identity checks. `upstream.sh` is shared as it is with gpicart/adv-day and the other Advance mods: a change to one goes to all.
 - `tools/porymap/`: Johto's outside maps to and from Porymap, a map editor ([porymap.md](docs/dev/porymap.md)).
 - `carts/`: the cartridges ([carts/README.md](carts/README.md)).
 - `docs/dev/`: plans, how to release ([releasing.md](docs/dev/releasing.md)), the mod index entry.
@@ -74,21 +74,26 @@ A driver plays the real game headless with the mod installed. It needs the playe
     DRIVER_SHARDS=4 DRIVER_SPEED=2 tools/driver.sh adv_across_the_sea/tests/drivers/home.lua # CELADON CITY's house for sale: locked, bought, its bed and its PC, saved in
     DRIVER_SHARDS=5 DRIVER_SPEED=2 tools/driver.sh adv_across_the_sea/tests/drivers/home_decor.lua # that house decorated: the present, each kind of piece, dolls on the floor, what is stepped on, saved with it
     DRIVER_SHARDS=2 DRIVER_SPEED=4 tools/driver.sh adv_across_the_sea/tests/drivers/many_decor.lua # more decorations than the game lets, in that house and in a SECRET BASE: thirty pieces and more dolls than fourteen, put and put away, saved with them
-    DRIVER_SPEED=2 tools/driver.sh adv_across_the_sea/tests/drivers/home_hours.lua ../adv-day/adv_day # that house in the morning, by day, in the evening and at night, full of decorations; without adv_day, always day
+    DRIVER_SHARDS=2 DRIVER_SPEED=2 tools/driver.sh adv_across_the_sea/tests/drivers/home_hours.lua ../adv-day/adv_day # both houses in the morning, by day, in the evening and at night, full of decorations; without adv_day, always day
     DRIVER_SHARDS=5 DRIVER_SPEED=2 tools/driver.sh adv_across_the_sea/tests/drivers/decor_counter.lua # the decorations of CELADON CITY's DEPT. STORE: each list, buying, HALF PRICES, also with MENU on CLASSIC
     DRIVER_SHARDS=8 DRIVER_SPEED=2 tools/driver.sh adv_across_the_sea/tests/drivers/home_clerks.lua ../adv-moves/adv_items ../adv-moves/adv_movesets ../adv-moves/adv_learn # the clerks of that house: hired, put, moved and sent away, what SHOP sells, CHEAP IMPROVEMENTS, saved with them; also without the other mods
-    DRIVER_SPEED=4 tools/driver.sh adv_across_the_sea/tests/drivers/lent_clerks.lua ../adv-moves/adv_items ../adv-moves/adv_learn # the ITEMS clerk and the TRAINER of a SECRET BASE, in a game just opened
+    DRIVER_SHARDS=2 DRIVER_SPEED=4 tools/driver.sh adv_across_the_sea/tests/drivers/lent_clerks.lua ../adv-moves/adv_items ../adv-moves/adv_learn # the ITEMS clerk and the TRAINER of the house of ROUTE 40 and of a SECRET BASE, in a game just opened
     DRIVER_SHARDS=4 DRIVER_SPEED=2 tools/driver.sh adv_across_the_sea/tests/drivers/home_yard.lua # its yard: both ways of the back door, the WAILMER PAIL, a BERRY planted, watered and picked, GARDEN and GARDENER
+    DRIVER_SHARDS=3 DRIVER_SPEED=4 tools/driver.sh adv_across_the_sea/tests/drivers/apricorn_beds.lua # APRICORNS in the beds of the yards: chosen among the BERRIES, watered, grown, picked, saved, and looked after by the GARDENER
     DRIVER_SHARDS=6 DRIVER_SPEED=2 tools/driver.sh adv_across_the_sea/tests/drivers/home_pen.lua # the pen of that yard: who comes at each hour, run from, beaten and caught, HONEY, its sign, PEN 1 to 3, saved with them
     DRIVER_SHARDS=2 DRIVER_SPEED=4 tools/driver.sh adv_across_the_sea/tests/drivers/home_year.lua # a year in one game with every home: decorations, SHOP, garden and pen of each, saved and continued; battles lost in the yards
     DRIVER_SHARDS=5 DRIVER_SPEED=4 tools/driver.sh adv_across_the_sea/tests/drivers/home_bases.lua # Hoenn's SECRET BASES: HIRE, the YARD DOOR, their yard and pen, a base left for another
-    DRIVER_SHARDS=10 tools/driver.sh adv_across_the_sea/tests/drivers/rocket.lua # JESSIE, JAMES and MEOWTH: each meeting, with a team, with one POKéMON, losing, and past them
+    DRIVER_SHARDS=6 DRIVER_SPEED=2 tools/driver.sh adv_across_the_sea/tests/drivers/route40_home.lua # Johto's house: bought from both sides, its room, SHOP and pen by Johto's BADGES, its yard, the woods beside Olivine City, and the decorations of Goldenrod City's DEPT. STORE
+    DRIVER_SHARDS=14 tools/driver.sh adv_across_the_sea/tests/drivers/rocket.lua # JESSIE, JAMES and MEOWTH: each meeting, with a team, with one POKéMON, losing, and past them
+    tools/driver.sh adv_across_the_sea/tests/drivers/gsball.lua # the GS BALL: OAK's call, KURT's day, and CELEBI at the shrine: beaten, caught, and losing
+    DRIVER_SHARDS=5 tools/driver.sh adv_across_the_sea/tests/drivers/heist.lua # the end of JESSIE, JAMES and MEOWTH: the SEA MAP in each port, won and lost, her call, and the battle of each week
     tools/driver.sh adv_across_the_sea/tests/drivers/summary.lua # the POKéPAD's summary of a POKéMON, every page
     tools/driver.sh adv_across_the_sea/tests/drivers/rematches.lua # Kanto's trainers in the PHONE: numbers, calls, rematches
-    DRIVER_SHARDS=4 tools/driver.sh adv_across_the_sea/tests/drivers/trainer_pairs.lua # Kanto's trainers who fight together, each pair
-    tools/driver.sh adv_across_the_sea/tests/drivers/way_out.lua # whoever has lost does not shut the player in; PART=maps looks at every map
-    tools/driver.sh adv_across_the_sea/tests/drivers/running.lua # running with B in buildings of both regions, on the ground that slows, and without the shoes
+    tools/driver.sh adv_across_the_sea/tests/drivers/running.lua # running with B in buildings of the three regions, on the ground that slows, and without the shoes
+    DRIVER_SHARDS=4 tools/driver.sh adv_across_the_sea/tests/drivers/trainer_pairs.lua # Kanto's and Johto's trainers who fight together, each pair
+    tools/driver.sh adv_across_the_sea/tests/drivers/way_out.lua # whoever has lost does not shut the player in; PART=burned in Johto, PART=maps looks at every map
     tools/driver.sh adv_across_the_sea/tests/drivers/free_ground.lua # a game saved inside something solid goes on beside it
+    tools/driver.sh adv_across_the_sea/tests/drivers/duos.lua # LANCE beside the player, and ARCHER with ARIANA
     DRIVER_SHARDS=4 DRIVER_SPEED=6 tools/driver.sh adv_across_the_sea/tests/drivers/finale.lua # his later meetings, the middle of the sea and the rematch
     tools/driver.sh adv_across_the_sea/tests/drivers/legendmap.lua # the SEA MAP: its marks, the BAG and SELECT
     DRIVER_SPEED=6 DRIVER_SHARDS=2 tools/driver.sh adv_across_the_sea/tests/drivers/weather.lua # the mapmaker keeps his weather up
@@ -106,9 +111,9 @@ A driver plays the real game headless with the mod installed. It needs the playe
     tools/maps.sh                                               # every map of Kanto against FireRed
     tools/events.sh                                             # every event of Kanto against FireRed (7 min; LATE=1 after the League)
 
-The long run plays the whole story, both regions in one game, with the story bot of [adv-dex](https://github.com/gpicart/adv-dex). It takes about half an hour with our other mods, and leaves a save at every stop, so it can go on from any of them. `tools/journey/run.sh` says the rest at its top:
+The long run plays the whole story, the regions in one game, with the story bot of [adv-dex](https://github.com/gpicart/adv-dex). It takes about half an hour with our other mods, and leaves a save at every stop, so it can go on from any of them. `tools/journey/run.sh` says the rest at its top:
 
-    JOURNEY=hoenn STORY_BOT=../adv-dex tools/journey/run.sh ../adv-*/adv_*   # or JOURNEY=kanto
+    JOURNEY=hoenn STORY_BOT=../adv-dex tools/journey/run.sh ../adv-*/adv_*   # or JOURNEY=kanto, or JOURNEY=johto, from its NEW GAME to its HALL OF FAME, or JOURNEY=all, the three regions in one game
 
 With LeafGreen: `REGION_GAMES=leafgreen LEAFGREEN_ROM=<path>` for the first eight, `GAME=leafgreen` for the others. `without.lua` (a save opened without the mod) and `cart.lua` (the cartridge) say at their top how to run them.
 

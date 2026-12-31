@@ -42,14 +42,14 @@ return {
     ttttbbb,oooo,,tttt........tt
     ttttttbbooooggtt,,........tt
     ttttttbbooooggtt,,........tt
-    tttttt^^^^^^ggttf,..,,,,,,tt
+    tttttt^^^^^^ggttf,..,....,tt
     tttttt^^^^^^ggtt,f..,,,,,,tt
     tttt^^^^^^^^ggtt,,..,,,,,,tt
     tttt^^^^^^^^ggttvvVV,,,,,,tt
     ^^^^^^^^^^^^ggtt,,..,,,,,,tt
-    ^^^^^^^^^^^^ggttvvVV,,,,,,tt
-    ^^^^^^^^^^^^ggttf,......,,tt
-    ^^^^^^^^^^^^ggtt,f......,,tt
+    ^^^^^^^^^^^^ggttvvVV,....,tt
+    ^^^^^^^^^^^^ggttf,.......,tt
+    ^^^^^^^^^^^^ggtt,f.......,tt
     ^^^^^^^^^^^^ggtt,,..i,tttttt
     ^^^^^^^^^^^^ggtt,,..,,tttttt
     ^^^^^^^^ttf,,,,,,,..tttttttt
@@ -92,7 +92,7 @@ return {
   people = {
     { "OBJ_EVENT_GFX_CUT_TREE", 6, 28, "down", name = "cut1" },
     trainer("OBJ_EVENT_GFX_POKE_MANIAC", "ben", 17, 5, "left", 3,
-      "What do I like besides POKéMON?\nMARY, on the radio! I bet she's cute."),
+      "I never miss MARY on the radio. With\na voice like that, who needs a face?"),
     trainer("OBJ_EVENT_GFX_POKE_MANIAC", "brent", 17, 20, "up", 4,
       "I'd be happy with just one rare\nPOKéMON of my own."),
     trainer("OBJ_EVENT_GFX_POKE_MANIAC", "ron", 18, 7, "right", 3,

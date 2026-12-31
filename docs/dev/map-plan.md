@@ -76,7 +76,7 @@ look is two lines of the same drawing.
 | 1 | **Johto's places.** Numbers and names for every map of Johto, its grid, the player's square, and the flags of the towns visited. The names also reach DEXNAV, saving and where a Pokémon was met. | Suite: every map of Johto has a place, every place a name and a cell. `map.lua` passes on every map. |
 | 2 | **The new screen.** The land read from the import, Johto's own land, the cities' drawings, the tabs, the cursor and the name. For MAP, the TOWN MAP and the walls. CLASSIC. | Suite for colours and pages. Driver with a picture of each page, on POKéPAD and on CLASSIC. |
 | 3 | **FLY.** Grey cities, and landings in Johto by its towns' POKéMON CENTERS. | `fly.lua`: every landing of every region is a free cell, and unvisited cities refuse. |
-| 4 | **Closing**: guide, changelog and `johto-changes.md`. | All the suites and the map's drivers. |
+| 4 | **Closing**: guide, changelog. | All the suites and the map's drivers. |
 
 ## Where it is
 

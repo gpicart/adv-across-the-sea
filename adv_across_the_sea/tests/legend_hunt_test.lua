@@ -66,6 +66,34 @@ t.equal(said("CELEBI"), "waits FAR ISLE", "another mod's")
 t.equal(said("RAYQUAZA"), "waits SKY PILLAR", "but not twice")
 t.equal(find("MEW"), nil, "nor without a map")
 
+-- With Johto on the sheet.
+local Region = Kit.module("Johto")
+local places, set, loose = Kit.module("PlaceChart").new(Region), {}, {}
+local spots = { unpack(Spots) }
+for _, spot in ipairs(Kit.module("LegendSpotsJohto")) do
+  spots[#spots + 1] = spot
+  t.check(spot.roams or Region.story.flags[spot.gone], spot.species .. ": its flag in Johto")
+end
+hunt.spots, guests = spots, {}
+hunt.own = {
+  id = "johto", isSet = function(name) return set[name] == true end, walkers = function() return loose end,
+  placeOf = function(mapId) return mapId:find("^JO_") and places:of(mapId) or nil end,
+}
+t.equal(#hunt:marks(), #Spots, "nothing of Johto on the sheet of two")
+Chart.layout = Kit.module("SeaLayoutThree")
+t.equal(#hunt:marks(), #Spots + 5, "five more on the sheet of three")
+for _, one in ipairs(hunt:marks()) do
+  t.check(one.x > 6 and one.x < Chart.WIDTH - 10 and one.y > 16 and one.y < Chart.HEIGHT - 6,
+    one.place .. ": on the sheet of three")
+end
+t.equal(said("LUGIA"), "waits WHIRL ISLANDS", "LUGIA waits")
+set.LUGIA_MET = true
+t.equal(said("LUGIA"), "gone WHIRL ISLANDS", "until it is met")
+t.equal(said("ENTEI"), "unseen BURNED TOWER", "asleep")
+loose = { { species = emerald.species.byName.SPECIES_ENTEI, active = true, map = "JO_ROUTE_38" } }
+t.equal(said("ENTEI"), "roams ROUTE 38", "and then on the road")
+Chart.layout = Kit.module("SeaLayoutTwo")
+
 local lines = Marks.wrap("ASK THE WEATHER INSTITUTE", 15, function(text) return #text end)
 t.equal(table.concat(lines, "/"), "ASK THE WEATHER/INSTITUTE", "in two lines")
 

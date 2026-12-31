@@ -19,7 +19,7 @@ return {
     ......ttgg<,,,FFFFFFFFFFFFFFFF......,,,,,,,,
     ......ttgg<,ff[.....................,,,,,,,,
     .......>gg<,f,[...................,,,,,,,,,,
-    .......>gg<,,,FF..FFFFFFFFFF..FFFF,,,,,,,,,,
+    .......>gg<,,,FF..FFFFFFFFFF..FFFFFFFFFFFFFF
     FFF]...>gg<,,,,,,,,,,>..,,ff,,tttttttttttttt
     ,,,].i.>ggLvvvvvvvvvvJ..bbbbbbtttttttttttttt
     tt,]...>,,,,............tttttttttttttttttttt

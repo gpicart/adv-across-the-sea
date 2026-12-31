@@ -79,6 +79,15 @@ function OwnMapPicture.sampler(land, places)
   end
 end
 
+-- The same up to 255, as three numbers.
+function OwnMapPicture.colors(land, places)
+  local sample = OwnMapPicture.sampler(land, places)
+  return function(x, y)
+    local color = sample(x, y)
+    return color[1] * 255, color[2] * 255, color[3] * 255
+  end
+end
+
 -- Past an edge: what the engine shows there is little.
 local function past(at) return at > SIZE - 128 and at - SIZE or at end
 local function mirrored(at, size) return math.max(0, math.min(size - 1, at < 0 and -1 - at or 2 * size - 1 - at)) end

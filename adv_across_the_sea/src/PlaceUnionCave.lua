@@ -66,7 +66,7 @@ return {
     { "OBJ_EVENT_GFX_POKE_MANIAC", 8, 25, "left", name = "larry", trainer = "larry", sight = 2, talk = {
       { "say", "On FRIDAYS something roars down\nthere. I stay up here on FRIDAYS." },
     } },
-    { "OBJ_EVENT_GFX_HIKER", 15, 12, "right", name = "russell", trainer = "russell", sight = 3, talk = {
+    { "OBJ_EVENT_GFX_HIKER", 15, 12, "right", name = "russell", trainer = "russell", sight = 1, talk = {
       { "say", "It's decided. I'm not coming out\nuntil my POKéMON are stronger." },
     } },
     { "OBJ_EVENT_GFX_FAT_MAN", 19, 31, "left", name = "ray", trainer = "ray", sight = 5, talk = {

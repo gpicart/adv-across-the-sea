@@ -2,9 +2,10 @@
 is what Porymap lets one take and move whole."""
 import re
 
+import numpy as np
 from PIL import Image
 
-from blocks import constant
+from blocks import constant, rows_of
 
 FOLDER = "graphics/object_events/pics/johto"
 FIRST = 1000  # far from pokefirered's own numbers
@@ -15,28 +16,37 @@ MARK = "// Johto"
 LIMITS, MOST = "include/constants/global.h", 255
 
 
-def picture(path, width, height):
+def picture(drawn):
     """An even number of cells gets another one, see-through: Porymap puts the
     middle of the picture on a cell.  The first colour is the see-through one."""
-    drawn = Image.frombytes("RGBA", (width, height), path.read_bytes())
-    seen = sorted({color for _, color in drawn.getcolors(width * height) if color[3]})
-    places = {color: i + 1 for i, color in enumerate(seen)}
-    out = Image.new("P", (width if width // CELL % 2 else width + CELL, height))
-    out.putpalette([0, 0, 0] + [tone for color in seen for tone in color[:3]])
-    for y in range(height):
-        for x in range(width):
-            out.putpixel((x, y), places.get(drawn.getpixel((x, y)), 0))
+    height, width, _ = drawn.shape
+    is_seen = drawn[:, :, 3] > 0
+    colors, numbers = np.unique(drawn[is_seen][:, :3], axis=0, return_inverse=True)
+    indices = np.zeros((height, width if width // CELL % 2 else width + CELL), np.uint8)
+    indices[:, :width][is_seen] = numbers.reshape(-1) + 1
+    out = Image.fromarray(indices)
+    out.putpalette([0, 0, 0, *colors.reshape(-1).tolist()])
     return out
+
+
+def read(path, width, height):
+    return np.frombuffer(path.read_bytes(), np.uint8).reshape(height, width, 4)
 
 
 def save_all(project, dumped, folder):
     """Writes every picture; gives their names."""
     (project / FOLDER).mkdir(parents=True, exist_ok=True)
-    rows = [(t["name"], "thing", t["width"] * CELL, t["high"] * CELL) for t in dumped["things"]]
-    rows += [(p["name"], "person", p["width"], p["height"]) for p in dumped["people"]]
-    for name, kind, width, height in rows:
-        picture(folder / f"{kind}-{name}.rgba", width, height).save(project / FOLDER / f"{name}.png", transparency=0)
-    return [name for name, *_ in rows]
+    drawn = {}
+    for thing in dumped["things"]:
+        whole = read(folder / f"thing-{thing['name']}.rgba", thing["width"] * CELL, thing["high"] * CELL)
+        rows = rows_of(thing)
+        parts = np.split(whole, len(rows))[::-1]
+        drawn.update(zip(rows, parts))
+    for who in dumped["people"]:
+        drawn[who["name"]] = read(folder / f"person-{who['name']}.rgba", who["width"], who["height"])
+    for name, pixels in drawn.items():
+        picture(pixels).save(project / FOLDER / f"{name}.png", transparency=0)
+    return list(drawn)
 
 
 def without_ours(text):

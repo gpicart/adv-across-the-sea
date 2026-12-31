@@ -14,9 +14,12 @@
 --           that Hoenn has (src/HomeGarden.lua).
 --           `trainer` is their battle in the region's story, which begins when
 --           they see the player `sight` cells away, and `talk` what they say
---           afterwards, after the steps of `won`; `found` is the item in a ball;
+--           afterwards, after the steps of `won`; `before`, the steps before
+--           the battle, for who has no `sight`; `found` is the item in a ball;
 --           `same` = { map, number } does what that person of the region across
 --           the sea does
+--           A tree, a rock or a boulder with none of these does what those
+--           of the region across the sea do
 --   buried  { x, y, item, hidden = <flag> }: what only an ITEMFINDER tells
 --   signs   { x, y, <text or steps> }, only for who looks to its `facing`, "left"
 --           or "right", if it has one; or `same` = { map, number }, as a person
@@ -25,6 +28,8 @@
 --           when the map is entered
 --   arrives steps that nobody sees, done before the people of the map are put
 --   gates   what closes its ways for a time (src/RoomGates.lua)
+--   later   { flag, { { x, y }, ... } }: cells of a cave whose things and door
+--           are there only once the flag is set; before, they are its floor
 --   scripts { <name> = <steps> }: those that something else starts, by the key
 --           "<region>:<place>:<name>"
 --
@@ -33,6 +38,8 @@ local folder = (...):gsub("[^.]+$", "")
 local Doorways = require(folder .. "Doorways")
 local FruitTrees = require(folder .. "FruitTrees")
 local MapGrid = require(folder .. "MapGrid")
+local MapBlocks = require(folder .. "MapBlocks")
+local MapThings = require(folder .. "MapThings")
 local RoomBlocks = require(folder .. "RoomBlocks")
 local RoomGates = require(folder .. "RoomGates")
 
@@ -77,10 +84,14 @@ end
 
 -- The key of what somebody says or does.
 local function scriptOf(writer, key, ids, row)
-  if row.trainer then return writer:trainer(key, ids, writer.names.fightOf(row.trainer), row.talk, row.won) end
+  if row.trainer then
+    return writer:trainer(key, ids, writer.names.fightOf(row.trainer), row.talk, row.won, row.before)
+  end
   if row.same then return writer.names.scriptOf(row.same[1], row.same[2]) end
   if row.found then return writer:ball(key, row.found) end
-  return row.talk and writer:talk(key, ids, row.talk)
+  if row.talk then return writer:talk(key, ids, row.talk) end
+  local obstacle = writer.names.obstacle -- a story without trees to cut has none
+  return obstacle and obstacle(row[1])
 end
 
 local function signOf(writer, key, ids, sign)
@@ -105,10 +116,12 @@ local function addScene(out, scene, key, var)
   end
 end
 
--- What closes the ways of a room, put as soon as its map is there.
+-- What closes the ways of a room, or is in a cave only later, put as soon as
+-- its map is there.
 local function gates(place, writer, start)
-  if not place.gates then return end
-  return writer:gates(start .. "load", start .. RoomGates.SCRIPT, RoomGates.steps(RoomBlocks.new(place)))
+  if not (place.gates or place.later) then return end
+  local blocks = place.room and RoomBlocks.new(place) or MapBlocks.new(MapGrid.new(place), MapThings)
+  return writer:gates(start .. "load", start .. RoomGates.SCRIPT, RoomGates.steps(blocks))
 end
 
 local SEEN_FROM = { right = 3, left = 4 } -- BG_EVENT_PLAYER_FACING_

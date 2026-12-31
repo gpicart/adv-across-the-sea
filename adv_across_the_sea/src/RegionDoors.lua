@@ -21,6 +21,14 @@ function RegionDoors.adapt(region, manifest)
   return { doors = doors, by_mid = byBlock }
 end
 
+-- How far to move a door that does not fill its cell (src/OwnDoors.lua).  The
+-- engine draws one higher than a cell from the cell above it on.
+local CELL = 16
+local function shift(door)
+  if not (door and door.left) then return 0, 0 end
+  return door.left, door.down + (door.frame_height > CELL and CELL or 0)
+end
+
 -- `ownsMap(id)`; `currentMap()` is the one being walked, which the engine
 -- looks at before the one it is asked about.  `manifest` is the region's list,
 -- or a function that gives that of a map.
@@ -41,17 +49,22 @@ function RegionDoors.install(engineDoors, manifest, ownsMap, currentMap)
   end
   function engineDoors.getDoorEntryAt(mapId, x, y)
     local walked = currentMap() or mapId
-    if not ownsMap(walked) then return find(mapId, x, y) end
+    if not ownsMap(walked) then
+      local entry, door = find(mapId, x, y)
+      if entry then lists[entry.tile] = nil end -- it is another region's now
+      return entry, door
+    end
     local own = listOf(walked)
     local entry, door = withList(own, find, mapId, x, y)
     if entry then lists[entry.tile] = own end
     return entry, door
   end
-  function engineDoors.draw(...)
+  function engineDoors.draw(cameraX, cameraY, ...)
     local anim = engineDoors._activeAnim
     local own = anim and lists[anim.tile]
-    if own then return withList(own, draw, ...) end
-    return draw(...)
+    if not own then return draw(cameraX, cameraY, ...) end
+    local left, down = shift(own.doors[anim.tile])
+    return withList(own, draw, (cameraX or 0) - left, (cameraY or 0) - down, ...)
   end
 end
 

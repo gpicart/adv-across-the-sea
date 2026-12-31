@@ -1,12 +1,14 @@
 -- What a region written here asks that the game has no words for: the day of
--- the week, and how fond the first POKéMON is of the player, up to 255.  Scripts
--- call them as specials (src/OwnScripts.lua, `ifDay` and `ifFond`).
+-- the week, how fond the first POKéMON is of the player, up to 255, and whether
+-- somebody stands on a cell.  Scripts call them as specials (src/OwnScripts.lua,
+-- `ifDay`, `ifFond` and `ifAt`).
 local OwnCalendar = {}
 
 OwnCalendar.RESULT = 0x800D
 local RESULT = OwnCalendar.RESULT
+local WHO, COLUMN, ROW = 0x8004, 0x8005, 0x8006 -- what `ifAt` asks about
 local FIRST = 900 -- after the specials of the region's battles
-OwnCalendar.NAMES = { "weekday", "fondness" }
+OwnCalendar.NAMES = { "weekday", "fondness", "standsAt" }
 
 local clock
 
@@ -30,6 +32,12 @@ function OwnCalendar.handlers(engine, now)
     fondness = function(ctx)
       local first = engine.Runtime.getSession().party[1]
       set(ctx, first and (first.friendship or first.happiness) or 0)
+      return false
+    end,
+    standsAt = function(ctx)
+      local function get(id) return engine.Flags.getVar(engine.Space.store, ctx, id) end
+      local person = engine.Objects.find(get(WHO))
+      set(ctx, person and person.cellX == get(COLUMN) and person.cellY == get(ROW) and 1 or 0)
       return false
     end,
   }

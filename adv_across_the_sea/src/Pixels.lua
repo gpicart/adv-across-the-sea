@@ -29,10 +29,21 @@ function Pixels:dot(rgb, x, y)
   if rgb and x >= 0 and y >= 0 and x < self.width and y < self.height then self.put(x, y, rgb) end
 end
 
--- Something here shines at night (src/HomeLight.lua).
+-- Something here shines at night: `kind` is one of those of src/NightLights.lua.
 function Pixels:light(kind, x, y, w, h)
   self.lights = self.lights or {}
   self.lights[#self.lights + 1] = { kind = kind, x = x, y = y, w = w, h = h }
+end
+
+-- The leaves of a door, which was just drawn; `kind` is one of those of
+-- src/DoorLeaves.lua.  Only src/Picture.lua keeps what they look like.
+function Pixels:door(kind, x, y, w, h, behind)
+  if not self.get then return end
+  local seen = {}
+  for at = 0, w * h - 1 do seen[at] = self.get(x + at % w, y + math.floor(at / w)) end
+  self.doors = self.doors or {}
+  self.doors[#self.doors + 1] = { kind = kind, x = x, y = y, w = w, h = h, seen = seen,
+    behind = behind and behind.pixels }
 end
 
 function Pixels:box(rgb, x, y, w, h)

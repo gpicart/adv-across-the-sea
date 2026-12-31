@@ -150,6 +150,10 @@ solved[Johto.flags + Johto.story.flags.RUINS_SOLVED_HO_OH] = true
 local one = wrapped(same, { species = "UNOWN" }, { mapId = HALL })
 t.check(Pokemon.unownLetter(one.personality) >= 23 and Pokemon.unownLetter(one.personality) <= 25, "one of X, Y, Z")
 
+-- With the RADIO on, those that the player has not caught.
+t.equal(table.concat(RuinSecrets.missing({ 0, 1, 2 }, { [1] = true }), " "), "0 2", "the missing ones")
+t.equal(#RuinSecrets.missing({ 0, 1 }, { [0] = true, [1] = true }), 2, "with none missing, any")
+
 -- What is written on the floors fits.
 local words, letters = Kit.module("RuinWords"), Kit.module("RuinLetters")
 for _, name in ipairs({ "Kabuto", "Omanyte", "Aerodactyl", "HoOh" }) do

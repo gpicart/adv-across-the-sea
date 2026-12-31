@@ -23,15 +23,18 @@ function PhoneProgress.ofGame(engine, row, region, begun)
 end
 
 -- Johto.  It has what src/Calls.lua asks of a
--- region too, `owns(mapId)` among it, and src/RegionLevels.lua.
+-- region too, `owns(mapId)` among it, and src/RegionLevels.lua; and
+-- `hasBadge(number)`, one of its eight in the order of the story, whose flags
+-- are `badgeFlags`.
 function PhoneProgress.ofJohto(engine, region, owns)
-  local story = region.story
+  local story, badgeFlags = region.story, {}
+  for number, name in ipairs(BADGES) do badgeFlags[number] = region.flags + story.flags[name .. "_BADGE"] end
+  local function hasBadge(number)
+    return engine.Flags.getFlag(engine.Space.getStore(), nil, badgeFlags[number]) == true
+  end
   local function badges()
-    local store, count = engine.Space.getStore(), 0
-    for _, badge in ipairs(BADGES) do
-      local id = region.flags + story.flags[badge .. "_BADGE"]
-      if engine.Flags.getFlag(store, nil, id) then count = count + 1 end
-    end
+    local count = 0
+    for number = 1, #BADGES do count = count + (hasBadge(number) and 1 or 0) end
     return count
   end
   local function isChampion()
@@ -39,7 +42,8 @@ function PhoneProgress.ofJohto(engine, region, owns)
   end
   return {
     id = region.id, name = region.name:upper(), dex = 251,
-    badges = badges, isChampion = isChampion, league = isChampion, owns = owns,
+    badges = badges, hasBadge = hasBadge, badgeFlags = badgeFlags,
+    isChampion = isChampion, league = isChampion, owns = owns,
     flag = function(name) return region.flags + assert(story.flags[name], name) end,
     ownTrainer = function(id)
       return RegionRanges.owns(region, "trainers", id) and tonumber(id) - region.trainers or nil

@@ -1,9 +1,9 @@
--- The house of the player's by the hour, with adv_day (gpicart/adv-day): the
+-- The houses of the player's by the hour, with adv_day (gpicart/adv-day): the
 -- four parts of the day, one after the other with the player inside, coming
 -- back at another hour, a full room at night, and COLORS off.  Without adv_day
 -- it is always day.
 --
---   EMERALD_ROM=<path> FIRERED_ROM=<path> DRIVER_SPEED=2 \
+--   EMERALD_ROM=<path> FIRERED_ROM=<path> DRIVER_SHARDS=2 DRIVER_SPEED=2 \
 --     tools/driver.sh adv_across_the_sea/tests/drivers/home_hours.lua [<adv_day>]
 --
 -- SHOT_DIR gets a picture of each.
@@ -106,4 +106,10 @@ local function home(file, name)
   end
 end
 
-return Kit.run("home_hours", { home("CeladonHouse", "CELADON_HOME_PRESENT") })
+local PARTS = { home("Route40House", "ROUTE_40_HOME_PRESENT"), home("CeladonHouse", "CELADON_HOME_PRESENT") }
+local first, of = (os.getenv("SHARD") or "0/1"):match("(%d+)/(%d+)")
+local parts = {}
+for i, part in ipairs(PARTS) do
+  if i % of == tonumber(first) then parts[#parts + 1] = part end
+end
+return Kit.run("home_hours", parts)

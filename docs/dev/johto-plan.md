@@ -16,8 +16,8 @@ released at any moment, and is merged into `johto` now and then.
 Later that day gpicart asked for the new screens, Ethan and Lyra in the first
 version, without Johto. So `main` has all of `johto`'s code, with the region
 closed: `open` in `src/Johto.lua` is false and `main.lua` adds nothing of it.
-On `johto` it is true. When Johto is finished, `johto` goes into `main` with
-it open, and [johto-changes.md](johto-changes.md) into the changelog.
+On `johto` it is true. It came into `main` open with
+0.12.0.
 
 ## What gpicart approved
 
@@ -30,7 +30,8 @@ it open, and [johto-changes.md](johto-changes.md) into the changelog.
 5. **Music**: the three songs of Johto that Emerald has, others of Emerald's
    and FireRed's that fit, and some written by us.
 6. **In**: the Bug-Catching Contest, the Ruins of Alph, Kurt's Balls.
-   **Out for now**: a radio to carry, Battle Tower.
+   Later: a radio to carry (docs/dev/radio-plan.md). **Out for now**: Battle
+   Tower.
 
 It is built in stretches that can be played one by one, and published whole.
 
@@ -140,9 +141,14 @@ trainers.
   badge crosses the whirlpools.
 - **Days.** No event waits for a day of the week. With Advance Day, wild
   POKéMON change at night; without it, both lists are mixed.
-- **Levels.** The Game Boy's: CLAIR's best at 40 and LANCE's at 50. The first
-  plan had them higher, with LANCE's at 58; no stretch did it. With another
-  region played before, the levels by badges raise them, as in the other two.
+- **Levels.** Closer to Kanto's and Hoenn's than to the Game Boy's: the best
+  of the eight leaders at 14, 19, 23, 28, 33, 37, 40 and 45, and LANCE's at 58
+  (they were 9, 16, 20, 25, 30, 35, 31, 40 and 50). Trainers and wild POKéMON
+  of each road go with them, and the trainers' have evolved by then. The rods,
+  the legendaries, the gifts and MT. SILVER keep theirs. With another region
+  played before, the levels by badges raise them, as in the other two.
+  Advance Difficulty names Johto's bosses by the level of their best, so a new
+  level here is a new key in its `teams/johto.lua` and `teams/rocket.lua`.
 - **Teams** are written for the third generation: natures, abilities, held
   items, and moves of the ROM's own lists.
 
@@ -181,6 +187,14 @@ came later too: the engine takes a new kind of Ball as it does its own
 badge, and Routes 45 and 46 with the DARK CAVE. Every map follows the plan of
 the Game Boy's Johto.
 
+`JOURNEY=johto tools/journey/run.sh` plays Johto by itself, from NEW GAME to
+the HALL OF FAME, in about six minutes. The first time it found who and what
+shut the player in; `tests/trainer_ways_test.lua` and
+`tests/standing_people_test.lua` look for the same in every map.
+`JOURNEY=all` goes on by boat to Kanto and to Hoenn, up to the mapmaker's last
+battle, in about half an hour. It found that who won Johto's LEAGUE and played
+on was taken back to NEW BARK TOWN by the first CONTINUE.
+
 The DARK CAVE's ledges lead from Route 45 to Route 31 and not back, as there:
 `tests/hills_test.lua` walks both halves.
 
@@ -202,6 +216,34 @@ its rules, eight levels and forty boards.
 KYLE in Violet, TIM in Olivine and EMY in Blackthorn give Crystal's POKéMON
 for Crystal's. The engine does the trade, as with its own people. Crystal's
 other three live in Kanto.
+
+**Route 28 and MT. SILVER** (`src/PlaceSilverCave.lua`) are on Crystal's plan,
+with its people, items and wild POKéMON; the first hall is dark, as there. The
+gate of the LEAGUE has a door to the west now (`src/WestDoor.lua`), and its
+guard lets through the CHAMPION of the three regions (`src/SilverPass.lua`).
+RED has Crystal's team, from Lv 73 to 81, and says nothing; whoever plays as
+him meets LEAF. Who was beaten is back when Johto's LEAGUE is won again. The
+credits do not run after it: the ending of the three regions is ATLAS's.
+
+**ATLAS** (15) has two meetings by his story and two by Johto's BADGES, and a
+pier in OLIVINE CITY (`src/MapmakerJohto.lua`). gpicart chose one ending, after
+the three LEAGUES; a map of two regions that was finished before gets Johto
+added on the pier. The sheet has a layout for each number of regions
+(`src/SeaLayoutTwo.lua`, `src/SeaLayoutThree.lua`), and none of this is there
+while Johto is closed.
+
+**Silver after the LEAGUE** (`src/SilverWeek.lua`) has Crystal's days and
+teams. His battle at Kanto's MT. MOON is in the DRAGON'S DEN instead, as that
+cave is FireRed's here.
+
+**The passport** (7) shows the three regions while Johto is open, and two
+otherwise (`src/PassPages.lua`). Johto's BADGES are drawn in
+`src/JohtoBadges.lua`. Its POKéDEX star asks for 249 POKéMON: all 251 but MEW
+and CELEBI.
+
+**The POKéDEX** has a book of Johto in Crystal's order (`src/JohtoDex.lua`),
+with a golden cover. It is there once the player has been in Johto, or has
+seen a POKéMON that is first found there.
 
 **High floors in the caves.** Crystal's caves have floors one climbs to by a
 stair. `src/PlateauBlocks.lua` draws them: `u` is the floor (`U` one more up),
@@ -272,6 +314,11 @@ New, in `tools/` and the unit tests, for what no ROM vouches for:
 - painting is the same twice, and every colour table fits the engine's.
 
 And the story bot plays each stretch from the save of the one before.
+
+## Opened
+
+Johto is open in `main` since 0.12.0. `open` in `src/Johto.lua` still closes
+it. The branch `johto` is no longer needed; what comes next goes to `main`.
 
 ## Not known yet
 

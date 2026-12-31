@@ -10,7 +10,7 @@ local BADGES = { "ZEPHYR_BADGE", "HIVE_BADGE", "PLAIN_BADGE", "FOG_BADGE", "STOR
 local function broadcast(says)
   return {
     { "sound", "SE_PC_ON" },
-    { "song", "MUS_RG_ENCOUNTER_ROCKET" },
+    { "song", "MUS_RG_ROCKET_HIDEOUT" },
     { "walk", "player", "!", "wait" },
     { "say", "RADIO: …Krrr… …This is TEAM ROCKET!\\p"
       .. "Three years we got ready for this\nday, and now the RADIO TOWER is ours!\\p"

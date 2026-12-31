@@ -19,7 +19,7 @@ return {
       { "shop", "cherrygrove" },
     } },
   }, {
-    { "OBJ_EVENT_GFX_COOLTRAINER_M", 7, 5, "down", restless = true, talk = {
+    { "OBJ_EVENT_GFX_COOLTRAINER_M", 6, 5, "right", restless = true, talk = {
       { "ifSet", "BALLS_GIVEN", yes = {
         { "say", "The POKé BALLS came in! Now I can\ncatch what I saw last night." },
       }, no = {
@@ -35,16 +35,10 @@ return {
     id = "JO_CHERRYGROVE_GYM_HOUSE",
     mapType = 8, -- an inside
     song = "MUS_RG_VERMILLION",
-    room = { walls = "bright", width = 10, height = 8 },
+    room = { walls = "oldBlossom", width = 10, height = 8, mats = { 2, 4, 6, 3 } },
     things = {
-      { "bookcase", 0, 0 },
-      { "smallWindow", 3, 0 },
-      { "brightTelevision", 5, 0 },
-      { "graySink", 7, 0 },
-      { "fridge", 9, 0 },
-      { "greenTable", 2, 3 },
-      { "plant", 9, 6 },
-      { "mat", 3, 7 },
+      { "oldBooks", 0, 0 }, { "paperWindow", 3, 0 }, { "oldTelevision", 5, 0 }, { "oldSink", 7, 0 },
+      { "oldIcebox", 9, 0 }, { "gameTable", 3, 4 }, { "smallPine", 9, 6 }, { "entrance", 3, 7 },
     },
     doors = { { 4, 7, "down", to = TOWN, at = 3 } },
     people = {
@@ -67,15 +61,10 @@ return {
     id = "JO_CHERRYGROVE_EVOLUTION_HOUSE",
     mapType = 8,
     song = "MUS_RG_VERMILLION",
-    room = { walls = "wooden", width = 10, height = 8 },
+    room = { walls = "oldBlossom", width = 10, height = 8, mats = { 3, 4, 6, 3 } },
     things = {
-      { "woodenCupboard", 0, 0 },
-      { "woodenWindow", 3, 0 },
-      { "map", 5, 0 },
-      { "woodenSink", 8, 0 },
-      { "woodenTable", 4, 4 },
-      { "plant", 0, 6 },
-      { "mat", 3, 7 },
+      { "chinaCupboard", 0, 0 }, { "paperWindow", 3, 0 }, { "oldMap", 5, 0 }, { "oldSink", 8, 0 },
+      { "mealTable", 4, 4 }, { "smallPine", 0, 6 }, { "entrance", 3, 7 },
     },
     doors = { { 4, 7, "down", to = TOWN, at = 4 } },
     people = {
@@ -99,16 +88,10 @@ return {
     id = "JO_CHERRYGROVE_GUIDE_HOUSE",
     mapType = 8,
     song = "MUS_RG_VERMILLION",
-    room = { walls = "wooden", width = 10, height = 8 },
+    room = { walls = "oldBlossom", width = 10, height = 8, mats = { 2, 3, 6, 3 } },
     things = {
-      { "woodenBookcase", 0, 0 },
-      { "woodenBookcase", 2, 0 },
-      { "painting", 5, 0 },
-      { "woodenWindow", 6, 0 },
-      { "stove", 9, 0 },
-      { "woodenTable", 3, 3 },
-      { "plant", 9, 6 },
-      { "mat", 3, 7 },
+      { "oldBooks", 0, 0 }, { "chinaCupboard", 2, 0 }, { "waveScroll", 5, 0 }, { "paperWindow", 6, 0 },
+      { "waterTub", 9, 0 }, { "lowTable", 3, 3 }, { "smallPine", 9, 6 }, { "entrance", 3, 7 },
     },
     doors = { { 4, 7, "down", to = TOWN, at = 5 } },
     people = {

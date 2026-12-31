@@ -397,6 +397,28 @@ local function champion()
   Kit.finish()
 end
 
+-- Johto, read from no game, has its LEADERS' levels too.
+local function johto()
+  played = {}
+  local Johto = require("mods.adv_across_the_sea.src.Johto")
+  local badge = Johto.flags + Johto.story.flags.ZEPHYR_BADGE
+  told = {}
+  Kit.go("JO_NEW_BARK_TOWN", 30, 17)
+  U.wait(60)
+  check(wasTold("The maximum level in JOHTO is 19"), "Johto's limit, FALKNER's 14 and five more")
+  Kit.finish()
+  openTeam()
+  Kit.shot("regionlock-18-johto-team")
+  closeTeam()
+  told = {}
+  Kit.setFlag(badge)
+  U.wait(60)
+  check(wasTold("in JOHTO is 24 now"), "it rises with the ZEPHYRBADGE")
+  equal(jingles(), 1, "with the jingle, and arriving had none")
+  Kit.finish()
+  Kit.setFlag(badge, false)
+end
+
 -- How much the first LEADER's team is trained.
 local function trainingOf(id)
   local sum = 0
@@ -474,9 +496,10 @@ end
 
 local PARTS = { screens = screens, battles = battles, growing = growing, evolving = evolving, losing = losing,
   doubles = doubles, nobody = nobody,
-  rises = rises, back = back, champion = champion, foes = foes, saved = saved }
+  rises = rises, back = back, champion = champion, foes = foes, saved = saved,
+  johto = Kit.inJohto(johto) }
 local ORDER = { "screens", "battles", "growing", "evolving", "losing", "doubles",
-  "nobody", "rises", "back", "champion", "foes", "saved" }
+  "nobody", "rises", "back", "champion", "foes", "saved", "johto" }
 local parts = { setup, limits, before, captain, arrive }
 for _, name in ipairs(ORDER) do
   if (os.getenv("PART") or name) == name then parts[#parts + 1] = PARTS[name] end

@@ -2,7 +2,7 @@
 import json
 import struct
 
-from blocks import SOLID, anchor, constant, word, write_notes
+from blocks import SOLID, anchor, constant, rows_of, word, write_notes
 
 SECTION = "MAPSEC_JOHTO"
 GROUP, INSIDES = "gMapGroup_Johto", "gMapGroup_JohtoInsides"
@@ -33,7 +33,8 @@ def objects(row, things):
     out = []
     for i, (name, left, foot) in enumerate(row["things"], 1):
         x, y = anchor(things[name], left, foot)
-        out.append(object_event(f"thing{i}", constant(name), x, y))
+        out += [object_event(f"thing{i}" + (f"row{up + 1}" if up else ""), constant(row), x, y - up)
+                for up, row in enumerate(rows_of(things[name]))]
     for i, who in enumerate(row["events"]["people"], 1):
         own = who["who"].startswith("OBJ_EVENT_GFX_")
         picture = who["who"] if own else constant(who["who"])
@@ -124,7 +125,10 @@ def list_maps(project, rows):
         if group not in groups["group_order"]:
             groups["group_order"].insert(at, group)
             groups[group] = []
-        groups[group] += [row["id"] for row in own if row["id"] not in groups[group]]
+        ids = [row["id"] for row in own]
+        moved = {row["id"] for row in rows} - set(ids)  # a place that is drawn as an inside now, or the other way round
+        groups[group] = [name for name in groups[group] if name not in moved]
+        groups[group] += [name for name in ids if name not in groups[group]]
     dump(path, groups)
 
     path = project / "src/data/region_map/region_map_sections.json"

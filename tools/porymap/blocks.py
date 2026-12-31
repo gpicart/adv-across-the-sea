@@ -59,6 +59,14 @@ def corner(thing, x, y):
     return x - (thing["width"] - 1 + (thing["width"] + 1) % 2) // 2, y
 
 
+def rows_of(thing):
+    """The names of its pictures, from the lowest one up.  Porymap draws what
+    stands lower on a map over the rest, so what lies on the ground, as a
+    street, is a picture for each row: it would hide what stands on it."""
+    rows = thing["high"] if thing.get("flat") else 1
+    return [thing["name"]] + [f"{thing['name']}Row{i}" for i in range(2, rows + 1)]
+
+
 def constant(name):
     """playersHome -> OBJ_EVENT_GFX_JOHTO_PLAYERS_HOME"""
     return PREFIX + "".join("_" + c if c.isupper() else c for c in name).upper()

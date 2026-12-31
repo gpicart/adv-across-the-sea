@@ -1,4 +1,4 @@
--- The mapmaker, the rival of both regions: his pictures, his team, his
+-- The mapmaker, the rival of every region: his pictures, his team, his
 -- scenes, and how far his story is.
 local Kit = dofile("adv_across_the_sea/tests/kit.lua")
 local t = Kit.new()
@@ -8,6 +8,7 @@ local People, Team, Scenes = Kit.module("MapmakerPeople"), Kit.module("MapmakerT
 local Starters = Kit.module("Starters")
 local Flags = require("src.core.game3.scripting.flags")
 local OWN = Story.OWN
+local Joined = Kit.module("MapmakerJohto").join(Story) -- with Johto open
 
 -- Pictures.
 t.equal(#Pictures.front(), 64 * 64 * 4, "the picture in battle")
@@ -188,7 +189,7 @@ local function rests(rows, heal, name)
     .. ", waitfanfare nil, special " .. heal .. ", fadescreen 0", name .. ": he heals with its music")
 end
 local walked = {}
-for _, list in ipairs({ Story.meetings, Story.road }) do
+for _, list in ipairs({ Story.meetings, Story.road, Joined.meetings, Joined.road }) do
   for _, meeting in ipairs(list) do walked[#walked + 1] = meeting end
 end
 for _, meeting in ipairs(walked) do
@@ -200,7 +201,7 @@ for _, meeting in ipairs(walked) do
     t.check(scripts[trigger.scriptKey] and trigger.value == (meeting.stage or 1), "a scene for each cell")
   end
 end
-for _, landing in ipairs(Story.landings) do
+for _, landing in ipairs({ Story.landings[1], Story.landings[2], unpack(Joined.landings) }) do
   local scripts, texts = People.landingScripts("k:", landing, OWN, specials), People.landingTexts("k:", landing, Story)
   jumps(scripts, texts, landing.map)
   fits(texts)
@@ -215,7 +216,7 @@ local function complete(scripts, words)
   local texts = Ending.texts("k:", words, Story.REST)
   for name, rows in pairs(Ending.giving("k:", finale.own, {})) do scripts[name] = rows end
   for name, rows in pairs(Ending.mapScripts("k:", 950)) do scripts[name] = rows end
-  for name, text in pairs(finale.mapTexts) do texts["k:" .. name] = text end
+  for name, text in pairs(Joined.finale.mapTexts) do texts["k:" .. name] = text end
   for name, text in pairs(Kit.module("StarterGift").texts("k:")) do texts[name] = texts[name] or text end
   fits(texts)
   for name, rows in pairs(scripts) do
@@ -227,12 +228,14 @@ local function complete(scripts, words)
     end
   end
 end
-complete(Ending.pierScripts("k:", finale.own, last), finale.pierTexts)
-local ending = Ending.pierScripts("k:", finale.own, last)
+for _, one in ipairs({ finale, Joined.finale }) do
+  complete(Ending.pierScripts("k:", one.own, last, one.done), one.pierTexts)
+  complete(Ending.deckScripts("k:", one.own, last, one), one.deckTexts)
+end
+local ending = Ending.pierScripts("k:", finale.own, last, finale.done)
 rests(ending["k:won"], last.heal, "won by the boat")
 rests(ending["k:lost"], last.heal, "lost by the boat")
-rests(Ending.deckScripts("k:", finale.own, last, finale.person, finale.deck)["k:lose"], last.heal, "lost on the deck")
-complete(Ending.deckScripts("k:", finale.own, last, finale.person, finale.deck), finale.deckTexts)
+rests(Ending.deckScripts("k:", finale.own, last, finale)["k:lose"], last.heal, "lost on the deck")
 
 -- He walks to the player's side.
 local STEP = { up = { 0, -1 }, down = { 0, 1 }, left = { -1, 0 }, right = { 1, 0 } }
@@ -261,6 +264,58 @@ t.check(store.flags[OWN.hidden[0]] and store.flags[OWN.hidden[1]], "and waits no
 store.vars[OWN.stage] = 5
 scenes:cross(store)
 t.check(store.vars[OWN.landing] == 1 and store.vars[OWN.stage] == 5, "or a friend, and the story does not go back")
+
+-- With Johto: every battle keeps its number, and nobody speaks of two shores.
+for number, battle in ipairs(Story.battles) do
+  t.check(Joined.battles[number].id == battle.id, battle.id .. " keeps its number")
+end
+t.equal(#Joined.battles, 15, "and five more")
+local joinedScenes = Scenes.new(engine, Joined, team, { id = 19900, region = "kanto" })
+for _, list in ipairs({ Joined.meetings, Joined.road, Joined.finale.piers }) do
+  for _, meeting in ipairs(list) do
+    t.equal(Joined.battles[joinedScenes:indexOf(meeting)], meeting, meeting.id .. " has a number")
+  end
+end
+local function speaksOfTwo(value, name)
+  if type(value) == "table" then
+    for key, inner in pairs(value) do speaksOfTwo(inner, name .. "." .. tostring(key)) end
+  elseif type(value) == "string" then
+    local text = value:gsub("%s+", " ")
+    for _, words in ipairs({ "[Bb]oth", "[Tt]wo ?shores", "The two of them", "other side" }) do
+      t.check(not text:find(words), name .. " speaks of two regions: " .. text)
+    end
+  end
+end
+for _, part in ipairs({ "meetings", "road", "landings", "finale" }) do speaksOfTwo(Joined[part], part) end
+-- In Johto he has words of his own: no sentence is heard in another region.
+local function sentencesOf(row, into)
+  local function add(text)
+    if type(text) == "table" then for _, inner in pairs(text) do add(inner) end return end
+    text = text:gsub("\\\\p", " "):gsub("%s+", " "):gsub("{NAME}: ", "")
+    for sentence in text:gmatch("[^.!?]+[.!?]") do
+      local words = sentence:gsub("^ ", "")
+      if words ~= "{PLAYER}!" then into[words] = row.id or row.map end
+    end
+  end
+  for _, name in ipairs({ "texts", "bye", "rest", "words" }) do add(row[name] or {}) end
+  return into
+end
+local heard, johto = {}, {}
+for _, list in ipairs({ Joined.meetings, Joined.road, Joined.landings }) do
+  for _, row in ipairs(list) do
+    if row.region == "johto" then
+      for sentence, id in pairs(sentencesOf(row, {})) do
+        t.check(not johto[sentence], id .. " says twice in Johto: " .. sentence)
+        johto[sentence] = id
+      end
+    else sentencesOf(row, heard) end
+  end
+end
+sentencesOf({ map = "every region", bye = Story.REST, words = Story.LANDED }, heard)
+for sentence, id in pairs(johto) do
+  t.check(not heard[sentence], id .. " says what is said elsewhere: " .. sentence)
+end
+t.check(joinedScenes:waitsIn("johto"), "with Johto he is by its boat, too")
 
 local begun
 local boat = { begin = function(_, shore) begun = shore end }
@@ -303,20 +358,58 @@ t.equal(waiting(), "route119", "not after the LEAGUE")
 won.hoenn = true
 t.equal(waiting(), " piers", "and by the boat after both")
 
+-- With Johto it takes its LEAGUE, too; and who finished his map before, sees it grow.
+local function newLater()
+  return Kit.module("MapmakerVoyage").new(joinedScenes, {
+    shores = { { region = "kanto" }, { name = "HOENN" }, { region = "johto" } },
+    badges = function(_, shore) return badges[regionOf(shore)] end,
+    hasWon = function(_, shore) return won[regionOf(shore)] == true end,
+  })
+end
+local bag = {}
+engine.Bag = { has = function() return bag.map == true end }
+engine.Runtime.getSession = function() return { bag = bag } end
+local all, state = newLater(), finale.own.state
+badges.johto, won.kanto, won.hoenn, store.vars[state] = 0, true, true, 0
+store.vars[OWN.stage] = 2
+all:refresh(store)
+t.check(store.flags[finale.own.hidden] and all:news() == "drawing", "two LEAGUES are not enough")
+store.vars[state] = 2
+all:refresh(store)
+t.check(not store.flags[finale.own.hidden], "but who has the map finds him there")
+store.flags[finale.own.gave], bag.map = true, true
+t.check(all:now() == Ending.AGAIN and all:news() == "finished", "for a rematch")
+won.johto = true
+t.check(all:now() == Ending.MORE and all:news() == "more", "and then he adds JOHTO to it")
+store.vars[state] = 3
+t.check(all:now() == Ending.AGAIN and all:news() == "finished", "once")
+store.vars[state] = 0
+t.check(all:now() == Ending.FIRST and all:news() == "threeLeagues", "or the three at once")
+for pier = 1, 3 do
+  local from, there = all:ends(pier)
+  t.check(from and there and from ~= there, "every pier sails somewhere")
+end
+
 -- The map that he finishes: every place has a colour, and the course is at sea
 -- in the middle.
-local Chart, painted = Kit.module("SeaChart"), {}
+local Chart = Kit.module("SeaChart")
 local function sea() return 156, 214, 255 end
-Chart.paint(Kit.module("Pixels").new(Chart.WIDTH, Chart.HEIGHT, function(x, y, rgb)
-  painted[y * Chart.WIDTH + x] = rgb
-end), { kanto = sea, hoenn = sea })
-local count = 0
-for _ in pairs(painted) do count = count + 1 end
-t.equal(count, Chart.WIDTH * Chart.HEIGHT, "the whole sheet")
+for name, middle in pairs({ SeaLayoutTwo = { 150, 126 }, SeaLayoutThree = { 156, 94 } }) do
+  Chart.layout = Kit.module(name)
+  local painted, count = {}, 0
+  Chart.paint(Kit.module("Pixels").new(Chart.WIDTH, Chart.HEIGHT, function(x, y, rgb)
+    painted[y * Chart.WIDTH + x] = rgb
+  end), { kanto = sea, hoenn = sea, johto = sea })
+  for _ in pairs(painted) do count = count + 1 end
+  t.equal(count, Chart.WIDTH * Chart.HEIGHT, name .. ": the whole sheet")
+  for _, line in ipairs(Chart.layout.courses) do
+    local x, y = Chart.along(line, 1)
+    t.check(math.abs(x - middle[1]) <= 1 and math.abs(y - middle[2]) <= 1, name .. ": all meet at sea")
+  end
+end
+Chart.layout = Kit.module("SeaLayoutTwo")
 t.equal(Chart.kindOf(156, 214, 255), -1, "sea")
 t.check(Chart.kindOf(25, 132, 8) == 1 and Chart.kindOf(173, 247, 58) == 4, "low land and high land")
-local x, y = Chart.along(Chart.MIDWAY)
-t.check(math.abs(x - 150) <= 1 and math.abs(y - 126) <= 1, "both ends meet in the middle of the sea")
 
 -- The prize: shiny for whoever gets it, and as it was otherwise.
 local Perfect = Kit.module("PerfectGift")

@@ -1,9 +1,11 @@
 -- Johto's days, for TODAY (src/TodayBook.lua): the BUG-CATCHING CONTEST, the
 -- brothers and sisters who wait on one day of the week, the salon under
--- Goldenrod City and the fruit trees.
+-- Goldenrod City, Silver and the fruit trees.
 local folder = (...):gsub("[^.]+$", "")
 local BugContest = require(folder .. "BugContest")
+local Haircuts = require(folder .. "Haircuts")
 local OwnCalendar = require(folder .. "OwnCalendar")
+local SilverWeek = require(folder .. "SilverWeek")
 
 local TodayJohto = {}
 
@@ -19,6 +21,8 @@ TodayJohto.WEEK = {
     hint = "WESLEY is by the LAKE OF RAGE." },
   { day = 5, name = "ARTHUR", map = "JO_ROUTE_36", flag = "ARTHUR_GAVE", where = "Route 36",
     hint = "ARTHUR of Thursday is on Route 36." },
+  { day = 6, name = "FRIEDA", map = "JO_ROUTE_32", flag = "FRIEDA_GAVE", where = "Route 32",
+    hint = "FRIEDA is on Route 32, in the trees." },
   { day = 7, name = "SANTOS", map = "JO_BLACKTHORN_CITY", flag = "SANTOS_GAVE", where = "Blackthorn",
     hint = "SANTOS is in BLACKTHORN CITY." },
 }
@@ -50,6 +54,19 @@ local function presentEvent(row, seen, given)
     state = function() return { status = row.where } end }
 end
 
+-- Silver, once he said where he would be (src/SilverWeek.lua).
+local function silverEvent(silver, isSet)
+  local days = {}
+  for day in pairs(SilverWeek.DAYS) do days[day] = true end
+  return { region = "johto", name = "SILVER", icon = "medal", days = days,
+    hint = "MON and WED at INDIGO PLATEAU, for a battle.",
+    known = function() return isSet("SILVER_ANSWERED") end,
+    state = function()
+      if silver:where() ~= SilverWeek.LEAGUE then return { status = "In the DEN" } end
+      return silver:hasFought() and { status = "Done", done = true } or { status = "PLATEAU" }
+    end }
+end
+
 local function treesEvent(trees, ripe)
   local function known()
     for _, tree in ipairs(trees) do
@@ -68,16 +85,39 @@ local function treesEvent(trees, ripe)
     known = known, state = state }
 end
 
-local function haircutsEvent(haircuts, seen)
-  return { region = "johto", name = "HAIRCUTS", icon = "scissors", hint = "Under GOLDENROD CITY, one a day each.",
-    known = seen,
+-- Of each of the HAIRCUT BROTHERS, on his days, by his number.
+local HAIRCUT_HINTS = { "The older brother, under GOLDENROD.", "The younger one, under GOLDENROD." }
+
+local function haircutEvent(haircuts, seen, number)
+  return { region = "johto", name = "HAIRCUTS", icon = "scissors", hint = HAIRCUT_HINTS[number],
+    days = Haircuts.DAYS[number], known = seen,
     state = function()
-      local left = haircuts:left()
-      return left > 0 and { status = left .. " left" } or { status = "Done", done = true }
+      return haircuts:isReady(nil, number) and { status = "Open" } or { status = "Done", done = true }
     end }
 end
 
--- `own`: contest (src/BugContest.lua) and haircuts (src/Haircuts.lua);
+local function luckyEvent(lucky, seen)
+  return { region = "johto", name = "LUCKY NUMBER", icon = "ticket", known = seen,
+    hint = "RADIO TOWER 1F. A new one every Friday.",
+    state = function()
+      if lucky:isDone() then return { status = "Done", done = true } end
+      return { status = lucky:written(), hint = "RADIO TOWER 1F, until Thursday." }
+    end }
+end
+
+-- Once the player has her BLUE CARD.
+local function buenaEvent(buena)
+  return { region = "johto", name = "BUENA", icon = "microphone", known = function() return buena:hasCard() end,
+    hint = "Her PASSWORD is on 10.5, from 18 to 24.",
+    state = function()
+      if buena:isDone() then return { status = "Done", done = true } end
+      local points = buena:points()
+      return { status = points .. (points == 1 and " point" or " points") }
+    end }
+end
+
+-- `own`: contest (src/BugContest.lua), haircuts (src/Haircuts.lua) and silver
+-- (src/SilverWeek.lua), lucky (src/LuckyNumber.lua) and buena (src/BuenaShow.lua);
 -- `places`: src/TodayPlaces.lua's; `now()`: the time, as os.time gives it.
 function TodayJohto.addTo(book, engine, region, own, places, now)
   local flags, store = engine.Flags, engine.Space
@@ -91,9 +131,13 @@ function TodayJohto.addTo(book, engine, region, own, places, now)
   for _, row in ipairs(TodayJohto.WEEK) do
     book:add(presentEvent(row, places:watch(row.map), function() return isSet(row.flag) end))
   end
+  book:add(silverEvent(own.silver, isSet))
   local trees = TodayJohto.trees(region.places)
   for _, tree in ipairs(trees) do tree.seen = places:watch(tree.map) end
-  book:add(haircutsEvent(own.haircuts, places:watch("JO_GOLDENROD_UNDERGROUND")))
+  local inTunnel = places:watch("JO_GOLDENROD_UNDERGROUND")
+  for number in ipairs(Haircuts.DAYS) do book:add(haircutEvent(own.haircuts, inTunnel, number)) end
+  book:add(luckyEvent(own.lucky, places:watch("JO_RADIO_TOWER_1F")))
+  book:add(buenaEvent(own.buena))
   book:add(treesEvent(trees, ripe))
 end
 

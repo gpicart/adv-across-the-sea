@@ -10,6 +10,7 @@ local M, U, check, equal = Kit.M, Kit.U, Kit.check, Kit.equal
 local RATTATA, MAGIKARP, HURT = 19, 129, 1
 local MONEY = 3000
 local FishSeller = require("mods.adv_across_the_sea.src.FishSeller")
+local seller = FishSeller.PLACES.hoenn
 local NurseCousins = require("mods.adv_across_the_sea.src.NurseCousins")
 local BirdShadow = require("mods.adv_across_the_sea.src.BirdShadow")
 local KANTO, HOENN = "FR_VIRIDIAN_CITY_POKEMON_CENTER_1F", "EM_OLDALE_TOWN_POKEMON_CENTER_1F"
@@ -58,7 +59,7 @@ end
 
 local function toSeller()
   Kit.finish("b")
-  Kit.go(FishSeller.MAP, FishSeller.AT.x, FishSeller.AT.y + 1, "up")
+  Kit.go(seller.map, seller.at.x, seller.at.y + 1, "up")
   Kit.finish()
   Kit.said = {}
 end
@@ -90,7 +91,7 @@ local function buys()
   local kanto = require("mods.adv_across_the_sea.src.Regions")[1]
   Kit.setFlag(kanto.flags + 0x249)
   check(offered(MONEY), "he offers it to who bought Kanto's")
-  check(Kit.wasSaid("never set foot there"), "and says that it was not him")
+  check(Kit.wasSaid("Never set foot there"), "and says that it was not him")
   Kit.tap("a", 40)
   Kit.press("a", M.Boxes.isOpen, 120)
   U.wait(20)
@@ -105,6 +106,40 @@ local function buys()
   Kit.press("a", M.Message.isOpen, 5)
   Kit.finish("a")
   check(Kit.wasSaid("my last champion") and #party == 2, "he sells one")
+end
+
+-- And in OLIVINE CITY, to who has just bought Hoenn's.
+local function again()
+  seller = FishSeller.PLACES.johto
+  local count = #Kit.session().party
+  check(offered(MONEY), "he offers one in Johto, too")
+  check(Kit.wasSaid("ROUTE 4") and not Kit.wasSaid("OLIVINE"), "and was never in the other regions")
+  U.wait(30)
+  Kit.shot("seller-johto")
+  Kit.tap("a", 40)
+  Kit.press("a", M.Boxes.isOpen, 120)
+  Kit.tap("b", 40)
+  Kit.finish("b")
+  equal(#Kit.session().party, count + 1, "another MAGIKARP")
+end
+
+-- The wise man of the TIN TOWER, who knows of the shadow.
+local function tower()
+  local JohtoStory = require("mods.adv_across_the_sea.src.JohtoStory")
+  local johto = require("mods.adv_across_the_sea.src.Johto")
+  local first = "JO_TIN_TOWER_1F"
+  Kit.setFlag(johto.flags + JohtoStory.flags.TIN_WISE_OFF, false)
+  M.Flags.setVar(M.Space.store, nil, johto.vars + JohtoStory.vars.TIN_TOWER, 1)
+  for _, seen in ipairs({ false, true }) do
+    Kit.setFlag(BirdShadow.SEEN, seen)
+    Kit.go(first, 11, 4, "right")
+    Kit.finish()
+    Kit.said = {}
+    Kit.press("a", M.Message.isOpen, 5)
+    Kit.finish("a")
+    check(Kit.wasSaid("golden one"), "the wise man of the TIN TOWER speaks of the bird")
+    equal(Kit.wasSaid("A shadow went over you"), seen, "and of its shadow to who saw it")
+  end
 end
 
 local function walks()
@@ -140,4 +175,4 @@ local function bird()
   check(not walks(), "and not on any other road")
 end
 
-return Kit.run("seapeople", { begin, nurses, refusals, buys, bird })
+return Kit.run("seapeople", { begin, nurses, refusals, buys, Kit.inJohto(again), bird, Kit.inJohto(tower) })

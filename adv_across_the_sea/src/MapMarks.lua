@@ -325,6 +325,32 @@ MapMarks.SHAPES.crater = {
   },
 }
 
+MapMarks.SHAPES.snowPeak = {
+  x = -11, y = -10,
+  colors = {
+    a = "2c2030", b = "fcfcfc", c = "b8cce8", d = "a89c98", e = "c4b8b0", f = "746c7c", g = "5c5468", h = "2c2028",
+  },
+  rows = {
+    "...........aa...........",
+    "..........abba..........",
+    ".........abbbca.........",
+    "........abbbbcca........",
+    "........abbbbcca..aa....",
+    "..aa...abbdbcfccaabca...",
+    ".abba.abbddbcffcabbcca..",
+    ".abbcaabdddddfffabdfcca.",
+    "abdbccaddddddffffaddffa.",
+    "addbfcaddeddffgffaddffa.",
+    "adddffadeddddffffadgffa.",
+    "adedffaddddddfgfffaddffa",
+    "adddfaddddhhhhffffaddfga",
+    "addffaddehhhhhhffgfadffa",
+    "adddfadddhhhhhhffffaddfa",
+    "aaaaaaaaaaaaaaaaaaaaaaaa",
+    ".sssssssssssssssssssssss",
+  },
+}
+
 MapMarks.SHAPES.center = {
   x = -6, y = -4,
   colors = {
@@ -443,7 +469,7 @@ MapMarks.CITIES = {
     ["AZALEA TOWN"] = village("brown"), ["GOLDENROD CITY"] = city("gold"), ["ECRUTEAK CITY"] = own("maples"),
     ["OLIVINE CITY"] = own("lighthouse"), ["CIANWOOD CITY"] = village("blue"),
     ["MAHOGANY TOWN"] = village("green", "brown"), ["BLACKTHORN CITY"] = village("purple", "gray"),
-    ["INDIGO PLATEAU"] = own("indigo"),
+    ["INDIGO PLATEAU"] = own("indigo"), ["MT. SILVER"] = own("snowPeak"),
   },
 }
 

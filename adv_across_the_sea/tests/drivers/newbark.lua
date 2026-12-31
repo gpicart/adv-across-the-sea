@@ -110,7 +110,8 @@ local function stopped()
   Kit.shot("stopped")
   Kit.finish()
   Kit.check(Kit.wasSaid("You can't go without one"), "a neighbour stops who has none")
-  Kit.equal(Kit.where(), TOWN .. " 8,15", "and brings them back")
+  Kit.check(Kit.wasSaid("PROF. ELM was asking"), "and says where to go")
+  Kit.equal(Kit.where(), TOWN .. " 9,15", "and brings them back")
 end
 
 -- Everybody, before and after, by their scripts.
@@ -126,9 +127,10 @@ end
 
 -- What is picked up, fights or sells is for other drivers.
 -- EUSINE in the cellar walks first (ecruteak.lua), as does Silver in Olivine
--- (olivine.lua); the ELECTRODE of the hideout fight (mahogany.lua).
+-- (olivine.lua); the ELECTRODE of the hideout fight (mahogany.lua), and Silver
+-- in the den (silver_week.lua).  The store's lift opens a menu (goldenrod.lua).
 local OTHERS = { "LAB:person[456]", "MART:person1", "BURNED_TOWER_B1F:person4", "OLIVINE_CITY:person1$",
-  "HIDEOUT_B2F:person[89]", "HIDEOUT_B2F:person10" }
+  "HIDEOUT_B2F:person[89]", "HIDEOUT_B2F:person10", "DRAGONS_DEN_B1F:person3$", "STORE_LIFT:sign1" }
 local LEFT_OUT = { trainerbattle = true, setorcopyvar = true, pokemart = true }
 local function isLeftOut(row)
   for _, who in ipairs(OTHERS) do

@@ -8,10 +8,14 @@ local RadioStations = {}
 
 local MORE, FEWER = 2, 0.5
 
--- `numbers`: the engine's songs by name.
+-- `numbers`: the songs by name.  One that not every game has may be missing.
 local function named(list, numbers)
   local out = {}
-  for i, song in ipairs(list) do out[i] = { id = assert(numbers[song.song], song.song), name = song.name } end
+  for _, song in ipairs(list) do
+    local id = numbers[song.song]
+    assert(id or song.crystalOnly, song.song)
+    if id then out[#out + 1] = { id = id, name = song.name } end
+  end
   return out
 end
 

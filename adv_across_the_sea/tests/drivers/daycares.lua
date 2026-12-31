@@ -1,4 +1,4 @@
--- The DAY-CAREs of Kanto and Hoenn: their people give a number when they are
+-- The DAY-CAREs of Kanto, Hoenn and Johto: their people give a number when they are
 -- talked to, each region keeps its own POKéMON, the PHONE says how they are,
 -- and an EGG makes it ring.
 --
@@ -8,6 +8,7 @@ local M, U, check, equal = Kit.M, Kit.U, Kit.check, Kit.equal
 
 local PIKACHU, DITTO, EEVEE, BULBASAUR = 25, 132, 133, 1
 local FOUR, INSIDE, ROUTE5 = "FR_FOUR_ISLAND", "FR_FOUR_ISLAND_POKEMON_DAY_CARE", "FR_ROUTE_5_POKEMON_DAY_CARE"
+local ROUTE34 = "JO_ROUTE_34"
 local LAB = "VAR_MAP_SCENE_PALLET_TOWN_PROFESSOR_OAKS_LAB"
 local LONGEST = 256 * 40 -- steps, more than enough for an EGG
 
@@ -20,6 +21,7 @@ local function count() return dayCare().count(dayCare().stateOf(Kit.session())) 
 
 local function setup()
   calls = Kit.game.mods.exports.adv_across_the_sea.tests.calls
+  if calls.own.radio then calls.own.radio.give() end -- nobody calls about it
   calls.list = {}
   for _, row in ipairs(Kit.game.mods.exports.adv_across_the_sea.regions()) do
     if row.id == "kanto" then kanto = row elseif row.id == "hoenn" then hoenn = row end
@@ -183,4 +185,32 @@ local function hoennPhone()
   closePhone()
 end
 
-return Kit.run("daycares", { setup, numbers, leave, phone, apart, egg, hoennPhone })
+-- ROUTE 34's man has FOUR ISLAND's words, but his own POKéMON.
+local function johto()
+  local session, story = Kit.session(), require("mods.adv_across_the_sea.src.Johto")
+  M.Flags.setVar(M.Space.store, nil, story.vars + story.story.vars.ELM, 5) -- the errand is done
+  require("src.core.game3.field_semantics").setVar(session, "repelSteps", 60000)
+  Kit.go("JO_DAY_CARE", 2, 4, "up")
+  check(talk(), "ROUTE 34's give their number")
+  equal(count(), 0, "nobody in Johto's")
+  for _, one in ipairs({ PIKACHU, DITTO }) do M.Party.giveMon(session, one, 20) end
+  for _ = 1, 2 do dayCare().deposit(session, #session.party) end
+  check(untilEgg(kanto.flag("FLAG_PENDING_DAYCARE_EGG")), "an EGG in Johto")
+  Kit.go(ROUTE34, 24, 17)
+  Kit.finish()
+  openPhone()
+  for _ = 1, 2 do Kit.tap("down", 10) end
+  Kit.shot("daycares-8-johto")
+  closePhone()
+  ring("daycares-9-johto-egg")
+  Kit.setFlag(story.flags + story.story.flags.ODD_EGG_GIVEN)
+  Kit.go(ROUTE34, 23, 17, "up")
+  Kit.shot("daycares-9-johto-man")
+  Kit.tap("a", 20)
+  local before = #session.party
+  check(Kit.press("a", function() return #session.party > before end, 120), "ROUTE 34's man gives the EGG")
+  Kit.finish()
+  Kit.shot("daycares-9-johto-after")
+end
+
+return Kit.run("daycares", { setup, numbers, leave, phone, apart, egg, hoennPhone, Kit.inJohto(johto) })

@@ -22,11 +22,9 @@ t.equal(theirs[2].items, "vitamins", "and the other's is the game's")
 t.equal(#engine.Marts._byKey[new.scriptKey].items, 6, "the six stones")
 t.equal(attached[StoneClerk.MAP], "the map", "seen on the map")
 
-local STONES = { "FIRE", "WATER", "THUNDER", "LEAF", "SUN", "MOON" }
+local items = Kit.module("Johto").story.marts.storeStones
 local byName = Kit.constants().items.byName
-for i, id in ipairs(StoneClerk.ITEMS) do
-  t.equal(byName["ITEM_" .. STONES[i] .. "_STONE"], id, "its number: " .. STONES[i])
-end
+for i, id in ipairs(StoneClerk.ITEMS) do t.equal(byName[items[i]], id, "the same as in Goldenrod: " .. items[i]) end
 
 bundle.events = {}
 StoneClerk.install(engine, {})

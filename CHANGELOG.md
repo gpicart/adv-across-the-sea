@@ -1,11 +1,40 @@
 # Changelog
 
-## Unreleased
+## 0.12.0 (2026-12-31)
 
-- With the next version of Advance Items, the POKéPAD's summary shows the ability Ability Capsule or Ability Patch gave a Pokemon, hidden ones too.
+### Johto
+
+- Johto can be visited, and it can be where a journey begins. It is Gold, Silver and Crystal's, from New Bark Town to MT. SILVER, with its eight BADGES, its LEAGUE and its story. NEW GAME asks between KANTO, JOHTO and HOENN on a new screen, a landscape of each one with its professor.
+- A save begun before goes on as it was, and the boat takes it there. From any of the three regions there is a way to the other two. The first trip lands on New Bark Town's shore, where PROF. ELM waits with a first POKéMON; later the pier is OLIVINE CITY's.
+- PROF. ELM's first POKéMON can be of any of the three generations: he asks which region's three to put on his table. One taken in another region is not offered. SILVER always takes one of Johto's.
+- ETHAN and LYRA live next door, one of the two: the one you don't play as. The MOM of NEW BARK TOWN is yours only if your journey began there.
+- Johto's levels are close to those of the other two regions: the LEADERS' best POKéMON go from 14, FALKNER's, to 45, CLAIR's, and LANCE's is at 58. Its BADGES count for LEVELS BY BADGES, and FRESH START has its limits there: 19, 24, 28, 33, 38, 42, 45, 50, and 63 with the eight.
+- It has the wild POKéMON of Gold, Silver and Crystal together, with a list for the morning, the day and the night. Rods work in all its water, and ROCK SMASH may bring one out in a few places. Those that only lived in the trees or were very hard to find have a road of their own.
+- The LEADERS, SILVER, TEAM ROCKET's EXECUTIVES, EUSINE, KURT, the KIMONO GIRLS and others are drawn after HeartGold and SoulSilver, at the size of FireRed's people, on the map and in battle. So are RAIKOU, ENTEI, SUICUNE, LANCE's DRAGONITE and the red GYARADOS.
+- The towns, houses, GYMS, caves and towers are drawn as FireRed and Emerald draw theirs. Each GYM has an idea of its own: walks high up in a tower, a treetop with webs, a maze of flowers, a hall with a floor that is not seen, a dojo before a waterfall, a steelworks, a frozen lake and a crater with a golden dragon.
+- With Crystal, Gold or Silver imported in gen1recomp, Johto has that game's music, arranged for this console. Without them it has music of FireRed's and Emerald's. Nothing else needs them.
+- The scenes go as in Crystal, and some as in HeartGold and SoulSilver: whoever has something to say walks up to you, the floor of BURNED TOWER breaks, CHUCK throws his boulder, and PROTON gives the orders in the SLOWPOKE WELL.
+- LANCE battles beside you in TEAM ROCKET's hideout in MAHOGANY TOWN, against ARIANA and her GRUNT, and ARCHER and ARIANA fight together in the RADIO TOWER. You choose which three of your POKéMON go. An alarm brings two GRUNTS when a camera sees you.
+- About 35 pairs of Johto's trainers fight together, and five of them are new duos. Thirty-two trainers give you their number and call for a rematch, from the second BADGE on.
+- JESSIE, JAMES and MEOWTH are in Johto three times. Once ATLAS has finished your SEA MAP they come for it, and you win it back from BUTCH and CASSIDY with JESSIE at your side.
+- ATLAS is in Johto too, on four of its routes. His last battle is now for the CHAMPION of the three regions, and his map has the three. Whoever finished it before finds him by the boat, and he adds Johto to it after its LEAGUE.
+- MT. SILVER opens to the CHAMPION of the three regions, with RED at the top, or LEAF for whoever plays as him. SILVER waits in the DRAGON'S DEN for the CHAMPION of Johto, and goes on battling every week.
+- RAIKOU, ENTEI, SUICUNE, LUGIA and HO-OH are in Johto too. There is one of each: once one is caught, the ones of the other regions are gone.
+- The GS BALL: once you are the CHAMPION of any region PROF. OAK gives it to you, KURT looks at it for a day, and CELEBI comes to the shrine of ILEX FOREST. If you don't catch it, it comes back another day.
+- APRICORNS and KURT's seven BALLS. APRICORNS also grow in the beds of your own yards, in the three regions.
+- The BUG-CATCHING CONTEST of the NATIONAL PARK, on TUESDAYS, THURSDAYS and SATURDAYS, with its judges and prizes.
+- ROUTE 34's DAY-CARE has its own POKéMON, and gives you the ODD EGG: one of seven babies that knows DIZZY PUNCH, and one in seven comes out in its other colours.
+- Johto's RADIO has stations of its own. PROF. OAK and MARY tell where wild POKéMON are at that hour, the LUCKY NUMBER SHOW and BUENA's PASSWORD have prizes, and BEN's march and lullaby bring out more or fewer wild POKéMON.
+- Gifts and swaps of Johto: BILL's EEVEE, PORYGON in the GAME CORNER, KENYA the SPEAROW with its MAIL, a DRATINI that knows EXTREMESPEED for whoever answers the MASTER right at the first try, the TOGEPI EGG, and the brothers and sisters who give a present on their day of the week.
+- Johto is on the MAP, in FLY, in the POKéDEX, which has a book for it, on the passport, on the SEA MAP, in the PHONE and on TODAY.
+- A second house for sale, on ROUTE 40, by OLIVINE CITY, for ¥10,000. It has all that CELADON CITY's has, which is below, with the sea in its windows, and 40 wild POKéMON of Johto visit its pen. What you paid for in one house is there in the other too.
+- With the other Advance mods: Advance Moves sells its new TMs in Johto and has five of its tutors there; Advance Day lights up its windows and lamps; LEVEL CAP, Advance Scaling and Advance Difficulty know its LEADERS and bosses. Johto is in 3D with SuperVoxel69 and with Voxel Diorama.
+
+### In every region
+
+- When two trainers battle you at once, both bring as many POKéMON, in every region and with any DIFFICULTY of Advance Challenge. Whoever had fewer brings more, of the kind that others like them have at that level; JAMES, those of the anime. In a battle alone each one has the team of always.
 - With FREE HM, FLY and FLASH are no longer in the menu of every POKéMON. With the POKéPAD, FLY is not there at all: A on a city of MAP flies. With MENU on CLASSIC, FLY is only in the menu of those who could learn it, or of the first of the team if nobody could. FLASH is in theirs too, and only in a dark cave. Who knows the move has it as always.
 - With Advance Day, sleeping to the next day is a new day here too: what comes once a day comes round again, the day of the week moves on and the trainers of the PHONE may ask for another battle.
-- MOM is yours only in the region where your journey began. In the others the PHONE has the mother of the one you might have been and who is not your rival: RED's MOM in Kanto (LEAF's if you are RED) and BRENDAN's MOM in Hoenn (MAY's if you are a girl). She speaks as a friend would, in her calls and in her house, where you can still rest. If you play that very character, she has another name: RUBY's MOM or SAPPHIRE's MOM.
 - A house for sale in CELADON CITY, to the right of the POKéMON CENTER, for ¥10,000. Its owner is at the door. Inside there are a bed, where your POKéMON rest, and a PC. A game saved where the house stands now goes on beside it.
 - The first time you are in CELADON CITY, ATLAS calls to tell you of that house, unless it is yours already. PROF. OAK does if you have not met ATLAS yet.
 - Rest in its bed and your team heals: on the dark screen each POKéMON's own Ball drops in, and they all shine to the song of a POKéMON CENTER. With Advance Day the bed asks until when to sleep, as the one of your room.
@@ -23,24 +52,28 @@
 - HIRE improves the pen too: PEN 1, 2 and 3, for ¥10000, ¥15000 and ¥20000, bring more rare POKéMON, up to six perfect IVs, and more of other colours.
 - Your SECRET BASE in Hoenn has HIRE in its PC too, with the same clerks at the same prices. Its YARD DOOR, for ¥10000, goes on any free wall of the base, as a poster does, and leads to a yard with beds for BERRIES and a pen, where wild POKéMON of Hoenn come. The yard is one for all the bases: if you pack up, the clerks and the door wait in the PC of the next one, paid, and what you planted is still there. Nothing can be put over the door or in front of it, except a mat.
 - What HIRE sells is paid once: a clerk or an improvement of the yard you have in the house is yours in the SECRET BASE too, and the other way round. Each place keeps its own BERRIES, visitors and decorations.
-- HIRE has a WIN POSTER, for ¥3000 once you have won a LEAGUE. It goes on a wall of your house or your SECRET BASE and shows your last 50 wins, of both regions, with the team, how long you had played and the day; A shows the picture of the Hall of Fame. Of the wins from before, only the team is sure to be there.
-- HIRE has a JUKEBOX too, for ¥10000, with the songs of both regions. Each home keeps the one you pick and plays it whenever you come in, unless the RADIO is on.
+- HIRE has a WIN POSTER, for ¥3000 once you have won a LEAGUE. It goes on a wall of your houses or your SECRET BASE and shows your last 50 wins, of every region, with the team, how long you had played and the day; A shows the picture of the Hall of Fame. Of the wins from before, only the team is sure to be there.
+- HIRE has a JUKEBOX too, for ¥10000, with the songs of every region. Each home keeps the one you pick and plays it whenever you come in, unless the RADIO is on.
 - CHEAP IMPROVEMENTS, in COMFORT, has each clerk and each improvement of the yard cost ¥100. It starts on OFF, and the house keeps its price.
-- When a trainer calls you, two times in three it is to ask for a battle, in both regions, if any of those in your PHONE has a stronger team. Before, nearly all of them only chatted: in Kanto one in five wanted a battle on a given day, and in Hoenn it was Emerald's rule, which is rarer still. In Hoenn those who ask are the ones whose next team is no stronger than the next LEADER's best POKéMON.
+- MOM is yours only in the region where your journey began. In the others the PHONE has the mother of the one you might have been and who is not your rival: RED's MOM in Kanto (LEAF's if you are RED) and BRENDAN's MOM in Hoenn (MAY's if you are a girl). She speaks as a friend would, in her calls and in her house, where you can still rest. If you play that very character, she has another name: RUBY's MOM or SAPPHIRE's MOM.
+- When a trainer calls you, two times in three it is to ask for a battle, in the three regions, if any of those in your PHONE has a stronger team. Before, nearly all of them only chatted: in Kanto one in five wanted a battle on a given day, and in Hoenn it was Emerald's rule, which is rarer still. In Hoenn those who ask are the ones whose next team is no stronger than the next LEADER's best POKéMON.
 - Every POKéMON on the maps cries when you talk to it. A few of Kanto's and Hoenn's did not: CERULEAN CITY's SLOWBRO, PEWTER CITY's JIGGLYPUFF, MT. CHIMNEY's POOCHYENA and those in the gardens of the DAY CARES.
-- The title screen has a new picture, with a pagoda before the sun, a new ship and new letters.
 - With the RUNNING SHOES you can run everywhere, in every region: in houses, shops, POKéMON CENTERS and GYMS too, and in long grass.
+- The title screen has a new picture, with a pagoda before the sun, a new ship and new letters. The labels of the two cartridges have it too.
 - With FRESH START, a jingle sounds when a BADGE raises the maximum level of a region, and when winning its LEAGUE ends it.
-- Fixed: the wind of JESSIE, JAMES and MEOWTH's balloon went on blowing after they were gone. It ends once the three are aboard.
 - Fixed: RETRY BOSSES did not ask after losing to JESSIE and JAMES. It does now, wherever you meet them.
 - With FRESH START and Advance Scaling, LEADERS and other bosses keep up with your team as far as the region's maximum level. Before, they stopped at two levels over their own, and a team at the maximum was three levels over them. The other trainers and, with WILD SCALING, the wild POKéMON keep up with it too: near the maximum they were up to five levels lower than they should be.
-- With Advance Day, your house in CELADON CITY goes by the hour inside too: the sky in its windows and the light on the floor change in the morning, in the evening and at night, when the room is dim, the lamp on the desk is on and the moon comes in. Before, it was always day in there. With COLORS on OFF it still is.
+- With Advance Day, your house goes by the hour inside too: the sky in its windows and the light on the floor change in the morning, in the evening and at night, when the room is dim, the lamp on the desk is on and the moon comes in. Before, it was always day in there. With COLORS on OFF it still is.
 - With Advance Battle, once you have caught 5 species the professor of the region you are in calls to explain critical captures: the BALL with a trail of gold that shakes only once and never fails. It is told once in a save. In Hoenn PROF. BIRCH waits until you have the POKéNAV's calls, and with CRITICAL CATCH on OFF nobody calls. With Advance Battle 1.2.0 or older it is with 18 species, when they begin there.
 - Calls that made no sense say something else. Nobody sends you to a place you have already left behind: MT. MOON once you are in CERULEAN CITY, FLASH after ROCK TUNNEL, or TEAM ROCKET in the news once they are out of SILPH CO. And trainers who talk about a POKéMON of theirs call it by what it has evolved into.
 - Fixed: with gen1recomp 0.4.21 or later, the screen went black for a moment on opening or closing the POKéPAD's BAG, team and OPTIONS. The page is just turned, as before.
 - The POKéPAD's OPTIONS say what gen1recomp's new COLORS and TAP TO MOVE are for, and have them in SCREEN and BUTTONS.
 - The POKéPAD's OPTIONS say what Advance Battle's IDLE ANIMS is for.
 - When you win a region's LEAGUE, its professor calls as soon as you are outside: word of it has crossed the sea, and the TRAINERS of the other regions will not go easy on you. In Hoenn PROF. BIRCH waits until you have the POKéNAV's calls. Once you have won every LEAGUE nobody calls about it. With Advance Difficulty on HARD or ULTRA they mean it.
+- The POKéPAD's summary shows the ability that Advance Items' Ability Capsule or Ability Patch gave a Pokemon, hidden ones too.
+- When somebody battles at your side you choose which three of your POKéMON go, and in what order. With three or fewer who can battle nothing is asked, and with FRESH START those over the maximum level stay out.
+- Fixed: when somebody opened a shop in Kanto, "How may I serve you?" took the place of their greeting as soon as it was written. The greeting stays while you choose between BUY, SELL and QUIT.
+- The complete cartridge and the game as its own program have Advance Moves, Advance Challenge and Advance Dex 1.3.0 and Advance Day 1.2.0 inside.
 
 ## 0.11.0 (2026-12-28)
 

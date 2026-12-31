@@ -43,6 +43,12 @@ t.equal(flags.countBadges(store), 3, "all are counted")
 t.equal(menu.continueInfoFromSave({ flags = store.flags }).badges, 3, "in CONTINUE too")
 t.equal(menu.continueInfoFromSave(nil), nil, "no saved game, no badges")
 local held = badges:held(row, store)
+local JOHTO_FIRST = 0x3100
+Kit.module("RegionBadges").new({ Flags = flags, MainMenu = menu }, {}, { JOHTO_FIRST, JOHTO_FIRST + 1 })
+  :wrapCounts(flags, menu)
+store.flags[JOHTO_FIRST + 1] = true
+t.equal(flags.countBadges(store), 4, "with those of a region read from no game")
+t.equal(menu.continueInfoFromSave({ flags = store.flags }).badges, 4, "and in CONTINUE")
 t.check(held[1] and held[8] and not held[2], "which of Kanto's are held")
 
 t.check(battle.hasBadge({}, 1) and battle.hasBadge({}, 8), "in battle either region's will do")

@@ -1,17 +1,21 @@
 -- The people, words and battles of a region written here, put among
 -- Emerald's.  Its story (src/JohtoStory.lua) says what is kept in the save.
 local folder = (...):gsub("[^.]+$", "")
+local BirdShadow = require(folder .. "BirdShadow")
 local FruitTrees = require(folder .. "FruitTrees")
 local JohtoItems = require(folder .. "JohtoItems")
 local OwnCalendar = require(folder .. "OwnCalendar")
 local OwnEvents = require(folder .. "OwnEvents")
+local OwnObstacles = require(folder .. "OwnObstacles")
 local OwnScripts = require(folder .. "OwnScripts")
 local OwnVisits = require(folder .. "OwnVisits")
 local PhoneTrainers = require(folder .. "PhoneTrainers")
 local RegionWarps = require(folder .. "RegionWarps")
+local ScriptRows = require(folder .. "ScriptRows")
 local StarterGift = require(folder .. "StarterGift")
 
 local OwnStory = {}
+OwnStory.COMMON = { BIRD_SHADOW_SEEN = BirdShadow.SEEN } -- flags of the three regions
 OwnStory.__index = OwnStory
 
 -- `trainers`: src/OwnTrainers.lua; `pictures`: src/OwnPictures.lua; `host`:
@@ -21,7 +25,8 @@ OwnStory.__index = OwnStory
 function OwnStory.new(region, engine, trainers, pictures, host, firsts, others)
   local names = engine.Constants.of(engine.GameVersion.get())
   local self = setmetatable({ region = region, engine = engine, trainers = trainers, pictures = pictures, host = host,
-    firsts = firsts, others = others, comesBack = {}, flags = {}, vars = {}, names = names }, OwnStory)
+    firsts = firsts, others = others, comesBack = {}, flags = {}, vars = {}, names = names,
+    songs = names.songs.byName }, OwnStory)
   for _, person in ipairs(PhoneTrainers[region.id]) do self.comesBack[person.trainer] = true end
   for name, id in pairs(region.story.flags) do self.flags[name] = region.flags + id end
   for name, id in pairs(region.story.vars) do self.vars[name] = region.vars + id end
@@ -44,8 +49,9 @@ function OwnStory:sprite(who)
   return assert(self.host.event_objects.byName[who], who) + self.host.region.sprites, self.host.region.id
 end
 
--- `friendName()`: who New Bark's "friend" is now.
-function OwnStory:install(friendName)
+-- `whoIs`: those who are somebody else by who is being played, as New Bark's
+-- "friend"; each function gives the name of who they are now.
+function OwnStory:install(whoIs)
   local engine, region = self.engine, self.region
   local load, resolve = engine.Flags.loadInto, engine.Space.resolveObjectGraphicsId
   function engine.Flags.loadInto(store, saved)
@@ -53,11 +59,12 @@ function OwnStory:install(friendName)
     self:seed(store)
     return loaded
   end
-  local friend = region.sprites + self.pictures.numbers.friend
+  local changing = {}
+  for name, now in pairs(whoIs) do changing[region.sprites + self.pictures.numbers[name]] = now end
   function engine.Space.resolveObjectGraphicsId(person, neighbor)
     if not person or person.region ~= region.id then return resolve(person, neighbor) end
     local id = tonumber(person.graphicsId)
-    return id == friend and region.sprites + self.pictures.numbers[friendName()] or id
+    return changing[id] and region.sprites + self.pictures.numbers[changing[id]()] or id
   end
 end
 
@@ -111,40 +118,56 @@ function OwnStory:marts()
 end
 
 -- Everything a step can name (src/OwnScripts.lua).
-function OwnStory:words(key, bundle)
+function OwnStory:words(key, bundle, out)
   local names, own = self.names, OwnCalendar.install(self.region, self.engine, self.others)
+  local obstacles = OwnObstacles.new(self.region, bundle, function(who) return self:sprite(who) end, out)
   return {
-    flags = setmetatable({}, { __index = function(_, name) return self.flags[name] or names.flags.byName[name] end }),
+    flags = setmetatable({}, { __index = function(_, name)
+      return self.flags[name] or OwnStory.COMMON[name] or names.flags.byName[name]
+    end }),
     vars = self.vars, firstVar = self.region.vars, firstList = self.region.lists, fights = self.trainers:specials(),
     trainers = self.trainers:numbers(), fightOf = function(id) return self.trainers:named(id) end,
     items = setmetatable(JohtoItems.numbers(), { __index = names.items.byName }),
-    species = names.species.byName, songs = names.songs.byName,
+    species = names.species.byName, songs = self.songs,
     specials = names.specials.byName,
     mapNumber = function(id) return self.region.mapGroups, RegionWarps.numberOf(self.region, id) end,
     scriptOf = function(map, number) return bundle.events[map].objects[number].scriptKey end,
+    obstacle = function(who) return obstacles:scriptOf(who) end,
     signOf = function(map, number) return bundle.events[map].bgEvents[number].scriptKey end,
+    takesBack = function(...) return self.trainers:takesBack(...) end,
     comesBack = function(fight) return self.comesBack[fight] end,
     marts = self:marts(), own = own,
     gives = function(kind) return self:giving(key, kind, own.lookInBall) end,
   }
 end
 
+function OwnStory:busyNumber(busy)
+  return busy.crystal and self.songs[busy.crystal] or assert(self.songs[busy.song], busy.song)
+end
+
 -- What is done on the way into a place: a Center is where the player wakes up
 -- from then on, and `busySong` = { unless = <flag>, song } is heard instead of
--- the place's own until the flag is set.
-function OwnStory:arrival(place, writer)
+-- the place's own until the flag is set; with `since`, a list of flags, only
+-- once all of them are.  `crystal` names the song for whoever has Crystal's.
+-- `arrives`: the script that goes on after it, if the place has one.
+function OwnStory:arrival(place, writer, arrives)
   local key, rows = self.region.id .. ":" .. place.id .. ":arrival", {}
+  local last = arrives and ScriptRows.jump(arrives) or { op = "end" }
   if place.heal then rows[1] = { op = "setrespawn", [1] = self.region.heals + place.heal } end
   local busy = place.busySong
   if busy then
     local after = key .. "After"
-    rows[#rows + 1] = { op = "checkflag", [1] = assert(self.flags[busy.unless], busy.unless) }
-    rows[#rows + 1] = { op = "goto_if", cond = 1, target = after, [1] = 1, [2] = after }
-    rows[#rows + 1] = { op = "savebgm", [1] = assert(self.names.songs.byName[busy.song], busy.song) }
-    writer.out.scripts[after] = { { op = "end" } }
+    local function skipIf(flag, isSet)
+      rows[#rows + 1] = { op = "checkflag", [1] = assert(self.flags[flag], flag) }
+      rows[#rows + 1] = { op = "goto_if", cond = isSet, target = after, [1] = isSet, [2] = after }
+    end
+    skipIf(busy.unless, 1)
+    for _, flag in ipairs(busy.since or {}) do skipIf(flag, 0) end
+    rows[#rows + 1] = { op = "savebgm", [1] = self:busyNumber(busy) }
+    writer.out.scripts[after] = { last }
   end
-  if #rows == 0 then return nil end
-  rows[#rows + 1] = { op = "end" }
+  if #rows == 0 then return arrives end
+  rows[#rows + 1] = last
   writer.out.scripts[key] = rows
   return key
 end
@@ -159,13 +182,13 @@ function OwnStory:eventsOf(place, bundle, writer)
   end
   local out = OwnEvents.of(self.region, place, writer, function(who) return self:sprite(who) end, before)
   if like then out.mapScripts.onResume = like.mapScripts.onResume end
-  out.mapScripts.onTransition = self:arrival(place, writer) or out.mapScripts.onTransition
+  out.mapScripts.onTransition = self:arrival(place, writer, out.mapScripts.onTransition)
   return out
 end
 
 function OwnStory:addAll(bundle)
   local key, out = self.region.id .. ":first:", { scripts = {}, texts = {}, elsewhere = {} }
-  local specials, writer = self.names.specials.byName, OwnScripts.new(self:words(key, bundle), out)
+  local specials, writer = self.names.specials.byName, OwnScripts.new(self:words(key, bundle, out), out)
   for _, place in ipairs(self.region.places) do
     bundle.events[place.id] = self:eventsOf(place, bundle, writer)
   end

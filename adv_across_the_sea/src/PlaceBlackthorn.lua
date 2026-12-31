@@ -106,7 +106,16 @@ return {
       { "say", "Are you going to make your POKéMON\nforget a move? He lives down there." },
     } },
     { "OBJ_EVENT_GFX_YOUNGSTER", 13, 15, "down", name = "kid", restless = true, talk = {
-      { "say", "All the masters of dragons were born\nin BLACKTHORN. Like me!" },
+      { "ifSet", "CHAMPION", yes = {
+        { "ifSet", "SILVER_ANSWERED", yes = {
+          { "say", "The boy with the red hair is nice to\nhis POKéMON. He just won't admit it!" },
+        }, no = {
+          { "say", "A boy with red hair went into the\nDRAGON'S DEN and trains by the shrine\\lall day.\\p"
+            .. "He asked me if I knew the CHAMPION!" },
+        } },
+      }, no = {
+        { "say", "All the masters of dragons were born\nin BLACKTHORN. Like me!" },
+      } },
     } },
     { "OBJ_EVENT_GFX_YOUNGSTER", 22, 21, "down", name = "santos", talk = SANTOS },
     { "OBJ_EVENT_GFX_COOLTRAINER_F", 35, 20, "down", name = "greeter", talk = {
@@ -118,7 +127,7 @@ return {
     } },
   },
   signs = {
-    plate(17, 13, "BLACKTHORN CITY POKéMON GYM\nLEADER: CLAIR\\pThe blessed one who commands dragons"),
+    plate(17, 13, "BLACKTHORN CITY POKéMON GYM\nLEADER: CLAIR\\pEven dragons lower their heads to her"),
     plate(21, 3, "The DRAGON'S DEN is ahead"),
     plate(5, 26, "TIPS FOR TRAINERS\\pA POKéMON that holds a LUM BERRY gets\nwell by itself, whatever it has."),
     plate(34, 25, "BLACKTHORN CITY\nA quiet place in the mountains"),

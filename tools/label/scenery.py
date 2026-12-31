@@ -12,17 +12,6 @@ def sky(canvas, hour):
     canvas[:] = dither(.25 * glow + .75 * height, hour["sky"], .7)
 
 
-def stars(canvas, hour):
-    """Small ones anywhere above the coasts, and a few that shine as a cross."""
-    source = random.Random(23)
-    for _ in range(hour["stars"]):
-        x, y = source.randrange(WIDTH), int(source.random() ** 1.4 * 62)
-        canvas[y, x] = rgb(source.choice(("ffffff", "cfe0ff", "8fa6e0", "8fa6e0")))
-    for x, y in hour["bright stars"]:
-        canvas[y, x - 1:x + 2] = canvas[y - 1:y + 2, x] = rgb("8fa6e0")
-        canvas[y, x] = rgb("ffffff")
-
-
 def clouds(canvas, hour):
     """Long and flat, lit from below."""
     streaks = noise(WIDTH, HEIGHT * 6, 70, 9)[::6]

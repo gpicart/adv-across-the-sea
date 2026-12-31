@@ -44,14 +44,20 @@ local function emeraldSaves()
   return table.concat(out, " ")
 end
 
-local function saveInKanto(game)
+local function goTo(game, map, x, y, name)
   local Runtime, Warp = require("src.core.game3.runtime"), require("src.core.game3.warp")
+  Warp.request(Runtime._mod, game, map, x, y, "down")
+  U.wait(120)
+  check(require("src.core.game3.map").current == map, name .. " is there")
+end
+
+local function saveAbroad(game)
+  local Runtime = require("src.core.game3.runtime")
   game:_handleBootAction({ action = "new_game", name = "MAY", gender = 1 })
   waitFor(function() return Runtime.getSession() and game.phase == "field" end, 2500)
   U.wait(60)
-  Warp.request(Runtime._mod, game, "FR_PALLET_TOWN", 6, 8, "down")
-  U.wait(120)
-  check(require("src.core.game3.map").current == "FR_PALLET_TOWN", "Kanto is there")
+  goTo(game, "FR_PALLET_TOWN", 6, 8, "Kanto")
+  if game.mods.exports.adv_across_the_sea.tests.hasJohto then goTo(game, "JO_NEW_BARK_TOWN", 21, 20, "Johto") end
   local before = emeraldSaves()
   check(game:saveGame() ~= false, "it saves")
   -- One file, or a folder once the launcher has given it slots.
@@ -64,7 +70,7 @@ return function(game)
   waitFor(function() return game.phase == "boot" and game.boot end, 2500)
   local ok, why = xpcall(function()
     checkReport(game)
-    saveInKanto(game)
+    saveAbroad(game)
   end, debug.traceback)
   if not ok then check(false, why) end
   print("[cart]", failures == 0 and "passed" or failures .. " FAILED")

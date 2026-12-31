@@ -158,16 +158,28 @@ local function stairs(place, blocks)
   end
 end
 
-local function sea(place)
+-- How often a layer changes: what is under the people, or over them.
+local function changesOf(layer)
   local ts = M.Tiles.get(M.Map._def.pair)
   local changes, before = 0, nil
   for _ = 1, 12 do
-    local now = ts.imageData:getString()
+    local now = ts[layer]:getString()
     if before and now ~= before then changes = changes + 1 end
     before = now
     U.wait(16)
   end
-  Kit.check(changes > 3, place.id .. ": its sea moves")
+  return changes
+end
+
+local function moves(place, layer, what)
+  Kit.check(changesOf(layer) > 3, ("%s: its %s moves"):format(place.id, what))
+end
+
+local function sways(place)
+  local kinds = place.room and sources("Furniture").pieces or sources("MapThings")
+  for _, thing in ipairs(place.things or {}) do
+    if kinds[thing[1]].frames then return true end
+  end
 end
 
 local function shots(place, blocks, x0, y0)
@@ -223,16 +235,19 @@ local function timePainting(place, import)
 end
 
 local WAYS = { door = "up", opening = "up", ladder = "up", down = "down", left = "left", right = "right",
-  stairsUp = "right", stairsLeft = "left", stairsDown = "left" }
+  stairsUp = "right", stairsLeft = "left", stairsRight = "right", stairsDown = "left" }
 
 -- One door, walked into.
 local function through(place, i, door, way)
   local step = ({ up = { 0, 1 }, down = { 0, -1 }, left = { 1, 0 }, right = { -1, 0 } })[way]
   local x, y = door[1] + step[1], door[2] + step[2]
-  -- A landing, from its stairs; those of Kanto's gates have none.
-  if not place.like and (door[3] == "left" or door[3] == "stairsDown") then x, y = door[1], door[2] + 1 end
+  -- A landing, from its stairs; those of Kanto's gates have none.  And the
+  -- stairs of a house from their own cell, for there may be a wall beside it.
+  local isLanding = not place.like and door[3] == "left"
+  if isLanding then x, y = door[1], door[2] + 1 end
+  if door[3]:find("^stairs") then x, y = door[1], door[2] end
   Kit.go(place.id, x, y)
-  if x == door[1] and way == "left" then press("up") end
+  if isLanding then press("up") end
   for _ = 1, 4 do
     if M.Map.current == place.id and not M.Warp._busy then press(way) end
   end
@@ -269,8 +284,17 @@ local function visit(place, import)
   cells(Kit.game, place, blocks)
   walk(place, blocks, x, y)
   if place.grid then
-    if place.grid:find("[~w]") then sea(place) end -- Kanto's ponds are still
+    if place.grid:find("[~w]") then moves(place, "imageData", "sea") end -- Kanto's ponds are still
     memory(place, x, y)
+  end
+  if sways(place) then
+    if place.room then -- of a window only the sea moves, which is in its lower row
+      local most = math.max(changesOf("overImageData"), changesOf("imageData"))
+      Kit.check(most > 3, place.id .. ": what sways in it moves")
+    else
+      moves(place, "overImageData", "picture")
+      moves(place, "imageData", "foot of it")
+    end
   end
   stairs(place, blocks)
   shots(place, blocks, x, y)

@@ -81,12 +81,20 @@ music:accompany(nil)
 t.equal(music:song(), nil, "and when it closes the map has its own back")
 
 local Backgrounds, spoken = Kit.module("RadioBackgrounds"), {}
-for _, name in ipairs({ "RadioKanto", "RadioHoenn" }) do
+for _, name in ipairs({ "RadioJohto", "RadioKanto", "RadioHoenn" }) do
   local file = assert(io.open("adv_across_the_sea/src/" .. name .. ".lua"))
   for program in file:read("*a"):gmatch('return { name = "([^"]+)"') do spoken[program] = true end
   file:close()
 end
-for program in pairs(spoken) do t.check(Backgrounds[program], "a song under " .. program) end
+for program in pairs(spoken) do t.check(Backgrounds.OWN[program], "a song under " .. program) end
+local gsc = Kit.module("GscSongs").byName
+for program, song in pairs(Backgrounds.CRYSTAL) do
+  t.check(Backgrounds.OWN[program] and gsc[song], "Crystal's under " .. program)
+end
+local lent = { [Backgrounds.OWN["TEAM ROCKET"]] = 5 }
+t.equal(Backgrounds.of("TEAM ROCKET", lent, { RocketTheme = 6 }), 6, "Crystal's, if it is there")
+t.equal(Backgrounds.of("TEAM ROCKET", lent, {}), 5, "or else the game's")
+t.equal(Backgrounds.of("TEAM ROCKET", lent), 5, "also without Crystal")
 
 -- What the engine asks.
 local NONE, STORM, SURF, BIKE, TOWN, SCENE = 0xFFFF, 443, 365, 403, 70, 71
@@ -132,8 +140,10 @@ music:tune(march, "hoenn")
 t.equal(rules.encounterRate(10), 320, "the march does")
 
 -- The lists.
-local numbers = setmetatable({}, { __index = function(_, name) return name end })
+local _, emerald = Kit.constants()
 for region in pairs(RadioSongs) do
+  local known = region == "johto" and gsc or emerald.songs.byName
+  local numbers = setmetatable({}, { __index = function(_, name) return known[name] and name end })
   for _, kind in ipairs({ "chill", "battle" }) do
     local seen, program = {}, RadioStations[kind](region, region:upper(), numbers)
     for _, one in ipairs(program.songs()) do

@@ -5,7 +5,7 @@
 local Kit = dofile(debug.getinfo(1, "S").source:match("^@(.*/)") .. "kit.lua")
 local M, U, check, equal = Kit.M, Kit.U, Kit.check, Kit.equal
 
-local TUESDAY, THURSDAY, FRIDAY, SURSKIT = 3, 5, 6, 311
+local MONDAY, TUESDAY, THURSDAY, FRIDAY, SURSKIT = 2, 3, 5, 6, 311
 local ROWS, LINE = 5, 202 -- of the list, and pixels of the bottom line
 local SEEKER = { 0x2292, 0x2896, 0x2897 } -- the VS. SEEKER, CELADON and FUCHSIA CITY
 
@@ -105,7 +105,7 @@ local function johto()
   close()
   Kit.go("JO_NATIONAL_PARK", 20, 20)
   open()
-  shows("HAIRCUTS")
+  shows("HAIRCUTS", WEEKDAY ~= MONDAY)
   Kit.shot("today-3-johto")
   turnTo(TUESDAY)
   shows("BUG CONTEST")
@@ -142,6 +142,18 @@ local function done()
   close()
 end
 
+-- Who asks goes by the day and the player's ID: the next ID by which two do.
+local function askedByTwo(trainers)
+  local session = Kit.session()
+  local asking = trainers:ofToday().asking
+  for _ = 1, 200 do
+    if #asking > 1 then break end
+    session.trainerId = (tonumber(session.trainerId) or 0) + 1
+    asking = trainers:ofToday().asking
+  end
+  return asking
+end
+
 -- The trainers of Kanto's PHONE who want to fight again: those of the real
 -- day, then one who waits, then all of them beaten.
 local function kanto()
@@ -152,8 +164,8 @@ local function kanto()
   close()
   for _, id in ipairs(SEEKER) do Kit.setFlag(id) end
   for _, person in ipairs(trainers.people) do Kit.setFlag(M.Flags.trainerFlagId(person.id)) end
-  local asking = trainers:ofToday().asking
-  check(#asking > 0, #asking .. " want a battle today")
+  local asking = askedByTwo(trainers)
+  check(#asking > 1, #asking .. " want a battle today")
   open()
   shows(#asking .. " to fight")
   shows(("Call %s on the PHONE."):format(trainers:nameOf(asking[1])))

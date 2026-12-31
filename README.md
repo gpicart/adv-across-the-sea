@@ -2,35 +2,37 @@
 
 A mod for gen1recomp. Based on the Pokemon Gen 1 Recompilation Project by BOIS CLUB GAMES, LLC (https://github.com/bryanthaboi/gen1recomp).
 
-![The cartridge's label: a ship at sunset between Kanto and Hoenn](carts/across_the_sea/label.png)
+![The cartridge's label](carts/across_the_sea/label.png)
 
-Play all of Kanto and all of Hoenn in the same save, with the same team. Start in the region you want. With three badges you can take a boat to the other one, and from then on you go back and forth whenever you like.
+Play Kanto, Johto and Hoenn in the same save, with the same team. Start in the region you want. With three badges you can take a boat to the other two, and from then on you go back and forth whenever you like.
 
-That is 16 gyms, two Leagues, the Sevii Islands and the Battle Frontier on one trainer card.
+That is 24 gyms, three Leagues, the Sevii Islands and the Battle Frontier on one trainer card.
 
 **[Download](https://github.com/gpicart/adv-across-the-sea/releases/latest)** · **[How to install](#installing)** · **[Pictures](https://github.com/gpicart/adv-across-the-sea/releases/latest/download/across-the-sea-pictures.png)** · **[Guide](docs/guide.md)** · **[Changelog](CHANGELOG.md)**
 
-This is a beta. Both regions can be played from start to end, but there may be bugs. If you find one, open an [issue](https://github.com/gpicart/adv-across-the-sea/issues).
+This is a beta. The three regions can be played from start to end, but there may be bugs. If you find one, open an [issue](https://github.com/gpicart/adv-across-the-sea/issues).
 
 ## What you can do
 
-- **Play two whole games as one.** Both stories, every gym, the Safari Zones, both Game Corners and the Trainer Tower. Each region remembers how far you got.
+- **Play three whole games as one.** Every story, every gym, the Safari Zones, the Game Corners and the Trainer Tower. Each region remembers how far you got.
+- **See Johto drawn again.** It is Gold, Silver and Crystal's, in the style of the other two. It needs no ROM of its own. In gen1recomp, with your Crystal, Gold or Silver imported too, it plays that game's music.
 - **Take everything with you.** Your team, your bag, your money and your boxes cross with you.
-- **Choose the order.** The second region gets stronger with the badges you bring. Arrive in Hoenn with three from Kanto and the first trainers are at level 22. Arrive as Kanto's champion and they are at 54.
-- **Start with any of nine Pokemon**, from Kanto, Johto or Hoenn. When you reach the second region, its professor gives you another one.
-- **Play as Red, Leaf, Ethan, Lyra, Brendan or May**, in either region.
+- **Choose the order.** A region gets stronger with the badges you bring from the others.
+- **Start with any of nine Pokemon**, from Kanto, Johto or Hoenn. When you reach each of the other regions, its professor gives you another one.
+- **Play as Red, Leaf, Ethan, Lyra, Brendan or May**, in any region.
 - **Start over in each region, if you want.** With [Fresh Start](#fresh-start) on, Pokemon above a region's maximum level cannot battle there.
-- **Fight more double battles.** In Kanto, many trainers fight in pairs: when one sees you, the other comes along.
-- **Buy a house** in Celadon City, with a bed that heals your team and a PC, and
-  decorate it with everything a Hoenn SECRET BASE can have. The city's DEPT.
-  STORE sells decorations too. From its PC you can hire a clerk with a shop,
+- **Fight more double battles.** In Kanto and Johto, many trainers fight in pairs: when one sees you, the other comes along. In Johto, LANCE battles beside you against TEAM ROCKET.
+- **Buy a house** in Celadon City and another by the sea on Johto's Route 40, with
+  a bed that heals your team and a PC, and decorate them with everything a Hoenn
+  SECRET BASE can have. The DEPT. STOREs of Celadon City and Goldenrod City sell
+  decorations too. From its PC you can hire a clerk with a shop,
   another with the 50 TMs and a move tutor, and choose where they stand.
   [Advance Moves](https://github.com/gpicart/adv-moves) brings two more, for items to hold and for EVs, IVs and natures,
   and new moves for the others. In its yard you grow BERRIES as
-  in Hoenn, and wild POKéMON visit its pen. Your SECRET BASE in Hoenn can have
-  the clerks too, and a door to a yard of its own.
-- **Fill a passport.** The trainer card has room for the 16 badges and both Leagues, and counts how many times you crossed the sea.
-- **Look for the legendaries of both.** Latias or Latios roams Hoenn while Raikou, Entei or Suicune roams Kanto.
+  in Hoenn, and wild POKéMON of the region visit its pen. Your SECRET BASE in
+  Hoenn can have the clerks too, and a door to a yard of its own.
+- **Fill a passport.** The trainer card has room for the 24 badges and the three Leagues, and counts how many times you crossed the sea.
+- **Meet ATLAS**, a young mapmaker and your rival everywhere. After the three Leagues he has one last trip for you.
 
 You do not need any other mod.
 
@@ -38,7 +40,6 @@ You do not need any other mod.
 
 What comes next. None of this is in the game yet.
 
-- **Johto**: a third region to play from start to end, with its eight gyms and its League.
 - **HeartGold and SoulSilver events**: the extra events of those two games.
 - **Elite All Stars**: a new final challenge, for those who have won the Leagues of all three regions.
 
@@ -51,13 +52,14 @@ With it on, each region has a maximum level. A Pokemon above it cannot battle th
 | Badges in the region | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | Kanto | 19 | 26 | 29 | 34 | 48 | 48 | 52 | 55 | 68 |
+| Johto | 19 | 24 | 28 | 33 | 38 | 42 | 45 | 50 | 63 |
 | Hoenn | 20 | 24 | 29 | 34 | 36 | 38 | 47 | 51 | 63 |
 
 For example, you arrive in Hoenn with a level 40 Charizard and no Hoenn badges. The maximum is 20, so Charizard cannot battle and you need other Pokemon. With your sixth Hoenn badge the maximum is 47, and Charizard can battle again.
 
 - You can still travel with a locked Pokemon. It has a padlock on it, and it can Cut, Surf and Fly.
 - Pokemon stop gaining experience at the maximum, and Rare Candies do not take them past it.
-- It starts with your first boat trip and works in both regions, each with its own badges. A region whose League you have won has no maximum.
+- It starts with your first boat trip and works in every region, each with its own badges. A region whose League you have won has no maximum.
 - The captain tells you the maximum before you sail, and you can change your team from the boxes when you arrive.
 - With [Advance Scaling](https://github.com/gpicart/adv-challenge/blob/main/adv_scaling/README.md), trainers go by the Pokemon you can use, not by the locked ones. Leaders and other bosses can go up to the region's maximum level.
 
@@ -65,13 +67,13 @@ It is off by default. Turn it on in OPTIONS, under CHALLENGE.
 
 ## The POKéPAD
 
-START opens a new menu, the same in both regions, with new screens for the bag, the team, the boxes, the PC, the map, the shops and the options. You can go back to the original ones in OPTIONS.
+START opens a new menu, the same in every region, with new screens for the bag, the team, the boxes, the PC, the map, the shops and the options. You can go back to the original ones in OPTIONS.
 
 - **Boxes** anywhere, without looking for a PC.
-- **A phone** for each region. 53 trainers in Kanto give you their number and call you for a rematch, as in Hoenn, where they start with your second badge instead of the fifth. In Hoenn you also get the numbers of the trainers you beat before you could call. The Day Cares call you when there is an Egg.
-- **A radio**, with stations of its own in each region. Some tell where wild Pokemon are at that hour, one has prizes, and two play the region's songs without a pause while you walk. Professor Oak gives it to you in Kanto, and Mr. Stone in Hoenn.
+- **A phone** for each region. 53 trainers in Kanto and 32 in Johto give you their number and call you for a rematch, as in Hoenn, where they start with your second badge instead of the fifth. In Hoenn you also get the numbers of the trainers you beat before you could call. The Day Cares call you when there is an Egg.
+- **A radio**, with stations of its own in each region. Some tell where wild Pokemon are at that hour, some have prizes, and in each region two play its songs without a pause while you walk. Professor Oak gives it to you in Kanto, and Mr. Stone in Hoenn. In Johto it is the prize of the Radio Tower's questions.
 - **Contests**, which shows how good each of your Pokemon is at them, and its ribbons.
-- **Today**, a page with what there is to do each day in both regions.
+- **Today**, a page with what there is to do each day in every region.
 
 ## Comfort
 
@@ -87,6 +89,7 @@ You can turn each one on or off in OPTIONS, under COMFORT.
 
 - **Two ROMs of your own**: Emerald, and FireRed or LeafGreen. It runs on Emerald.
 - gen1recomp 0.4.20 or later, with both ROMs imported in its launcher. The game as its own program does not need it.
+- Optional: Crystal, Gold or Silver, imported in the launcher too, for Johto's music. The game as its own program cannot import it yet, and plays songs of your other two games there.
 
 ## Installing
 
@@ -102,15 +105,15 @@ In gen1recomp:
 - **The complete cartridge**: `across_the_sea_complete-<version>.g1rcart`. The same, with [Advance Dex](https://github.com/gpicart/adv-dex), [Advance Challenge](https://github.com/gpicart/adv-challenge), [Advance Moves](https://github.com/gpicart/adv-moves) and [Advance Day](https://github.com/gpicart/adv-day) installed too. It has saves of its own: a game started on one cartridge does not show up on the other.
 - **The mod alone**: `adv_across_the_sea-<version>.zip`. Drop it on the launcher. It plays on your Emerald saves.
 
-**Do not save without the mod** in a game you left in Kanto: turn the mod on again and you are back there. More in [the guide](https://github.com/gpicart/adv-across-the-sea/blob/main/docs/guide.md).
+**Do not save without the mod** in a game you left in Kanto or Johto: turn the mod on again and you are back there. More in [the guide](https://github.com/gpicart/adv-across-the-sea/blob/main/docs/guide.md).
 
 It does the same as `two_shores` and `kanto_hoenn`: use only one of them.
 
 ## Works with
 
-These are optional and work in both regions. The complete cartridge has them all: [Advance Dex](https://github.com/gpicart/adv-dex), [Advance Moves](https://github.com/gpicart/adv-moves), [Advance Challenge](https://github.com/gpicart/adv-challenge) and [Advance Day](https://github.com/gpicart/adv-day).
+These are optional and work in every region. The complete cartridge has them all: [Advance Dex](https://github.com/gpicart/adv-dex), [Advance Moves](https://github.com/gpicart/adv-moves), [Advance Challenge](https://github.com/gpicart/adv-challenge) and [Advance Day](https://github.com/gpicart/adv-day).
 
-With a mod that shows the map in 3D, [Voxel Diorama](https://github.com/Tooandorisu/Voxel-Diorama) or [SuperVoxel69](https://github.com/bryanthaboi/supervoxel69), Kanto is in 3D too. Use only one of them.
+With a mod that shows the map in 3D, [Voxel Diorama](https://github.com/Tooandorisu/Voxel-Diorama) or [SuperVoxel69](https://github.com/bryanthaboi/supervoxel69), Kanto and Johto are in 3D too. Use only one of them.
 
 How to work on it: [CONTRIBUTING.md](CONTRIBUTING.md).
 
@@ -119,6 +122,7 @@ How to work on it: [CONTRIBUTING.md](CONTRIBUTING.md).
 - Made by [gpicart](https://github.com/gpicart), with Claude (Anthropic) as co-author.
 - [gen1recomp](https://github.com/bryanthaboi/gen1recomp), by BOIS CLUB GAMES, LLC and its contributors: the engine all of this runs on.
 - [pret](https://github.com/pret)'s disassemblies and decompilations, the reference for how the original games work.
+- Johto follows the maps and the story of Crystal and the look of HeartGold and SoulSilver, all by GAME FREAK. Its maps, texts and pictures were made for this mod, many of the pictures with the help of Google's Gemini. No file of those games is in it.
 - Pokemon belongs to Nintendo, Creatures Inc. and GAME FREAK inc. This is an unofficial fan project, not affiliated with them or with BOIS CLUB GAMES.
 
 ## What the license does not cover

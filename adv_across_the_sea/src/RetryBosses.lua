@@ -16,7 +16,8 @@ local CLASSES = {
   ["AQUA LEADER"] = true, ["AQUA ADMIN"] = true, ["MAGMA LEADER"] = true, ["MAGMA ADMIN"] = true,
 }
 -- These share their class with others.
-local NAMES = { MAY = true, BRENDAN = true, WALLY = true, STEVEN = true, SILVER = true, RED = true, LEAF = true }
+local NAMES = { MAY = true, BRENDAN = true, WALLY = true, STEVEN = true, SILVER = true, RED = true, LEAF = true,
+  EUSINE = true }
 -- And these their name too: a BUG CATCHER is called JAMES.  JESSIE is always
 -- the first of the two (src/RocketScenes.lua).
 local TITLES = { ["TEAM ROCKET JESSIE"] = true }

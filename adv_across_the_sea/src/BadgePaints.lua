@@ -1,7 +1,7 @@
 -- The colours of the BADGES of Kanto and Hoenn for the passport
 -- (src/PassPages.lua).  The games have theirs in grey: the shapes and their
 -- shades are read from the player's own, and here is only which colours go
--- where.
+-- where.  Johto's are drawn whole in src/JohtoBadges.lua.
 local BadgePaints = { SIZE = 16 }
 
 local LINE = "302838"

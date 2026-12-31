@@ -6,6 +6,7 @@
 --   own         the numbers this mod keeps for it among the save's flags
 --               and variables: no game uses them
 --   badges      its first badge's flag; the other seven follow it
+--   won         the flag of its CHAMPION, when it is not the games' own
 --   starter     the variable that says which of the three was the first
 --               POKéMON there
 --   begun       the variable that says its opening is over, and from when
@@ -66,7 +67,7 @@ return {
       professor = { x = 9, y = 15, facing = "down", sprite = "OBJ_EVENT_GFX_PROF_OAK" },
     },
     welcome = {
-      hello = "OAK: Welcome to KANTO, {PLAYER}!\nPROF. BIRCH told me about you.\\p"
+      hello = "OAK: Welcome to KANTO, {PLAYER}!\nThe other professors wrote to me.\\p"
         .. "Your POKéDEX is ready for the\nPOKéMON of this region, too.",
       first = "OAK: Every TRAINER in KANTO sets\nout with a POKéMON from me.\\p"
         .. "So will you!\nWhich one will it be?",
@@ -77,7 +78,7 @@ return {
       levels = "OAK: Your team is far ahead of\nthe TRAINERS here!\\p"
         .. "From now on, TRAINERS and wild\nPOKéMON keep up with your levels.\\p"
         .. "You can change that in OPTIONS, on\nthe CHALLENGE page.",
-      badges = "OAK: The TRAINERS here heard\nabout your BADGES from HOENN!\\p"
+      badges = "OAK: The TRAINERS here heard\nabout all your BADGES!\\p"
         .. "The more you have, the stronger\nKANTO is.\\p"
         .. "You can change that in OPTIONS: it's\ncalled LEVELS.",
       bye = "OAK: The first GYM you can enter is\nin PEWTER CITY, to the north.\\p"
@@ -124,7 +125,7 @@ return {
     },
     welcome = {
       hello = "BIRCH: Hi there! You're {PLAYER}!\nWelcome to HOENN!\\p"
-        .. "PROF. OAK told me about you.\nYour POKéDEX works here, too.",
+        .. "The other professors wrote to me.\nYour POKéDEX works here, too.",
       first = "BIRCH: I never go out without\nmy BAG!\\p"
         .. "Take one of these POKéMON.\nIt will show you around HOENN.",
       gift = "BIRCH: My kid {RIVAL} is out here\nsomewhere, helping me with my work.\\p"
@@ -132,7 +133,7 @@ return {
       levels = "BIRCH: Your team is far ahead of\nthe TRAINERS here!\\p"
         .. "From now on, TRAINERS and wild\nPOKéMON keep up with your levels.\\p"
         .. "You can change that in OPTIONS, on\nthe CHALLENGE page.",
-      badges = "BIRCH: The TRAINERS here heard\nabout your BADGES from KANTO!\\p"
+      badges = "BIRCH: The TRAINERS here heard\nabout all your BADGES!\\p"
         .. "The more you have, the stronger\nHOENN is.\\p"
         .. "You can change that in OPTIONS: it's\ncalled LEVELS.",
       bye = "BIRCH: PETALBURG CITY is just east\nof here. Its GYM LEADER is NORMAN.\\p"
@@ -174,6 +175,7 @@ return {
     east = 2,
     own = { seeded = 0x2F30, noBoat = 0x2F31, noProfessor = 0x2F32, welcome = 0x2FF30 },
     badges = "ZEPHYR_BADGE",
+    won = "CHAMPION",
     starter = "STARTER",
     begun = { var = "ELM", from = 2 },
     harbour = {

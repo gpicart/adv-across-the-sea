@@ -54,9 +54,10 @@ return {
   connections = {
     { map = "JO_OLIVINE_CITY", dir = "east", offset = -20 },
     { map = "JO_ROUTE_41", dir = "south", offset = -28 },
+    { map = "JO_OLIVINE_WOODS", dir = "north", offset = 0 },
   },
-  things = {},
-  doors = {},
+  things = { { "beachHouse", 18, 3 } }, -- the house to buy; the top of its roof is in PlaceOlivineWoods.lua
+  doors = { { 19, 3, "door", to = "JO_ROUTE_40_HOME", at = 1 } }, -- src/Route40House.lua sells it
   people = {
     swimmer("M", 16, 15, "left", "simon", 4, "CIANWOOD CITY is still a long way\noff, you know."),
     swimmer("M", 19, 30, "left", "randall", 4, "Swimming is good for every part of\nyou. It keeps you healthy!"),

@@ -1,21 +1,37 @@
--- The trainers of Kanto who fight together (src/KantoPairs.lua), each pair
+-- The trainers of Kanto and Johto who fight together (src/KantoPairs.lua and,
+-- after them, src/JohtoPairs.lua), each pair
 -- on its own map: from every cell where one of them can see the player the
 -- other has a way to come, both fight when seen by the one, seen by the
 -- other and talked to, and one alone when the player has one POKéMON or the
--- partner has lost already.
+-- partner has lost already.  At the end, Johto's TWINS, who are one trainer:
+-- two against two, or with one POKéMON not at all.
 --
 --   DRIVER_SHARDS=4 tools/driver.sh adv_across_the_sea/tests/drivers/trainer_pairs.lua
 --
--- PAIRS="4 19" plays only those rows of the list, with pictures.
+-- PAIRS="4 19" plays only those rows of the list, with pictures; PAIRS=twins, the TWINS.
 local Kit = dofile(debug.getinfo(1, "S").source:match("^@(.*/)") .. "kit.lua")
 local M, U = Kit.M, Kit.U
-local LIST = require("mods.adv_across_the_sea.src.KantoPairs")
-local TRAINERS = 8000 -- Kanto's numbers here start there (src/Regions.lua)
+local SRC = "mods.adv_across_the_sea.src."
+local KANTO, JOHTO = 8000, 12000 -- where their numbers start (src/Regions.lua, src/Johto.lua)
+
+-- Every pair, by its trainers' numbers, and who has a number for the PHONE.
+local function readList()
+  local list, numbers, hasPhone = {}, {}, {}
+  for i, fight in ipairs(require(SRC .. "JohtoStory").fights) do numbers[fight.id] = JOHTO + i end
+  for _, pair in ipairs(require(SRC .. "KantoPairs")) do
+    list[#list + 1] = { map = pair.map, KANTO + pair[1], KANTO + pair[2] }
+  end
+  for _, pair in ipairs(require(SRC .. "Johto").open and require(SRC .. "JohtoPairs") or {}) do
+    list[#list + 1] = { map = pair.map, numbers[pair[1]], numbers[pair[2]] }
+  end
+  local phone = require(SRC .. "PhoneTrainers")
+  for _, row in ipairs(phone.kanto) do hasPhone[KANTO + row.trainer] = true end
+  for _, row in ipairs(phone.johto) do hasPhone[numbers[row.trainer]] = true end
+  return list, hasPhone, numbers
+end
+local LIST, HAS_PHONE, NUMBERS = readList()
 local ONLY = os.getenv("PAIRS")
 local SHARD, SHARDS = (os.getenv("SHARD") or "0/1"):match("^(%d+)/(%d+)$")
-
--- What the ROCKETS leave written when they go away.
-local HIDDEN = { 8328, 8365 }
 
 local STEP = { up = { 0, -1 }, down = { 0, 1 }, left = { -1, 0 }, right = { 1, 0 } }
 local WAYS = { "up", "down", "left", "right" }
@@ -32,12 +48,32 @@ local function resetTeam(count)
 end
 
 local function eachOf(pair, act)
-  for i = 1, 2 do act(TRAINERS + pair[i]) end
+  for i = 1, 2 do act(pair[i]) end
+end
+
+-- Whoever is on the map only while a story lasts, as the ROCKETS.
+local function bringBack(pair)
+  for _, object in ipairs(M.Space.ensureBundle().events[pair.map].objects) do
+    local id = Sight.getTrainerId({ def = object, scriptKey = object.scriptKey })
+    if (id == pair[1] or id == pair[2]) and (tonumber(object.flag) or 0) > 0 then Kit.setFlag(object.flag, false) end
+  end
+end
+
+-- What each of them leaves in Johto's story, played though they lose at once.
+local LEAVES = { naoko = "NAOKO_DANCED", sayo = "SAYO_DANCED", kuni = "KUNI_DANCED", miki = "MIKI_DANCED",
+  keeper1 = "FIRST_PASSWORD" }
+
+local function eachLeft(pair, act)
+  for who, flag in pairs(LEAVES) do
+    local number, johto = NUMBERS[who], require(SRC .. "Johto")
+    if number == pair[1] or number == pair[2] then act(who, johto.flags + johto.story.flags[flag]) end
+  end
 end
 
 local function reset(pair, count)
   M.Objects._perm = {}
-  for _, id in ipairs(HIDDEN) do Kit.setFlag(id, false) end
+  bringBack(pair)
+  eachLeft(pair, function(_, flag) Kit.setFlag(flag, false) end)
   resetTeam(count or 2)
   eachOf(pair, function(id) Kit.setFlag(flagOf(id), false) end)
 end
@@ -118,16 +154,18 @@ end
 -- Until the battle; how many foes there are, and that nobody stands on
 -- anybody.
 local function checkBattle(name, pair, isDouble)
-  local one, other = together:personOf(TRAINERS + pair[1]), together:personOf(TRAINERS + pair[2])
+  local one, other = together:personOf(pair[1]), together:personOf(pair[2])
   waitBattle(name, one, other)
   Kit.press("a", fighting, 300)
   picture(name, "3")
   local state = M.Battle.getState()
   if not Kit.check(state, name .. ": the battle starts") then return end
   local ids = { [state.trainerId or 0] = true, [state.trainerIdB or 0] = true }
-  Kit.check(isDouble == (ids[TRAINERS + pair[1]] and ids[TRAINERS + pair[2]] and state.double == true or false),
+  Kit.check(isDouble == (ids[pair[1]] and ids[pair[2]] and state.double == true or false),
     ("%s: %s"):format(name, isDouble and "both fight" or "one fights alone"))
   if isDouble then
+    Kit.check(state.foeHalf * 2 == #state.foeParty,
+      ("%s: %d and %d POKéMON"):format(name, state.foeHalf, #state.foeParty - state.foeHalf))
     for _, person in ipairs({ one, other }) do Kit.check(isBeside(person), name .. ": beside the player") end
     Kit.check(one.cellX ~= other.cellX or one.cellY ~= other.cellY, name .. ": each on a cell of their own")
   end
@@ -142,11 +180,8 @@ local function checkBattle(name, pair, isDouble)
   Kit.check(Kit.finish("a"), name .. ": and the player walks on")
 end
 
-local hasPhone = {}
-for _, row in ipairs(require("mods.adv_across_the_sea.src.PhoneTrainers").kanto) do hasPhone[row.trainer] = true end
-
 local function isGone(id)
-  local person = together:personOf(TRAINERS + id)
+  local person = together:personOf(id)
   return not person or person.hidden or not person.visible
 end
 
@@ -155,7 +190,7 @@ local AFTER = {
   FR_ROCKET_HIDEOUT_B4F = { "GIOVANNI's door is open", function() return canStand(17, 13) and canStand(18, 13) end },
   FR_POKEMON_TOWER_7F = { "both are gone", function(pair) return isGone(pair[1]) and isGone(pair[2]) end },
   FR_FIVE_ISLAND_ROCKET_WAREHOUSE = { "every ROCKET is gone, and the way back is open", function(pair)
-    return pair[1] == 541 or isGone(541) and isGone(542) and isGone(543) and isGone(544)
+    return pair[1] == KANTO + 541 or isGone(pair[1]) and isGone(pair[2]) and isGone(KANTO + 541) and isGone(KANTO + 542)
       and Kit.flag(8917) and Kit.flag(8328)
   end },
 }
@@ -163,9 +198,10 @@ local AFTER = {
 local function checkBeaten(name, pair)
   local after = AFTER[pair.map]
   if after then Kit.check(after[2](pair), name .. ": " .. after[1]) end
+  eachLeft(pair, function(who, flag) Kit.check(Kit.flag(flag), name .. ": the scene of " .. who) end)
   eachOf(pair, function(id)
     Kit.check(Kit.flag(flagOf(id)), name .. ": " .. id .. " has lost")
-    if hasPhone[id - TRAINERS] then
+    if HAS_PHONE[id] then
       local who = require("src.core.game3.scripting.trainers").get(id).name
       Kit.check(Kit.wasSaid(who .. "'s number is now"), name .. ": and gives the number")
     end
@@ -182,8 +218,8 @@ end
 -- Seen by the `i`th of them at a cell.
 local function playSeen(name, pair, i, cell, count, isDouble)
   arrive(pair, cell.x, cell.y)
-  M.Player.currentElevation = together:personOf(TRAINERS + pair[i]).currentElevation
-  local person = together:personOf(TRAINERS + pair[i])
+  M.Player.currentElevation = together:personOf(pair[i]).currentElevation
+  local person = together:personOf(pair[i])
   putBack(person, cell)
   Sight.isOff = false
   Sight.check(Kit.game, person)
@@ -198,14 +234,14 @@ end
 local OPPOSITE = { up = "down", down = "up", left = "right", right = "left" }
 
 local function playTalk(name, pair, i)
-  local person = together:personOf(TRAINERS + pair[i])
+  local person = together:personOf(pair[i])
   local swims = M.Collision.isWater(person.cellX, person.cellY) == true
   for _, dir in ipairs({ "down", "left", "right", "up" }) do
     local x, y = person.cellX + STEP[dir][1], person.cellY + STEP[dir][2]
     if canStand(x, y, swims) then
       arrive(pair, x, y)
       M.Player.facing = OPPOSITE[dir]
-      M.Player.currentElevation = together:personOf(TRAINERS + pair[i]).currentElevation
+      M.Player.currentElevation = together:personOf(pair[i]).currentElevation
       Kit.tap("a", 20)
       picture(name, "1")
       checkBattle(name, pair, true)
@@ -235,7 +271,7 @@ local function playPair(index, pair)
   loadPair(pair)
   checkTeams(name, pair)
   local people = {}
-  for i = 1, 2 do people[i] = together:personOf(TRAINERS + pair[i]) end
+  for i = 1, 2 do people[i] = together:personOf(pair[i]) end
   if not Kit.check(people[1] and people[2], name .. ": both are there") then return end
   local cells = {}
   for i = 1, 2 do cells[i] = checkWays(name .. " " .. i, pair.map, people[i], people[3 - i]) end
@@ -251,7 +287,7 @@ local function playPair(index, pair)
   reset(pair, 1)
   playSeen(name .. " with one POKéMON", pair, 1, cells[1], 1, false)
   reset(pair)
-  Kit.setFlag(flagOf(TRAINERS + pair[2]))
+  Kit.setFlag(flagOf(pair[2]))
   playSeen(name .. " with the other beaten", pair, 1, cells[1], 2, false)
 end
 
@@ -266,6 +302,64 @@ local function prepare()
   require("src.core.game3.field_semantics").setVar(Kit.session(), "repelSteps", 60000)
 end
 
+-- Two people on the map with one battle.
+local TWINS = { { map = "JO_AZALEA_GYM", id = "amymay" }, { map = "JO_ROUTE_37", id = "annanne" },
+  { map = "JO_DRAGONS_DEN_B1F", id = "leapia" },
+  { map = "JO_ILEX_FOREST", id = "tializ" }, { map = "JO_NATIONAL_PARK", id = "leofay" },
+  { map = "JO_ROUTE_41", id = "nelsam" }, { map = "JO_MT_MORTAR_1F_INSIDE", id = "umagus" },
+  { map = "JO_VICTORY_ROAD", id = "maxzoe" } }
+
+-- `act`, with the player where that one of them sees them.
+local function beforeTwin(twins, i, count, act)
+  local number = twins[1]
+  reset(twins, count)
+  local people = {}
+  for _, object in ipairs(M.Space.ensureBundle().events[twins.map].objects) do
+    local id = Sight.getTrainerId({ def = object, scriptKey = object.scriptKey })
+    if id == number then people[#people + 1] = object end
+  end
+  local one = people[i]
+  arrive(twins, one.x, one.y + 1)
+  local person = M.Objects.find(one.localId)
+  local cell = seenFrom(person)[1]
+  if not Kit.check(cell, twins.name .. ": can be met") then return end
+  arrive(twins, cell.x, cell.y)
+  person = M.Objects.find(one.localId)
+  M.Player.currentElevation, person.facing = person.currentElevation, cell.dir
+  act(person, cell)
+end
+
+local function playTwins(twins)
+  local id = NUMBERS[twins.id]
+  twins[1], twins[2], twins.name = id, id, twins.id
+  for i = 1, 2 do
+    beforeTwin(twins, i, 2, function(person)
+      Sight.isOff = false
+      Sight.check(Kit.game, person)
+      Sight.isOff = true
+      Kit.press("a", fighting, 400)
+      picture(twins.id .. i, "3")
+      local state = M.Battle.getState()
+      Kit.check(state and state.trainerId == id and state.double == true, twins.id .. ": two against two")
+      M.Bridge.finishPending("win")
+      Kit.check(Kit.finish("a") and Kit.flag(flagOf(id)), twins.id .. ": has lost")
+    end)
+  end
+  beforeTwin(twins, 1, 1, function(person, cell)
+    Sight.isOff = false
+    Kit.check(not Sight.check(Kit.game, person), twins.id .. ": lets one POKéMON go by")
+    Sight.isOff = true
+    local step, back = STEP[cell.dir], cell.dist - 1
+    arrive(twins, cell.x - step[1] * back, cell.y - step[2] * back)
+    M.Player.facing = OPPOSITE[cell.dir]
+    Kit.tap("a", 60)
+    picture(twins.id, "few")
+    Kit.check(M.Message.isOpen() and not M.Battle.isActive(), twins.id .. ": says that two are needed")
+    Kit.finish("a")
+    Kit.check(not Kit.flag(flagOf(id)), twins.id .. ": and has not lost")
+  end)
+end
+
 local parts, chosen = { prepare }, 0
 for index, pair in ipairs(LIST) do
   if not ONLY or (" " .. ONLY .. " "):find(" " .. index .. " ", 1, true) then
@@ -274,5 +368,8 @@ for index, pair in ipairs(LIST) do
     end
     chosen = chosen + 1
   end
+end
+if Kit.hasJohto() and (ONLY == "twins" or not ONLY and SHARD == "0") then
+  for _, twins in ipairs(TWINS) do parts[#parts + 1] = function() playTwins(twins) end end
 end
 return Kit.run("trainer_pairs", parts)

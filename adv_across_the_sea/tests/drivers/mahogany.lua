@@ -5,9 +5,13 @@
 --   EMERALD_ROM=<path> FIRERED_ROM=<path> tools/driver.sh adv_across_the_sea/tests/drivers/mahogany.lua
 --
 -- SHOT_DIR gets a picture of each scene.  PART=<name> runs one part alone.
-local J = dofile(debug.getinfo(1, "S").source:match("^@(.*/)") .. "johto_kit.lua")
+local HERE = debug.getinfo(1, "S").source:match("^@(.*/)")
+local J = dofile(HERE .. "johto_kit.lua")
+local Songs = dofile(HERE .. "lib/songs.lua")
+local Audio = require("src.core.game3.audio")
 local Kit, beat, flag, var, has = J.Kit, J.beat, J.flag, J.var, J.has
 local U, M = Kit.U, Kit.M
+local Story = require("tests.drivers.em_story_util")
 local ROAD_42, TOWN, ROAD_43, LAKE = "JO_ROUTE_42", "JO_MAHOGANY_TOWN", "JO_ROUTE_43", "JO_LAKE_OF_RAGE"
 local GATE, SHOP, GYM = "JO_ROUTE_43_GATE", "JO_MAHOGANY_SHOP", "JO_MAHOGANY_GYM"
 local FIRST, SECOND, THIRD = "JO_ROCKET_HIDEOUT_B1F", "JO_ROCKET_HIDEOUT_B2F", "JO_ROCKET_HIDEOUT_B3F"
@@ -48,6 +52,17 @@ local function suicune()
   Kit.equal(var("BEASTS"), 4, "SUICUNE runs on")
 end
 
+-- Who is before the player there opens a shop of so many things.
+local function sells(x, y, way, many, name)
+  local menu = require("src.ui.game3.shop_menu")
+  into(SHOP, x, y, way, name)
+  Kit.press("a", function() return menu.isOpen() end, 60)
+  Kit.equal(menu._items and #menu._items, many, name .. " sells")
+  U.wait(STILL)
+  Kit.shot(name .. "-sells")
+  Kit.finish("b")
+end
+
 local function town()
   look(TOWN, { { 11, 14 }, { 6, 22 }, { 15, 22 }, { 9, 9 } }, "mahogany")
   into(TOWN, 17, 14, "right", "seller")
@@ -56,8 +71,8 @@ local function town()
   meets(TOWN, "guard", "gym-guard")
   talkTo("JO_MAHOGANY_NINJA_HOUSE", 2, 3, "left", "ninja-house")
   talkTo("JO_MAHOGANY_CENTER", 9, 5, "right", "center")
-  talkTo(SHOP, 4, 3, "up", "shop-before")
-  Kit.finish("b") -- out of what it sells
+  talkTo(SHOP, 2, 6, "left", "shop-helper")
+  sells(4, 4, "up", 3, "shop-before")
 end
 
 local function toll()
@@ -84,6 +99,8 @@ local function lake()
   J.win("red-gyarados")
   Kit.equal(has("ITEM_RED_SCALE"), 1, "a RED SCALE")
   Kit.equal(var("ROCKETS"), 1, "and LANCE is there")
+  Kit.press("a", function() return Kit.wasSaid("watching you") end, 100)
+  Kit.press("a", function() return not Kit.busy() end, 100)
   M.Player.surfing = false
   meets(LAKE, "lance", "lance")
   Kit.equal(var("ROCKETS"), 2, "he goes to Mahogany")
@@ -92,8 +109,19 @@ local function lake()
   talkTo("JO_LAKE_HIDDEN_HOUSE", 4, 4, "up", "hidden-power")
 end
 
+-- TEAM ROCKET's song sounds in the shop from when LANCE is there until they
+-- are gone; with Crystal's songs, its own.
+local function hearsRockets(isBusy, when)
+  local crystal = os.getenv("CRYSTAL_ROM") and dofile(HERE .. "lib/crystal_songs.lua") or {}
+  local song = crystal.RocketHideout or Audio.resolveSong("MUS_RG_ROCKET_HIDEOUT")
+  Kit.equal(Songs.current() == song, isBusy, "TEAM ROCKET's song " .. when)
+end
+
 local function shop()
+  into(SHOP, 4, 5, "up", "shop-before")
+  hearsRockets(J.flag("RED_GYARADOS_GONE") and J.flag("LANCE_OFF_LAKE"), "only since LANCE waits here")
   J.setVar("ROCKETS", 2)
+  Kit.setFlag(J.flagId("RED_GYARADOS_GONE"))
   Kit.setFlag(J.flagId("LANCE_OFF_SHOP"), false)
   Kit.go(TOWN, 11, 14, "up")
   Kit.step("up")
@@ -101,53 +129,85 @@ local function shop()
   Kit.waitFor(M.Message.isOpen, 900)
   U.wait(STILL)
   Kit.shot("shop-lance")
+  hearsRockets(true, "with LANCE")
   Kit.press("a", function() return Kit.wasSaid("better split") end, 100)
   Kit.shot("shop-stairs")
   Kit.finish("a")
   Kit.equal(var("ROCKETS"), 3, "the stairs are open")
   through(SHOP, 6, 3, "up", FIRST, "down to the hideout")
-  Kit.equal(Kit.where(), FIRST .. " 27,3", "beside its stairs")
-  climb(FIRST, 27, 4, "up", SHOP, "and up again")
+  Kit.equal(Kit.where(), FIRST .. " 27,2", "beside its stairs")
+  climb(FIRST, 27, 2, "right", SHOP, "and up again")
+  U.wait(STILL)
+  hearsRockets(true, "while they are below")
 end
 
--- A camera, seen by a step onto a cell it looks at, and its guard.
+-- How many times our siren was played: there may be nothing to hear it with.
+local sirens = 0
+local function listen()
+  local sound = require("src.core.Sound")
+  local play = sound.play
+  sound.play = function(data, name)
+    local source = play(data, name)
+    if name == "SE_ADV_ALARM" and source then sirens = sirens + 1 end
+    return source
+  end
+end
+
+-- One of the two guards that a camera calls, from his siren to his defeat.
+local function guard(number, which)
+  local name = "camera" .. number .. "-" .. which
+  Kit.check(Kit.press("a", M.Battle.isActive, 400), name .. " comes")
+  Kit.equal(sirens, which, "after a siren of his own")
+  U.wait(200)
+  Kit.shot(name)
+  Story.settle(Kit.game, { limit = 20000, until_ = function() return not M.Battle.isActive() end })
+  M.Party.healAll(M.Session.party)
+end
+
+-- A camera, seen by a step onto a cell it looks at, and its two guards.
 local function alarm(number, x, y, way)
+  sirens = 0
   into(FIRST, x, y, way, "alarm-" .. number)
-  J.win("camera" .. number)
-  Kit.equal(var("CAMERA_" .. number), 1, "its guard goes away")
+  guard(number, 1)
+  Kit.equal(var("CAMERA_" .. number), 0, "another one is on his way")
+  guard(number, 2)
+  Kit.finish("a")
+  Kit.equal(var("CAMERA_" .. number), 1, "and then nobody else")
+  Kit.check(flag("GUARD_" .. number .. "_AWAY"), "both are gone")
 end
 
 local function first()
-  look(FIRST, { { 20, 4 }, { 10, 9 }, { 10, 13 }, { 3, 13 }, { 14, 17 } }, "b1f")
+  listen()
+  look(FIRST, { { 20, 4 }, { 10, 10 }, { 10, 18 }, { 3, 18 }, { 14, 22 } }, "b1f")
   alarm(1, 25, 3, "left")
   alarm(2, 7, 4, "left")
-  alarm(3, 23, 7, "right")
-  alarm(4, 23, 17, "left")
-  talkTo(FIRST, 19, 13, "up", "switch")
+  alarm(3, 23, 8, "right")
+  alarm(4, 23, 23, "left")
+  talkTo(FIRST, 19, 18, "up", "switch")
   Kit.equal(var("CAMERA_5"), 9, "the cameras are off")
   beat(FIRST, "jed")
 end
 
 -- What a row of traps lets out, and the plate and the stairs of each floor.
 local function ways()
-  into(FIRST, 4, 9, "down", "trap")
+  into(FIRST, 4, 12, "down", "trap")
   J.win("trap")
   Kit.equal(var("TRAP_3"), 1, "it goes off once")
-  Kit.go(FIRST, 5, 17, "up")
+  Kit.go(FIRST, 5, 23, "up")
   Kit.step("up")
   Kit.waitFor(function() return Kit.where() == FIRST .. " 25,3" and not M.Warp._busy end, 300)
   Kit.equal(Kit.where(), FIRST .. " 25,3", "the plate leads to the stairs")
-  climb(FIRST, 3, 16, "up", SECOND, "down to the second floor")
-  climb(SECOND, 27, 16, "up", THIRD, "and to the third")
-  climb(THIRD, 27, 4, "up", SECOND, "up by the other side")
-  climb(SECOND, 3, 4, "up", THIRD, "and to the boss's door")
-  climb(THIRD, 3, 8, "up", SECOND, "a room with a ball")
-  climb(SECOND, 3, 16, "up", FIRST, "and up")
+  climb(FIRST, 2, 21, "left", SECOND, "down to the second floor")
+  climb(SECOND, 27, 22, "right", THIRD, "and to the third")
+  climb(THIRD, 27, 2, "right", SECOND, "up by the other side")
+  climb(SECOND, 2, 3, "left", THIRD, "and to the boss's door")
+  climb(THIRD, 2, 8, "left", SECOND, "a room with a ball")
+  climb(SECOND, 2, 22, "left", FIRST, "and up")
 end
 
 local function rest()
   M.Session.party[1].hp = 1
-  into(SECOND, 4, 15, "right", "lance-heals")
+  into(SECOND, 4, 22, "right", "lance-heals")
   Kit.finish("a")
   Kit.check(M.Session.party[1].hp > 1, "LANCE looks after the POKéMON")
   Kit.check(var("STAIRS_REST") == 1 and flag("LANCE_OFF_STAIRS"), "and goes ahead")
@@ -155,27 +215,27 @@ end
 
 local function third()
   J.setVar("ROCKETS", 3)
-  look(THIRD, { { 11, 9 }, { 22, 9 }, { 7, 16 }, { 20, 3 } }, "b3f")
-  into(THIRD, 27, 15, "left", "lance-advice")
+  look(THIRD, { { 11, 9 }, { 22, 10 }, { 7, 21 }, { 20, 3 } }, "b3f")
+  into(THIRD, 27, 20, "down", "lance-advice")
   Kit.finish("a")
   Kit.equal(var("ROCKETS"), 4, "LANCE goes")
-  into(THIRD, 7, 11, "right", "silver")
+  into(THIRD, 7, 13, "right", "silver")
   Kit.finish("a")
   Kit.equal(var("ROCKETS"), 5, "and Silver")
-  talkTo(THIRD, 10, 11, "up", "office-door")
+  talkTo(THIRD, 10, 13, "up", "office-door")
   Kit.check(not flag("OFFICE_OPEN"), "shut without the passwords")
   beat(THIRD, "keeper1")
   beat(THIRD, "keeper2")
-  talkTo(THIRD, 10, 11, "up")
+  talkTo(THIRD, 10, 13, "up")
   Kit.check(flag("OFFICE_OPEN"), "and open with them")
-  into(THIRD, 11, 10, "up", "petrel")
+  into(THIRD, 11, 11, "up", "petrel")
   J.win("petrel")
   Kit.equal(var("ROCKETS"), 6, "MURKROW says the password")
   Kit.shot("murkrow")
 end
 
 local function ambush()
-  into(SECOND, 15, 13, "up", "ariana-stops")
+  into(SECOND, 15, 19, "up", "ariana-stops")
   Kit.press("a", function() return Kit.wasSaid("Share the") end, 100)
   Kit.shot("lance-helps")
   J.win("ariana")
@@ -183,24 +243,61 @@ local function ambush()
   Kit.shot("electrodes")
 end
 
+-- LANCE keeps to his side: it is he who stands before its next ELECTRODE.
+local function lanceIsAt(where, what)
+  for _, place in ipairs(require("mods.adv_across_the_sea.src.Johto").places) do
+    for i, row in ipairs(place.id == SECOND and place.people or {}) do
+      if row.name == "lance" then
+        local he = M.Objects.find(i + (place.keep or 0))
+        Kit.equal(he and he.cellX .. "," .. he.cellY, where, what)
+      end
+    end
+  end
+end
+
+local function hisSide()
+  lanceIsAt("21,15", "LANCE goes to his ELECTRODE")
+  for _, y in ipairs({ 17, 7 }) do
+    Kit.go(SECOND, 17, y, "right")
+    U.wait(STILL)
+    Kit.step("right")
+    Kit.waitFor(M.Message.isOpen, 300)
+    Kit.check(Kit.wasSaid("this side to me"), "he takes care of it")
+    U.wait(STILL)
+    Kit.shot("his-side-" .. y)
+    Kit.finish("a")
+    Kit.equal(Kit.where(), SECOND .. " 17," .. y, "and the player steps back")
+    lanceIsAt("21,15", "and he is there for who comes in again")
+  end
+end
+
 local function second()
   Kit.setFlag(J.flagId("LANCE_OFF_STAIRS"))
-  look(SECOND, { { 14, 12 }, { 8, 8 }, { 19, 14 }, { 26, 10 } }, "b2f")
+  look(SECOND, { { 14, 18 }, { 8, 12 }, { 19, 21 }, { 26, 14 } }, "b2f")
   J.setVar("ROCKETS", 5)
-  talkTo(SECOND, 14, 14, "up", "machine-door")
+  talkTo(SECOND, 14, 21, "up", "machine-door")
   J.setVar("ROCKETS", 6)
-  talkTo(SECOND, 14, 14, "up")
-  Kit.check(flag("MACHINE_OPEN"), "HAIL GIOVANNI")
+  Kit.go(SECOND, 14, 21, "up")
+  Kit.tap("a", 20)
+  Kit.press("a", function() return Kit.wasSaid("knew the voice") end, 100)
+  Kit.shot("murkrow-opens")
+  Kit.finish("a")
+  Kit.check(flag("MACHINE_OPEN"), "MURKROW says it in GIOVANNI's voice")
+  Kit.check(flag("GUARD_1_AWAY"), "and flies away")
   ambush()
-  for i, y in ipairs({ 6, 8, 10 }) do
+  hisSide()
+  for i, y in ipairs({ 9, 12, 15 }) do
     Kit.go(SECOND, 8, y, "left")
+    U.wait(STILL)
+    Kit.shot("electrode-" .. i)
     Kit.tap("a", 20)
     J.win("electrode" .. i)
+    if i < 3 then lanceIsAt("21," .. 15 - i * 3, "LANCE goes on with the next one") end
   end
   Kit.shot("machine-off")
   Kit.equal(has("ITEM_SEA_CHARM"), 1, "a SEA CHARM")
   Kit.check(var("ROCKETS") == 8 and flag("HIDEOUT_GONE"), "nobody is left")
-  Kit.go(SECOND, 14, 12, "up")
+  Kit.go(SECOND, 14, 18, "up")
   U.wait(STILL)
   Kit.shot("empty")
 end
@@ -211,20 +308,19 @@ local function peace()
   for _, name in ipairs({ "GRANNY_AWAY", "TOLL_OFFICER_AWAY" }) do Kit.setFlag(J.flagId(name), false) end
   talkTo(GATE, 2, 5, "left", "officer")
   Kit.equal(has("ITEM_TM36"), 1, "SLUDGE BOMB")
-  Kit.go(SHOP, 4, 3, "up")
-  Kit.press("a", M.Boxes.isOpen, 20)
-  Kit.shot("granny")
-  Kit.finish("b")
+  Kit.setFlag(J.flagId("RED_GYARADOS_GONE"))
+  sells(3, 2, "left", 7, "granny")
+  hearsRockets(false, "once they are gone")
 end
 
 -- The way over the ice, by where each slide ends.
 local WAY = {
-  { "up", 4, 7 }, { "left", 2, 7 }, { "up", 2, 5 }, { "right", 6, 5 },
-  { "down", 6, 13 }, { "left", 3, 13 }, { "up", 3, 4 }, { "right", 5, 4 },
+  { "up", 12, 8 }, { "left", 10, 8 }, { "up", 10, 6 }, { "right", 14, 6 },
+  { "down", 14, 14 }, { "left", 11, 14 }, { "up", 11, 5 }, { "right", 13, 5 },
 }
 
 local function slide()
-  Kit.go(GYM, 4, 15, "up")
+  Kit.go(GYM, 12, 16, "up")
   Kit.shot("ice-gym")
   for i, row in ipairs(WAY) do
     Kit.step(row[1])

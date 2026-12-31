@@ -29,8 +29,10 @@
 --   ashore    only until the player's first trip on the boat
 --   beyond    only while the LEAGUE of another region is still to be won
 --   needs     something of another mod that has to be on: "newTMs", those that
---             Advance Movesets puts in the MARTS (its src/TmShops.lua), or
---             "criticals", once Advance Battle's critical captures can come out
+--             Advance Movesets puts in the MARTS (its src/TmShops.lua); or
+--             "gsBall", that PROF. OAK has it for the player (src/GsBall.lua);
+--             or "rocket", that JESSIE has lost her number (src/RocketRematch.lua);
+--             or "criticals", once Advance Battle's critical captures can come out
 --   radio     the call gives the RADIO, to whoever has none
 --   soon      it rings as soon as the player is outside, without the steps
 --             that the others wait: what a BADGE or a gift just opened
@@ -128,6 +130,19 @@ return {
     words = "{PLAYER}! You're in CELADON CITY,\naren't you?\\p"
       .. "The house beside the POKéMON CENTER\nis for sale, for ¥10,000.\\p"
       .. "The owner is at the door. A TRAINER\nneeds somewhere to rest, too!" },
+  { id = "johto.atlas.house", tells = "johto.house", soon = true, name = "ATLAS", contact = "atlas",
+    region = "johto", map = "JO_ROUTE_40", sells = "ROUTE_40_HOUSE",
+    words = "{PLAYER}! It's me, ATLAS! Are you on\nROUTE 40?\\p"
+      .. "There's a house there, by the sea. I\nput it on my map, and it's for sale!\\p"
+      .. "The sailor at the door sells it, for\n¥10,000.\\p"
+      .. "Buy it, and I'll write your name on\nit. In blue, like the sea!" },
+  { id = "johto.elm.house", tells = "johto.house", soon = true, name = "PROF. ELM", contact = "johto.professor",
+    region = "johto", map = "JO_ROUTE_40", sells = "ROUTE_40_HOUSE", met = false,
+    words = "{PLAYER}? It's ELM! Is that the sea\nthat I hear?\\p"
+      .. "There's a house for sale there, on\nROUTE 40. A sailor asks ¥10,000.\\p"
+      .. "You could look at the POKéMON of the\nsea all day! …I would, at least." },
+  -- He is not in the PHONE this early: he has the player's number, and gives
+  -- his own on ROUTE 110.
   { id = "hoenn.birch.shops", soon = true, name = "PROF. BIRCH", region = "hoenn", badges = 1, needs = "newTMs",
     flags = { "FLAG_HAS_MATCH_CALL" },
     words = "Hello, {PLAYER}? It's PROF. BIRCH!\nThis POKéNAV of yours is handy!\\p"
@@ -257,4 +272,20 @@ return {
     elsewhere = "Eight BADGES, {PLAYER}! Wait until\n{KID} hears about this!\\p"
       .. "I told all of NEW BARK TOWN, door by\ndoor. They all know who you are!\\p"
       .. "Go and win that LEAGUE! I'll watch\nit on TV, standing up." },
+  -- To whoever knows him from KANTO, and then to whoever does not.
+  { id = "oak.gsBall.known", tells = "oak.gsBall", soon = true, name = "PROF. OAK", contact = "kanto.professor",
+    region = "kanto", anywhere = true, needs = "gsBall",
+    words = "{PLAYER}! It's PROF. OAK! A CHAMPION\nis just who I need.\\p"
+      .. "Something odd came to my PC. It's a\nBALL, and nobody can open it.\\p"
+      .. "I thought of you at once. Come to my\nLAB in PALLET TOWN when you can!" },
+  { id = "oak.gsBall", soon = true, name = "PROF. OAK", region = "kanto", anywhere = true, needs = "gsBall",
+    words = "{PLAYER}? It's PROF. OAK! Another\nprofessor gave me your number.\\p"
+      .. "You're a CHAMPION! Then you may help\nme. Something odd came to my PC.\\p"
+      .. "It's a BALL, and nobody can open it.\\p"
+      .. "I thought of you at once. Come to my\nLAB in PALLET TOWN when you can!" },
+  { id = "rocket.wrong", soon = true, name = "JESSIE", region = "kanto", anywhere = true, needs = "rocket",
+    words = "JESSIE: BOSS? It's us! We've got\nsome wonderful news for you!\\p"
+      .. "We took a map with every legend in\nit, and… gave it back. Right away.\\p"
+      .. "MEOWTH: JESSIE, that's not the\nnumber of the BOSS.\\p"
+      .. "JESSIE: …Forget you heard us, kid!\nWe'll be at VIRIDIAN's GYM. Waiting!" },
 }

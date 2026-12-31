@@ -120,7 +120,7 @@ engine.Audio = { currentMapMusic = function() return heard[#heard] end,
   specialMapSong = function() return policy.currLocationDefaultMusic({ location = { id = engine.Map.current } }) end }
 save = newSave()
 local bases = HoennBases.new(engine)
-local own = { save = save, bases = bases, songs = songs,
+local own = { save = save, bases = bases, songs = songs, hasJohto = true,
   clerks = { placeIn = function(_, home, _, map) return places[home] == map end } }
 local box = HomeJukebox.new(engine, own)
 box.radio = { hush = function() radioOff = radioOff + 1 end }
@@ -133,6 +133,8 @@ for _, one in ipairs(box.lists) do
   end
   t.check(#one.songs > 14, one.region .. " has songs to choose from")
 end
+own.hasJohto = false
+t.equal(#HomeJukebox.new(engine, own).lists, 2, "none of Johto while it is closed")
 
 local function coming(map) return policy.warpDestinationMusic({}, { id = map }) end
 t.equal(box:place(), 1, "it opens in the region of the home")
@@ -159,7 +161,7 @@ box:pick("hoenn", "MUS_DEWFORD")
 -- Its page.
 local screenless = setmetatable({ engine = engine, jukebox = box, arrows = { tick = none, asked = none } }, JukeboxPage)
 screenless:open(nil, host)
-t.equal(screenless.list .. " " .. box.lists[2].songs[screenless.cursor].name, "2 DEWFORD TOWN", "on the one that plays")
+t.equal(screenless.list .. " " .. box.lists[3].songs[screenless.cursor].name, "3 DEWFORD TOWN", "on the one that plays")
 screenless:choose()
 t.check(not screenless.on and not save.kept.jukebox[HOUSE] and heard[#heard] == songs.MUS_SURF, "A puts it out")
 screenless:turn(1)

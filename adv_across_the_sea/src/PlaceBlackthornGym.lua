@@ -1,8 +1,9 @@
--- The GYM of Blackthorn City (src/DragonFloor.lua): a lake of lava between the
--- door and CLAIR.  On the floor above there are boulders to push down its
--- holes, and each of the three is then a step to cross.
+-- The GYM of Blackthorn City (src/CraterFloor.lua): a crater between the door
+-- and CLAIR.  On the floor above there are boulders to push down its holes, and
+-- each of the three is then a step to cross.
+local folder = (...):gsub("[^.]+$", "")
+local HoleFloor = require(folder .. "HoleFloor")
 local ONE, TWO = "JO_BLACKTHORN_GYM_1F", "JO_BLACKTHORN_GYM_2F"
-local TOP = 1 -- how many more rows of wall the second floor has than Crystal's
 
 local WON = {
   { "say", "CLAIR: No. I won't admit this.\\p"
@@ -34,7 +35,7 @@ end
 local PLATE = "BLACKTHORN CITY POKéMON GYM\nLEADER: CLAIR"
 
 local function boulder(x, y, number)
-  return { "OBJ_EVENT_GFX_PUSHABLE_BOULDER", x, y + TOP, "down", name = "boulder" .. number,
+  return { "OBJ_EVENT_GFX_PUSHABLE_BOULDER", x, y, "down", name = "boulder" .. number,
     hidden = "GYM_BOULDER_" .. number }
 end
 
@@ -43,33 +44,34 @@ return {
     id = ONE,
     mapType = 8, -- an inside
     song = "MUS_RG_GYM",
-    room = { walls = "dojo", width = 10, height = 18 },
+    room = { open = HoleFloor.COLOR, width = 26, height = 20 },
     things = {
-      { "lavaRoom", 0, 0 }, { "dragonStatue", 4, 1 }, { "dragonStatue", 6, 1 }, { "dragonStatue", 3, 14 },
-      { "dragonStatue", 6, 14 }, { "boxUp", 1, 7 }, { "boxUp", 7, 9 }, { "gymMat", 4, 17 },
+      { "craterBelow", 0, 0 }, { "dragonStatue", 12, 2 }, { "dragonStatue", 14, 2 }, { "dragonStatue", 11, 15 },
+      { "dragonStatue", 14, 15 }, { "craterLadderUp", 9, 7 }, { "craterLadderUp", 15, 9 }, { "gymMat", 12, 18 },
     },
     gates = {
-      { "GYM_STEP_1", "lavaSteps", 8, 2 }, { "GYM_STEP_2", "lavaSteps", 2, 4 }, { "GYM_STEP_3", "lavaSteps", 8, 6 },
+      { "GYM_STEP_1", "craterSteps", 16, 3 }, { "GYM_STEP_2", "craterSteps", 10, 5 },
+      { "GYM_STEP_3", "craterSteps", 16, 7 },
     },
     doors = {
-      { 4, 17, "down", to = "JO_BLACKTHORN_CITY", at = 1 },
-      { 5, 17, "down", to = "JO_BLACKTHORN_CITY", at = 1, aside = true },
-      { 1, 7, "ladder", to = TWO, at = 1 },
-      { 7, 9, "ladder", to = TWO, at = 2 },
+      { 12, 18, "down", to = "JO_BLACKTHORN_CITY", at = 1 },
+      { 13, 18, "down", to = "JO_BLACKTHORN_CITY", at = 1, aside = true },
+      { 9, 8, "ladder", to = TWO, at = 1 },
+      { 15, 10, "ladder", to = TWO, at = 2 },
       -- Where who falls from above lands.
-      { 2, 6, "landing", to = TWO, at = 3 },
-      { 7, 7, "landing", to = TWO, at = 4 },
-      { 7, 6, "landing", to = TWO, at = 5 },
+      { 10, 7, "landing", to = TWO, at = 3 },
+      { 15, 8, "landing", to = TWO, at = 4 },
+      { 15, 7, "landing", to = TWO, at = 5 },
     },
     people = {
-      { "clair", 5, 3, "down", hidden = "CLAIR_OFF_GYM", trainer = "clair", won = WON, talk = CLAIR },
-      clan("OBJ_EVENT_GFX_COOLTRAINER_M", "mike", 6, 6, "down", 3,
+      { "clair", 13, 4, "down", hidden = "CLAIR_OFF_GYM", trainer = "clair", won = WON, talk = CLAIR },
+      clan("OBJ_EVENT_GFX_COOLTRAINER_M", "mike", 14, 7, "down", 1,
         "Did I say that my chances of losing\nwere under one percent? How odd."),
-      clan("OBJ_EVENT_GFX_COOLTRAINER_M", "paul", 1, 14, "down", 3,
+      clan("OBJ_EVENT_GFX_COOLTRAINER_M", "paul", 9, 15, "down", 3,
         "LANCE told you that he wants to see\nyou again? That can't be!"),
-      clan("OBJ_EVENT_GFX_COOLTRAINER_F", "lola", 9, 2, "down", 1,
+      clan("OBJ_EVENT_GFX_COOLTRAINER_F", "lola", 17, 3, "down", 1,
         "Dragons are weak against the moves of\ndragons. That goes for both sides."),
-      { "OBJ_EVENT_GFX_GYM_GUY", 7, 15, "down", name = "guide", talk = {
+      { "OBJ_EVENT_GFX_GYM_GUY", 15, 16, "down", name = "guide", talk = {
         { "ifIs", "DRAGONS", 0, yes = {
           { "say", "It's been a long road, but here we\nare. Count on me!\\p"
             .. "CLAIR uses DRAGONS, the POKéMON of the\nold tales. Few things hurt them.\\p"
@@ -80,30 +82,30 @@ return {
         } },
       } },
     },
-    signs = { { 3, 15, PLATE }, { 6, 15, PLATE } },
+    signs = { { 11, 16, PLATE }, { 14, 16, PLATE } },
   },
   {
     id = TWO,
     mapType = 8,
     song = "MUS_RG_GYM",
-    room = { walls = "dojo", width = 10, height = 18 + TOP },
+    room = { open = HoleFloor.COLOR, width = 26, height = 21 },
     things = {
-      { "blocksRoom", 0, 0 }, { "boxDown", 1, 7 + TOP }, { "boxDown", 7, 9 + TOP }, { "stoneHole", 2, 5 + TOP },
-      { "stoneHole", 8, 7 + TOP }, { "stoneHole", 8, 3 + TOP },
+      { "craterAbove", 0, 0 }, { "craterLadderDown", 9, 9 }, { "craterLadderDown", 15, 11 },
     },
     doors = {
-      { 1, 7 + TOP, "ladder", to = ONE, at = 3 },
-      { 7, 9 + TOP, "ladder", to = ONE, at = 4 },
-      { 2, 5 + TOP, "hole", to = ONE, at = 5, falls = "GYM_STEP_2" },
-      { 8, 7 + TOP, "hole", to = ONE, at = 6, falls = "GYM_STEP_3" },
-      { 8, 3 + TOP, "hole", to = ONE, at = 7, falls = "GYM_STEP_1" },
+      { 9, 9, "ladder", to = ONE, at = 3 },
+      { 15, 11, "ladder", to = ONE, at = 4 },
+      { 10, 7, "hole", to = ONE, at = 5, falls = "GYM_STEP_2" },
+      { 16, 9, "hole", to = ONE, at = 6, falls = "GYM_STEP_3" },
+      { 16, 5, "hole", to = ONE, at = 7, falls = "GYM_STEP_1" },
     },
     people = {
-      clan("OBJ_EVENT_GFX_COOLTRAINER_M", "cody", 4, 1 + TOP, "right", 1,
+      clan("OBJ_EVENT_GFX_COOLTRAINER_M", "cody", 12, 3, "right", 1,
         "In our clan nobody uses dragons until\nthe MASTER says so."),
-      clan("OBJ_EVENT_GFX_COOLTRAINER_F", "fran", 4, 11 + TOP, "left", 1,
+      clan("OBJ_EVENT_GFX_COOLTRAINER_F", "fran", 12, 13, "left", 1,
         "Oh, no… CLAIR is going to be so angry\nwith me…"),
-      boulder(8, 2, 1), boulder(2, 3, 2), boulder(6, 16, 3), boulder(3, 3, 4), boulder(6, 1, 5), boulder(8, 14, 6),
+      boulder(16, 4, 1), boulder(10, 5, 2), boulder(14, 18, 3),
+      boulder(11, 5, 4), boulder(14, 3, 5), boulder(16, 16, 6),
     },
     signs = {},
   },

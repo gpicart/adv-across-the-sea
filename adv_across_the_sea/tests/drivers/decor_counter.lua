@@ -38,7 +38,7 @@ end
 
 -- To the list of kinds, from before the case.
 local function ask()
-  Kit.go(DecorCounter.MAP, 10, 8, "up")
+  Kit.go(DecorCounter.CELADON, 10, 8, "up")
   Kit.finish()
   U.wait(STILL)
   Kit.shot("counter")
@@ -64,7 +64,7 @@ local function back()
 end
 
 local function dolls()
-  Kit.go(DecorCounter.MAP, 11, 8, "up")
+  Kit.go(DecorCounter.CELADON, 11, 8, "up")
   U.wait(150)
   Kit.shot("counter-dolls")
   Kit.tap("a", 60)

@@ -60,12 +60,12 @@ local function islands()
 end
 
 -- Every ladder: from beside it, onto it, and to its other end.
-local LADDERS = { { "NW", 4, 3, "right", "B1F" }, { "NW", 4, 15, "left", "SW" }, { "NW", 6, 15, "right", "CAVE" },
+local LADDERS = { { "NW", 4, 3, "right", "B1F" }, { "NW", 4, 15, "left", "SW" }, { "NW", 6, 14, "right", "CAVE" },
   { "NE", 17, 4, "up", "B1F" }, { "NE", 12, 11, "right", "B1F" }, { "SW", 16, 3, "right", "B1F" },
   { "SW", 4, 3, "left", "B1F" }, { "SW", 16, 15, "right", "B2F" }, { "SE", 5, 4, "up", "B1F" },
   { "CAVE", 6, 5, "right", "CAVE" }, { "B1F", 17, 22, "up", "CAVE" }, { "B1F", 24, 21, "right", "B2F" },
-  { "B1F", 12, 27, "right", "B2F" }, { "B2F", 10, 5, "right", "B1F" }, { "B2F", 6, 12, "right", "B1F" },
-  { "B2F", 12, 31, "right", "SW" }, { "B2F", 7, 26, "up", "CHAMBER" }, { "B1F", 30, 29, "right", "SE" } }
+  { "B1F", 12, 27, "right", "B2F" }, { "B2F", 10, 4, "right", "B1F" }, { "B2F", 6, 11, "right", "B1F" },
+  { "B2F", 12, 31, "right", "SW" }, { "B2F", 7, 26, "up", "CHAMBER" }, { "B1F", 30, 28, "right", "SE" } }
 local function ladders()
   for _, row in ipairs(LADDERS) do
     if row[1] ~= row[5] then

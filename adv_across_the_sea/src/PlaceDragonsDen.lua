@@ -3,6 +3,7 @@
 -- Its door looks south, and only over a whirlpool does one get there.
 local folder = (...):gsub("[^.]+$", "")
 local DragonStory = require(folder .. "DragonStory")
+local SilverWeek = require(folder .. "SilverWeek")
 local whirlpool = require(folder .. "Whirlpool")
 local CAVE, LAKE, SHRINE = "JO_DRAGONS_DEN_1F", "JO_DRAGONS_DEN_B1F", "JO_DRAGON_SHRINE"
 
@@ -62,7 +63,7 @@ return {
     doors = {
       { 4, 6, "down", to = "JO_BLACKTHORN_CITY", at = 8 },
       { 4, 4, "ladder", to = CAVE, at = 3 },
-      { 6, 14, "ladder", to = CAVE, at = 2 },
+      { 6, 13, "ladder", to = CAVE, at = 2 },
       { 6, 16, "down", to = LAKE, at = 1 },
     },
     people = {},
@@ -118,7 +119,10 @@ return {
     },
     people = {
       ball(35, 16, "ball1", "DEN_FANG", "ITEM_DRAGON_FANG"),
-      { "clair", 14, 30, "right", hidden = "CLAIR_OFF_DEN" },
+      { "clair", 14, 30, "right", hidden = "CLAIR_OFF_DEN", talk = {
+        { "say", "CLAIR: What are you waiting for?\nGo on, to NEW BARK TOWN!" },
+      } },
+      { "silver", 20, 23, "right", hidden = "SILVER_OFF_DEN", talk = SilverWeek.IN_THE_DEN },
       trainer("OBJ_EVENT_GFX_COOLTRAINER_M", "darin", 20, 8, "up", 4,
         "The shrine is the home of the MASTER\nof our clan. You can't just go in!"),
       trainer("OBJ_EVENT_GFX_COOLTRAINER_F", "cara", 8, 8, "down", 3,
@@ -130,25 +134,27 @@ return {
         "We're going to tell on you. The MASTER\nwill be very angry!", "leapia"),
       ball(30, 4, "ball2", "DEN_CALCIUM", "ITEM_CALCIUM"),
       ball(5, 20, "ball3", "DEN_ELIXIR", "ITEM_MAX_ELIXIR"),
-      whirlpool(10, 20, "whirlpool", "DEN_WHIRLPOOL_CALM"),
+      whirlpool(10, 20, "whirlpool", "DEN_WHIRLPOOL_CALM", "smallWhirlpool"),
     },
     buried = {
       { 33, 29, "ITEM_REVIVE", hidden = "DEN_HIDDEN_REVIVE" },
-      { 21, 23, "ITEM_MAX_POTION", hidden = "DEN_HIDDEN_POTION" },
-      { 31, 28, "ITEM_MAX_ELIXIR", hidden = "DEN_HIDDEN_ELIXIR" },
+      { 21, 17, "ITEM_MAX_POTION", hidden = "DEN_HIDDEN_POTION" },
+      { 31, 15, "ITEM_MAX_ELIXIR", hidden = "DEN_HIDDEN_ELIXIR" },
     },
     signs = { { 18, 24, "THE SHRINE OF THE DRAGON\nFor the dragons that lived here once" } },
+    arrives = { SilverWeek.DEN_ARRIVES[1], DragonStory.WAITS[1] },
     scenes = { { var = "DRAGONS", is = 2, steps = DragonStory.SORRY } },
   },
   {
     id = SHRINE,
     mapType = 8, -- an inside
     song = "MUS_RG_VICTORY_ROAD",
-    room = { walls = "dojo", width = 10, height = 10 },
-    things = { { "dragonShrine", 0, 0 }, { "gymMat", 4, 9 } },
+    room = { walls = "dojo", width = 11, height = 11 },
+    things = { { "shrineHall", 0, 0 }, { "silverDragon", 2, 0 }, { "silverDragon", 6, 0 },
+      { "shrineLamp", 3, 6 }, { "shrineLamp", 7, 6 }, { "shrineCornerLeft", 0, 8 }, { "shrineCornerRight", 9, 8 },
+      { "shrineMat", 4, 10 } },
     doors = {
-      { 4, 9, "down", to = LAKE, at = 2 },
-      { 5, 9, "down", to = LAKE, at = 2, aside = true },
+      { 5, 10, "down", to = LAKE, at = 2 },
     },
     people = {
       { "dragonMaster", 5, 2, "down", name = "master", talk = DragonStory.MASTER },
@@ -159,11 +165,11 @@ return {
           { "say", "Silence, please. The MASTER is\nmeditating." },
         } },
       } },
-      { "sage", 7, 5, "left", name = "sage2", talk = {
+      { "sage", 8, 5, "left", name = "sage2", talk = {
         { "say", "Do you know young LANCE? He looks just\nlike our MASTER at his age.\\p"
           .. "It runs in the family." },
       } },
-      { "clair", 4, 8, "up", hidden = "CLAIR_OFF_SHRINE" },
+      { "clair", 5, 10, "up", hidden = "CLAIR_OFF_SHRINE" },
     },
     signs = {},
   },

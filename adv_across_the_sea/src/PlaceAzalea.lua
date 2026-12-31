@@ -1,13 +1,9 @@
 -- Azalea Town: KURT's house, the well of the SLOWPOKE, the GYM among trees and
 -- the charcoal makers.  The gate of Ilex Forest is in the west.
-local WEST = 11 -- the column where Silver catches up with the player
-local COMES_FROM = { x = 17, y = 12 }
+local times = require((...):gsub("[^.]+$", "") .. "WayLists").times
 
-local function times(count, way)
-  local out = {}
-  for i = 1, count do out[i] = way end
-  return out
-end
+local WEST = 11 -- the column where Silver catches up with the player
+local COMES_FROM = { x = 19, y = 12 } -- out of sight from there
 
 local function walk(who, ...)
   local out = { "walk", who }
@@ -29,13 +25,11 @@ local function silver(y)
     { "say", "SILVER: …Tell me something.\\p"
       .. "They say TEAM ROCKET is back, and\nthat you beat them. You!\\p"
       .. "I don't believe a word of it.\nShow me!" },
-    { "fight", "silver2", won = { { "say", "SILVER: …Humph! Useless POKéMON.\\p"
-      .. "You won because they're weak. That's\nall there is to it." } },
-      lost = { { "say", "SILVER: …Humph! I knew it was a lie." } } },
+    { "fight", "silver2", won = { { "song", "MUS_RG_RIVAL_EXIT" }, { "say", "SILVER: …Humph! Useless POKéMON.\\p"
+      .. "You won because they're weak. That's\nall there is to it." } } },
     { "say", "SILVER: I can't stand the weak.\nPeople, POKéMON, all the same.\\p"
       .. "And TEAM ROCKET is the worst! So big\nwhen they're many, and alone…\\p"
       .. "I'll finish them myself.\nKeep out of my way." },
-    { "song", "MUS_RG_RIVAL_EXIT" },
     walk("silver", times(COMES_FROM.x - WEST, "right")),
     { "leave", "silver" },
     { "set", "SILVER_OFF_AZALEA" },
@@ -45,7 +39,7 @@ local function silver(y)
   return { cells = { { WEST, y } }, var = "AZALEA", is = 1, steps = steps }
 end
 
-local YAWN = { { "say", "SLOWPOKE: …\\p… … … Yawn?" } }
+local YAWN = { { "cry", "SLOWPOKE" }, { "say", "SLOWPOKE: …\\p… … … Yawn?" } }
 
 return {
   id = "JO_AZALEA_TOWN",
@@ -61,8 +55,8 @@ return {
     ttttttttttttf,,,,,,,^^tt^^,,,,tttttt^^^^^^^^^^
     tttttttttttt,,,,,,,,,,,,,,,,,,tt^^,,,,,,tttt^^
     tttttttttttt,,,,,,,,,,,,,,,,,,tt^^,,,,,,tttt^^
-    ,,,,,,,,^^tt,,..,,tt,,,,,,....tttt,,,,,,tttttt
-    ,,,,,,,,^^ttvv..vvtt,,,,,,....tttt,i,,,,tttttt
+    tttttttt^^tt,,..,,tt,,,,,,....tttt,,,,,,tttttt
+    tttttttt^^ttvv..vvtt,,,,,,....tttt,i,,,,tttttt
     ,,,,,,,,,f,f,,..,ftt,,,,,,....ff,,,,,,,,tt^^tt
     ,,,,,,,,FFFF,,..iftt,,,,,i....,,,,ff,,,,tt^^tt
     ..............................,,,,f,,,,,tttttt

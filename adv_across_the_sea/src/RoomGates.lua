@@ -3,7 +3,8 @@
 --
 --   gates   { flag, "<piece of src/Furniture.lua>", x, y }: the piece is
 --           there until the flag is set.  Its `solid` says how wide it is,
---           and "=" that it is a bridge, walked where there is none without it
+--           and "=" that it is a bridge, walked where there is none without it;
+--           `after = true`: it is there once the flag is set, and not before
 --
 -- Each cell of one has two blocks, with it and without it, and a script puts
 -- those that are seen: when the map is entered, and when the step `gates` of
@@ -33,7 +34,7 @@ function RoomGates.of(place)
           bridge = letters:sub(column, column) == "=" }
       end
     end
-    out[i] = { row[1], cells = cells }
+    out[i] = { row[1], cells = cells, after = row.after }
   end
   return out
 end
@@ -53,7 +54,8 @@ function RoomGates.steps(room)
   local out = {}
   for i, gate in ipairs(room.gates) do
     for _, cell in ipairs(gate.cells) do cell.wall = room:cell(cell[1], cell[2]).coll ~= 0 end
-    out[i] = { "ifSet", gate[1], yes = blocks(gate.cells, "open"), no = blocks(gate.cells, "shut") }
+    local open, shut = blocks(gate.cells, "open"), blocks(gate.cells, "shut")
+    out[i] = { "ifSet", gate[1], yes = gate.after and shut or open, no = gate.after and open or shut }
   end
   return out
 end

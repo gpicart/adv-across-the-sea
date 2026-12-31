@@ -58,6 +58,7 @@ local function cabin(tones, trim, door, walls, more)
   end)
 end
 
+JohtoHouses.cabinOf = cabin -- for those of src/HarbourHomes.lua
 function JohtoHouses.cabin() return cabin(GREEN, BLUE[3], NAVY) end
 function JohtoHouses.pinkCabin() return cabin(PINK, BRICK[2], RED) end
 function JohtoHouses.ochreCabin() return cabin(OCHRE, BRICK[2], RED) end
@@ -79,6 +80,7 @@ local function shopFront(c)
     c:box(INK, x, 51, 5, 8)
     c:box(RED[2], x + 1, 52, 3, 6)
     c:box(RED[1], x + 1, 53, 1, 4)
+    c:light("small", x + 1, 52, 3, 6)
   end
 end
 

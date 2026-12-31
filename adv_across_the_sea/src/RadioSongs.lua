@@ -1,8 +1,48 @@
 -- The songs that the RADIO plays, by region: `chill` and `battle`, one after
 -- another, and `march` and `lullaby`, which go on by themselves.  `song` is
 -- Emerald's name for it, which has FireRed's songs too (MUS_RG_...); `name`
--- is what the screen says.
+-- is what the screen says.  `johto`'s are Crystal's, by the names of
+-- src/GscSongs.lua: one that is `crystalOnly` is not in Gold nor Silver.
+-- `johtoLent` is for whoever has imported none of the three: what its places
+-- have then (src/Place*.lua), and the two of Johto that Emerald keeps.
 return {
+  johto = {
+    chill = {
+      { song = "NewBarkTown", name = "NEW BARK TOWN" }, { song = "CherrygroveCity", name = "CHERRYGROVE CITY" },
+      { song = "VioletCity", name = "VIOLET CITY" }, { song = "AzaleaTown", name = "AZALEA TOWN" },
+      { song = "GoldenrodCity", name = "GOLDENROD CITY" }, { song = "EcruteakCity", name = "ECRUTEAK CITY" },
+      { song = "NationalPark", name = "NATIONAL PARK" }, { song = "DancingHall", name = "DANCE THEATER" },
+      { song = "SproutTower", name = "SPROUT TOWER" }, { song = "Lighthouse", name = "GLITTER LIGHTHOUSE" },
+      { song = "Route26", name = "ROUTE 26" }, { song = "Route29", name = "ROUTE 29" },
+      { song = "Route30", name = "ROUTE 30" }, { song = "Route36", name = "ROUTE 36" },
+      { song = "Route37", name = "ROUTE 38" }, { song = "LakeOfRage", name = "LAKE OF RAGE" },
+      { song = "Surf", name = "OVER THE WATER" }, { song = "Bicycle", name = "ON THE BICYCLE" },
+    },
+    battle = {
+      { song = "JohtoWildBattle", name = "WILD POKéMON" }, { song = "JohtoWildBattleNight", name = "WILD, BY NIGHT" },
+      { song = "JohtoTrainerBattle", name = "TRAINER" }, { song = "JohtoGymBattle", name = "GYM LEADER" },
+      { song = "RivalBattle", name = "YOUR RIVAL" }, { song = "RocketBattle", name = "TEAM ROCKET" },
+      { song = "SuicuneBattle", name = "SUICUNE", crystalOnly = true }, { song = "ChampionBattle", name = "CHAMPION" },
+    },
+    march = { song = "PokemonMarch", name = "POKéMON MARCH" },
+    lullaby = { song = "PokemonLullaby", name = "POKéMON LULLABY" },
+  },
+  johtoLent = {
+    chill = {
+      { song = "MUS_LITTLEROOT", name = "NEW BARK TOWN" }, { song = "MUS_RG_VERMILLION", name = "CHERRYGROVE CITY" },
+      { song = "MUS_RG_CELADON", name = "GOLDENROD CITY" }, { song = "MUS_RG_FUCHSIA", name = "AZALEA TOWN" },
+      { song = "MUS_RG_CINNABAR", name = "CIANWOOD CITY" }, { song = "MUS_RG_ROUTE1", name = "ROUTE 29" },
+      { song = "MUS_RG_ROUTE3", name = "ROUTE 32" }, { song = "MUS_RG_ROUTE24", name = "ROUTE 34" },
+      { song = "MUS_GSC_ROUTE38", name = "ROUTE 38" }, { song = "MUS_RG_SURF", name = "OVER THE WATER" },
+    },
+    battle = {
+      { song = "MUS_RG_VS_WILD", name = "WILD POKéMON" }, { song = "MUS_RG_VS_TRAINER", name = "TRAINER" },
+      { song = "MUS_RG_VS_GYM_LEADER", name = "GYM LEADER" }, { song = "MUS_C_VS_LEGEND_BEAST", name = "SUICUNE" },
+      { song = "MUS_RG_VS_CHAMPION", name = "CHAMPION" },
+    },
+    march = { song = "MUS_RG_FOLLOW_ME", name = "FOLLOW ME" },
+    lullaby = { song = "MUS_RG_SLOW_PALLET", name = "PALLET TOWN, SLOWLY" },
+  },
   kanto = {
     chill = {
       { song = "MUS_RG_PALLET", name = "PALLET TOWN" }, { song = "MUS_RG_PEWTER", name = "PEWTER CITY" },
