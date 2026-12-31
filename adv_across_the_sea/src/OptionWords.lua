@@ -36,6 +36,7 @@ OptionWords.HELP = {
   faithfulRes = "Locks the window to this size.",
   screenPos = "Where the game is in the window.",
   voidFill = "What is seen past a map's edge.",
+  colors = "The palette of the whole picture.",
   shaderfx = "A filter over the picture.",
   shaderfx2 = "Another, on top of the first.",
   fpsCap = "The most pictures a second.",
@@ -44,6 +45,7 @@ OptionWords.HELP = {
   performance = "Lower it if the game is slow.",
 
   controls = "Choose the key of each button.",
+  tapToMove = "Click or touch the map to walk there.",
   buttonMode = "What L and R do.",
   touchControls = "The buttons on the screen.",
   haptics = "The phone shakes at each touch.",
