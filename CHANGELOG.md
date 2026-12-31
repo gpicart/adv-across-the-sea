@@ -39,6 +39,7 @@
 - Calls that made no sense say something else. Nobody sends you to a place you have already left behind: MT. MOON once you are in CERULEAN CITY, FLASH after ROCK TUNNEL, or TEAM ROCKET in the news once they are out of SILPH CO. And trainers who talk about a POKéMON of theirs call it by what it has evolved into.
 - Fixed: with gen1recomp 0.4.21 or later, the screen went black for a moment on opening or closing the POKéPAD's BAG, team and OPTIONS. The page is just turned, as before.
 - The POKéPAD's OPTIONS say what gen1recomp's new COLORS and TAP TO MOVE are for, and have them in SCREEN and BUTTONS.
+- The POKéPAD's OPTIONS say what Advance Battle's IDLE ANIMS is for.
 - When you win a region's LEAGUE, its professor calls as soon as you are outside: word of it has crossed the sea, and the TRAINERS of the other regions will not go easy on you. In Hoenn PROF. BIRCH waits until you have the POKéNAV's calls. Once you have won every LEAGUE nobody calls about it. With Advance Difficulty on HARD or ULTRA they mean it.
 
 ## 0.11.0 (2026-12-28)
