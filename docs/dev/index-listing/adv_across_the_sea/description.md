@@ -2,9 +2,7 @@
 
 Play Kanto, Johto and Hoenn in the same save. Pick the region you want to start in, and once you have three badges you can take a boat to the other two. After that you can go back and forth whenever you want.
 
-This is a beta: the three regions can be played from start to end, but there may be bugs.
-
-- The three regions are complete, with their stories, gyms and Leagues. The Sevii Islands are in too.
+- The three regions are complete, with their stories, gyms and Leagues, and can be played from start to end. The Sevii Islands are in too.
 - Johto is Gold, Silver and Crystal's, drawn again in the style of the other two. It needs no ROM of its own.
 - You keep your team and your bag when you cross.
 - You can do the regions in any order. Trainers and wild Pokemon get stronger with the badges you bring from the others.
