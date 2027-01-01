@@ -10,7 +10,7 @@ That is 24 gyms, three Leagues, the Sevii Islands and the Battle Frontier on one
 
 **[Download](https://github.com/gpicart/adv-across-the-sea/releases/latest)** · **[How to install](#installing)** · **[Pictures](https://github.com/gpicart/adv-across-the-sea/releases/latest/download/across-the-sea-pictures.png)** · **[Guide](docs/guide.md)** · **[Changelog](CHANGELOG.md)**
 
-This is a beta. The three regions can be played from start to end, but there may be bugs. If you find one, open an [issue](https://github.com/gpicart/adv-across-the-sea/issues).
+The three regions can be played from start to end. If you find a bug, open an [issue](https://github.com/gpicart/adv-across-the-sea/issues).
 
 ## What you can do
 
